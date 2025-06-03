@@ -10,6 +10,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { City } from "@shared/schema";
+import { getCityIcon } from "@/lib/city-icons";
 
 interface CitySelectorProps {
   cities: City[];
@@ -44,6 +45,9 @@ export default function CitySelector({
         >
           {selectedCity ? (
             <>
+              <div className="text-amber-400 mr-2">
+                {getCityIcon(selectedCity.id)}
+              </div>
               <span className="text-sm truncate max-w-32 sm:max-w-none">
                 {selectedCity.name}, {selectedCity.country}
               </span>
@@ -81,6 +85,9 @@ export default function CitySelector({
                   className="cursor-pointer hover:bg-gray-700"
                 >
                   <div className="flex items-center space-x-2 w-full">
+                    <div className="text-amber-400">
+                      {getCityIcon(city.id)}
+                    </div>
                     <span className="text-sm flex-1">{city.name}, {city.country}</span>
                     <Check
                       className={cn(

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import CitySelector from "@/components/city-selector";
+import CityHero from "@/components/city-hero";
 import HeroSection from "@/components/hero-section";
 import SmartFeatures from "@/components/smart-features";
 import TopDestinations from "@/components/top-destinations";
@@ -67,6 +68,9 @@ export default function Home() {
           />
         </div>
       </header>
+
+      {/* City Hero Section */}
+      {selectedCity && <CityHero selectedCity={selectedCity} />}
 
       {/* Main Content */}
       <main>
