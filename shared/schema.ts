@@ -1,0 +1,115 @@
+import { pgTable, text, serial, integer, boolean, real, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const countries = pgTable("countries", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(), // ISO country code
+  currency: text("currency").notNull(),
+  currencySymbol: text("currency_symbol").notNull(),
+  language: text("language").notNull(),
+  flagUrl: text("flag_url").notNull(),
+});
+
+export const destinations = pgTable("destinations", {
+  id: serial("id").primaryKey(),
+  countryId: integer("country_id").notNull().references(() => countries.id),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // landmark, cultural, observation, etc.
+  rating: real("rating").notNull(),
+  imageUrl: text("image_url").notNull(),
+  estimatedDuration: text("estimated_duration").notNull(), // "2 hours"
+  cost: text("cost").notNull(), // "Free", "¥2,100", etc.
+});
+
+export const restaurants = pgTable("restaurants", {
+  id: serial("id").primaryKey(),
+  countryId: integer("country_id").notNull().references(() => countries.id),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  cuisine: text("cuisine").notNull(), // sushi, ramen, tempura, etc.
+  rating: real("rating").notNull(),
+  reviewCount: integer("review_count").notNull(),
+  priceLevel: text("price_level").notNull(), // $, $$, $$$, $$$$, $$$$$
+  estimatedTime: text("estimated_time").notNull(), // "45 min"
+  location: text("location").notNull(), // "Ginza", "Shibuya", etc.
+  imageUrl: text("image_url").notNull(),
+});
+
+export const userPreferences = pgTable("user_preferences", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(), // Session-based user ID
+  selectedCountryId: integer("selected_country_id").references(() => countries.id),
+  homeCurrency: text("home_currency").notNull().default("USD"),
+  preferredLanguage: text("preferred_language").notNull().default("en"),
+  interests: jsonb("interests").$type<string[]>().notNull().default([]), // ["cultural", "food", "nature"]
+  visitedDestinations: jsonb("visited_destinations").$type<number[]>().notNull().default([]),
+  favoriteRestaurants: jsonb("favorite_restaurants").$type<number[]>().notNull().default([]),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const itineraries = pgTable("itineraries", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  countryId: integer("country_id").notNull().references(() => countries.id),
+  title: text("title").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date").notNull(),
+  totalCost: text("total_cost").notNull(),
+  activities: jsonb("activities").$type<{
+    day: number;
+    time: string;
+    title: string;
+    description: string;
+    duration: string;
+    cost: string;
+    type: 'destination' | 'restaurant' | 'activity';
+    itemId?: number;
+  }[]>().notNull().default([]),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const currencyRates = pgTable("currency_rates", {
+  id: serial("id").primaryKey(),
+  baseCurrency: text("base_currency").notNull(),
+  targetCurrency: text("target_currency").notNull(),
+  rate: real("rate").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const translations = pgTable("translations", {
+  id: serial("id").primaryKey(),
+  sourceText: text("source_text").notNull(),
+  sourceLang: text("source_lang").notNull(),
+  targetLang: text("target_lang").notNull(),
+  translatedText: text("translated_text").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Insert schemas
+export const insertCountrySchema = createInsertSchema(countries).omit({ id: true });
+export const insertDestinationSchema = createInsertSchema(destinations).omit({ id: true });
+export const insertRestaurantSchema = createInsertSchema(restaurants).omit({ id: true });
+export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({ id: true, createdAt: true });
+export const insertItinerarySchema = createInsertSchema(itineraries).omit({ id: true, createdAt: true });
+export const insertCurrencyRateSchema = createInsertSchema(currencyRates).omit({ id: true, updatedAt: true });
+export const insertTranslationSchema = createInsertSchema(translations).omit({ id: true, createdAt: true });
+
+// Types
+export type Country = typeof countries.$inferSelect;
+export type Destination = typeof destinations.$inferSelect;
+export type Restaurant = typeof restaurants.$inferSelect;
+export type UserPreferences = typeof userPreferences.$inferSelect;
+export type Itinerary = typeof itineraries.$inferSelect;
+export type CurrencyRate = typeof currencyRates.$inferSelect;
+export type Translation = typeof translations.$inferSelect;
+
+export type InsertCountry = z.infer<typeof insertCountrySchema>;
+export type InsertDestination = z.infer<typeof insertDestinationSchema>;
+export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;
+export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
+export type InsertItinerary = z.infer<typeof insertItinerarySchema>;
+export type InsertCurrencyRate = z.infer<typeof insertCurrencyRateSchema>;
+export type InsertTranslation = z.infer<typeof insertTranslationSchema>;

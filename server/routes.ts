@@ -1,0 +1,247 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { z } from "zod";
+import { insertUserPreferencesSchema, insertItinerarySchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Countries
+  app.get("/api/countries", async (req, res) => {
+    try {
+      const countries = await storage.getAllCountries();
+      res.json(countries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch countries" });
+    }
+  });
+
+  app.get("/api/countries/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const country = await storage.getCountryById(id);
+      if (!country) {
+        return res.status(404).json({ message: "Country not found" });
+      }
+      res.json(country);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch country" });
+    }
+  });
+
+  // Destinations
+  app.get("/api/destinations/:countryId", async (req, res) => {
+    try {
+      const countryId = parseInt(req.params.countryId);
+      const destinations = await storage.getDestinationsByCountry(countryId);
+      res.json(destinations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch destinations" });
+    }
+  });
+
+  // Restaurants
+  app.get("/api/restaurants/:countryId", async (req, res) => {
+    try {
+      const countryId = parseInt(req.params.countryId);
+      const cuisine = req.query.cuisine as string;
+      
+      let restaurants;
+      if (cuisine && cuisine !== "all") {
+        restaurants = await storage.getRestaurantsByCuisine(countryId, cuisine);
+      } else {
+        restaurants = await storage.getRestaurantsByCountry(countryId);
+      }
+      
+      res.json(restaurants);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch restaurants" });
+    }
+  });
+
+  // User Preferences
+  app.get("/api/user/preferences", async (req, res) => {
+    try {
+      const userId = req.sessionID || "anonymous";
+      const preferences = await storage.getUserPreferences(userId);
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user preferences" });
+    }
+  });
+
+  app.post("/api/user/preferences", async (req, res) => {
+    try {
+      const userId = req.sessionID || "anonymous";
+      const validatedData = insertUserPreferencesSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const preferences = await storage.createOrUpdateUserPreferences(validatedData);
+      res.json(preferences);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update user preferences" });
+    }
+  });
+
+  // Currency Conversion
+  app.get("/api/currency/convert", async (req, res) => {
+    try {
+      const { from, to, amount } = req.query;
+      
+      if (!from || !to || !amount) {
+        return res.status(400).json({ message: "Missing required parameters: from, to, amount" });
+      }
+
+      const amountNum = parseFloat(amount as string);
+      if (isNaN(amountNum)) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      const rate = await storage.getCurrencyRate(from as string, to as string);
+      if (!rate) {
+        return res.status(404).json({ message: "Exchange rate not found" });
+      }
+
+      const convertedAmount = amountNum * rate.rate;
+      res.json({
+        from: from as string,
+        to: to as string,
+        amount: amountNum,
+        convertedAmount,
+        rate: rate.rate,
+        updatedAt: rate.updatedAt
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to convert currency" });
+    }
+  });
+
+  // Translation
+  app.post("/api/translate", async (req, res) => {
+    try {
+      const { text, sourceLang, targetLang } = req.body;
+      
+      if (!text || !sourceLang || !targetLang) {
+        return res.status(400).json({ message: "Missing required fields: text, sourceLang, targetLang" });
+      }
+
+      // Check if translation already exists
+      let translation = await storage.getTranslation(text, sourceLang, targetLang);
+      
+      if (!translation) {
+        // Mock translation logic - in real app, integrate with Google Translate API
+        const mockTranslations: Record<string, string> = {
+          "hello": "こんにちは",
+          "where is the nearest station?": "最寄りの駅はどこですか？",
+          "thank you": "ありがとうございます",
+          "how much does this cost?": "これはいくらですか？",
+          "excuse me": "すみません",
+          "i don't understand": "わかりません",
+          "can you help me?": "手伝ってもらえますか？",
+          "where is the bathroom?": "トイレはどこですか？"
+        };
+
+        const translatedText = mockTranslations[text.toLowerCase()] || `[Translated: ${text}]`;
+        
+        translation = await storage.createTranslation({
+          sourceText: text,
+          sourceLang,
+          targetLang,
+          translatedText
+        });
+      }
+
+      res.json({
+        originalText: text,
+        translatedText: translation.translatedText,
+        sourceLang,
+        targetLang
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to translate text" });
+    }
+  });
+
+  // Itineraries
+  app.get("/api/itineraries", async (req, res) => {
+    try {
+      const userId = req.sessionID || "anonymous";
+      const itineraries = await storage.getItinerariesByUser(userId);
+      res.json(itineraries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch itineraries" });
+    }
+  });
+
+  app.post("/api/itineraries", async (req, res) => {
+    try {
+      const userId = req.sessionID || "anonymous";
+      const validatedData = insertItinerarySchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const itinerary = await storage.createItinerary(validatedData);
+      res.json(itinerary);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create itinerary" });
+    }
+  });
+
+  app.put("/api/itineraries/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertItinerarySchema.partial().parse(req.body);
+      
+      const itinerary = await storage.updateItinerary(id, validatedData);
+      if (!itinerary) {
+        return res.status(404).json({ message: "Itinerary not found" });
+      }
+      
+      res.json(itinerary);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update itinerary" });
+    }
+  });
+
+  // AI Recommendations (mock)
+  app.get("/api/recommendations/:countryId", async (req, res) => {
+    try {
+      const countryId = parseInt(req.params.countryId);
+      const userId = req.sessionID || "anonymous";
+      
+      // Mock AI recommendations based on user preferences and destination data
+      const destinations = await storage.getDestinationsByCountry(countryId);
+      const restaurants = await storage.getRestaurantsByCountry(countryId);
+      const userPrefs = await storage.getUserPreferences(userId);
+      
+      const recommendations = {
+        personalizedTips: [
+          "Based on your interests, visit teamLab Borderless for digital art experiences",
+          "Weather alert: Rain expected tomorrow - indoor activities recommended",
+          "Perfect timing for cherry blossom season - visit Ueno Park"
+        ],
+        topPicks: destinations.slice(0, 3),
+        recommendedRestaurants: restaurants.slice(0, 3),
+        hiddenGems: destinations.slice(-2)
+      };
+      
+      res.json(recommendations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate recommendations" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
