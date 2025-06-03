@@ -31,7 +31,7 @@ export default function Home() {
       <header className="bg-netflix-gray shadow-lg sticky top-0 z-50 border-b border-gray-800">
         <nav className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2 sm:space-x-8">
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">Wanderlust</h1>
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">Purvice</h1>
             <div className="hidden lg:flex space-x-4 xl:space-x-6">
               <Link href="#discover" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
                 Discover
@@ -86,9 +86,9 @@ export default function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <div className="sm:col-span-2 lg:col-span-1">
-              <h5 className="text-lg sm:text-xl font-bold text-red-600 mb-3 sm:mb-4">Wanderlust</h5>
+              <h5 className="text-lg sm:text-xl font-bold text-red-600 mb-3 sm:mb-4">Purvice</h5>
               <p className="text-text-secondary text-sm sm:text-base mb-4 max-w-sm">
-                Discover the world's hidden gems and create unforgettable journeys with authentic local experiences.
+                Your premium travel companion for discovering authentic experiences and creating personalized itineraries worldwide.
               </p>
             </div>
 
