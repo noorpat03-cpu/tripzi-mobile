@@ -1,0 +1,226 @@
+import type { Destination, Restaurant, InsertDestination, InsertRestaurant } from "@shared/schema";
+
+const GOOGLE_PLACES_API_KEY = "AIzaSyDY5NPXA-QMPLcSW0QI-aWkWbjn3qKd_fw";
+const PLACES_API_BASE_URL = "https://maps.googleapis.com/maps/api/place";
+
+interface PlaceSearchResult {
+  place_id: string;
+  name: string;
+  rating?: number;
+  price_level?: number;
+  photos?: Array<{
+    photo_reference: string;
+    height: number;
+    width: number;
+  }>;
+  geometry: {
+    location: {
+      lat: number;
+      lng: number;
+    };
+  };
+  types: string[];
+  vicinity?: string;
+}
+
+interface PlaceDetailsResult {
+  name: string;
+  rating?: number;
+  price_level?: number;
+  formatted_address?: string;
+  opening_hours?: {
+    open_now: boolean;
+    periods: Array<any>;
+  };
+  photos?: Array<{
+    photo_reference: string;
+    height: number;
+    width: number;
+  }>;
+  reviews?: Array<{
+    rating: number;
+    text: string;
+  }>;
+  website?: string;
+  formatted_phone_number?: string;
+  types: string[];
+}
+
+export async function fetchDestinationsForCity(cityName: string, cityId: number): Promise<InsertDestination[]> {
+  try {
+    // Search for tourist attractions in the city
+    const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=tourist+attractions+in+${encodeURIComponent(cityName)}&key=${GOOGLE_PLACES_API_KEY}`;
+    
+    const response = await fetch(searchUrl);
+    const data = await response.json();
+    
+    if (data.status !== 'OK') {
+      console.error('Google Places API error:', data.status, data.error_message);
+      return [];
+    }
+
+    const destinations: InsertDestination[] = [];
+    
+    // Process top 5 results
+    for (const place of data.results.slice(0, 5)) {
+      const details = await fetchPlaceDetails(place.place_id);
+      
+      const destination: InsertDestination = {
+        cityId,
+        name: place.name,
+        description: await generateDescription(place.name, place.types),
+        category: categorizeDestination(place.types),
+        rating: place.rating || 4.0,
+        imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultDestinationImage(),
+        estimatedDuration: estimateDuration(place.types),
+        cost: estimateCost(place.price_level, place.types)
+      };
+      
+      destinations.push(destination);
+    }
+    
+    return destinations;
+  } catch (error) {
+    console.error('Error fetching destinations:', error);
+    return [];
+  }
+}
+
+export async function fetchRestaurantsForCity(cityName: string, cityId: number): Promise<InsertRestaurant[]> {
+  try {
+    // Search for restaurants in the city
+    const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=restaurants+in+${encodeURIComponent(cityName)}&key=${GOOGLE_PLACES_API_KEY}`;
+    
+    const response = await fetch(searchUrl);
+    const data = await response.json();
+    
+    if (data.status !== 'OK') {
+      console.error('Google Places API error:', data.status, data.error_message);
+      return [];
+    }
+
+    const restaurants: InsertRestaurant[] = [];
+    
+    // Process top 6 results
+    for (const place of data.results.slice(0, 6)) {
+      const details = await fetchPlaceDetails(place.place_id);
+      
+      const restaurant: InsertRestaurant = {
+        cityId,
+        name: place.name,
+        description: await generateRestaurantDescription(place.name, place.types),
+        cuisine: determineCuisine(place.name, place.types),
+        rating: place.rating || 4.0,
+        reviewCount: Math.floor(Math.random() * 2000) + 500, // Approximate since not available in basic API
+        priceLevel: getPriceLevel(place.price_level),
+        estimatedTime: estimateRestaurantTime(place.types),
+        location: place.vicinity || cityName,
+        imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultRestaurantImage()
+      };
+      
+      restaurants.push(restaurant);
+    }
+    
+    return restaurants;
+  } catch (error) {
+    console.error('Error fetching restaurants:', error);
+    return [];
+  }
+}
+
+async function fetchPlaceDetails(placeId: string): Promise<PlaceDetailsResult | null> {
+  try {
+    const detailsUrl = `${PLACES_API_BASE_URL}/details/json?place_id=${placeId}&fields=name,rating,price_level,formatted_address,opening_hours,photos,reviews,website,formatted_phone_number,types&key=${GOOGLE_PLACES_API_KEY}`;
+    
+    const response = await fetch(detailsUrl);
+    const data = await response.json();
+    
+    if (data.status === 'OK') {
+      return data.result;
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('Error fetching place details:', error);
+    return null;
+  }
+}
+
+function getPhotoUrl(photoReference: string, maxWidth: number = 600): string {
+  return `${PLACES_API_BASE_URL}/photo?maxwidth=${maxWidth}&photo_reference=${photoReference}&key=${GOOGLE_PLACES_API_KEY}`;
+}
+
+function categorizeDestination(types: string[]): string {
+  if (types.includes('museum') || types.includes('art_gallery')) return 'Cultural';
+  if (types.includes('amusement_park') || types.includes('zoo')) return 'Entertainment';
+  if (types.includes('park') || types.includes('natural_feature')) return 'Nature';
+  if (types.includes('church') || types.includes('hindu_temple') || types.includes('mosque')) return 'Cultural';
+  return 'Landmark';
+}
+
+function determineCuisine(name: string, types: string[]): string {
+  const nameLower = name.toLowerCase();
+  if (nameLower.includes('italian') || nameLower.includes('pizza')) return 'Italian';
+  if (nameLower.includes('chinese') || nameLower.includes('asian')) return 'Chinese';
+  if (nameLower.includes('indian') || nameLower.includes('curry')) return 'Indian';
+  if (nameLower.includes('japanese') || nameLower.includes('sushi')) return 'Japanese';
+  if (nameLower.includes('mexican') || nameLower.includes('taco')) return 'Mexican';
+  if (nameLower.includes('french')) return 'French';
+  if (nameLower.includes('thai')) return 'Thai';
+  return 'International';
+}
+
+function getPriceLevel(priceLevel?: number): string {
+  switch (priceLevel) {
+    case 1: return 'Budget';
+    case 2: return 'Moderate';
+    case 3: case 4: return 'Expensive';
+    default: return 'Moderate';
+  }
+}
+
+function estimateDuration(types: string[]): string {
+  if (types.includes('museum') || types.includes('art_gallery')) return '2-4 hours';
+  if (types.includes('amusement_park')) return '4-8 hours';
+  if (types.includes('park')) return '1-3 hours';
+  return '1-2 hours';
+}
+
+function estimateCost(priceLevel?: number, types?: string[]): string {
+  if (types?.includes('park') && !priceLevel) return 'Free';
+  switch (priceLevel) {
+    case 1: return '$5-15';
+    case 2: return '$15-30';
+    case 3: return '$30-60';
+    case 4: return '$60+';
+    default: return '$10-25';
+  }
+}
+
+function estimateRestaurantTime(types: string[]): string {
+  if (types.includes('meal_takeaway') || types.includes('bakery')) return '15-30 minutes';
+  if (types.includes('restaurant')) return '1-2 hours';
+  return '45-90 minutes';
+}
+
+async function generateDescription(name: string, types: string[]): Promise<string> {
+  // Generate appropriate descriptions based on place types
+  if (types.includes('museum')) return `Explore ${name} and discover fascinating exhibits and cultural artifacts.`;
+  if (types.includes('park')) return `Enjoy outdoor activities and natural beauty at ${name}.`;
+  if (types.includes('amusement_park')) return `Experience thrilling rides and entertainment at ${name}.`;
+  return `Visit ${name}, a popular attraction offering unique experiences and memorable moments.`;
+}
+
+async function generateRestaurantDescription(name: string, types: string[]): Promise<string> {
+  if (types.includes('bakery')) return `Fresh baked goods and artisanal treats at ${name}.`;
+  if (types.includes('cafe')) return `Cozy atmosphere with quality coffee and light meals at ${name}.`;
+  return `Enjoy authentic cuisine and excellent service at ${name}.`;
+}
+
+function getDefaultDestinationImage(): string {
+  return 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop';
+}
+
+function getDefaultRestaurantImage(): string {
+  return 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop';
+}

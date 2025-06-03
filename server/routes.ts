@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserPreferencesSchema, insertItinerarySchema } from "@shared/schema";
+import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Cities
