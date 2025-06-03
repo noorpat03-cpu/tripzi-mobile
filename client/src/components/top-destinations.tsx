@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Star, ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Destination } from "@shared/schema";
 
@@ -57,16 +57,40 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
         </div>
         
         <div className="flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4">
-          {destinations?.map((destination: Destination) => (
-            <Card key={destination.id} className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0">
-              <img 
-                src={destination.imageUrl} 
-                alt={destination.name}
-                className="w-full h-48 object-cover"
-              />
+          {destinations?.slice(0, 10).map((destination: Destination) => (
+            <Card key={destination.id} className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group">
+              <div className="relative">
+                <img 
+                  src={destination.imageUrl} 
+                  alt={destination.name}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                  <ExternalLink className="text-white opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8" />
+                </div>
+              </div>
               <CardContent className="p-4">
-                <h4 className="text-lg font-semibold mb-2">{destination.name}</h4>
-                <p className="text-text-secondary text-sm mb-3">{destination.description}</p>
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="text-lg font-semibold flex-1">{destination.name}</h4>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="ml-2 p-1 h-auto opacity-70 hover:opacity-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (destination.website) {
+                        window.open(destination.website, '_blank');
+                      } else {
+                        // Fallback: Google search for the destination
+                        const searchQuery = encodeURIComponent(`${destination.name} official website`);
+                        window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                      }
+                    }}
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-text-secondary text-sm mb-3 line-clamp-2">{destination.description}</p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />

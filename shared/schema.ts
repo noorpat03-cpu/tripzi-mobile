@@ -25,6 +25,7 @@ export const destinations = pgTable("destinations", {
   imageUrl: text("image_url").notNull(),
   estimatedDuration: text("estimated_duration").notNull(), // "2 hours"
   cost: text("cost").notNull(), // "Free", "¥2,100", etc.
+  website: text("website"),
 });
 
 export const restaurants = pgTable("restaurants", {

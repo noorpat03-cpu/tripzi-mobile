@@ -61,8 +61,8 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
 
     const destinations: InsertDestination[] = [];
     
-    // Process top 5 results
-    for (const place of data.results.slice(0, 5)) {
+    // Process top 10 results
+    for (const place of data.results.slice(0, 10)) {
       const details = await fetchPlaceDetails(place.place_id);
       
       const destination: InsertDestination = {
@@ -73,7 +73,8 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
         rating: place.rating || 4.0,
         imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultDestinationImage(),
         estimatedDuration: estimateDuration(place.types),
-        cost: estimateCost(place.price_level, place.types)
+        cost: estimateCost(place.price_level, place.types),
+        website: details?.website || null
       };
       
       destinations.push(destination);
