@@ -81,8 +81,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                       if (destination.website) {
                         window.open(destination.website, '_blank');
                       } else {
-                        // Fallback: Google search for the destination
-                        const searchQuery = encodeURIComponent(`${destination.name} official website`);
+                        const searchQuery = encodeURIComponent(`${destination.name} ${destination.category}`);
                         window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
                       }
                     }}
