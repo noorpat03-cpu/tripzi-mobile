@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,9 +17,28 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   const [amount, setAmount] = useState("1");
   const [convertedAmount, setConvertedAmount] = useState("");
   const [exchangeRate, setExchangeRate] = useState("");
-  const [sourceText, setSourceText] = useState("");
-  const [translatedText, setTranslatedText] = useState("");
   const { toast } = useToast();
+
+  // Initialize Google Translate widget
+  useEffect(() => {
+    // Load Google Translate script
+    if (!(window as any).google?.translate) {
+      const script = document.createElement('script');
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      script.async = true;
+      document.head.appendChild(script);
+
+      // Define global callback function
+      (window as any).googleTranslateElementInit = () => {
+        new (window as any).google.translate.TranslateElement({
+          pageLanguage: 'en',
+          includedLanguages: 'en,ja,es,fr,de,ar,zh,ko,pt,ru,it,nl,sv,da,no,fi',
+          layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
+          autoDisplay: false
+        }, 'google_translate_element');
+      };
+    }
+  }, []);
 
   const currencyMutation = useMutation({
     mutationFn: async ({ from, to, amount }: { from: string; to: string; amount: string }) => {
@@ -42,27 +61,6 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     },
   });
 
-  const translationMutation = useMutation({
-    mutationFn: async ({ text, sourceLang, targetLang }: { text: string; sourceLang: string; targetLang: string }) => {
-      const response = await apiRequest("POST", "/api/translate", {
-        text,
-        sourceLang,
-        targetLang,
-      });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      setTranslatedText(data.translatedText);
-    },
-    onError: () => {
-      toast({
-        title: "Translation Failed",
-        description: "Unable to translate text. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
   const handleCurrencyConvert = () => {
     if (!selectedCity || !amount) return;
     
@@ -70,16 +68,6 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       from: "USD",
       to: selectedCity.currency,
       amount,
-    });
-  };
-
-  const handleTranslate = () => {
-    if (!sourceText.trim() || !selectedCity) return;
-    
-    translationMutation.mutate({
-      text: sourceText,
-      sourceLang: "en",
-      targetLang: selectedCity.language.toLowerCase(),
     });
   };
 
@@ -139,42 +127,24 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
             </CardContent>
           </Card>
 
-          {/* Language Translation */}
+          {/* Google Translate Widget */}
           <Card className="netflix-card bg-card border-gray-600">
             <CardHeader>
               <CardTitle className="flex items-center">
-                <span className="text-yellow-500 mr-3 text-2xl">🌐</span>
-                Instant Translation
+                <Mic className="text-yellow-500 mr-3 h-6 w-6" />
+                Google Translate
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Textarea
-                placeholder="Where is the nearest station?"
-                value={sourceText}
-                onChange={(e) => setSourceText(e.target.value)}
-                className="netflix-input h-20 resize-none"
-              />
-              
-              <div className="flex justify-center space-x-4">
-                <Button 
-                  onClick={handleTranslate}
-                  disabled={translationMutation.isPending || !sourceText.trim()}
-                  className="netflix-button"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  {translationMutation.isPending ? "Translating..." : "Translate"}
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-500"
-                >
-                  <Mic className="h-4 w-4" />
-                  Voice
-                </Button>
+              <div className="text-sm text-text-secondary mb-2">
+                Translate text and speech to {selectedCity?.language || "local language"}
               </div>
-              
-              <div className="bg-netflix-black p-3 rounded text-yellow-500 min-h-[3rem] flex items-center">
-                {translatedText || "Translation will appear here..."}
+              <div 
+                id="google_translate_element"
+                className="min-h-[120px] bg-netflix-black rounded-lg p-3 border border-gray-600"
+              ></div>
+              <div className="text-xs text-text-secondary">
+                Select your source language and translate to {selectedCity?.language || "the local language"} for better communication during travel
               </div>
             </CardContent>
           </Card>
