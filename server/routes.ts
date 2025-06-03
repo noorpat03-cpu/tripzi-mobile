@@ -233,7 +233,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             "where is the bathroom?": { "ja": "トイレはどこですか？", "es": "¿dónde está el baño?", "fr": "où sont les toilettes?", "de": "wo ist die toilette?", "ar": "أين دورة المياه؟" }
           };
 
-          const translatedText = basicTranslations[text.toLowerCase()]?.[targetLang] || `[Translation unavailable: ${text}]`;
+          const translatedText = basicTranslations[text.toLowerCase()]?.[targetLang] || `[Translation not available: ${text}]`;
           
           translation = await storage.createTranslation({
             sourceText: text,
