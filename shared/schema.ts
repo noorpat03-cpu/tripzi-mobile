@@ -2,19 +2,22 @@ import { pgTable, text, serial, integer, boolean, real, timestamp, jsonb } from 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const countries = pgTable("countries", {
+export const cities = pgTable("cities", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  code: text("code").notNull().unique(), // ISO country code
+  country: text("country").notNull(),
+  countryCode: text("country_code").notNull(), // ISO country code
   currency: text("currency").notNull(),
   currencySymbol: text("currency_symbol").notNull(),
   language: text("language").notNull(),
-  flagUrl: text("flag_url").notNull(),
+  timezone: text("timezone").notNull(),
+  imageUrl: text("image_url").notNull(),
+  description: text("description").notNull(),
 });
 
 export const destinations = pgTable("destinations", {
   id: serial("id").primaryKey(),
-  countryId: integer("country_id").notNull().references(() => countries.id),
+  cityId: integer("city_id").notNull().references(() => cities.id),
   name: text("name").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(), // landmark, cultural, observation, etc.
@@ -26,7 +29,7 @@ export const destinations = pgTable("destinations", {
 
 export const restaurants = pgTable("restaurants", {
   id: serial("id").primaryKey(),
-  countryId: integer("country_id").notNull().references(() => countries.id),
+  cityId: integer("city_id").notNull().references(() => cities.id),
   name: text("name").notNull(),
   description: text("description").notNull(),
   cuisine: text("cuisine").notNull(), // sushi, ramen, tempura, etc.
@@ -41,7 +44,7 @@ export const restaurants = pgTable("restaurants", {
 export const userPreferences = pgTable("user_preferences", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull(), // Session-based user ID
-  selectedCountryId: integer("selected_country_id").references(() => countries.id),
+  selectedCityId: integer("selected_city_id").references(() => cities.id),
   homeCurrency: text("home_currency").notNull().default("USD"),
   preferredLanguage: text("preferred_language").notNull().default("en"),
   interests: jsonb("interests").$type<string[]>().notNull().default([]), // ["cultural", "food", "nature"]
@@ -53,7 +56,7 @@ export const userPreferences = pgTable("user_preferences", {
 export const itineraries = pgTable("itineraries", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull(),
-  countryId: integer("country_id").notNull().references(() => countries.id),
+  cityId: integer("city_id").notNull().references(() => cities.id),
   title: text("title").notNull(),
   startDate: text("start_date").notNull(),
   endDate: text("end_date").notNull(),
@@ -89,7 +92,7 @@ export const translations = pgTable("translations", {
 });
 
 // Insert schemas
-export const insertCountrySchema = createInsertSchema(countries).omit({ id: true });
+export const insertCitySchema = createInsertSchema(cities).omit({ id: true });
 export const insertDestinationSchema = createInsertSchema(destinations).omit({ id: true });
 export const insertRestaurantSchema = createInsertSchema(restaurants).omit({ id: true });
 export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({ id: true, createdAt: true });
@@ -98,7 +101,7 @@ export const insertCurrencyRateSchema = createInsertSchema(currencyRates).omit({
 export const insertTranslationSchema = createInsertSchema(translations).omit({ id: true, createdAt: true });
 
 // Types
-export type Country = typeof countries.$inferSelect;
+export type City = typeof cities.$inferSelect;
 export type Destination = typeof destinations.$inferSelect;
 export type Restaurant = typeof restaurants.$inferSelect;
 export type UserPreferences = typeof userPreferences.$inferSelect;
@@ -106,7 +109,7 @@ export type Itinerary = typeof itineraries.$inferSelect;
 export type CurrencyRate = typeof currencyRates.$inferSelect;
 export type Translation = typeof translations.$inferSelect;
 
-export type InsertCountry = z.infer<typeof insertCountrySchema>;
+export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;
 export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
