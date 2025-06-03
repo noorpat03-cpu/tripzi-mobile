@@ -138,14 +138,52 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-sm text-text-secondary mb-2">
-                Translate text and speech to {selectedCity?.language || "local language"}
+                1. Select languages using the dropdown below
               </div>
               <div 
                 id="google_translate_element"
-                className="min-h-[120px] bg-netflix-black rounded-lg p-3 border border-gray-600"
+                className="min-h-[60px] bg-netflix-black rounded-lg p-3 border border-gray-600"
               ></div>
-              <div className="text-xs text-text-secondary">
-                Select your source language and translate to {selectedCity?.language || "the local language"} for better communication during travel
+              <div className="text-sm text-text-secondary mb-2">
+                2. Type or speak your text in the area below:
+              </div>
+              <Textarea
+                id="translate_input"
+                placeholder="Type your text here to translate... (The page will translate after you select a target language above)"
+                className="netflix-input text-sm min-h-[100px]"
+                rows={4}
+              />
+              <div className="flex items-center space-x-2">
+                <Button 
+                  variant="outline" 
+                  className="bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-500"
+                  onClick={() => {
+                    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+                      const recognition = new SpeechRecognition();
+                      recognition.continuous = false;
+                      recognition.interimResults = false;
+                      recognition.lang = 'en-US';
+                      
+                      recognition.onresult = (event: any) => {
+                        const textarea = document.getElementById('translate_input') as HTMLTextAreaElement;
+                        if (textarea) {
+                          textarea.value = event.results[0][0].transcript;
+                        }
+                      };
+                      
+                      recognition.start();
+                    } else {
+                      alert('Speech recognition not supported in this browser');
+                    }
+                  }}
+                >
+                  <Mic className="h-4 w-4 mr-2" />
+                  Voice Input
+                </Button>
+                <div className="text-xs text-text-secondary flex-1">
+                  Use voice input or type text, then select target language above to translate the entire page
+                </div>
               </div>
             </CardContent>
           </Card>
