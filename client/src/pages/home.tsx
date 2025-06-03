@@ -28,36 +28,44 @@ export default function Home() {
     <div className="min-h-screen bg-netflix-black text-text-primary">
       {/* Header */}
       <header className="bg-netflix-gray shadow-lg sticky top-0 z-50 border-b border-gray-800">
-        <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <h1 className="text-2xl font-bold text-red-600">TravelSmart</h1>
-            <div className="hidden md:flex space-x-6">
-              <Link href="#discover" className="text-text-primary hover:text-red-600 transition-colors">
+        <nav className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-2 sm:space-x-8">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">TravelSmart</h1>
+            <div className="hidden lg:flex space-x-4 xl:space-x-6">
+              <Link href="#discover" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
                 Discover
               </Link>
-              <Link href="#currency" className="text-text-secondary hover:text-red-600 transition-colors">
-                Currency
+              <Link href="#smart-features" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
+                Tools
               </Link>
-              <Link href="#translate" className="text-text-secondary hover:text-red-600 transition-colors">
-                Translate
-              </Link>
-              <Link href="#itinerary" className="text-text-secondary hover:text-red-600 transition-colors">
+              <Link href="#itinerary" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
                 My Trip
               </Link>
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
-            <CountrySelector
-              countries={countries || []}
-              selectedCountryId={selectedCountryId}
-              onCountryChange={setSelectedCountryId}
-            />
-            <Button className="bg-red-600 hover:bg-red-700">
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            <div className="hidden sm:block">
+              <CountrySelector
+                countries={countries || []}
+                selectedCountryId={selectedCountryId}
+                onCountryChange={setSelectedCountryId}
+              />
+            </div>
+            <Button className="bg-red-600 hover:bg-red-700 p-2 sm:px-3 sm:py-2">
               <Menu className="h-4 w-4" />
             </Button>
           </div>
         </nav>
+        
+        {/* Mobile Country Selector */}
+        <div className="sm:hidden px-2 pb-3">
+          <CountrySelector
+            countries={countries || []}
+            selectedCountryId={selectedCountryId}
+            onCountryChange={setSelectedCountryId}
+          />
+        </div>
       </header>
 
       {/* Main Content */}
@@ -70,19 +78,19 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-netflix-gray py-12 border-t border-gray-800">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <h5 className="text-xl font-bold text-red-600 mb-4">TravelSmart</h5>
-              <p className="text-text-secondary text-sm mb-4">
+      <footer className="bg-netflix-gray py-8 sm:py-12 border-t border-gray-800">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <h5 className="text-lg sm:text-xl font-bold text-red-600 mb-3 sm:mb-4">TravelSmart</h5>
+              <p className="text-text-secondary text-sm sm:text-base mb-4 max-w-sm">
                 Your intelligent travel companion for seamless adventures worldwide.
               </p>
             </div>
 
             <div>
-              <h6 className="font-semibold mb-4">Features</h6>
-              <ul className="space-y-2 text-sm text-text-secondary">
+              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Features</h6>
+              <ul className="space-y-2 text-xs sm:text-sm text-text-secondary">
                 <li>Currency Converter</li>
                 <li>Language Translation</li>
                 <li>AI Recommendations</li>
@@ -91,8 +99,8 @@ export default function Home() {
             </div>
 
             <div>
-              <h6 className="font-semibold mb-4">Support</h6>
-              <ul className="space-y-2 text-sm text-text-secondary">
+              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Support</h6>
+              <ul className="space-y-2 text-xs sm:text-sm text-text-secondary">
                 <li>Help Center</li>
                 <li>Contact Us</li>
                 <li>Privacy Policy</li>
@@ -101,19 +109,19 @@ export default function Home() {
             </div>
 
             <div>
-              <h6 className="font-semibold mb-4">Download App</h6>
+              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Download App</h6>
               <div className="space-y-3">
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start text-xs sm:text-sm">
                   Download on App Store
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start text-xs sm:text-sm">
                   Get it on Google Play
                 </Button>
               </div>
             </div>
           </div>
 
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-text-secondary">
+          <div className="border-t border-gray-800 mt-6 sm:mt-8 pt-6 sm:pt-8 text-center text-xs sm:text-sm text-text-secondary">
             <p>&copy; 2024 TravelSmart. All rights reserved. | Powered by AI technology</p>
           </div>
         </div>

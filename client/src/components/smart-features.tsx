@@ -84,11 +84,11 @@ export default function SmartFeatures({ selectedCountry }: SmartFeaturesProps) {
   };
 
   return (
-    <section className="py-16 bg-netflix-gray" id="smart-features">
-      <div className="container mx-auto px-4">
-        <h3 className="section-title">Smart Travel Tools</h3>
+    <section className="py-8 sm:py-12 lg:py-16 bg-netflix-gray" id="smart-features">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-6 sm:mb-8 text-foreground">Smart Travel Tools</h3>
         
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Currency Converter */}
           <Card className="netflix-card bg-card border-gray-600">
             <CardHeader>
@@ -103,36 +103,36 @@ export default function SmartFeatures({ selectedCountry }: SmartFeaturesProps) {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="netflix-input flex-1"
+                  className="netflix-input flex-1 text-sm"
                   placeholder="100"
                 />
-                <span className="text-text-secondary">USD</span>
+                <span className="text-text-secondary text-sm">USD</span>
               </div>
               
               <div className="text-center">
-                <ArrowDown className="text-yellow-500 mx-auto" />
+                <ArrowDown className="text-yellow-500 mx-auto h-4 w-4" />
               </div>
               
               <div className="flex items-center space-x-2">
                 <Input
                   value={convertedAmount}
                   readOnly
-                  className="netflix-input flex-1 text-yellow-500"
+                  className="netflix-input flex-1 text-yellow-500 text-sm"
                   placeholder="0"
                 />
-                <span className="text-text-secondary">
+                <span className="text-text-secondary text-sm">
                   {selectedCountry?.currency || "JPY"}
                 </span>
               </div>
               
               {exchangeRate && (
-                <p className="text-sm text-text-secondary">{exchangeRate}</p>
+                <p className="text-xs sm:text-sm text-text-secondary">{exchangeRate}</p>
               )}
               
               <Button 
                 onClick={handleCurrencyConvert}
                 disabled={currencyMutation.isPending || !selectedCountry}
-                className="w-full netflix-button"
+                className="w-full netflix-button text-sm"
               >
                 {currencyMutation.isPending ? "Converting..." : "Convert"}
               </Button>

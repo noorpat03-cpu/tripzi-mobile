@@ -57,11 +57,11 @@ export default function RestaurantRecommendations({ countryId }: RestaurantRecom
   }
 
   return (
-    <section className="py-16 bg-netflix-gray">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="section-title">Top Restaurants</h3>
-          <div className="flex space-x-2">
+    <section className="py-8 sm:py-12 lg:py-16 bg-netflix-gray">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">Top Restaurants</h3>
+          <div className="flex flex-wrap gap-2">
             {cuisineTypes.map((type) => (
               <Button
                 key={type}
@@ -69,8 +69,8 @@ export default function RestaurantRecommendations({ countryId }: RestaurantRecom
                 variant={selectedCuisine === type ? "default" : "outline"}
                 className={
                   selectedCuisine === type 
-                    ? "bg-red-600 hover:bg-red-700" 
-                    : "bg-card hover:bg-gray-600 border-gray-600"
+                    ? "bg-red-600 hover:bg-red-700 text-xs sm:text-sm" 
+                    : "bg-card hover:bg-gray-600 border-gray-600 text-xs sm:text-sm"
                 }
                 size="sm"
               >
@@ -80,7 +80,7 @@ export default function RestaurantRecommendations({ countryId }: RestaurantRecom
           </div>
         </div>
         
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {restaurants?.map((restaurant: Restaurant) => (
             <Card key={restaurant.id} className="netflix-card bg-card border-gray-600">
               <img 

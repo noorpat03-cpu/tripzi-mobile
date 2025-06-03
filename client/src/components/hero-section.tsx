@@ -42,7 +42,7 @@ export default function HeroSection({ selectedCountry }: HeroSectionProps) {
   };
 
   return (
-    <section className="relative h-screen overflow-hidden">
+    <section className="relative h-[60vh] sm:h-[80vh] lg:h-screen overflow-hidden">
       <div className="absolute inset-0 gradient-overlay z-10"></div>
       <img 
         src={getHeroImage(selectedCountry)}
@@ -50,22 +50,22 @@ export default function HeroSection({ selectedCountry }: HeroSectionProps) {
         className="absolute inset-0 w-full h-full object-cover"
       />
       
-      <div className="relative z-20 container mx-auto px-4 h-full flex items-center">
-        <div className="max-w-2xl animate-slide-up">
-          <h2 className="text-6xl font-bold mb-4">
+      <div className="relative z-20 container mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
+        <div className="max-w-2xl xl:max-w-3xl animate-slide-up">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 leading-tight">
             Discover <span className="text-red-600">{getHeroTitle(selectedCountry)}</span>
           </h2>
-          <p className="text-xl text-text-secondary mb-8">
+          <p className="text-base sm:text-lg md:text-xl lg:text-xl text-text-secondary mb-6 sm:mb-8 leading-relaxed max-w-xl">
             {getHeroDescription(selectedCountry)}
           </p>
           
-          <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-            <Button className="netflix-button">
-              <Play className="h-4 w-4" />
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+            <Button className="netflix-button text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3">
+              <Play className="h-4 w-4 sm:h-5 sm:w-5" />
               Start Planning
             </Button>
-            <Button variant="outline" className="bg-card hover:bg-gray-700 border-gray-600">
-              <Info className="h-4 w-4" />
+            <Button variant="outline" className="bg-card hover:bg-gray-700 border-gray-600 text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3">
+              <Info className="h-4 w-4 sm:h-5 sm:w-5" />
               More Info
             </Button>
           </div>

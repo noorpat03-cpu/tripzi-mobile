@@ -122,14 +122,14 @@ export default function ItineraryPlanner({ countryId }: ItineraryPlannerProps) {
   }
 
   return (
-    <section className="py-16" id="itinerary">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="section-title">Your Itinerary</h3>
+    <section className="py-8 sm:py-12 lg:py-16" id="itinerary">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">Your Itinerary</h3>
           <Button 
             onClick={() => generateItineraryMutation.mutate()}
             disabled={generateItineraryMutation.isPending}
-            className="netflix-button"
+            className="netflix-button text-sm sm:text-base self-start sm:self-auto"
           >
             <Wand2 className="h-4 w-4" />
             {generateItineraryMutation.isPending ? "Generating..." : "Generate Smart Plan"}

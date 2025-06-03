@@ -47,18 +47,18 @@ export default function TopDestinations({ countryId }: TopDestinationsProps) {
   }
 
   return (
-    <section className="py-16" id="discover">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="section-title">Top Destinations</h3>
-          <Button variant="link" className="text-red-600 hover:text-red-400">
+    <section className="py-8 sm:py-12 lg:py-16" id="discover">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">Top Destinations</h3>
+          <Button variant="link" className="text-red-600 hover:text-red-400 text-sm sm:text-base self-start sm:self-auto">
             View All <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
         
-        <div className="flex space-x-6 overflow-x-auto scroll-container pb-4">
+        <div className="flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4">
           {destinations?.map((destination: Destination) => (
-            <Card key={destination.id} className="min-w-80 netflix-card bg-card border-gray-600">
+            <Card key={destination.id} className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0">
               <img 
                 src={destination.imageUrl} 
                 alt={destination.name}
