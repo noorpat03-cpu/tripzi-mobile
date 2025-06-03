@@ -5,34 +5,34 @@ import { z } from "zod";
 import { insertUserPreferencesSchema, insertItinerarySchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Countries
-  app.get("/api/countries", async (req, res) => {
+  // Cities
+  app.get("/api/cities", async (req, res) => {
     try {
-      const countries = await storage.getAllCountries();
-      res.json(countries);
+      const cities = await storage.getAllCities();
+      res.json(cities);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch countries" });
+      res.status(500).json({ message: "Failed to fetch cities" });
     }
   });
 
-  app.get("/api/countries/:id", async (req, res) => {
+  app.get("/api/cities/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const country = await storage.getCountryById(id);
-      if (!country) {
-        return res.status(404).json({ message: "Country not found" });
+      const city = await storage.getCityById(id);
+      if (!city) {
+        return res.status(404).json({ message: "City not found" });
       }
-      res.json(country);
+      res.json(city);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch country" });
+      res.status(500).json({ message: "Failed to fetch city" });
     }
   });
 
   // Destinations
-  app.get("/api/destinations/:countryId", async (req, res) => {
+  app.get("/api/destinations/:cityId", async (req, res) => {
     try {
-      const countryId = parseInt(req.params.countryId);
-      const destinations = await storage.getDestinationsByCountry(countryId);
+      const cityId = parseInt(req.params.cityId);
+      const destinations = await storage.getDestinationsByCity(cityId);
       res.json(destinations);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch destinations" });
@@ -40,16 +40,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Restaurants
-  app.get("/api/restaurants/:countryId", async (req, res) => {
+  app.get("/api/restaurants/:cityId", async (req, res) => {
     try {
-      const countryId = parseInt(req.params.countryId);
+      const cityId = parseInt(req.params.cityId);
       const cuisine = req.query.cuisine as string;
       
       let restaurants;
       if (cuisine && cuisine !== "all") {
-        restaurants = await storage.getRestaurantsByCuisine(countryId, cuisine);
+        restaurants = await storage.getRestaurantsByCuisine(cityId, cuisine);
       } else {
-        restaurants = await storage.getRestaurantsByCountry(countryId);
+        restaurants = await storage.getRestaurantsByCity(cityId);
       }
       
       res.json(restaurants);

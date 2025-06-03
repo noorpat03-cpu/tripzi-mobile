@@ -9,27 +9,28 @@ import {
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Country } from "@shared/schema";
+import type { City } from "@shared/schema";
 
-interface CountrySelectorProps {
-  countries: Country[];
-  selectedCountryId: number;
-  onCountryChange: (countryId: number) => void;
+interface CitySelectorProps {
+  cities: City[];
+  selectedCityId: number;
+  onCityChange: (cityId: number) => void;
 }
 
-export default function CountrySelector({
-  countries,
-  selectedCountryId,
-  onCountryChange,
-}: CountrySelectorProps) {
+export default function CitySelector({
+  cities,
+  selectedCityId,
+  onCityChange,
+}: CitySelectorProps) {
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   
-  const selectedCountry = countries.find(c => c.id === selectedCountryId);
+  const selectedCity = cities.find(c => c.id === selectedCityId);
   
-  const filteredCountries = countries.filter(country =>
-    country.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-    country.code.toLowerCase().includes(searchValue.toLowerCase())
+  const filteredCities = cities.filter(city =>
+    city.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+    city.country.toLowerCase().includes(searchValue.toLowerCase()) ||
+    city.countryCode.toLowerCase().includes(searchValue.toLowerCase())
   );
 
   return (
@@ -41,19 +42,14 @@ export default function CountrySelector({
           aria-expanded={open}
           className="bg-card hover:bg-gray-700 border-gray-600 flex items-center space-x-2 w-full sm:w-auto justify-between"
         >
-          {selectedCountry ? (
+          {selectedCity ? (
             <>
-              <img 
-                src={selectedCountry.flagUrl} 
-                alt={`${selectedCountry.name} flag`} 
-                className="w-5 h-4 rounded object-cover"
-              />
               <span className="text-sm truncate max-w-32 sm:max-w-none">
-                {selectedCountry.name}
+                {selectedCity.name}, {selectedCity.country}
               </span>
             </>
           ) : (
-            <span className="text-sm">Select Country</span>
+            <span className="text-sm">Select City</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>

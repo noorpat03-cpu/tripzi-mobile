@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import CountrySelector from "@/components/country-selector";
+import CitySelector from "@/components/city-selector";
 import HeroSection from "@/components/hero-section";
 import SmartFeatures from "@/components/smart-features";
 import TopDestinations from "@/components/top-destinations";
@@ -12,17 +12,17 @@ import { Link } from "wouter";
 import { Menu } from "lucide-react";
 
 export default function Home() {
-  const [selectedCountryId, setSelectedCountryId] = useState<number>(1); // Default to Japan
+  const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
 
-  const { data: countries } = useQuery({
-    queryKey: ["/api/countries"],
+  const { data: cities } = useQuery({
+    queryKey: ["/api/cities"],
   });
 
   const { data: userPreferences } = useQuery({
     queryKey: ["/api/user/preferences"],
   });
 
-  const selectedCountry = countries?.find((c: any) => c.id === selectedCountryId);
+  const selectedCity = cities?.find((c: any) => c.id === selectedCityId);
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
