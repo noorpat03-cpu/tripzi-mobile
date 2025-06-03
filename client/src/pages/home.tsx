@@ -8,6 +8,7 @@ import TopDestinations from "@/components/top-destinations";
 import RestaurantRecommendations from "@/components/restaurant-recommendations";
 import ItineraryPlanner from "@/components/itinerary-planner";
 import FloatingActionButton from "@/components/floating-action-button";
+import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";
@@ -31,7 +32,10 @@ export default function Home() {
       <header className="bg-netflix-gray shadow-lg sticky top-0 z-50 border-b border-gray-800">
         <nav className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2 sm:space-x-8">
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">Purvice</h1>
+            <div className="flex items-center space-x-2">
+              <PurviceLogo size="md" />
+              <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">Purvice</h1>
+            </div>
             <div className="hidden lg:flex space-x-4 xl:space-x-6">
               <Link href="#discover" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
                 Discover
@@ -86,7 +90,10 @@ export default function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <div className="sm:col-span-2 lg:col-span-1">
-              <h5 className="text-lg sm:text-xl font-bold text-red-600 mb-3 sm:mb-4">Purvice</h5>
+              <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+                <PurviceLogo size="sm" />
+                <h5 className="text-lg sm:text-xl font-bold text-red-600">Purvice</h5>
+              </div>
               <p className="text-text-secondary text-sm sm:text-base mb-4 max-w-sm">
                 Your premium travel companion for discovering authentic experiences and creating personalized itineraries worldwide.
               </p>
