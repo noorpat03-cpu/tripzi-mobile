@@ -10,35 +10,105 @@ export default function HeroSection({ selectedCountry }: HeroSectionProps) {
   const getHeroImage = (country?: Country) => {
     // Map countries to hero images
     const imageMap: Record<string, string> = {
-      'JP': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1920&h=1080&fit=crop',
-      'US': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1920&h=1080&fit=crop',
+      'AF': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&h=1080&fit=crop',
+      'AL': 'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=1920&h=1080&fit=crop',
+      'DZ': 'https://images.unsplash.com/photo-1585332146755-6ba2e2a8f95a?w=1920&h=1080&fit=crop',
+      'AR': 'https://images.unsplash.com/photo-1589909202802-8b4392e4b00c?w=1920&h=1080&fit=crop',
+      'AM': 'https://images.unsplash.com/photo-1578922749705-5f4d8f06e504?w=1920&h=1080&fit=crop',
+      'AU': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'AT': 'https://images.unsplash.com/photo-1516550893923-42d28e5677af?w=1920&h=1080&fit=crop',
+      'AZ': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'BH': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
+      'BD': 'https://images.unsplash.com/photo-1567450285134-d3b3b60932b0?w=1920&h=1080&fit=crop',
+      'BE': 'https://images.unsplash.com/photo-1559113202-c916b8e44373?w=1920&h=1080&fit=crop',
+      'BR': 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1920&h=1080&fit=crop',
+      'BG': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'KH': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&h=1080&fit=crop',
+      'CA': 'https://images.unsplash.com/photo-1517935706615-2717063c2225?w=1920&h=1080&fit=crop',
+      'CL': 'https://images.unsplash.com/photo-1519452634681-8b55e1f70c7e?w=1920&h=1080&fit=crop',
+      'CN': 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1920&h=1080&fit=crop',
+      'CO': 'https://images.unsplash.com/photo-1601980628203-7c8a4ee83b38?w=1920&h=1080&fit=crop',
+      'HR': 'https://images.unsplash.com/photo-1512753360435-329c4302a44f?w=1920&h=1080&fit=crop',
+      'CZ': 'https://images.unsplash.com/photo-1541849546-216549ae216d?w=1920&h=1080&fit=crop',
+      'DK': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1920&h=1080&fit=crop',
+      'EG': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'EE': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'FI': 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=1920&h=1080&fit=crop',
       'FR': 'https://images.unsplash.com/photo-1502602898536-47ad22581b52?w=1920&h=1080&fit=crop',
-      'GB': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1920&h=1080&fit=crop'
+      'GE': 'https://images.unsplash.com/photo-1578922749705-5f4d8f06e504?w=1920&h=1080&fit=crop',
+      'DE': 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=1920&h=1080&fit=crop',
+      'GH': 'https://images.unsplash.com/photo-1573160813959-df65f7c6f0b8?w=1920&h=1080&fit=crop',
+      'GR': 'https://images.unsplash.com/photo-1555993539-1732b0258235?w=1920&h=1080&fit=crop',
+      'HU': 'https://images.unsplash.com/photo-1541849546-216549ae216d?w=1920&h=1080&fit=crop',
+      'IS': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'IN': 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1920&h=1080&fit=crop',
+      'ID': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1920&h=1080&fit=crop',
+      'IR': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'IQ': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'IE': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'IL': 'https://images.unsplash.com/photo-1509973160555-8a1dd4d4ba74?w=1920&h=1080&fit=crop',
+      'IT': 'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=1920&h=1080&fit=crop',
+      'JP': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1920&h=1080&fit=crop',
+      'JO': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'KZ': 'https://images.unsplash.com/photo-1578922749705-5f4d8f06e504?w=1920&h=1080&fit=crop',
+      'KE': 'https://images.unsplash.com/photo-1573160813959-df65f7c6f0b8?w=1920&h=1080&fit=crop',
+      'KR': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1920&h=1080&fit=crop',
+      'KW': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
+      'LV': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'LB': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'LT': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'LU': 'https://images.unsplash.com/photo-1559113202-c916b8e44373?w=1920&h=1080&fit=crop',
+      'MY': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1920&h=1080&fit=crop',
+      'MX': 'https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=1920&h=1080&fit=crop',
+      'MA': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
+      'NL': 'https://images.unsplash.com/photo-1559113202-c916b8e44373?w=1920&h=1080&fit=crop',
+      'NZ': 'https://images.unsplash.com/photo-1507699622108-4be3abd695ad?w=1920&h=1080&fit=crop',
+      'NG': 'https://images.unsplash.com/photo-1573160813959-df65f7c6f0b8?w=1920&h=1080&fit=crop',
+      'NO': 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=1920&h=1080&fit=crop',
+      'OM': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
+      'PK': 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1920&h=1080&fit=crop',
+      'PE': 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1920&h=1080&fit=crop',
+      'PH': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1920&h=1080&fit=crop',
+      'PL': 'https://images.unsplash.com/photo-1541849546-216549ae216d?w=1920&h=1080&fit=crop',
+      'PT': 'https://images.unsplash.com/photo-1555993539-1732b0258235?w=1920&h=1080&fit=crop',
+      'QA': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
+      'RO': 'https://images.unsplash.com/photo-1541849546-216549ae216d?w=1920&h=1080&fit=crop',
+      'RU': 'https://images.unsplash.com/photo-1520637836862-4d197d17c13a?w=1920&h=1080&fit=crop',
+      'SA': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
+      'SG': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1920&h=1080&fit=crop',
+      'SK': 'https://images.unsplash.com/photo-1541849546-216549ae216d?w=1920&h=1080&fit=crop',
+      'SI': 'https://images.unsplash.com/photo-1512753360435-329c4302a44f?w=1920&h=1080&fit=crop',
+      'ZA': 'https://images.unsplash.com/photo-1563524788542-621a7ad20b4b?w=1920&h=1080&fit=crop',
+      'ES': 'https://images.unsplash.com/photo-1543785734-4b6e564642f8?w=1920&h=1080&fit=crop',
+      'LK': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1920&h=1080&fit=crop',
+      'SE': 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=1920&h=1080&fit=crop',
+      'CH': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+      'TW': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1920&h=1080&fit=crop',
+      'TH': 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1920&h=1080&fit=crop',
+      'TR': 'https://images.unsplash.com/photo-1512753360435-329c4302a44f?w=1920&h=1080&fit=crop',
+      'UA': 'https://images.unsplash.com/photo-1520637836862-4d197d17c13a?w=1920&h=1080&fit=crop',
+      'AE': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
+      'GB': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1920&h=1080&fit=crop',
+      'US': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1920&h=1080&fit=crop',
+      'UY': 'https://images.unsplash.com/photo-1589909202802-8b4392e4b00c?w=1920&h=1080&fit=crop',
+      'VE': 'https://images.unsplash.com/photo-1589909202802-8b4392e4b00c?w=1920&h=1080&fit=crop',
+      'VN': 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=1920&h=1080&fit=crop',
+      'ZW': 'https://images.unsplash.com/photo-1573160813959-df65f7c6f0b8?w=1920&h=1080&fit=crop'
     };
     
     return imageMap[country?.code || 'JP'] || imageMap['JP'];
   };
 
   const getHeroTitle = (country?: Country) => {
-    const titleMap: Record<string, string> = {
-      'JP': 'Tokyo',
-      'US': 'New York',
-      'FR': 'Paris',
-      'GB': 'London'
-    };
-    
-    return titleMap[country?.code || 'JP'] || 'Tokyo';
+    return country?.name || 'Discover the World';
   };
 
   const getHeroDescription = (country?: Country) => {
-    const descMap: Record<string, string> = {
-      'JP': 'Experience the perfect blend of tradition and innovation. Get personalized recommendations, currency rates, and instant translations.',
-      'US': 'Discover the city that never sleeps. From iconic landmarks to hidden gems, explore everything with smart travel tools.',
-      'FR': 'The city of lights awaits. Navigate effortlessly with real-time translation, currency conversion, and AI recommendations.',
-      'GB': 'Explore royal history and modern culture. Your intelligent companion for seamless London adventures.'
-    };
+    if (!country) {
+      return 'Your intelligent travel companion for seamless adventures worldwide. Get personalized recommendations, currency rates, and instant translations.';
+    }
     
-    return descMap[country?.code || 'JP'] || descMap['JP'];
+    return `Explore ${country.name} with confidence. Get real-time currency conversion to ${country.currency}, instant translation to ${country.language}, and AI-powered recommendations for the best destinations and restaurants.`;
   };
 
   return (
