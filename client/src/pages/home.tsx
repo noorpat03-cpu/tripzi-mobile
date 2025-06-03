@@ -46,10 +46,10 @@ export default function Home() {
 
           <div className="flex items-center space-x-2 sm:space-x-4">
             <div className="hidden sm:block">
-              <CountrySelector
-                countries={countries || []}
-                selectedCountryId={selectedCountryId}
-                onCountryChange={setSelectedCountryId}
+              <CitySelector
+                cities={cities || []}
+                selectedCityId={selectedCityId}
+                onCityChange={setSelectedCityId}
               />
             </div>
             <Button className="bg-red-600 hover:bg-red-700 p-2 sm:px-3 sm:py-2">
@@ -58,23 +58,23 @@ export default function Home() {
           </div>
         </nav>
         
-        {/* Mobile Country Selector */}
+        {/* Mobile City Selector */}
         <div className="sm:hidden px-2 pb-3">
-          <CountrySelector
-            countries={countries || []}
-            selectedCountryId={selectedCountryId}
-            onCountryChange={setSelectedCountryId}
+          <CitySelector
+            cities={cities || []}
+            selectedCityId={selectedCityId}
+            onCityChange={setSelectedCityId}
           />
         </div>
       </header>
 
       {/* Main Content */}
       <main>
-        <HeroSection selectedCountry={selectedCountry} />
-        <SmartFeatures selectedCountry={selectedCountry} />
-        <TopDestinations countryId={selectedCountryId} />
-        <RestaurantRecommendations countryId={selectedCountryId} />
-        <ItineraryPlanner countryId={selectedCountryId} />
+        <HeroSection selectedCity={selectedCity} />
+        <SmartFeatures selectedCity={selectedCity} />
+        <TopDestinations cityId={selectedCityId} />
+        <RestaurantRecommendations cityId={selectedCityId} />
+        <ItineraryPlanner cityId={selectedCityId} />
       </main>
 
       {/* Footer */}

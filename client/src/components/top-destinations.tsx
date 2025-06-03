@@ -6,13 +6,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Destination } from "@shared/schema";
 
 interface TopDestinationsProps {
-  countryId: number;
+  cityId: number;
 }
 
-export default function TopDestinations({ countryId }: TopDestinationsProps) {
+export default function TopDestinations({ cityId }: TopDestinationsProps) {
   const { data: destinations, isLoading } = useQuery({
-    queryKey: ["/api/destinations", countryId],
-    queryFn: () => fetch(`/api/destinations/${countryId}`).then(res => res.json()),
+    queryKey: ["/api/destinations", cityId],
+    queryFn: () => fetch(`/api/destinations/${cityId}`).then(res => res.json()),
   });
 
   if (isLoading) {

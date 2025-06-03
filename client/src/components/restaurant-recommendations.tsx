@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Restaurant } from "@shared/schema";
 
 interface RestaurantRecommendationsProps {
-  countryId: number;
+  cityId: number;
 }
 
 export default function RestaurantRecommendations({ countryId }: RestaurantRecommendationsProps) {
