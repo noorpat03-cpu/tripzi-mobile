@@ -9,10 +9,10 @@ import { useToast } from "@/hooks/use-toast";
 import type { Itinerary } from "@shared/schema";
 
 interface ItineraryPlannerProps {
-  countryId: number;
+  cityId: number;
 }
 
-export default function ItineraryPlanner({ countryId }: ItineraryPlannerProps) {
+export default function ItineraryPlanner({ cityId }: ItineraryPlannerProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -21,13 +21,13 @@ export default function ItineraryPlanner({ countryId }: ItineraryPlannerProps) {
   });
 
   const { data: destinations } = useQuery({
-    queryKey: ["/api/destinations", countryId],
-    queryFn: () => fetch(`/api/destinations/${countryId}`).then(res => res.json()),
+    queryKey: ["/api/destinations", cityId],
+    queryFn: () => fetch(`/api/destinations/${cityId}`).then(res => res.json()),
   });
 
   const { data: restaurants } = useQuery({
-    queryKey: ["/api/restaurants", countryId],
-    queryFn: () => fetch(`/api/restaurants/${countryId}`).then(res => res.json()),
+    queryKey: ["/api/restaurants", cityId],
+    queryFn: () => fetch(`/api/restaurants/${cityId}`).then(res => res.json()),
   });
 
   const generateItineraryMutation = useMutation({
@@ -67,7 +67,7 @@ export default function ItineraryPlanner({ countryId }: ItineraryPlannerProps) {
       ];
 
       const itineraryData = {
-        countryId,
+        cityId,
         title: "My Tokyo Adventure",
         startDate: "2024-03-15",
         endDate: "2024-03-17",

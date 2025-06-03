@@ -1,34 +1,77 @@
 import { Button } from "@/components/ui/button";
 import { Play, Info } from "lucide-react";
-import type { Country } from "@shared/schema";
+import type { City } from "@shared/schema";
 
 interface HeroSectionProps {
-  selectedCountry?: Country;
+  selectedCity?: City;
 }
 
-export default function HeroSection({ selectedCountry }: HeroSectionProps) {
-  const getHeroImage = (country?: Country) => {
-    // Map countries to hero images
-    const imageMap: Record<string, string> = {
-      'AF': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&h=1080&fit=crop',
-      'AL': 'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=1920&h=1080&fit=crop',
-      'DZ': 'https://images.unsplash.com/photo-1585332146755-6ba2e2a8f95a?w=1920&h=1080&fit=crop',
-      'AR': 'https://images.unsplash.com/photo-1589909202802-8b4392e4b00c?w=1920&h=1080&fit=crop',
-      'AM': 'https://images.unsplash.com/photo-1578922749705-5f4d8f06e504?w=1920&h=1080&fit=crop',
-      'AU': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
-      'AT': 'https://images.unsplash.com/photo-1516550893923-42d28e5677af?w=1920&h=1080&fit=crop',
-      'AZ': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',
-      'BH': 'https://images.unsplash.com/photo-1578508065815-ee0ea8ba0ef5?w=1920&h=1080&fit=crop',
-      'BD': 'https://images.unsplash.com/photo-1567450285134-d3b3b60932b0?w=1920&h=1080&fit=crop',
-      'BE': 'https://images.unsplash.com/photo-1559113202-c916b8e44373?w=1920&h=1080&fit=crop',
-      'BR': 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1920&h=1080&fit=crop',
-      'BG': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
-      'KH': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&h=1080&fit=crop',
-      'CA': 'https://images.unsplash.com/photo-1517935706615-2717063c2225?w=1920&h=1080&fit=crop',
-      'CL': 'https://images.unsplash.com/photo-1519452634681-8b55e1f70c7e?w=1920&h=1080&fit=crop',
-      'CN': 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1920&h=1080&fit=crop',
-      'CO': 'https://images.unsplash.com/photo-1601980628203-7c8a4ee83b38?w=1920&h=1080&fit=crop',
-      'HR': 'https://images.unsplash.com/photo-1512753360435-329c4302a44f?w=1920&h=1080&fit=crop',
+export default function HeroSection({ selectedCity }: HeroSectionProps) {
+  const getHeroImage = (city?: City) => {
+    if (city?.imageUrl) {
+      return city.imageUrl;
+    }
+    
+    // Default fallback image
+    return 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop';
+  };
+
+  const getHeroTitle = (city?: City) => {
+    if (city) {
+      return `Discover ${city.name}`;
+    }
+    return "Discover Your Next Adventure";
+  };
+
+  const getHeroDescription = (city?: City) => {
+    if (city?.description) {
+      return city.description;
+    }
+    return "Experience the world with our intelligent travel companion. Get personalized recommendations, instant translations, and smart itinerary planning.";
+  };
+
+  return (
+    <section className="relative h-screen flex items-center justify-center overflow-hidden">
+      {/* Background Image */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url('${getHeroImage(selectedCity)}')`,
+        }}
+      >
+        <div className="absolute inset-0 bg-black/50" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 text-center text-white px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold mb-6 tracking-tight">
+          {getHeroTitle(selectedCity)}
+        </h1>
+        <p className="text-lg sm:text-xl lg:text-2xl mb-8 max-w-3xl mx-auto leading-relaxed opacity-90">
+          {getHeroDescription(selectedCity)}
+        </p>
+        
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <Button 
+            size="lg" 
+            className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-lg font-semibold min-w-[200px]"
+          >
+            <Play className="mr-2 h-5 w-5" />
+            Start Exploring
+          </Button>
+          <Button 
+            variant="outline" 
+            size="lg"
+            className="border-white text-white hover:bg-white hover:text-black px-8 py-3 text-lg font-semibold min-w-[200px]"
+          >
+            <Info className="mr-2 h-5 w-5" />
+            Learn More
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
       'CZ': 'https://images.unsplash.com/photo-1541849546-216549ae216d?w=1920&h=1080&fit=crop',
       'DK': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1920&h=1080&fit=crop',
       'EG': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=1920&h=1080&fit=crop',

@@ -10,15 +10,15 @@ interface RestaurantRecommendationsProps {
   cityId: number;
 }
 
-export default function RestaurantRecommendations({ countryId }: RestaurantRecommendationsProps) {
+export default function RestaurantRecommendations({ cityId }: RestaurantRecommendationsProps) {
   const [selectedCuisine, setSelectedCuisine] = useState("all");
   
   const { data: restaurants, isLoading } = useQuery({
-    queryKey: ["/api/restaurants", countryId, selectedCuisine],
+    queryKey: ["/api/restaurants", cityId, selectedCuisine],
     queryFn: () => {
       const url = selectedCuisine === "all" 
-        ? `/api/restaurants/${countryId}` 
-        : `/api/restaurants/${countryId}?cuisine=${selectedCuisine}`;
+        ? `/api/restaurants/${cityId}` 
+        : `/api/restaurants/${cityId}?cuisine=${selectedCuisine}`;
       return fetch(url).then(res => res.json());
     },
   });
