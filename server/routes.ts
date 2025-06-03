@@ -34,14 +34,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const cityId = parseInt(req.params.cityId);
       
-      // Get city info to fetch from Google Places API
-      const city = await storage.getCityById(cityId);
-      if (!city) {
-        return res.status(404).json({ message: "City not found" });
-      }
+      // First check if we have cached destinations
+      let destinations = await storage.getDestinationsByCity(cityId);
+      
+      if (destinations.length === 0) {
+        // Get city info to fetch from Google Places API
+        const city = await storage.getCityById(cityId);
+        if (!city) {
+          return res.status(404).json({ message: "City not found" });
+        }
 
-      // Fetch authentic destinations from Google Places API
-      const destinations = await fetchDestinationsForCity(city.name, cityId);
+        // Fetch and store authentic destinations from Google Places API
+        const newDestinations = await fetchDestinationsForCity(city.name, cityId);
+        
+        // Store destinations in database
+        for (const destination of newDestinations) {
+          await storage.createDestination(destination);
+        }
+        
+        destinations = await storage.getDestinationsByCity(cityId);
+      }
+      
       res.json(destinations);
     } catch (error) {
       console.error('Destinations API error:', error);
