@@ -112,21 +112,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid amount" });
       }
 
-      const rate = await storage.getCurrencyRate(from as string, to as string);
-      if (!rate) {
-        return res.status(404).json({ message: "Exchange rate not found" });
+      // Fetch real exchange rates from exchangerate-api.com (free tier)
+      const apiUrl = `https://api.exchangerate-api.com/v4/latest/${from}`;
+      
+      try {
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+        
+        if (!data.rates || !data.rates[to as string]) {
+          return res.status(404).json({ message: "Currency not supported" });
+        }
+        
+        const rate = data.rates[to as string];
+        const convertedAmount = amountNum * rate;
+        
+        // Cache the rate in database for future use
+        await storage.createOrUpdateCurrencyRate({
+          baseCurrency: from as string,
+          targetCurrency: to as string,
+          rate: rate
+        });
+        
+        res.json({
+          from: from as string,
+          to: to as string,
+          amount: amountNum,
+          convertedAmount,
+          rate: rate,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (fetchError) {
+        // Fallback to cached rate if API fails
+        const cachedRate = await storage.getCurrencyRate(from as string, to as string);
+        if (cachedRate) {
+          const convertedAmount = amountNum * cachedRate.rate;
+          res.json({
+            from: from as string,
+            to: to as string,
+            amount: amountNum,
+            convertedAmount,
+            rate: cachedRate.rate,
+            updatedAt: cachedRate.updatedAt
+          });
+        } else {
+          return res.status(503).json({ message: "Currency conversion service temporarily unavailable" });
+        }
       }
-
-      const convertedAmount = amountNum * rate.rate;
-      res.json({
-        from: from as string,
-        to: to as string,
-        amount: amountNum,
-        convertedAmount,
-        rate: rate.rate,
-        updatedAt: rate.updatedAt
-      });
     } catch (error) {
+      console.error('Currency conversion error:', error);
       res.status(500).json({ message: "Failed to convert currency" });
     }
   });

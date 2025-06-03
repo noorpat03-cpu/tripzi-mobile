@@ -7,13 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowDown, RotateCcw, Mic, Zap } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Country } from "@shared/schema";
+import type { City } from "@shared/schema";
 
 interface SmartFeaturesProps {
-  selectedCountry?: Country;
+  selectedCity?: City;
 }
 
-export default function SmartFeatures({ selectedCountry }: SmartFeaturesProps) {
+export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   const [amount, setAmount] = useState("100");
   const [convertedAmount, setConvertedAmount] = useState("");
   const [exchangeRate, setExchangeRate] = useState("");
@@ -64,22 +64,22 @@ export default function SmartFeatures({ selectedCountry }: SmartFeaturesProps) {
   });
 
   const handleCurrencyConvert = () => {
-    if (!selectedCountry || !amount) return;
+    if (!selectedCity || !amount) return;
     
     currencyMutation.mutate({
       from: "USD",
-      to: selectedCountry.currency,
+      to: selectedCity.currency,
       amount,
     });
   };
 
   const handleTranslate = () => {
-    if (!sourceText.trim() || !selectedCountry) return;
+    if (!sourceText.trim() || !selectedCity) return;
     
     translationMutation.mutate({
       text: sourceText,
       sourceLang: "en",
-      targetLang: selectedCountry.language.toLowerCase(),
+      targetLang: selectedCity.language.toLowerCase(),
     });
   };
 
@@ -121,7 +121,7 @@ export default function SmartFeatures({ selectedCountry }: SmartFeaturesProps) {
                   placeholder="0"
                 />
                 <span className="text-text-secondary text-sm">
-                  {selectedCountry?.currency || "JPY"}
+                  {selectedCity?.currency || "JPY"}
                 </span>
               </div>
               
@@ -131,7 +131,7 @@ export default function SmartFeatures({ selectedCountry }: SmartFeaturesProps) {
               
               <Button 
                 onClick={handleCurrencyConvert}
-                disabled={currencyMutation.isPending || !selectedCountry}
+                disabled={currencyMutation.isPending || !selectedCity}
                 className="w-full netflix-button text-sm"
               >
                 {currencyMutation.isPending ? "Converting..." : "Convert"}
