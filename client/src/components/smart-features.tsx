@@ -14,7 +14,7 @@ interface SmartFeaturesProps {
 }
 
 export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
-  const [amount, setAmount] = useState("100");
+  const [amount, setAmount] = useState("1");
   const [convertedAmount, setConvertedAmount] = useState("");
   const [exchangeRate, setExchangeRate] = useState("");
   const [sourceText, setSourceText] = useState("");
@@ -104,7 +104,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="netflix-input flex-1 text-sm"
-                  placeholder="100"
+                  placeholder="1"
                 />
                 <span className="text-text-secondary text-sm">USD</span>
               </div>

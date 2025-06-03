@@ -173,39 +173,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Missing required fields: text, sourceLang, targetLang" });
       }
 
-      // Check if translation already exists
+      // Check if translation already exists in cache
       let translation = await storage.getTranslation(text, sourceLang, targetLang);
       
       if (!translation) {
-        // Mock translation logic - in real app, integrate with Google Translate API
-        const mockTranslations: Record<string, string> = {
-          "hello": "こんにちは",
-          "where is the nearest station?": "最寄りの駅はどこですか？",
-          "thank you": "ありがとうございます",
-          "how much does this cost?": "これはいくらですか？",
-          "excuse me": "すみません",
-          "i don't understand": "わかりません",
-          "can you help me?": "手伝ってもらえますか？",
-          "where is the bathroom?": "トイレはどこですか？"
-        };
+        // Use Google Translate API for real translation
+        const apiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
+        if (!apiKey) {
+          return res.status(503).json({ message: "Translation service not configured" });
+        }
 
-        const translatedText = mockTranslations[text.toLowerCase()] || `[Translated: ${text}]`;
-        
-        translation = await storage.createTranslation({
+        try {
+          const translateUrl = `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`;
+          const response = await fetch(translateUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              q: text,
+              source: sourceLang,
+              target: targetLang,
+              format: 'text'
+            })
+          });
+
+          const data = await response.json();
+          console.log('Google Translate API response:', data);
+          
+          if (!response.ok) {
+            console.error('Google Translate API error:', data);
+            throw new Error(`API error: ${data.error?.message || 'Unknown error'}`);
+          }
+
+          const translatedText = data.data.translations[0].translatedText;
+
+          // Cache the translation
+          translation = await storage.createTranslation({
+            sourceText: text,
+            sourceLang,
+            targetLang,
+            translatedText
+          });
+
+          res.json({
+            sourceText: text,
+            translatedText,
+            sourceLang,
+            targetLang
+          });
+        } catch (fetchError) {
+          console.error('Translation API error:', fetchError);
+          // Fallback to basic translations for common phrases
+          const basicTranslations: Record<string, Record<string, string>> = {
+            "hello": { "ja": "こんにちは", "es": "hola", "fr": "bonjour", "de": "hallo", "ar": "مرحبا" },
+            "thank you": { "ja": "ありがとう", "es": "gracias", "fr": "merci", "de": "danke", "ar": "شكرا" },
+            "how much does this cost?": { "ja": "これはいくらですか？", "es": "¿cuánto cuesta esto?", "fr": "combien ça coûte?", "de": "was kostet das?", "ar": "كم سعر هذا؟" },
+            "excuse me": { "ja": "すみません", "es": "disculpe", "fr": "excusez-moi", "de": "entschuldigung", "ar": "المعذرة" },
+            "where is the bathroom?": { "ja": "トイレはどこですか？", "es": "¿dónde está el baño?", "fr": "où sont les toilettes?", "de": "wo ist die toilette?", "ar": "أين دورة المياه؟" }
+          };
+
+          const translatedText = basicTranslations[text.toLowerCase()]?.[targetLang] || `[Translation unavailable: ${text}]`;
+          
+          translation = await storage.createTranslation({
+            sourceText: text,
+            sourceLang,
+            targetLang,
+            translatedText
+          });
+
+          res.json({
+            sourceText: text,
+            translatedText,
+            sourceLang,
+            targetLang
+          });
+        }
+      } else {
+        // Use cached translation
+        res.json({
           sourceText: text,
+          translatedText: translation.translatedText,
           sourceLang,
-          targetLang,
-          translatedText
+          targetLang
         });
       }
-
-      res.json({
-        originalText: text,
-        translatedText: translation.translatedText,
-        sourceLang,
-        targetLang
-      });
     } catch (error) {
+      console.error('Translation error:', error);
       res.status(500).json({ message: "Failed to translate text" });
     }
   });
