@@ -32,9 +32,10 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       (window as any).googleTranslateElementInit = () => {
         new (window as any).google.translate.TranslateElement({
           pageLanguage: 'en',
-          includedLanguages: 'en,ja,es,fr,de,ar,zh,ko,pt,ru,it,nl,sv,da,no,fi',
+          includedLanguages: 'en,ja,es,fr,de,ar,zh,ko,pt,ru,it,nl,sv,da,no,fi,hi,th,vi,tr,pl,cs,hu,ro,bg,hr,sk,sl,et,lv,lt,mt',
           layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false
+          autoDisplay: false,
+          multilanguagePage: true
         }, 'google_translate_element');
       };
     }
