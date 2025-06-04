@@ -190,14 +190,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let translation = await storage.getTranslation(text, sourceLang, targetLang);
       
       if (!translation) {
-        // Use Google Translate API for real translation
-        const apiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
-        if (!apiKey) {
-          return res.status(503).json({ message: "Translation service not configured" });
-        }
-
+        // Use LibreTranslate free service
         try {
-          const translateUrl = `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`;
+          const translateUrl = 'https://libretranslate.de/translate';
           const response = await fetch(translateUrl, {
             method: 'POST',
             headers: {
@@ -212,14 +207,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
 
           const data = await response.json();
-          console.log('Google Translate API response:', data);
           
           if (!response.ok) {
-            console.error('Google Translate API error:', data);
-            throw new Error(`API error: ${data.error?.message || 'Unknown error'}`);
+            throw new Error(`Translation error: ${data.error || 'Unknown error'}`);
           }
 
-          const translatedText = data.data.translations[0].translatedText;
+          const translatedText = data.translatedText;
 
           // Cache the translation
           translation = await storage.createTranslation({
