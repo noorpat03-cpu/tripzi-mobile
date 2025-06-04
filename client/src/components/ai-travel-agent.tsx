@@ -20,7 +20,8 @@ import {
   MicOff,
   Volume2,
   VolumeX,
-  Radio
+  Radio,
+  ChevronDown
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -64,8 +65,10 @@ export default function AITravelAgent() {
   const [isVoiceMode, setIsVoiceMode] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
+  const [autoScroll, setAutoScroll] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContentRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   const languages = [
     "English", "Spanish", "French", "German", "Italian", 
@@ -73,12 +76,20 @@ export default function AITravelAgent() {
   ];
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (autoScroll && messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const container = e.currentTarget;
+    const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 50;
+    setAutoScroll(isNearBottom);
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, autoScroll]);
 
   // Initialize voice recording
   useEffect(() => {
@@ -401,7 +412,7 @@ export default function AITravelAgent() {
         <div className="max-w-5xl mx-auto">
 
           {/* Main Chat Interface */}
-          <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden h-[700px] flex flex-col">
+          <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden min-h-[600px] max-h-[80vh] flex flex-col">
             <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
@@ -530,7 +541,11 @@ export default function AITravelAgent() {
                   )}
 
                   {/* Messages */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  <div 
+                    ref={messagesContainerRef}
+                    className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0"
+                    onScroll={handleScroll}
+                  >
                     {messages.map((message, index) => (
                       <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[80%] rounded-lg px-4 py-3 ${
@@ -566,6 +581,22 @@ export default function AITravelAgent() {
                     )}
                     <div ref={messagesEndRef} />
                   </div>
+
+                  {/* Scroll to bottom button */}
+                  {!autoScroll && (
+                    <div className="absolute bottom-20 right-4">
+                      <Button
+                        onClick={() => {
+                          setAutoScroll(true);
+                          scrollToBottom();
+                        }}
+                        size="sm"
+                        className="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
 
                   {/* Input Area */}
                   <div className="border-t border-gray-200 dark:border-gray-700 p-4">
