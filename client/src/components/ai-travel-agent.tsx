@@ -6,23 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Bot, 
-  User, 
   Send, 
-  Sparkles, 
   Globe, 
   MessageSquare, 
   RefreshCw,
-  Plane,
-  Calendar,
-  MapPin,
-  DollarSign,
   ArrowLeft,
-  Home,
-  Mic,
-  MicOff,
-  Volume2,
-  VolumeX
+  Home
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -60,11 +49,7 @@ export default function AITravelAgent() {
   const [input, setInput] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [isStarted, setIsStarted] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
 
   const languages = [
     "English", "Spanish", "French", "German", "Italian", 
@@ -79,56 +64,6 @@ export default function AITravelAgent() {
     scrollToBottom();
   }, [messages]);
 
-  // Initialize speech recognition
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        setSpeechSupported(true);
-        recognitionRef.current = new SpeechRecognition();
-        recognitionRef.current.continuous = false;
-        recognitionRef.current.interimResults = false;
-        
-        recognitionRef.current.onstart = () => setIsListening(true);
-        recognitionRef.current.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          setInput(transcript);
-          setIsListening(false);
-        };
-        recognitionRef.current.onerror = () => setIsListening(false);
-        recognitionRef.current.onend = () => setIsListening(false);
-      }
-    }
-  }, []);
-
-  const speakMessage = (text: string) => {
-    if ('speechSynthesis' in window && !isSpeaking) {
-      window.speechSynthesis.cancel();
-      const cleanText = text.replace(/\*\*/g, '').replace(/[•\-]/g, '');
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
-      utterance.volume = 0.8;
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
-  const startListening = () => {
-    if (recognitionRef.current && speechSupported) {
-      recognitionRef.current.start();
-    }
-  };
-
-  const stopSpeaking = () => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    }
-  };
-
   const startConversationMutation = useMutation({
     mutationFn: async (language: string) => {
       const response = await apiRequest("POST", "/api/travel-agent/start", { language });
@@ -142,7 +77,6 @@ export default function AITravelAgent() {
         timestamp: new Date()
       }]);
       setIsStarted(true);
-      speakMessage(message);
     },
     onError: () => {
       setMessages([{
@@ -165,7 +99,6 @@ export default function AITravelAgent() {
         content: message,
         timestamp: new Date()
       }]);
-      speakMessage(message);
     },
     onError: () => {
       setMessages(prev => [...prev, {
@@ -214,21 +147,29 @@ export default function AITravelAgent() {
   };
 
   const formatMessage = (content: string) => {
-    const lines = content.split('\n');
-    return lines.map((line, index) => {
-      if (line.startsWith('**') && line.endsWith('**')) {
-        return <div key={index} className="font-semibold text-gray-800 dark:text-gray-100 mt-3 mb-2">{line.slice(2, -2)}</div>;
-      }
-      if (line.startsWith('- ') || line.startsWith('• ')) {
-        return <div key={index} className="ml-4 text-gray-700 dark:text-gray-200">• {line.slice(2)}</div>;
-      }
-      if (line.match(/^\d+\./)) {
-        return <div key={index} className="ml-4 text-gray-700 dark:text-gray-200 mt-1">{line}</div>;
-      }
-      if (line.trim() === '') {
-        return <div key={index} className="h-2"></div>;
-      }
-      return <div key={index} className="text-gray-700 dark:text-gray-200">{line}</div>;
+    // Split into paragraphs and format naturally
+    const paragraphs = content.split('\n\n');
+    return paragraphs.map((paragraph, paragraphIndex) => {
+      const lines = paragraph.split('\n');
+      return (
+        <div key={paragraphIndex} className={paragraphIndex > 0 ? "mt-4" : ""}>
+          {lines.map((line, lineIndex) => {
+            if (line.startsWith('**') && line.endsWith('**')) {
+              return <div key={lineIndex} className="font-semibold text-gray-800 dark:text-gray-100 mb-2">{line.slice(2, -2)}</div>;
+            }
+            if (line.startsWith('- ') || line.startsWith('• ')) {
+              return <div key={lineIndex} className="ml-4 text-gray-700 dark:text-gray-200 mb-1">• {line.slice(2)}</div>;
+            }
+            if (line.match(/^\d+\./)) {
+              return <div key={lineIndex} className="ml-4 text-gray-700 dark:text-gray-200 mb-1">{line}</div>;
+            }
+            if (line.trim() === '') {
+              return null;
+            }
+            return <div key={lineIndex} className="text-gray-700 dark:text-gray-200 leading-relaxed">{line}</div>;
+          })}
+        </div>
+      );
     });
   };
 
@@ -364,17 +305,11 @@ export default function AITravelAgent() {
                     <div className="flex space-x-2">
                       <Input
                         value={input}
-                        onChange={(e) => {
-                          setInput(e.target.value);
-                          // Stop speaking when user starts typing
-                          if (e.target.value && isSpeaking) {
-                            stopSpeaking();
-                          }
-                        }}
+                        onChange={(e) => setInput(e.target.value)}
                         onKeyPress={handleKeyPress}
                         placeholder="Type your message..."
                         className="flex-1 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 focus:border-blue-500 focus:ring-blue-500"
-                        disabled={false}
+                        disabled={chatMutation.isPending}
                       />
                       
                       <Button 
