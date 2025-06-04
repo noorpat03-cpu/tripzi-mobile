@@ -89,12 +89,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         restaurants = await storage.getRestaurantsByCity(cityId);
       }
 
-      // Filter by cuisine if specified
+      // Filter by cuisine if specified (real-time filtering)
       if (cuisine && cuisine !== "all") {
-        restaurants = restaurants.filter(restaurant => 
-          restaurant.cuisine.toLowerCase().includes(cuisine.toLowerCase()) ||
-          cuisine.toLowerCase().includes(restaurant.cuisine.toLowerCase())
-        );
+        restaurants = restaurants.filter(restaurant => {
+          const restaurantCuisine = restaurant.cuisine.toLowerCase();
+          const selectedCuisine = cuisine.toLowerCase();
+          
+          // Direct match or contains filtering for real-time results
+          return restaurantCuisine === selectedCuisine || 
+                 restaurantCuisine.includes(selectedCuisine) ||
+                 selectedCuisine.includes(restaurantCuisine);
+        });
       }
 
       res.json(restaurants);

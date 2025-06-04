@@ -23,6 +23,8 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
         : `/api/restaurants/${cityId}?cuisine=${selectedCuisine}`;
       return fetch(url).then(res => res.json());
     },
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const cuisineTypes = [
