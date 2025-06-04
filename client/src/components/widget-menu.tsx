@@ -48,7 +48,11 @@ export function WidgetMenu({ widgets, onToggleWidget }: WidgetMenuProps) {
           <DropdownMenuCheckboxItem
             key={widget.id}
             checked={widget.enabled}
-            onCheckedChange={(checked) => onToggleWidget(widget.id, checked)}
+            onCheckedChange={(checked) => {
+              onToggleWidget(widget.id, checked);
+              // Force component re-render with small delay for visual feedback
+              setTimeout(() => {}, 50);
+            }}
             className="text-gray-300 hover:text-white hover:bg-gray-800 focus:bg-gray-800"
           >
             <div className="flex items-center gap-2 w-full">

@@ -68,11 +68,14 @@ export function useWidgetPreferences() {
   }, [widgets]);
 
   const toggleWidget = (widgetId: string, enabled: boolean) => {
-    setWidgets(prev =>
-      prev.map(widget =>
+    setWidgets(prev => {
+      const updated = prev.map(widget =>
         widget.id === widgetId ? { ...widget, enabled } : widget
-      )
-    );
+      );
+      // Force immediate localStorage update
+      localStorage.setItem("widget-preferences", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   const isWidgetEnabled = (widgetId: string) => {
