@@ -48,6 +48,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       'Czech': 'cs',
       'Hungarian': 'hu',
       'Romanian': 'ro',
+      'Urdu': 'ur',
       'Bulgarian': 'bg',
       'Croatian': 'hr',
       'Slovak': 'sk',
@@ -101,6 +102,20 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       });
     },
   });
+
+  // Auto-convert $1 when city changes
+  useEffect(() => {
+    if (selectedCity && selectedCity.currency !== 'USD') {
+      currencyMutation.mutate({
+        from: 'USD',
+        to: selectedCity.currency,
+        amount: 1,
+      });
+    } else if (selectedCity && selectedCity.currency === 'USD') {
+      setConvertedAmount('1.00');
+      setExchangeRate('1.00');
+    }
+  }, [selectedCity]);
 
   // Auto-translate when text changes
   useEffect(() => {
