@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowDown, RotateCcw, Mic, Zap, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, RotateCcw, Mic, Zap, ArrowUpDown } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   const [exchangeRate, setExchangeRate] = useState("");
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("");
+  const [conversionDirection, setConversionDirection] = useState<"down" | "up">("down");
   const [sourceText, setSourceText] = useState("");
   const [translatedText, setTranslatedText] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -73,7 +74,11 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       return response.json();
     },
     onSuccess: (data) => {
-      setConvertedAmount(data.convertedAmount.toLocaleString());
+      if (conversionDirection === "down") {
+        setConvertedAmount(data.convertedAmount.toLocaleString());
+      } else {
+        setAmount(data.convertedAmount.toLocaleString());
+      }
       setExchangeRate(`1 ${data.from} = ${data.rate} ${data.to}`);
     },
     onError: () => {
@@ -144,14 +149,52 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     }
   }, [sourceText, selectedCity]);
 
-  const handleCurrencyConvert = () => {
-    if (!amount || !fromCurrency || !toCurrency) return;
-    
-    currencyMutation.mutate({
-      from: fromCurrency,
-      to: toCurrency,
-      amount,
-    });
+  const handleTopAmountChange = (value: string) => {
+    setAmount(value);
+    setConversionDirection("down");
+    if (value && fromCurrency && toCurrency) {
+      currencyMutation.mutate({
+        from: fromCurrency,
+        to: toCurrency,
+        amount: value,
+      });
+    }
+  };
+
+  const handleBottomAmountChange = (value: string) => {
+    setConvertedAmount(value);
+    setConversionDirection("up");
+    if (value && fromCurrency && toCurrency) {
+      currencyMutation.mutate({
+        from: toCurrency,
+        to: fromCurrency,
+        amount: value,
+      });
+    }
+  };
+
+  const handleDirectionToggle = () => {
+    if (conversionDirection === "down") {
+      // Convert bottom to top
+      setConversionDirection("up");
+      if (convertedAmount && toCurrency && fromCurrency) {
+        currencyMutation.mutate({
+          from: toCurrency,
+          to: fromCurrency,
+          amount: convertedAmount,
+        });
+      }
+    } else {
+      // Convert top to bottom
+      setConversionDirection("down");
+      if (amount && fromCurrency && toCurrency) {
+        currencyMutation.mutate({
+          from: fromCurrency,
+          to: toCurrency,
+          amount: amount,
+        });
+      }
+    }
   };
 
   const handleSwapCurrencies = () => {
@@ -166,12 +209,13 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     setAmount(tempConverted || "1");
     setConvertedAmount(tempAmount);
     
-    // Update exchange rate
-    if (tempTo && tempFrom) {
+    // Maintain current direction but swap currencies
+    const currentAmount = conversionDirection === "down" ? tempConverted : tempAmount;
+    if (currentAmount && tempTo && tempFrom) {
       currencyMutation.mutate({
-        from: tempTo,
-        to: tempFrom,
-        amount: tempConverted || "1",
+        from: conversionDirection === "down" ? tempTo : tempFrom,
+        to: conversionDirection === "down" ? tempFrom : tempTo,
+        amount: currentAmount || "1",
       });
     }
   };
@@ -348,8 +392,8 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                 <Input
                   type="number"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="netflix-input flex-1 text-sm"
+                  onChange={(e) => handleTopAmountChange(e.target.value)}
+                  className={`netflix-input flex-1 text-sm ${conversionDirection === "down" ? "text-white" : "text-gray-400"}`}
                   placeholder="1"
                 />
                 <Select value={fromCurrency} onValueChange={setFromCurrency}>
@@ -371,22 +415,37 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                 </Select>
               </div>
               
-              <div className="text-center">
+              <div className="text-center flex justify-center space-x-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDirectionToggle}
+                  className="h-8 w-8 p-0 hover:bg-gray-700"
+                  title="Toggle conversion direction"
+                >
+                  {conversionDirection === "down" ? (
+                    <ArrowDown className="text-yellow-500 h-4 w-4" />
+                  ) : (
+                    <ArrowUp className="text-yellow-500 h-4 w-4" />
+                  )}
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleSwapCurrencies}
                   className="h-8 w-8 p-0 hover:bg-gray-700"
+                  title="Swap currencies"
                 >
-                  <ArrowUpDown className="text-yellow-500 h-4 w-4" />
+                  <ArrowUpDown className="text-blue-400 h-4 w-4" />
                 </Button>
               </div>
               
               <div className="flex items-center space-x-2">
                 <Input
+                  type="number"
                   value={convertedAmount}
-                  readOnly
-                  className="netflix-input flex-1 text-yellow-500 text-sm"
+                  onChange={(e) => handleBottomAmountChange(e.target.value)}
+                  className={`netflix-input flex-1 text-sm ${conversionDirection === "up" ? "text-yellow-500" : "text-gray-400"}`}
                   placeholder="0"
                 />
                 <Select value={toCurrency} onValueChange={setToCurrency}>
@@ -411,14 +470,6 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
               {exchangeRate && (
                 <p className="text-xs sm:text-sm text-text-secondary">{exchangeRate}</p>
               )}
-              
-              <Button 
-                onClick={handleCurrencyConvert}
-                disabled={currencyMutation.isPending || !selectedCity}
-                className="w-full netflix-button text-sm"
-              >
-                {currencyMutation.isPending ? "Converting..." : "Convert"}
-              </Button>
             </CardContent>
           </Card>
 
