@@ -13,6 +13,7 @@ interface TopDestinationsProps {
 
 export default function TopDestinations({ cityId }: TopDestinationsProps) {
   const [selectedDestination, setSelectedDestination] = useState<Destination | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const { data: destinations, isLoading } = useQuery({
     queryKey: ["/api/destinations", cityId],
@@ -54,14 +55,20 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
     <section className="py-8 sm:py-12 lg:py-16" id="discover">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
-          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">Top Destinations</h3>
-          <Button variant="link" className="text-red-600 hover:text-red-400 text-sm sm:text-base self-start sm:self-auto">
-            View All <ArrowRight className="ml-2 h-4 w-4" />
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">
+            Top Destinations {showAll && destinations && `(${destinations.length} total)`}
+          </h3>
+          <Button 
+            variant="link" 
+            className="text-red-600 hover:text-red-400 text-sm sm:text-base self-start sm:self-auto"
+            onClick={() => setShowAll(!showAll)}
+          >
+            {showAll ? 'Show Less' : 'View All'} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
         
-        <div className="flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4">
-          {destinations?.slice(0, 10).map((destination: Destination) => (
+        <div className={`${showAll ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6' : 'flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4'}`}>
+          {(showAll ? destinations : destinations?.slice(0, 10))?.map((destination: Destination) => (
             <Card 
               key={destination.id} 
               className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group"
