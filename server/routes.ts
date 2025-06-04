@@ -8,6 +8,7 @@ import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
 import { travelAgent } from "./travel-agent";
 import { sendTravelPlanEmail } from "./email-service";
+import { createN8nVoiceService } from "./n8n-voice-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Cities
@@ -291,6 +292,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Email sending error:', error);
       res.status(500).json({ message: "Failed to send travel plan email" });
+    }
+  });
+
+  // N8n Voice interaction endpoint
+  app.post("/api/n8n-voice", async (req, res) => {
+    try {
+      const { audioData, language, sessionId, conversationContext } = req.body;
+      
+      if (!audioData) {
+        return res.status(400).json({ message: "Audio data is required" });
+      }
+
+      // Check for n8n configuration
+      const n8nWebhookUrl = process.env.N8N_WEBHOOK_URL;
+      const n8nApiKey = process.env.N8N_API_KEY;
+      
+      if (!n8nWebhookUrl) {
+        return res.status(503).json({ 
+          message: "N8n voice service requires webhook URL configuration",
+          fallback: "Voice processing unavailable - use text input instead"
+        });
+      }
+
+      const voiceService = createN8nVoiceService({
+        webhookUrl: n8nWebhookUrl,
+        apiKey: n8nApiKey
+      });
+
+      const result = await voiceService.processVoiceInteraction({
+        audioData,
+        language: language || 'English',
+        sessionId: sessionId || 'default',
+        conversationContext
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error('N8n voice processing error:', error);
+      res.status(500).json({ 
+        message: "Voice processing failed",
+        fallback: "Please use text input instead"
+      });
     }
   });
 
