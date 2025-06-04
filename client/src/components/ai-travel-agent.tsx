@@ -17,8 +17,11 @@ import {
   Plane,
   Calendar,
   MapPin,
-  DollarSign
+  DollarSign,
+  ArrowLeft,
+  Home
 } from "lucide-react";
+import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 
 interface Message {
@@ -171,6 +174,30 @@ export default function AITravelAgent() {
 
   return (
     <div className="min-h-screen bg-netflix-black">
+      {/* Navigation Header */}
+      <header className="bg-netflix-gray/95 backdrop-blur-sm shadow-lg sticky top-0 z-50 border-b border-gray-800">
+        <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Link href="/">
+              <Button variant="ghost" className="text-white hover:text-yellow-400">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Home
+              </Button>
+            </Link>
+            <div className="flex items-center space-x-2">
+              <Bot className="h-8 w-8 text-yellow-400" />
+              <h1 className="text-xl font-bold text-white">AI Travel Expert</h1>
+            </div>
+          </div>
+          <Link href="/">
+            <Button variant="outline" className="border-gray-600 text-white hover:bg-gray-800">
+              <Home className="h-4 w-4 mr-2" />
+              Home
+            </Button>
+          </Link>
+        </nav>
+      </header>
+
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
