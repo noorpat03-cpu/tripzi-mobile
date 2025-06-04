@@ -1,4 +1,5 @@
 import { getCityIcon, CityLandmarks } from "@/lib/city-icons";
+import CityWeather from "./city-weather";
 import type { City } from "@shared/schema";
 
 interface CityHeroProps {
@@ -48,6 +49,7 @@ export default function CityHero({ selectedCity }: CityHeroProps) {
             <p className="text-gray-200 text-sm">
               {CityLandmarks[selectedCity.id as keyof typeof CityLandmarks]} • {selectedCity.country}
             </p>
+            <CityWeather cityName={selectedCity.name} />
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
