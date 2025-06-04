@@ -241,10 +241,10 @@ export default function AITravelAgent() {
               {!isStarted ? (
                 <div className="flex-1 flex items-center justify-center p-8">
                   <div className="text-center max-w-md">
-                    <h3 className="text-xl font-medium text-gray-800 dark:text-gray-100 mb-3">Travel Planning Consultation</h3>
+                    <h3 className="text-xl font-medium text-gray-800 dark:text-gray-100 mb-3">Travel Planning Expert</h3>
                     <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
-                      Start a conversation with our travel planning expert to create a personalized itinerary 
-                      based on your preferences, budget, and travel goals.
+                      Chat with our AI travel expert to get personalized recommendations, detailed itineraries, 
+                      and insider tips for your perfect trip. Just start the conversation naturally.
                     </p>
                     <Button 
                       onClick={handleStartConversation}
