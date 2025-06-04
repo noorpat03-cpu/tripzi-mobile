@@ -38,6 +38,37 @@ const cityCoordinates: Record<string, CityCoordinates> = {
   "Singapore": { lat: 1.3521, lon: 103.8198, timezone: "Asia/Singapore" }
 };
 
+function getWeatherDescription(weatherCode: number): string {
+  const weatherMap: { [key: number]: string } = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Fog",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Moderate drizzle",
+    55: "Dense drizzle",
+    61: "Slight rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    71: "Slight snow",
+    73: "Moderate snow",
+    75: "Heavy snow",
+    77: "Snow grains",
+    80: "Slight rain showers",
+    81: "Moderate rain showers",
+    82: "Violent rain showers",
+    85: "Slight snow showers",
+    86: "Heavy snow showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with slight hail",
+    99: "Thunderstorm with heavy hail"
+  };
+
+  return weatherMap[weatherCode] || "Unknown";
+}
+
 export async function getCurrentTemperature(cityName: string): Promise<TemperatureData | null> {
   try {
     const coordinates = cityCoordinates[cityName];
@@ -55,24 +86,10 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
       hour12: true
     });
 
-    // Get authentic weather data using OpenWeather API
-    const apiKey = process.env.OPENWEATHER_API_KEY;
-    if (!apiKey) {
-      console.log('OpenWeather API key required for temperature data');
-      // Return time data even without temperature
-      return {
-        temperature: 0,
-        feelsLike: 0,
-        humidity: 0,
-        description: "API key required",
-        cityName,
-        localTime
-      };
-    }
-
+    // Get authentic weather data using OpenMeteo (no API key required)
     try {
       const weatherResponse = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?lat=${coordinates.lat}&lon=${coordinates.lon}&appid=${apiKey}&units=metric`
+        `https://api.open-meteo.com/v1/forecast?latitude=${coordinates.lat}&longitude=${coordinates.lon}&current_weather=true&hourly=temperature_2m,relativehumidity_2m&temperature_unit=celsius&timezone=${encodeURIComponent(coordinates.timezone)}`
       );
 
       if (!weatherResponse.ok) {
@@ -89,25 +106,33 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
 
       const weatherData = await weatherResponse.json();
       
-      return {
-        temperature: Math.round(weatherData.main.temp),
-        feelsLike: Math.round(weatherData.main.feels_like),
-        humidity: weatherData.main.humidity,
-        description: weatherData.weather[0].description,
-        cityName,
-        localTime
-      };
+      if (weatherData.current_weather) {
+        const currentTemp = Math.round(weatherData.current_weather.temperature);
+        const currentHumidity = weatherData.hourly?.relativehumidity_2m?.[0] || 50;
+        const weatherCode = weatherData.current_weather.weathercode;
+        
+        return {
+          temperature: currentTemp,
+          feelsLike: currentTemp, // OpenMeteo doesn't provide feels_like directly
+          humidity: currentHumidity,
+          description: getWeatherDescription(weatherCode),
+          cityName,
+          localTime
+        };
+      }
     } catch (fetchError) {
       console.error(`Weather fetch error for ${cityName}:`, fetchError);
-      return {
-        temperature: 0,
-        feelsLike: 0,
-        humidity: 0,
-        description: "Weather service unavailable",
-        cityName,
-        localTime
-      };
     }
+
+    // Fallback return
+    return {
+      temperature: 0,
+      feelsLike: 0,
+      humidity: 0,
+      description: "Weather service unavailable",
+      cityName,
+      localTime
+    };
     
   } catch (error) {
     console.error(`Error processing temperature request for ${cityName}:`, error);
