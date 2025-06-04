@@ -169,6 +169,63 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     }
   };
 
+  const handleSpeakTranslation = () => {
+    if (!translatedText || translatedText.includes('[') || !selectedCity) return;
+    
+    if ('speechSynthesis' in window) {
+      // Stop any current speech
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(translatedText);
+      
+      // Set language based on selected city
+      const languageMap: { [key: string]: string } = {
+        'Japanese': 'ja-JP',
+        'Spanish': 'es-ES',
+        'French': 'fr-FR',
+        'German': 'de-DE',
+        'Arabic': 'ar-SA',
+        'Chinese': 'zh-CN',
+        'Korean': 'ko-KR',
+        'Portuguese': 'pt-PT',
+        'Russian': 'ru-RU',
+        'Italian': 'it-IT',
+        'Dutch': 'nl-NL',
+        'Swedish': 'sv-SE',
+        'Danish': 'da-DK',
+        'Norwegian': 'nb-NO',
+        'Finnish': 'fi-FI',
+        'Hindi': 'hi-IN',
+        'Thai': 'th-TH',
+        'Vietnamese': 'vi-VN',
+        'Turkish': 'tr-TR',
+        'Polish': 'pl-PL',
+        'Czech': 'cs-CZ',
+        'Hungarian': 'hu-HU',
+      };
+      
+      utterance.lang = languageMap[selectedCity.language] || 'en-US';
+      utterance.rate = 0.8; // Slightly slower for clarity
+      utterance.pitch = 1.0;
+      
+      utterance.onerror = () => {
+        toast({
+          title: "Speech Failed",
+          description: "Unable to speak the translation. Please try again.",
+          variant: "destructive",
+        });
+      };
+      
+      window.speechSynthesis.speak(utterance);
+    } else {
+      toast({
+        title: "Speech Not Supported",
+        description: "Your browser doesn't support text-to-speech.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <section className="py-8 sm:py-12 lg:py-16 bg-netflix-gray" id="smart-features">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -265,9 +322,22 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
               </div>
               
               <div className="space-y-2">
-                <label className="text-sm text-text-secondary">
-                  Translation to {selectedCity?.language || "Local Language"}:
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-sm text-text-secondary">
+                    Translation to {selectedCity?.language || "Local Language"}:
+                  </label>
+                  {translatedText && !translatedText.includes('[') && (
+                    <Button
+                      onClick={handleSpeakTranslation}
+                      variant="outline"
+                      size="sm"
+                      className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                    >
+                      <span className="mr-1">🔊</span>
+                      Speak
+                    </Button>
+                  )}
+                </div>
                 <div className="bg-netflix-black p-3 rounded border border-gray-600 min-h-[80px] text-yellow-500">
                   {translationMutation.isPending ? (
                     <div className="flex items-center">
