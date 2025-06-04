@@ -5,6 +5,7 @@ import { z } from "zod";
 import { insertUserPreferencesSchema, insertItinerarySchema } from "@shared/schema";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 import { getCurrentWeatherAndTime } from "./weather-api";
+import { getCurrentTemperature } from "./temperature-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Cities
@@ -99,6 +100,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Weather API error:', error);
       res.status(500).json({ message: "Failed to fetch weather data" });
+    }
+  });
+
+  // Temperature
+  app.get("/api/temperature/:cityName", async (req, res) => {
+    try {
+      const cityName = req.params.cityName;
+      const temperatureData = await getCurrentTemperature(cityName);
+      
+      if (temperatureData) {
+        res.json(temperatureData);
+      } else {
+        res.status(404).json({ message: "Temperature data not available for this city" });
+      }
+    } catch (error) {
+      console.error('Temperature API error:', error);
+      res.status(500).json({ message: "Failed to fetch temperature data" });
     }
   });
 
