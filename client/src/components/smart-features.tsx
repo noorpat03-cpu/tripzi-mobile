@@ -362,7 +362,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                   rows={3}
                 />
                 <div className="text-xs text-text-secondary">
-                  Common phrases: hello • thank you • excuse me • where is • how much • help • taxi • hotel • restaurant • airport
+                  Available phrases: hello • good morning • thank you • excuse me • where is the restaurant • how much does this cost • can you help me • check please • menu • bill
                 </div>
               </div>
               

@@ -193,25 +193,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Use comprehensive travel phrase dictionary
         const travelPhrases: Record<string, Record<string, string>> = {
           "hello": { "ja": "こんにちは", "es": "hola", "fr": "bonjour", "de": "hallo", "ar": "مرحبا", "zh": "你好", "ko": "안녕하세요", "pt": "olá", "ru": "привет", "it": "ciao" },
+          "good morning": { "ja": "おはようございます", "es": "buenos días", "fr": "bonjour", "de": "guten morgen", "ar": "صباح الخير", "zh": "早上好", "ko": "좋은 아침", "pt": "bom dia", "ru": "доброе утро", "it": "buongiorno" },
+          "good evening": { "ja": "こんばんは", "es": "buenas noches", "fr": "bonsoir", "de": "guten abend", "ar": "مساء الخير", "zh": "晚上好", "ko": "좋은 저녁", "pt": "boa noite", "ru": "добрый вечер", "it": "buonasera" },
+          "goodbye": { "ja": "さようなら", "es": "adiós", "fr": "au revoir", "de": "auf wiedersehen", "ar": "وداعا", "zh": "再见", "ko": "안녕히 가세요", "pt": "tchau", "ru": "до свидания", "it": "arrivederci" },
           "thank you": { "ja": "ありがとう", "es": "gracias", "fr": "merci", "de": "danke", "ar": "شكرا", "zh": "谢谢", "ko": "감사합니다", "pt": "obrigado", "ru": "спасибо", "it": "grazie" },
           "excuse me": { "ja": "すみません", "es": "disculpe", "fr": "excusez-moi", "de": "entschuldigung", "ar": "المعذرة", "zh": "对不起", "ko": "실례합니다", "pt": "com licença", "ru": "извините", "it": "scusi" },
           "please": { "ja": "お願いします", "es": "por favor", "fr": "s'il vous plaît", "de": "bitte", "ar": "من فضلك", "zh": "请", "ko": "부탁합니다", "pt": "por favor", "ru": "пожалуйста", "it": "per favore" },
           "where is": { "ja": "どこですか", "es": "dónde está", "fr": "où est", "de": "wo ist", "ar": "أين", "zh": "在哪里", "ko": "어디에 있습니까", "pt": "onde está", "ru": "где", "it": "dove è" },
+          "where is the": { "ja": "はどこですか", "es": "dónde está el", "fr": "où est le", "de": "wo ist der", "ar": "أين ال", "zh": "在哪里", "ko": "는 어디에 있습니까", "pt": "onde está o", "ru": "где", "it": "dove è il" },
           "how much": { "ja": "いくらですか", "es": "cuánto cuesta", "fr": "combien", "de": "wie viel", "ar": "كم سعر", "zh": "多少钱", "ko": "얼마입니까", "pt": "quanto custa", "ru": "сколько", "it": "quanto costa" },
+          "how much does this cost": { "ja": "これはいくらですか", "es": "cuánto cuesta esto", "fr": "combien ça coûte", "de": "was kostet das", "ar": "كم سعر هذا", "zh": "这个多少钱", "ko": "이것은 얼마입니까", "pt": "quanto custa isto", "ru": "сколько это стоит", "it": "quanto costa questo" },
+          "bathroom": { "ja": "トイレ", "es": "baño", "fr": "toilettes", "de": "toilette", "ar": "دورة المياه", "zh": "洗手间", "ko": "화장실", "pt": "banheiro", "ru": "туалет", "it": "bagno" },
           "the bathroom": { "ja": "トイレ", "es": "el baño", "fr": "les toilettes", "de": "die toilette", "ar": "دورة المياه", "zh": "洗手间", "ko": "화장실", "pt": "o banheiro", "ru": "туалет", "it": "il bagno" },
           "restaurant": { "ja": "レストラン", "es": "restaurante", "fr": "restaurant", "de": "restaurant", "ar": "مطعم", "zh": "餐厅", "ko": "레스토랑", "pt": "restaurante", "ru": "ресторан", "it": "ristorante" },
+          "the restaurant": { "ja": "レストラン", "es": "el restaurante", "fr": "le restaurant", "de": "das restaurant", "ar": "المطعم", "zh": "餐厅", "ko": "레스토랑", "pt": "o restaurante", "ru": "ресторан", "it": "il ristorante" },
           "hotel": { "ja": "ホテル", "es": "hotel", "fr": "hôtel", "de": "hotel", "ar": "فندق", "zh": "酒店", "ko": "호텔", "pt": "hotel", "ru": "отель", "it": "hotel" },
           "train station": { "ja": "駅", "es": "estación de tren", "fr": "gare", "de": "bahnhof", "ar": "محطة القطار", "zh": "火车站", "ko": "기차역", "pt": "estação de trem", "ru": "вокзал", "it": "stazione" },
           "airport": { "ja": "空港", "es": "aeropuerto", "fr": "aéroport", "de": "flughafen", "ar": "مطار", "zh": "机场", "ko": "공항", "pt": "aeroporto", "ru": "аэропорт", "it": "aeroporto" },
           "taxi": { "ja": "タクシー", "es": "taxi", "fr": "taxi", "de": "taxi", "ar": "تاكسي", "zh": "出租车", "ko": "택시", "pt": "táxi", "ru": "такси", "it": "taxi" },
           "help": { "ja": "助けて", "es": "ayuda", "fr": "aide", "de": "hilfe", "ar": "مساعدة", "zh": "帮助", "ko": "도움", "pt": "ajuda", "ru": "помощь", "it": "aiuto" },
+          "can you help me": { "ja": "助けてください", "es": "puede ayudarme", "fr": "pouvez-vous m'aider", "de": "können sie mir helfen", "ar": "هل يمكنك مساعدتي", "zh": "你能帮助我吗", "ko": "도와주실 수 있습니까", "pt": "pode me ajudar", "ru": "можете ли вы мне помочь", "it": "puoi aiutarmi" },
           "water": { "ja": "水", "es": "agua", "fr": "eau", "de": "wasser", "ar": "ماء", "zh": "水", "ko": "물", "pt": "água", "ru": "вода", "it": "acqua" },
           "food": { "ja": "食べ物", "es": "comida", "fr": "nourriture", "de": "essen", "ar": "طعام", "zh": "食物", "ko": "음식", "pt": "comida", "ru": "еда", "it": "cibo" },
           "money": { "ja": "お金", "es": "dinero", "fr": "argent", "de": "geld", "ar": "مال", "zh": "钱", "ko": "돈", "pt": "dinheiro", "ru": "деньги", "it": "soldi" },
           "yes": { "ja": "はい", "es": "sí", "fr": "oui", "de": "ja", "ar": "نعم", "zh": "是", "ko": "네", "pt": "sim", "ru": "да", "it": "sì" },
           "no": { "ja": "いいえ", "es": "no", "fr": "non", "de": "nein", "ar": "لا", "zh": "不", "ko": "아니요", "pt": "não", "ru": "нет", "it": "no" },
           "i don't understand": { "ja": "わかりません", "es": "no entiendo", "fr": "je ne comprends pas", "de": "ich verstehe nicht", "ar": "لا أفهم", "zh": "我不懂", "ko": "이해하지 못합니다", "pt": "não entendo", "ru": "я не понимаю", "it": "non capisco" },
-          "do you speak english": { "ja": "英語を話せますか", "es": "habla inglés", "fr": "parlez-vous anglais", "de": "sprechen sie englisch", "ar": "هل تتكلم الانجليزية", "zh": "你会说英语吗", "ko": "영어를 할 수 있습니까", "pt": "fala inglês", "ru": "говорите ли вы по-английски", "it": "parla inglese" }
+          "do you speak english": { "ja": "英語を話せますか", "es": "habla inglés", "fr": "parlez-vous anglais", "de": "sprechen sie englisch", "ar": "هل تتكلم الانجليزية", "zh": "你会说英语吗", "ko": "영어를 할 수 있습니까", "pt": "fala inglês", "ru": "говорите ли вы по-английски", "it": "parla inglese" },
+          "bill": { "ja": "お会計", "es": "cuenta", "fr": "addition", "de": "rechnung", "ar": "الحساب", "zh": "账单", "ko": "계산서", "pt": "conta", "ru": "счет", "it": "conto" },
+          "menu": { "ja": "メニュー", "es": "menú", "fr": "menu", "de": "speisekarte", "ar": "قائمة الطعام", "zh": "菜单", "ko": "메뉴", "pt": "cardápio", "ru": "меню", "it": "menu" },
+          "check please": { "ja": "お会計お願いします", "es": "la cuenta por favor", "fr": "l'addition s'il vous plaît", "de": "die rechnung bitte", "ar": "الحساب من فضلك", "zh": "买单", "ko": "계산서 주세요", "pt": "a conta por favor", "ru": "счет пожалуйста", "it": "il conto per favore" }
         };
 
         // Try exact match first
