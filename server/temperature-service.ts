@@ -88,10 +88,24 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
       hour12: true
     });
 
+    // Use OpenWeather API for northern Pakistan cities as OpenMeteo doesn't have coverage
+    const northernPakistanCities = ['Gilgit', 'Skardu', 'Hunza', 'Chitral', 'Swat'];
+    const isNorthernPakistan = northernPakistanCities.includes(cityName);
+
     try {
-      const weatherResponse = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${coordinates.lat}&longitude=${coordinates.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=${encodeURIComponent(coordinates.timezone)}`
-      );
+      let weatherResponse;
+      
+      if (isNorthernPakistan && process.env.OPENWEATHER_API_KEY) {
+        // Use OpenWeather API for mountain cities
+        weatherResponse = await fetch(
+          `http://api.openweathermap.org/data/2.5/weather?lat=${coordinates.lat}&lon=${coordinates.lon}&appid=${process.env.OPENWEATHER_API_KEY}&units=metric`
+        );
+      } else {
+        // Use OpenMeteo for other cities
+        weatherResponse = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${coordinates.lat}&longitude=${coordinates.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=${encodeURIComponent(coordinates.timezone)}`
+        );
+      }
 
       if (!weatherResponse.ok) {
         throw new Error(`Weather API error: ${weatherResponse.status}`);
@@ -99,7 +113,30 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
 
       const weatherData = await weatherResponse.json();
       
-      if (weatherData.current) {
+      if (isNorthernPakistan && weatherData.main) {
+        // Process OpenWeather API response for northern Pakistan cities
+        const tempCelsius = weatherData.main.temp;
+        const usesFahrenheit = coordinates.usesFahrenheit;
+        
+        const displayTemp = usesFahrenheit 
+          ? Math.round((tempCelsius * 9/5) + 32)
+          : Math.round(tempCelsius);
+        
+        const feelsLikeTemp = usesFahrenheit
+          ? Math.round((weatherData.main.feels_like * 9/5) + 32)
+          : Math.round(weatherData.main.feels_like);
+        
+        return {
+          temperature: displayTemp,
+          feelsLike: feelsLikeTemp,
+          humidity: Math.round(weatherData.main.humidity),
+          description: weatherData.weather[0]?.description || 'Clear',
+          cityName,
+          localTime,
+          temperatureUnit: usesFahrenheit ? '°F' : '°C'
+        };
+      } else if (weatherData.current) {
+        // Process OpenMeteo response for other cities
         const tempCelsius = weatherData.current.temperature_2m;
         const usesFahrenheit = coordinates.usesFahrenheit;
         
