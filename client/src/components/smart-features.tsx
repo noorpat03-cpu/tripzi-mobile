@@ -106,22 +106,25 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     },
   });
 
-  // Auto-convert when city changes
+  // Auto-convert when city changes - reset to USD → City Currency
   useEffect(() => {
     if (selectedCity) {
+      setFromCurrency("USD");
       setToCurrency(selectedCity.currency);
-      if (selectedCity.currency !== fromCurrency) {
+      setAmount("1");
+      
+      if (selectedCity.currency !== "USD") {
         currencyMutation.mutate({
-          from: fromCurrency,
+          from: "USD",
           to: selectedCity.currency,
-          amount: amount,
+          amount: "1",
         });
       } else {
-        setConvertedAmount(amount);
-        setExchangeRate(`1 ${fromCurrency} = 1 ${selectedCity.currency}`);
+        setConvertedAmount("1");
+        setExchangeRate("1 USD = 1 USD");
       }
     }
-  }, [selectedCity, fromCurrency, amount]);
+  }, [selectedCity]);
 
   // Auto-translate when text changes
   useEffect(() => {
