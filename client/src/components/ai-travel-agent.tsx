@@ -5,13 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { 
   Send, 
   Globe, 
   MessageSquare, 
   RefreshCw,
   ArrowLeft,
-  Home
+  Home,
+  Download,
+  Mail
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -49,7 +53,10 @@ export default function AITravelAgent() {
   const [input, setInput] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [isStarted, setIsStarted] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
+  const [showEmailInput, setShowEmailInput] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContentRef = useRef<HTMLDivElement>(null);
 
   const languages = [
     "English", "Spanish", "French", "German", "Italian", 
@@ -173,6 +180,82 @@ export default function AITravelAgent() {
     });
   };
 
+  const generatePDF = async () => {
+    if (!chatContentRef.current || messages.length === 0) return;
+
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    
+    // Add title
+    pdf.setFontSize(20);
+    pdf.text('Travel Plan', pageWidth / 2, 20, { align: 'center' });
+    
+    // Add generation date
+    pdf.setFontSize(10);
+    pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, pageWidth / 2, 30, { align: 'center' });
+    
+    let yPosition = 50;
+    
+    // Add conversation content
+    messages.forEach((message, index) => {
+      if (yPosition > pageHeight - 30) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+      
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', message.role === 'user' ? 'bold' : 'normal');
+      
+      const role = message.role === 'user' ? 'You:' : 'Travel Expert:';
+      pdf.text(role, 20, yPosition);
+      yPosition += 7;
+      
+      pdf.setFont('helvetica', 'normal');
+      const content = message.content.replace(/\*\*/g, '').replace(/[•\-]/g, '');
+      const lines = pdf.splitTextToSize(content, pageWidth - 40);
+      
+      lines.forEach((line: string) => {
+        if (yPosition > pageHeight - 20) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+        pdf.text(line, 20, yPosition);
+        yPosition += 5;
+      });
+      
+      yPosition += 5; // Space between messages
+    });
+    
+    pdf.save('travel-plan.pdf');
+  };
+
+  const sendEmail = async () => {
+    if (!userEmail || messages.length === 0) return;
+
+    const conversationText = messages
+      .map(msg => `${msg.role === 'user' ? 'You' : 'Travel Expert'}: ${msg.content}`)
+      .join('\n\n');
+
+    try {
+      const response = await apiRequest("POST", "/api/send-travel-plan", {
+        email: userEmail,
+        content: conversationText,
+        subject: "Your Travel Plan"
+      });
+      
+      if (response.ok) {
+        alert('Travel plan sent to your email successfully!');
+        setShowEmailInput(false);
+        setUserEmail("");
+      } else {
+        alert('Failed to send email. Please try again.');
+      }
+    } catch (error) {
+      alert('Failed to send email. Please check your email address and try again.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Navigation Header */}
@@ -222,16 +305,40 @@ export default function AITravelAgent() {
                     </SelectContent>
                   </Select>
                   {isStarted && (
-                    <Button 
-                      onClick={handleReset}
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8"
-                      disabled={resetMutation.isPending}
-                    >
-                      <RefreshCw className="h-4 w-4 mr-1" />
-                      Reset
-                    </Button>
+                    <div className="flex items-center space-x-2">
+                      <Button 
+                        onClick={generatePDF}
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8"
+                        disabled={messages.length === 0}
+                        title="Download as PDF"
+                      >
+                        <Download className="h-4 w-4 mr-1" />
+                        PDF
+                      </Button>
+                      <Button 
+                        onClick={() => setShowEmailInput(true)}
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8"
+                        disabled={messages.length === 0}
+                        title="Email Travel Plan"
+                      >
+                        <Mail className="h-4 w-4 mr-1" />
+                        Email
+                      </Button>
+                      <Button 
+                        onClick={handleReset}
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8"
+                        disabled={resetMutation.isPending}
+                      >
+                        <RefreshCw className="h-4 w-4 mr-1" />
+                        Reset
+                      </Button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -261,7 +368,42 @@ export default function AITravelAgent() {
                   </div>
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col">
+                <div className="flex-1 flex flex-col" ref={chatContentRef}>
+                  {/* Email Input Modal */}
+                  {showEmailInput && (
+                    <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Email Travel Plan</h3>
+                        <Input
+                          type="email"
+                          placeholder="Enter your email address"
+                          value={userEmail}
+                          onChange={(e) => setUserEmail(e.target.value)}
+                          className="mb-4"
+                        />
+                        <div className="flex space-x-3">
+                          <Button 
+                            onClick={sendEmail}
+                            className="flex-1 bg-blue-600 hover:bg-blue-700"
+                            disabled={!userEmail || !userEmail.includes('@')}
+                          >
+                            Send Email
+                          </Button>
+                          <Button 
+                            onClick={() => {
+                              setShowEmailInput(false);
+                              setUserEmail("");
+                            }}
+                            variant="outline"
+                            className="flex-1"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Messages */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-3">
                     {messages.map((message, index) => (
