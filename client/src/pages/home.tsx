@@ -4,6 +4,7 @@ import CitySelector from "@/components/city-selector";
 import CityHero from "@/components/city-hero";
 import HeroSection from "@/components/hero-section";
 import SmartFeatures from "@/components/smart-features";
+import SmartTripPlanner from "@/components/smart-trip-planner";
 import TopDestinations from "@/components/top-destinations";
 import RestaurantRecommendations from "@/components/restaurant-recommendations";
 import ItineraryPlanner from "@/components/itinerary-planner";
@@ -12,11 +13,12 @@ import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";
+import type { City } from "@shared/schema";
 
 export default function Home() {
   const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
 
-  const { data: cities } = useQuery({
+  const { data: cities = [] } = useQuery<City[]>({
     queryKey: ["/api/cities"],
   });
 
@@ -24,7 +26,7 @@ export default function Home() {
     queryKey: ["/api/user/preferences"],
   });
 
-  const selectedCity = cities?.find((c: any) => c.id === selectedCityId);
+  const selectedCity = cities.find((c: City) => c.id === selectedCityId);
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
@@ -52,7 +54,7 @@ export default function Home() {
           <div className="flex items-center space-x-2 sm:space-x-4">
             <div className="hidden sm:block">
               <CitySelector
-                cities={cities || []}
+                cities={cities}
                 selectedCityId={selectedCityId}
                 onCityChange={setSelectedCityId}
               />
@@ -82,6 +84,7 @@ export default function Home() {
         <SmartFeatures selectedCity={selectedCity} />
         <TopDestinations cityId={selectedCityId} />
         <RestaurantRecommendations cityId={selectedCityId} />
+        {selectedCity && <SmartTripPlanner selectedCity={selectedCity} />}
         <ItineraryPlanner cityId={selectedCityId} />
       </main>
 

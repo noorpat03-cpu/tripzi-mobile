@@ -45,7 +45,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[...Array(6)].map((_, i) => (
-              <div key={i}>
+              <div key={`skeleton-${i}`}>
                 <Skeleton className="w-full h-48 rounded-t-xl" />
                 <div className="bg-card p-4 rounded-b-xl">
                   <Skeleton className="h-6 mb-2" />
