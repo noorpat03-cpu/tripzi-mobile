@@ -197,6 +197,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Travel Agent AI endpoints
+  app.post("/api/travel-agent/start", async (req, res) => {
+    try {
+      if (!process.env.ANTHROPIC_API_KEY) {
+        return res.status(503).json({ message: "Travel agent requires Anthropic API key configuration" });
+      }
+
+      const { language = 'English' } = req.body;
+      const response = await travelAgent.startConversation(language);
+      res.json({ message: response });
+    } catch (error) {
+      console.error('Travel agent start error:', error);
+      res.status(500).json({ message: "Failed to start travel agent conversation" });
+    }
+  });
+
+  app.post("/api/travel-agent/chat", async (req, res) => {
+    try {
+      if (!process.env.ANTHROPIC_API_KEY) {
+        return res.status(503).json({ message: "Travel agent requires Anthropic API key configuration" });
+      }
+
+      const { message, language = 'English' } = req.body;
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const response = await travelAgent.continueConversation(message, language);
+      res.json({ message: response });
+    } catch (error) {
+      console.error('Travel agent chat error:', error);
+      res.status(500).json({ message: "Failed to process travel agent message" });
+    }
+  });
+
+  app.post("/api/travel-agent/plan", async (req, res) => {
+    try {
+      if (!process.env.ANTHROPIC_API_KEY) {
+        return res.status(503).json({ message: "Travel agent requires Anthropic API key configuration" });
+      }
+
+      const planRequest = req.body;
+      const travelPlan = await travelAgent.generateTravelPlan(planRequest);
+      res.json(travelPlan);
+    } catch (error) {
+      console.error('Travel plan generation error:', error);
+      res.status(500).json({ message: "Failed to generate travel plan" });
+    }
+  });
+
+  app.get("/api/travel-agent/history", async (req, res) => {
+    try {
+      const history = travelAgent.getConversationHistory();
+      res.json({ history });
+    } catch (error) {
+      console.error('Travel agent history error:', error);
+      res.status(500).json({ message: "Failed to get conversation history" });
+    }
+  });
+
+  app.post("/api/travel-agent/reset", async (req, res) => {
+    try {
+      travelAgent.clearConversation();
+      res.json({ message: "Conversation reset successfully" });
+    } catch (error) {
+      console.error('Travel agent reset error:', error);
+      res.status(500).json({ message: "Failed to reset conversation" });
+    }
+  });
+
   // Translation endpoint
   app.get("/api/translate", async (req, res) => {
     try {

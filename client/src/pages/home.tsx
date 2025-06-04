@@ -54,8 +54,8 @@ export default function Home() {
               <Link href="/explore" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
                 Explore
               </Link>
-              <Link href="#discover" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
-                Discover
+              <Link href="/ai-travel-agent" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
+                AI Expert
               </Link>
               <Link href="#smart-features" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
                 Tools
