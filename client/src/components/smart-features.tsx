@@ -372,18 +372,21 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                     <div className="flex space-x-2">
                       <Button
                         onClick={() => {
-                          // Test English first
+                          // Show available voices for debugging
                           if ('speechSynthesis' in window) {
+                            const voices = window.speechSynthesis.getVoices();
+                            const japaneseVoices = voices.filter(v => v.lang.startsWith('ja'));
+                            
+                            toast({
+                              title: "Voice Check",
+                              description: `Found ${voices.length} total voices, ${japaneseVoices.length} Japanese voices. Languages: ${voices.map(v => v.lang).slice(0, 5).join(', ')}`,
+                            });
+                            
+                            // Test with simple English
                             window.speechSynthesis.cancel();
-                            const testUtterance = new SpeechSynthesisUtterance("Test audio");
+                            const testUtterance = new SpeechSynthesisUtterance("Test audio working");
                             testUtterance.volume = 1.0;
                             testUtterance.rate = 1.0;
-                            testUtterance.onstart = () => {
-                              toast({
-                                title: "Audio Test",
-                                description: "Playing English test audio",
-                              });
-                            };
                             window.speechSynthesis.speak(testUtterance);
                           }
                         }}

@@ -233,6 +233,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
           translatedText = `[${text}] - Try common phrases like "hello", "thank you", "where is the restaurant", "how much does this cost"`;
         }
 
+        // Add phonetic pronunciation for Japanese
+        if (targetLang === 'ja' && translatedText && !translatedText.includes('[')) {
+          const phoneticMap: Record<string, string> = {
+            "こんにちは": "(kon-nee-chee-wah)",
+            "ありがとう": "(ah-ree-gah-toh)",
+            "すみません": "(soo-mee-mah-sen)",
+            "お願いします": "(oh-neh-guy-shee-mahs)",
+            "どこですか": "(doh-koh-deh-soo-kah)",
+            "いくらですか": "(ee-koo-rah-deh-soo-kah)",
+            "トイレ": "(toh-ee-reh)",
+            "レストラン": "(reh-soo-toh-rahn)",
+            "ホテル": "(hoh-teh-roo)",
+            "駅": "(eh-kee)",
+            "空港": "(koo-koh)",
+            "タクシー": "(tahk-shee)",
+            "助けて": "(tah-soo-keh-teh)",
+            "水": "(mee-zoo)",
+            "食べ物": "(tah-beh-moh-noh)",
+            "お金": "(oh-kah-neh)",
+            "はい": "(high)",
+            "いいえ": "(ee-eh)",
+            "わかりません": "(wah-kah-ree-mah-sen)",
+            "英語を話せますか": "(eh-goh-woh-hah-nah-seh-mahs-kah)"
+          };
+          
+          const phonetic = phoneticMap[translatedText];
+          if (phonetic) {
+            translatedText += ` ${phonetic}`;
+          }
+        }
+
         try {
 
           // Cache the translation
