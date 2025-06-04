@@ -204,10 +204,18 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
         'Hungarian': 'hu-HU',
       };
       
-      utterance.lang = languageMap[selectedCity.language] || 'en-US';
-      utterance.rate = 0.8; // Slightly slower for clarity
+      const targetLang = languageMap[selectedCity.language] || 'en-US';
+      utterance.lang = targetLang;
+      utterance.rate = 0.7; // Slower for clarity
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
+      
+      // Try to find a voice for the target language
+      const voices = window.speechSynthesis.getVoices();
+      const targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
+      if (targetVoice) {
+        utterance.voice = targetVoice;
+      }
       
       utterance.onstart = () => {
         toast({
@@ -218,10 +226,15 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       
       utterance.onerror = (event) => {
         console.error('Speech synthesis error:', event);
+        // Try fallback with English if target language fails
+        const fallbackUtterance = new SpeechSynthesisUtterance(translatedText);
+        fallbackUtterance.lang = 'en-US';
+        fallbackUtterance.volume = 1.0;
+        window.speechSynthesis.speak(fallbackUtterance);
+        
         toast({
-          title: "Speech Failed",
-          description: "Unable to speak the translation. Check your volume and try again.",
-          variant: "destructive",
+          title: "Language Fallback",
+          description: "Using English pronunciation for the translated text",
         });
       };
       
@@ -231,10 +244,17 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       
       // Wait for voices to load if needed
       const speak = () => {
+        const currentVoices = window.speechSynthesis.getVoices();
+        if (currentVoices.length > 0) {
+          const voice = currentVoices.find(v => v.lang.startsWith(targetLang.split('-')[0]));
+          if (voice) {
+            utterance.voice = voice;
+          }
+        }
         window.speechSynthesis.speak(utterance);
       };
       
-      if (window.speechSynthesis.getVoices().length === 0) {
+      if (voices.length === 0) {
         window.speechSynthesis.addEventListener('voiceschanged', speak, { once: true });
       } else {
         speak();
