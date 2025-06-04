@@ -24,7 +24,12 @@ const cityData: Record<string, CityCoordinates> = {
   "Amsterdam": { lat: 52.3676, lon: 4.9041, timezone: "Europe/Amsterdam" },
   "Karachi": { lat: 24.8607, lon: 67.0011, timezone: "Asia/Karachi" },
   "Lahore": { lat: 31.5204, lon: 74.3587, timezone: "Asia/Karachi" },
-  "Islamabad": { lat: 33.7380, lon: 73.0840, timezone: "Asia/Karachi" }
+  "Islamabad": { lat: 33.7380, lon: 73.0840, timezone: "Asia/Karachi" },
+  "Gilgit": { lat: 35.9200, lon: 74.3100, timezone: "Asia/Karachi" },
+  "Skardu": { lat: 35.2971, lon: 75.6333, timezone: "Asia/Karachi" },
+  "Hunza": { lat: 36.3167, lon: 74.6500, timezone: "Asia/Karachi" },
+  "Chitral": { lat: 35.8518, lon: 71.7864, timezone: "Asia/Karachi" },
+  "Swat": { lat: 35.2227, lon: 72.4258, timezone: "Asia/Karachi" }
 };
 
 export async function getCurrentWeatherAndTime(cityName: string): Promise<WeatherData | null> {
