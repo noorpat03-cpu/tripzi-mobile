@@ -42,6 +42,7 @@ const cityTimezones: Record<string, string> = {
 
 export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
   const [currentTime, setCurrentTime] = useState<string>("");
+  const [preferFahrenheit, setPreferFahrenheit] = useState<boolean>(false);
 
   // Update local time every minute
   useEffect(() => {
@@ -65,6 +66,34 @@ export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
     return () => clearInterval(interval);
   }, [cityName]);
 
+  // Toggle temperature unit
+  const toggleTemperatureUnit = () => {
+    setPreferFahrenheit(!preferFahrenheit);
+  };
+
+  // Convert temperature based on user preference
+  const getDisplayTemperature = (temp: number, originalUnit: string) => {
+    const isCelsius = originalUnit === '°C';
+    
+    if (preferFahrenheit) {
+      if (isCelsius) {
+        return {
+          temp: Math.round((temp * 9/5) + 32),
+          unit: '°F'
+        };
+      }
+      return { temp, unit: '°F' };
+    } else {
+      if (!isCelsius) {
+        return {
+          temp: Math.round((temp - 32) * 5/9),
+          unit: '°C'
+        };
+      }
+      return { temp, unit: '°C' };
+    }
+  };
+
   const { data: temperature } = useQuery<TemperatureData>({
     queryKey: ['/api/temperature', cityName],
     queryFn: async () => {
@@ -81,12 +110,21 @@ export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
 
   return (
     <div className="flex items-center gap-4 text-sm text-gray-300">
-      {temperature && temperature.temperature > 0 && (
-        <div className="flex items-center gap-1">
-          <Thermometer className="w-4 h-4 text-red-400" />
-          <span>{temperature.temperature}{temperature.temperatureUnit}</span>
-        </div>
-      )}
+      {temperature && temperature.temperature > 0 && (() => {
+        const displayTemp = getDisplayTemperature(temperature.temperature, temperature.temperatureUnit);
+        return (
+          <div className="flex items-center gap-1">
+            <Thermometer className="w-4 h-4 text-red-400" />
+            <button 
+              onClick={toggleTemperatureUnit}
+              className="hover:text-white transition-colors cursor-pointer border-b border-dotted border-gray-500 hover:border-white"
+              title="Click to toggle between °C and °F"
+            >
+              {displayTemp.temp}{displayTemp.unit}
+            </button>
+          </div>
+        );
+      })()}
       {currentTime && (
         <div className="flex items-center gap-1">
           <Clock className="w-4 h-4 text-blue-400" />
