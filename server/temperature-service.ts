@@ -1,4 +1,4 @@
-// Temperature service for authentic weather data
+// Temperature service using OpenMeteo (no API key required)
 interface TemperatureData {
   temperature: number;
   feelsLike: number;
@@ -14,7 +14,6 @@ interface CityCoordinates {
   timezone: string;
 }
 
-// Comprehensive city coordinates for temperature lookup
 const cityCoordinates: Record<string, CityCoordinates> = {
   "Tokyo": { lat: 35.6762, lon: 139.6503, timezone: "Asia/Tokyo" },
   "New York": { lat: 40.7128, lon: -74.0060, timezone: "America/New_York" },
@@ -41,13 +40,13 @@ const cityCoordinates: Record<string, CityCoordinates> = {
 function getWeatherDescription(weatherCode: number): string {
   const weatherMap: { [key: number]: string } = {
     0: "Clear sky",
-    1: "Mainly clear",
+    1: "Mainly clear", 
     2: "Partly cloudy",
     3: "Overcast",
     45: "Fog",
     48: "Depositing rime fog",
     51: "Light drizzle",
-    53: "Moderate drizzle",
+    53: "Moderate drizzle", 
     55: "Dense drizzle",
     61: "Slight rain",
     63: "Moderate rain",
@@ -55,25 +54,18 @@ function getWeatherDescription(weatherCode: number): string {
     71: "Slight snow",
     73: "Moderate snow",
     75: "Heavy snow",
-    77: "Snow grains",
     80: "Slight rain showers",
     81: "Moderate rain showers",
     82: "Violent rain showers",
-    85: "Slight snow showers",
-    86: "Heavy snow showers",
-    95: "Thunderstorm",
-    96: "Thunderstorm with slight hail",
-    99: "Thunderstorm with heavy hail"
+    95: "Thunderstorm"
   };
-
-  return weatherMap[weatherCode] || "Unknown";
+  return weatherMap[weatherCode] || "Clear";
 }
 
 export async function getCurrentTemperature(cityName: string): Promise<TemperatureData | null> {
   try {
     const coordinates = cityCoordinates[cityName];
     if (!coordinates) {
-      console.log(`No coordinates found for ${cityName}`);
       return null;
     }
 
@@ -86,36 +78,23 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
       hour12: true
     });
 
-    // Get authentic weather data using OpenMeteo (no API key required)
     try {
       const weatherResponse = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${coordinates.lat}&longitude=${coordinates.lon}&current_weather=true&hourly=temperature_2m,relativehumidity_2m&temperature_unit=celsius&timezone=${encodeURIComponent(coordinates.timezone)}`
+        `https://api.open-meteo.com/v1/forecast?latitude=${coordinates.lat}&longitude=${coordinates.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=${encodeURIComponent(coordinates.timezone)}`
       );
 
       if (!weatherResponse.ok) {
-        console.log(`Weather API error: ${weatherResponse.status}`);
-        return {
-          temperature: 0,
-          feelsLike: 0,
-          humidity: 0,
-          description: "Weather service unavailable",
-          cityName,
-          localTime
-        };
+        throw new Error(`Weather API error: ${weatherResponse.status}`);
       }
 
       const weatherData = await weatherResponse.json();
       
-      if (weatherData.current_weather) {
-        const currentTemp = Math.round(weatherData.current_weather.temperature);
-        const currentHumidity = weatherData.hourly?.relativehumidity_2m?.[0] || 50;
-        const weatherCode = weatherData.current_weather.weathercode;
-        
+      if (weatherData.current) {
         return {
-          temperature: currentTemp,
-          feelsLike: currentTemp, // OpenMeteo doesn't provide feels_like directly
-          humidity: currentHumidity,
-          description: getWeatherDescription(weatherCode),
+          temperature: Math.round(weatherData.current.temperature_2m),
+          feelsLike: Math.round(weatherData.current.temperature_2m),
+          humidity: Math.round(weatherData.current.relative_humidity_2m),
+          description: getWeatherDescription(weatherData.current.weather_code),
           cityName,
           localTime
         };
@@ -124,15 +103,7 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
       console.error(`Weather fetch error for ${cityName}:`, fetchError);
     }
 
-    // Fallback return
-    return {
-      temperature: 0,
-      feelsLike: 0,
-      humidity: 0,
-      description: "Weather service unavailable",
-      cityName,
-      localTime
-    };
+    return null;
     
   } catch (error) {
     console.error(`Error processing temperature request for ${cityName}:`, error);

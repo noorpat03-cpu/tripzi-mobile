@@ -10,6 +10,7 @@ import RestaurantRecommendations from "@/components/restaurant-recommendations";
 import ItineraryPlanner from "@/components/itinerary-planner";
 import FloatingActionButton from "@/components/floating-action-button";
 import PurviceLogo from "@/components/purvice-logo";
+import HeaderWeather from "@/components/header-weather";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";
@@ -38,6 +39,12 @@ export default function Home() {
               <PurviceLogo size="md" />
               <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">Purvice</h1>
             </div>
+            {selectedCity && (
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-gray-300">{selectedCity.name}</span>
+                <HeaderWeather cityName={selectedCity.name} />
+              </div>
+            )}
             <div className="hidden lg:flex space-x-4 xl:space-x-6">
               <Link href="#discover" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
                 Discover
