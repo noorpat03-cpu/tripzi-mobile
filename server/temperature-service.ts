@@ -14,27 +14,31 @@ interface CityCoordinates {
   timezone: string;
 }
 
-const cityCoordinates: Record<string, CityCoordinates> = {
-  "Tokyo": { lat: 35.6762, lon: 139.6503, timezone: "Asia/Tokyo" },
-  "New York": { lat: 40.7128, lon: -74.0060, timezone: "America/New_York" },
-  "Paris": { lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris" },
-  "London": { lat: 51.5074, lon: -0.1278, timezone: "Europe/London" },
-  "Dubai": { lat: 25.2048, lon: 55.2708, timezone: "Asia/Dubai" },
-  "Rome": { lat: 41.9028, lon: 12.4964, timezone: "Europe/Rome" },
-  "Barcelona": { lat: 41.3851, lon: 2.1734, timezone: "Europe/Madrid" },
-  "Amsterdam": { lat: 52.3676, lon: 4.9041, timezone: "Europe/Amsterdam" },
-  "Karachi": { lat: 24.8607, lon: 67.0011, timezone: "Asia/Karachi" },
-  "Lahore": { lat: 31.5204, lon: 74.3587, timezone: "Asia/Karachi" },
-  "Islamabad": { lat: 33.7380, lon: 73.0840, timezone: "Asia/Karachi" },
-  "Sydney": { lat: -33.8688, lon: 151.2093, timezone: "Australia/Sydney" },
-  "Berlin": { lat: 52.5200, lon: 13.4050, timezone: "Europe/Berlin" },
-  "Prague": { lat: 50.0755, lon: 14.4378, timezone: "Europe/Prague" },
-  "Vienna": { lat: 48.2082, lon: 16.3738, timezone: "Europe/Vienna" },
-  "Budapest": { lat: 47.4979, lon: 19.0402, timezone: "Europe/Budapest" },
-  "Istanbul": { lat: 41.0082, lon: 28.9784, timezone: "Europe/Istanbul" },
-  "Bangkok": { lat: 13.7563, lon: 100.5018, timezone: "Asia/Bangkok" },
-  "Mumbai": { lat: 19.0760, lon: 72.8777, timezone: "Asia/Kolkata" },
-  "Singapore": { lat: 1.3521, lon: 103.8198, timezone: "Asia/Singapore" }
+interface CityData extends CityCoordinates {
+  usesFahrenheit: boolean;
+}
+
+const cityCoordinates: Record<string, CityData> = {
+  "Tokyo": { lat: 35.6762, lon: 139.6503, timezone: "Asia/Tokyo", usesFahrenheit: false },
+  "New York": { lat: 40.7128, lon: -74.0060, timezone: "America/New_York", usesFahrenheit: true },
+  "Paris": { lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris", usesFahrenheit: false },
+  "London": { lat: 51.5074, lon: -0.1278, timezone: "Europe/London", usesFahrenheit: false },
+  "Dubai": { lat: 25.2048, lon: 55.2708, timezone: "Asia/Dubai", usesFahrenheit: false },
+  "Rome": { lat: 41.9028, lon: 12.4964, timezone: "Europe/Rome", usesFahrenheit: false },
+  "Barcelona": { lat: 41.3851, lon: 2.1734, timezone: "Europe/Madrid", usesFahrenheit: false },
+  "Amsterdam": { lat: 52.3676, lon: 4.9041, timezone: "Europe/Amsterdam", usesFahrenheit: false },
+  "Karachi": { lat: 24.8607, lon: 67.0011, timezone: "Asia/Karachi", usesFahrenheit: false },
+  "Lahore": { lat: 31.5204, lon: 74.3587, timezone: "Asia/Karachi", usesFahrenheit: false },
+  "Islamabad": { lat: 33.7380, lon: 73.0840, timezone: "Asia/Karachi", usesFahrenheit: false },
+  "Sydney": { lat: -33.8688, lon: 151.2093, timezone: "Australia/Sydney", usesFahrenheit: false },
+  "Berlin": { lat: 52.5200, lon: 13.4050, timezone: "Europe/Berlin", usesFahrenheit: false },
+  "Prague": { lat: 50.0755, lon: 14.4378, timezone: "Europe/Prague", usesFahrenheit: false },
+  "Vienna": { lat: 48.2082, lon: 16.3738, timezone: "Europe/Vienna", usesFahrenheit: false },
+  "Budapest": { lat: 47.4979, lon: 19.0402, timezone: "Europe/Budapest", usesFahrenheit: false },
+  "Istanbul": { lat: 41.0082, lon: 28.9784, timezone: "Europe/Istanbul", usesFahrenheit: false },
+  "Bangkok": { lat: 13.7563, lon: 100.5018, timezone: "Asia/Bangkok", usesFahrenheit: false },
+  "Mumbai": { lat: 19.0760, lon: 72.8777, timezone: "Asia/Kolkata", usesFahrenheit: false },
+  "Singapore": { lat: 1.3521, lon: 103.8198, timezone: "Asia/Singapore", usesFahrenheit: false }
 };
 
 function getWeatherDescription(weatherCode: number): string {
