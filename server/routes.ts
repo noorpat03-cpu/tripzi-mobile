@@ -7,6 +7,7 @@ import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api"
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
 import { travelAgent } from "./travel-agent";
+import { sendTravelPlanEmail } from "./email-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Cities
@@ -264,6 +265,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Travel agent reset error:', error);
       res.status(500).json({ message: "Failed to reset conversation" });
+    }
+  });
+
+  // Email travel plan endpoint
+  app.post("/api/send-travel-plan", async (req, res) => {
+    try {
+      const { email, content, subject } = req.body;
+      
+      if (!email || !content) {
+        return res.status(400).json({ message: "Email and content are required" });
+      }
+
+      if (!process.env.SENDGRID_API_KEY) {
+        return res.status(503).json({ message: "Email service requires SendGrid API key configuration" });
+      }
+
+      const success = await sendTravelPlanEmail(email, content, subject);
+      
+      if (success) {
+        res.json({ message: "Travel plan sent successfully" });
+      } else {
+        res.status(500).json({ message: "Failed to send email" });
+      }
+    } catch (error) {
+      console.error('Email sending error:', error);
+      res.status(500).json({ message: "Failed to send travel plan email" });
     }
   });
 
