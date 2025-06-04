@@ -61,8 +61,16 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
 
     const destinations: InsertDestination[] = [];
     
-    // Process top 10 results
-    for (const place of data.results.slice(0, 10)) {
+    // Process top 10 results with deduplication
+    const uniqueDestinations = new Set<string>();
+    
+    for (const place of data.results.slice(0, 15)) { // Fetch extra to account for duplicates
+      // Skip if we already have this destination name
+      if (uniqueDestinations.has(place.name) || destinations.length >= 10) {
+        continue;
+      }
+      
+      uniqueDestinations.add(place.name);
       const details = await fetchPlaceDetails(place.place_id);
       
       const destination: InsertDestination = {
