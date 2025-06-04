@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Play, Info } from "lucide-react";
+import { Play, Info, Bot } from "lucide-react";
 import { useState } from "react";
+import { Link } from "wouter";
 import CityDetailsModal from "./city-details-modal";
 import type { City } from "@shared/schema";
 
@@ -56,6 +57,15 @@ export default function HeroSection({ selectedCity }: HeroSectionProps) {
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <Link href="/ai-travel-agent">
+            <Button 
+              size="lg" 
+              className="bg-yellow-400 hover:bg-yellow-500 text-black px-8 py-3 text-lg font-semibold min-w-[200px]"
+            >
+              <Bot className="mr-2 h-5 w-5" />
+              AI Travel Expert
+            </Button>
+          </Link>
           <Button 
             size="lg" 
             className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-lg font-semibold min-w-[200px]"

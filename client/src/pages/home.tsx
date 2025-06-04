@@ -50,11 +50,11 @@ export default function Home() {
                 <HeaderWeather cityName={selectedCity.name} timezone={selectedCity.timezone} />
               </div>
             )}
-            <div className="hidden lg:flex space-x-4 xl:space-x-6">
+            <div className="hidden md:flex space-x-4 xl:space-x-6">
               <Link href="/explore" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/ai-travel-agent" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
+              <Link href="/ai-travel-agent" className="text-sm xl:text-base text-yellow-400 hover:text-red-600 transition-colors font-semibold">
                 AI Expert
               </Link>
               <Link href="#smart-features" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
