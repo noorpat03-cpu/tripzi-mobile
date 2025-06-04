@@ -14,6 +14,7 @@ interface TemperatureData {
 
 interface HeaderWeatherProps {
   cityName: string;
+  timezone?: string;
 }
 
 // City timezone mapping for accurate local time
@@ -40,18 +41,18 @@ const cityTimezones: Record<string, string> = {
   "Singapore": "Asia/Singapore"
 };
 
-export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
+export default function HeaderWeather({ cityName, timezone }: HeaderWeatherProps) {
   const [currentTime, setCurrentTime] = useState<string>("");
   const [preferFahrenheit, setPreferFahrenheit] = useState<boolean>(false);
 
   // Update local time every minute
   useEffect(() => {
     const updateTime = () => {
-      const timezone = cityTimezones[cityName];
-      if (timezone) {
+      const cityTimezone = timezone || cityTimezones[cityName];
+      if (cityTimezone) {
         const now = new Date();
         const localTime = now.toLocaleString('en-US', {
-          timeZone: timezone,
+          timeZone: cityTimezone,
           hour: '2-digit',
           minute: '2-digit',
           hour12: true
@@ -64,7 +65,7 @@ export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
     const interval = setInterval(updateTime, 60000);
 
     return () => clearInterval(interval);
-  }, [cityName]);
+  }, [cityName, timezone]);
 
   // Toggle temperature unit
   const toggleTemperatureUnit = () => {
@@ -135,7 +136,7 @@ export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
         <Calendar className="w-4 h-4 text-green-400" />
         <span className="text-xs">
           {new Date().toLocaleDateString('en-US', {
-            timeZone: cityTimezones[cityName] || 'UTC',
+            timeZone: timezone || cityTimezones[cityName] || 'UTC',
             weekday: 'short',
             month: 'short',
             day: 'numeric'

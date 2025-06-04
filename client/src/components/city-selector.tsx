@@ -35,6 +35,17 @@ export default function CitySelector({
     city.countryCode.toLowerCase().includes(searchValue.toLowerCase())
   );
 
+  // Group cities by country
+  const citiesByCountry = filteredCities.reduce((acc, city) => {
+    if (!acc[city.country]) {
+      acc[city.country] = [];
+    }
+    acc[city.country].push(city);
+    return acc;
+  }, {} as Record<string, typeof cities>);
+
+  const sortedCountries = Object.keys(citiesByCountry).sort();
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -74,32 +85,34 @@ export default function CitySelector({
             <CommandEmpty className="py-6 text-center text-sm text-text-secondary">
               No city found.
             </CommandEmpty>
-            <CommandGroup>
-              {filteredCities.map((city) => (
-                <CommandItem
-                  key={city.id}
-                  value={`${city.name}, ${city.country}`}
-                  onSelect={() => {
-                    onCityChange(city.id);
-                    setOpen(false);
-                  }}
-                  className="cursor-pointer hover:bg-gray-700"
-                >
-                  <div className="flex items-center space-x-2 w-full">
-                    <div className="text-amber-400">
-                      {getCityIcon(city.id)}
+            {sortedCountries.map((country) => (
+              <CommandGroup key={country} heading={country} className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-yellow-500">
+                {citiesByCountry[country].map((city) => (
+                  <CommandItem
+                    key={city.id}
+                    value={`${city.name}, ${city.country}`}
+                    onSelect={() => {
+                      onCityChange(city.id);
+                      setOpen(false);
+                    }}
+                    className="cursor-pointer hover:bg-gray-700"
+                  >
+                    <div className="flex items-center space-x-2 w-full">
+                      <div className="text-amber-400">
+                        {getCityIcon(city.id)}
+                      </div>
+                      <span className="text-sm flex-1">{city.name}</span>
+                      <Check
+                        className={cn(
+                          "ml-auto h-4 w-4",
+                          selectedCityId === city.id ? "opacity-100" : "opacity-0"
+                        )}
+                      />
                     </div>
-                    <span className="text-sm flex-1">{city.name}, {city.country}</span>
-                    <Check
-                      className={cn(
-                        "ml-auto h-4 w-4",
-                        selectedCityId === city.id ? "opacity-100" : "opacity-0"
-                      )}
-                    />
-                  </div>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
             
             <div className="border-t border-gray-600 p-2">
               <AddCityModal onCityAdded={() => setOpen(false)} />

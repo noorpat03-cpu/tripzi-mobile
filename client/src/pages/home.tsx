@@ -42,7 +42,7 @@ export default function Home() {
             {selectedCity && (
               <div className="flex items-center space-x-4">
                 <span className="text-sm text-gray-300">{selectedCity.name}</span>
-                <HeaderWeather cityName={selectedCity.name} />
+                <HeaderWeather cityName={selectedCity.name} timezone={selectedCity.timezone} />
               </div>
             )}
             <div className="hidden lg:flex space-x-4 xl:space-x-6">
