@@ -23,7 +23,12 @@ const cityDescriptions: Record<number, string> = {
   9: "Amsterdam charms with its picturesque canals, rich artistic heritage, liberal culture, and bike-friendly streets. Explore world-class museums and enjoy the relaxed Dutch lifestyle.",
   27: "Karachi, Pakistan's largest city and economic hub, offers a rich blend of cultures, historic architecture, bustling markets, and delicious street food. Experience the vibrant energy of this coastal metropolis.",
   28: "Lahore, the cultural heart of Pakistan, captivates with its Mughal architecture, vibrant food scene, and rich literary traditions. Explore historic landmarks and experience authentic Pakistani hospitality.",
-  29: "Islamabad, Pakistan's modern capital, offers green spaces, contemporary architecture, and a peaceful atmosphere. Enjoy the planned city's beauty with the backdrop of the Margalla Hills."
+  29: "Islamabad, Pakistan's modern capital, offers green spaces, contemporary architecture, and a peaceful atmosphere. Enjoy the planned city's beauty with the backdrop of the Margalla Hills.",
+  30: "Gilgit, the gateway to northern Pakistan's towering peaks, sits at the confluence of three mighty mountain ranges. Experience breathtaking landscapes, traditional Balti culture, and access to some of the world's highest mountains.",
+  31: "Skardu, the base camp for K2 expeditions, offers dramatic mountain scenery, pristine alpine lakes, and world-class trekking. Discover the gateway to the Karakoram range and Pakistan's most spectacular wilderness.",
+  32: "Hunza Valley, often called Shangri-La, enchants visitors with terraced fields, ancient forts, and stunning mountain vistas. Experience the legendary hospitality of the Hunza people amid apricot blossoms and towering peaks.",
+  33: "Chitral, nestled in the Hindu Kush mountains, offers unique Kalash culture, pristine valleys, and the famous Shandur Polo Festival. Explore Pakistan's northernmost frontier and its rich cultural diversity.",
+  34: "Swat Valley, known as the Switzerland of Pakistan, captivates with emerald valleys, crystal rivers, and ancient Buddhist heritage. Discover peaceful mountain landscapes and rich archaeological treasures."
 };
 
 const cityHighlights: Record<number, string[]> = {
@@ -38,7 +43,12 @@ const cityHighlights: Record<number, string[]> = {
   9: ["Anne Frank House", "Van Gogh Museum", "Rijksmuseum", "Canal Cruises", "Vondelpark"],
   27: ["Quaid-e-Azam Mausoleum", "Clifton Beach", "Pakistan Maritime Museum", "Mohatta Palace", "Karachi Zoo"],
   28: ["Badshahi Mosque", "Lahore Fort", "Shalimar Gardens", "Food Street", "Anarkali Bazaar"],
-  29: ["Faisal Mosque", "Pakistan Monument", "Margalla Hills", "Lok Virsa Museum", "Rawal Lake"]
+  29: ["Faisal Mosque", "Pakistan Monument", "Margalla Hills", "Lok Virsa Museum", "Rawal Lake"],
+  30: ["Rakaposhi Base Camp", "Gilgit Bazaar", "Kargah Buddha", "Naltar Valley", "Fairy Meadows"],
+  31: ["K2 Base Camp Trek", "Shangrila Resort", "Satpara Lake", "Shigar Fort", "Deosai Plains"],
+  32: ["Karimabad Fort", "Attabad Lake", "Passu Cones", "Eagle's Nest", "Altit Fort"],
+  33: ["Chitral Fort", "Kalash Valleys", "Shandur Pass", "Tirich Mir", "Garam Chashma"],
+  34: ["Kalam Valley", "Mingora", "Buddhist Stupas", "Ushu Forest", "Malam Jabba"]
 };
 
 export default function CityDetailsModal({ city, isOpen, onClose }: CityDetailsModalProps) {

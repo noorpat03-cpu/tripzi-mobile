@@ -138,6 +138,42 @@ export const CityIcons = {
   
   // Hong Kong - Skyline/Peak
   20: () => <Sun className="w-5 h-5" />,
+  
+  // Karachi - Port/Quaid-e-Azam Mausoleum
+  27: () => <Waves className="w-5 h-5" />,
+  
+  // Lahore - Badshahi Mosque
+  28: () => (
+    <div className="w-6 h-6 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+        <path d="M12 2l8 6v14H4V8l8-6zm0 2L6 8v12h12V8l-6-4z"/>
+      </svg>
+    </div>
+  ),
+  
+  // Islamabad - Faisal Mosque
+  29: () => (
+    <div className="w-6 h-6 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+        <path d="M12 2l6 4v16H6V6l6-4zm0 2L8 6v14h8V6l-4-2z"/>
+      </svg>
+    </div>
+  ),
+  
+  // Gilgit - Mountain peaks
+  30: () => <Mountain className="w-5 h-5" />,
+  
+  // Skardu - Mountain peaks (K2)
+  31: () => <Mountain className="w-5 h-5" />,
+  
+  // Hunza - Mountain valley
+  32: () => <Mountain className="w-5 h-5" />,
+  
+  // Chitral - Mountain peaks
+  33: () => <Mountain className="w-5 h-5" />,
+  
+  // Swat - Pine trees/Valley
+  34: () => <TreePine className="w-5 h-5" />,
 };
 
 // Get city icon component by city ID
@@ -167,5 +203,13 @@ export const CityLandmarks = {
   17: "Pyramids of Giza",
   18: "Zócalo",
   19: "CN Tower",
-  20: "Victoria Peak"
+  20: "Victoria Peak",
+  27: "Quaid-e-Azam Mausoleum",
+  28: "Badshahi Mosque",
+  29: "Faisal Mosque",
+  30: "Rakaposhi Peak",
+  31: "K2 Base Camp",
+  32: "Karimabad Fort",
+  33: "Chitral Fort",
+  34: "Swat Valley"
 };

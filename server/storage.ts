@@ -231,6 +231,61 @@ export class DatabaseStorage implements IStorage {
           description: "Pakistan's modern capital city, beautifully planned with stunning mountain views and green spaces."
         },
         {
+          name: "Gilgit",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop",
+          description: "Gateway to the northern mountains, surrounded by peaks over 7,000 meters and offering breathtaking mountain scenery."
+        },
+        {
+          name: "Skardu",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1464822759844-d150baec0494?w=800&h=600&fit=crop",
+          description: "Base camp for K2 expeditions, known for dramatic landscapes, pristine lakes, and world-class trekking opportunities."
+        },
+        {
+          name: "Hunza",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1539650116574-75c0c6d73636?w=800&h=600&fit=crop",
+          description: "Mountain valley paradise famous for Karimabad, apricot blossoms, and stunning views of Rakaposhi and Hunza Peak."
+        },
+        {
+          name: "Chitral",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop",
+          description: "Remote mountain town known for unique Kalash culture, Hindu Kush peaks, and the annual Shandur Polo Festival."
+        },
+        {
+          name: "Swat",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800&h=600&fit=crop",
+          description: "Switzerland of Pakistan, featuring emerald valleys, crystal-clear rivers, and ancient Buddhist heritage sites."
+        },
+        {
           name: "Istanbul",
           country: "Turkey",
           countryCode: "TR",
