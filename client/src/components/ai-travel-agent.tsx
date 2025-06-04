@@ -73,10 +73,10 @@ export default function AITravelAgent() {
   const startConversationMutation = useMutation({
     mutationFn: (language: string) => 
       apiRequest("/api/travel-agent/start", "POST", { language }),
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setMessages([{
         role: 'assistant',
-        content: data.message,
+        content: data.message || 'Hello! I\'m ready to help you plan your trip.',
         timestamp: new Date()
       }]);
       setIsStarted(true);
@@ -94,10 +94,10 @@ export default function AITravelAgent() {
   const chatMutation = useMutation({
     mutationFn: ({ message, language }: { message: string; language: string }) => 
       apiRequest("/api/travel-agent/chat", "POST", { message, language }),
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: data.message,
+        content: data.message || 'I received your message and am processing it.',
         timestamp: new Date()
       }]);
     },
