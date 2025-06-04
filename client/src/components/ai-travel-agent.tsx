@@ -408,11 +408,11 @@ export default function AITravelAgent() {
         </nav>
       </header>
 
-      <div className="container mx-auto px-4 py-6">
-        <div className="max-w-5xl mx-auto">
+      <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-6 h-[calc(100vh-80px)]">
+        <div className="max-w-5xl mx-auto h-full">
 
           {/* Main Chat Interface */}
-          <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden min-h-[400px] sm:min-h-[600px] max-h-[calc(100vh-120px)] sm:max-h-[80vh] flex flex-col">
+          <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden h-full flex flex-col">
             <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
                 <div className="flex items-center space-x-3">
@@ -431,38 +431,42 @@ export default function AITravelAgent() {
                     </SelectContent>
                   </Select>
                   {isStarted && (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1 sm:gap-2">
                       <Button 
                         onClick={toggleVoiceMode}
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        className={`text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 flex-shrink-0 ${isVoiceMode ? 'bg-blue-100 dark:bg-blue-900' : ''}`}
+                        className={`h-9 w-9 sm:w-auto sm:px-3 border-2 flex-shrink-0 ${
+                          isVoiceMode 
+                            ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700' 
+                            : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'
+                        }`}
                         title={isVoiceMode ? "Voice Mode Active" : "Enable Voice Mode"}
                       >
-                        <Radio className="h-4 w-4 sm:mr-1" />
-                        <span className="hidden sm:inline">Voice</span>
+                        <Radio className="h-4 w-4" />
+                        <span className="hidden sm:inline sm:ml-1">Voice</span>
                       </Button>
                       <Button 
                         onClick={generatePDF}
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 flex-shrink-0"
+                        className="h-9 w-9 sm:w-auto sm:px-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 flex-shrink-0"
                         disabled={messages.length === 0}
                         title="Download as PDF"
                       >
-                        <Download className="h-4 w-4 sm:mr-1" />
-                        <span className="hidden sm:inline">PDF</span>
+                        <Download className="h-4 w-4" />
+                        <span className="hidden sm:inline sm:ml-1">PDF</span>
                       </Button>
                       <Button 
                         onClick={() => setShowEmailInput(true)}
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 flex-shrink-0"
+                        className="h-9 w-9 sm:w-auto sm:px-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 flex-shrink-0"
                         disabled={messages.length === 0}
                         title="Email Travel Plan"
                       >
-                        <Mail className="h-4 w-4 sm:mr-1" />
-                        <span className="hidden sm:inline">Email</span>
+                        <Mail className="h-4 w-4" />
+                        <span className="hidden sm:inline sm:ml-1">Email</span>
                       </Button>
                       <Button 
                         onClick={handleReset}
