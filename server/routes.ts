@@ -42,6 +42,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/cities/validate", async (req, res) => {
+    try {
+      const { cityName, country } = req.body;
+      
+      if (!process.env.GOOGLE_PLACES_API_KEY) {
+        return res.status(503).json({ 
+          message: "City validation requires Google Places API key configuration" 
+        });
+      }
+
+      const { validateCityWithGooglePlaces, getTimezoneFromCoordinates, getCurrencyForCountry, getLanguageForCountry } = await import("./city-validation-api");
+      
+      const validation = await validateCityWithGooglePlaces(cityName, country);
+      
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.error });
+      }
+
+      const suggestedData = validation.suggestedData!;
+      const timezone = getTimezoneFromCoordinates(suggestedData.latitude, suggestedData.longitude);
+      const currency = getCurrencyForCountry(suggestedData.country);
+      const language = getLanguageForCountry(suggestedData.country);
+
+      res.json({
+        ...suggestedData,
+        timezone,
+        currency,
+        language,
+        countryCode: suggestedData.country.substring(0, 2).toUpperCase()
+      });
+    } catch (error) {
+      console.error("Error validating city:", error);
+      res.status(500).json({ message: "Failed to validate city" });
+    }
+  });
+
   // Destinations
   app.get("/api/destinations/:cityId", async (req, res) => {
     try {

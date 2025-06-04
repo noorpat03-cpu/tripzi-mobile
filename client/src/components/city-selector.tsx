@@ -11,6 +11,7 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { City } from "@shared/schema";
 import { getCityIcon } from "@/lib/city-icons";
+import AddCityModal from "@/components/add-city-modal";
 
 interface CitySelectorProps {
   cities: City[];
@@ -99,6 +100,10 @@ export default function CitySelector({
                 </CommandItem>
               ))}
             </CommandGroup>
+            
+            <div className="border-t border-gray-600 p-2">
+              <AddCityModal onCityAdded={() => setOpen(false)} />
+            </div>
           </CommandList>
         </Command>
       </PopoverContent>

@@ -61,6 +61,7 @@ interface AddCityModalProps {
 
 export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
   const [open, setOpen] = useState(false);
+  const [isValidating, setIsValidating] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -78,6 +79,35 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
       description: "",
       imageUrl: "",
       landmarks: "",
+    },
+  });
+
+  const validateCityMutation = useMutation({
+    mutationFn: async ({ cityName, country }: { cityName: string; country?: string }) => {
+      const response = await apiRequest("POST", "/api/cities/validate", { cityName, country });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      form.setValue("name", data.name);
+      form.setValue("country", data.country);
+      form.setValue("latitude", data.latitude);
+      form.setValue("longitude", data.longitude);
+      form.setValue("timezone", data.timezone);
+      form.setValue("currency", data.currency);
+      form.setValue("language", data.language);
+      form.setValue("countryCode", data.countryCode);
+      
+      toast({
+        title: "City Validated",
+        description: `${data.name} details have been automatically populated.`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Validation Failed", 
+        description: error.response?.data?.message || "Unable to validate city with Google Places API.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -106,12 +136,38 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
     },
   });
 
+  const getCurrencySymbol = (currency: string): string => {
+    const symbolMap: { [key: string]: string } = {
+      "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥", "CAD": "C$",
+      "AUD": "A$", "CHF": "CHF", "CNY": "¥", "INR": "₹", "PKR": "₨",
+      "AED": "د.إ", "SGD": "S$", "KRW": "₩", "THB": "฿", "MYR": "RM"
+    };
+    return symbolMap[currency] || currency;
+  };
+
+  const handleValidateCity = () => {
+    const cityName = form.getValues("name");
+    const country = form.getValues("country");
+    
+    if (!cityName) {
+      toast({
+        title: "City Name Required",
+        description: "Please enter a city name to validate.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    validateCityMutation.mutate({ cityName, country });
+  };
+
   const handleSubmit = (data: z.infer<typeof extendedCitySchema>) => {
     const cityData: InsertCity = {
       name: data.name,
       country: data.country,
       countryCode: data.countryCode.toUpperCase(),
       currency: data.currency,
+      currencySymbol: getCurrencySymbol(data.currency),
       language: data.language,
       latitude: data.latitude,
       longitude: data.longitude,
@@ -170,13 +226,28 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Country</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="e.g., United Arab Emirates" 
-                        className="netflix-input"
-                        {...field} 
-                      />
-                    </FormControl>
+                    <div className="flex space-x-2">
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g., United Arab Emirates" 
+                          className="netflix-input flex-1"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleValidateCity}
+                        disabled={validateCityMutation.isPending}
+                        className="border-yellow-500 text-yellow-500 hover:bg-yellow-500/10"
+                      >
+                        {validateCityMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          "Validate"
+                        )}
+                      </Button>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
