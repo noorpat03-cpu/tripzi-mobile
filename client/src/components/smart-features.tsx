@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowDown, ArrowUp, RotateCcw, Mic, Zap, ArrowUpDown } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Mic, Volume2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { City } from "@shared/schema";
 
 interface SmartFeaturesProps {
@@ -15,12 +13,6 @@ interface SmartFeaturesProps {
 }
 
 export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
-  const [amount, setAmount] = useState("1");
-  const [convertedAmount, setConvertedAmount] = useState("");
-  const [exchangeRate, setExchangeRate] = useState("");
-  const [fromCurrency, setFromCurrency] = useState("USD");
-  const [toCurrency, setToCurrency] = useState("");
-  const [conversionDirection, setConversionDirection] = useState<"down" | "up">("down");
   const [sourceText, setSourceText] = useState("");
   const [translatedText, setTranslatedText] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -65,31 +57,6 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     return languageMap[language] || 'en';
   };
 
-  const currencyMutation = useMutation({
-    mutationFn: async ({ from, to, amount }: { from: string; to: string; amount: string }) => {
-      const response = await apiRequest(
-        "GET",
-        `/api/currency/convert?from=${from}&to=${to}&amount=${amount}`
-      );
-      return response.json();
-    },
-    onSuccess: (data) => {
-      if (conversionDirection === "down") {
-        setConvertedAmount(data.convertedAmount.toLocaleString());
-      } else {
-        setAmount(data.convertedAmount.toLocaleString());
-      }
-      setExchangeRate(`1 ${data.from} = ${data.rate} ${data.to}`);
-    },
-    onError: () => {
-      toast({
-        title: "Conversion Failed",
-        description: "Unable to convert currency. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
   const translationMutation = useMutation({
     mutationFn: async ({ text, sourceLang, targetLang }: { text: string; sourceLang: string; targetLang: string }) => {
       const response = await apiRequest("POST", "/api/translate", {
@@ -111,26 +78,6 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     },
   });
 
-  // Auto-convert when city changes - reset to USD → City Currency
-  useEffect(() => {
-    if (selectedCity) {
-      setFromCurrency("USD");
-      setToCurrency(selectedCity.currency);
-      setAmount("1");
-      
-      if (selectedCity.currency !== "USD") {
-        currencyMutation.mutate({
-          from: "USD",
-          to: selectedCity.currency,
-          amount: "1",
-        });
-      } else {
-        setConvertedAmount("1");
-        setExchangeRate("1 USD = 1 USD");
-      }
-    }
-  }, [selectedCity]);
-
   // Auto-translate when text changes
   useEffect(() => {
     if (sourceText.trim() && selectedCity) {
@@ -148,77 +95,6 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       return () => clearTimeout(timeoutId);
     }
   }, [sourceText, selectedCity]);
-
-  const handleTopAmountChange = (value: string) => {
-    setAmount(value);
-    setConversionDirection("down");
-    if (value && fromCurrency && toCurrency) {
-      currencyMutation.mutate({
-        from: fromCurrency,
-        to: toCurrency,
-        amount: value,
-      });
-    }
-  };
-
-  const handleBottomAmountChange = (value: string) => {
-    setConvertedAmount(value);
-    setConversionDirection("up");
-    if (value && fromCurrency && toCurrency) {
-      currencyMutation.mutate({
-        from: toCurrency,
-        to: fromCurrency,
-        amount: value,
-      });
-    }
-  };
-
-  const handleDirectionToggle = () => {
-    if (conversionDirection === "down") {
-      // Convert bottom to top
-      setConversionDirection("up");
-      if (convertedAmount && toCurrency && fromCurrency) {
-        currencyMutation.mutate({
-          from: toCurrency,
-          to: fromCurrency,
-          amount: convertedAmount,
-        });
-      }
-    } else {
-      // Convert top to bottom
-      setConversionDirection("down");
-      if (amount && fromCurrency && toCurrency) {
-        currencyMutation.mutate({
-          from: fromCurrency,
-          to: toCurrency,
-          amount: amount,
-        });
-      }
-    }
-  };
-
-  const handleSwapCurrencies = () => {
-    const tempFrom = fromCurrency;
-    const tempTo = toCurrency;
-    setFromCurrency(tempTo);
-    setToCurrency(tempFrom);
-    
-    // Also swap the amounts
-    const tempAmount = amount;
-    const tempConverted = convertedAmount;
-    setAmount(tempConverted || "1");
-    setConvertedAmount(tempAmount);
-    
-    // Maintain current direction but swap currencies
-    const currentAmount = conversionDirection === "down" ? tempConverted : tempAmount;
-    if (currentAmount && tempTo && tempFrom) {
-      currencyMutation.mutate({
-        from: conversionDirection === "down" ? tempTo : tempFrom,
-        to: conversionDirection === "down" ? tempFrom : tempTo,
-        amount: currentAmount || "1",
-      });
-    }
-  };
 
   const handleVoiceInput = () => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -378,103 +254,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-6 sm:mb-8 text-foreground">Smart Travel Tools</h3>
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-          {/* Currency Converter */}
-          <Card className="netflix-card bg-card border-gray-600">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <RotateCcw className="text-yellow-500 mr-3 h-6 w-6" />
-                Currency Converter
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Input
-                  type="number"
-                  value={amount}
-                  onChange={(e) => handleTopAmountChange(e.target.value)}
-                  className={`netflix-input flex-1 text-sm ${conversionDirection === "down" ? "text-white" : "text-gray-400"}`}
-                  placeholder="1"
-                />
-                <Select value={fromCurrency} onValueChange={setFromCurrency}>
-                  <SelectTrigger className="w-20 netflix-input text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="USD">USD</SelectItem>
-                    <SelectItem value="EUR">EUR</SelectItem>
-                    <SelectItem value="GBP">GBP</SelectItem>
-                    <SelectItem value="JPY">JPY</SelectItem>
-                    <SelectItem value="PKR">PKR</SelectItem>
-                    <SelectItem value="CAD">CAD</SelectItem>
-                    <SelectItem value="AUD">AUD</SelectItem>
-                    <SelectItem value="CHF">CHF</SelectItem>
-                    <SelectItem value="CNY">CNY</SelectItem>
-                    <SelectItem value="INR">INR</SelectItem>
-                    <SelectItem value="AED">AED</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="text-center flex justify-center space-x-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDirectionToggle}
-                  className="h-8 w-8 p-0 hover:bg-gray-700"
-                  title="Toggle conversion direction"
-                >
-                  {conversionDirection === "down" ? (
-                    <ArrowDown className="text-yellow-500 h-4 w-4" />
-                  ) : (
-                    <ArrowUp className="text-yellow-500 h-4 w-4" />
-                  )}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleSwapCurrencies}
-                  className="h-8 w-8 p-0 hover:bg-gray-700"
-                  title="Swap currencies"
-                >
-                  <ArrowUpDown className="text-blue-400 h-4 w-4" />
-                </Button>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Input
-                  type="number"
-                  value={convertedAmount}
-                  onChange={(e) => handleBottomAmountChange(e.target.value)}
-                  className={`netflix-input flex-1 text-sm ${conversionDirection === "up" ? "text-yellow-500" : "text-gray-400"}`}
-                  placeholder="0"
-                />
-                <Select value={toCurrency} onValueChange={setToCurrency}>
-                  <SelectTrigger className="w-20 netflix-input text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="USD">USD</SelectItem>
-                    <SelectItem value="EUR">EUR</SelectItem>
-                    <SelectItem value="GBP">GBP</SelectItem>
-                    <SelectItem value="JPY">JPY</SelectItem>
-                    <SelectItem value="PKR">PKR</SelectItem>
-                    <SelectItem value="CAD">CAD</SelectItem>
-                    <SelectItem value="AUD">AUD</SelectItem>
-                    <SelectItem value="CHF">CHF</SelectItem>
-                    <SelectItem value="CNY">CNY</SelectItem>
-                    <SelectItem value="INR">INR</SelectItem>
-                    <SelectItem value="AED">AED</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              {exchangeRate && (
-                <p className="text-xs sm:text-sm text-text-secondary">{exchangeRate}</p>
-              )}
-            </CardContent>
-          </Card>
-
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 sm:gap-6">
           {/* Real-time Translation */}
           <Card className="netflix-card bg-card border-gray-600">
             <CardHeader>
@@ -484,123 +264,52 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="text-sm text-text-secondary mb-2">
-                English → {selectedCity?.language || "Local Language"}
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm text-text-secondary">Type in English:</label>
+              <div className="flex items-center space-x-2">
                 <Textarea
                   value={sourceText}
                   onChange={(e) => setSourceText(e.target.value)}
-                  placeholder="Try: hello, thank you, where is the restaurant, how much does this cost, excuse me, help, taxi, hotel, airport"
-                  className="netflix-input text-sm min-h-[80px]"
-                  rows={3}
+                  placeholder="Type or speak text to translate..."
+                  className="netflix-input flex-1 min-h-[60px] text-sm"
                 />
-                <div className="text-xs text-text-secondary">
-                  Available phrases: hello • good morning • thank you • excuse me • where is the restaurant • how much does this cost • can you help me • check please • menu • bill
-                </div>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Button 
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={handleVoiceInput}
                   disabled={isListening}
-                  variant="outline" 
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-500"
+                  className={`h-8 w-8 p-0 hover:bg-gray-700 ${isListening ? "text-red-400" : "text-yellow-500"}`}
+                  title="Voice input"
                 >
-                  <Mic className="h-4 w-4 mr-2" />
-                  {isListening ? "Listening..." : "Voice Input"}
+                  <Mic className="h-4 w-4" />
                 </Button>
               </div>
-              
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm text-text-secondary">
-                    Translation to {selectedCity?.language || "Local Language"}:
-                  </label>
-                  {translatedText && !translatedText.includes('[') && (
+
+              {translationMutation.isPending && (
+                <div className="text-center text-yellow-500 text-sm">
+                  Translating...
+                </div>
+              )}
+
+              {translatedText && (
+                <div className="bg-gray-700 rounded-lg p-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-white flex-1 text-sm">{translatedText}</p>
                     <Button
-                      onClick={handleSpeakTranslation}
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                      onClick={handleSpeakTranslation}
+                      className="h-8 w-8 p-0 hover:bg-gray-600 text-yellow-500 ml-2"
+                      title="Listen to pronunciation"
                     >
-                      <span className="mr-1">🔊</span>
-                      Speak {selectedCity?.language}
+                      <Volume2 className="h-4 w-4" />
                     </Button>
+                  </div>
+                  {selectedCity && (
+                    <p className="text-xs text-gray-400 mt-1">
+                      Translated to {selectedCity.language}
+                    </p>
                   )}
                 </div>
-                <div className="bg-netflix-black p-3 rounded border border-gray-600 min-h-[80px] text-yellow-500">
-                  {translationMutation.isPending ? (
-                    <div className="flex items-center">
-                      <RotateCcw className="h-4 w-4 mr-2 animate-spin" />
-                      Translating...
-                    </div>
-                  ) : translatedText || "Translation will appear here as you type..."}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* AI Recommendations */}
-          <Card className="netflix-card bg-card border-gray-600">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Zap className="text-yellow-500 mr-3 h-6 w-6" />
-                AI Recommendations
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {selectedCity && (
-                <>
-                  <div className="bg-netflix-black p-3 rounded">
-                    <p className="text-sm text-yellow-500 mb-1">Currency Info:</p>
-                    <p className="text-sm">1 USD = {convertedAmount} {selectedCity.currencySymbol} | Use local currency for better rates</p>
-                  </div>
-                  
-                  <div className="bg-netflix-black p-3 rounded">
-                    <p className="text-sm text-yellow-500 mb-1">Language:</p>
-                    <p className="text-sm">Primary language is {selectedCity.language} | Use translation feature below</p>
-                  </div>
-                  
-                  <div className="bg-netflix-black p-3 rounded">
-                    <p className="text-sm text-yellow-500 mb-1">Best time to visit:</p>
-                    <p className="text-sm">Early morning (8-10am) for fewer crowds and better photos</p>
-                  </div>
-                </>
               )}
-              
-              <Button 
-                className="w-full netflix-button"
-                onClick={() => {
-                  if (selectedCity) {
-                    const suggestions = [
-                      `Best time to visit ${selectedCity.name}: Early morning (8-10am) for fewer crowds`,
-                      `Local currency tip: Use ${selectedCity.currency} for better prices at local markets`,
-                      `Language help: Most locals appreciate simple greetings in ${selectedCity.language}`,
-                      `Transport: Public transit usually 60% cheaper than taxis`,
-                      `Food: Street food costs 70% less than tourist restaurants with authentic flavors`
-                    ];
-                    
-                    const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
-                    
-                    toast({
-                      title: "Smart Travel Tip",
-                      description: randomSuggestion,
-                      duration: 5000,
-                    });
-                  } else {
-                    toast({
-                      title: "Select a Destination",
-                      description: "Choose a city to get personalized recommendations",
-                      variant: "destructive",
-                    });
-                  }
-                }}
-              >
-                Get Smart Tips
-              </Button>
             </CardContent>
           </Card>
         </div>
