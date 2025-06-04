@@ -1,6 +1,6 @@
-// Weather and time data for cities using free APIs
+// Weather and time data for cities using OpenWeather API
 interface WeatherData {
-  temperature: number;
+  temperature: number | null;
   description: string;
   localTime: string;
   timezone: string;
@@ -35,38 +35,48 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
       return null;
     }
 
-    // Get current local time using WorldTimeAPI (free, no key required)
-    const timeResponse = await fetch(`https://worldtimeapi.org/api/timezone/${coordinates.timezone}`);
-    const timeData = await timeResponse.json();
-    
-    // Get weather data using Open-Meteo (free, no key required)
-    const weatherResponse = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${coordinates.lat}&longitude=${coordinates.lon}&current_weather=true&temperature_unit=celsius`
-    );
-    const weatherData = await weatherResponse.json();
+    // Calculate accurate local time using timezone
+    const now = new Date();
+    const localTime = now.toLocaleString('en-US', {
+      timeZone: coordinates.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
 
-    if (timeData && weatherData && weatherData.current_weather) {
-      const localTime = new Date(timeData.datetime).toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-      });
-
-      const temperature = Math.round(weatherData.current_weather.temperature);
-      const weatherCode = weatherData.current_weather.weathercode;
-      
-      return {
-        temperature,
-        description: getWeatherDescription(weatherCode),
-        localTime,
-        timezone: coordinates.timezone
-      };
+    // Get real weather data using OpenWeather API
+    const apiKey = process.env.OPENWEATHER_API_KEY;
+    if (!apiKey) {
+      console.log('OpenWeather API key not available');
+      return null;
     }
+
+    const weatherResponse = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?lat=${coordinates.lat}&lon=${coordinates.lon}&appid=${apiKey}&units=metric`
+    );
+
+    if (!weatherResponse.ok) {
+      console.log(`Weather API error: ${weatherResponse.status}`);
+      return null;
+    }
+
+    const weatherData = await weatherResponse.json();
     
-    return null;
+    return {
+      temperature: Math.round(weatherData.main.temp),
+      description: weatherData.weather[0].description,
+      localTime,
+      timezone: coordinates.timezone
+    };
+    
   } catch (error) {
     console.error(`Error fetching weather for ${cityName}:`, error);
-    return null;
+    return {
+      temperature: 0,
+      description: "Weather unavailable",
+      localTime: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+      timezone: cityData[cityName]?.timezone || "UTC"
+    };
   }
 }
 
