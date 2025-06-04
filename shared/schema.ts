@@ -10,9 +10,12 @@ export const cities = pgTable("cities", {
   currency: text("currency").notNull(),
   currencySymbol: text("currency_symbol").notNull(),
   language: text("language").notNull(),
+  latitude: real("latitude").notNull().default(0),
+  longitude: real("longitude").notNull().default(0),
   timezone: text("timezone").notNull(),
   imageUrl: text("image_url").notNull(),
   description: text("description").notNull(),
+  landmarks: text("landmarks").notNull().default(""),
 });
 
 export const destinations = pgTable("destinations", {

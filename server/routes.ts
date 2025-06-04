@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema } from "@shared/schema";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
@@ -28,6 +28,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(city);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch city" });
+    }
+  });
+
+  app.post("/api/cities", async (req, res) => {
+    try {
+      const cityData = insertCitySchema.parse(req.body);
+      const newCity = await storage.createCity(cityData);
+      res.status(201).json(newCity);
+    } catch (error) {
+      console.error("Error creating city:", error);
+      res.status(500).json({ message: "Failed to create city" });
     }
   });
 
