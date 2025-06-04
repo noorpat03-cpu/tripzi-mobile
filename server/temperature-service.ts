@@ -74,9 +74,23 @@ function getWeatherDescription(weatherCode: number): string {
 
 export async function getCurrentTemperature(cityName: string): Promise<TemperatureData | null> {
   try {
-    const coordinates = cityCoordinates[cityName];
+    // First try to get coordinates from database
+    let coordinates = cityCoordinates[cityName];
+    
     if (!coordinates) {
-      return null;
+      // If not in hardcoded list, fetch from database
+      const { storage } = await import("./storage");
+      const city = await storage.getCityByName(cityName);
+      
+      if (city && city.latitude && city.longitude) {
+        coordinates = {
+          lat: city.latitude,
+          lon: city.longitude,
+          timezone: city.timezone
+        };
+      } else {
+        return null;
+      }
     }
 
     // Calculate accurate local time
