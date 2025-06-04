@@ -98,6 +98,111 @@ const destinationDatabase: Record<string, InsertDestination[]> = {
       cost: "$20-100",
       website: null
     }
+  ],
+  "Paris": [
+    {
+      cityId: 3,
+      name: "Eiffel Tower",
+      description: "Iconic iron tower offering panoramic views of Paris from multiple levels",
+      category: "Tower",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400&fit=crop",
+      estimatedDuration: "2.5 hours",
+      cost: "$15-30",
+      website: "https://www.toureiffel.paris"
+    },
+    {
+      cityId: 3,
+      name: "Louvre Museum",
+      description: "World's largest art museum housing the Mona Lisa and thousands of masterpieces",
+      category: "Museum",
+      rating: 4.7,
+      imageUrl: "https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop",
+      estimatedDuration: "4 hours",
+      cost: "$20-25",
+      website: "https://www.louvre.fr"
+    },
+    {
+      cityId: 3,
+      name: "Notre-Dame Cathedral",
+      description: "Gothic masterpiece with stunning architecture and historical significance",
+      category: "Cathedral",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "London": [
+    {
+      cityId: 4,
+      name: "Tower of London",
+      description: "Historic castle featuring the Crown Jewels and centuries of royal history",
+      category: "Castle",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$35-40",
+      website: "https://www.hrp.org.uk"
+    },
+    {
+      cityId: 4,
+      name: "British Museum",
+      description: "World-renowned museum with artifacts from ancient civilizations",
+      category: "Museum",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&h=400&fit=crop",
+      estimatedDuration: "3.5 hours",
+      cost: "Free",
+      website: "https://www.britishmuseum.org"
+    },
+    {
+      cityId: 4,
+      name: "Big Ben",
+      description: "Iconic clock tower and symbol of London with stunning Gothic architecture",
+      category: "Monument",
+      rating: 4.3,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "45 minutes",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Rome": [
+    {
+      cityId: 6,
+      name: "Colosseum",
+      description: "Ancient amphitheater showcasing Roman engineering and gladiatorial history",
+      category: "Historic",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=400&fit=crop",
+      estimatedDuration: "2.5 hours",
+      cost: "$20-30",
+      website: "https://www.coopculture.it"
+    },
+    {
+      cityId: 6,
+      name: "Vatican Museums",
+      description: "Extraordinary collection of art and the famous Sistine Chapel",
+      category: "Museum",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+      estimatedDuration: "4 hours",
+      cost: "$25-35",
+      website: "https://www.museivaticani.va"
+    },
+    {
+      cityId: 6,
+      name: "Trevi Fountain",
+      description: "Baroque fountain where tradition says coins thrown bring return to Rome",
+      category: "Fountain",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=600&h=400&fit=crop",
+      estimatedDuration: "30 minutes",
+      cost: "Free",
+      website: null
+    }
   ]
 };
 

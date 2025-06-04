@@ -338,7 +338,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Itineraries
   app.get("/api/itineraries", async (req, res) => {
     try {
-      const userId = req.sessionID || "anonymous";
+      const userId = "anonymous";
       const itineraries = await storage.getItinerariesByUser(userId);
       res.json(itineraries);
     } catch (error) {
@@ -348,7 +348,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/itineraries", async (req, res) => {
     try {
-      const userId = req.sessionID || "anonymous";
+      const userId = "anonymous";
       const validatedData = insertItinerarySchema.parse({
         ...req.body,
         userId
@@ -383,15 +383,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Recommendations (mock)
-  app.get("/api/recommendations/:countryId", async (req, res) => {
+  // AI Recommendations
+  app.get("/api/recommendations/:cityId", async (req, res) => {
     try {
-      const countryId = parseInt(req.params.countryId);
-      const userId = req.sessionID || "anonymous";
+      const cityId = parseInt(req.params.cityId);
+      const userId = "anonymous";
       
-      // Mock AI recommendations based on user preferences and destination data
-      const destinations = await storage.getDestinationsByCountry(countryId);
-      const restaurants = await storage.getRestaurantsByCountry(countryId);
+      // AI recommendations based on user preferences and destination data
+      const destinations = await storage.getDestinationsByCity(cityId);
+      const restaurants = await storage.getRestaurantsByCity(cityId);
       const userPrefs = await storage.getUserPreferences(userId);
       
       const recommendations = {
