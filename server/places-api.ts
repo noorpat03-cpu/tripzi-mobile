@@ -374,6 +374,43 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
   }
 }
 
+function determineDestinationCategory(types: string[]): string {
+  const categoryMap = {
+    'museum': 'Museum',
+    'park': 'Park',
+    'tourist_attraction': 'Attraction',
+    'church': 'Religious',
+    'place_of_worship': 'Religious',
+    'amusement_park': 'Entertainment',
+    'zoo': 'Entertainment',
+    'art_gallery': 'Cultural',
+    'stadium': 'Sports',
+    'shopping_mall': 'Shopping',
+    'natural_feature': 'Nature',
+    'establishment': 'Landmark'
+  };
+  
+  for (const type of types) {
+    if (categoryMap[type]) {
+      return categoryMap[type];
+    }
+  }
+  
+  return 'Attraction';
+}
+
+function getDestinationPhotoUrl(photoReference: string): string {
+  if (!photoReference || !GOOGLE_PLACES_API_KEY) {
+    return getDefaultDestinationImage();
+  }
+  
+  return `${PLACES_API_BASE_URL}/photo?maxwidth=600&photoreference=${photoReference}&key=${GOOGLE_PLACES_API_KEY}`;
+}
+
+function getDefaultDestinationImage(): string {
+  return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop";
+}
+
 // Real-time restaurant data from Google Places API
 export async function fetchRestaurantsForCity(cityName: string, cityId: number, cuisine?: string): Promise<InsertRestaurant[]> {
   if (!GOOGLE_PLACES_API_KEY) {
