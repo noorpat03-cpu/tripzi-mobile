@@ -70,33 +70,46 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
   const generateSmartItinerary = async () => {
     setIsGenerating(true);
     
-    // Refresh data for selected city to ensure fresh results
-    await Promise.all([
-      refetchDestinations(),
-      refetchRestaurants()
-    ]);
-    
-    // Wait for fresh data to load
-    setTimeout(async () => {
-      const freshDestinations = await refetchDestinations();
-      const freshRestaurants = await refetchRestaurants();
+    try {
+      // Refresh data for selected city to ensure fresh results
+      await Promise.all([
+        refetchDestinations(),
+        refetchRestaurants()
+      ]);
       
-      if (!freshDestinations.data || !freshRestaurants.data || 
-          freshDestinations.data.length === 0 || freshRestaurants.data.length === 0) {
-        setIsGenerating(false);
-        toast({
-          title: "Loading Data",
-          description: `Loading authentic destinations and restaurants for ${selectedCity.name} from comprehensive database...`,
-          variant: "destructive",
-        });
-        return;
-      }
-      const days = parseInt(tripDuration);
-      const itinerary: ItineraryItem[] = [];
-      
-      // Use fresh data from current city selection
-      const currentDestinations = freshDestinations.data;
-      const currentRestaurants = freshRestaurants.data;
+      // Wait for fresh data to load
+      setTimeout(async () => {
+        try {
+          const freshDestinations = await refetchDestinations();
+          const freshRestaurants = await refetchRestaurants();
+          
+          if (!freshDestinations.data || !freshRestaurants.data || 
+              freshDestinations.data.length === 0 || freshRestaurants.data.length === 0) {
+            setIsGenerating(false);
+            toast({
+              title: "Loading Data",
+              description: `Loading authentic destinations and restaurants for ${selectedCity.name} from comprehensive database...`,
+              variant: "destructive",
+            });
+            return;
+          }
+          
+          const days = parseInt(tripDuration);
+          if (isNaN(days) || days <= 0) {
+            setIsGenerating(false);
+            toast({
+              title: "Invalid Duration",
+              description: "Please select a valid trip duration.",
+              variant: "destructive",
+            });
+            return;
+          }
+          
+          const itinerary: ItineraryItem[] = [];
+          
+          // Use fresh data from current city selection with validation
+          const currentDestinations = Array.isArray(freshDestinations.data) ? freshDestinations.data : [];
+          const currentRestaurants = Array.isArray(freshRestaurants.data) ? freshRestaurants.data : [];
       
       // Filter destinations based on interests and budget using fresh data
       const filteredDestinations = currentDestinations
@@ -183,15 +196,33 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
         }
       }
 
-      setGeneratedItinerary(itinerary);
-      setShowItinerary(true);
+          setGeneratedItinerary(itinerary);
+          setShowItinerary(true);
+          setIsGenerating(false);
+          
+          toast({
+            title: "Smart Itinerary Generated",
+            description: `Created personalized ${days}-day plan for ${selectedCity.name} based on your preferences!`,
+          });
+        } catch (error) {
+          console.error('Error generating itinerary:', error);
+          setIsGenerating(false);
+          toast({
+            title: "Generation Failed",
+            description: "Unable to generate itinerary. Please try again.",
+            variant: "destructive",
+          });
+        }
+      }, 2000);
+    } catch (error) {
+      console.error('Error in generateSmartItinerary:', error);
       setIsGenerating(false);
-      
       toast({
-        title: "Smart Itinerary Generated",
-        description: `Created personalized ${days}-day plan for ${selectedCity.name} based on your preferences!`,
+        title: "Generation Failed",
+        description: "Unable to generate itinerary. Please try again.",
+        variant: "destructive",
       });
-    }, 2000);
+    }
   };
 
   const saveItinerary = () => {

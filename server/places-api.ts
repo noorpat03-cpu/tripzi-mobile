@@ -203,6 +203,111 @@ const destinationDatabase: Record<string, InsertDestination[]> = {
       cost: "Free",
       website: null
     }
+  ],
+  "New York": [
+    {
+      cityId: 2,
+      name: "Statue of Liberty",
+      description: "Iconic symbol of freedom and democracy with ferry access to Liberty Island",
+      category: "Monument",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$25-30",
+      website: "https://www.nps.gov/stli"
+    },
+    {
+      cityId: 2,
+      name: "Central Park",
+      description: "Vast urban park offering recreational activities and natural beauty",
+      category: "Park",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1512979797260-2d814dc6f004?w=600&h=400&fit=crop",
+      estimatedDuration: "2-4 hours",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 2,
+      name: "Empire State Building",
+      description: "Art Deco skyscraper with observation decks offering panoramic city views",
+      category: "Tower",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "$35-60",
+      website: "https://www.esbnyc.com"
+    }
+  ],
+  "Barcelona": [
+    {
+      cityId: 7,
+      name: "Sagrada Familia",
+      description: "Gaudi's masterpiece basilica with intricate architecture and spiritual significance",
+      category: "Cathedral",
+      rating: 4.7,
+      imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+      estimatedDuration: "2.5 hours",
+      cost: "$25-35",
+      website: "https://sagradafamilia.org"
+    },
+    {
+      cityId: 7,
+      name: "Park Güell",
+      description: "Colorful mosaic park designed by Antoni Gaudi with city panoramas",
+      category: "Park",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "$15-20",
+      website: "https://parkguell.barcelona"
+    },
+    {
+      cityId: 7,
+      name: "Las Ramblas",
+      description: "Famous pedestrian street with shops, cafes, and street performers",
+      category: "Street",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Amsterdam": [
+    {
+      cityId: 8,
+      name: "Anne Frank House",
+      description: "Historic house and museum dedicated to Anne Frank's wartime diary",
+      category: "Museum",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "$18-22",
+      website: "https://www.annefrank.org"
+    },
+    {
+      cityId: 8,
+      name: "Rijksmuseum",
+      description: "National museum showcasing Dutch art and history including Rembrandt masterpieces",
+      category: "Museum",
+      rating: 4.7,
+      imageUrl: "https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$25-30",
+      website: "https://www.rijksmuseum.nl"
+    },
+    {
+      cityId: 8,
+      name: "Canal Ring",
+      description: "Historic canal system perfect for boat tours and waterside walks",
+      category: "Historic",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "$15-25",
+      website: null
+    }
   ]
 };
 
