@@ -51,7 +51,10 @@ export default function Home() {
               </div>
             )}
             <div className="hidden lg:flex space-x-4 xl:space-x-6">
-              <Link href="#discover" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
+              <Link href="/explore" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
+                Explore
+              </Link>
+              <Link href="#discover" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
                 Discover
               </Link>
               <Link href="#smart-features" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
