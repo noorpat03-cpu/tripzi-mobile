@@ -19,7 +19,11 @@ import {
   MapPin,
   DollarSign,
   ArrowLeft,
-  Home
+  Home,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -58,7 +62,11 @@ export default function AITravelAgent() {
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [isStarted, setIsStarted] = useState(false);
   const [generatedPlan, setGeneratedPlan] = useState<TravelPlan | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
 
   const languages = [
     "English", "Spanish", "French", "German", "Italian", 
@@ -73,18 +81,85 @@ export default function AITravelAgent() {
     scrollToBottom();
   }, [messages]);
 
+  // Initialize speech recognition
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        setSpeechSupported(true);
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = false;
+        recognitionRef.current.interimResults = false;
+        
+        recognitionRef.current.onstart = () => {
+          setIsListening(true);
+        };
+        
+        recognitionRef.current.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setInput(transcript);
+          setIsListening(false);
+        };
+        
+        recognitionRef.current.onerror = () => {
+          setIsListening(false);
+        };
+        
+        recognitionRef.current.onend = () => {
+          setIsListening(false);
+        };
+      }
+    }
+  }, []);
+
+  const speakMessage = (text: string) => {
+    if ('speechSynthesis' in window && !isSpeaking) {
+      // Cancel any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      // Clean text for better speech
+      const cleanText = text.replace(/\*\*/g, '').replace(/[•\-]/g, '');
+      
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 0.8;
+      
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  const startListening = () => {
+    if (recognitionRef.current && speechSupported) {
+      recognitionRef.current.start();
+    }
+  };
+
+  const stopSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  };
+
   const startConversationMutation = useMutation({
     mutationFn: async (language: string) => {
       const response = await apiRequest("POST", "/api/travel-agent/start", { language });
       return response.json();
     },
     onSuccess: (data: any) => {
+      const message = data.message || 'Hello! I\'m ready to help you plan your trip.';
       setMessages([{
         role: 'assistant',
-        content: data.message || 'Hello! I\'m ready to help you plan your trip.',
+        content: message,
         timestamp: new Date()
       }]);
       setIsStarted(true);
+      speakMessage(message);
     },
     onError: (error: any) => {
       console.error('Failed to start conversation:', error);
@@ -102,11 +177,13 @@ export default function AITravelAgent() {
       return response.json();
     },
     onSuccess: (data: any) => {
+      const message = data.message || 'I received your message and am processing it.';
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: data.message || 'I received your message and am processing it.',
+        content: message,
         timestamp: new Date()
       }]);
+      speakMessage(message);
     },
     onError: (error: any) => {
       console.error('Failed to send message:', error);
@@ -161,18 +238,18 @@ export default function AITravelAgent() {
     const lines = content.split('\n');
     return lines.map((line, index) => {
       if (line.startsWith('**') && line.endsWith('**')) {
-        return <div key={index} className="font-bold text-yellow-400 mt-2 mb-1">{line.slice(2, -2)}</div>;
+        return <div key={index} className="font-bold text-white mt-2 mb-1">{line.slice(2, -2)}</div>;
       }
       if (line.startsWith('- ') || line.startsWith('• ')) {
-        return <div key={index} className="ml-4 text-gray-300">• {line.slice(2)}</div>;
+        return <div key={index} className="ml-4 text-gray-200">• {line.slice(2)}</div>;
       }
       if (line.match(/^\d+\./)) {
-        return <div key={index} className="ml-4 text-gray-300 mt-1">{line}</div>;
+        return <div key={index} className="ml-4 text-gray-200 mt-1">{line}</div>;
       }
       if (line.trim() === '') {
         return <div key={index} className="h-2"></div>;
       }
-      return <div key={index} className="text-gray-300">{line}</div>;
+      return <div key={index} className="text-gray-200">{line}</div>;
     });
   };
 
@@ -294,7 +371,7 @@ export default function AITravelAgent() {
                               <User className="h-6 w-6 text-white flex-shrink-0 mt-1" />
                             )}
                             <div className="flex-1">
-                              <div className="text-white text-sm">
+                              <div className="text-white text-sm leading-relaxed">
                                 {message.role === 'assistant' ? formatMessage(message.content) : message.content}
                               </div>
                               <div className="text-xs text-gray-400 mt-2">
@@ -328,10 +405,34 @@ export default function AITravelAgent() {
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      placeholder="Type your message..."
+                      placeholder={isListening ? "Listening..." : "Type your message or use voice..."}
                       className="flex-1 bg-netflix-gray border-gray-600 text-white"
-                      disabled={chatMutation.isPending}
+                      disabled={chatMutation.isPending || isListening}
                     />
+                    
+                    {/* Voice Controls */}
+                    {speechSupported && (
+                      <>
+                        <Button 
+                          onClick={startListening}
+                          disabled={isListening || chatMutation.isPending}
+                          className="bg-blue-600 hover:bg-blue-700"
+                          title="Voice Input"
+                        >
+                          {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        </Button>
+                        
+                        <Button 
+                          onClick={stopSpeaking}
+                          disabled={!isSpeaking}
+                          className="bg-orange-600 hover:bg-orange-700"
+                          title="Stop Speaking"
+                        >
+                          {isSpeaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                        </Button>
+                      </>
+                    )}
+                    
                     <Button 
                       onClick={handleSendMessage}
                       disabled={!input.trim() || chatMutation.isPending}
@@ -340,6 +441,26 @@ export default function AITravelAgent() {
                       <Send className="h-4 w-4" />
                     </Button>
                   </div>
+                  
+                  {/* Voice Status */}
+                  {speechSupported && (isListening || isSpeaking) && (
+                    <div className="flex items-center justify-center mt-2">
+                      <div className="flex items-center space-x-2 bg-gray-700 px-3 py-1 rounded-full">
+                        {isListening && (
+                          <>
+                            <Mic className="h-4 w-4 text-blue-400" />
+                            <span className="text-sm text-blue-400">Listening...</span>
+                          </>
+                        )}
+                        {isSpeaking && (
+                          <>
+                            <Volume2 className="h-4 w-4 text-orange-400" />
+                            <span className="text-sm text-orange-400">Speaking...</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
             </CardContent>
