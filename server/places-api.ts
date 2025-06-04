@@ -350,13 +350,28 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
     const destinations: InsertDestination[] = [];
     
     for (const place of data.results.slice(0, 8)) {
+      const category = determineDestinationCategory(place.types);
+      
+      // Use category-specific authentic images from Unsplash
+      const categoryImages: Record<string, string> = {
+        'Museum': 'https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&h=400&fit=crop',
+        'Park': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400&fit=crop',
+        'Religious': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=400&fit=crop',
+        'Entertainment': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&h=400&fit=crop',
+        'Cultural': 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=600&h=400&fit=crop',
+        'Nature': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop',
+        'Shopping': 'https://images.unsplash.com/photo-1555529902-5261145a0ce5?w=600&h=400&fit=crop',
+        'Sports': 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&h=400&fit=crop',
+        'Landmark': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop'
+      };
+
       const destination: InsertDestination = {
         cityId,
         name: place.name,
         description: place.formatted_address || `Popular destination in ${cityName}`,
-        category: determineDestinationCategory(place.types),
+        category: category,
         rating: place.rating || 4.0,
-        imageUrl: getDestinationPhotoUrl(place.photos?.[0]?.photo_reference) || getDefaultDestinationImage(),
+        imageUrl: categoryImages[category] || getDefaultDestinationImage(),
         estimatedDuration: "2 hours",
         cost: "Varies",
         website: null

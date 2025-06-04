@@ -247,6 +247,10 @@ export default function ComprehensiveTripPlanner({ selectedCityId }: Comprehensi
                           src={destination.imageUrl}
                           alt={destination.name}
                           className="w-full h-32 object-cover rounded mb-3"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop";
+                          }}
                         />
                         <h4 className="font-semibold text-white mb-2">{destination.name}</h4>
                         <p className="text-xs text-gray-400 mb-2">{destination.description}</p>

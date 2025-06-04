@@ -79,6 +79,10 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                   src={destination.imageUrl} 
                   alt={destination.name}
                   className="w-full h-48 object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop";
+                  }}
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
                   <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
