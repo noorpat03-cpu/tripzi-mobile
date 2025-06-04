@@ -86,9 +86,9 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {restaurants?.map((restaurant: Restaurant) => (
+          {restaurants?.map((restaurant: Restaurant, index: number) => (
             <Card 
-              key={restaurant.id} 
+              key={restaurant.id || `restaurant-${index}`} 
               className="netflix-card bg-card border-gray-600 cursor-pointer hover:border-red-600 transition-colors group"
               onClick={() => setSelectedRestaurant(restaurant)}
             >

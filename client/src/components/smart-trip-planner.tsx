@@ -85,8 +85,8 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
           freshDestinations.data.length === 0 || freshRestaurants.data.length === 0) {
         setIsGenerating(false);
         toast({
-          title: "Loading Fresh Data",
-          description: `Fetching authentic destinations and restaurants for ${selectedCity.name} from Google Places API...`,
+          title: "Loading Data",
+          description: `Loading authentic destinations and restaurants for ${selectedCity.name} from comprehensive database...`,
           variant: "destructive",
         });
         return;

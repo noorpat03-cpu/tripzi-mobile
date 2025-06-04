@@ -68,14 +68,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cityId = parseInt(req.params.cityId);
       const cuisine = req.query.cuisine as string;
       
-      // Get city info to fetch from Google Places API
+      // Get city info
       const city = await storage.getCityById(cityId);
       if (!city) {
         return res.status(404).json({ message: "City not found" });
       }
 
-      // Always fetch fresh restaurant data from Google Places API for real-time results
-      let restaurants = await fetchRestaurantsForCity(city.name, cityId);
+      // Check if restaurants exist in database for this city
+      let restaurants = await storage.getRestaurantsByCity(cityId);
+
+      // If no restaurants in database, fetch from comprehensive local database
+      if (!restaurants || restaurants.length === 0) {
+        const newRestaurants = await fetchRestaurantsForCity(city.name, cityId);
+        
+        // Store restaurants in database for future use
+        for (const restaurant of newRestaurants) {
+          await storage.createRestaurant(restaurant);
+        }
+        
+        restaurants = await storage.getRestaurantsByCity(cityId);
+      }
 
       // Filter by cuisine if specified
       if (cuisine && cuisine !== "all") {
@@ -95,7 +107,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User Preferences
   app.get("/api/user/preferences", async (req, res) => {
     try {
-      const userId = req.sessionID || "anonymous";
+      const userId = "anonymous";
       const preferences = await storage.getUserPreferences(userId);
       res.json(preferences);
     } catch (error) {
@@ -105,7 +117,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/user/preferences", async (req, res) => {
     try {
-      const userId = req.sessionID || "anonymous";
+      const userId = "anonymous";
       const validatedData = insertUserPreferencesSchema.parse({
         ...req.body,
         userId
