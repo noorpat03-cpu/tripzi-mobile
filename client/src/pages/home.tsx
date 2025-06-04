@@ -91,7 +91,7 @@ export default function Home() {
       {/* Main Content */}
       <main>
         <HeroSection selectedCity={selectedCity} />
-        {isWidgetEnabled("currency") && <CurrencyConverter />}
+        {isWidgetEnabled("currency") && <CurrencyConverter selectedCity={selectedCity} />}
         {isWidgetEnabled("translation") && <LiveTranslation />}
         {isWidgetEnabled("smart-features") && <SmartFeatures selectedCity={selectedCity} />}
         {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}

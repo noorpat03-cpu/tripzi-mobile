@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowUpDown, DollarSign, TrendingUp } from "lucide-react";
+import type { City } from "@shared/schema";
 
 const CURRENCIES = [
   { code: "USD", name: "US Dollar", symbol: "$" },
@@ -32,14 +33,37 @@ const CURRENCIES = [
   { code: "EGP", name: "Egyptian Pound", symbol: "£" },
 ];
 
-export default function CurrencyConverter() {
+interface CurrencyConverterProps {
+  selectedCity?: City;
+}
+
+export default function CurrencyConverter({ selectedCity }: CurrencyConverterProps) {
   const [amount, setAmount] = useState("1");
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("EUR");
 
+  // Update target currency when city changes
+  useEffect(() => {
+    if (selectedCity?.currency) {
+      setToCurrency(selectedCity.currency);
+    }
+  }, [selectedCity]);
+
   const { data: conversionData, isLoading } = useQuery({
-    queryKey: ["/api/currency/convert", { from: fromCurrency, to: toCurrency, amount: parseFloat(amount) || 1 }],
-    enabled: !isNaN(parseFloat(amount)) && parseFloat(amount) > 0,
+    queryKey: ["/api/currency/convert", fromCurrency, toCurrency, amount],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        from: fromCurrency,
+        to: toCurrency,
+        amount: amount
+      });
+      const response = await fetch(`/api/currency/convert?${params}`);
+      if (!response.ok) {
+        throw new Error('Currency conversion failed');
+      }
+      return response.json();
+    },
+    enabled: !isNaN(parseFloat(amount)) && parseFloat(amount) > 0 && fromCurrency !== toCurrency,
     staleTime: 1 * 60 * 1000, // Cache for 1 minute
   });
 
@@ -62,6 +86,11 @@ export default function CurrencyConverter() {
         <div className="text-center mb-6 sm:mb-8">
           <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-4">
             Currency Converter
+            {selectedCity && (
+              <span className="text-lg text-gray-400 block mt-2">
+                Converting to {selectedCity.name} currency ({selectedCity.currency})
+              </span>
+            )}
           </h2>
           <p className="text-text-secondary text-sm sm:text-base max-w-2xl mx-auto">
             Get real-time exchange rates for accurate currency conversion

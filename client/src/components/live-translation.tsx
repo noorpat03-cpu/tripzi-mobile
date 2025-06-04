@@ -40,6 +40,18 @@ export default function LiveTranslation() {
 
   const { data: translation, isLoading } = useQuery({
     queryKey: ["/api/translate", sourceText, sourceLang, targetLang],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        text: sourceText,
+        from: sourceLang,
+        to: targetLang
+      });
+      const response = await fetch(`/api/translate?${params}`);
+      if (!response.ok) {
+        throw new Error('Translation failed');
+      }
+      return response.json();
+    },
     enabled: sourceText.trim().length > 0 && sourceLang !== targetLang,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
