@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Play, Info } from "lucide-react";
+import { useState } from "react";
+import CityDetailsModal from "./city-details-modal";
 import type { City } from "@shared/schema";
 
 interface HeroSectionProps {
@@ -7,6 +9,8 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ selectedCity }: HeroSectionProps) {
+  const [showCityDetails, setShowCityDetails] = useState(false);
+
   const getHeroImage = (city?: City) => {
     if (city?.imageUrl) {
       return city.imageUrl;
@@ -62,13 +66,24 @@ export default function HeroSection({ selectedCity }: HeroSectionProps) {
           <Button 
             variant="outline" 
             size="lg"
-            className="border-white text-white hover:bg-white hover:text-black px-8 py-3 text-lg font-semibold min-w-[200px]"
+            onClick={() => setShowCityDetails(true)}
+            disabled={!selectedCity}
+            className="border-white text-white hover:bg-white hover:text-black px-8 py-3 text-lg font-semibold min-w-[200px] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Info className="mr-2 h-5 w-5" />
-            Learn More
+            {selectedCity ? `Learn About ${selectedCity.name}` : 'Learn More'}
           </Button>
         </div>
       </div>
+
+      {/* City Details Modal */}
+      {selectedCity && (
+        <CityDetailsModal
+          city={selectedCity}
+          isOpen={showCityDetails}
+          onClose={() => setShowCityDetails(false)}
+        />
+      )}
     </section>
   );
 }
