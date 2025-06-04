@@ -37,14 +37,18 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: destinations } = useQuery({
+  const { data: destinations, refetch: refetchDestinations } = useQuery({
     queryKey: ["/api/destinations", selectedCity.id],
     queryFn: () => fetch(`/api/destinations/${selectedCity.id}`).then(res => res.json()),
+    staleTime: 0,
+    gcTime: 0,
   });
 
-  const { data: restaurants } = useQuery({
+  const { data: restaurants, refetch: refetchRestaurants } = useQuery({
     queryKey: ["/api/restaurants", selectedCity.id],
     queryFn: () => fetch(`/api/restaurants/${selectedCity.id}`).then(res => res.json()),
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const saveItineraryMutation = useMutation({
@@ -63,25 +67,40 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
     },
   });
 
-  const generateSmartItinerary = () => {
-    if (!destinations || !restaurants) {
-      toast({
-        title: "Loading Data",
-        description: "Please wait for destination data to load",
-        variant: "destructive",
-      });
-      return;
-    }
-
+  const generateSmartItinerary = async () => {
     setIsGenerating(true);
     
-    // AI-powered itinerary generation using authentic data
-    setTimeout(() => {
+    // Refresh data for selected city to ensure fresh results
+    await Promise.all([
+      refetchDestinations(),
+      refetchRestaurants()
+    ]);
+    
+    // Wait for fresh data to load
+    setTimeout(async () => {
+      const freshDestinations = await refetchDestinations();
+      const freshRestaurants = await refetchRestaurants();
+      
+      if (!freshDestinations.data || !freshRestaurants.data || 
+          freshDestinations.data.length === 0 || freshRestaurants.data.length === 0) {
+        setIsGenerating(false);
+        toast({
+          title: "Loading Fresh Data",
+          description: `Fetching authentic destinations and restaurants for ${selectedCity.name} from Google Places API...`,
+          variant: "destructive",
+        });
+        return;
+      }
       const days = parseInt(tripDuration);
       const itinerary: ItineraryItem[] = [];
       
-      // Filter destinations based on interests and budget  
-      const filteredDestinations = destinations
+      // Use fresh data from current city selection
+      const currentDestinations = freshDestinations.data;
+      const currentRestaurants = freshRestaurants.data;
+      
+      // Filter destinations based on interests and budget using fresh data
+      const filteredDestinations = currentDestinations
+        .filter((d: Destination) => d.cityId === selectedCity.id)
         .filter((d: Destination) => {
           if (interests === "culture") return d.category?.toLowerCase().includes("museum") || d.category?.toLowerCase().includes("temple") || d.category?.toLowerCase().includes("historic") || d.category?.toLowerCase().includes("cultural");
           if (interests === "adventure") return d.category?.toLowerCase().includes("park") || d.category?.toLowerCase().includes("tower") || d.category?.toLowerCase().includes("adventure") || d.category?.toLowerCase().includes("outdoor");
@@ -91,8 +110,8 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
         .sort((a: Destination, b: Destination) => (b.rating || 4.0) - (a.rating || 4.0))
         .slice(0, Math.min(days * 3, 12));
 
-      // Filter restaurants by budget and ensure they're from the selected city
-      const filteredRestaurants = restaurants
+      // Filter restaurants by budget and ensure they're from the selected city using fresh data
+      const filteredRestaurants = currentRestaurants
         .filter((r: Restaurant) => r.cityId === selectedCity.id)
         .filter((r: Restaurant) => {
           if (budget === "low") return r.priceLevel === "$" || r.priceLevel === "$$";
@@ -176,14 +195,30 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
   };
 
   const saveItinerary = () => {
+    const totalCost = generatedItinerary.reduce((sum, item) => {
+      const cost = parseFloat(item.cost.replace(/[^0-9.]/g, '')) || 25;
+      return sum + cost;
+    }, 0);
+
+    const activities = generatedItinerary.map((item, index) => ({
+      day: Math.floor(index / 3) + 1,
+      time: item.time,
+      title: item.name,
+      description: item.description,
+      duration: item.duration,
+      cost: item.cost,
+      type: item.type,
+      itemId: parseInt(item.id.split('-')[1]) || undefined
+    }));
+
     const itineraryData = {
       title: `${tripDuration}-Day ${selectedCity.name} Adventure`,
       cityId: selectedCity.id,
       userId: "anonymous",
-      duration: parseInt(tripDuration),
-      budget,
-      interests,
-      items: generatedItinerary,
+      startDate: new Date().toISOString().split('T')[0],
+      endDate: new Date(Date.now() + parseInt(tripDuration) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      totalCost: `${selectedCity.currencySymbol}${totalCost.toFixed(2)}`,
+      activities
     };
 
     saveItineraryMutation.mutate(itineraryData);
@@ -306,6 +341,41 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
               </DialogHeader>
               
               <div className="space-y-4">
+                {/* Trip Summary */}
+                <Card className="bg-gradient-to-r from-red-600 to-yellow-500 border-0">
+                  <CardContent className="p-4">
+                    <h3 className="text-lg font-bold text-white mb-3">Trip Summary</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-white">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">{tripDuration}</div>
+                        <div className="text-sm opacity-90">Days</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">{generatedItinerary.length}</div>
+                        <div className="text-sm opacity-90">Activities</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">
+                          {generatedItinerary.filter(item => item.type === 'destination').length}
+                        </div>
+                        <div className="text-sm opacity-90">Destinations</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">
+                          {selectedCity.currencySymbol}{
+                            generatedItinerary.reduce((sum, item) => {
+                              const cost = parseFloat(item.cost.replace(/[^0-9.]/g, '')) || 25;
+                              return sum + cost;
+                            }, 0).toFixed(0)
+                          }
+                        </div>
+                        <div className="text-sm opacity-90">Est. Cost</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Itinerary Items */}
                 {generatedItinerary.map((item, index) => (
                   <Card key={item.id} className="bg-card border-gray-600">
                     <CardContent className="p-4">
@@ -318,6 +388,9 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
                               <Users className="h-5 w-5 text-red-500 mr-2" />
                             )}
                             <span className="text-sm text-gray-400">{item.time}</span>
+                            <span className="text-xs text-yellow-500 ml-2 px-2 py-1 bg-yellow-500/20 rounded">
+                              Day {Math.floor(index / 3) + 1}
+                            </span>
                           </div>
                           <h4 className="text-lg font-semibold text-white mb-1">{item.name}</h4>
                           <p className="text-sm text-gray-300 mb-3">{item.description}</p>
