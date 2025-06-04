@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Star, Clock, MapPin } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Star, Clock, MapPin, ExternalLink, X, DollarSign, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Restaurant } from "@shared/schema";
 
@@ -12,6 +13,7 @@ interface RestaurantRecommendationsProps {
 
 export default function RestaurantRecommendations({ cityId }: RestaurantRecommendationsProps) {
   const [selectedCuisine, setSelectedCuisine] = useState("all");
+  const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   
   const { data: restaurants, isLoading } = useQuery({
     queryKey: ["/api/restaurants", cityId, selectedCuisine],
@@ -23,7 +25,10 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
     },
   });
 
-  const cuisineTypes = ["all", "sushi", "ramen", "tempura"];
+  const cuisineTypes = [
+    "all", "japanese", "italian", "chinese", "korean", "thai", 
+    "french", "indian", "mexican", "american", "mediterranean"
+  ];
 
   if (isLoading) {
     return (
@@ -82,22 +87,48 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {restaurants?.map((restaurant: Restaurant) => (
-            <Card key={restaurant.id} className="netflix-card bg-card border-gray-600">
-              <img 
-                src={restaurant.imageUrl} 
-                alt={restaurant.name}
-                className="w-full h-48 object-cover"
-              />
+            <Card 
+              key={restaurant.id} 
+              className="netflix-card bg-card border-gray-600 cursor-pointer hover:border-red-600 transition-colors group"
+              onClick={() => setSelectedRestaurant(restaurant)}
+            >
+              <div className="relative">
+                <img 
+                  src={restaurant.imageUrl} 
+                  alt={restaurant.name}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                  <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
+                    <MapPin className="h-8 w-8 mx-auto mb-2" />
+                    <span className="text-sm font-medium">View Details</span>
+                  </div>
+                </div>
+              </div>
               <CardContent className="p-4">
-                <h4 className="text-lg font-semibold mb-2">{restaurant.name}</h4>
-                <p className="text-text-secondary text-sm mb-3">{restaurant.description}</p>
+                <div className="flex items-start justify-between mb-2">
+                  <h4 className="text-lg font-semibold flex-1">{restaurant.name}</h4>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="ml-2 p-1 h-auto opacity-70 hover:opacity-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const searchQuery = encodeURIComponent(`${restaurant.name} restaurant`);
+                      window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                    }}
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-text-secondary text-sm mb-3 line-clamp-2">{restaurant.description}</p>
                 
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center">
                     <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
                     <span className="text-sm">{restaurant.rating}</span>
                     <span className="text-text-secondary text-xs ml-2">
-                      ({restaurant.reviewCount.toLocaleString()} reviews)
+                      ({restaurant.reviewCount.toLocaleString()})
                     </span>
                   </div>
                   <span className="text-yellow-500 text-sm">{restaurant.priceLevel}</span>
@@ -113,6 +144,131 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
             </Card>
           ))}
         </div>
+
+        {/* Restaurant Detail Modal */}
+        <Dialog open={!!selectedRestaurant} onOpenChange={() => setSelectedRestaurant(null)}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-netflix-black border-gray-600">
+            <DialogHeader>
+              <div className="flex items-center justify-between">
+                <DialogTitle className="text-2xl font-bold text-white flex items-center">
+                  <MapPin className="mr-2 h-6 w-6 text-yellow-500" />
+                  {selectedRestaurant?.name}
+                </DialogTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedRestaurant(null)}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+            </DialogHeader>
+            
+            {selectedRestaurant && (
+              <div className="space-y-6">
+                {/* Main Image */}
+                <div className="relative">
+                  <img 
+                    src={selectedRestaurant.imageUrl} 
+                    alt={selectedRestaurant.name}
+                    className="w-full h-64 object-cover rounded-lg"
+                  />
+                  <div className="absolute top-4 right-4">
+                    <div className="bg-black bg-opacity-70 px-3 py-1 rounded-full flex items-center">
+                      <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
+                      <span className="text-white text-sm font-medium">{selectedRestaurant.rating}</span>
+                    </div>
+                  </div>
+                  <div className="absolute bottom-4 left-4">
+                    <div className="bg-black bg-opacity-70 px-3 py-1 rounded-full">
+                      <span className="text-yellow-500 text-sm font-medium">{selectedRestaurant.cuisine}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Info */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <Star className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Rating</span>
+                    </div>
+                    <p className="text-white">{selectedRestaurant.rating}/5</p>
+                    <p className="text-xs text-gray-400">({selectedRestaurant.reviewCount.toLocaleString()} reviews)</p>
+                  </div>
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <DollarSign className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Price</span>
+                    </div>
+                    <p className="text-white">{selectedRestaurant.priceLevel}</p>
+                  </div>
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <Clock className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Wait Time</span>
+                    </div>
+                    <p className="text-white">{selectedRestaurant.estimatedTime}</p>
+                  </div>
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <MapPin className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Location</span>
+                    </div>
+                    <p className="text-white text-sm">{selectedRestaurant.location}</p>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div className="bg-card p-6 rounded-lg border border-gray-600">
+                  <h3 className="text-xl font-semibold text-white mb-3">About This Restaurant</h3>
+                  <p className="text-gray-300 leading-relaxed">{selectedRestaurant.description}</p>
+                </div>
+
+                {/* Google Embedded Info */}
+                <div className="bg-card p-6 rounded-lg border border-gray-600">
+                  <h3 className="text-xl font-semibold text-white mb-4">Location & Reviews</h3>
+                  <div className="aspect-video bg-gray-800 rounded-lg overflow-hidden">
+                    <iframe
+                      src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyDY5NPXA-QMPLcSW0QI-aWkWbjn3qKd_fw&q=${encodeURIComponent(selectedRestaurant.name + ' restaurant')}`}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button 
+                    onClick={() => {
+                      const searchQuery = encodeURIComponent(`${selectedRestaurant.name} restaurant menu`);
+                      window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                    }}
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    View Menu & Hours
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      const searchQuery = encodeURIComponent(`${selectedRestaurant.name} restaurant reviews`);
+                      window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                    }}
+                    className="flex-1 border-gray-600 text-white hover:bg-gray-800"
+                  >
+                    Read Reviews
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </section>
   );

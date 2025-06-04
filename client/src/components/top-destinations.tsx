@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Star, ExternalLink } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowRight, Star, ExternalLink, MapPin, Clock, DollarSign, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Destination } from "@shared/schema";
 
@@ -10,6 +12,8 @@ interface TopDestinationsProps {
 }
 
 export default function TopDestinations({ cityId }: TopDestinationsProps) {
+  const [selectedDestination, setSelectedDestination] = useState<Destination | null>(null);
+
   const { data: destinations, isLoading } = useQuery({
     queryKey: ["/api/destinations", cityId],
     queryFn: () => fetch(`/api/destinations/${cityId}`).then(res => res.json()),
@@ -58,7 +62,11 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
         
         <div className="flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4">
           {destinations?.slice(0, 10).map((destination: Destination) => (
-            <Card key={destination.id} className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group">
+            <Card 
+              key={destination.id} 
+              className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group"
+              onClick={() => setSelectedDestination(destination)}
+            >
               <div className="relative">
                 <img 
                   src={destination.imageUrl} 
@@ -66,7 +74,10 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                   className="w-full h-48 object-cover"
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
-                  <ExternalLink className="text-white opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8" />
+                  <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
+                    <MapPin className="h-8 w-8 mx-auto mb-2" />
+                    <span className="text-sm font-medium">View Details</span>
+                  </div>
                 </div>
               </div>
               <CardContent className="p-4">
@@ -104,6 +115,117 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
             </Card>
           ))}
         </div>
+
+        {/* Destination Detail Modal */}
+        <Dialog open={!!selectedDestination} onOpenChange={() => setSelectedDestination(null)}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-netflix-black border-gray-600">
+            <DialogHeader>
+              <div className="flex items-center justify-between">
+                <DialogTitle className="text-2xl font-bold text-white flex items-center">
+                  <MapPin className="mr-2 h-6 w-6 text-yellow-500" />
+                  {selectedDestination?.name}
+                </DialogTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedDestination(null)}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+            </DialogHeader>
+            
+            {selectedDestination && (
+              <div className="space-y-6">
+                {/* Main Image */}
+                <div className="relative">
+                  <img 
+                    src={selectedDestination.imageUrl} 
+                    alt={selectedDestination.name}
+                    className="w-full h-64 object-cover rounded-lg"
+                  />
+                  <div className="absolute top-4 right-4">
+                    <div className="bg-black bg-opacity-70 px-3 py-1 rounded-full flex items-center">
+                      <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
+                      <span className="text-white text-sm font-medium">{selectedDestination.rating}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Info */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <Clock className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Duration</span>
+                    </div>
+                    <p className="text-white">{selectedDestination.estimatedDuration}</p>
+                  </div>
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <DollarSign className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Cost</span>
+                    </div>
+                    <p className="text-white">{selectedDestination.cost}</p>
+                  </div>
+                  <div className="bg-card p-4 rounded-lg border border-gray-600">
+                    <div className="flex items-center text-yellow-500 mb-2">
+                      <MapPin className="h-5 w-5 mr-2" />
+                      <span className="font-medium">Category</span>
+                    </div>
+                    <p className="text-white">{selectedDestination.category}</p>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div className="bg-card p-6 rounded-lg border border-gray-600">
+                  <h3 className="text-xl font-semibold text-white mb-3">About This Destination</h3>
+                  <p className="text-gray-300 leading-relaxed">{selectedDestination.description}</p>
+                </div>
+
+                {/* Google Embedded Info */}
+                <div className="bg-card p-6 rounded-lg border border-gray-600">
+                  <h3 className="text-xl font-semibold text-white mb-4">Location & Reviews</h3>
+                  <div className="aspect-video bg-gray-800 rounded-lg overflow-hidden">
+                    <iframe
+                      src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyDY5NPXA-QMPLcSW0QI-aWkWbjn3qKd_fw&q=${encodeURIComponent(selectedDestination.name)}`}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  {selectedDestination.website && (
+                    <Button 
+                      onClick={() => window.open(selectedDestination.website, '_blank')}
+                      className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      Visit Official Website
+                    </Button>
+                  )}
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      const searchQuery = encodeURIComponent(`${selectedDestination.name} ${selectedDestination.category}`);
+                      window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                    }}
+                    className="flex-1 border-gray-600 text-white hover:bg-gray-800"
+                  >
+                    Search on Google
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </section>
   );

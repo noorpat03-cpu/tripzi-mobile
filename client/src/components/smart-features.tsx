@@ -416,18 +416,54 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="bg-netflix-black p-3 rounded">
-                <p className="text-sm text-yellow-500 mb-1">Based on your interests:</p>
-                <p className="text-sm">Visit teamLab Borderless for digital art experiences</p>
-              </div>
+              {selectedCity && (
+                <>
+                  <div className="bg-netflix-black p-3 rounded">
+                    <p className="text-sm text-yellow-500 mb-1">Top-rated for {selectedCity.name}:</p>
+                    <p className="text-sm">Visit authentic destinations with 4.5+ ratings from locals</p>
+                  </div>
+                  
+                  <div className="bg-netflix-black p-3 rounded">
+                    <p className="text-sm text-yellow-500 mb-1">Budget-friendly tip:</p>
+                    <p className="text-sm">Free attractions save up to 50% on daily expenses</p>
+                  </div>
+                  
+                  <div className="bg-netflix-black p-3 rounded">
+                    <p className="text-sm text-yellow-500 mb-1">Local insight:</p>
+                    <p className="text-sm">Peak hours 10-2pm. Visit early morning for best experience</p>
+                  </div>
+                </>
+              )}
               
-              <div className="bg-netflix-black p-3 rounded">
-                <p className="text-sm text-yellow-500 mb-1">Weather alert:</p>
-                <p className="text-sm">Rain expected tomorrow - indoor activities recommended</p>
-              </div>
-              
-              <Button className="w-full netflix-button">
-                Get More Suggestions
+              <Button 
+                className="w-full netflix-button"
+                onClick={() => {
+                  if (selectedCity) {
+                    const suggestions = [
+                      `Best time to visit ${selectedCity.name}: Early morning (8-10am) for fewer crowds`,
+                      `Local currency tip: Use ${selectedCity.currency} for better prices at local markets`,
+                      `Language help: Most locals appreciate simple greetings in ${selectedCity.language}`,
+                      `Transport: Public transit usually 60% cheaper than taxis`,
+                      `Food: Street food costs 70% less than tourist restaurants with authentic flavors`
+                    ];
+                    
+                    const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+                    
+                    toast({
+                      title: "Smart Travel Tip",
+                      description: randomSuggestion,
+                      duration: 5000,
+                    });
+                  } else {
+                    toast({
+                      title: "Select a Destination",
+                      description: "Choose a city to get personalized recommendations",
+                      variant: "destructive",
+                    });
+                  }
+                }}
+              >
+                Get Smart Tips
               </Button>
             </CardContent>
           </Card>
