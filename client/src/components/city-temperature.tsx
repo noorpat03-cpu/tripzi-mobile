@@ -75,12 +75,12 @@ export default function CityTemperature({ cityName }: CityTemperatureProps) {
     },
     refetchInterval: 10 * 60 * 1000,
     staleTime: 10 * 60 * 1000,
-    retry: false, // Don't retry if API key is missing
+    retry: false,
   });
 
   return (
     <div className="flex items-center gap-4 text-sm text-gray-300 mt-1">
-      {temperature && !isLoading && (
+      {temperature && !isLoading && temperature.temperature > 0 && (
         <div className="flex items-center gap-1">
           <Thermometer className="w-4 h-4 text-red-400" />
           <span>{temperature.temperature}°C</span>

@@ -59,31 +59,58 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
     const apiKey = process.env.OPENWEATHER_API_KEY;
     if (!apiKey) {
       console.log('OpenWeather API key required for temperature data');
-      return null;
+      // Return time data even without temperature
+      return {
+        temperature: 0,
+        feelsLike: 0,
+        humidity: 0,
+        description: "API key required",
+        cityName,
+        localTime
+      };
     }
 
-    const weatherResponse = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${coordinates.lat}&lon=${coordinates.lon}&appid=${apiKey}&units=metric`
-    );
+    try {
+      const weatherResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${coordinates.lat}&lon=${coordinates.lon}&appid=${apiKey}&units=metric`
+      );
 
-    if (!weatherResponse.ok) {
-      console.log(`Weather API error: ${weatherResponse.status}`);
-      return null;
+      if (!weatherResponse.ok) {
+        console.log(`Weather API error: ${weatherResponse.status}`);
+        return {
+          temperature: 0,
+          feelsLike: 0,
+          humidity: 0,
+          description: "Weather service unavailable",
+          cityName,
+          localTime
+        };
+      }
+
+      const weatherData = await weatherResponse.json();
+      
+      return {
+        temperature: Math.round(weatherData.main.temp),
+        feelsLike: Math.round(weatherData.main.feels_like),
+        humidity: weatherData.main.humidity,
+        description: weatherData.weather[0].description,
+        cityName,
+        localTime
+      };
+    } catch (fetchError) {
+      console.error(`Weather fetch error for ${cityName}:`, fetchError);
+      return {
+        temperature: 0,
+        feelsLike: 0,
+        humidity: 0,
+        description: "Weather service unavailable",
+        cityName,
+        localTime
+      };
     }
-
-    const weatherData = await weatherResponse.json();
-    
-    return {
-      temperature: Math.round(weatherData.main.temp),
-      feelsLike: Math.round(weatherData.main.feels_like),
-      humidity: weatherData.main.humidity,
-      description: weatherData.weather[0].description,
-      cityName,
-      localTime
-    };
     
   } catch (error) {
-    console.error(`Error fetching temperature for ${cityName}:`, error);
+    console.error(`Error processing temperature request for ${cityName}:`, error);
     return null;
   }
 }
