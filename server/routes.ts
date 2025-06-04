@@ -273,9 +273,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Request Google Translate API key if not available
+      // Translation service requires valid Google Translate API key
       res.status(503).json({ 
-        message: "Translation service requires Google Translate API key configuration" 
+        message: "Translation service requires valid Google Translate API key configuration" 
       });
     } catch (error) {
       console.error('Translation API error:', error);
