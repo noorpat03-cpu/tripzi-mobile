@@ -11,6 +11,8 @@ import ItineraryPlanner from "@/components/itinerary-planner";
 import FloatingActionButton from "@/components/floating-action-button";
 import PurviceLogo from "@/components/purvice-logo";
 import HeaderWeather from "@/components/header-weather";
+import CurrencyConverter from "@/components/currency-converter";
+import LiveTranslation from "@/components/live-translation";
 import { WidgetMenu } from "@/components/widget-menu";
 import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { Button } from "@/components/ui/button";
@@ -89,6 +91,8 @@ export default function Home() {
       {/* Main Content */}
       <main>
         <HeroSection selectedCity={selectedCity} />
+        {isWidgetEnabled("currency") && <CurrencyConverter />}
+        {isWidgetEnabled("translation") && <LiveTranslation />}
         {isWidgetEnabled("smart-features") && <SmartFeatures selectedCity={selectedCity} />}
         {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
         {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}

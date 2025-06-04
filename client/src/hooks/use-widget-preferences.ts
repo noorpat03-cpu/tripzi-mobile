@@ -9,9 +9,21 @@ export interface Widget {
 
 const DEFAULT_WIDGETS: Widget[] = [
   {
+    id: "currency",
+    name: "Currency Converter",
+    description: "Real-time exchange rates and conversion",
+    enabled: true,
+  },
+  {
+    id: "translation",
+    name: "Live Translation",
+    description: "Instant language translation tool",
+    enabled: true,
+  },
+  {
     id: "smart-features",
     name: "Smart Features",
-    description: "Currency converter and AI-powered insights",
+    description: "AI-powered travel insights and tips",
     enabled: true,
   },
   {

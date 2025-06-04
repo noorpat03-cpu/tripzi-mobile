@@ -196,6 +196,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Translation endpoint
+  app.get("/api/translate", async (req, res) => {
+    try {
+      const { text, from = "auto", to = "en" } = req.query;
+      
+      if (!text) {
+        return res.status(400).json({ message: "Text parameter is required" });
+      }
+
+      // Check if translation already exists in cache
+      const cachedTranslation = await storage.getTranslation(
+        text as string, 
+        from as string, 
+        to as string
+      );
+      
+      if (cachedTranslation) {
+        return res.json({
+          translatedText: cachedTranslation.translatedText,
+          detectedLanguage: cachedTranslation.detectedLanguage,
+          cached: true
+        });
+      }
+
+      // Use Google Translate API if available
+      if (process.env.GOOGLE_TRANSLATE_API_KEY) {
+        const translateUrl = `https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_TRANSLATE_API_KEY}`;
+        
+        const response = await fetch(translateUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            q: text,
+            source: from === "auto" ? undefined : from,
+            target: to,
+            format: 'text'
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.data && data.data.translations && data.data.translations[0]) {
+          const translation = data.data.translations[0];
+          
+          // Cache the translation
+          await storage.createTranslation({
+            sourceText: text as string,
+            sourceLang: from as string,
+            targetLang: to as string,
+            translatedText: translation.translatedText,
+            detectedLanguage: translation.detectedSourceLanguage || from as string
+          });
+          
+          return res.json({
+            translatedText: translation.translatedText,
+            detectedLanguage: translation.detectedSourceLanguage || from,
+            cached: false
+          });
+        }
+      }
+
+      // Request Google Translate API key if not available
+      res.status(503).json({ 
+        message: "Translation service requires Google Translate API key configuration" 
+      });
+    } catch (error) {
+      console.error('Translation API error:', error);
+      res.status(500).json({ message: "Failed to translate text" });
+    }
+  });
+
   // Currency Conversion
   app.get("/api/currency/convert", async (req, res) => {
     try {
