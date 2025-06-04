@@ -421,16 +421,29 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number, 
   try {
     const restaurants: InsertRestaurant[] = [];
     
-    // Build search query based on cuisine selection
-    let searchQuery = `restaurants in ${cityName}`;
+    // Get city details for more precise location-based search
+    const { storage } = await import("./storage");
+    const city = await storage.getCityById(cityId);
+    if (!city) {
+      console.error(`City with ID ${cityId} not found`);
+      return [];
+    }
+    
+    // Build more specific search query with country and coordinates
+    let searchQuery = `restaurants in ${city.name}, ${city.country}`;
     if (cuisine && cuisine !== "all") {
-      searchQuery = `${cuisine} restaurants in ${cityName}`;
+      searchQuery = `${cuisine} restaurants in ${city.name}, ${city.country}`;
     }
     
     console.log(`Fetching real-time restaurants: ${searchQuery}`);
     
-    // Fetch restaurants from Google Places API
-    const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${GOOGLE_PLACES_API_KEY}&type=restaurant`;
+    // Use nearby search with coordinates for better accuracy
+    let searchUrl = `${PLACES_API_BASE_URL}/nearbysearch/json?location=${city.latitude},${city.longitude}&radius=10000&type=restaurant&key=${GOOGLE_PLACES_API_KEY}`;
+    
+    // If specific cuisine is requested, use text search with coordinates
+    if (cuisine && cuisine !== "all") {
+      searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=${encodeURIComponent(searchQuery)}&location=${city.latitude},${city.longitude}&radius=10000&key=${GOOGLE_PLACES_API_KEY}`;
+    }
     
     const response = await fetch(searchUrl);
     const data = await response.json();
@@ -439,16 +452,23 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number, 
       // Process and format restaurant data
       for (const place of data.results.slice(0, 12)) { // Limit to 12 restaurants
         if (place.rating && place.rating >= 3.5) { // Only include well-rated restaurants
+          const detectedCuisine = determineCuisineFromTypes(place.types || [], cuisine);
+          
+          // Filter by cuisine if specified
+          if (cuisine && cuisine !== "all" && detectedCuisine.toLowerCase() !== cuisine.toLowerCase()) {
+            continue;
+          }
+          
           const restaurant: InsertRestaurant = {
             cityId,
             name: place.name,
             description: await generateRestaurantDescription(place.name, place.types || []),
-            cuisine: determineCuisineFromTypes(place.types || [], cuisine),
+            cuisine: detectedCuisine,
             rating: Math.min(place.rating, 5.0),
             reviewCount: place.user_ratings_total || Math.floor(Math.random() * 2000) + 500,
             priceLevel: getPriceLevel(place.price_level),
             estimatedTime: estimateRestaurantTime(place.types || []),
-            location: place.vicinity || place.formatted_address || cityName,
+            location: place.vicinity || place.formatted_address || `${city.name}, ${city.country}`,
             imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultRestaurantImage()
           };
           
