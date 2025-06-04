@@ -221,41 +221,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Use Google Translate API if available
+      console.log('Checking Google Translate API key:', !!process.env.GOOGLE_TRANSLATE_API_KEY);
       if (process.env.GOOGLE_TRANSLATE_API_KEY) {
-        const translateUrl = `https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_TRANSLATE_API_KEY}`;
-        
-        const response = await fetch(translateUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            q: text,
-            source: from === "auto" ? undefined : from,
-            target: to,
-            format: 'text'
-          })
-        });
+        try {
+          const translateUrl = `https://translation.googleapis.com/language/translate/v2?key=${process.env.GOOGLE_TRANSLATE_API_KEY}`;
+          
+          const response = await fetch(translateUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              q: text,
+              source: from === "auto" ? undefined : from,
+              target: to,
+              format: 'text'
+            })
+          });
 
-        const data = await response.json();
-        
-        if (data.data && data.data.translations && data.data.translations[0]) {
-          const translation = data.data.translations[0];
+          if (!response.ok) {
+            console.error('Google Translate API error:', response.status, await response.text());
+            throw new Error(`Google Translate API returned ${response.status}`);
+          }
+
+          const data = await response.json();
+          console.log('Google Translate response:', data);
           
-          // Cache the translation
-          await storage.createTranslation({
-            sourceText: text as string,
-            sourceLang: from as string,
-            targetLang: to as string,
-            translatedText: translation.translatedText,
-            detectedLanguage: translation.detectedSourceLanguage || from as string
-          });
-          
-          return res.json({
-            translatedText: translation.translatedText,
-            detectedLanguage: translation.detectedSourceLanguage || from,
-            cached: false
-          });
+          if (data.data && data.data.translations && data.data.translations[0]) {
+            const translation = data.data.translations[0];
+            
+            // Cache the translation
+            await storage.createTranslation({
+              sourceText: text as string,
+              sourceLang: from as string,
+              targetLang: to as string,
+              translatedText: translation.translatedText
+            });
+            
+            return res.json({
+              translatedText: translation.translatedText,
+              detectedLanguage: translation.detectedSourceLanguage || from,
+              cached: false
+            });
+          } else {
+            console.error('Unexpected Google Translate response format:', data);
+            throw new Error('Invalid response format from Google Translate API');
+          }
+        } catch (error) {
+          console.error('Google Translate API error:', error);
+          // Fall through to error response
         }
       }
 
