@@ -412,14 +412,14 @@ export default function AITravelAgent() {
         <div className="max-w-5xl mx-auto">
 
           {/* Main Chat Interface */}
-          <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden min-h-[600px] max-h-[80vh] flex flex-col">
-            <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
-              <div className="flex items-center justify-between">
+          <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden min-h-[400px] sm:min-h-[600px] max-h-[calc(100vh-120px)] sm:max-h-[80vh] flex flex-col">
+            <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
                 <div className="flex items-center space-x-3">
                   <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   <CardTitle className="text-lg font-medium text-gray-800 dark:text-gray-100">Travel Planning Consultant</CardTitle>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
                   <Select value={selectedLanguage} onValueChange={setSelectedLanguage} disabled={isStarted}>
                     <SelectTrigger className="w-32 h-8 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200">
                       <SelectValue />
@@ -431,38 +431,38 @@ export default function AITravelAgent() {
                     </SelectContent>
                   </Select>
                   {isStarted && (
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Button 
                         onClick={toggleVoiceMode}
                         variant="ghost"
                         size="sm"
-                        className={`text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 ${isVoiceMode ? 'bg-blue-100 dark:bg-blue-900' : ''}`}
+                        className={`text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 flex-shrink-0 ${isVoiceMode ? 'bg-blue-100 dark:bg-blue-900' : ''}`}
                         title={isVoiceMode ? "Voice Mode Active" : "Enable Voice Mode"}
                       >
-                        <Radio className="h-4 w-4 mr-1" />
-                        Voice
+                        <Radio className="h-4 w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">Voice</span>
                       </Button>
                       <Button 
                         onClick={generatePDF}
                         variant="ghost"
                         size="sm"
-                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8"
+                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 flex-shrink-0"
                         disabled={messages.length === 0}
                         title="Download as PDF"
                       >
-                        <Download className="h-4 w-4 mr-1" />
-                        PDF
+                        <Download className="h-4 w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">PDF</span>
                       </Button>
                       <Button 
                         onClick={() => setShowEmailInput(true)}
                         variant="ghost"
                         size="sm"
-                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8"
+                        className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 flex-shrink-0"
                         disabled={messages.length === 0}
                         title="Email Travel Plan"
                       >
-                        <Mail className="h-4 w-4 mr-1" />
-                        Email
+                        <Mail className="h-4 w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">Email</span>
                       </Button>
                       <Button 
                         onClick={handleReset}
@@ -545,6 +545,10 @@ export default function AITravelAgent() {
                     ref={messagesContainerRef}
                     className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0"
                     onScroll={handleScroll}
+                    style={{ 
+                      WebkitOverflowScrolling: 'touch',
+                      overscrollBehavior: 'contain'
+                    }}
                   >
                     {messages.map((message, index) => (
                       <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -584,14 +588,14 @@ export default function AITravelAgent() {
 
                   {/* Scroll to bottom button */}
                   {!autoScroll && (
-                    <div className="absolute bottom-20 right-4">
+                    <div className="absolute bottom-16 sm:bottom-20 right-2 sm:right-4 z-10">
                       <Button
                         onClick={() => {
                           setAutoScroll(true);
                           scrollToBottom();
                         }}
                         size="sm"
-                        className="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white"
+                        className="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white h-10 w-10"
                       >
                         <ChevronDown className="h-4 w-4" />
                       </Button>
