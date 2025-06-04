@@ -16,9 +16,7 @@ import { insertCitySchema } from "@shared/schema";
 import type { InsertCity } from "@shared/schema";
 import { z } from "zod";
 
-const extendedCitySchema = insertCitySchema.extend({
-  timezone: z.string().min(1, "Timezone is required"),
-});
+const extendedCitySchema = insertCitySchema;
 
 const currencyOptions = [
   { value: "USD", label: "US Dollar (USD)" },
@@ -116,11 +114,27 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
       const response = await apiRequest("POST", "/api/cities", cityData);
       return response.json();
     },
-    onSuccess: (newCity) => {
+    onSuccess: async (newCity) => {
       toast({
         title: "City Added Successfully",
-        description: `${newCity.name} has been added to your available destinations.`,
+        description: `${newCity.name} has been added. Fetching destinations and restaurants...`,
       });
+      
+      // Trigger fetching destinations and restaurants for the new city
+      try {
+        await Promise.all([
+          apiRequest("GET", `/api/destinations/${newCity.id}`),
+          apiRequest("GET", `/api/restaurants/${newCity.id}`)
+        ]);
+        
+        toast({
+          title: "City Data Complete",
+          description: `${newCity.name} is ready with destinations and restaurants.`,
+        });
+      } catch (error) {
+        console.error("Error fetching city data:", error);
+      }
+      
       queryClient.invalidateQueries({ queryKey: ["/api/cities"] });
       setOpen(false);
       form.reset();
