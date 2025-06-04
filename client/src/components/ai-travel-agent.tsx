@@ -60,6 +60,10 @@ export default function AITravelAgent() {
   const [isStarted, setIsStarted] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [showEmailInput, setShowEmailInput] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isVoiceMode, setIsVoiceMode] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContentRef = useRef<HTMLDivElement>(null);
 
@@ -75,6 +79,112 @@ export default function AITravelAgent() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Initialize voice recording
+  useEffect(() => {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+          const recorder = new MediaRecorder(stream);
+          setMediaRecorder(recorder);
+          
+          recorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+              setAudioChunks(prev => [...prev, event.data]);
+            }
+          };
+          
+          recorder.onstop = () => {
+            processVoiceInput();
+          };
+        })
+        .catch(err => {
+          console.log('Microphone access denied:', err);
+        });
+    }
+  }, []);
+
+  const startVoiceRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === 'inactive') {
+      setAudioChunks([]);
+      setIsRecording(true);
+      mediaRecorder.start();
+    }
+  };
+
+  const stopVoiceRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      setIsRecording(false);
+      mediaRecorder.stop();
+    }
+  };
+
+  const processVoiceInput = async () => {
+    if (audioChunks.length === 0) return;
+
+    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+    const reader = new FileReader();
+    
+    reader.onloadend = async () => {
+      const base64Audio = reader.result as string;
+      
+      try {
+        const response = await apiRequest("POST", "/api/n8n-voice", {
+          audioData: base64Audio.split(',')[1], // Remove data:audio/webm;base64, prefix
+          language: selectedLanguage,
+          sessionId: `travel-${Date.now()}`,
+          conversationContext: messages.slice(-3).map(m => `${m.role}: ${m.content}`).join('\n')
+        });
+        
+        const result = await response.json();
+        
+        if (result.transcription) {
+          // Add user message from transcription
+          const userMessage: Message = {
+            role: 'user',
+            content: result.transcription,
+            timestamp: new Date()
+          };
+          setMessages(prev => [...prev, userMessage]);
+          
+          // Add AI response
+          if (result.response) {
+            const aiMessage: Message = {
+              role: 'assistant',
+              content: result.response,
+              timestamp: new Date()
+            };
+            setMessages(prev => [...prev, aiMessage]);
+            
+            // Play audio response if available
+            if (result.audioResponse && isVoiceMode) {
+              playAudioResponse(result.audioResponse);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Voice processing error:', error);
+        // Fallback to regular text processing
+        setInput("Voice processing unavailable - please type your message");
+      }
+    };
+    
+    reader.readAsDataURL(audioBlob);
+    setAudioChunks([]);
+  };
+
+  const playAudioResponse = (audioData: string) => {
+    try {
+      const audio = new Audio(`data:audio/mp3;base64,${audioData}`);
+      audio.play();
+    } catch (error) {
+      console.error('Audio playback error:', error);
+    }
+  };
+
+  const toggleVoiceMode = () => {
+    setIsVoiceMode(!isVoiceMode);
+  };
 
   const startConversationMutation = useMutation({
     mutationFn: async (language: string) => {
@@ -312,6 +422,16 @@ export default function AITravelAgent() {
                   {isStarted && (
                     <div className="flex items-center space-x-2">
                       <Button 
+                        onClick={toggleVoiceMode}
+                        variant="ghost"
+                        size="sm"
+                        className={`text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 h-8 ${isVoiceMode ? 'bg-blue-100 dark:bg-blue-900' : ''}`}
+                        title={isVoiceMode ? "Voice Mode Active" : "Enable Voice Mode"}
+                      >
+                        <Radio className="h-4 w-4 mr-1" />
+                        Voice
+                      </Button>
+                      <Button 
                         onClick={generatePDF}
                         variant="ghost"
                         size="sm"
@@ -454,19 +574,46 @@ export default function AITravelAgent() {
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyPress={handleKeyPress}
-                        placeholder="Type your message..."
+                        placeholder={isVoiceMode ? "Voice mode active - speak or type..." : "Type your message..."}
                         className="flex-1 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 focus:border-blue-500 focus:ring-blue-500"
-                        disabled={chatMutation.isPending}
+                        disabled={chatMutation.isPending || isRecording}
                       />
+                      
+                      {/* Voice Recording Button */}
+                      {isVoiceMode && mediaRecorder && (
+                        <Button 
+                          onClick={isRecording ? stopVoiceRecording : startVoiceRecording}
+                          className={`px-4 ${isRecording ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'}`}
+                          disabled={chatMutation.isPending}
+                          title={isRecording ? "Stop Recording" : "Start Voice Recording"}
+                        >
+                          {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        </Button>
+                      )}
                       
                       <Button 
                         onClick={handleSendMessage}
-                        disabled={!input.trim() || chatMutation.isPending}
+                        disabled={!input.trim() || chatMutation.isPending || isRecording}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-4"
                       >
                         <Send className="h-4 w-4" />
                       </Button>
                     </div>
+                    
+                    {/* Voice Status Indicator */}
+                    {isVoiceMode && (
+                      <div className="flex items-center justify-center mt-2">
+                        <div className={`flex items-center space-x-2 px-3 py-1 rounded-full text-xs ${
+                          isRecording ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300' : 
+                          'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300'
+                        }`}>
+                          <Radio className="h-3 w-3" />
+                          <span>
+                            {isRecording ? 'Recording...' : 'Voice mode active'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
