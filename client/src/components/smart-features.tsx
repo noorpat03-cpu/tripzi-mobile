@@ -172,97 +172,112 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   const handleSpeakTranslation = () => {
     if (!translatedText || translatedText.includes('[') || !selectedCity) return;
     
+    // Extract just the translated text without phonetics
+    const cleanText = translatedText.split(' (')[0].trim();
+    
     if ('speechSynthesis' in window) {
-      // Stop any current speech
+      // Force stop any current speech
       window.speechSynthesis.cancel();
       
-      const utterance = new SpeechSynthesisUtterance(translatedText);
-      
-      // Set language based on selected city
-      const languageMap: { [key: string]: string } = {
-        'Japanese': 'ja-JP',
-        'Spanish': 'es-ES',
-        'French': 'fr-FR',
-        'German': 'de-DE',
-        'Arabic': 'ar-SA',
-        'Chinese': 'zh-CN',
-        'Korean': 'ko-KR',
-        'Portuguese': 'pt-PT',
-        'Russian': 'ru-RU',
-        'Italian': 'it-IT',
-        'Dutch': 'nl-NL',
-        'Swedish': 'sv-SE',
-        'Danish': 'da-DK',
-        'Norwegian': 'nb-NO',
-        'Finnish': 'fi-FI',
-        'Hindi': 'hi-IN',
-        'Thai': 'th-TH',
-        'Vietnamese': 'vi-VN',
-        'Turkish': 'tr-TR',
-        'Polish': 'pl-PL',
-        'Czech': 'cs-CZ',
-        'Hungarian': 'hu-HU',
-      };
-      
-      const targetLang = languageMap[selectedCity.language] || 'en-US';
-      utterance.lang = targetLang;
-      utterance.rate = 0.7; // Slower for clarity
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-      
-      // Try to find a voice for the target language
-      const voices = window.speechSynthesis.getVoices();
-      const targetVoice = voices.find(voice => voice.lang.startsWith(targetLang.split('-')[0]));
-      if (targetVoice) {
-        utterance.voice = targetVoice;
-      }
-      
-      utterance.onstart = () => {
-        toast({
-          title: "Speaking",
-          description: `Playing pronunciation in ${selectedCity.language}`,
-        });
-      };
-      
-      utterance.onerror = (event) => {
-        console.error('Speech synthesis error:', event);
-        // Try fallback with English if target language fails
-        const fallbackUtterance = new SpeechSynthesisUtterance(translatedText);
-        fallbackUtterance.lang = 'en-US';
-        fallbackUtterance.volume = 1.0;
-        window.speechSynthesis.speak(fallbackUtterance);
+      // Wait a moment for cancellation to complete
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(cleanText);
         
-        toast({
-          title: "Language Fallback",
-          description: "Using English pronunciation for the translated text",
-        });
-      };
-      
-      utterance.onend = () => {
-        console.log('Speech finished');
-      };
-      
-      // Wait for voices to load if needed
-      const speak = () => {
-        const currentVoices = window.speechSynthesis.getVoices();
-        if (currentVoices.length > 0) {
-          const voice = currentVoices.find(v => v.lang.startsWith(targetLang.split('-')[0]));
-          if (voice) {
-            utterance.voice = voice;
-          }
+        // Language mapping with fallbacks
+        const languageMap: { [key: string]: string[] } = {
+          'Japanese': ['ja-JP', 'ja'],
+          'Spanish': ['es-ES', 'es-MX', 'es'],
+          'French': ['fr-FR', 'fr-CA', 'fr'],
+          'German': ['de-DE', 'de'],
+          'Arabic': ['ar-SA', 'ar-EG', 'ar'],
+          'Chinese': ['zh-CN', 'zh-TW', 'zh'],
+          'Korean': ['ko-KR', 'ko'],
+          'Portuguese': ['pt-PT', 'pt-BR', 'pt'],
+          'Russian': ['ru-RU', 'ru'],
+          'Italian': ['it-IT', 'it'],
+        };
+        
+        const targetLangs = languageMap[selectedCity.language] || ['en-US'];
+        
+        // Get all available voices
+        const voices = window.speechSynthesis.getVoices();
+        
+        // Find the best voice for the target language
+        let selectedVoice = null;
+        for (const lang of targetLangs) {
+          selectedVoice = voices.find(voice => voice.lang === lang);
+          if (selectedVoice) break;
+          
+          // Try partial match
+          selectedVoice = voices.find(voice => voice.lang.startsWith(lang.split('-')[0]));
+          if (selectedVoice) break;
         }
-        window.speechSynthesis.speak(utterance);
-      };
-      
-      if (voices.length === 0) {
-        window.speechSynthesis.addEventListener('voiceschanged', speak, { once: true });
-      } else {
-        speak();
-      }
+        
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+          utterance.lang = selectedVoice.lang;
+        } else {
+          utterance.lang = targetLangs[0];
+        }
+        
+        utterance.rate = 0.8;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+        
+        let hasSpoken = false;
+        
+        utterance.onstart = () => {
+          hasSpoken = true;
+          toast({
+            title: "Speaking",
+            description: `Pronouncing in ${selectedCity.language}${selectedVoice ? ` (${selectedVoice.name})` : ''}`,
+          });
+        };
+        
+        utterance.onerror = (event) => {
+          console.error('Speech error:', event);
+          if (!hasSpoken) {
+            toast({
+              title: "Audio Issue",
+              description: "Speech synthesis not working. Check device volume and audio output.",
+              variant: "destructive",
+            });
+          }
+        };
+        
+        utterance.onend = () => {
+          console.log('Speech completed successfully');
+        };
+        
+        // Attempt to speak
+        try {
+          window.speechSynthesis.speak(utterance);
+          
+          // Timeout check - if no speech starts within 2 seconds, show error
+          setTimeout(() => {
+            if (!hasSpoken) {
+              window.speechSynthesis.cancel();
+              toast({
+                title: "Audio Not Available",
+                description: `No ${selectedCity.language} voice found. Use phonetic guide: ${translatedText}`,
+                variant: "destructive",
+              });
+            }
+          }, 2000);
+          
+        } catch (error) {
+          console.error('Speech synthesis failed:', error);
+          toast({
+            title: "Speech Failed",
+            description: "Browser speech synthesis not available",
+            variant: "destructive",
+          });
+        }
+      }, 100);
     } else {
       toast({
         title: "Speech Not Supported",
-        description: "Your browser doesn't support text-to-speech.",
+        description: "Your browser doesn't support text-to-speech",
         variant: "destructive",
       });
     }
@@ -369,43 +384,15 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                     Translation to {selectedCity?.language || "Local Language"}:
                   </label>
                   {translatedText && !translatedText.includes('[') && (
-                    <div className="flex space-x-2">
-                      <Button
-                        onClick={() => {
-                          // Show available voices for debugging
-                          if ('speechSynthesis' in window) {
-                            const voices = window.speechSynthesis.getVoices();
-                            const japaneseVoices = voices.filter(v => v.lang.startsWith('ja'));
-                            
-                            toast({
-                              title: "Voice Check",
-                              description: `Found ${voices.length} total voices, ${japaneseVoices.length} Japanese voices. Languages: ${voices.map(v => v.lang).slice(0, 5).join(', ')}`,
-                            });
-                            
-                            // Test with simple English
-                            window.speechSynthesis.cancel();
-                            const testUtterance = new SpeechSynthesisUtterance("Test audio working");
-                            testUtterance.volume = 1.0;
-                            testUtterance.rate = 1.0;
-                            window.speechSynthesis.speak(testUtterance);
-                          }
-                        }}
-                        variant="outline"
-                        size="sm"
-                        className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
-                      >
-                        Test Audio
-                      </Button>
-                      <Button
-                        onClick={handleSpeakTranslation}
-                        variant="outline"
-                        size="sm"
-                        className="bg-green-600 hover:bg-green-700 text-white border-green-600"
-                      >
-                        <span className="mr-1">🔊</span>
-                        Speak {selectedCity?.language}
-                      </Button>
-                    </div>
+                    <Button
+                      onClick={handleSpeakTranslation}
+                      variant="outline"
+                      size="sm"
+                      className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                    >
+                      <span className="mr-1">🔊</span>
+                      Speak {selectedCity?.language}
+                    </Button>
                   )}
                 </div>
                 <div className="bg-netflix-black p-3 rounded border border-gray-600 min-h-[80px] text-yellow-500">
