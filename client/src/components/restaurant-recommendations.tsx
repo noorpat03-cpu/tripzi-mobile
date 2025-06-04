@@ -93,10 +93,10 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
               <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h4 className="text-lg font-semibold mb-2">Restaurant Data Unavailable</h4>
               <p className="text-text-secondary text-sm mb-4">
-                Authentic restaurant data requires valid Google Places API credentials.
+                Authentic restaurant recommendations require valid Google Places API access.
               </p>
               <p className="text-text-secondary text-xs">
-                Please provide a valid API key to restore restaurant recommendations.
+                Contact administrator to enable restaurant data from authorized sources.
               </p>
             </div>
           </div>
