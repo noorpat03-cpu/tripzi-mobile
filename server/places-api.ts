@@ -100,6 +100,7 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number):
       `thai+restaurants+${encodeURIComponent(cityName)}`,
       `french+bistro+restaurants+${encodeURIComponent(cityName)}`,
       `indian+curry+restaurants+${encodeURIComponent(cityName)}`,
+      `pakistani+halal+restaurants+${encodeURIComponent(cityName)}`,
       `mexican+tacos+restaurants+${encodeURIComponent(cityName)}`,
       `american+steakhouse+restaurants+${encodeURIComponent(cityName)}`,
       `mediterranean+greek+restaurants+${encodeURIComponent(cityName)}`,
@@ -213,6 +214,7 @@ function determineCuisineFromQuery(query: string): string {
   if (queryLower.includes('thai')) return 'Thai';
   if (queryLower.includes('french')) return 'French';
   if (queryLower.includes('indian')) return 'Indian';
+  if (queryLower.includes('pakistani')) return 'Pakistani';
   if (queryLower.includes('mexican')) return 'Mexican';
   if (queryLower.includes('american')) return 'American';
   if (queryLower.includes('mediterranean')) return 'Mediterranean';

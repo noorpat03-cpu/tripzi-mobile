@@ -198,6 +198,39 @@ export class DatabaseStorage implements IStorage {
           description: "India's financial capital and Bollywood hub, offering incredible street food and energy."
         },
         {
+          name: "Karachi",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=600&fit=crop",
+          description: "Pakistan's largest city and economic hub, famous for its vibrant culture, beaches, and cuisine."
+        },
+        {
+          name: "Lahore",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1586137004046-13fca60b7eb0?w=800&h=600&fit=crop",
+          description: "Cultural capital of Pakistan, known for its rich history, Mughal architecture, and delicious food."
+        },
+        {
+          name: "Islamabad",
+          country: "Pakistan",
+          countryCode: "PK",
+          currency: "PKR",
+          currencySymbol: "₨",
+          language: "Urdu",
+          timezone: "Asia/Karachi",
+          imageUrl: "https://images.unsplash.com/photo-1578477480637-bf7d77138cf5?w=800&h=600&fit=crop",
+          description: "Pakistan's modern capital city, beautifully planned with stunning mountain views and green spaces."
+        },
+        {
           name: "Istanbul",
           country: "Turkey",
           countryCode: "TR",

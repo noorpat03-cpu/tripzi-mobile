@@ -27,7 +27,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
 
   const cuisineTypes = [
     "all", "japanese", "italian", "chinese", "korean", "thai", 
-    "french", "indian", "mexican", "american", "mediterranean"
+    "french", "indian", "pakistani", "mexican", "american", "mediterranean"
   ];
 
   if (isLoading) {
