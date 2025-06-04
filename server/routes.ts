@@ -62,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Restaurants
+  // Restaurants - Real-time from Google Places API
   app.get("/api/restaurants/:cityId", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
@@ -74,33 +74,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "City not found" });
       }
 
-      // Check if restaurants exist in database for this city
-      let restaurants = await storage.getRestaurantsByCity(cityId);
-
-      // If no restaurants in database, fetch from comprehensive local database
-      if (!restaurants || restaurants.length === 0) {
-        const newRestaurants = await fetchRestaurantsForCity(city.name, cityId);
-        
-        // Store restaurants in database for future use
-        for (const restaurant of newRestaurants) {
-          await storage.createRestaurant(restaurant);
-        }
-        
-        restaurants = await storage.getRestaurantsByCity(cityId);
-      }
-
-      // Filter by cuisine if specified (real-time filtering)
-      if (cuisine && cuisine !== "all") {
-        restaurants = restaurants.filter(restaurant => {
-          const restaurantCuisine = restaurant.cuisine.toLowerCase();
-          const selectedCuisine = cuisine.toLowerCase();
-          
-          // Direct match or contains filtering for real-time results
-          return restaurantCuisine === selectedCuisine || 
-                 restaurantCuisine.includes(selectedCuisine) ||
-                 selectedCuisine.includes(restaurantCuisine);
-        });
-      }
+      // Fetch real-time restaurant data from Google Places API
+      const restaurants = await fetchRestaurantsForCity(city.name, cityId, cuisine);
 
       res.json(restaurants);
     } catch (error) {
