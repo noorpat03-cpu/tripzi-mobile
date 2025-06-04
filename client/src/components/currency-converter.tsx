@@ -97,10 +97,10 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
           </p>
         </div>
 
-        <Card className="max-w-2xl mx-auto bg-gray-800 border-gray-700">
+        <Card className="max-w-2xl mx-auto bg-gradient-to-br from-blue-900 to-purple-900 border-blue-700">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-white">
-              <DollarSign className="h-5 w-5 text-green-400" />
+              <DollarSign className="h-5 w-5 text-blue-400" />
               Exchange Rate Calculator
             </CardTitle>
           </CardHeader>
@@ -116,7 +116,7 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
                 onChange={(e) => setAmount(e.target.value)}
                 min="0"
                 step="0.01"
-                className="bg-gray-700 border-gray-600 text-white text-lg text-center"
+                className="bg-blue-800/50 border-blue-600 text-white text-lg text-center focus:border-purple-500 focus:ring-purple-500"
                 placeholder="Enter amount"
               />
             </div>
@@ -128,19 +128,19 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
                   From
                 </label>
                 <Select value={fromCurrency} onValueChange={setFromCurrency}>
-                  <SelectTrigger className="bg-gray-700 border-gray-600 text-white">
+                  <SelectTrigger className="bg-blue-800/50 border-blue-600 text-white focus:border-purple-500 focus:ring-purple-500">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-600">
+                  <SelectContent className="bg-blue-900 border-blue-700">
                     {CURRENCIES.map((currency) => (
                       <SelectItem
                         key={currency.code}
                         value={currency.code}
-                        className="text-white hover:bg-gray-700"
+                        className="text-white hover:bg-blue-800 focus:bg-purple-800"
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-sm">{currency.code}</span>
-                          <span className="text-gray-400">{currency.name}</span>
+                          <span className="text-blue-300">{currency.name}</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -153,7 +153,7 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
                   variant="ghost"
                   size="sm"
                   onClick={swapCurrencies}
-                  className="text-gray-400 hover:text-white hover:bg-gray-700 p-2"
+                  className="text-blue-400 hover:text-white hover:bg-purple-700 p-2 border border-blue-600 hover:border-purple-500"
                 >
                   <ArrowUpDown className="h-4 w-4" />
                 </Button>
@@ -164,19 +164,19 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
                   To
                 </label>
                 <Select value={toCurrency} onValueChange={setToCurrency}>
-                  <SelectTrigger className="bg-gray-700 border-gray-600 text-white">
+                  <SelectTrigger className="bg-blue-800/50 border-blue-600 text-white focus:border-purple-500 focus:ring-purple-500">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-600">
+                  <SelectContent className="bg-blue-900 border-blue-700">
                     {CURRENCIES.map((currency) => (
                       <SelectItem
                         key={currency.code}
                         value={currency.code}
-                        className="text-white hover:bg-gray-700"
+                        className="text-white hover:bg-blue-800 focus:bg-purple-800"
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-sm">{currency.code}</span>
-                          <span className="text-gray-400">{currency.name}</span>
+                          <span className="text-blue-300">{currency.name}</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -186,10 +186,10 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
             </div>
 
             {/* Conversion Result */}
-            <div className="bg-gray-700 rounded-lg p-4 text-center">
+            <div className="bg-gradient-to-r from-blue-800/70 to-purple-800/70 rounded-lg p-4 text-center border border-blue-600">
               {isLoading ? (
-                <div className="flex items-center justify-center space-x-2 text-gray-400">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-400"></div>
+                <div className="flex items-center justify-center space-x-2 text-blue-300">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-400"></div>
                   <span>Converting...</span>
                 </div>
               ) : conversionData ? (
