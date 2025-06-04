@@ -349,15 +349,40 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                     Translation to {selectedCity?.language || "Local Language"}:
                   </label>
                   {translatedText && !translatedText.includes('[') && (
-                    <Button
-                      onClick={handleSpeakTranslation}
-                      variant="outline"
-                      size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-white border-green-600"
-                    >
-                      <span className="mr-1">🔊</span>
-                      Speak
-                    </Button>
+                    <div className="flex space-x-2">
+                      <Button
+                        onClick={() => {
+                          // Test English first
+                          if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                            const testUtterance = new SpeechSynthesisUtterance("Test audio");
+                            testUtterance.volume = 1.0;
+                            testUtterance.rate = 1.0;
+                            testUtterance.onstart = () => {
+                              toast({
+                                title: "Audio Test",
+                                description: "Playing English test audio",
+                              });
+                            };
+                            window.speechSynthesis.speak(testUtterance);
+                          }
+                        }}
+                        variant="outline"
+                        size="sm"
+                        className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+                      >
+                        Test Audio
+                      </Button>
+                      <Button
+                        onClick={handleSpeakTranslation}
+                        variant="outline"
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                      >
+                        <span className="mr-1">🔊</span>
+                        Speak {selectedCity?.language}
+                      </Button>
+                    </div>
                   )}
                 </div>
                 <div className="bg-netflix-black p-3 rounded border border-gray-600 min-h-[80px] text-yellow-500">
