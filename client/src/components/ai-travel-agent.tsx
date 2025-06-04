@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { 
   Bot, 
   User, 
@@ -61,7 +60,6 @@ export default function AITravelAgent() {
   const [input, setInput] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [isStarted, setIsStarted] = useState(false);
-  const [generatedPlan, setGeneratedPlan] = useState<TravelPlan | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
@@ -91,44 +89,29 @@ export default function AITravelAgent() {
         recognitionRef.current.continuous = false;
         recognitionRef.current.interimResults = false;
         
-        recognitionRef.current.onstart = () => {
-          setIsListening(true);
-        };
-        
+        recognitionRef.current.onstart = () => setIsListening(true);
         recognitionRef.current.onresult = (event: any) => {
           const transcript = event.results[0][0].transcript;
           setInput(transcript);
           setIsListening(false);
         };
-        
-        recognitionRef.current.onerror = () => {
-          setIsListening(false);
-        };
-        
-        recognitionRef.current.onend = () => {
-          setIsListening(false);
-        };
+        recognitionRef.current.onerror = () => setIsListening(false);
+        recognitionRef.current.onend = () => setIsListening(false);
       }
     }
   }, []);
 
   const speakMessage = (text: string) => {
     if ('speechSynthesis' in window && !isSpeaking) {
-      // Cancel any ongoing speech
       window.speechSynthesis.cancel();
-      
-      // Clean text for better speech
       const cleanText = text.replace(/\*\*/g, '').replace(/[•\-]/g, '');
-      
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.rate = 0.9;
       utterance.pitch = 1;
       utterance.volume = 0.8;
-      
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => setIsSpeaking(false);
       utterance.onerror = () => setIsSpeaking(false);
-      
       window.speechSynthesis.speak(utterance);
     }
   };
@@ -161,8 +144,7 @@ export default function AITravelAgent() {
       setIsStarted(true);
       speakMessage(message);
     },
-    onError: (error: any) => {
-      console.error('Failed to start conversation:', error);
+    onError: () => {
       setMessages([{
         role: 'assistant',
         content: 'I apologize, but I need an Anthropic API key to assist with travel planning. Please configure the API key to enable AI-powered travel assistance.',
@@ -185,8 +167,7 @@ export default function AITravelAgent() {
       }]);
       speakMessage(message);
     },
-    onError: (error: any) => {
-      console.error('Failed to send message:', error);
+    onError: () => {
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: 'I apologize, but I encountered an error. Please try again or check if the API key is properly configured.',
@@ -200,7 +181,6 @@ export default function AITravelAgent() {
     onSuccess: () => {
       setMessages([]);
       setIsStarted(false);
-      setGeneratedPlan(null);
     }
   });
 
@@ -234,44 +214,45 @@ export default function AITravelAgent() {
   };
 
   const formatMessage = (content: string) => {
-    // Simple formatting for better readability
     const lines = content.split('\n');
     return lines.map((line, index) => {
       if (line.startsWith('**') && line.endsWith('**')) {
-        return <div key={index} className="font-bold text-white mt-2 mb-1">{line.slice(2, -2)}</div>;
+        return <div key={index} className="font-semibold text-slate-800 dark:text-slate-100 mt-3 mb-2">{line.slice(2, -2)}</div>;
       }
       if (line.startsWith('- ') || line.startsWith('• ')) {
-        return <div key={index} className="ml-4 text-gray-200">• {line.slice(2)}</div>;
+        return <div key={index} className="ml-4 text-slate-700 dark:text-slate-200">• {line.slice(2)}</div>;
       }
       if (line.match(/^\d+\./)) {
-        return <div key={index} className="ml-4 text-gray-200 mt-1">{line}</div>;
+        return <div key={index} className="ml-4 text-slate-700 dark:text-slate-200 mt-1">{line}</div>;
       }
       if (line.trim() === '') {
         return <div key={index} className="h-2"></div>;
       }
-      return <div key={index} className="text-gray-200">{line}</div>;
+      return <div key={index} className="text-slate-700 dark:text-slate-200">{line}</div>;
     });
   };
 
   return (
-    <div className="min-h-screen bg-netflix-black">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
       {/* Navigation Header */}
-      <header className="bg-netflix-gray/95 backdrop-blur-sm shadow-lg sticky top-0 z-50 border-b border-gray-800">
+      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50">
         <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <Link href="/">
-              <Button variant="ghost" className="text-white hover:text-yellow-400">
+              <Button variant="ghost" className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Home
               </Button>
             </Link>
-            <div className="flex items-center space-x-2">
-              <Bot className="h-8 w-8 text-yellow-400" />
-              <h1 className="text-xl font-bold text-white">AI Travel Expert</h1>
+            <div className="flex items-center space-x-3">
+              <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                <Bot className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+              </div>
+              <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-100">AI Travel Expert</h1>
             </div>
           </div>
           <Link href="/">
-            <Button variant="outline" className="border-gray-600 text-white hover:bg-gray-800">
+            <Button variant="outline" className="border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
               <Home className="h-4 w-4 mr-2" />
               Home
             </Button>
@@ -281,100 +262,120 @@ export default function AITravelAgent() {
 
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
-          {/* Header */}
+          {/* Welcome Section */}
           <div className="text-center mb-8">
             <div className="flex items-center justify-center mb-4">
-              <Bot className="h-12 w-12 text-yellow-400 mr-3" />
-              <h1 className="text-4xl font-bold text-white">AI Travel Expert</h1>
-              <Sparkles className="h-8 w-8 text-yellow-400 ml-3" />
+              <div className="p-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl">
+                <Sparkles className="h-12 w-12 text-white" />
+              </div>
             </div>
-            <p className="text-gray-400 text-lg">
-              Get personalized travel recommendations and detailed itineraries powered by advanced AI
+            <h1 className="text-4xl font-bold text-slate-800 dark:text-slate-100 mb-3">Your Personal Travel Expert</h1>
+            <p className="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              Get personalized travel recommendations, detailed itineraries, and expert advice powered by advanced AI. 
+              Plan your perfect trip with voice or text conversation.
             </p>
           </div>
 
-          {/* Language Selection and Controls */}
-          <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
-            <div className="flex items-center gap-4">
-              <Globe className="h-5 w-5 text-yellow-400" />
-              <Select value={selectedLanguage} onValueChange={setSelectedLanguage} disabled={isStarted}>
-                <SelectTrigger className="w-48 bg-card border-gray-600">
-                  <SelectValue placeholder="Select language" />
-                </SelectTrigger>
-                <SelectContent>
-                  {languages.map((lang) => (
-                    <SelectItem key={lang} value={lang}>{lang}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="flex gap-2">
-              {isStarted && (
-                <Button 
-                  onClick={handleReset}
-                  variant="outline"
-                  className="border-gray-600 text-white hover:bg-gray-800"
-                  disabled={resetMutation.isPending}
-                >
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  New Conversation
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Chat Interface */}
-          <Card className="bg-card border-gray-600 mb-6">
-            <CardHeader>
-              <CardTitle className="text-white flex items-center">
-                <MessageSquare className="h-5 w-5 mr-2 text-yellow-400" />
-                Travel Planning Assistant
-                <Badge variant="outline" className="ml-auto border-yellow-400 text-yellow-400">
-                  AI-Powered
-                </Badge>
-              </CardTitle>
+          {/* Main Chat Interface */}
+          <Card className="bg-white dark:bg-slate-900 shadow-xl border-0 rounded-2xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <MessageSquare className="h-6 w-6" />
+                  <CardTitle className="text-xl">Travel Planning Assistant</CardTitle>
+                </div>
+                <div className="flex items-center space-x-4">
+                  <Badge variant="secondary" className="bg-white/20 text-white border-0">
+                    AI-Powered
+                  </Badge>
+                  {isStarted && (
+                    <Button 
+                      onClick={handleReset}
+                      variant="ghost"
+                      size="sm"
+                      className="text-white hover:bg-white/20"
+                      disabled={resetMutation.isPending}
+                    >
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      New Chat
+                    </Button>
+                  )}
+                </div>
+              </div>
+              
+              {/* Language Selector */}
+              <div className="flex items-center space-x-3 mt-4">
+                <Globe className="h-5 w-5" />
+                <Select value={selectedLanguage} onValueChange={setSelectedLanguage} disabled={isStarted}>
+                  <SelectTrigger className="w-48 bg-white/10 border-white/20 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {languages.map((lang) => (
+                      <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </CardHeader>
-            <CardContent>
+            
+            <CardContent className="p-0">
               {!isStarted ? (
-                <div className="text-center py-12">
-                  <Plane className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-white mb-2">Start Your Travel Planning Journey</h3>
-                  <p className="text-gray-400 mb-6">
-                    I'll help you create the perfect travel itinerary by asking about your preferences, 
-                    budget, interests, and travel style.
-                  </p>
-                  <Button 
-                    onClick={handleStartConversation}
-                    className="bg-red-600 hover:bg-red-700 text-white"
-                    disabled={startConversationMutation.isPending}
-                  >
-                    {startConversationMutation.isPending ? (
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <Bot className="h-4 w-4 mr-2" />
-                    )}
-                    Start Planning
-                  </Button>
+                <div className="p-12 text-center">
+                  <div className="mb-8">
+                    <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl inline-block mb-4">
+                      <Plane className="h-16 w-16 text-blue-500 mx-auto" />
+                    </div>
+                    <h3 className="text-2xl font-semibold text-slate-800 dark:text-slate-100 mb-3">Start Your Journey</h3>
+                    <p className="text-slate-600 dark:text-slate-300 mb-8 max-w-md mx-auto">
+                      I'll help you create the perfect travel itinerary by understanding your preferences, 
+                      budget, and interests through our conversation.
+                    </p>
+                    <Button 
+                      onClick={handleStartConversation}
+                      size="lg"
+                      className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-3 rounded-xl"
+                      disabled={startConversationMutation.isPending}
+                    >
+                      {startConversationMutation.isPending ? (
+                        <RefreshCw className="h-5 w-5 mr-2 animate-spin" />
+                      ) : (
+                        <Bot className="h-5 w-5 mr-2" />
+                      )}
+                      Start Planning
+                    </Button>
+                  </div>
                 </div>
               ) : (
-                <>
+                <div className="h-96 flex flex-col">
                   {/* Messages */}
-                  <div className="h-96 overflow-y-auto mb-4 space-y-4 pr-2">
+                  <div className="flex-1 overflow-y-auto p-6 space-y-4">
                     {messages.map((message, index) => (
                       <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-3xl ${message.role === 'user' ? 'bg-red-600' : 'bg-gray-700'} rounded-lg p-4`}>
+                        <div className={`max-w-3xl rounded-2xl p-4 ${
+                          message.role === 'user' 
+                            ? 'bg-blue-500 text-white' 
+                            : 'bg-slate-100 dark:bg-slate-800'
+                        }`}>
                           <div className="flex items-start space-x-3">
                             {message.role === 'assistant' ? (
-                              <Bot className="h-6 w-6 text-yellow-400 flex-shrink-0 mt-1" />
+                              <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg flex-shrink-0">
+                                <Bot className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                              </div>
                             ) : (
-                              <User className="h-6 w-6 text-white flex-shrink-0 mt-1" />
+                              <div className="p-2 bg-white/20 rounded-lg flex-shrink-0">
+                                <User className="h-5 w-5 text-white" />
+                              </div>
                             )}
                             <div className="flex-1">
-                              <div className="text-white text-sm leading-relaxed">
-                                {message.role === 'assistant' ? formatMessage(message.content) : message.content}
+                              <div className="text-sm leading-relaxed">
+                                {message.role === 'assistant' ? formatMessage(message.content) : (
+                                  <div className="text-white">{message.content}</div>
+                                )}
                               </div>
-                              <div className="text-xs text-gray-400 mt-2">
+                              <div className={`text-xs mt-2 ${
+                                message.role === 'user' ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'
+                              }`}>
                                 {message.timestamp.toLocaleTimeString()}
                               </div>
                             </div>
@@ -382,15 +383,18 @@ export default function AITravelAgent() {
                         </div>
                       </div>
                     ))}
+                    
                     {(startConversationMutation.isPending || chatMutation.isPending) && (
                       <div className="flex justify-start">
-                        <div className="bg-gray-700 rounded-lg p-4">
+                        <div className="bg-slate-100 dark:bg-slate-800 rounded-2xl p-4">
                           <div className="flex items-center space-x-3">
-                            <Bot className="h-6 w-6 text-yellow-400" />
+                            <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                              <Bot className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                            </div>
                             <div className="flex space-x-1">
-                              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce"></div>
-                              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+                              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                             </div>
                           </div>
                         </div>
@@ -399,100 +403,108 @@ export default function AITravelAgent() {
                     <div ref={messagesEndRef} />
                   </div>
 
-                  {/* Input */}
-                  <div className="flex space-x-2">
-                    <Input
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      placeholder={isListening ? "Listening..." : "Type your message or use voice..."}
-                      className="flex-1 bg-netflix-gray border-gray-600 text-white"
-                      disabled={chatMutation.isPending || isListening}
-                    />
-                    
-                    {/* Voice Controls */}
-                    {speechSupported && (
-                      <>
-                        <Button 
-                          onClick={startListening}
-                          disabled={isListening || chatMutation.isPending}
-                          className="bg-blue-600 hover:bg-blue-700"
-                          title="Voice Input"
-                        >
-                          {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                        </Button>
-                        
-                        <Button 
-                          onClick={stopSpeaking}
-                          disabled={!isSpeaking}
-                          className="bg-orange-600 hover:bg-orange-700"
-                          title="Stop Speaking"
-                        >
-                          {isSpeaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                        </Button>
-                      </>
-                    )}
-                    
-                    <Button 
-                      onClick={handleSendMessage}
-                      disabled={!input.trim() || chatMutation.isPending}
-                      className="bg-red-600 hover:bg-red-700"
-                    >
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  
-                  {/* Voice Status */}
-                  {speechSupported && (isListening || isSpeaking) && (
-                    <div className="flex items-center justify-center mt-2">
-                      <div className="flex items-center space-x-2 bg-gray-700 px-3 py-1 rounded-full">
-                        {isListening && (
-                          <>
-                            <Mic className="h-4 w-4 text-blue-400" />
-                            <span className="text-sm text-blue-400">Listening...</span>
-                          </>
-                        )}
-                        {isSpeaking && (
-                          <>
-                            <Volume2 className="h-4 w-4 text-orange-400" />
-                            <span className="text-sm text-orange-400">Speaking...</span>
-                          </>
-                        )}
-                      </div>
+                  {/* Input Area */}
+                  <div className="border-t border-slate-200 dark:border-slate-700 p-6">
+                    <div className="flex space-x-3">
+                      <Input
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder={isListening ? "Listening..." : "Type your message or use voice..."}
+                        className="flex-1 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200"
+                        disabled={chatMutation.isPending || isListening}
+                      />
+                      
+                      {/* Voice Controls */}
+                      {speechSupported && (
+                        <>
+                          <Button 
+                            onClick={startListening}
+                            disabled={isListening || chatMutation.isPending}
+                            className="bg-blue-500 hover:bg-blue-600 rounded-xl"
+                            title="Voice Input"
+                          >
+                            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                          </Button>
+                          
+                          <Button 
+                            onClick={stopSpeaking}
+                            disabled={!isSpeaking}
+                            className="bg-orange-500 hover:bg-orange-600 rounded-xl"
+                            title="Stop Speaking"
+                          >
+                            {isSpeaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                          </Button>
+                        </>
+                      )}
+                      
+                      <Button 
+                        onClick={handleSendMessage}
+                        disabled={!input.trim() || chatMutation.isPending}
+                        className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-xl"
+                      >
+                        <Send className="h-4 w-4" />
+                      </Button>
                     </div>
-                  )}
-                </>
+                    
+                    {/* Voice Status */}
+                    {speechSupported && (isListening || isSpeaking) && (
+                      <div className="flex items-center justify-center mt-3">
+                        <div className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-full">
+                          {isListening && (
+                            <>
+                              <Mic className="h-4 w-4 text-blue-500" />
+                              <span className="text-sm text-blue-500">Listening...</span>
+                            </>
+                          )}
+                          {isSpeaking && (
+                            <>
+                              <Volume2 className="h-4 w-4 text-orange-500" />
+                              <span className="text-sm text-orange-500">Speaking...</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Features */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="bg-card border-gray-600">
+          {/* Features Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+            <Card className="bg-white dark:bg-slate-900 shadow-lg border-0 rounded-xl overflow-hidden">
               <CardContent className="p-6 text-center">
-                <Calendar className="h-12 w-12 text-yellow-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-white mb-2">Smart Itinerary Planning</h3>
-                <p className="text-gray-400 text-sm">
-                  Get detailed day-by-day itineraries tailored to your preferences and travel style
+                <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-xl inline-block mb-4">
+                  <Calendar className="h-8 w-8 text-green-600 dark:text-green-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">Smart Itinerary</h3>
+                <p className="text-slate-600 dark:text-slate-300 text-sm">
+                  Get detailed day-by-day plans tailored to your preferences and travel style
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="bg-card border-gray-600">
+            <Card className="bg-white dark:bg-slate-900 shadow-lg border-0 rounded-xl overflow-hidden">
               <CardContent className="p-6 text-center">
-                <MapPin className="h-12 w-12 text-yellow-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-white mb-2">Local Insights</h3>
-                <p className="text-gray-400 text-sm">
+                <div className="p-3 bg-purple-100 dark:bg-purple-900/20 rounded-xl inline-block mb-4">
+                  <MapPin className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">Local Insights</h3>
+                <p className="text-slate-600 dark:text-slate-300 text-sm">
                   Discover authentic local experiences, hidden gems, and cultural recommendations
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="bg-card border-gray-600">
+            <Card className="bg-white dark:bg-slate-900 shadow-lg border-0 rounded-xl overflow-hidden">
               <CardContent className="p-6 text-center">
-                <DollarSign className="h-12 w-12 text-yellow-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-white mb-2">Budget Optimization</h3>
-                <p className="text-gray-400 text-sm">
+                <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-xl inline-block mb-4">
+                  <DollarSign className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">Budget Planning</h3>
+                <p className="text-slate-600 dark:text-slate-300 text-sm">
                   Get cost-effective recommendations that maximize value within your budget
                 </p>
               </CardContent>
