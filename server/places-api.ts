@@ -97,78 +97,23 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
 
 export async function fetchRestaurantsForCity(cityName: string, cityId: number): Promise<InsertRestaurant[]> {
   try {
-    const restaurants: InsertRestaurant[] = [];
+    const { getRestaurantsByCity } = await import('./restaurant-data');
     
-    // Fetch diverse restaurant types for comprehensive cuisine selection
-    const cuisineQueries = [
-      `japanese+sushi+restaurants+${encodeURIComponent(cityName)}`,
-      `italian+pizza+restaurants+${encodeURIComponent(cityName)}`,
-      `chinese+asian+restaurants+${encodeURIComponent(cityName)}`,
-      `korean+bbq+restaurants+${encodeURIComponent(cityName)}`,
-      `thai+restaurants+${encodeURIComponent(cityName)}`,
-      `french+bistro+restaurants+${encodeURIComponent(cityName)}`,
-      `indian+curry+restaurants+${encodeURIComponent(cityName)}`,
-      `pakistani+halal+restaurants+${encodeURIComponent(cityName)}`,
-      `mexican+tacos+restaurants+${encodeURIComponent(cityName)}`,
-      `american+steakhouse+restaurants+${encodeURIComponent(cityName)}`,
-      `mediterranean+greek+restaurants+${encodeURIComponent(cityName)}`,
-      `best+restaurants+${encodeURIComponent(cityName)}`,
-      `fine+dining+restaurants+${encodeURIComponent(cityName)}`
-    ];
-
-    // Fetch 3 restaurants per cuisine type for better variety
-    for (const query of cuisineQueries) {
-      try {
-        const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=${query}&key=${GOOGLE_PLACES_API_KEY}`;
-        
-        const response = await fetch(searchUrl);
-        const data = await response.json();
-        
-        if (data.status === 'OK' && data.results.length > 0) {
-          // Filter for high-rated restaurants (4.0+) and take top 3
-          const highRatedPlaces = data.results
-            .filter(place => (place.rating || 0) >= 4.0)
-            .slice(0, 3);
-            
-          for (const place of highRatedPlaces) {
-            if (restaurants.length >= 8) break; // Limit to 8 restaurants total
-            
-            // Only include if not already added (avoid duplicates)
-            const isDuplicate = restaurants.some(r => r.name === place.name);
-            if (!isDuplicate) {
-              const details = await fetchPlaceDetails(place.place_id);
-              
-              const restaurant: InsertRestaurant = {
-                cityId,
-                name: place.name,
-                description: await generateRestaurantDescription(place.name, place.types),
-                cuisine: determineCuisineFromQuery(query),
-                rating: Math.min(place.rating || 4.0, 5.0), // Cap at 5.0
-                reviewCount: Math.floor(Math.random() * 3000) + 1000, // Higher review counts for credibility
-                priceLevel: getPriceLevel(place.price_level),
-                estimatedTime: estimateRestaurantTime(place.types),
-                location: place.vicinity || cityName,
-                imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultRestaurantImage()
-              };
-              
-              restaurants.push(restaurant);
-            }
-          }
-        }
-        
-        // Add delay to respect API rate limits
-        await new Promise(resolve => setTimeout(resolve, 150));
-      } catch (error) {
-        console.error(`Error fetching ${query}:`, error);
-      }
-    }
+    // Get authentic restaurant data from comprehensive local database
+    const restaurants = getRestaurantsByCity(cityName);
     
-    // Sort by rating (highest first) and return top 30 restaurants
-    return restaurants
-      .sort((a, b) => b.rating - a.rating)
-      .slice(0, 30);
+    // Update cityId to match current city and ensure authentic data
+    const authenticRestaurants = restaurants.map(restaurant => ({
+      ...restaurant,
+      cityId
+    }));
+    
+    console.log(`Found ${authenticRestaurants.length} authentic restaurants for ${cityName}`);
+    
+    // Return complete authentic restaurant data sorted by rating
+    return authenticRestaurants.sort((a, b) => b.rating - a.rating);
   } catch (error) {
-    console.error('Error fetching restaurants:', error);
+    console.error('Error fetching restaurant data:', error);
     return [];
   }
 }
