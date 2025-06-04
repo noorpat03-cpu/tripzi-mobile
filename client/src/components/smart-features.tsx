@@ -411,6 +411,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                     <SelectItem value="CHF">CHF</SelectItem>
                     <SelectItem value="CNY">CNY</SelectItem>
                     <SelectItem value="INR">INR</SelectItem>
+                    <SelectItem value="AED">AED</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -463,6 +464,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                     <SelectItem value="CHF">CHF</SelectItem>
                     <SelectItem value="CNY">CNY</SelectItem>
                     <SelectItem value="INR">INR</SelectItem>
+                    <SelectItem value="AED">AED</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
