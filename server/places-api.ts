@@ -375,7 +375,7 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
 }
 
 function determineDestinationCategory(types: string[]): string {
-  const categoryMap = {
+  const categoryMap: Record<string, string> = {
     'museum': 'Museum',
     'park': 'Park',
     'tourist_attraction': 'Attraction',
@@ -404,7 +404,7 @@ function getDestinationPhotoUrl(photoReference: string): string {
     return getDefaultDestinationImage();
   }
   
-  return `${PLACES_API_BASE_URL}/photo?maxwidth=600&photoreference=${photoReference}&key=${GOOGLE_PLACES_API_KEY}`;
+  return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=600&photoreference=${photoReference}&key=${GOOGLE_PLACES_API_KEY}`;
 }
 
 function getDefaultDestinationImage(): string {
@@ -530,7 +530,11 @@ function estimateRestaurantTime(types: string[]): string {
 }
 
 function getPhotoUrl(photoReference: string): string {
-  return `${PLACES_API_BASE_URL}/photo?maxwidth=600&photoreference=${photoReference}&key=${GOOGLE_PLACES_API_KEY}`;
+  if (!photoReference || !GOOGLE_PLACES_API_KEY) {
+    return getDefaultRestaurantImage();
+  }
+  
+  return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=600&photoreference=${photoReference}&key=${GOOGLE_PLACES_API_KEY}`;
 }
 
 function getDefaultRestaurantImage(): string {
