@@ -311,19 +311,63 @@ const destinationDatabase: Record<string, InsertDestination[]> = {
   ]
 };
 
-// Get destinations by city name
+// Get destinations by city name - with real-time Google Places API fallback
 export async function fetchDestinationsForCity(cityName: string, cityId: number): Promise<InsertDestination[]> {
   try {
-    const destinations = destinationDatabase[cityName] || [];
+    // First check hardcoded authentic destination data
+    const hardcodedDestinations = destinationDatabase[cityName] || [];
     
-    // Update cityId to match current city
-    const updatedDestinations = destinations.map(destination => ({
-      ...destination,
-      cityId
-    }));
+    if (hardcodedDestinations.length > 0) {
+      // Update cityId to match current city
+      const updatedDestinations = hardcodedDestinations.map(destination => ({
+        ...destination,
+        cityId
+      }));
+      
+      console.log(`Found ${updatedDestinations.length} authentic destinations for ${cityName}`);
+      return updatedDestinations.sort((a, b) => b.rating - a.rating);
+    }
     
-    console.log(`Found ${updatedDestinations.length} authentic destinations for ${cityName}`);
-    return updatedDestinations.sort((a, b) => b.rating - a.rating);
+    // If no hardcoded data, fetch from Google Places API
+    if (!GOOGLE_PLACES_API_KEY) {
+      console.log(`No authentic destinations available for ${cityName} - Google Places API key required`);
+      return [];
+    }
+    
+    console.log(`Fetching real-time destinations from Google Places API for ${cityName}`);
+    
+    const searchQuery = `tourist attractions in ${cityName}`;
+    const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${GOOGLE_PLACES_API_KEY}&type=tourist_attraction`;
+    
+    const response = await fetch(searchUrl);
+    const data = await response.json();
+    
+    if (data.status !== 'OK' || !data.results) {
+      console.log(`No destinations found for ${cityName} via Google Places API`);
+      return [];
+    }
+    
+    const destinations: InsertDestination[] = [];
+    
+    for (const place of data.results.slice(0, 8)) {
+      const destination: InsertDestination = {
+        cityId,
+        name: place.name,
+        description: place.formatted_address || `Popular destination in ${cityName}`,
+        category: determineDestinationCategory(place.types),
+        rating: place.rating || 4.0,
+        imageUrl: getDestinationPhotoUrl(place.photos?.[0]?.photo_reference) || getDefaultDestinationImage(),
+        estimatedDuration: "2 hours",
+        cost: "Varies",
+        website: null
+      };
+      
+      destinations.push(destination);
+    }
+    
+    console.log(`Found ${destinations.length} real-time destinations for ${cityName}`);
+    return destinations.sort((a, b) => b.rating - a.rating);
+    
   } catch (error) {
     console.error('Error fetching destination data:', error);
     return [];
