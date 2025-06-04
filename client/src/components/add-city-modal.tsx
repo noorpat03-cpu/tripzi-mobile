@@ -70,6 +70,7 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
       country: "",
       countryCode: "",
       currency: "USD",
+      currencySymbol: "$",
       language: "en",
       latitude: 0,
       longitude: 0,
@@ -92,6 +93,7 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
       form.setValue("longitude", data.longitude);
       form.setValue("timezone", data.timezone);
       form.setValue("currency", data.currency);
+      form.setValue("currencySymbol", getCurrencySymbol(data.currency));
       form.setValue("language", data.language);
       form.setValue("countryCode", data.countryCode);
       
