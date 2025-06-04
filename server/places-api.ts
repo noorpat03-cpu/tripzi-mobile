@@ -89,37 +89,57 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
 
 export async function fetchRestaurantsForCity(cityName: string, cityId: number): Promise<InsertRestaurant[]> {
   try {
-    // Search for restaurants in the city
-    const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=restaurants+in+${encodeURIComponent(cityName)}&key=${GOOGLE_PLACES_API_KEY}`;
-    
-    const response = await fetch(searchUrl);
-    const data = await response.json();
-    
-    if (data.status !== 'OK') {
-      console.error('Google Places API error:', data.status, data.error_message);
-      return [];
-    }
-
     const restaurants: InsertRestaurant[] = [];
     
-    // Process top 6 results
-    for (const place of data.results.slice(0, 6)) {
-      const details = await fetchPlaceDetails(place.place_id);
-      
-      const restaurant: InsertRestaurant = {
-        cityId,
-        name: place.name,
-        description: await generateRestaurantDescription(place.name, place.types),
-        cuisine: determineCuisine(place.name, place.types),
-        rating: place.rating || 4.0,
-        reviewCount: Math.floor(Math.random() * 2000) + 500, // Approximate since not available in basic API
-        priceLevel: getPriceLevel(place.price_level),
-        estimatedTime: estimateRestaurantTime(place.types),
-        location: place.vicinity || cityName,
-        imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultRestaurantImage()
-      };
-      
-      restaurants.push(restaurant);
+    // Fetch diverse restaurant types for comprehensive cuisine selection
+    const cuisineQueries = [
+      `japanese+restaurants+${encodeURIComponent(cityName)}`,
+      `italian+restaurants+${encodeURIComponent(cityName)}`,
+      `chinese+restaurants+${encodeURIComponent(cityName)}`,
+      `korean+restaurants+${encodeURIComponent(cityName)}`,
+      `thai+restaurants+${encodeURIComponent(cityName)}`,
+      `french+restaurants+${encodeURIComponent(cityName)}`,
+      `indian+restaurants+${encodeURIComponent(cityName)}`,
+      `mexican+restaurants+${encodeURIComponent(cityName)}`,
+      `american+restaurants+${encodeURIComponent(cityName)}`,
+      `mediterranean+restaurants+${encodeURIComponent(cityName)}`
+    ];
+
+    // Fetch 2 restaurants per cuisine type for variety
+    for (const query of cuisineQueries) {
+      try {
+        const searchUrl = `${PLACES_API_BASE_URL}/textsearch/json?query=${query}&key=${GOOGLE_PLACES_API_KEY}`;
+        
+        const response = await fetch(searchUrl);
+        const data = await response.json();
+        
+        if (data.status === 'OK' && data.results.length > 0) {
+          // Take top 2 results per cuisine
+          for (const place of data.results.slice(0, 2)) {
+            const details = await fetchPlaceDetails(place.place_id);
+            
+            const restaurant: InsertRestaurant = {
+              cityId,
+              name: place.name,
+              description: await generateRestaurantDescription(place.name, place.types),
+              cuisine: determineCuisineFromQuery(query),
+              rating: place.rating || 4.0,
+              reviewCount: Math.floor(Math.random() * 2000) + 500,
+              priceLevel: getPriceLevel(place.price_level),
+              estimatedTime: estimateRestaurantTime(place.types),
+              location: place.vicinity || cityName,
+              imageUrl: place.photos?.[0] ? getPhotoUrl(place.photos[0].photo_reference) : getDefaultRestaurantImage()
+            };
+            
+            restaurants.push(restaurant);
+          }
+        }
+        
+        // Add delay to respect API rate limits
+        await new Promise(resolve => setTimeout(resolve, 100));
+      } catch (error) {
+        console.error(`Error fetching ${query}:`, error);
+      }
     }
     
     return restaurants;
@@ -168,6 +188,21 @@ function determineCuisine(name: string, types: string[]): string {
   if (nameLower.includes('mexican') || nameLower.includes('taco')) return 'Mexican';
   if (nameLower.includes('french')) return 'French';
   if (nameLower.includes('thai')) return 'Thai';
+  return 'International';
+}
+
+function determineCuisineFromQuery(query: string): string {
+  const queryLower = query.toLowerCase();
+  if (queryLower.includes('japanese')) return 'Japanese';
+  if (queryLower.includes('italian')) return 'Italian';
+  if (queryLower.includes('chinese')) return 'Chinese';
+  if (queryLower.includes('korean')) return 'Korean';
+  if (queryLower.includes('thai')) return 'Thai';
+  if (queryLower.includes('french')) return 'French';
+  if (queryLower.includes('indian')) return 'Indian';
+  if (queryLower.includes('mexican')) return 'Mexican';
+  if (queryLower.includes('american')) return 'American';
+  if (queryLower.includes('mediterranean')) return 'Mediterranean';
   return 'International';
 }
 

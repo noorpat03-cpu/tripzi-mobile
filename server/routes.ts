@@ -66,6 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/restaurants/:cityId", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
+      const cuisine = req.query.cuisine as string;
       
       // Get city info to fetch from Google Places API
       const city = await storage.getCityById(cityId);
@@ -73,8 +74,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "City not found" });
       }
 
-      // Fetch authentic restaurants from Google Places API
-      const restaurants = await fetchRestaurantsForCity(city.name, cityId);
+      // Check if we already have restaurants for this city
+      let restaurants = await storage.getRestaurantsByCity(cityId);
+      
+      // If no restaurants in database, fetch from Google Places API
+      if (restaurants.length === 0) {
+        const newRestaurants = await fetchRestaurantsForCity(city.name, cityId);
+        
+        // Store restaurants in database
+        for (const restaurant of newRestaurants) {
+          await storage.createRestaurant(restaurant);
+        }
+        
+        restaurants = await storage.getRestaurantsByCity(cityId);
+      }
+
+      // Filter by cuisine if specified
+      if (cuisine && cuisine !== "all") {
+        restaurants = restaurants.filter(restaurant => 
+          restaurant.cuisine.toLowerCase() === cuisine.toLowerCase()
+        );
+      }
+
       res.json(restaurants);
     } catch (error) {
       console.error('Restaurants API error:', error);
