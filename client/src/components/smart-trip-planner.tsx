@@ -80,27 +80,27 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
       const days = parseInt(tripDuration);
       const itinerary: ItineraryItem[] = [];
       
-      // Filter destinations based on interests and budget
-      const budgetMultiplier = budget === "low" ? 0.3 : budget === "medium" ? 0.6 : 1.0;
+      // Filter destinations based on interests and budget  
       const filteredDestinations = destinations
         .filter((d: Destination) => {
-          if (interests === "culture") return d.category.includes("Museum") || d.category.includes("Temple") || d.category.includes("Historic");
-          if (interests === "adventure") return d.category.includes("Park") || d.category.includes("Tower") || d.category.includes("Observatory");
-          if (interests === "relaxation") return d.category.includes("Garden") || d.category.includes("Spa") || d.category.includes("Beach");
+          if (interests === "culture") return d.category?.toLowerCase().includes("museum") || d.category?.toLowerCase().includes("temple") || d.category?.toLowerCase().includes("historic") || d.category?.toLowerCase().includes("cultural");
+          if (interests === "adventure") return d.category?.toLowerCase().includes("park") || d.category?.toLowerCase().includes("tower") || d.category?.toLowerCase().includes("adventure") || d.category?.toLowerCase().includes("outdoor");
+          if (interests === "relaxation") return d.category?.toLowerCase().includes("garden") || d.category?.toLowerCase().includes("spa") || d.category?.toLowerCase().includes("beach") || d.category?.toLowerCase().includes("resort");
           return true;
         })
-        .sort((a: Destination, b: Destination) => b.rating - a.rating)
-        .slice(0, Math.min(days * 2, 8));
+        .sort((a: Destination, b: Destination) => (b.rating || 4.0) - (a.rating || 4.0))
+        .slice(0, Math.min(days * 3, 12));
 
-      // Filter restaurants by budget
+      // Filter restaurants by budget and ensure they're from the selected city
       const filteredRestaurants = restaurants
+        .filter((r: Restaurant) => r.cityId === selectedCity.id)
         .filter((r: Restaurant) => {
           if (budget === "low") return r.priceLevel === "$" || r.priceLevel === "$$";
           if (budget === "medium") return r.priceLevel === "$$" || r.priceLevel === "$$$";
-          return true;
+          return r.rating >= 4.0;
         })
-        .sort((a: Restaurant, b: Restaurant) => b.rating - a.rating)
-        .slice(0, Math.min(days * 2, 6));
+        .sort((a: Restaurant, b: Restaurant) => (b.rating || 4.0) - (a.rating || 4.0))
+        .slice(0, Math.min(days * 2, 8));
 
       // Generate daily schedule
       for (let day = 1; day <= days; day++) {

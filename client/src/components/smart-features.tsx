@@ -434,18 +434,18 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
               {selectedCity && (
                 <>
                   <div className="bg-netflix-black p-3 rounded">
-                    <p className="text-sm text-yellow-500 mb-1">Top-rated for {selectedCity.name}:</p>
-                    <p className="text-sm">Visit authentic destinations with 4.5+ ratings from locals</p>
+                    <p className="text-sm text-yellow-500 mb-1">Currency Info:</p>
+                    <p className="text-sm">1 USD = {convertedAmount} {selectedCity.currencySymbol} | Use local currency for better rates</p>
                   </div>
                   
                   <div className="bg-netflix-black p-3 rounded">
-                    <p className="text-sm text-yellow-500 mb-1">Budget-friendly tip:</p>
-                    <p className="text-sm">Free attractions save up to 50% on daily expenses</p>
+                    <p className="text-sm text-yellow-500 mb-1">Language:</p>
+                    <p className="text-sm">Primary language is {selectedCity.language} | Use translation feature below</p>
                   </div>
                   
                   <div className="bg-netflix-black p-3 rounded">
-                    <p className="text-sm text-yellow-500 mb-1">Local insight:</p>
-                    <p className="text-sm">Peak hours 10-2pm. Visit early morning for best experience</p>
+                    <p className="text-sm text-yellow-500 mb-1">Best time to visit:</p>
+                    <p className="text-sm">Early morning (8-10am) for fewer crowds and better photos</p>
                   </div>
                 </>
               )}

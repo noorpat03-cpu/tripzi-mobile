@@ -131,6 +131,8 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number):
             .slice(0, 3);
             
           for (const place of highRatedPlaces) {
+            if (restaurants.length >= 8) break; // Limit to 8 restaurants total
+            
             // Only include if not already added (avoid duplicates)
             const isDuplicate = restaurants.some(r => r.name === place.name);
             if (!isDuplicate) {
