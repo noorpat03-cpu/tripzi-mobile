@@ -44,11 +44,22 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
       hour12: true
     });
 
+    const localDate = now.toLocaleDateString('en-US', {
+      timeZone: coordinates.timezone,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    });
+
     // Get real weather data using OpenWeather API
     const apiKey = process.env.OPENWEATHER_API_KEY;
     if (!apiKey) {
-      console.log('OpenWeather API key not available');
-      return null;
+      return {
+        temperature: null,
+        description: localDate,
+        localTime,
+        timezone: coordinates.timezone
+      };
     }
 
     const weatherResponse = await fetch(
@@ -56,8 +67,12 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
     );
 
     if (!weatherResponse.ok) {
-      console.log(`Weather API error: ${weatherResponse.status}`);
-      return null;
+      return {
+        temperature: null,
+        description: localDate,
+        localTime,
+        timezone: coordinates.timezone
+      };
     }
 
     const weatherData = await weatherResponse.json();
@@ -71,11 +86,29 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
     
   } catch (error) {
     console.error(`Error fetching weather for ${cityName}:`, error);
+    const coordinates = cityData[cityName];
+    if (!coordinates) return null;
+    
+    const now = new Date();
+    const localTime = now.toLocaleString('en-US', {
+      timeZone: coordinates.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+    
+    const localDate = now.toLocaleDateString('en-US', {
+      timeZone: coordinates.timezone,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    });
+
     return {
-      temperature: 0,
-      description: "Weather unavailable",
-      localTime: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
-      timezone: cityData[cityName]?.timezone || "UTC"
+      temperature: null,
+      description: localDate,
+      localTime,
+      timezone: coordinates.timezone
     };
   }
 }
