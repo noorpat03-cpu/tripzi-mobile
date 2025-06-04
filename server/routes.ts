@@ -74,25 +74,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "City not found" });
       }
 
-      // Check if we already have restaurants for this city
-      let restaurants = await storage.getRestaurantsByCity(cityId);
-      
-      // If no restaurants in database, fetch from Google Places API
-      if (restaurants.length === 0) {
-        const newRestaurants = await fetchRestaurantsForCity(city.name, cityId);
-        
-        // Store restaurants in database
-        for (const restaurant of newRestaurants) {
-          await storage.createRestaurant(restaurant);
-        }
-        
-        restaurants = await storage.getRestaurantsByCity(cityId);
-      }
+      // Always fetch fresh restaurant data from Google Places API for real-time results
+      let restaurants = await fetchRestaurantsForCity(city.name, cityId);
 
       // Filter by cuisine if specified
       if (cuisine && cuisine !== "all") {
         restaurants = restaurants.filter(restaurant => 
-          restaurant.cuisine.toLowerCase() === cuisine.toLowerCase()
+          restaurant.cuisine.toLowerCase().includes(cuisine.toLowerCase()) ||
+          cuisine.toLowerCase().includes(restaurant.cuisine.toLowerCase())
         );
       }
 
