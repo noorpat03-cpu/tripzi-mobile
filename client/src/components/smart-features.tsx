@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowDown, RotateCcw, Mic, Zap } from "lucide-react";
+import { ArrowDown, RotateCcw, Mic, Zap, ArrowUpDown } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { City } from "@shared/schema";
@@ -17,6 +18,8 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   const [amount, setAmount] = useState("1");
   const [convertedAmount, setConvertedAmount] = useState("");
   const [exchangeRate, setExchangeRate] = useState("");
+  const [fromCurrency, setFromCurrency] = useState("USD");
+  const [toCurrency, setToCurrency] = useState("");
   const [sourceText, setSourceText] = useState("");
   const [translatedText, setTranslatedText] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -103,19 +106,22 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     },
   });
 
-  // Auto-convert $1 when city changes
+  // Auto-convert when city changes
   useEffect(() => {
-    if (selectedCity && selectedCity.currency !== 'USD') {
-      currencyMutation.mutate({
-        from: 'USD',
-        to: selectedCity.currency,
-        amount: '1',
-      });
-    } else if (selectedCity && selectedCity.currency === 'USD') {
-      setConvertedAmount('1.00');
-      setExchangeRate('1.00');
+    if (selectedCity) {
+      setToCurrency(selectedCity.currency);
+      if (selectedCity.currency !== fromCurrency) {
+        currencyMutation.mutate({
+          from: fromCurrency,
+          to: selectedCity.currency,
+          amount: amount,
+        });
+      } else {
+        setConvertedAmount(amount);
+        setExchangeRate(`1 ${fromCurrency} = 1 ${selectedCity.currency}`);
+      }
     }
-  }, [selectedCity]);
+  }, [selectedCity, fromCurrency, amount]);
 
   // Auto-translate when text changes
   useEffect(() => {
@@ -136,13 +142,35 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   }, [sourceText, selectedCity]);
 
   const handleCurrencyConvert = () => {
-    if (!selectedCity || !amount) return;
+    if (!amount || !fromCurrency || !toCurrency) return;
     
     currencyMutation.mutate({
-      from: "USD",
-      to: selectedCity.currency,
+      from: fromCurrency,
+      to: toCurrency,
       amount,
     });
+  };
+
+  const handleSwapCurrencies = () => {
+    const tempFrom = fromCurrency;
+    const tempTo = toCurrency;
+    setFromCurrency(tempTo);
+    setToCurrency(tempFrom);
+    
+    // Also swap the amounts
+    const tempAmount = amount;
+    const tempConverted = convertedAmount;
+    setAmount(tempConverted || "1");
+    setConvertedAmount(tempAmount);
+    
+    // Update exchange rate
+    if (tempTo && tempFrom) {
+      currencyMutation.mutate({
+        from: tempTo,
+        to: tempFrom,
+        amount: tempConverted || "1",
+      });
+    }
   };
 
   const handleVoiceInput = () => {
@@ -321,11 +349,34 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                   className="netflix-input flex-1 text-sm"
                   placeholder="1"
                 />
-                <span className="text-text-secondary text-sm">USD</span>
+                <Select value={fromCurrency} onValueChange={setFromCurrency}>
+                  <SelectTrigger className="w-20 netflix-input text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="USD">USD</SelectItem>
+                    <SelectItem value="EUR">EUR</SelectItem>
+                    <SelectItem value="GBP">GBP</SelectItem>
+                    <SelectItem value="JPY">JPY</SelectItem>
+                    <SelectItem value="PKR">PKR</SelectItem>
+                    <SelectItem value="CAD">CAD</SelectItem>
+                    <SelectItem value="AUD">AUD</SelectItem>
+                    <SelectItem value="CHF">CHF</SelectItem>
+                    <SelectItem value="CNY">CNY</SelectItem>
+                    <SelectItem value="INR">INR</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               <div className="text-center">
-                <ArrowDown className="text-yellow-500 mx-auto h-4 w-4" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSwapCurrencies}
+                  className="h-8 w-8 p-0 hover:bg-gray-700"
+                >
+                  <ArrowUpDown className="text-yellow-500 h-4 w-4" />
+                </Button>
               </div>
               
               <div className="flex items-center space-x-2">
@@ -335,9 +386,23 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                   className="netflix-input flex-1 text-yellow-500 text-sm"
                   placeholder="0"
                 />
-                <span className="text-text-secondary text-sm">
-                  {selectedCity?.currency || "JPY"}
-                </span>
+                <Select value={toCurrency} onValueChange={setToCurrency}>
+                  <SelectTrigger className="w-20 netflix-input text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="USD">USD</SelectItem>
+                    <SelectItem value="EUR">EUR</SelectItem>
+                    <SelectItem value="GBP">GBP</SelectItem>
+                    <SelectItem value="JPY">JPY</SelectItem>
+                    <SelectItem value="PKR">PKR</SelectItem>
+                    <SelectItem value="CAD">CAD</SelectItem>
+                    <SelectItem value="AUD">AUD</SelectItem>
+                    <SelectItem value="CHF">CHF</SelectItem>
+                    <SelectItem value="CNY">CNY</SelectItem>
+                    <SelectItem value="INR">INR</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               {exchangeRate && (
