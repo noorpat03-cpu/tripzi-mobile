@@ -17,29 +17,48 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   const [amount, setAmount] = useState("1");
   const [convertedAmount, setConvertedAmount] = useState("");
   const [exchangeRate, setExchangeRate] = useState("");
+  const [sourceText, setSourceText] = useState("");
+  const [translatedText, setTranslatedText] = useState("");
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
-  // Initialize Google Translate widget
-  useEffect(() => {
-    // Load Google Translate script
-    if (!(window as any).google?.translate) {
-      const script = document.createElement('script');
-      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      script.async = true;
-      document.head.appendChild(script);
-
-      // Define global callback function
-      (window as any).googleTranslateElementInit = () => {
-        new (window as any).google.translate.TranslateElement({
-          pageLanguage: 'en',
-          includedLanguages: 'en,ja,es,fr,de,ar,zh,ko,pt,ru,it,nl,sv,da,no,fi,hi,th,vi,tr,pl,cs,hu,ro,bg,hr,sk,sl,et,lv,lt,mt',
-          layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false,
-          multilanguagePage: true
-        }, 'google_translate_element');
-      };
-    }
-  }, []);
+  // Get target language code for the selected city
+  const getTargetLanguageCode = (language: string) => {
+    const languageMap: { [key: string]: string } = {
+      'Japanese': 'ja',
+      'Spanish': 'es',
+      'French': 'fr',
+      'German': 'de',
+      'Arabic': 'ar',
+      'Chinese': 'zh',
+      'Korean': 'ko',
+      'Portuguese': 'pt',
+      'Russian': 'ru',
+      'Italian': 'it',
+      'Dutch': 'nl',
+      'Swedish': 'sv',
+      'Danish': 'da',
+      'Norwegian': 'no',
+      'Finnish': 'fi',
+      'Hindi': 'hi',
+      'Thai': 'th',
+      'Vietnamese': 'vi',
+      'Turkish': 'tr',
+      'Polish': 'pl',
+      'Czech': 'cs',
+      'Hungarian': 'hu',
+      'Romanian': 'ro',
+      'Bulgarian': 'bg',
+      'Croatian': 'hr',
+      'Slovak': 'sk',
+      'Slovenian': 'sl',
+      'Estonian': 'et',
+      'Latvian': 'lv',
+      'Lithuanian': 'lt',
+      'Maltese': 'mt',
+    };
+    return languageMap[language] || 'en';
+  };
 
   const currencyMutation = useMutation({
     mutationFn: async ({ from, to, amount }: { from: string; to: string; amount: string }) => {
