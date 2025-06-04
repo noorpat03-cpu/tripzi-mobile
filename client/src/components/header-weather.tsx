@@ -9,6 +9,7 @@ interface TemperatureData {
   description: string;
   cityName: string;
   localTime: string;
+  temperatureUnit: string;
 }
 
 interface HeaderWeatherProps {
@@ -83,7 +84,7 @@ export default function HeaderWeather({ cityName }: HeaderWeatherProps) {
       {temperature && temperature.temperature > 0 && (
         <div className="flex items-center gap-1">
           <Thermometer className="w-4 h-4 text-red-400" />
-          <span>{temperature.temperature}°C</span>
+          <span>{temperature.temperature}{temperature.temperatureUnit}</span>
         </div>
       )}
       {currentTime && (

@@ -6,6 +6,7 @@ interface TemperatureData {
   description: string;
   cityName: string;
   localTime: string;
+  temperatureUnit: string;
 }
 
 interface CityCoordinates {
@@ -94,13 +95,25 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
       const weatherData = await weatherResponse.json();
       
       if (weatherData.current) {
+        const tempCelsius = weatherData.current.temperature_2m;
+        const usesFahrenheit = coordinates.usesFahrenheit;
+        
+        const displayTemp = usesFahrenheit 
+          ? Math.round((tempCelsius * 9/5) + 32)
+          : Math.round(tempCelsius);
+        
+        const feelsLikeTemp = usesFahrenheit
+          ? Math.round((tempCelsius * 9/5) + 32)
+          : Math.round(tempCelsius);
+        
         return {
-          temperature: Math.round(weatherData.current.temperature_2m),
-          feelsLike: Math.round(weatherData.current.temperature_2m),
+          temperature: displayTemp,
+          feelsLike: feelsLikeTemp,
           humidity: Math.round(weatherData.current.relative_humidity_2m),
           description: getWeatherDescription(weatherData.current.weather_code),
           cityName,
-          localTime
+          localTime,
+          temperatureUnit: usesFahrenheit ? '°F' : '°C'
         };
       }
     } catch (fetchError) {
