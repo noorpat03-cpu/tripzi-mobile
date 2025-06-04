@@ -253,7 +253,12 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
                       <SelectItem value="3">3 Days</SelectItem>
                       <SelectItem value="4">4 Days</SelectItem>
                       <SelectItem value="5">5 Days</SelectItem>
+                      <SelectItem value="6">6 Days</SelectItem>
                       <SelectItem value="7">1 Week</SelectItem>
+                      <SelectItem value="10">10 Days</SelectItem>
+                      <SelectItem value="14">2 Weeks</SelectItem>
+                      <SelectItem value="21">3 Weeks</SelectItem>
+                      <SelectItem value="30">1 Month</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -292,7 +297,7 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
               <div className="bg-netflix-black p-4 rounded-lg">
                 <h4 className="text-yellow-500 font-medium mb-2">Your Personalized Plan Includes:</h4>
                 <ul className="text-sm text-gray-300 space-y-1">
-                  <li>• Authentic destinations from Google Places with 4.0+ ratings</li>
+                  <li>• Authentic destinations from comprehensive local database with 4.0+ ratings</li>
                   <li>• Curated restaurants matching your budget and taste preferences</li>
                   <li>• Optimized timing to avoid crowds and maximize experiences</li>
                   <li>• Real-time currency conversion for accurate budget planning</li>

@@ -109,7 +109,7 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       currencyMutation.mutate({
         from: 'USD',
         to: selectedCity.currency,
-        amount: 1,
+        amount: '1',
       });
     } else if (selectedCity && selectedCity.currency === 'USD') {
       setConvertedAmount('1.00');
