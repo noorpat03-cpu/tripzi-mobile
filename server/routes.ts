@@ -6,6 +6,7 @@ import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema } 
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
+import { travelAgent } from "./travel-agent";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Cities
