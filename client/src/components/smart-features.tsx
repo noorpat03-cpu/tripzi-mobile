@@ -207,16 +207,38 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       utterance.lang = languageMap[selectedCity.language] || 'en-US';
       utterance.rate = 0.8; // Slightly slower for clarity
       utterance.pitch = 1.0;
+      utterance.volume = 1.0;
       
-      utterance.onerror = () => {
+      utterance.onstart = () => {
+        toast({
+          title: "Speaking",
+          description: `Playing pronunciation in ${selectedCity.language}`,
+        });
+      };
+      
+      utterance.onerror = (event) => {
+        console.error('Speech synthesis error:', event);
         toast({
           title: "Speech Failed",
-          description: "Unable to speak the translation. Please try again.",
+          description: "Unable to speak the translation. Check your volume and try again.",
           variant: "destructive",
         });
       };
       
-      window.speechSynthesis.speak(utterance);
+      utterance.onend = () => {
+        console.log('Speech finished');
+      };
+      
+      // Wait for voices to load if needed
+      const speak = () => {
+        window.speechSynthesis.speak(utterance);
+      };
+      
+      if (window.speechSynthesis.getVoices().length === 0) {
+        window.speechSynthesis.addEventListener('voiceschanged', speak, { once: true });
+      } else {
+        speak();
+      }
     } else {
       toast({
         title: "Speech Not Supported",
