@@ -215,7 +215,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (cachedTranslation) {
         return res.json({
           translatedText: cachedTranslation.translatedText,
-          detectedLanguage: cachedTranslation.detectedLanguage,
           cached: true
         });
       }

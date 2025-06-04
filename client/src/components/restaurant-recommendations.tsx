@@ -87,65 +87,80 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
           </div>
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {restaurants?.map((restaurant: Restaurant, index: number) => (
-            <Card 
-              key={restaurant.id || `restaurant-${index}`} 
-              className="netflix-card bg-card border-gray-600 cursor-pointer hover:border-red-600 transition-colors group"
-              onClick={() => setSelectedRestaurant(restaurant)}
-            >
-              <div className="relative">
-                <img 
-                  src={restaurant.imageUrl} 
-                  alt={restaurant.name}
-                  className="w-full h-48 object-cover"
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
-                  <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
-                    <MapPin className="h-8 w-8 mx-auto mb-2" />
-                    <span className="text-sm font-medium">View Details</span>
+        {restaurants?.length === 0 ? (
+          <div className="col-span-full text-center py-12">
+            <div className="bg-card border border-gray-600 rounded-lg p-8 max-w-md mx-auto">
+              <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h4 className="text-lg font-semibold mb-2">Restaurant Data Unavailable</h4>
+              <p className="text-text-secondary text-sm mb-4">
+                Authentic restaurant data requires valid Google Places API credentials.
+              </p>
+              <p className="text-text-secondary text-xs">
+                Please provide a valid API key to restore restaurant recommendations.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {restaurants?.map((restaurant: Restaurant, index: number) => (
+              <Card 
+                key={restaurant.id || `restaurant-${index}`} 
+                className="netflix-card bg-card border-gray-600 cursor-pointer hover:border-red-600 transition-colors group"
+                onClick={() => setSelectedRestaurant(restaurant)}
+              >
+                <div className="relative">
+                  <img 
+                    src={restaurant.imageUrl} 
+                    alt={restaurant.name}
+                    className="w-full h-48 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                    <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
+                      <MapPin className="h-8 w-8 mx-auto mb-2" />
+                      <span className="text-sm font-medium">View Details</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between mb-2">
-                  <h4 className="text-lg font-semibold flex-1">{restaurant.name}</h4>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="ml-2 p-1 h-auto opacity-70 hover:opacity-100"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const searchQuery = encodeURIComponent(`${restaurant.name} restaurant`);
-                      window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
-                    }}
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                </div>
-                <p className="text-text-secondary text-sm mb-3 line-clamp-2">{restaurant.description}</p>
-                
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center">
-                    <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
-                    <span className="text-sm">{restaurant.rating}</span>
-                    <span className="text-text-secondary text-xs ml-2">
-                      ({restaurant.reviewCount.toLocaleString()})
-                    </span>
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-2">
+                    <h4 className="text-lg font-semibold flex-1">{restaurant.name}</h4>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="ml-2 p-1 h-auto opacity-70 hover:opacity-100"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const searchQuery = encodeURIComponent(`${restaurant.name} restaurant`);
+                        window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                      }}
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </Button>
                   </div>
-                  <span className="text-yellow-500 text-sm">{restaurant.priceLevel}</span>
-                </div>
-                
-                <div className="flex items-center text-xs text-text-secondary">
-                  <Clock className="mr-1 h-3 w-3" />
-                  <span>{restaurant.estimatedTime}</span>
-                  <MapPin className="ml-3 mr-1 h-3 w-3" />
-                  <span>{restaurant.location}</span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                  <p className="text-text-secondary text-sm mb-3 line-clamp-2">{restaurant.description}</p>
+                  
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center">
+                      <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
+                      <span className="text-sm">{restaurant.rating}</span>
+                      <span className="text-text-secondary text-xs ml-2">
+                        ({restaurant.reviewCount.toLocaleString()})
+                      </span>
+                    </div>
+                    <span className="text-yellow-500 text-sm">{restaurant.priceLevel}</span>
+                  </div>
+                  
+                  <div className="flex items-center text-xs text-text-secondary">
+                    <Clock className="mr-1 h-3 w-3" />
+                    <span>{restaurant.estimatedTime}</span>
+                    <MapPin className="ml-3 mr-1 h-3 w-3" />
+                    <span>{restaurant.location}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
 
         {/* Restaurant Detail Modal */}
         <Dialog open={!!selectedRestaurant} onOpenChange={() => setSelectedRestaurant(null)}>
