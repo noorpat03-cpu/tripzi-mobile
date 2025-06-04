@@ -9,39 +9,27 @@ export interface Widget {
 
 const DEFAULT_WIDGETS: Widget[] = [
   {
-    id: "weather",
-    name: "Weather & Time",
-    description: "Current weather and local time display",
-    enabled: true,
-  },
-  {
-    id: "currency",
-    name: "Currency Converter",
-    description: "Real-time currency exchange rates",
+    id: "smart-features",
+    name: "Smart Features",
+    description: "Currency converter and AI-powered insights",
     enabled: true,
   },
   {
     id: "destinations",
-    name: "Top Destinations",
-    description: "Popular attractions and landmarks",
+    name: "Learn about the city",
+    description: "Top destinations and attractions",
     enabled: true,
   },
   {
     id: "restaurants",
-    name: "Restaurant Finder",
-    description: "Curated dining recommendations",
+    name: "Where to eat",
+    description: "Restaurant recommendations and dining",
     enabled: true,
   },
   {
     id: "itinerary",
-    name: "Travel Itinerary",
-    description: "Personal trip planning and management",
-    enabled: true,
-  },
-  {
-    id: "smart-features",
-    name: "Smart Features",
-    description: "AI-powered travel insights and tips",
+    name: "Plan your trip",
+    description: "Itinerary planning and management",
     enabled: true,
   },
 ];

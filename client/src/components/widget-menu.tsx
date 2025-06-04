@@ -29,7 +29,7 @@ export function WidgetMenu({ widgets, onToggleWidget }: WidgetMenuProps) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 w-8 p-0 text-gray-400 hover:text-white hover:bg-gray-800"
+          className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-900/20 border border-red-500/30"
         >
           <Menu className="h-4 w-4" />
         </Button>
