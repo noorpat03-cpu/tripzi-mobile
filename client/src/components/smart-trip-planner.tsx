@@ -48,10 +48,12 @@ export default function SmartTripPlanner({ selectedCity }: SmartTripPlannerProps
   });
 
   const saveItineraryMutation = useMutation({
-    mutationFn: (itineraryData: any) => apiRequest("/api/itineraries", {
-      method: "POST",
-      body: JSON.stringify(itineraryData),
-    }),
+    mutationFn: (itineraryData: any) => 
+      fetch("/api/itineraries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(itineraryData),
+      }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/itineraries"] });
       toast({
