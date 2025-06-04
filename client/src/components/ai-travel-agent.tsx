@@ -15,7 +15,12 @@ import {
   ArrowLeft,
   Home,
   Download,
-  Mail
+  Mail,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  Radio
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
