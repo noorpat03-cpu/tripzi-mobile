@@ -11,6 +11,8 @@ import ItineraryPlanner from "@/components/itinerary-planner";
 import FloatingActionButton from "@/components/floating-action-button";
 import PurviceLogo from "@/components/purvice-logo";
 import HeaderWeather from "@/components/header-weather";
+import { WidgetMenu } from "@/components/widget-menu";
+import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";
@@ -18,6 +20,7 @@ import type { City } from "@shared/schema";
 
 export default function Home() {
   const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
+  const { widgets, toggleWidget, isWidgetEnabled } = useWidgetPreferences();
 
   const { data: cities = [] } = useQuery<City[]>({
     queryKey: ["/api/cities"],
@@ -66,9 +69,7 @@ export default function Home() {
                 onCityChange={setSelectedCityId}
               />
             </div>
-            <Button className="bg-red-600 hover:bg-red-700 p-2 sm:px-3 sm:py-2">
-              <Menu className="h-4 w-4" />
-            </Button>
+            <WidgetMenu widgets={widgets} onToggleWidget={toggleWidget} />
           </div>
         </nav>
         
@@ -88,11 +89,11 @@ export default function Home() {
       {/* Main Content */}
       <main>
         <HeroSection selectedCity={selectedCity} />
-        <SmartFeatures selectedCity={selectedCity} />
-        <TopDestinations cityId={selectedCityId} />
-        <RestaurantRecommendations cityId={selectedCityId} />
-        {selectedCity && <SmartTripPlanner selectedCity={selectedCity} />}
-        <ItineraryPlanner cityId={selectedCityId} />
+        {isWidgetEnabled("smart-features") && <SmartFeatures selectedCity={selectedCity} />}
+        {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
+        {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
+        {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
+        {isWidgetEnabled("itinerary") && <ItineraryPlanner cityId={selectedCityId} />}
       </main>
 
       {/* Footer */}
