@@ -81,6 +81,45 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
     },
   });
 
+  const translationMutation = useMutation({
+    mutationFn: async ({ text, sourceLang, targetLang }: { text: string; sourceLang: string; targetLang: string }) => {
+      const response = await apiRequest("POST", "/api/translate", {
+        text,
+        sourceLang,
+        targetLang,
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setTranslatedText(data.translatedText);
+    },
+    onError: () => {
+      toast({
+        title: "Translation Failed",
+        description: "Unable to translate text. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Auto-translate when text changes
+  useEffect(() => {
+    if (sourceText.trim() && selectedCity) {
+      const timeoutId = setTimeout(() => {
+        const targetLang = getTargetLanguageCode(selectedCity.language);
+        if (targetLang !== 'en') {
+          translationMutation.mutate({
+            text: sourceText,
+            sourceLang: 'en',
+            targetLang,
+          });
+        }
+      }, 500); // Debounce for 500ms
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [sourceText, selectedCity]);
+
   const handleCurrencyConvert = () => {
     if (!selectedCity || !amount) return;
     
@@ -89,6 +128,45 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
       to: selectedCity.currency,
       amount,
     });
+  };
+
+  const handleVoiceInput = () => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+      
+      setIsListening(true);
+      
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setSourceText(transcript);
+        setIsListening(false);
+      };
+      
+      recognition.onerror = () => {
+        setIsListening(false);
+        toast({
+          title: "Voice Recognition Failed",
+          description: "Unable to capture voice input. Please try again.",
+          variant: "destructive",
+        });
+      };
+      
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+      
+      recognition.start();
+    } else {
+      toast({
+        title: "Voice Recognition Not Supported",
+        description: "Your browser doesn't support voice recognition.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -147,61 +225,53 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
             </CardContent>
           </Card>
 
-          {/* Google Translate Widget */}
+          {/* Real-time Translation */}
           <Card className="netflix-card bg-card border-gray-600">
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Mic className="text-yellow-500 mr-3 h-6 w-6" />
-                Google Translate
+                Live Translation
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-sm text-text-secondary mb-2">
-                1. Select languages using the dropdown below
+                English → {selectedCity?.language || "Local Language"}
               </div>
-              <div 
-                id="google_translate_element"
-                className="min-h-[60px] bg-netflix-black rounded-lg p-3 border border-gray-600"
-              ></div>
-              <div className="text-sm text-text-secondary mb-2">
-                2. Type or speak your text in the area below:
+              
+              <div className="space-y-2">
+                <label className="text-sm text-text-secondary">Type in English:</label>
+                <Textarea
+                  value={sourceText}
+                  onChange={(e) => setSourceText(e.target.value)}
+                  placeholder="Where is the nearest restaurant?"
+                  className="netflix-input text-sm min-h-[80px]"
+                  rows={3}
+                />
               </div>
-              <Textarea
-                id="translate_input"
-                placeholder="Type your text here to translate... (The page will translate after you select a target language above)"
-                className="netflix-input text-sm min-h-[100px]"
-                rows={4}
-              />
+              
               <div className="flex items-center space-x-2">
                 <Button 
+                  onClick={handleVoiceInput}
+                  disabled={isListening}
                   variant="outline" 
                   className="bg-yellow-500 hover:bg-yellow-600 text-black border-yellow-500"
-                  onClick={() => {
-                    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-                      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-                      const recognition = new SpeechRecognition();
-                      recognition.continuous = false;
-                      recognition.interimResults = false;
-                      recognition.lang = 'en-US';
-                      
-                      recognition.onresult = (event: any) => {
-                        const textarea = document.getElementById('translate_input') as HTMLTextAreaElement;
-                        if (textarea) {
-                          textarea.value = event.results[0][0].transcript;
-                        }
-                      };
-                      
-                      recognition.start();
-                    } else {
-                      alert('Speech recognition not supported in this browser');
-                    }
-                  }}
                 >
                   <Mic className="h-4 w-4 mr-2" />
-                  Voice Input
+                  {isListening ? "Listening..." : "Voice Input"}
                 </Button>
-                <div className="text-xs text-text-secondary flex-1">
-                  Use voice input or type text, then select target language above to translate the entire page
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-sm text-text-secondary">
+                  Translation to {selectedCity?.language || "Local Language"}:
+                </label>
+                <div className="bg-netflix-black p-3 rounded border border-gray-600 min-h-[80px] text-yellow-500">
+                  {translationMutation.isPending ? (
+                    <div className="flex items-center">
+                      <RotateCcw className="h-4 w-4 mr-2 animate-spin" />
+                      Translating...
+                    </div>
+                  ) : translatedText || "Translation will appear here as you type..."}
                 </div>
               </div>
             </CardContent>
