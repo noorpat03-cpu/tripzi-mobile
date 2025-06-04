@@ -246,16 +246,35 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 {/* Google Embedded Info */}
                 <div className="bg-card p-6 rounded-lg border border-gray-600">
                   <h3 className="text-xl font-semibold text-white mb-4">Location & Reviews</h3>
-                  <div className="aspect-video bg-gray-800 rounded-lg overflow-hidden">
-                    <iframe
-                      src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyDY5NPXA-QMPLcSW0QI-aWkWbjn3qKd_fw&q=${encodeURIComponent(selectedRestaurant.name + ' restaurant')}`}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
+                  <div className="aspect-video bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
+                    {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                      <iframe
+                        src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&q=${encodeURIComponent(selectedRestaurant.name + ' restaurant')}`}
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        allowFullScreen
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
+                    ) : (
+                      <div className="text-center p-8">
+                        <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                        <p className="text-gray-400 text-sm">Map display requires Google Maps API configuration</p>
+                        <Button 
+                          onClick={() => {
+                            const searchQuery = encodeURIComponent(`${selectedRestaurant.name} restaurant location`);
+                            window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                          }}
+                          variant="outline"
+                          className="mt-3 border-gray-600 text-white hover:bg-gray-800"
+                          size="sm"
+                        >
+                          <ExternalLink className="mr-2 h-4 w-4" />
+                          View on Google
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
