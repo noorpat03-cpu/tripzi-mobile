@@ -26,6 +26,23 @@ interface CityValidationResult {
   error?: string;
 }
 
+function normalizeCountryName(country: string): string {
+  const countryMappings: { [key: string]: string } = {
+    "USA": "United States",
+    "US": "United States",
+    "United States of America": "United States",
+    "UK": "United Kingdom",
+    "Britain": "United Kingdom",
+    "Great Britain": "United Kingdom",
+    "UAE": "United Arab Emirates",
+    "Russia": "Russian Federation",
+    "South Korea": "Republic of Korea",
+    "North Korea": "Democratic People's Republic of Korea"
+  };
+  
+  return countryMappings[country] || country;
+}
+
 export async function validateCityWithGooglePlaces(cityName: string, country?: string): Promise<CityValidationResult> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   
@@ -66,12 +83,15 @@ export async function validateCityWithGooglePlaces(cityName: string, country?: s
     // Extract country from formatted address
     const addressParts = candidate.formatted_address.split(', ');
     const extractedCountry = addressParts[addressParts.length - 1];
+    
+    // Normalize country names for consistency
+    const normalizedCountry = normalizeCountryName(extractedCountry);
 
     return {
       isValid: true,
       suggestedData: {
         name: candidate.name,
-        country: extractedCountry,
+        country: normalizedCountry,
         latitude: candidate.geometry.location.lat,
         longitude: candidate.geometry.location.lng,
         formattedAddress: candidate.formatted_address

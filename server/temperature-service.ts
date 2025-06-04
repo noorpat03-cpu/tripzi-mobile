@@ -86,7 +86,8 @@ export async function getCurrentTemperature(cityName: string): Promise<Temperatu
         coordinates = {
           lat: city.latitude,
           lon: city.longitude,
-          timezone: city.timezone
+          timezone: city.timezone,
+          usesFahrenheit: false // Default to Celsius for newly added cities
         };
       } else {
         return null;
