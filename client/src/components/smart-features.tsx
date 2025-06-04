@@ -243,10 +243,13 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
                 <Textarea
                   value={sourceText}
                   onChange={(e) => setSourceText(e.target.value)}
-                  placeholder="Where is the nearest restaurant?"
+                  placeholder="Try: hello, thank you, where is the restaurant, how much does this cost, excuse me, help, taxi, hotel, airport"
                   className="netflix-input text-sm min-h-[80px]"
                   rows={3}
                 />
+                <div className="text-xs text-text-secondary">
+                  Common phrases: hello • thank you • excuse me • where is • how much • help • taxi • hotel • restaurant • airport
+                </div>
               </div>
               
               <div className="flex items-center space-x-2">
