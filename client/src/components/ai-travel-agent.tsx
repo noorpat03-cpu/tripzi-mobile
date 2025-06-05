@@ -376,31 +376,39 @@ export default function AITravelAgent() {
             </CardHeader>
             
             <CardContent className="p-0 flex-1 flex flex-col relative">
-              {!isStarted ? (
-                <div className="flex-1 flex items-center justify-center p-8">
-                  <div className="text-center space-y-6 max-w-md">
-                    <div className="space-y-2">
-                      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">Your AI Travel Expert</h2>
-                      <p className="text-gray-600 dark:text-gray-400">Get personalized travel recommendations, detailed itineraries, and expert advice for your next adventure.</p>
-                    </div>
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-                        <Globe className="h-4 w-4 text-blue-500" />
-                        <span>Multilingual support in {selectedLanguage}</span>
+              <div className="flex-1 flex flex-col">
+                {!isStarted && (
+                  <div className="flex-1 flex items-center justify-center p-8">
+                    <div className="text-center space-y-6 max-w-md">
+                      <div className="space-y-2">
+                        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">Your AI Travel Expert</h2>
+                        <p className="text-gray-600 dark:text-gray-400">Get personalized travel recommendations, detailed itineraries, and expert advice for your next adventure.</p>
                       </div>
-                      <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-                        <Download className="h-4 w-4 text-green-500" />
-                        <span>Export plans as PDF</span>
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                          <Globe className="h-4 w-4 text-blue-500" />
+                          <span>Multilingual support in {selectedLanguage}</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                          <Download className="h-4 w-4 text-green-500" />
+                          <span>Export plans as PDF</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                          <Mail className="h-4 w-4 text-purple-500" />
+                          <span>Email travel plans</span>
+                        </div>
                       </div>
-                      <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-                        <Mail className="h-4 w-4 text-purple-500" />
-                        <span>Email travel plans</span>
+                      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                        <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+                          Type your message below to start planning your trip!
+                        </p>
                       </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="flex-1 flex flex-col">
+                )}
+
+                {isStarted && (
+                  <>
                   {/* Email Input Modal */}
                   {showEmailInput && (
                     <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
