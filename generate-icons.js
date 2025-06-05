@@ -72,19 +72,23 @@ function drawIcon(canvas, size) {
 
 // Create PNG icons
 function generatePNGIcons() {
-    // Create 192x192 icon
-    const canvas192 = createCanvas(192, 192);
-    drawIcon(canvas192, 192);
-    const buffer192 = canvas192.toBuffer('image/png');
-    fs.writeFileSync(path.join(__dirname, 'client/public/icons/icon-192x192.png'), buffer192);
+    const sizes = [57, 60, 72, 76, 114, 120, 144, 152, 180, 192, 512];
     
-    // Create 512x512 icon
-    const canvas512 = createCanvas(512, 512);
-    drawIcon(canvas512, 512);
-    const buffer512 = canvas512.toBuffer('image/png');
-    fs.writeFileSync(path.join(__dirname, 'client/public/icons/icon-512x512.png'), buffer512);
+    // Ensure icons directory exists
+    const iconsDir = path.join(__dirname, 'client/public/icons');
+    if (!fs.existsSync(iconsDir)) {
+        fs.mkdirSync(iconsDir, { recursive: true });
+    }
     
-    console.log('PNG icons generated successfully!');
+    sizes.forEach(size => {
+        const canvas = createCanvas(size, size);
+        drawIcon(canvas, size);
+        const buffer = canvas.toBuffer('image/png');
+        fs.writeFileSync(path.join(iconsDir, `icon-${size}x${size}.png`), buffer);
+        console.log(`Generated ${size}x${size} icon`);
+    });
+    
+    console.log('All PNG icons generated successfully!');
 }
 
 generatePNGIcons();

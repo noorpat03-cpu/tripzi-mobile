@@ -224,7 +224,11 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                 <div className="flex flex-col sm:flex-row gap-3">
                   {selectedDestination.website && (
                     <Button 
-                      onClick={() => window.open(selectedDestination.website, '_blank')}
+                      onClick={() => {
+                        if (selectedDestination?.website) {
+                          window.open(selectedDestination.website, '_blank');
+                        }
+                      }}
                       className="flex-1 bg-red-600 hover:bg-red-700 text-white"
                     >
                       <ExternalLink className="mr-2 h-4 w-4" />
@@ -234,8 +238,10 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                   <Button 
                     variant="outline"
                     onClick={() => {
-                      const searchQuery = encodeURIComponent(`${selectedDestination.name} ${selectedDestination.category}`);
-                      window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                      if (selectedDestination) {
+                        const searchQuery = encodeURIComponent(`${selectedDestination.name} ${selectedDestination.category}`);
+                        window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                      }
                     }}
                     className="flex-1 border-gray-600 text-white hover:bg-gray-800"
                   >
