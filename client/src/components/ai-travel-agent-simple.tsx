@@ -30,8 +30,7 @@ export default function AITravelAgent() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState("English");
-  const [emailAddress, setEmailAddress] = useState("");
-  const [showEmailInput, setShowEmailInput] = useState(false);
+
   const [autoScroll, setAutoScroll] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContentRef = useRef<HTMLDivElement>(null);
@@ -145,121 +144,143 @@ export default function AITravelAgent() {
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 20;
-      const lineHeight = 7;
-      let yPosition = 30;
+      const margin = 25;
+      const contentWidth = pageWidth - 2 * margin;
+      let yPosition = 35;
 
-      // Title
-      pdf.setFontSize(20);
-      pdf.setTextColor(59, 130, 246); // Blue color
-      pdf.text('Travel Plan - AI Expert Consultation', margin, yPosition);
-      yPosition += 15;
-
-      // Date
+      // Modern header with gradient effect simulation
+      pdf.setFillColor(30, 41, 59); // Dark blue background
+      pdf.rect(0, 0, pageWidth, 50, 'F');
+      
+      // Main title
+      pdf.setFontSize(24);
+      pdf.setTextColor(255, 255, 255); // White text
+      pdf.text('TRAVEL ITINERARY', margin, 25);
+      
+      // Subtitle
       pdf.setFontSize(12);
-      pdf.setTextColor(107, 114, 128); // Gray color
-      pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, yPosition);
-      yPosition += 15;
+      pdf.setTextColor(148, 163, 184); // Light gray
+      pdf.text('Personalized by AI Travel Expert', margin, 35);
+      
+      // Date and location info
+      pdf.setFontSize(10);
+      pdf.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - margin - 40, 35);
 
-      // Messages
-      messages.forEach((message, index) => {
-        // Check if we need a new page
-        if (yPosition > pageHeight - 40) {
-          pdf.addPage();
-          yPosition = 30;
-        }
+      yPosition = 65;
 
-        // Message header
+      // Extract only AI responses (travel plans)
+      const travelPlanMessages = messages.filter(msg => msg.role === 'assistant');
+      
+      if (travelPlanMessages.length === 0) {
         pdf.setFontSize(14);
-        if (message.role === 'user') {
-          pdf.setTextColor(37, 99, 235); // Blue for user
-          pdf.text('You:', margin, yPosition);
-        } else {
-          pdf.setTextColor(16, 185, 129); // Green for AI
-          pdf.text('AI Travel Expert:', margin, yPosition);
-        }
-        yPosition += 8;
-
-        // Message content
-        pdf.setFontSize(11);
-        pdf.setTextColor(31, 41, 55); // Dark gray for content
+        pdf.setTextColor(107, 114, 128);
+        pdf.text('No travel plan content available', margin, yPosition);
+      } else {
+        // Combine all AI responses into a cohesive travel plan
+        const fullPlan = travelPlanMessages.map(msg => msg.content).join('\n\n');
         
-        const splitText = pdf.splitTextToSize(message.content, pageWidth - 2 * margin);
-        splitText.forEach((line: string) => {
-          if (yPosition > pageHeight - 20) {
+        // Parse and format the travel plan with sections
+        const sections = fullPlan.split(/(?=Day \d+|Itinerary|Recommendations|Budget|Tips)/i);
+        
+        sections.forEach((section, index) => {
+          if (!section.trim()) return;
+          
+          // Check for new page
+          if (yPosition > pageHeight - 60) {
             pdf.addPage();
-            yPosition = 30;
+            yPosition = 35;
           }
-          pdf.text(line, margin, yPosition);
-          yPosition += lineHeight;
+
+          // Section header detection and styling
+          const lines = section.trim().split('\n');
+          const firstLine = lines[0];
+          
+          if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips)/i)) {
+            // Section header
+            pdf.setFontSize(16);
+            pdf.setTextColor(59, 130, 246); // Blue
+            pdf.text(firstLine.toUpperCase(), margin, yPosition);
+            yPosition += 12;
+            
+            // Decorative line
+            pdf.setDrawColor(59, 130, 246);
+            pdf.setLineWidth(0.5);
+            pdf.line(margin, yPosition - 2, margin + 60, yPosition - 2);
+            yPosition += 8;
+            
+            // Content
+            const content = lines.slice(1).join('\n');
+            pdf.setFontSize(11);
+            pdf.setTextColor(31, 41, 55);
+            
+            const splitContent = pdf.splitTextToSize(content, contentWidth);
+            splitContent.forEach((line: string) => {
+              if (yPosition > pageHeight - 25) {
+                pdf.addPage();
+                yPosition = 35;
+              }
+              
+              // Highlight important items
+              if (line.includes('•') || line.includes('-')) {
+                pdf.setTextColor(16, 185, 129); // Green for bullet points
+              } else {
+                pdf.setTextColor(31, 41, 55); // Dark gray for regular text
+              }
+              
+              pdf.text(line, margin, yPosition);
+              yPosition += 6;
+            });
+            yPosition += 8;
+          } else {
+            // Regular content
+            pdf.setFontSize(11);
+            pdf.setTextColor(31, 41, 55);
+            
+            const splitText = pdf.splitTextToSize(section, contentWidth);
+            splitText.forEach((line: string) => {
+              if (yPosition > pageHeight - 25) {
+                pdf.addPage();
+                yPosition = 35;
+              }
+              
+              if (line.includes('•') || line.includes('-')) {
+                pdf.setTextColor(16, 185, 129);
+              } else {
+                pdf.setTextColor(31, 41, 55);
+              }
+              
+              pdf.text(line, margin, yPosition);
+              yPosition += 6;
+            });
+            yPosition += 10;
+          }
         });
+      }
 
-        // Timestamp
-        pdf.setFontSize(9);
-        pdf.setTextColor(156, 163, 175); // Light gray
-        pdf.text(message.timestamp.toLocaleString(), margin, yPosition);
-        yPosition += 12;
-      });
-
-      // Footer
+      // Modern footer
       const totalPages = pdf.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         pdf.setPage(i);
-        pdf.setFontSize(9);
-        pdf.setTextColor(156, 163, 175);
-        pdf.text(`Page ${i} of ${totalPages} - Purvice Travel Planning`, 
-          pageWidth - margin - 50, pageHeight - 10);
+        
+        // Footer line
+        pdf.setDrawColor(229, 231, 235);
+        pdf.setLineWidth(0.3);
+        pdf.line(margin, pageHeight - 20, pageWidth - margin, pageHeight - 20);
+        
+        // Footer text
+        pdf.setFontSize(8);
+        pdf.setTextColor(107, 114, 128);
+        pdf.text('Purvice Travel Planning', margin, pageHeight - 12);
+        pdf.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 20, pageHeight - 12);
       }
 
-      pdf.save('travel-plan.pdf');
+      pdf.save('travel-itinerary.pdf');
     } catch (error) {
       console.error('Error generating PDF:', error);
     }
   };
 
-  const handleEmailSend = () => {
-    if (!emailAddress.trim() || messages.length === 0) return;
 
-    // Format content as HTML for better email presentation
-    const htmlContent = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #3b82f6; border-bottom: 2px solid #3b82f6; padding-bottom: 10px;">
-          Your Travel Plan - AI Expert Consultation
-        </h2>
-        <p style="color: #6b7280; margin-bottom: 20px;">
-          Generated on: ${new Date().toLocaleDateString()}
-        </p>
-        ${messages.map(msg => `
-          <div style="margin-bottom: 20px; padding: 15px; border-radius: 8px; ${
-            msg.role === 'user' 
-              ? 'background-color: #dbeafe; border-left: 4px solid #3b82f6;' 
-              : 'background-color: #d1fae5; border-left: 4px solid #10b981;'
-          }">
-            <h4 style="margin: 0 0 10px 0; color: ${msg.role === 'user' ? '#1e40af' : '#047857'};">
-              ${msg.role === 'user' ? 'You' : 'AI Travel Expert'}:
-            </h4>
-            <p style="margin: 0; white-space: pre-wrap; line-height: 1.5;">
-              ${msg.content}
-            </p>
-            <small style="color: #6b7280; font-size: 12px;">
-              ${msg.timestamp.toLocaleString()}
-            </small>
-          </div>
-        `).join('')}
-        <div style="margin-top: 30px; padding: 15px; background-color: #f9fafb; border-radius: 8px; text-align: center;">
-          <p style="margin: 0; color: #6b7280; font-size: 14px;">
-            Generated by Purvice AI Travel Expert
-          </p>
-        </div>
-      </div>
-    `;
-
-    emailMutation.mutate({
-      email: emailAddress,
-      content: htmlContent,
-      subject: "Your Travel Plan from AI Travel Expert"
-    });
-  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -308,17 +329,7 @@ export default function AITravelAgent() {
                       <Download className="h-5 w-5" />
                       <span className="hidden sm:inline sm:ml-1">PDF</span>
                     </Button>
-                    <Button 
-                      onClick={() => setShowEmailInput(true)}
-                      variant="default"
-                      size="sm"
-                      className="h-10 w-10 sm:w-auto sm:px-3 bg-purple-600 hover:bg-purple-700 text-white border-2 border-purple-600 flex-shrink-0"
-                      disabled={messages.length === 0}
-                      title="Email Travel Plan"
-                    >
-                      <Mail className="h-5 w-5" />
-                      <span className="hidden sm:inline sm:ml-1">Email</span>
-                    </Button>
+
                     {messages.length > 0 && (
                       <Button 
                         onClick={handleReset}
