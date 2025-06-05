@@ -13,6 +13,17 @@ import express from "express";
 import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // PWA Static Files
+  app.get('/manifest.json', (req, res) => {
+    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'manifest.json'));
+  });
+  
+  app.get('/sw.js', (req, res) => {
+    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'sw.js'));
+  });
+  
+  app.use('/icons', express.static(path.resolve(import.meta.dirname, '..', 'client', 'public', 'icons')));
+
   // Cities
   app.get("/api/cities", async (req, res) => {
     try {
