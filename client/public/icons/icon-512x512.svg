@@ -1,0 +1,14 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="512" height="512" rx="112" fill="url(#gradient0_linear_1_1)"/>
+<circle cx="256" cy="256" r="172" fill="#dc2626" stroke="#ffffff" stroke-width="8"/>
+<path d="M256 128 L288 224 L256 216 L224 224 Z" fill="white"/>
+<path d="M256 384 L224 288 L256 296 L288 288 Z" fill="#fbbf24"/>
+<circle cx="256" cy="256" r="20" fill="white"/>
+<circle cx="256" cy="256" r="96" stroke="white" stroke-width="4" fill="none" opacity="0.3"/>
+<defs>
+<linearGradient id="gradient0_linear_1_1" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#3b82f6"/>
+<stop offset="100%" stop-color="#9333ea"/>
+</linearGradient>
+</defs>
+</svg>
