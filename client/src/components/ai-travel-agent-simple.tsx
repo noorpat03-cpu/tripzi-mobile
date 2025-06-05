@@ -204,24 +204,15 @@ export default function AITravelAgent() {
       <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-6 h-[calc(100vh-80px)]">
         <div className="max-w-5xl mx-auto h-full">
           <Card className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden h-full flex flex-col">
-            <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-3 flex-shrink-0">
+            <CardHeader className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-3 flex-shrink-0 sticky top-0 z-20">
               <div className="flex flex-col space-y-3">
-                <div className="flex items-center space-x-3">
-                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  <CardTitle className="text-lg font-medium text-gray-800 dark:text-gray-100">Travel Planning Consultant</CardTitle>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0 gap-2">
-                  <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-                    <SelectTrigger className="w-32 h-8 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {languages.map((lang) => (
-                        <SelectItem key={lang} value={lang}>{lang}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <CardTitle className="text-lg font-medium text-gray-800 dark:text-gray-100">Travel Planning Consultant</CardTitle>
+                  </div>
+                  {/* Action Buttons - Always Visible */}
+                  <div className="flex items-center gap-2">
                     <Button 
                       onClick={generatePDF}
                       variant="default"
@@ -257,6 +248,18 @@ export default function AITravelAgent() {
                       </Button>
                     )}
                   </div>
+                </div>
+                <div className="flex items-center">
+                  <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                    <SelectTrigger className="w-32 h-8 text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {languages.map((lang) => (
+                        <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             </CardHeader>
