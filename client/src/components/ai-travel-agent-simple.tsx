@@ -133,23 +133,49 @@ export default function AITravelAgent() {
       const contentWidth = pageWidth - 2 * margin;
       let yPosition = 35;
 
-      // Modern header with gradient effect simulation
-      pdf.setFillColor(30, 41, 59); // Dark blue background
-      pdf.rect(0, 0, pageWidth, 50, 'F');
+      // Colorful gradient header
+      pdf.setFillColor(59, 130, 246); // Bright blue
+      pdf.rect(0, 0, pageWidth, 25, 'F');
+      pdf.setFillColor(147, 51, 234); // Purple gradient
+      pdf.rect(0, 25, pageWidth, 25, 'F');
       
-      // Main title
-      pdf.setFontSize(24);
+      // Add decorative elements
+      pdf.setFillColor(34, 197, 94); // Green accent
+      pdf.circle(pageWidth - 30, 15, 8, 'F');
+      pdf.setFillColor(251, 191, 36); // Yellow accent
+      pdf.circle(pageWidth - 50, 35, 6, 'F');
+      pdf.setFillColor(239, 68, 68); // Red accent
+      pdf.circle(pageWidth - 15, 35, 5, 'F');
+      
+      // Purvice logo placeholder (simplified version)
+      pdf.setFillColor(220, 38, 38); // Red circle
+      pdf.circle(margin + 15, 25, 12, 'F');
+      // Simplified compass design with lines
+      pdf.setDrawColor(255, 255, 255);
+      pdf.setLineWidth(3);
+      pdf.line(margin + 15, 15, margin + 15, 35); // Vertical line
+      pdf.line(margin + 5, 25, margin + 25, 25); // Horizontal line
+      pdf.setFillColor(255, 255, 255);
+      pdf.circle(margin + 15, 25, 3, 'F');
+      
+      // Main title with shadow effect
+      pdf.setFontSize(28);
+      pdf.setTextColor(50, 50, 50); // Shadow
+      pdf.text('PURVICE TRAVEL ITINERARY', margin + 35, 26);
       pdf.setTextColor(255, 255, 255); // White text
-      pdf.text('TRAVEL ITINERARY', margin, 25);
+      pdf.text('PURVICE TRAVEL ITINERARY', margin + 34, 25);
       
-      // Subtitle
-      pdf.setFontSize(12);
-      pdf.setTextColor(148, 163, 184); // Light gray
-      pdf.text('Personalized by AI Travel Expert', margin, 35);
+      // Subtitle with gradient effect simulation
+      pdf.setFontSize(14);
+      pdf.setTextColor(255, 255, 255);
+      pdf.text('Your Personalized Adventure Awaits', margin + 35, 40);
       
-      // Date and location info
+      // Date with colorful background
+      pdf.setFillColor(34, 197, 94); // Green background
+      pdf.roundedRect(pageWidth - margin - 55, 30, 50, 12, 3, 3, 'F');
       pdf.setFontSize(10);
-      pdf.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - margin - 40, 35);
+      pdf.setTextColor(255, 255, 255);
+      pdf.text(`${new Date().toLocaleDateString()}`, pageWidth - margin - 50, 38);
 
       yPosition = 65;
 
@@ -181,16 +207,49 @@ export default function AITravelAgent() {
           const firstLine = lines[0];
           
           if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips)/i)) {
-            // Section header
-            pdf.setFontSize(16);
-            pdf.setTextColor(59, 130, 246); // Blue
-            pdf.text(firstLine.toUpperCase(), margin, yPosition);
-            yPosition += 12;
+            // Colorful section header with background
+            const headerColors = [
+              [255, 99, 132],  // Pink/Red
+              [54, 162, 235],  // Blue  
+              [255, 205, 86],  // Yellow
+              [75, 192, 192],  // Teal
+              [153, 102, 255], // Purple
+              [255, 159, 64]   // Orange
+            ];
+            const colorIndex = index % headerColors.length;
+            const [r, g, b] = headerColors[colorIndex];
             
-            // Decorative line
-            pdf.setDrawColor(59, 130, 246);
-            pdf.setLineWidth(0.5);
-            pdf.line(margin, yPosition - 2, margin + 60, yPosition - 2);
+            // Colorful background rectangle
+            pdf.setFillColor(r, g, b);
+            pdf.roundedRect(margin - 5, yPosition - 8, contentWidth + 10, 18, 5, 5, 'F');
+            
+            // Add emoji-style icons
+            pdf.setFillColor(255, 255, 255);
+            if (firstLine.toLowerCase().includes('day')) {
+              // Sun icon
+              pdf.circle(margin + 5, yPosition, 4, 'F');
+              pdf.setFillColor(r, g, b);
+              pdf.circle(margin + 5, yPosition, 2, 'F');
+            } else if (firstLine.toLowerCase().includes('recommendation')) {
+              // Star icon (simplified with circles)
+              pdf.setFillColor(255, 215, 0); // Gold
+              pdf.circle(margin + 5, yPosition, 4, 'F');
+              pdf.setFillColor(255, 255, 255);
+              pdf.circle(margin + 5, yPosition, 2, 'F');
+            }
+            
+            pdf.setFontSize(18);
+            pdf.setTextColor(255, 255, 255); // White text
+            pdf.text(firstLine.toUpperCase(), margin + 15, yPosition + 2);
+            yPosition += 20;
+            
+            // Decorative zigzag line
+            pdf.setDrawColor(r, g, b);
+            pdf.setLineWidth(2);
+            for (let x = margin; x < margin + 100; x += 8) {
+              pdf.line(x, yPosition - 3, x + 4, yPosition - 1);
+              pdf.line(x + 4, yPosition - 1, x + 8, yPosition - 3);
+            }
             yPosition += 8;
             
             // Content
@@ -205,9 +264,23 @@ export default function AITravelAgent() {
                 yPosition = 35;
               }
               
-              // Highlight important items
+              // Highlight important items with varied colors
               if (line.includes('•') || line.includes('-')) {
-                pdf.setTextColor(16, 185, 129); // Green for bullet points
+                const bulletColors = [
+                  [34, 197, 94],   // Green
+                  [59, 130, 246],  // Blue
+                  [168, 85, 247],  // Purple
+                  [245, 101, 101], // Red
+                  [251, 191, 36],  // Yellow
+                  [6, 182, 212]    // Cyan
+                ];
+                const colorIndex = Math.floor(Math.random() * bulletColors.length);
+                const [r, g, b] = bulletColors[colorIndex];
+                pdf.setTextColor(r, g, b);
+              } else if (line.includes('$') || line.includes('€') || line.includes('£')) {
+                pdf.setTextColor(34, 197, 94); // Green for prices
+              } else if (line.includes('time') || line.includes('hour') || line.includes('am') || line.includes('pm')) {
+                pdf.setTextColor(59, 130, 246); // Blue for time references
               } else {
                 pdf.setTextColor(31, 41, 55); // Dark gray for regular text
               }
@@ -242,21 +315,48 @@ export default function AITravelAgent() {
         });
       }
 
-      // Modern footer
+      // Colorful modern footer
       const totalPages = pdf.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         pdf.setPage(i);
         
-        // Footer line
-        pdf.setDrawColor(229, 231, 235);
-        pdf.setLineWidth(0.3);
+        // Colorful footer background
+        pdf.setFillColor(248, 250, 252); // Light gray background
+        pdf.rect(0, pageHeight - 25, pageWidth, 25, 'F');
+        
+        // Decorative footer elements
+        pdf.setFillColor(59, 130, 246); // Blue
+        pdf.circle(margin + 10, pageHeight - 12, 3, 'F');
+        pdf.setFillColor(34, 197, 94); // Green
+        pdf.circle(margin + 20, pageHeight - 12, 2, 'F');
+        pdf.setFillColor(251, 191, 36); // Yellow
+        pdf.circle(margin + 28, pageHeight - 12, 2, 'F');
+        
+        // Footer gradient line
+        pdf.setDrawColor(59, 130, 246);
+        pdf.setLineWidth(2);
         pdf.line(margin, pageHeight - 20, pageWidth - margin, pageHeight - 20);
         
-        // Footer text
-        pdf.setFontSize(8);
-        pdf.setTextColor(107, 114, 128);
-        pdf.text('Purvice Travel Planning', margin, pageHeight - 12);
-        pdf.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 20, pageHeight - 12);
+        // Footer text with colors
+        pdf.setFontSize(10);
+        pdf.setTextColor(59, 130, 246); // Blue
+        pdf.text('PURVICE', margin + 35, pageHeight - 10);
+        pdf.setTextColor(107, 114, 128); // Gray
+        pdf.text('Travel Planning', margin + 70, pageHeight - 10);
+        
+        // Page number with colorful background
+        pdf.setFillColor(34, 197, 94); // Green background
+        pdf.roundedRect(pageWidth - margin - 35, pageHeight - 18, 30, 10, 2, 2, 'F');
+        pdf.setFontSize(9);
+        pdf.setTextColor(255, 255, 255); // White text
+        pdf.text(`${i}/${totalPages}`, pageWidth - margin - 30, pageHeight - 11);
+        
+        // Adventure quote on last page
+        if (i === totalPages) {
+          pdf.setFontSize(8);
+          pdf.setTextColor(168, 85, 247); // Purple
+          pdf.text('✈ Adventure Awaits - Happy Travels! ✈', pageWidth/2 - 40, pageHeight - 5);
+        }
       }
 
       pdf.save('travel-itinerary.pdf');
