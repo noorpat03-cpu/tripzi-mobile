@@ -430,44 +430,46 @@ export default function AITravelAgent() {
                       ))}
                     </SelectContent>
                   </Select>
-                  {isStarted && (
-                    <div className="flex items-center gap-1 sm:gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    {isStarted && (
                       <Button 
                         onClick={toggleVoiceMode}
                         variant="outline"
                         size="sm"
-                        className={`h-9 w-9 sm:w-auto sm:px-3 border-2 flex-shrink-0 ${
+                        className={`h-10 w-10 sm:w-auto sm:px-3 border-2 flex-shrink-0 ${
                           isVoiceMode 
                             ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700' 
                             : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'
                         }`}
                         title={isVoiceMode ? "Voice Mode Active" : "Enable Voice Mode"}
                       >
-                        <Radio className="h-4 w-4" />
+                        <Radio className="h-5 w-5" />
                         <span className="hidden sm:inline sm:ml-1">Voice</span>
                       </Button>
-                      <Button 
-                        onClick={generatePDF}
-                        variant="outline"
-                        size="sm"
-                        className="h-9 w-9 sm:w-auto sm:px-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 flex-shrink-0"
-                        disabled={messages.length === 0}
-                        title="Download as PDF"
-                      >
-                        <Download className="h-4 w-4" />
-                        <span className="hidden sm:inline sm:ml-1">PDF</span>
-                      </Button>
-                      <Button 
-                        onClick={() => setShowEmailInput(true)}
-                        variant="outline"
-                        size="sm"
-                        className="h-9 w-9 sm:w-auto sm:px-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 flex-shrink-0"
-                        disabled={messages.length === 0}
-                        title="Email Travel Plan"
-                      >
-                        <Mail className="h-4 w-4" />
-                        <span className="hidden sm:inline sm:ml-1">Email</span>
-                      </Button>
+                    )}
+                    <Button 
+                      onClick={generatePDF}
+                      variant="default"
+                      size="sm"
+                      className="h-10 w-10 sm:w-auto sm:px-3 bg-green-600 hover:bg-green-700 text-white border-2 border-green-600 flex-shrink-0"
+                      disabled={messages.length === 0}
+                      title="Download as PDF"
+                    >
+                      <Download className="h-5 w-5" />
+                      <span className="hidden sm:inline sm:ml-1">PDF</span>
+                    </Button>
+                    <Button 
+                      onClick={() => setShowEmailInput(true)}
+                      variant="default"
+                      size="sm"
+                      className="h-10 w-10 sm:w-auto sm:px-3 bg-purple-600 hover:bg-purple-700 text-white border-2 border-purple-600 flex-shrink-0"
+                      disabled={messages.length === 0}
+                      title="Email Travel Plan"
+                    >
+                      <Mail className="h-5 w-5" />
+                      <span className="hidden sm:inline sm:ml-1">Email</span>
+                    </Button>
+                    {isStarted && (
                       <Button 
                         onClick={handleReset}
                         variant="ghost"
@@ -478,8 +480,8 @@ export default function AITravelAgent() {
                         <RefreshCw className="h-4 w-4 mr-1" />
                         Reset
                       </Button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             </CardHeader>
