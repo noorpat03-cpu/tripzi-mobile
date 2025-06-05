@@ -199,15 +199,24 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                 <div className="bg-card p-6 rounded-lg border border-gray-600">
                   <h3 className="text-xl font-semibold text-white mb-4">Location & Reviews</h3>
                   <div className="aspect-video bg-gray-800 rounded-lg overflow-hidden">
-                    <iframe
-                      src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyDY5NPXA-QMPLcSW0QI-aWkWbjn3qKd_fw&q=${encodeURIComponent(selectedDestination.name)}`}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
+                    {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                      <iframe
+                        src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&q=${encodeURIComponent(selectedDestination.name)}`}
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        allowFullScreen
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-400">
+                        <div className="text-center">
+                          <MapPin className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                          <p>Google Maps integration requires API key configuration</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
