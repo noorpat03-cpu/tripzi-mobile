@@ -42,7 +42,7 @@ export async function sendTravelPlanEmail(recipientEmail: string, content: strin
   try {
     await mailService.send({
       to: recipientEmail,
-      from: 'travel@purvice.com', // You'll need to configure this with a verified sender
+      from: 'noreply@purvice.app', // Using replit.app domain which should work with SendGrid
       subject: subject,
       html: emailContent,
       text: content // Plain text fallback
@@ -50,7 +50,7 @@ export async function sendTravelPlanEmail(recipientEmail: string, content: strin
     return true;
   } catch (error) {
     console.error('SendGrid email error:', error);
-    return false;
+    throw error; // Re-throw to get more details in the frontend
   }
 }
 

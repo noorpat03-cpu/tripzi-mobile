@@ -282,16 +282,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ message: "Email service requires SendGrid API key configuration" });
       }
 
-      const success = await sendTravelPlanEmail(email, content, subject);
+      console.log('Attempting to send email to:', email);
+      await sendTravelPlanEmail(email, content, subject);
+      console.log('Email sent successfully');
       
-      if (success) {
-        res.json({ message: "Travel plan sent successfully" });
-      } else {
-        res.status(500).json({ message: "Failed to send email" });
-      }
+      res.json({ message: "Travel plan sent successfully" });
     } catch (error) {
       console.error('Email sending error:', error);
-      res.status(500).json({ message: "Failed to send travel plan email" });
+      
+      // Provide more specific error messages based on SendGrid errors
+      let errorMessage = "Failed to send travel plan email";
+      if (error && typeof error === 'object' && 'response' in error) {
+        const sgError = error as any;
+        if (sgError.response?.body?.errors) {
+          errorMessage = sgError.response.body.errors[0]?.message || errorMessage;
+        }
+      }
+      
+      res.status(500).json({ 
+        message: errorMessage,
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
