@@ -13,7 +13,7 @@ import {
   RefreshCw,
   Home,
   Download,
-  Mail,
+  MapPin,
   Radio,
   ChevronDown
 } from "lucide-react";
@@ -95,22 +95,7 @@ export default function AITravelAgent() {
     }
   });
 
-  const emailMutation = useMutation({
-    mutationFn: async (data: { email: string; content: string; subject: string }) => {
-      const response = await fetch('/api/send-travel-plan', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data)
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      setShowEmailInput(false);
-      setEmailAddress("");
-    }
-  });
+
 
   const handleSendMessage = () => {
     if (!input.trim()) return;
@@ -360,39 +345,6 @@ export default function AITravelAgent() {
             </CardHeader>
             
             <CardContent className="p-0 flex-1 flex flex-col relative">
-              {/* Email Input Modal */}
-              {showEmailInput && (
-                <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                  <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
-                    <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-100">Email Travel Plan</h3>
-                    <div className="space-y-4">
-                      <Input
-                        type="email"
-                        placeholder="Enter your email address"
-                        value={emailAddress}
-                        onChange={(e) => setEmailAddress(e.target.value)}
-                        className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200"
-                      />
-                      <div className="flex space-x-2">
-                        <Button 
-                          onClick={handleEmailSend}
-                          disabled={!emailAddress.trim() || emailMutation.isPending}
-                          className="flex-1 bg-purple-600 hover:bg-purple-700 text-white"
-                        >
-                          {emailMutation.isPending ? 'Sending...' : 'Send Email'}
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          onClick={() => setShowEmailInput(false)}
-                          className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
-                        >
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               {/* Welcome Screen or Messages */}
               {messages.length === 0 ? (
@@ -412,8 +364,8 @@ export default function AITravelAgent() {
                         <span>Export plans as PDF</span>
                       </div>
                       <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-                        <Mail className="h-4 w-4 text-purple-500" />
-                        <span>Email travel plans</span>
+                        <MapPin className="h-4 w-4 text-purple-500" />
+                        <span>Real-time recommendations</span>
                       </div>
                     </div>
                     <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
