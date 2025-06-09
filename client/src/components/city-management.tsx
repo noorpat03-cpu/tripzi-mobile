@@ -51,7 +51,7 @@ export default function CityManagement() {
         <DialogHeader>
           <DialogTitle className="text-white flex items-center">
             <Settings className="mr-2 h-5 w-5" />
-            City Visibility Management
+            {t('cityManagement')}
           </DialogTitle>
         </DialogHeader>
         
@@ -82,7 +82,7 @@ export default function CityManagement() {
                       
                       <div className="flex items-center space-x-2">
                         <span className="text-sm text-gray-400">
-                          {city.isHidden ? 'Hidden' : 'Visible'}
+                          {city.isHidden ? t('hidden') : t('visible')}
                         </span>
                         <Switch
                           checked={!city.isHidden}
