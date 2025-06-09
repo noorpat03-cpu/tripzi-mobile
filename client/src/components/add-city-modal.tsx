@@ -232,6 +232,26 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
   };
 
   const handleSubmit = (data: z.infer<typeof extendedCitySchema>) => {
+    // Validate that both city and country are properly filled
+    if (!data.name.trim() || !data.country.trim()) {
+      toast({
+        title: "City and Country Required",
+        description: "Please select a city from the suggestions or validate your input first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate that coordinates are set (indicating proper validation occurred)
+    if (!data.latitude || !data.longitude || !data.countryCode) {
+      toast({
+        title: "City Validation Required",
+        description: "Please select a city from the suggestions or click 'Validate City' to confirm the location.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const cityData: InsertCity = {
       name: data.name,
       country: data.country,
