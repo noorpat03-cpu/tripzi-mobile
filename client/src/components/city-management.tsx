@@ -47,152 +47,148 @@ export default function CityManagement() {
           {t('manageCities')}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-5xl max-h-[90vh] bg-gradient-to-br from-netflix-black via-gray-900 to-netflix-black border-2 border-red-600/30 shadow-2xl">
-        <DialogHeader className="border-b border-gray-700 pb-6 mb-6">
-          <DialogTitle className="text-white flex items-center text-3xl font-bold">
-            <div className="p-3 bg-gradient-to-r from-red-600 to-red-700 rounded-xl mr-4 shadow-lg">
-              <Settings className="h-7 w-7 text-white" />
+      <DialogContent className="max-w-5xl max-h-[95vh] bg-gradient-to-br from-netflix-black via-gray-900 to-netflix-black border-2 border-red-600/30 shadow-2xl overflow-hidden flex flex-col">
+        <DialogHeader className="border-b border-gray-700 pb-4 flex-shrink-0">
+          <DialogTitle className="text-white flex items-center text-2xl lg:text-3xl font-bold">
+            <div className="p-2 lg:p-3 bg-gradient-to-r from-red-600 to-red-700 rounded-xl mr-3 lg:mr-4 shadow-lg">
+              <Settings className="h-5 w-5 lg:h-7 lg:w-7 text-white" />
             </div>
             <div>
               <div>{t('cityManagement')}</div>
-              <div className="text-sm font-normal text-gray-400 mt-1">Advanced City Visibility Control</div>
+              <div className="text-xs lg:text-sm font-normal text-gray-400 mt-1">Advanced City Visibility Control</div>
             </div>
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-6">
+        <div className="flex-1 overflow-y-auto space-y-4 lg:space-y-6 py-4">
           {/* Enhanced Statistics Dashboard */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-gradient-to-br from-green-600/20 to-green-800/20 border-2 border-green-500/40 rounded-2xl p-6 text-center backdrop-blur-sm">
-              <div className="text-3xl font-bold text-green-400 mb-2">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 px-2 lg:px-0">
+            <div className="bg-gradient-to-br from-green-600/20 to-green-800/20 border-2 border-green-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
+              <div className="text-xl lg:text-2xl font-bold text-green-400 mb-1">
                 {allCities.filter(city => !city.isHidden).length}
               </div>
-              <div className="text-sm text-green-300 font-medium">Active Cities</div>
-              <div className="w-full bg-green-900/30 rounded-full h-2 mt-3">
+              <div className="text-xs lg:text-sm text-green-300 font-medium">Active Cities</div>
+              <div className="w-full bg-green-900/30 rounded-full h-1.5 lg:h-2 mt-2">
                 <div 
-                  className="bg-green-500 h-2 rounded-full transition-all duration-500" 
+                  className="bg-green-500 h-1.5 lg:h-2 rounded-full transition-all duration-500" 
                   style={{width: `${(allCities.filter(city => !city.isHidden).length / Math.max(allCities.length, 1)) * 100}%`}}
                 />
               </div>
             </div>
             
-            <div className="bg-gradient-to-br from-red-600/20 to-red-800/20 border-2 border-red-500/40 rounded-2xl p-6 text-center backdrop-blur-sm">
-              <div className="text-3xl font-bold text-red-400 mb-2">
+            <div className="bg-gradient-to-br from-red-600/20 to-red-800/20 border-2 border-red-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
+              <div className="text-xl lg:text-2xl font-bold text-red-400 mb-1">
                 {allCities.filter(city => city.isHidden).length}
               </div>
-              <div className="text-sm text-red-300 font-medium">Hidden Cities</div>
-              <div className="w-full bg-red-900/30 rounded-full h-2 mt-3">
+              <div className="text-xs lg:text-sm text-red-300 font-medium">Hidden Cities</div>
+              <div className="w-full bg-red-900/30 rounded-full h-1.5 lg:h-2 mt-2">
                 <div 
-                  className="bg-red-500 h-2 rounded-full transition-all duration-500" 
+                  className="bg-red-500 h-1.5 lg:h-2 rounded-full transition-all duration-500" 
                   style={{width: `${(allCities.filter(city => city.isHidden).length / Math.max(allCities.length, 1)) * 100}%`}}
                 />
               </div>
             </div>
             
-            <div className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 border-2 border-blue-500/40 rounded-2xl p-6 text-center backdrop-blur-sm">
-              <div className="text-3xl font-bold text-blue-400 mb-2">
+            <div className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 border-2 border-blue-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
+              <div className="text-xl lg:text-2xl font-bold text-blue-400 mb-1">
                 {allCities.length}
               </div>
-              <div className="text-sm text-blue-300 font-medium">Total Cities</div>
-              <div className="w-full bg-blue-900/30 rounded-full h-2 mt-3">
-                <div className="bg-blue-500 h-2 rounded-full w-full transition-all duration-500" />
+              <div className="text-xs lg:text-sm text-blue-300 font-medium">Total Cities</div>
+              <div className="w-full bg-blue-900/30 rounded-full h-1.5 lg:h-2 mt-2">
+                <div className="bg-blue-500 h-1.5 lg:h-2 rounded-full w-full transition-all duration-500" />
               </div>
             </div>
             
-            <div className="bg-gradient-to-br from-purple-600/20 to-purple-800/20 border-2 border-purple-500/40 rounded-2xl p-6 text-center backdrop-blur-sm">
-              <div className="text-3xl font-bold text-purple-400 mb-2">
+            <div className="bg-gradient-to-br from-purple-600/20 to-purple-800/20 border-2 border-purple-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
+              <div className="text-xl lg:text-2xl font-bold text-purple-400 mb-1">
                 {new Set(allCities.map(city => city.country)).size}
               </div>
-              <div className="text-sm text-purple-300 font-medium">Countries</div>
-              <div className="w-full bg-purple-900/30 rounded-full h-2 mt-3">
-                <div className="bg-purple-500 h-2 rounded-full w-full transition-all duration-500" />
+              <div className="text-xs lg:text-sm text-purple-300 font-medium">Countries</div>
+              <div className="w-full bg-purple-900/30 rounded-full h-1.5 lg:h-2 mt-2">
+                <div className="bg-purple-500 h-1.5 lg:h-2 rounded-full w-full transition-all duration-500" />
               </div>
             </div>
           </div>
           
           {/* Control Instructions */}
-          <div className="bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/50 rounded-xl p-4 backdrop-blur-sm">
-            <p className="text-gray-300 text-sm leading-relaxed">
+          <div className="bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/50 rounded-xl p-3 lg:p-4 backdrop-blur-sm mx-2 lg:mx-0">
+            <p className="text-gray-300 text-xs lg:text-sm leading-relaxed">
               <span className="font-semibold text-white">City Visibility Control:</span> Toggle cities on/off to control their appearance in the destination selector. Hidden cities remain in the database but won't appear in the main interface. Changes are applied instantly.
             </p>
           </div>
           
           {isLoading ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 px-2 lg:px-0">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-28 bg-gradient-to-r from-gray-800 to-gray-700 rounded-2xl animate-pulse border border-gray-600" />
+                <div key={i} className="h-20 lg:h-24 bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl animate-pulse border border-gray-600" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 max-h-96 overflow-y-auto pr-2" style={{scrollbarWidth: 'thin', scrollbarColor: '#ef4444 #374151'}}>
-              {allCities.map((city: City) => (
+            <div className="flex-1 min-h-0">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 px-2 lg:px-0 h-full overflow-y-auto max-h-96 custom-scrollbar">
+                {allCities.map((city: City) => (
                 <Card key={city.id} className={`
-                  relative group transition-all duration-300 hover:scale-[1.02] cursor-pointer border-2 shadow-lg
+                  relative group transition-all duration-300 hover:scale-[1.01] cursor-pointer border-2 shadow-lg
                   ${city.isHidden 
                     ? 'bg-gradient-to-br from-gray-800 to-gray-900 border-red-500/60 hover:border-red-400/80' 
                     : 'bg-gradient-to-br from-gray-800 to-gray-700 border-green-500/60 hover:border-green-400/80'
                   }
                 `}>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
-                        {/* Enhanced Status Indicator */}
+                  <CardContent className="p-3 lg:p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center space-x-2 lg:space-x-3 min-w-0 flex-1">
+                        {/* Compact Status Indicator */}
                         <div className={`
-                          relative w-6 h-6 rounded-full border-3 shadow-lg
+                          w-3 h-3 lg:w-4 lg:h-4 rounded-full shadow-md flex-shrink-0
                           ${city.isHidden 
-                            ? 'bg-red-500 border-red-400 shadow-red-500/50' 
-                            : 'bg-green-500 border-green-400 shadow-green-500/50'
+                            ? 'bg-red-500 shadow-red-500/50' 
+                            : 'bg-green-500 shadow-green-500/50'
                           }
-                        `}>
-                          <div className={`
-                            absolute inset-1 rounded-full animate-pulse
-                            ${city.isHidden ? 'bg-red-300/50' : 'bg-green-300/50'}
-                          `} />
-                        </div>
+                        `} />
                         
-                        <div>
-                          <h4 className="font-bold text-white text-xl mb-1">{city.name}</h4>
-                          <div className="flex items-center space-x-3">
-                            <p className="text-gray-400 font-medium">{city.country}</p>
-                            <span className="text-xs bg-gray-600/80 px-3 py-1 rounded-full font-mono">
+                        <div className="min-w-0 flex-1">
+                          <h4 className="font-bold text-white text-sm lg:text-lg mb-0.5 truncate">{city.name}</h4>
+                          <div className="flex items-center space-x-2">
+                            <p className="text-gray-400 text-xs lg:text-sm font-medium truncate">{city.country}</p>
+                            <span className="text-xs bg-gray-600/80 px-2 py-0.5 rounded-full font-mono flex-shrink-0">
                               {city.countryCode}
                             </span>
                           </div>
                         </div>
                       </div>
                       
-                      <div className="flex items-center space-x-4">
-                        {/* Status Badge */}
+                      <div className="flex items-center space-x-2 lg:space-x-3 flex-shrink-0">
+                        {/* Compact Status Badge */}
                         <div className={`
-                          px-4 py-2 rounded-xl font-bold text-sm shadow-lg
+                          px-2 lg:px-3 py-1 rounded-lg font-bold text-xs shadow-md hidden sm:block
                           ${city.isHidden 
-                            ? 'text-red-200 bg-gradient-to-r from-red-600/80 to-red-700/80 border border-red-500/50' 
-                            : 'text-green-200 bg-gradient-to-r from-green-600/80 to-green-700/80 border border-green-500/50'
+                            ? 'text-red-200 bg-gradient-to-r from-red-600/80 to-red-700/80' 
+                            : 'text-green-200 bg-gradient-to-r from-green-600/80 to-green-700/80'
                           }
                         `}>
                           {city.isHidden ? t('hidden').toUpperCase() : t('visible').toUpperCase()}
                         </div>
                         
-                        {/* Enhanced Switch */}
+                        {/* Compact Switch */}
                         <Switch
                           checked={!city.isHidden}
                           onCheckedChange={() => handleToggleVisibility(city.id, city.isHidden)}
                           disabled={toggleVisibilityMutation.isPending}
-                          className="data-[state=checked]:bg-green-600 scale-150 shadow-lg"
+                          className="data-[state=checked]:bg-green-600 scale-110 lg:scale-125"
                         />
                         
-                        {/* Icon with Background */}
+                        {/* Compact Icon */}
                         <div className={`
-                          p-3 rounded-xl shadow-lg transition-all duration-300
+                          p-1.5 lg:p-2 rounded-lg shadow-md transition-all duration-300
                           ${city.isHidden 
-                            ? 'bg-gradient-to-r from-red-600/30 to-red-700/30 border border-red-500/40' 
-                            : 'bg-gradient-to-r from-green-600/30 to-green-700/30 border border-green-500/40'
+                            ? 'bg-red-600/30 border border-red-500/40' 
+                            : 'bg-green-600/30 border border-green-500/40'
                           }
                         `}>
                           {city.isHidden ? (
-                            <EyeOff className="h-6 w-6 text-red-400" />
+                            <EyeOff className="h-3 w-3 lg:h-4 lg:w-4 text-red-400" />
                           ) : (
-                            <Eye className="h-6 w-6 text-green-400" />
+                            <Eye className="h-3 w-3 lg:h-4 lg:w-4 text-green-400" />
                           )}
                         </div>
                       </div>
@@ -203,6 +199,7 @@ export default function CityManagement() {
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg pointer-events-none" />
                 </Card>
               ))}
+              </div>
             </div>
           )}
           
