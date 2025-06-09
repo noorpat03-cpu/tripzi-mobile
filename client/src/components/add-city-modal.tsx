@@ -202,9 +202,12 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
     return () => clearTimeout(timer);
   }, [form.watch("name"), searchCities]);
 
-  const handleCitySuggestionClick = (suggestion: {name: string, country: string}) => {
+  const handleCitySuggestionClick = (suggestion: {name: string, country: string, countryCode: string, latitude: number, longitude: number}) => {
     form.setValue("name", suggestion.name);
     form.setValue("country", suggestion.country);
+    form.setValue("countryCode", suggestion.countryCode);
+    form.setValue("latitude", suggestion.latitude);
+    form.setValue("longitude", suggestion.longitude);
     setShowSuggestions(false);
     setCitySuggestions([]);
     
