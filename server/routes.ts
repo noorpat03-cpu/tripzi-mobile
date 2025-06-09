@@ -25,6 +25,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/icons', express.static(path.resolve(import.meta.dirname, '..', 'client', 'public', 'icons')));
 
   // Cities
+  app.get("/api/cities/all", async (req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { cities } = await import("../shared/schema");
+      const allCities = await db.select().from(cities);
+      res.json(allCities);
+    } catch (error) {
+      console.error("Error fetching all cities:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch all cities", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+
   app.get("/api/cities", async (req, res) => {
     try {
       const cities = await storage.getAllCities();
@@ -44,19 +59,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(city);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch city" });
-    }
-  });
-
-  app.get("/api/cities/all", async (req, res) => {
-    try {
-      const { db } = await import("./db");
-      const schema = await import("../shared/schema");
-      // Get ALL cities including hidden ones for management
-      const allCities = await db.select().from(schema.cities);
-      res.json(allCities);
-    } catch (error) {
-      console.error("Error fetching all cities:", error);
-      res.status(500).json({ message: "Failed to fetch all cities" });
     }
   });
 
