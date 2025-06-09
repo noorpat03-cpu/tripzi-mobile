@@ -168,7 +168,17 @@ export function getCurrencyForCountry(country: string): string {
     "Switzerland": "CHF",
     "South Korea": "KRW",
     "Thailand": "THB",
-    "Malaysia": "MYR"
+    "Malaysia": "MYR",
+    "Morocco": "MAD",
+    "Saudi Arabia": "SAR",
+    "Egypt": "EGP",
+    "Turkey": "TRY",
+    "South Africa": "ZAR",
+    "Nigeria": "NGN",
+    "Ghana": "GHS",
+    "Kenya": "KES",
+    "Tunisia": "TND",
+    "Algeria": "DZD"
   };
 
   return currencyMap[country] || "USD";
@@ -193,7 +203,17 @@ export function getLanguageForCountry(country: string): string {
     "Switzerland": "de",
     "South Korea": "ko",
     "Thailand": "th",
-    "Malaysia": "en"
+    "Malaysia": "en",
+    "Morocco": "ar",
+    "Saudi Arabia": "ar",
+    "Egypt": "ar",
+    "Turkey": "tr",
+    "South Africa": "en",
+    "Nigeria": "en",
+    "Ghana": "en",
+    "Kenya": "en",
+    "Tunisia": "ar",
+    "Algeria": "ar"
   };
 
   return languageMap[country] || "en";

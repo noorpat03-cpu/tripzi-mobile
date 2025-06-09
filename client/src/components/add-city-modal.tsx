@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Plus, MapPin, Loader2 } from "lucide-react";
+import { Plus, MapPin, Loader2, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertCitySchema } from "@shared/schema";
@@ -28,6 +28,7 @@ const currencyOptions = [
   { value: "CHF", label: "Swiss Franc (CHF)" },
   { value: "CNY", label: "Chinese Yuan (CNY)" },
   { value: "INR", label: "Indian Rupee (INR)" },
+  { value: "MAD", label: "Moroccan Dirham (MAD)" },
   { value: "PKR", label: "Pakistani Rupee (PKR)" },
   { value: "AED", label: "UAE Dirham (AED)" },
   { value: "SGD", label: "Singapore Dollar (SGD)" },
@@ -60,6 +61,8 @@ interface AddCityModalProps {
 export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
   const [open, setOpen] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
+  const [citySuggestions, setCitySuggestions] = useState<Array<{name: string, country: string}>>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -156,7 +159,9 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
     const symbolMap: { [key: string]: string } = {
       "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥", "CAD": "C$",
       "AUD": "A$", "CHF": "CHF", "CNY": "¥", "INR": "₹", "PKR": "₨",
-      "AED": "د.إ", "SGD": "S$", "KRW": "₩", "THB": "฿", "MYR": "RM"
+      "AED": "د.إ", "SGD": "S$", "KRW": "₩", "THB": "฿", "MYR": "RM",
+      "MAD": "د.م.", "SAR": "ر.س", "EGP": "£", "TRY": "₺", "ZAR": "R",
+      "NGN": "₦", "GHS": "₵", "KES": "KSh", "TND": "د.ت", "DZD": "د.ج"
     };
     return symbolMap[currency] || currency;
   };
