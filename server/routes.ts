@@ -968,6 +968,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mount affiliate tracking routes
+  app.use(affiliateTracking);
+
   const httpServer = createServer(app);
   return httpServer;
 }

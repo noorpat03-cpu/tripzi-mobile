@@ -35,28 +35,47 @@ export function TravelBookingWidget({
 }: TravelBookingWidgetProps) {
   const [activeTab, setActiveTab] = useState('hotels');
 
-  // Generate affiliate links with tracking parameters
-  const generateAffiliateLink = (service: string, destination: string) => {
-    const baseUrls = {
-      booking: 'https://www.booking.com/searchresults.html',
-      expedia: 'https://www.expedia.com/Hotels-Search',
-      skyscanner: 'https://www.skyscanner.com/flights-to',
-      rentalcars: 'https://www.rentalcars.com/SearchResults',
+  // Track affiliate clicks and generate tracking URLs
+  const trackAffiliateClick = async (program: string, clickType: string) => {
+    try {
+      const sessionId = localStorage.getItem('sessionId') || Date.now().toString();
+      localStorage.setItem('sessionId', sessionId);
+
+      const response = await fetch('/api/affiliate/track-click', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          program,
+          cityName,
+          countryCode,
+          sessionId,
+          clickType,
+          clickedAt: new Date().toISOString()
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.redirectUrl;
+      }
+    } catch (error) {
+      console.error('Tracking error:', error);
+    }
+
+    // Fallback URLs if tracking fails
+    const fallbackUrls = {
+      booking: `https://www.booking.com/city/${countryCode}/${cityName.toLowerCase().replace(/\s+/g, '-')}.html`,
+      expedia: `https://www.expedia.com/Hotels-Search?destination=${cityName}`,
+      skyscanner: `https://www.skyscanner.com/flights-to/${cityName}`,
+      rentalcars: `https://www.rentalcars.com/SearchResults?destination=${cityName}`,
       worldnomads: 'https://www.worldnomads.com/travel-insurance',
       wise: 'https://wise.com/invite/dic/purvice',
-      saily: 'https://saily.com/data-plans'
+      saily: `https://saily.com/data-plans/${countryCode}`
     };
 
-    const params = new URLSearchParams({
-      aid: 'purvice_affiliate_id',
-      source: 'purvice_app',
-      destination: destination,
-      utm_source: 'purvice',
-      utm_medium: 'affiliate',
-      utm_campaign: 'travel_booking'
-    });
-
-    return `${baseUrls[service as keyof typeof baseUrls]}?${params.toString()}`;
+    return fallbackUrls[program as keyof typeof fallbackUrls];
   };
 
   const hotelOptions: BookingOption[] = [
@@ -68,7 +87,7 @@ export function TravelBookingWidget({
       rating: 4.5,
       reviews: 125000,
       features: ['Free Cancellation', 'Best Price Guarantee', 'No Booking Fees'],
-      link: generateAffiliateLink('booking', cityName),
+      link: '',
       image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=200&fit=crop',
       badge: 'Most Popular'
     },
@@ -80,7 +99,7 @@ export function TravelBookingWidget({
       rating: 4.3,
       reviews: 89000,
       features: ['Bundle Discounts', 'Rewards Points', 'Flexible Booking'],
-      link: generateAffiliateLink('expedia', cityName),
+      link: '',
       image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400&h=200&fit=crop',
       badge: 'Best Value'
     }
@@ -95,7 +114,7 @@ export function TravelBookingWidget({
       rating: 4.6,
       reviews: 45000,
       features: ['Price Alerts', 'Flexible Dates', 'Compare Airlines'],
-      link: generateAffiliateLink('skyscanner', cityName),
+      link: '',
       image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=200&fit=crop',
       badge: 'Price Comparison'
     }
@@ -110,7 +129,7 @@ export function TravelBookingWidget({
       rating: 4.4,
       reviews: 67000,
       features: ['Free Cancellation', 'No Hidden Fees', 'Instant Confirmation'],
-      link: generateAffiliateLink('rentalcars', cityName),
+      link: '',
       image: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=400&h=200&fit=crop',
       badge: 'Best Rates'
     }
@@ -124,7 +143,7 @@ export function TravelBookingWidget({
       icon: <Shield className="h-5 w-5" />,
       price: 'From $4/day',
       features: ['Medical Coverage', 'Trip Cancellation', 'Adventure Activities'],
-      link: generateAffiliateLink('worldnomads', countryName),
+      link: '',
       color: 'bg-red-50 border-red-200'
     },
     {
@@ -134,7 +153,7 @@ export function TravelBookingWidget({
       icon: <CreditCard className="h-5 w-5" />,
       price: 'No monthly fees',
       features: ['Real Exchange Rates', 'ATM Withdrawals', 'Mobile App'],
-      link: generateAffiliateLink('wise', countryCode),
+      link: '',
       color: 'bg-purple-50 border-purple-200'
     },
     {
@@ -144,7 +163,7 @@ export function TravelBookingWidget({
       icon: <Wifi className="h-5 w-5" />,
       price: 'From $3.99',
       features: ['Instant Activation', 'No Roaming Fees', '5G Coverage'],
-      link: generateAffiliateLink('saily', countryCode),
+      link: '',
       color: 'bg-blue-50 border-blue-200'
     }
   ];
@@ -188,7 +207,15 @@ export function TravelBookingWidget({
         </div>
         <Button 
           className="w-full" 
-          onClick={() => window.open(option.link, '_blank')}
+          onClick={async () => {
+            const program = option.id.split('-')[0]; // Extract program from id
+            const clickType = option.id.includes('hotel') ? 'hotel' : 
+                             option.id.includes('flight') ? 'flight' : 'car';
+            const url = await trackAffiliateClick(program, clickType);
+            if (url) {
+              window.open(url, '_blank');
+            }
+          }}
         >
           <ExternalLink className="h-4 w-4 mr-2" />
           Book Now
@@ -218,7 +245,16 @@ export function TravelBookingWidget({
             <Button 
               size="sm" 
               className="w-full"
-              onClick={() => window.open(service.link, '_blank')}
+              onClick={async () => {
+                const program = service.id.includes('insurance') ? 'worldnomads' :
+                              service.id.includes('currency') ? 'wise' : 'saily';
+                const clickType = service.id.includes('insurance') ? 'insurance' :
+                                 service.id.includes('currency') ? 'currency' : 'data';
+                const url = await trackAffiliateClick(program, clickType);
+                if (url) {
+                  window.open(url, '_blank');
+                }
+              }}
             >
               Learn More
             </Button>
