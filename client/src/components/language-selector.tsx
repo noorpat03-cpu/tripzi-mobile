@@ -34,11 +34,18 @@ export default function LanguageSelector({ className }: LanguageSelectorProps) {
     // Store in localStorage for persistence
     localStorage.setItem("purvice-language", languageCode);
     
-    // Trigger page reload to apply language changes
-    // In a real app, you'd use i18n library instead
-    if (languageCode !== "en") {
-      // For now, just show a notification that translation is coming
-      console.log(`Language changed to: ${languages.find(l => l.code === languageCode)?.name}`);
+    // Dispatch custom event to notify components of language change
+    window.dispatchEvent(new CustomEvent('languageChanged', { 
+      detail: { 
+        code: languageCode, 
+        name: languages.find(l => l.code === languageCode)?.name 
+      } 
+    }));
+    
+    // Show immediate feedback
+    const selectedLang = languages.find(l => l.code === languageCode);
+    if (selectedLang) {
+      console.log(`Language changed to: ${selectedLang.name}`);
     }
   };
 

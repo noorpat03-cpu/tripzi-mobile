@@ -368,28 +368,7 @@ export default function AITravelAgent() {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
-        <nav className="flex items-center justify-between max-w-7xl mx-auto">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <Globe className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-              <span className="text-xl font-bold text-gray-900 dark:text-gray-100">Purvice</span>
-            </div>
-            <div className="hidden sm:flex items-center space-x-1 text-sm text-gray-600 dark:text-gray-400">
-              <MessageSquare className="h-4 w-4" />
-              <span>AI Travel Expert</span>
-            </div>
-          </div>
-          <Link href="/">
-            <Button variant="outline" className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
-              <Home className="h-4 w-4 mr-2" />
-              Home
-            </Button>
-          </Link>
-        </nav>
-      </header>
+    <div className="min-h-screen bg-netflix-black">{/* AI Expert page uses global header */}
 
       <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-6 h-[calc(100vh-80px)]">
         <div className="max-w-5xl mx-auto h-full">

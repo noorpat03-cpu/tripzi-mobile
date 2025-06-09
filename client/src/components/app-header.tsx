@@ -30,10 +30,11 @@ export default function AppHeader() {
           <PurviceLogo />
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
+          <nav className="hidden md:flex items-center space-x-1">
             <Link href="/">
               <Button 
                 variant={isActive("/") ? "default" : "ghost"}
+                size="sm"
                 className={isActive("/") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
                 Home
@@ -42,6 +43,7 @@ export default function AppHeader() {
             <Link href="/explore">
               <Button 
                 variant={isActive("/explore") ? "default" : "ghost"}
+                size="sm"
                 className={isActive("/explore") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
                 Explore
@@ -50,6 +52,7 @@ export default function AppHeader() {
             <Link href="/ai-travel-agent">
               <Button 
                 variant={isActive("/ai-travel-agent") ? "default" : "ghost"}
+                size="sm"
                 className={isActive("/ai-travel-agent") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
                 AI Expert
@@ -58,7 +61,7 @@ export default function AppHeader() {
           </nav>
 
           {/* Right side controls */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
             {/* City Management */}
             <div className="hidden lg:block">
               <CityManagement />

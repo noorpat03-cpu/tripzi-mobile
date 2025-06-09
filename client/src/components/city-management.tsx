@@ -15,7 +15,6 @@ export default function CityManagement() {
   // Get all cities including hidden ones for management
   const { data: allCities, isLoading } = useQuery({
     queryKey: ["/api/cities/all"],
-    queryFn: () => fetch("/api/cities/all").then(res => res.json()),
     enabled: isOpen,
   });
 
