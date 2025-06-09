@@ -400,20 +400,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Global city search endpoint
+  // Cities search
   app.get("/api/cities/search", (req, res) => {
-    try {
-      const { q } = req.query;
-      
-      if (!q || typeof q !== 'string' || q.length < 3) {
-        return res.json([]);
-      }
-
-      // Comprehensive world cities database
-      const worldCities = [
-      // Europe
-      { name: "London", country: "United Kingdom", countryCode: "GB", latitude: 51.5074, longitude: -0.1278 },
+    const q = req.query.q as string;
+    if (!q || q.length < 3) return res.json([]);
+    
+    const worldCities = [
       { name: "Paris", country: "France", countryCode: "FR", latitude: 48.8566, longitude: 2.3522 },
+      { name: "London", country: "United Kingdom", countryCode: "GB", latitude: 51.5074, longitude: -0.1278 },
       { name: "Berlin", country: "Germany", countryCode: "DE", latitude: 52.5200, longitude: 13.4050 },
       { name: "Madrid", country: "Spain", countryCode: "ES", latitude: 40.4168, longitude: -3.7038 },
       { name: "Rome", country: "Italy", countryCode: "IT", latitude: 41.9028, longitude: 12.4964 },
@@ -432,8 +426,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       { name: "Helsinki", country: "Finland", countryCode: "FI", latitude: 60.1699, longitude: 24.9384 },
       { name: "Lisbon", country: "Portugal", countryCode: "PT", latitude: 38.7223, longitude: -9.1393 },
       { name: "Athens", country: "Greece", countryCode: "GR", latitude: 37.9838, longitude: 23.7275 },
-      
-      // Asia
       { name: "Tokyo", country: "Japan", countryCode: "JP", latitude: 35.6762, longitude: 139.6503 },
       { name: "Seoul", country: "South Korea", countryCode: "KR", latitude: 37.5665, longitude: 126.9780 },
       { name: "Beijing", country: "China", countryCode: "CN", latitude: 39.9042, longitude: 116.4074 },
@@ -447,13 +439,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       { name: "Manila", country: "Philippines", countryCode: "PH", latitude: 14.5995, longitude: 120.9842 },
       { name: "Jakarta", country: "Indonesia", countryCode: "ID", latitude: -6.2088, longitude: 106.8456 },
       { name: "Kuala Lumpur", country: "Malaysia", countryCode: "MY", latitude: 3.1390, longitude: 101.6869 },
-      
-      // Middle East & Africa
       { name: "Dubai", country: "United Arab Emirates", countryCode: "AE", latitude: 25.2048, longitude: 55.2708 },
       { name: "Istanbul", country: "Turkey", countryCode: "TR", latitude: 41.0082, longitude: 28.9784 },
       { name: "Cairo", country: "Egypt", countryCode: "EG", latitude: 30.0444, longitude: 31.2357 },
       { name: "Casablanca", country: "Morocco", countryCode: "MA", latitude: 33.5731, longitude: -7.5898 },
       { name: "Marrakech", country: "Morocco", countryCode: "MA", latitude: 31.6295, longitude: -7.9811 },
+      { name: "Rabat", country: "Morocco", countryCode: "MA", latitude: 34.0209, longitude: -6.8416 },
+      { name: "Fez", country: "Morocco", countryCode: "MA", latitude: 34.0181, longitude: -5.0078 },
       { name: "Lagos", country: "Nigeria", countryCode: "NG", latitude: 6.5244, longitude: 3.3792 },
       { name: "Cape Town", country: "South Africa", countryCode: "ZA", latitude: -33.9249, longitude: 18.4241 },
       { name: "Johannesburg", country: "South Africa", countryCode: "ZA", latitude: -26.2041, longitude: 28.0473 },
@@ -461,8 +453,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       { name: "Tel Aviv", country: "Israel", countryCode: "IL", latitude: 32.0853, longitude: 34.7818 },
       { name: "Riyadh", country: "Saudi Arabia", countryCode: "SA", latitude: 24.7136, longitude: 46.6753 },
       { name: "Doha", country: "Qatar", countryCode: "QA", latitude: 25.2854, longitude: 51.5310 },
-      
-      // North America
       { name: "New York", country: "United States", countryCode: "US", latitude: 40.7128, longitude: -74.0060 },
       { name: "Los Angeles", country: "United States", countryCode: "US", latitude: 34.0522, longitude: -118.2437 },
       { name: "Chicago", country: "United States", countryCode: "US", latitude: 41.8781, longitude: -87.6298 },
@@ -470,51 +460,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       { name: "Toronto", country: "Canada", countryCode: "CA", latitude: 43.6532, longitude: -79.3832 },
       { name: "Vancouver", country: "Canada", countryCode: "CA", latitude: 49.2827, longitude: -123.1207 },
       { name: "Mexico City", country: "Mexico", countryCode: "MX", latitude: 19.4326, longitude: -99.1332 },
-      
-      // South America
       { name: "São Paulo", country: "Brazil", countryCode: "BR", latitude: -23.5505, longitude: -46.6333 },
       { name: "Rio de Janeiro", country: "Brazil", countryCode: "BR", latitude: -22.9068, longitude: -43.1729 },
       { name: "Buenos Aires", country: "Argentina", countryCode: "AR", latitude: -34.6118, longitude: -58.3960 },
       { name: "Lima", country: "Peru", countryCode: "PE", latitude: -12.0464, longitude: -77.0428 },
       { name: "Bogotá", country: "Colombia", countryCode: "CO", latitude: 4.7110, longitude: -74.0721 },
       { name: "Santiago", country: "Chile", countryCode: "CL", latitude: -33.4489, longitude: -70.6693 },
-      
-      // Oceania
       { name: "Sydney", country: "Australia", countryCode: "AU", latitude: -33.8688, longitude: 151.2093 },
       { name: "Melbourne", country: "Australia", countryCode: "AU", latitude: -37.8136, longitude: 144.9631 },
       { name: "Auckland", country: "New Zealand", countryCode: "NZ", latitude: -36.8485, longitude: 174.7633 },
-      
-      // Russia & Eastern Europe
       { name: "Moscow", country: "Russia", countryCode: "RU", latitude: 55.7558, longitude: 37.6176 },
       { name: "Saint Petersburg", country: "Russia", countryCode: "RU", latitude: 59.9311, longitude: 30.3609 },
-      { name: "Kiev", country: "Ukraine", countryCode: "UA", latitude: 50.4501, longitude: 30.5234 },
-      
-      // Additional cities for comprehensive coverage
-      { name: "Rabat", country: "Morocco", countryCode: "MA", latitude: 34.0209, longitude: -6.8416 },
-      { name: "Fez", country: "Morocco", countryCode: "MA", latitude: 34.0181, longitude: -5.0078 },
-      { name: "Tangier", country: "Morocco", countryCode: "MA", latitude: 35.7595, longitude: -5.8340 },
-      { name: "Agadir", country: "Morocco", countryCode: "MA", latitude: 30.4278, longitude: -9.5981 },
-      { name: "Meknes", country: "Morocco", countryCode: "MA", latitude: 33.8935, longitude: -5.5473 },
-      { name: "Oujda", country: "Morocco", countryCode: "MA", latitude: 34.6814, longitude: -1.9086 },
-      { name: "Kenitra", country: "Morocco", countryCode: "MA", latitude: 34.2610, longitude: -6.5802 },
-      { name: "Tetouan", country: "Morocco", countryCode: "MA", latitude: 35.5889, longitude: -5.3626 },
-      { name: "Safi", country: "Morocco", countryCode: "MA", latitude: 32.2994, longitude: -9.2372 },
-      { name: "El Jadida", country: "Morocco", countryCode: "MA", latitude: 33.2316, longitude: -8.5007 }
+      { name: "Kiev", country: "Ukraine", countryCode: "UA", latitude: 50.4501, longitude: 30.5234 }
     ];
 
-      const queryLower = q.toLowerCase().trim();
-      const filteredCities = worldCities
-        .filter(city => 
-          city.name.toLowerCase().includes(queryLower) ||
-          city.country.toLowerCase().includes(queryLower)
-        )
-        .slice(0, 12);
-
-      res.json(filteredCities);
-    } catch (error) {
-      console.error('City search error:', error);
-      res.status(500).json({ message: "Failed to search cities" });
-    }
+    const query = q.toLowerCase();
+    const matches = worldCities.filter(city => 
+      city.name.toLowerCase().includes(query) || 
+      city.country.toLowerCase().includes(query)
+    );
+    
+    res.json(matches.slice(0, 12));
   });
 
   // Translation endpoint
