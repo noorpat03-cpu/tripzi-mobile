@@ -166,6 +166,61 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
     return symbolMap[currency] || currency;
   };
 
+  // Debounced city search function
+  const debouncedCitySearch = useCallback((query: string) => {
+    if (query.length >= 3) {
+      // Simulate city suggestions - in a real app, this would call a cities API
+      const mockSuggestions = [
+        { name: "Paris", country: "France" },
+        { name: "London", country: "United Kingdom" },
+        { name: "Berlin", country: "Germany" },
+        { name: "Madrid", country: "Spain" },
+        { name: "Rome", country: "Italy" },
+        { name: "Amsterdam", country: "Netherlands" },
+        { name: "Vienna", country: "Austria" },
+        { name: "Prague", country: "Czech Republic" },
+        { name: "Barcelona", country: "Spain" },
+        { name: "Istanbul", country: "Turkey" },
+        { name: "Moscow", country: "Russia" },
+        { name: "Cairo", country: "Egypt" },
+        { name: "Lagos", country: "Nigeria" },
+        { name: "Casablanca", country: "Morocco" },
+        { name: "Dubai", country: "United Arab Emirates" }
+      ].filter(city => 
+        city.name.toLowerCase().includes(query.toLowerCase()) ||
+        city.country.toLowerCase().includes(query.toLowerCase())
+      ).slice(0, 8);
+      
+      setCitySuggestions(mockSuggestions);
+      setShowSuggestions(mockSuggestions.length > 0);
+    } else {
+      setCitySuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, []);
+
+  // Debounce implementation
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const cityName = form.watch("name");
+      if (cityName) {
+        debouncedCitySearch(cityName);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [form.watch("name"), debouncedCitySearch]);
+
+  const handleCitySuggestionClick = (suggestion: {name: string, country: string}) => {
+    form.setValue("name", suggestion.name);
+    form.setValue("country", suggestion.country);
+    setShowSuggestions(false);
+    setCitySuggestions([]);
+    
+    // Auto-validate the selected city
+    validateCityMutation.mutate({ cityName: suggestion.name, country: suggestion.country });
+  };
+
   const handleValidateCity = () => {
     const cityName = form.getValues("name");
     const country = form.getValues("country");
@@ -230,11 +285,44 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
                   <FormItem>
                     <FormLabel>City Name</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="e.g., Dubai" 
-                        className="netflix-input"
-                        {...field} 
-                      />
+                      <div className="relative">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input 
+                            placeholder="Type at least 3 characters for suggestions..." 
+                            className="netflix-input pl-10"
+                            {...field}
+                            onFocus={() => {
+                              if (field.value && field.value.length >= 3) {
+                                debouncedCitySearch(field.value);
+                              }
+                            }}
+                            onBlur={() => {
+                              // Delay hiding suggestions to allow clicks
+                              setTimeout(() => setShowSuggestions(false), 200);
+                            }}
+                          />
+                        </div>
+                        {showSuggestions && citySuggestions.length > 0 && (
+                          <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-600 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                            {citySuggestions.map((suggestion, index) => (
+                              <div
+                                key={index}
+                                className="px-4 py-3 cursor-pointer hover:bg-gray-700 border-b border-gray-600 last:border-b-0 transition-colors"
+                                onClick={() => handleCitySuggestionClick(suggestion)}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <div className="text-white font-medium">{suggestion.name}</div>
+                                    <div className="text-gray-400 text-sm">{suggestion.country}</div>
+                                  </div>
+                                  <MapPin className="h-4 w-4 text-gray-500" />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
