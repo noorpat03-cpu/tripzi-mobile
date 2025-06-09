@@ -199,8 +199,9 @@ export default function CityManagement() {
             </div>
           ) : (
             <div className="flex-1 min-h-0">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 px-2 lg:px-0 h-full overflow-y-auto max-h-96 custom-scrollbar">
-                {allCities.map((city: City) => (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 px-2 lg:px-0 h-full overflow-y-auto custom-scrollbar" 
+                   style={{ maxHeight: 'calc(100vh - 500px)', minHeight: '300px' }}>
+                {filteredCities.map((city: City) => (
                 <Card key={city.id} className={`
                   relative group transition-all duration-300 hover:scale-[1.01] cursor-pointer border-2 shadow-lg
                   ${city.isHidden 
@@ -277,14 +278,28 @@ export default function CityManagement() {
             </div>
           )}
           
-          {!isLoading && allCities.length === 0 && (
+          {!isLoading && filteredCities.length === 0 && (
             <div className="text-center text-gray-400 py-16">
               <div className="bg-gradient-to-br from-gray-800 to-gray-700 rounded-full p-8 w-32 h-32 mx-auto mb-6 border-2 border-gray-600">
-                <Settings className="h-16 w-16 opacity-50" />
+                {filterMode === 'all' ? (
+                  <Settings className="h-16 w-16 opacity-50" />
+                ) : filterMode === 'visible' ? (
+                  <Eye className="h-16 w-16 opacity-50" />
+                ) : (
+                  <EyeOff className="h-16 w-16 opacity-50" />
+                )}
               </div>
-              <p className="text-2xl font-semibold mb-3 text-white">No Cities Available</p>
+              <p className="text-2xl font-semibold mb-3 text-white">
+                {filterMode === 'all' ? 'No Cities Available' : 
+                 filterMode === 'visible' ? 'No Active Cities' : 'No Hidden Cities'}
+              </p>
               <p className="text-gray-500 max-w-md mx-auto leading-relaxed">
-                Cities will appear here once they're added to the system. The management interface will allow you to control their visibility.
+                {filterMode === 'all' 
+                  ? 'Cities will appear here once they\'re added to the system. Use the "Add City" button to get started.'
+                  : filterMode === 'visible'
+                  ? 'All cities are currently hidden. Click on city toggles or the Hidden Cities card to manage visibility.'
+                  : 'All cities are currently visible. Toggle some cities off to hide them from the main interface.'
+                }
               </p>
             </div>
           )}
