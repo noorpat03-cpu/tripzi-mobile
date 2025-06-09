@@ -1,6 +1,8 @@
 import React from 'react';
 import { AffiliatePrograms } from '@/components/affiliate-programs';
 import { TravelBookingWidget } from '@/components/travel-booking-widget';
+import { PremiumMonetization } from '@/components/premium-monetization';
+import { RevenueAnalyticsDashboard } from '@/components/revenue-analytics-dashboard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -43,9 +45,11 @@ export default function MonetizationPage() {
         </div>
 
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="programs">Programs</TabsTrigger>
+            <TabsTrigger value="premium">Premium</TabsTrigger>
             <TabsTrigger value="integration">Integration</TabsTrigger>
             <TabsTrigger value="projections">Projections</TabsTrigger>
             <TabsTrigger value="demo">Live Demo</TabsTrigger>
@@ -147,6 +151,10 @@ export default function MonetizationPage() {
 
           <TabsContent value="programs">
             <AffiliatePrograms />
+          </TabsContent>
+
+          <TabsContent value="premium">
+            <PremiumMonetization />
           </TabsContent>
 
           <TabsContent value="integration" className="space-y-6">
