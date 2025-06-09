@@ -7,6 +7,7 @@ import { Eye, EyeOff, Settings, Plus, Filter, MapPin, Globe2 } from "lucide-reac
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { useTranslation } from "@/hooks/use-translation";
+import AddCityModal from "./add-city-modal";
 import type { City } from "@shared/schema";
 
 export default function CityManagement() {
@@ -73,14 +74,7 @@ export default function CityManagement() {
                 <div className="text-xs lg:text-sm font-normal text-gray-400 mt-1">Advanced City Visibility Control</div>
               </div>
             </div>
-            <Button 
-              variant="outline"
-              size="sm"
-              className="border-green-600 text-green-400 hover:bg-green-600/20 hover:text-green-300"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add City
-            </Button>
+            <AddCityModal />
           </DialogTitle>
         </DialogHeader>
         
