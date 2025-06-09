@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Clock, DollarSign, Globe, Users, Thermometer, Calendar } from "lucide-react";
 import { getCityIcon, CityLandmarks } from "@/lib/city-icons";
 import HeaderWeather from "./header-weather";
+import { TravelBookingWidget } from "./travel-booking-widget";
 import type { City } from "@shared/schema";
 
 interface CityDetailsModalProps {
@@ -140,6 +141,17 @@ export default function CityDetailsModal({ city, isOpen, onClose }: CityDetailsM
               <li>• Learn basic greetings in {city.language} - locals appreciate the effort</li>
               <li>• Public transportation is usually 60% cheaper than taxis</li>
             </ul>
+          </div>
+
+          {/* Travel Booking Widget */}
+          <div className="mt-6">
+            <TravelBookingWidget 
+              cityName={city.name}
+              countryName={city.country}
+              countryCode={city.countryCode}
+              currency={city.currency}
+              compact={true}
+            />
           </div>
 
           <Button 
