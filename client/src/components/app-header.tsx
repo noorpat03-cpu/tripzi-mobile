@@ -60,6 +60,15 @@ export default function AppHeader() {
                 {t('aiExpert')}
               </Button>
             </Link>
+            <Link href="/monetization">
+              <Button 
+                variant={isActive("/monetization") ? "default" : "ghost"}
+                size="sm"
+                className={isActive("/monetization") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
+              >
+                Revenue
+              </Button>
+            </Link>
           </nav>
 
           {/* Right side controls */}
@@ -110,6 +119,14 @@ export default function AppHeader() {
                   className={`w-full justify-start ${isActive("/ai-travel-agent") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
                 >
                   {t('aiExpert')}
+                </Button>
+              </Link>
+              <Link href="/monetization" onClick={() => setIsMobileMenuOpen(false)}>
+                <Button 
+                  variant={isActive("/monetization") ? "default" : "ghost"}
+                  className={`w-full justify-start ${isActive("/monetization") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
+                >
+                  Revenue
                 </Button>
               </Link>
               

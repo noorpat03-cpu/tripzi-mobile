@@ -9,6 +9,7 @@ import { getCurrentTemperature } from "./temperature-service";
 import { travelAgent } from "./travel-agent";
 import { sendTravelPlanEmail } from "./email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
+import affiliateTracking from "./affiliate-tracking";
 
 import express from "express";
 import path from "path";
