@@ -417,7 +417,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(cities);
     } catch (error) {
       console.error('City search error:', error);
-      console.error('Error stack:', error.stack);
+      if (error instanceof Error) {
+        console.error('Error stack:', error.stack);
+      }
       res.status(500).json({ message: "Failed to fetch city" });
     }
   });

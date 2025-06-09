@@ -23,33 +23,7 @@ interface GeoNamesResponse {
 }
 
 export async function searchCitiesGlobally(query: string): Promise<CitySearchResult[]> {
-  try {
-    // Try REST Countries API + World Cities API combination
-    const response = await fetch(
-      `https://api.api-ninjas.com/v1/city?name=${encodeURIComponent(query)}&limit=15`,
-      {
-        headers: {
-          'X-Api-Key': process.env.API_NINJAS_KEY || '', // Will use fallback if no key
-        }
-      }
-    );
-
-    if (response.ok) {
-      const cities = await response.json();
-      return cities.map((city: any) => ({
-        name: city.name,
-        country: city.country,
-        countryCode: city.country, // API doesn't provide country code, use country name
-        latitude: city.latitude,
-        longitude: city.longitude,
-        population: city.population || 0
-      })).slice(0, 12);
-    }
-  } catch (error) {
-    console.warn('External API unavailable, using comprehensive database');
-  }
-  
-  // Use comprehensive world cities database
+  console.log('Searching cities for query:', query);
   return getWorldCitiesDatabase(query);
 }
 
