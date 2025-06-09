@@ -30,6 +30,7 @@ export interface IStorage {
   getCityById(id: number): Promise<City | undefined>;
   getCityByName(name: string): Promise<City | undefined>;
   createCity(city: InsertCity): Promise<City>;
+  updateCityVisibility(id: number, isHidden: boolean): Promise<City | undefined>;
 
   // Destinations
   getDestinationsByCity(cityId: number): Promise<Destination[]>;
@@ -503,7 +504,7 @@ export class DatabaseStorage implements IStorage {
 
   // Cities
   async getAllCities(): Promise<City[]> {
-    return await db.select().from(cities);
+    return await db.select().from(cities).where(eq(cities.isHidden, false));
   }
 
   async getCityById(id: number): Promise<City | undefined> {
@@ -519,6 +520,11 @@ export class DatabaseStorage implements IStorage {
   async createCity(insertCity: InsertCity): Promise<City> {
     const [city] = await db.insert(cities).values(insertCity).returning();
     return city;
+  }
+
+  async updateCityVisibility(id: number, isHidden: boolean): Promise<City | undefined> {
+    const [city] = await db.update(cities).set({ isHidden }).where(eq(cities.id, id)).returning();
+    return city || undefined;
   }
 
   // Destinations

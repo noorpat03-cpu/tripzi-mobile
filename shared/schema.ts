@@ -16,6 +16,7 @@ export const cities = pgTable("cities", {
   imageUrl: text("image_url").notNull(),
   description: text("description").notNull(),
   landmarks: text("landmarks").notNull().default(""),
+  isHidden: boolean("is_hidden").notNull().default(false),
 });
 
 export const destinations = pgTable("destinations", {
