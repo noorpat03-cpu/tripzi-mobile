@@ -9,6 +9,7 @@ import { getCurrentTemperature } from "./temperature-service";
 import { travelAgent } from "./travel-agent";
 import { sendTravelPlanEmail } from "./email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
+import { searchCitiesGlobally } from "./cities-search-api";
 import express from "express";
 import path from "path";
 
@@ -396,6 +397,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Voice processing failed",
         fallback: "Please use text input instead"
       });
+    }
+  });
+
+  // Global city search endpoint
+  app.get("/api/cities/search", async (req, res) => {
+    try {
+      const { q } = req.query;
+      
+      if (!q || typeof q !== 'string' || q.length < 3) {
+        return res.json([]);
+      }
+
+      const cities = await searchCitiesGlobally(q);
+      res.json(cities);
+    } catch (error) {
+      console.error('City search error:', error);
+      res.status(500).json({ message: "Failed to search cities" });
     }
   });
 

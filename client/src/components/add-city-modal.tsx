@@ -61,7 +61,7 @@ interface AddCityModalProps {
 export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
   const [open, setOpen] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
-  const [citySuggestions, setCitySuggestions] = useState<Array<{name: string, country: string}>>([]);
+  const [citySuggestions, setCitySuggestions] = useState<Array<{name: string, country: string, countryCode: string, latitude: number, longitude: number}>>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -166,33 +166,24 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
     return symbolMap[currency] || currency;
   };
 
-  // Debounced city search function
-  const debouncedCitySearch = useCallback((query: string) => {
+  // Real-time city search function
+  const searchCities = useCallback(async (query: string) => {
     if (query.length >= 3) {
-      // Simulate city suggestions - in a real app, this would call a cities API
-      const mockSuggestions = [
-        { name: "Paris", country: "France" },
-        { name: "London", country: "United Kingdom" },
-        { name: "Berlin", country: "Germany" },
-        { name: "Madrid", country: "Spain" },
-        { name: "Rome", country: "Italy" },
-        { name: "Amsterdam", country: "Netherlands" },
-        { name: "Vienna", country: "Austria" },
-        { name: "Prague", country: "Czech Republic" },
-        { name: "Barcelona", country: "Spain" },
-        { name: "Istanbul", country: "Turkey" },
-        { name: "Moscow", country: "Russia" },
-        { name: "Cairo", country: "Egypt" },
-        { name: "Lagos", country: "Nigeria" },
-        { name: "Casablanca", country: "Morocco" },
-        { name: "Dubai", country: "United Arab Emirates" }
-      ].filter(city => 
-        city.name.toLowerCase().includes(query.toLowerCase()) ||
-        city.country.toLowerCase().includes(query.toLowerCase())
-      ).slice(0, 8);
-      
-      setCitySuggestions(mockSuggestions);
-      setShowSuggestions(mockSuggestions.length > 0);
+      try {
+        const response = await fetch(`/api/cities/search?q=${encodeURIComponent(query)}`);
+        if (response.ok) {
+          const cities = await response.json();
+          setCitySuggestions(cities);
+          setShowSuggestions(cities.length > 0);
+        } else {
+          setCitySuggestions([]);
+          setShowSuggestions(false);
+        }
+      } catch (error) {
+        console.error('City search failed:', error);
+        setCitySuggestions([]);
+        setShowSuggestions(false);
+      }
     } else {
       setCitySuggestions([]);
       setShowSuggestions(false);
@@ -204,12 +195,12 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
     const timer = setTimeout(() => {
       const cityName = form.watch("name");
       if (cityName) {
-        debouncedCitySearch(cityName);
+        searchCities(cityName);
       }
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [form.watch("name"), debouncedCitySearch]);
+  }, [form.watch("name"), searchCities]);
 
   const handleCitySuggestionClick = (suggestion: {name: string, country: string}) => {
     form.setValue("name", suggestion.name);
@@ -294,7 +285,7 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
                             {...field}
                             onFocus={() => {
                               if (field.value && field.value.length >= 3) {
-                                debouncedCitySearch(field.value);
+                                searchCities(field.value);
                               }
                             }}
                             onBlur={() => {
