@@ -23,6 +23,7 @@ export const widgetTranslations = {
     bookTable: "Book Table",
     
     // Currency Widget
+    currencyConverter: "Currency Converter",
     from: "From",
     to: "To",
     amount: "Amount",
@@ -86,6 +87,7 @@ export const widgetTranslations = {
     bookTable: "Reservar Mesa",
     
     // Currency Widget
+    currencyConverter: "Convertidor de Moneda",
     from: "De",
     to: "A",
     amount: "Cantidad",
@@ -149,6 +151,7 @@ export const widgetTranslations = {
     bookTable: "Réserver Table",
     
     // Currency Widget
+    currencyConverter: "Convertisseur de Devise",
     from: "De",
     to: "À",
     amount: "Montant",

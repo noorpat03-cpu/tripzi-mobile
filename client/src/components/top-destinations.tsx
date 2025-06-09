@@ -58,14 +58,14 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
           <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">
-            Top Destinations {showAll && destinations && `(${destinations.length} total)`}
+            {tw('topDestinations')} {showAll && destinations && `(${destinations.length} total)`}
           </h3>
           <Button 
             variant="link" 
             className="text-red-600 hover:text-red-400 text-sm sm:text-base self-start sm:self-auto"
             onClick={() => setShowAll(!showAll)}
           >
-            {showAll ? 'Show Less' : 'View All'} <ArrowRight className="ml-2 h-4 w-4" />
+            {showAll ? 'Show Less' : tw('exploreMore')} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
         
