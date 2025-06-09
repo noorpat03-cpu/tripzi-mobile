@@ -49,9 +49,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/cities/all", async (req, res) => {
     try {
-      const { cities } = await import("@shared/schema");
       const { db } = await import("./db");
-      const allCities = await db.select().from(cities);
+      const schema = await import("../shared/schema");
+      // Get ALL cities including hidden ones for management
+      const allCities = await db.select().from(schema.cities);
       res.json(allCities);
     } catch (error) {
       console.error("Error fetching all cities:", error);
