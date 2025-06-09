@@ -35,17 +35,23 @@ export default function LanguageSelector({ className }: LanguageSelectorProps) {
     localStorage.setItem("purvice-language", languageCode);
     
     // Dispatch custom event to notify components of language change
-    window.dispatchEvent(new CustomEvent('languageChanged', { 
+    const customEvent = new CustomEvent('languageChanged', { 
       detail: { 
         code: languageCode, 
         name: languages.find(l => l.code === languageCode)?.name 
       } 
-    }));
+    });
+    window.dispatchEvent(customEvent);
+    
+    // Force a small delay and re-dispatch to ensure all components receive the event
+    setTimeout(() => {
+      window.dispatchEvent(customEvent);
+    }, 100);
     
     // Show immediate feedback
     const selectedLang = languages.find(l => l.code === languageCode);
     if (selectedLang) {
-      console.log(`Language changed to: ${selectedLang.name}`);
+      console.log(`Language changed to: ${selectedLang.name} (${languageCode})`);
     }
   };
 
