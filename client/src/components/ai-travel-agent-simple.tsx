@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { useTranslation } from "@/hooks/use-translation";
 
 interface Message {
   role: 'user' | 'assistant';
@@ -30,6 +31,7 @@ export default function AITravelAgent() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState("English");
+  const { t } = useTranslation();
 
   const [autoScroll, setAutoScroll] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -378,7 +380,7 @@ export default function AITravelAgent() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <CardTitle className="text-lg font-medium text-gray-800 dark:text-gray-100">Travel Planning Consultant</CardTitle>
+                    <CardTitle className="text-lg font-medium text-gray-800 dark:text-gray-100">{t('travelPlanningConsultant')}</CardTitle>
                   </div>
                   {/* Action Buttons - Always Visible */}
                   <div className="flex items-center gap-2">
@@ -391,7 +393,7 @@ export default function AITravelAgent() {
                       title="Download as PDF"
                     >
                       <Download className="h-5 w-5" />
-                      <span className="hidden sm:inline sm:ml-1">PDF</span>
+                      <span className="hidden sm:inline sm:ml-1">{t('downloadPdf')}</span>
                     </Button>
 
                     {messages.length > 0 && (
@@ -403,7 +405,7 @@ export default function AITravelAgent() {
                         disabled={resetMutation.isPending}
                       >
                         <RefreshCw className="h-4 w-4 mr-1" />
-                        Reset
+                        {t('reset')}
                       </Button>
                     )}
                   </div>

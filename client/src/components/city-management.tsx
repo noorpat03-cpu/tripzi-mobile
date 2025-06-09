@@ -44,7 +44,7 @@ export default function CityManagement() {
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
           <Settings className="h-4 w-4 mr-2" />
-          Manage Cities
+          {t('manageCities')}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-netflix-black border-gray-600">

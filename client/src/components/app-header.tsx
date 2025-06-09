@@ -93,7 +93,7 @@ export default function AppHeader() {
                   variant={isActive("/") ? "default" : "ghost"}
                   className={`w-full justify-start ${isActive("/") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
                 >
-                  Home
+                  {t('home')}
                 </Button>
               </Link>
               <Link href="/explore" onClick={() => setIsMobileMenuOpen(false)}>
@@ -101,7 +101,7 @@ export default function AppHeader() {
                   variant={isActive("/explore") ? "default" : "ghost"}
                   className={`w-full justify-start ${isActive("/explore") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
                 >
-                  Explore
+                  {t('explore')}
                 </Button>
               </Link>
               <Link href="/ai-travel-agent" onClick={() => setIsMobileMenuOpen(false)}>
@@ -109,7 +109,7 @@ export default function AppHeader() {
                   variant={isActive("/ai-travel-agent") ? "default" : "ghost"}
                   className={`w-full justify-start ${isActive("/ai-travel-agent") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
                 >
-                  AI Expert
+                  {t('aiExpert')}
                 </Button>
               </Link>
               
