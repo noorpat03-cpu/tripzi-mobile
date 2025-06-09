@@ -55,7 +55,7 @@ export async function validateCityWithGooglePlaces(cityName: string, country?: s
 
   try {
     const query = country ? `${cityName}, ${country}` : cityName;
-    const url = `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(query)}&inputtype=textquery&fields=formatted_address,geometry,name,place_id,types&key=${apiKey}`;
+    const url = `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(query)}&inputtype=textquery&fields=formatted_address,geometry,name,place_id,types&language=en&key=${apiKey}`;
     
     const response = await fetch(url);
     const data: GooglePlacesResponse = await response.json();
