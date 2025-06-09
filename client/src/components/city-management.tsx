@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Eye, EyeOff, Settings } from "lucide-react";
+import { Eye, EyeOff, Settings, Plus, Filter, MapPin, Globe2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { useTranslation } from "@/hooks/use-translation";
@@ -11,6 +11,7 @@ import type { City } from "@shared/schema";
 
 export default function CityManagement() {
   const [isOpen, setIsOpen] = useState(false);
+  const [filterMode, setFilterMode] = useState<'all' | 'visible' | 'hidden'>('all');
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
@@ -39,6 +40,19 @@ export default function CityManagement() {
     toggleVisibilityMutation.mutate({ cityId, isHidden: !currentlyHidden });
   };
 
+  // Filter cities based on selected mode
+  const filteredCities = allCities.filter(city => {
+    if (filterMode === 'visible') return !city.isHidden;
+    if (filterMode === 'hidden') return city.isHidden;
+    return true; // 'all'
+  });
+
+  // Statistics
+  const visibleCount = allCities.filter(city => !city.isHidden).length;
+  const hiddenCount = allCities.filter(city => city.isHidden).length;
+  const totalCount = allCities.length;
+  const countriesCount = new Set(allCities.map(city => city.country)).size;
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -49,72 +63,132 @@ export default function CityManagement() {
       </DialogTrigger>
       <DialogContent className="max-w-5xl max-h-[95vh] bg-gradient-to-br from-netflix-black via-gray-900 to-netflix-black border-2 border-red-600/30 shadow-2xl overflow-hidden flex flex-col">
         <DialogHeader className="border-b border-gray-700 pb-4 flex-shrink-0">
-          <DialogTitle className="text-white flex items-center text-2xl lg:text-3xl font-bold">
-            <div className="p-2 lg:p-3 bg-gradient-to-r from-red-600 to-red-700 rounded-xl mr-3 lg:mr-4 shadow-lg">
-              <Settings className="h-5 w-5 lg:h-7 lg:w-7 text-white" />
+          <DialogTitle className="text-white flex items-center justify-between text-2xl lg:text-3xl font-bold">
+            <div className="flex items-center">
+              <div className="p-2 lg:p-3 bg-gradient-to-r from-red-600 to-red-700 rounded-xl mr-3 lg:mr-4 shadow-lg">
+                <Settings className="h-5 w-5 lg:h-7 lg:w-7 text-white" />
+              </div>
+              <div>
+                <div>{t('cityManagement')}</div>
+                <div className="text-xs lg:text-sm font-normal text-gray-400 mt-1">Advanced City Visibility Control</div>
+              </div>
             </div>
-            <div>
-              <div>{t('cityManagement')}</div>
-              <div className="text-xs lg:text-sm font-normal text-gray-400 mt-1">Advanced City Visibility Control</div>
-            </div>
+            <Button 
+              variant="outline"
+              size="sm"
+              className="border-green-600 text-green-400 hover:bg-green-600/20 hover:text-green-300"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add City
+            </Button>
           </DialogTitle>
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto space-y-4 lg:space-y-6 py-4">
-          {/* Enhanced Statistics Dashboard */}
+          {/* Enhanced Clickable Statistics Dashboard */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 px-2 lg:px-0">
-            <div className="bg-gradient-to-br from-green-600/20 to-green-800/20 border-2 border-green-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
-              <div className="text-xl lg:text-2xl font-bold text-green-400 mb-1">
-                {allCities.filter(city => !city.isHidden).length}
-              </div>
-              <div className="text-xs lg:text-sm text-green-300 font-medium">Active Cities</div>
-              <div className="w-full bg-green-900/30 rounded-full h-1.5 lg:h-2 mt-2">
-                <div 
-                  className="bg-green-500 h-1.5 lg:h-2 rounded-full transition-all duration-500" 
-                  style={{width: `${(allCities.filter(city => !city.isHidden).length / Math.max(allCities.length, 1)) * 100}%`}}
-                />
-              </div>
-            </div>
+            <Card 
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 ${
+                filterMode === 'visible' 
+                  ? 'bg-gradient-to-br from-green-600/40 to-green-800/40 border-2 border-green-400 shadow-green-500/50' 
+                  : 'bg-gradient-to-br from-green-600/20 to-green-800/20 border-2 border-green-500/40'
+              } rounded-xl backdrop-blur-sm shadow-lg`}
+              onClick={() => setFilterMode(filterMode === 'visible' ? 'all' : 'visible')}
+            >
+              <CardContent className="p-3 lg:p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <Eye className="h-4 w-4 lg:h-5 lg:w-5 text-green-400 mr-2" />
+                  <div className="text-xl lg:text-2xl font-bold text-green-400">
+                    {visibleCount}
+                  </div>
+                </div>
+                <div className="text-xs lg:text-sm text-green-300 font-medium mb-2">Active Cities</div>
+                <div className="w-full bg-green-900/30 rounded-full h-1.5 lg:h-2">
+                  <div 
+                    className="bg-green-500 h-1.5 lg:h-2 rounded-full transition-all duration-500" 
+                    style={{width: `${(visibleCount / Math.max(totalCount, 1)) * 100}%`}}
+                  />
+                </div>
+              </CardContent>
+            </Card>
             
-            <div className="bg-gradient-to-br from-red-600/20 to-red-800/20 border-2 border-red-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
-              <div className="text-xl lg:text-2xl font-bold text-red-400 mb-1">
-                {allCities.filter(city => city.isHidden).length}
-              </div>
-              <div className="text-xs lg:text-sm text-red-300 font-medium">Hidden Cities</div>
-              <div className="w-full bg-red-900/30 rounded-full h-1.5 lg:h-2 mt-2">
-                <div 
-                  className="bg-red-500 h-1.5 lg:h-2 rounded-full transition-all duration-500" 
-                  style={{width: `${(allCities.filter(city => city.isHidden).length / Math.max(allCities.length, 1)) * 100}%`}}
-                />
-              </div>
-            </div>
+            <Card 
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 ${
+                filterMode === 'hidden' 
+                  ? 'bg-gradient-to-br from-red-600/40 to-red-800/40 border-2 border-red-400 shadow-red-500/50' 
+                  : 'bg-gradient-to-br from-red-600/20 to-red-800/20 border-2 border-red-500/40'
+              } rounded-xl backdrop-blur-sm shadow-lg`}
+              onClick={() => setFilterMode(filterMode === 'hidden' ? 'all' : 'hidden')}
+            >
+              <CardContent className="p-3 lg:p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <EyeOff className="h-4 w-4 lg:h-5 lg:w-5 text-red-400 mr-2" />
+                  <div className="text-xl lg:text-2xl font-bold text-red-400">
+                    {hiddenCount}
+                  </div>
+                </div>
+                <div className="text-xs lg:text-sm text-red-300 font-medium mb-2">Hidden Cities</div>
+                <div className="w-full bg-red-900/30 rounded-full h-1.5 lg:h-2">
+                  <div 
+                    className="bg-red-500 h-1.5 lg:h-2 rounded-full transition-all duration-500" 
+                    style={{width: `${(hiddenCount / Math.max(totalCount, 1)) * 100}%`}}
+                  />
+                </div>
+              </CardContent>
+            </Card>
             
-            <div className="bg-gradient-to-br from-blue-600/20 to-blue-800/20 border-2 border-blue-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
-              <div className="text-xl lg:text-2xl font-bold text-blue-400 mb-1">
-                {allCities.length}
-              </div>
-              <div className="text-xs lg:text-sm text-blue-300 font-medium">Total Cities</div>
-              <div className="w-full bg-blue-900/30 rounded-full h-1.5 lg:h-2 mt-2">
-                <div className="bg-blue-500 h-1.5 lg:h-2 rounded-full w-full transition-all duration-500" />
-              </div>
-            </div>
+            <Card 
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 ${
+                filterMode === 'all' 
+                  ? 'bg-gradient-to-br from-blue-600/40 to-blue-800/40 border-2 border-blue-400 shadow-blue-500/50' 
+                  : 'bg-gradient-to-br from-blue-600/20 to-blue-800/20 border-2 border-blue-500/40'
+              } rounded-xl backdrop-blur-sm shadow-lg`}
+              onClick={() => setFilterMode('all')}
+            >
+              <CardContent className="p-3 lg:p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <MapPin className="h-4 w-4 lg:h-5 lg:w-5 text-blue-400 mr-2" />
+                  <div className="text-xl lg:text-2xl font-bold text-blue-400">
+                    {totalCount}
+                  </div>
+                </div>
+                <div className="text-xs lg:text-sm text-blue-300 font-medium mb-2">Total Cities</div>
+                <div className="w-full bg-blue-900/30 rounded-full h-1.5 lg:h-2">
+                  <div className="bg-blue-500 h-1.5 lg:h-2 rounded-full w-full transition-all duration-500" />
+                </div>
+              </CardContent>
+            </Card>
             
-            <div className="bg-gradient-to-br from-purple-600/20 to-purple-800/20 border-2 border-purple-500/40 rounded-xl p-3 lg:p-4 text-center backdrop-blur-sm">
-              <div className="text-xl lg:text-2xl font-bold text-purple-400 mb-1">
-                {new Set(allCities.map(city => city.country)).size}
-              </div>
-              <div className="text-xs lg:text-sm text-purple-300 font-medium">Countries</div>
-              <div className="w-full bg-purple-900/30 rounded-full h-1.5 lg:h-2 mt-2">
-                <div className="bg-purple-500 h-1.5 lg:h-2 rounded-full w-full transition-all duration-500" />
-              </div>
-            </div>
+            <Card className="bg-gradient-to-br from-purple-600/20 to-purple-800/20 border-2 border-purple-500/40 rounded-xl backdrop-blur-sm shadow-lg">
+              <CardContent className="p-3 lg:p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <Globe2 className="h-4 w-4 lg:h-5 lg:w-5 text-purple-400 mr-2" />
+                  <div className="text-xl lg:text-2xl font-bold text-purple-400">
+                    {countriesCount}
+                  </div>
+                </div>
+                <div className="text-xs lg:text-sm text-purple-300 font-medium mb-2">Countries</div>
+                <div className="w-full bg-purple-900/30 rounded-full h-1.5 lg:h-2">
+                  <div className="bg-purple-500 h-1.5 lg:h-2 rounded-full w-full transition-all duration-500" />
+                </div>
+              </CardContent>
+            </Card>
           </div>
           
-          {/* Control Instructions */}
+          {/* Control Instructions with Filter Info */}
           <div className="bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/50 rounded-xl p-3 lg:p-4 backdrop-blur-sm mx-2 lg:mx-0">
-            <p className="text-gray-300 text-xs lg:text-sm leading-relaxed">
-              <span className="font-semibold text-white">City Visibility Control:</span> Toggle cities on/off to control their appearance in the destination selector. Hidden cities remain in the database but won't appear in the main interface. Changes are applied instantly.
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="text-gray-300 text-xs lg:text-sm leading-relaxed">
+                <span className="font-semibold text-white">City Visibility Control:</span> Click statistics cards to filter cities. Toggle switches to change visibility instantly.
+              </p>
+              <div className="flex items-center space-x-2">
+                <Filter className="h-4 w-4 text-gray-400" />
+                <span className="text-xs text-gray-400 font-mono">
+                  {filterMode === 'all' ? 'All Cities' : filterMode === 'visible' ? 'Active Only' : 'Hidden Only'}
+                  {filteredCities.length !== totalCount && ` (${filteredCities.length}/${totalCount})`}
+                </span>
+              </div>
+            </div>
           </div>
           
           {isLoading ? (
