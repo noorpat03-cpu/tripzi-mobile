@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowRight, Star, ExternalLink, MapPin, Clock, DollarSign, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useWidgetTranslation } from "@/hooks/use-widget-translation";
 import type { Destination } from "@shared/schema";
 
 interface TopDestinationsProps {
@@ -14,6 +15,7 @@ interface TopDestinationsProps {
 export default function TopDestinations({ cityId }: TopDestinationsProps) {
   const [selectedDestination, setSelectedDestination] = useState<Destination | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const { tw } = useWidgetTranslation();
 
   const { data: destinations, isLoading } = useQuery({
     queryKey: ["/api/destinations", cityId],
@@ -25,9 +27,9 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
       <section className="py-16" id="discover">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
-            <h3 className="section-title">Top Destinations</h3>
+            <h3 className="section-title">{tw('topDestinations')}</h3>
             <Button variant="link" className="text-red-600">
-              View All <ArrowRight className="ml-2 h-4 w-4" />
+              {tw('exploreMore')} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
           

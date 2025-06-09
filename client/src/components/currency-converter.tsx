@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowUpDown, DollarSign, TrendingUp } from "lucide-react";
+import { useWidgetTranslation } from "@/hooks/use-widget-translation";
 import type { City } from "@shared/schema";
 
 const CURRENCIES = [
@@ -41,6 +42,7 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
   const [amount, setAmount] = useState("1");
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("EUR");
+  const { tw } = useWidgetTranslation();
 
   // Update target currency when city changes
   useEffect(() => {
@@ -85,7 +87,7 @@ export default function CurrencyConverter({ selectedCity }: CurrencyConverterPro
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8">
           <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-4">
-            Currency Converter
+            {tw('currencyConverter')}
             {selectedCity && (
               <span className="text-lg text-gray-400 block mt-2">
                 Converting to {selectedCity.name} currency ({selectedCity.currency})
