@@ -404,16 +404,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/cities/search", async (req, res) => {
     try {
       const { q } = req.query;
+      console.log('City search request:', q);
       
       if (!q || typeof q !== 'string' || q.length < 3) {
+        console.log('Query too short or invalid:', q);
         return res.json([]);
       }
 
+      console.log('Searching for cities with query:', q);
       const cities = await searchCitiesGlobally(q);
+      console.log('Found cities:', cities.length);
       res.json(cities);
     } catch (error) {
       console.error('City search error:', error);
-      res.status(500).json({ message: "Failed to search cities" });
+      console.error('Error stack:', error.stack);
+      res.status(500).json({ message: "Failed to fetch city" });
     }
   });
 
