@@ -73,9 +73,9 @@ export default function Home() {
       {/* Main Content */}
       <main>
         <HeroSection selectedCity={selectedCity} />
-        {isWidgetEnabled("currency") && <CurrencyConverter selectedCity={selectedCity} />}
+        {isWidgetEnabled("currency") && selectedCity && <CurrencyConverter selectedCity={selectedCity} />}
         {isWidgetEnabled("translation") && <LiveTranslation />}
-        {isWidgetEnabled("smart-features") && <SmartFeatures selectedCity={selectedCity} />}
+        {isWidgetEnabled("smart-features") && selectedCity && <SmartFeatures selectedCity={selectedCity} />}
         {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
         {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
         {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
@@ -95,42 +95,15 @@ export default function Home() {
                 Your premium travel companion for discovering authentic experiences and creating personalized itineraries worldwide.
               </p>
             </div>
-
             <div>
               <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Features</h6>
-              <ul className="space-y-2 text-xs sm:text-sm text-text-secondary">
-                <li>Currency Converter</li>
-                <li>Language Translation</li>
-                <li>AI Recommendations</li>
-                <li>Itinerary Planning</li>
+              <ul className="space-y-2 text-text-secondary text-sm">
+                <li>AI-powered recommendations</li>
+                <li>Smart trip planning</li>
+                <li>Currency conversion</li>
+                <li>Live translation</li>
               </ul>
             </div>
-
-            <div>
-              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Support</h6>
-              <ul className="space-y-2 text-xs sm:text-sm text-text-secondary">
-                <li>Help Center</li>
-                <li>Contact Us</li>
-                <li>Privacy Policy</li>
-                <li>Terms of Service</li>
-              </ul>
-            </div>
-
-            <div>
-              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Download App</h6>
-              <div className="space-y-3">
-                <Button variant="outline" className="w-full justify-start text-xs sm:text-sm">
-                  Download on App Store
-                </Button>
-                <Button variant="outline" className="w-full justify-start text-xs sm:text-sm">
-                  Get it on Google Play
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 mt-6 sm:mt-8 pt-6 sm:pt-8 text-center text-xs sm:text-sm text-text-secondary">
-            <p>&copy; 2024 TravelSmart. All rights reserved. | Powered by AI technology</p>
           </div>
         </div>
       </footer>
