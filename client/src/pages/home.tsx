@@ -36,57 +36,36 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
-      {/* Header */}
-      <header className="bg-netflix-gray/95 backdrop-blur-sm shadow-lg sticky top-0 z-50 border-b border-gray-800">
-        <nav className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2 sm:space-x-8">
-            <div className="flex items-center space-x-2">
-              <PurviceLogo size="md" />
-              <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-red-600">Purvice</h1>
+      {/* Main Content */}
+      <div className="container mx-auto px-2 sm:px-4 py-4">
+        {/* City selection and weather */}
+        <div className="mb-6">
+          {selectedCity && (
+            <div className="flex items-center space-x-4">
+              <span className="text-lg font-medium text-white">{selectedCity.name}</span>
+              <HeaderWeather cityName={selectedCity.name} timezone={selectedCity.timezone} />
             </div>
-            {selectedCity && (
-              <div className="flex items-center space-x-4">
-                <span className="text-sm text-gray-300">{selectedCity.name}</span>
-                <HeaderWeather cityName={selectedCity.name} timezone={selectedCity.timezone} />
-              </div>
-            )}
-            <div className="hidden md:flex space-x-4 xl:space-x-6">
-              <Link href="/explore" className="text-sm xl:text-base text-text-primary hover:text-red-600 transition-colors">
-                Explore
-              </Link>
-              <Link href="/ai-travel-agent" className="text-sm xl:text-base text-yellow-400 hover:text-red-600 transition-colors font-semibold">
-                AI Expert
-              </Link>
-              <Link href="#smart-features" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
-                Tools
-              </Link>
-              <Link href="#itinerary" className="text-sm xl:text-base text-text-secondary hover:text-red-600 transition-colors">
-                My Trip
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-2 sm:space-x-4">
-            <div className="hidden sm:block">
-              <CitySelector
-                cities={cities}
-                selectedCityId={selectedCityId}
-                onCityChange={setSelectedCityId}
-              />
-            </div>
-            <WidgetMenu widgets={widgets} onToggleWidget={toggleWidget} />
-          </div>
-        </nav>
-        
-        {/* Mobile City Selector */}
-        <div className="sm:hidden px-2 pb-3">
-          <CitySelector
-            cities={cities || []}
-            selectedCityId={selectedCityId}
-            onCityChange={setSelectedCityId}
-          />
+          )}
         </div>
-      </header>
+
+        <div className="flex items-center justify-between mb-6">
+          <div className="hidden sm:block">
+            <CitySelector
+              cities={cities}
+              selectedCityId={selectedCityId}
+              onCityChange={setSelectedCityId}
+            />
+          </div>
+          <div className="sm:hidden">
+            <CitySelector
+              cities={cities || []}
+              selectedCityId={selectedCityId}
+              onCityChange={setSelectedCityId}
+            />
+          </div>
+          <WidgetMenu widgets={widgets} onToggleWidget={toggleWidget} />
+        </div>
+      </div>
 
       {/* City Hero Section */}
       {selectedCity && <CityHero selectedCity={selectedCity} />}

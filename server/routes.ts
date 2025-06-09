@@ -47,6 +47,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/cities/all", async (req, res) => {
+    try {
+      const { cities } = await import("@shared/schema");
+      const { db } = await import("./db");
+      const allCities = await db.select().from(cities);
+      res.json(allCities);
+    } catch (error) {
+      console.error("Error fetching all cities:", error);
+      res.status(500).json({ message: "Failed to fetch all cities" });
+    }
+  });
+
   app.post("/api/cities", async (req, res) => {
     try {
       const cityData = insertCitySchema.parse(req.body);
@@ -91,6 +103,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error validating city:", error);
       res.status(500).json({ message: "Failed to validate city" });
+    }
+  });
+
+  // City visibility management
+  app.patch("/api/cities/:id/visibility", async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.id);
+      const { isHidden } = req.body;
+      
+      if (typeof isHidden !== 'boolean') {
+        return res.status(400).json({ message: "isHidden must be a boolean" });
+      }
+
+      const updatedCity = await storage.updateCityVisibility(cityId, isHidden);
+      
+      if (!updatedCity) {
+        return res.status(404).json({ message: "City not found" });
+      }
+      
+      res.json(updatedCity);
+    } catch (error) {
+      console.error("Error updating city visibility:", error);
+      res.status(500).json({ message: "Failed to update city visibility" });
     }
   });
 
