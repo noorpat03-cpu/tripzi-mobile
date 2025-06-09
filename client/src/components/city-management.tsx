@@ -6,14 +6,16 @@ import { Switch } from "@/components/ui/switch";
 import { Eye, EyeOff, Settings } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { apiRequest } from "@/lib/queryClient";
+import { useTranslation } from "@/hooks/use-translation";
 import type { City } from "@shared/schema";
 
 export default function CityManagement() {
   const [isOpen, setIsOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   // Get all cities including hidden ones for management
-  const { data: allCities, isLoading } = useQuery({
+  const { data: allCities = [], isLoading } = useQuery<City[]>({
     queryKey: ["/api/cities/all"],
     enabled: isOpen,
   });
@@ -66,7 +68,7 @@ export default function CityManagement() {
             </div>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto">
-              {allCities?.map((city: City & { isHidden: boolean }) => (
+              {allCities.map((city: City) => (
                 <Card key={city.id} className={`bg-card border-gray-600 ${city.isHidden ? 'opacity-60' : ''}`}>
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">

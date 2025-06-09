@@ -4,10 +4,12 @@ import { Plane, Menu, X } from "lucide-react";
 import { useState } from "react";
 import LanguageSelector from "./language-selector";
 import CityManagement from "./city-management";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function AppHeader() {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { t } = useTranslation();
 
   const isActive = (path: string) => location === path;
 
@@ -37,7 +39,7 @@ export default function AppHeader() {
                 size="sm"
                 className={isActive("/") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
-                Home
+                {t('home')}
               </Button>
             </Link>
             <Link href="/explore">
@@ -46,7 +48,7 @@ export default function AppHeader() {
                 size="sm"
                 className={isActive("/explore") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
-                Explore
+                {t('explore')}
               </Button>
             </Link>
             <Link href="/ai-travel-agent">
@@ -55,7 +57,7 @@ export default function AppHeader() {
                 size="sm"
                 className={isActive("/ai-travel-agent") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
-                AI Expert
+                {t('aiExpert')}
               </Button>
             </Link>
           </nav>
