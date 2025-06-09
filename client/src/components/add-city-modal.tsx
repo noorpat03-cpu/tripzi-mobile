@@ -170,7 +170,7 @@ export default function AddCityModal({ onCityAdded }: AddCityModalProps) {
   const searchCities = useCallback(async (query: string) => {
     if (query.length >= 3) {
       try {
-        const response = await fetch(`/api/cities/search?q=${encodeURIComponent(query)}`);
+        const response = await fetch(`/api/cities?search=${encodeURIComponent(query)}`);
         if (response.ok) {
           const cities = await response.json();
           setCitySuggestions(cities);

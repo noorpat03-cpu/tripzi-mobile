@@ -400,8 +400,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Cities search
-  app.get("/api/cities/search", (req, res) => {
+  // City search endpoint
+  app.get("/api/search/cities", (req, res) => {
     const q = req.query.q as string;
     if (!q || q.length < 3) return res.json([]);
     
