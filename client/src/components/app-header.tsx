@@ -32,7 +32,7 @@ export default function AppHeader() {
           <PurviceLogo />
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1">
+          <nav className="hidden sm:flex items-center space-x-1">
             <Link href="/">
               <Button 
                 variant={isActive("/") ? "default" : "ghost"}
@@ -66,7 +66,7 @@ export default function AppHeader() {
                 size="sm"
                 className={isActive("/monetization") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}
               >
-                Revenue
+                Book Travel
               </Button>
             </Link>
           </nav>
@@ -85,7 +85,7 @@ export default function AppHeader() {
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden text-gray-400 hover:text-white"
+              className="sm:hidden text-gray-400 hover:text-white"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -95,7 +95,7 @@ export default function AppHeader() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-800 bg-netflix-black">
+          <div className="sm:hidden border-t border-gray-800 bg-netflix-black">
             <nav className="flex flex-col space-y-2 px-4 py-4">
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
                 <Button 
@@ -126,7 +126,7 @@ export default function AppHeader() {
                   variant={isActive("/monetization") ? "default" : "ghost"}
                   className={`w-full justify-start ${isActive("/monetization") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
                 >
-                  Revenue
+                  Book Travel
                 </Button>
               </Link>
               
