@@ -61,9 +61,7 @@ router.post('/api/affiliate/track-click', (req, res) => {
       booking: bookingAffiliateId 
         ? `https://www.booking.com/searchresults.html?aid=${bookingAffiliateId}&${trackingParams}`
         : null, // Will trigger error response
-      expedia: expediaAffiliateId 
-        ? `https://www.expedia.com/Hotels-Search?AFFID=${expediaAffiliateId}&${trackingParams}`
-        : null, // Will trigger error response
+      expedia: `https://expedia.com/affiliates/purvice/hotelsearch?${trackingParams}`,
       skyscanner: `https://www.skyscanner.com/flights-to/${clickData.cityName}?${trackingParams}`,
       rentalcars: `https://www.rentalcars.com/SearchResults?${trackingParams}`,
       worldnomads: `https://www.worldnomads.com/travel-insurance?${trackingParams}`,
