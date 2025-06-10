@@ -16,6 +16,7 @@ import LiveTranslation from "@/components/live-translation";
 import { WidgetMenu } from "@/components/widget-menu";
 import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
+import CityManagement from "@/components/city-management";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";

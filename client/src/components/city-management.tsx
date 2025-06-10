@@ -57,10 +57,13 @@ export default function CityManagement() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-          <Settings className="h-4 w-4 mr-2" />
-          {t('manageCities')}
-        </Button>
+        <div className="px-2 py-1.5 text-sm text-gray-300 hover:text-white hover:bg-gray-800 focus:bg-gray-800 cursor-pointer flex items-center gap-2 rounded-sm w-full">
+          <MapPin className="h-4 w-4 text-blue-400" />
+          <div className="flex-1">
+            <div className="font-medium">Manage Cities</div>
+            <div className="text-xs text-gray-400">Add, hide, or show destinations</div>
+          </div>
+        </div>
       </DialogTrigger>
       <DialogContent className="max-w-5xl max-h-[95vh] bg-gradient-to-br from-netflix-black via-gray-900 to-netflix-black border-2 border-red-600/30 shadow-2xl overflow-hidden flex flex-col">
         <DialogHeader className="border-b border-gray-700 pb-4 flex-shrink-0">

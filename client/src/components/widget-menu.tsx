@@ -6,9 +6,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuCheckboxItem,
+  DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Menu, Settings, Eye, EyeOff } from "lucide-react";
+import { Menu, Settings, Eye, EyeOff, MapPin } from "lucide-react";
+import CityManagement from "@/components/city-management";
 
 interface WidgetMenuProps {
   widgets: {
@@ -40,9 +42,17 @@ export function WidgetMenu({ widgets, onToggleWidget }: WidgetMenuProps) {
       >
         <DropdownMenuLabel className="flex items-center gap-2 text-white">
           <Settings className="h-4 w-4" />
-          Dashboard Widgets
+          Dashboard Controls
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-gray-700" />
+        
+        {/* City Management */}
+        <CityManagement />
+        
+        <DropdownMenuSeparator className="bg-gray-700" />
+        <DropdownMenuLabel className="text-xs text-gray-400 uppercase tracking-wide">
+          Widgets
+        </DropdownMenuLabel>
         
         {widgets.map((widget) => (
           <DropdownMenuCheckboxItem
