@@ -37,45 +37,31 @@ export function TravelBookingWidget({
 
   // Track affiliate clicks and generate tracking URLs
   const trackAffiliateClick = async (program: string, clickType: string) => {
-    try {
-      const sessionId = localStorage.getItem('sessionId') || Date.now().toString();
-      localStorage.setItem('sessionId', sessionId);
+    const sessionId = localStorage.getItem('sessionId') || Date.now().toString();
+    localStorage.setItem('sessionId', sessionId);
 
-      const response = await fetch('/api/affiliate/track-click', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          program,
-          cityName,
-          countryCode,
-          sessionId,
-          clickType,
-          clickedAt: new Date().toISOString()
-        })
-      });
+    const response = await fetch('/api/affiliate/track-click', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        program,
+        cityName,
+        countryCode,
+        sessionId,
+        clickType,
+        clickedAt: new Date().toISOString()
+      })
+    });
 
-      if (response.ok) {
-        const data = await response.json();
-        return data.redirectUrl;
-      }
-    } catch (error) {
-      console.error('Tracking error:', error);
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Booking service temporarily unavailable');
     }
 
-    // Fallback URLs if tracking fails
-    const fallbackUrls = {
-      booking: `https://www.booking.com/city/${countryCode}/${cityName.toLowerCase().replace(/\s+/g, '-')}.html`,
-      expedia: `https://www.expedia.com/Hotels-Search?destination=${cityName}`,
-      skyscanner: `https://www.skyscanner.com/flights-to/${cityName}`,
-      rentalcars: `https://www.rentalcars.com/SearchResults?destination=${cityName}`,
-      worldnomads: 'https://www.worldnomads.com/travel-insurance',
-      wise: 'https://wise.com/invite/dic/purvice',
-      saily: `https://saily.com/data-plans/${countryCode}`
-    };
-
-    return fallbackUrls[program as keyof typeof fallbackUrls];
+    const data = await response.json();
+    return data.redirectUrl;
   };
 
   const hotelOptions: BookingOption[] = [
@@ -211,9 +197,20 @@ export function TravelBookingWidget({
             const program = option.id.split('-')[0]; // Extract program from id
             const clickType = option.id.includes('hotel') ? 'hotel' : 
                              option.id.includes('flight') ? 'flight' : 'car';
-            const url = await trackAffiliateClick(program, clickType);
-            if (url) {
-              window.open(url, '_blank');
+            
+            try {
+              const url = await trackAffiliateClick(program, clickType);
+              if (url) {
+                window.open(url, '_blank');
+              }
+            } catch (error: any) {
+              // Show user-friendly error for missing affiliate setup
+              if (error.message?.includes('requires setup')) {
+                alert(`${option.name} booking is temporarily unavailable. We're working to activate this partner. Please try other booking options.`);
+              } else {
+                console.error('Booking error:', error);
+                alert('Unable to open booking page. Please try again later.');
+              }
             }
           }}
         >

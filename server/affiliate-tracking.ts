@@ -53,9 +53,17 @@ router.post('/api/affiliate/track-click', (req, res) => {
       click_id: clickRecord.id
     });
     
+    // Check for required affiliate credentials
+    const bookingAffiliateId = process.env.BOOKING_AFFILIATE_ID;
+    const expediaAffiliateId = process.env.EXPEDIA_AFFILIATE_ID;
+    
     const affiliateUrls = {
-      booking: `https://www.booking.com/searchresults.html?${trackingParams}`,
-      expedia: `https://www.expedia.com/Hotels-Search?${trackingParams}`,
+      booking: bookingAffiliateId 
+        ? `https://www.booking.com/searchresults.html?aid=${bookingAffiliateId}&${trackingParams}`
+        : null, // Will trigger error response
+      expedia: expediaAffiliateId 
+        ? `https://www.expedia.com/Hotels-Search?AFFID=${expediaAffiliateId}&${trackingParams}`
+        : null, // Will trigger error response
       skyscanner: `https://www.skyscanner.com/flights-to/${clickData.cityName}?${trackingParams}`,
       rentalcars: `https://www.rentalcars.com/SearchResults?${trackingParams}`,
       worldnomads: `https://www.worldnomads.com/travel-insurance?${trackingParams}`,
@@ -63,10 +71,21 @@ router.post('/api/affiliate/track-click', (req, res) => {
       saily: `https://saily.com/data-plans/${clickData.countryCode}?${trackingParams}`
     };
     
+    const redirectUrl = affiliateUrls[clickData.program];
+    
+    if (redirectUrl === null) {
+      return res.status(400).json({
+        success: false,
+        error: `Affiliate program "${clickData.program}" requires setup. Please contact support to activate this booking partner.`,
+        clickId: clickRecord.id,
+        program: clickData.program
+      });
+    }
+    
     res.json({
       success: true,
       clickId: clickRecord.id,
-      redirectUrl: affiliateUrls[clickData.program],
+      redirectUrl: redirectUrl,
       trackingParams: Object.fromEntries(trackingParams)
     });
   } catch (error) {
