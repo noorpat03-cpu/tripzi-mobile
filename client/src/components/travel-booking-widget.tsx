@@ -130,7 +130,7 @@ export function TravelBookingWidget({
       price: 'From $4/day',
       features: ['Medical Coverage', 'Trip Cancellation', 'Adventure Activities'],
       link: '',
-      color: 'bg-red-50 border-red-200'
+      color: 'bg-red-600 border-red-700 text-white'
     },
     {
       id: 'currency-card',
@@ -140,7 +140,7 @@ export function TravelBookingWidget({
       price: 'No monthly fees',
       features: ['Real Exchange Rates', 'ATM Withdrawals', 'Mobile App'],
       link: '',
-      color: 'bg-purple-50 border-purple-200'
+      color: 'bg-purple-600 border-purple-700 text-white'
     },
     {
       id: 'data-plan',
@@ -150,7 +150,7 @@ export function TravelBookingWidget({
       price: 'From $3.99',
       features: ['Instant Activation', 'No Roaming Fees', '5G Coverage'],
       link: '',
-      color: 'bg-blue-50 border-blue-200'
+      color: 'bg-blue-600 border-blue-700 text-white'
     }
   ];
 
@@ -229,12 +229,12 @@ export function TravelBookingWidget({
             {service.icon}
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-sm">{service.name}</h3>
-            <p className="text-xs text-muted-foreground mb-2">{service.description}</p>
-            <p className="text-sm font-medium text-green-600 mb-2">{service.price}</p>
+            <h3 className="font-semibold text-sm text-white">{service.name}</h3>
+            <p className="text-xs text-gray-200 mb-2">{service.description}</p>
+            <p className="text-sm font-medium text-yellow-300 mb-2">{service.price}</p>
             <div className="flex flex-wrap gap-1 mb-3">
               {service.features.map((feature: string, index: number) => (
-                <Badge key={index} variant="outline" className="text-xs">
+                <Badge key={index} variant="outline" className="text-xs border-white text-white bg-transparent">
                   {feature}
                 </Badge>
               ))}
