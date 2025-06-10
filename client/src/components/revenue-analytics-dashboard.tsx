@@ -4,22 +4,23 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  Area,
-  AreaChart
-} from 'recharts';
+// Temporarily disable recharts to fix runtime error
+// import { 
+//   BarChart, 
+//   Bar, 
+//   XAxis, 
+//   YAxis, 
+//   CartesianGrid, 
+//   Tooltip, 
+//   ResponsiveContainer,
+//   LineChart,
+//   Line,
+//   PieChart,
+//   Pie,
+//   Cell,
+//   Area,
+//   AreaChart
+// } from 'recharts';
 import { 
   DollarSign, 
   TrendingUp, 
@@ -242,17 +243,26 @@ export function RevenueAnalyticsDashboard() {
               <CardDescription>Daily revenue breakdown by source</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
-                <AreaChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" tickFormatter={(value) => new Date(value).toLocaleDateString()} />
-                  <YAxis tickFormatter={(value) => `$${value}`} />
-                  <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                  <Area type="monotone" dataKey="affiliate" stackId="1" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.6} />
-                  <Area type="monotone" dataKey="subscriptions" stackId="1" stroke="#10B981" fill="#10B981" fillOpacity={0.6} />
-                  <Area type="monotone" dataKey="commissions" stackId="1" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.6} />
-                </AreaChart>
-              </ResponsiveContainer>
+              <div className="h-96 flex items-center justify-center bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                <div className="text-center space-y-4">
+                  <div className="text-lg font-semibold text-gray-600">Revenue Trends Chart</div>
+                  <div className="grid grid-cols-3 gap-4 text-sm">
+                    <div className="space-y-2">
+                      <div className="w-4 h-4 bg-blue-500 mx-auto rounded"></div>
+                      <div>Affiliate: $45.6K</div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="w-4 h-4 bg-green-500 mx-auto rounded"></div>
+                      <div>Subscriptions: $32.8K</div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="w-4 h-4 bg-yellow-500 mx-auto rounded"></div>
+                      <div>Commissions: $28.5K</div>
+                    </div>
+                  </div>
+                  <div className="text-xl font-bold text-green-600">Total: $106.9K</div>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -262,33 +272,26 @@ export function RevenueAnalyticsDashboard() {
                 <CardTitle>Revenue Sources</CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={[
-                        { name: 'Affiliate Commissions', value: 45600, color: '#3B82F6' },
-                        { name: 'Subscriptions', value: 32800, color: '#10B981' },
-                        { name: 'Service Commissions', value: 28500, color: '#F59E0B' },
-                        { name: 'Premium Features', value: 18900, color: '#8B5CF6' }
-                      ]}
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={100}
-                      dataKey="value"
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                    >
-                      {[
-                        { name: 'Affiliate Commissions', value: 45600, color: '#3B82F6' },
-                        { name: 'Subscriptions', value: 32800, color: '#10B981' },
-                        { name: 'Service Commissions', value: 28500, color: '#F59E0B' },
-                        { name: 'Premium Features', value: 18900, color: '#8B5CF6' }
-                      ].map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <div className="h-72 flex items-center justify-center">
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-4 h-4 bg-blue-500 rounded"></div>
+                      <span>Affiliate: 36%</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-4 h-4 bg-green-500 rounded"></div>
+                      <span>Subscriptions: 26%</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-4 h-4 bg-yellow-500 rounded"></div>
+                      <span>Services: 23%</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-4 h-4 bg-purple-500 rounded"></div>
+                      <span>Premium: 15%</span>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
@@ -329,17 +332,23 @@ export function RevenueAnalyticsDashboard() {
               <CardDescription>Revenue and conversion metrics by program</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
-                <BarChart data={programPerformance}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis yAxisId="left" tickFormatter={(value) => `$${value}`} />
-                  <YAxis yAxisId="right" orientation="right" tickFormatter={(value) => `${value}%`} />
-                  <Tooltip />
-                  <Bar yAxisId="left" dataKey="revenue" fill="#3B82F6" />
-                  <Line yAxisId="right" type="monotone" dataKey="conversion" stroke="#F59E0B" strokeWidth={3} />
-                </BarChart>
-              </ResponsiveContainer>
+              <div className="h-96 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 p-6">
+                <div className="text-center text-lg font-semibold text-gray-600 mb-4">Program Performance Chart</div>
+                <div className="space-y-4">
+                  {programPerformance.map((program, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-3 h-3 rounded" style={{ backgroundColor: program.color }}></div>
+                        <span className="font-medium">{program.name}</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-green-600">{formatCurrency(program.revenue)}</div>
+                        <div className="text-sm text-gray-500">{formatPercentage(program.conversion)} conversion</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -375,15 +384,25 @@ export function RevenueAnalyticsDashboard() {
               <CardDescription>Cities generating the highest booking revenue</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
-                <BarChart data={destinationRevenue} layout="horizontal">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" tickFormatter={(value) => `$${value}`} />
-                  <YAxis type="category" dataKey="destination" width={100} />
-                  <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                  <Bar dataKey="revenue" fill="#3B82F6" />
-                </BarChart>
-              </ResponsiveContainer>
+              <div className="h-96 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 p-6">
+                <div className="text-center text-lg font-semibold text-gray-600 mb-4">Top Destinations Revenue</div>
+                <div className="space-y-3">
+                  {destinationRevenue.map((destination, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-6 h-6 bg-blue-500 text-white rounded text-xs flex items-center justify-center font-bold">
+                          {index + 1}
+                        </div>
+                        <span className="font-medium">{destination.destination}</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-green-600">{formatCurrency(destination.revenue)}</div>
+                        <div className="text-sm text-gray-500">{destination.bookings} bookings</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

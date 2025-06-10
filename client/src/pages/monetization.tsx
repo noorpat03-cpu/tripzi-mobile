@@ -2,7 +2,7 @@ import React from 'react';
 import { AffiliatePrograms } from '@/components/affiliate-programs';
 import { TravelBookingWidget } from '@/components/travel-booking-widget';
 import { PremiumMonetization } from '@/components/premium-monetization';
-import { RevenueAnalyticsDashboard } from '@/components/revenue-analytics-dashboard';
+import { SimpleAnalyticsDashboard } from '@/components/simple-analytics-dashboard';
 import { RevenueOptimizationStrategies } from '@/components/revenue-optimization-strategies';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -152,7 +152,7 @@ export default function MonetizationPage() {
           </TabsContent>
 
           <TabsContent value="analytics">
-            <RevenueAnalyticsDashboard />
+            <SimpleAnalyticsDashboard />
           </TabsContent>
 
           <TabsContent value="programs">
