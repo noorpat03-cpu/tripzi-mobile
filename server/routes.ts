@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema } from "@shared/schema";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";

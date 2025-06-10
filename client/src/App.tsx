@@ -1,45 +1,29 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import Home from "./pages/home";
+import Explore from "./pages/explore";
+import AITravelAgent from "./pages/ai-travel-agent";
+import Monetization from "./pages/monetization";
+import NotFound from "./pages/not-found";
+
 export default function App() {
   return (
-    <div style={{
-      minHeight: '100vh',
-      backgroundColor: '#111827',
-      color: 'white',
-      fontFamily: 'system-ui, -apple-system, sans-serif',
-      padding: '0',
-      margin: '0'
-    }}>
-      <header style={{
-        backgroundColor: '#1f2937',
-        padding: '1.5rem',
-        borderBottom: '1px solid #374151',
-        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
-      }}>
-        <div style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          textAlign: 'center'
-        }}>
-          <h1 style={{
-            fontSize: '2rem',
-            fontWeight: 'bold',
-            color: '#60a5fa',
-            margin: '0'
-          }}>
-            Purvice Travel - Monetization System
-          </h1>
-          <p style={{
-            fontSize: '1rem',
-            color: '#d1d5db',
-            margin: '0.5rem 0 0 0'
-          }}>
-            Complete affiliate tracking and revenue optimization platform
-          </p>
-        </div>
-      </header>
-      
-      <main style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
+    <QueryClientProvider client={queryClient}>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/explore" component={Explore} />
+          <Route path="/ai-travel-agent" component={AITravelAgent} />
+          <Route path="/monetization" component={Monetization} />
+          <Route component={NotFound} />
+        </Switch>
+        <Toaster />
+      </div>
+    </QueryClientProvider>
+  );
+}
         padding: '2rem'
       }}>
         <div style={{

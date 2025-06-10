@@ -6,6 +6,9 @@ import {
   itineraries,
   currencyRates,
   translations,
+  travelMemories,
+  memoryComments,
+  memoryLikes,
   type City,
   type Destination,
   type Restaurant,
@@ -13,6 +16,9 @@ import {
   type Itinerary,
   type CurrencyRate,
   type Translation,
+  type TravelMemory,
+  type MemoryComment,
+  type MemoryLike,
   type InsertCity,
   type InsertDestination,
   type InsertRestaurant,
@@ -20,6 +26,9 @@ import {
   type InsertItinerary,
   type InsertCurrencyRate,
   type InsertTranslation,
+  type InsertTravelMemory,
+  type InsertMemoryComment,
+  type InsertMemoryLike,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -674,6 +683,85 @@ export class DatabaseStorage implements IStorage {
   async createTranslation(insertTranslation: InsertTranslation): Promise<Translation> {
     const [translation] = await db.insert(translations).values(insertTranslation).returning();
     return translation;
+  }
+
+  // Travel Memories
+  async getTravelMemoriesByUser(userId: string): Promise<TravelMemory[]> {
+    return await db.select().from(travelMemories).where(eq(travelMemories.userId, userId));
+  }
+
+  async getTravelMemoryById(id: number): Promise<TravelMemory | undefined> {
+    const [memory] = await db.select().from(travelMemories).where(eq(travelMemories.id, id));
+    return memory || undefined;
+  }
+
+  async getPublicTravelMemories(): Promise<TravelMemory[]> {
+    return await db.select().from(travelMemories).where(eq(travelMemories.isPublic, true));
+  }
+
+  async getTravelMemoriesByCity(cityId: number): Promise<TravelMemory[]> {
+    return await db.select().from(travelMemories).where(eq(travelMemories.cityId, cityId));
+  }
+
+  async createTravelMemory(memory: InsertTravelMemory): Promise<TravelMemory> {
+    const [newMemory] = await db.insert(travelMemories).values(memory).returning();
+    return newMemory;
+  }
+
+  async updateTravelMemory(id: number, memory: Partial<InsertTravelMemory>): Promise<TravelMemory | undefined> {
+    const [updated] = await db
+      .update(travelMemories)
+      .set({ ...memory, updatedAt: new Date() })
+      .where(eq(travelMemories.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteTravelMemory(id: number): Promise<boolean> {
+    const result = await db.delete(travelMemories).where(eq(travelMemories.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Memory Comments
+  async getMemoryComments(memoryId: number): Promise<MemoryComment[]> {
+    return await db.select().from(memoryComments).where(eq(memoryComments.memoryId, memoryId));
+  }
+
+  async createMemoryComment(comment: InsertMemoryComment): Promise<MemoryComment> {
+    const [newComment] = await db.insert(memoryComments).values(comment).returning();
+    return newComment;
+  }
+
+  async deleteMemoryComment(id: number): Promise<boolean> {
+    const result = await db.delete(memoryComments).where(eq(memoryComments.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Memory Likes
+  async getMemoryLikes(memoryId: number): Promise<MemoryLike[]> {
+    return await db.select().from(memoryLikes).where(eq(memoryLikes.memoryId, memoryId));
+  }
+
+  async toggleMemoryLike(memoryId: number, userId: string): Promise<boolean> {
+    const existing = await db.select().from(memoryLikes).where(
+      and(
+        eq(memoryLikes.memoryId, memoryId),
+        eq(memoryLikes.userId, userId)
+      )
+    );
+
+    if (existing.length > 0) {
+      await db.delete(memoryLikes).where(
+        and(
+          eq(memoryLikes.memoryId, memoryId),
+          eq(memoryLikes.userId, userId)
+        )
+      );
+      return false;
+    } else {
+      await db.insert(memoryLikes).values({ memoryId, userId });
+      return true;
+    }
   }
 }
 
