@@ -15,9 +15,12 @@ import {
   Download,
   MapPin,
   Radio,
-  ChevronDown
+  ChevronDown,
+  ArrowLeft,
+  Menu
 } from "lucide-react";
 import { Link } from "wouter";
+import PurviceLogo from "@/components/purvice-logo";
 import { apiRequest } from "@/lib/queryClient";
 import { useTranslation } from "@/hooks/use-translation";
 
@@ -370,7 +373,35 @@ export default function AITravelAgent() {
 
 
   return (
-    <div className="min-h-screen bg-netflix-black">{/* AI Expert page uses global header */}
+    <div className="min-h-screen bg-netflix-black">
+      {/* Navigation Header */}
+      <nav className="bg-netflix-gray/90 backdrop-blur-sm border-b border-gray-800">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <PurviceLogo size="sm" />
+              <span className="text-xl font-bold text-red-600">Purvice</span>
+            </div>
+            <div className="hidden md:flex items-center space-x-6">
+              <Link href="/" className="text-text-secondary hover:text-white transition-colors">
+                Home
+              </Link>
+              <Link href="/explore" className="text-text-secondary hover:text-white transition-colors">
+                Explore
+              </Link>
+              <Link href="/ai-travel-agent" className="text-blue-400 hover:text-blue-300 transition-colors font-medium">
+                AI Agent
+              </Link>
+              <Link href="/monetization" className="text-text-secondary hover:text-white transition-colors">
+                Book Travel
+              </Link>
+            </div>
+            <Button variant="ghost" size="sm" className="md:hidden">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      </nav>
 
       <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-6 h-[calc(100vh-80px)]">
         <div className="max-w-5xl mx-auto h-full">
