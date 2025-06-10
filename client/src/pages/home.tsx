@@ -15,6 +15,7 @@ import CurrencyConverter from "@/components/currency-converter";
 import LiveTranslation from "@/components/live-translation";
 import { WidgetMenu } from "@/components/widget-menu";
 import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
+import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";
@@ -36,6 +37,35 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
+      {/* Navigation Header */}
+      <nav className="bg-netflix-gray/90 backdrop-blur-sm border-b border-gray-800">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <PurviceLogo size="sm" />
+              <span className="text-xl font-bold text-red-600">Purvice</span>
+            </div>
+            <div className="hidden md:flex items-center space-x-6">
+              <Link href="/" className="text-text-secondary hover:text-white transition-colors">
+                Home
+              </Link>
+              <Link href="/explore" className="text-text-secondary hover:text-white transition-colors">
+                Explore
+              </Link>
+              <Link href="/ai-travel-agent" className="text-text-secondary hover:text-white transition-colors">
+                AI Agent
+              </Link>
+              <Link href="/monetization" className="text-green-400 hover:text-green-300 transition-colors font-medium">
+                Book Travel
+              </Link>
+            </div>
+            <Button variant="ghost" size="sm" className="md:hidden">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      </nav>
+
       {/* Main Content */}
       <div className="container mx-auto px-2 sm:px-4 py-4">
         {/* City selection and weather */}
@@ -80,6 +110,19 @@ export default function Home() {
         {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
         {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
         {isWidgetEnabled("itinerary") && <ItineraryPlanner cityId={selectedCityId} />}
+        
+        {/* Travel Booking Integration */}
+        {selectedCity && (
+          <div className="my-8">
+            <TravelBookingWidget 
+              cityName={selectedCity.name}
+              countryName={selectedCity.country}
+              countryCode={selectedCity.countryCode}
+              currency={selectedCity.currency}
+              compact={true}
+            />
+          </div>
+        )}
       </main>
 
       {/* Footer */}
