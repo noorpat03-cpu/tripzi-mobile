@@ -96,6 +96,43 @@ export const translations = pgTable("translations", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const travelMemories = pgTable("travel_memories", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  cityId: integer("city_id").references(() => cities.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  visitDate: timestamp("visit_date").notNull(),
+  photos: jsonb("photos").$type<string[]>().default([]).notNull(),
+  notes: text("notes"),
+  rating: real("rating"),
+  mood: text("mood"),
+  weather: text("weather"),
+  companions: jsonb("companions").$type<string[]>().default([]).notNull(),
+  expenses: real("expenses"),
+  tags: jsonb("tags").$type<string[]>().default([]).notNull(),
+  isPublic: boolean("is_public").default(false).notNull(),
+  location: jsonb("location").$type<{lat: number, lng: number, address: string}>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const memoryComments = pgTable("memory_comments", {
+  id: serial("id").primaryKey(),
+  memoryId: integer("memory_id").notNull().references(() => travelMemories.id),
+  userId: text("user_id").notNull(),
+  userName: text("user_name").notNull(),
+  comment: text("comment").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const memoryLikes = pgTable("memory_likes", {
+  id: serial("id").primaryKey(),
+  memoryId: integer("memory_id").notNull().references(() => travelMemories.id),
+  userId: text("user_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertCitySchema = createInsertSchema(cities).omit({ id: true });
 export const insertDestinationSchema = createInsertSchema(destinations).omit({ id: true });
@@ -104,6 +141,9 @@ export const insertUserPreferencesSchema = createInsertSchema(userPreferences).o
 export const insertItinerarySchema = createInsertSchema(itineraries).omit({ id: true, createdAt: true });
 export const insertCurrencyRateSchema = createInsertSchema(currencyRates).omit({ id: true, updatedAt: true });
 export const insertTranslationSchema = createInsertSchema(translations).omit({ id: true, createdAt: true });
+export const insertTravelMemorySchema = createInsertSchema(travelMemories).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit({ id: true, createdAt: true });
+export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
 
 // Types
 export type City = typeof cities.$inferSelect;
@@ -113,6 +153,9 @@ export type UserPreferences = typeof userPreferences.$inferSelect;
 export type Itinerary = typeof itineraries.$inferSelect;
 export type CurrencyRate = typeof currencyRates.$inferSelect;
 export type Translation = typeof translations.$inferSelect;
+export type TravelMemory = typeof travelMemories.$inferSelect;
+export type MemoryComment = typeof memoryComments.$inferSelect;
+export type MemoryLike = typeof memoryLikes.$inferSelect;
 
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
@@ -121,3 +164,6 @@ export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
 export type InsertItinerary = z.infer<typeof insertItinerarySchema>;
 export type InsertCurrencyRate = z.infer<typeof insertCurrencyRateSchema>;
 export type InsertTranslation = z.infer<typeof insertTranslationSchema>;
+export type InsertTravelMemory = z.infer<typeof insertTravelMemorySchema>;
+export type InsertMemoryComment = z.infer<typeof insertMemoryCommentSchema>;
+export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;

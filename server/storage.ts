@@ -60,6 +60,24 @@ export interface IStorage {
   // Translations
   getTranslation(sourceText: string, sourceLang: string, targetLang: string): Promise<Translation | undefined>;
   createTranslation(translation: InsertTranslation): Promise<Translation>;
+
+  // Travel Memories
+  getTravelMemoriesByUser(userId: string): Promise<TravelMemory[]>;
+  getTravelMemoryById(id: number): Promise<TravelMemory | undefined>;
+  getPublicTravelMemories(): Promise<TravelMemory[]>;
+  getTravelMemoriesByCity(cityId: number): Promise<TravelMemory[]>;
+  createTravelMemory(memory: InsertTravelMemory): Promise<TravelMemory>;
+  updateTravelMemory(id: number, memory: Partial<InsertTravelMemory>): Promise<TravelMemory | undefined>;
+  deleteTravelMemory(id: number): Promise<boolean>;
+
+  // Memory Comments
+  getMemoryComments(memoryId: number): Promise<MemoryComment[]>;
+  createMemoryComment(comment: InsertMemoryComment): Promise<MemoryComment>;
+  deleteMemoryComment(id: number): Promise<boolean>;
+
+  // Memory Likes
+  getMemoryLikes(memoryId: number): Promise<MemoryLike[]>;
+  toggleMemoryLike(memoryId: number, userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
