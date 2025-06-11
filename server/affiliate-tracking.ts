@@ -65,8 +65,8 @@ router.post('/api/affiliate/track-click', (req, res) => {
       skyscanner: `https://www.skyscanner.com/flights-to/${clickData.cityName}?${trackingParams}`,
       rentalcars: `https://www.rentalcars.com/SearchResults?${trackingParams}`,
       worldnomads: `https://www.worldnomads.com/travel-insurance?${trackingParams}`,
-      wise: `https://wise.com/invite/dic/purvice?${trackingParams}`,
-      saily: `https://saily.com/data-plans/${clickData.countryCode}?${trackingParams}`
+      wise: `https://wise.com/?${trackingParams}`,
+      saily: `https://www.saily.com/?${trackingParams}`
     };
     
     const redirectUrl = affiliateUrls[clickData.program];
