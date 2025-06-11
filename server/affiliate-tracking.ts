@@ -59,14 +59,14 @@ router.post('/api/affiliate/track-click', (req, res) => {
     
     const affiliateUrls = {
       booking: bookingAffiliateId 
-        ? `https://www.booking.com/searchresults.html?aid=${bookingAffiliateId}&${trackingParams}`
-        : null, // Will trigger error response
-      expedia: `https://expedia.com/affiliates/purvice/hotelsearch?${trackingParams}`,
-      skyscanner: `https://www.skyscanner.com/flights-to/${clickData.cityName}?${trackingParams}`,
-      rentalcars: `https://www.rentalcars.com/SearchResults?${trackingParams}`,
+        ? `https://www.booking.com/searchresults.html?aid=${bookingAffiliateId}&ss=${encodeURIComponent(clickData.cityName)}&${trackingParams}`
+        : `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(clickData.cityName)}&${trackingParams}`,
+      expedia: `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(clickData.cityName)}&${trackingParams}`,
+      skyscanner: `https://www.skyscanner.com/transport/flights-to/${encodeURIComponent(clickData.cityName.toLowerCase().replace(/\s+/g, '-'))}/?${trackingParams}`,
+      rentalcars: `https://www.rentalcars.com/en/city/${encodeURIComponent(clickData.cityName.toLowerCase().replace(/\s+/g, '-'))}?${trackingParams}`,
       worldnomads: `https://www.worldnomads.com/travel-insurance?${trackingParams}`,
-      wise: `https://wise.com/?${trackingParams}`,
-      saily: `https://www.saily.com/?${trackingParams}`
+      wise: `https://wise.com/gb/send-money?${trackingParams}`,
+      saily: `https://saily.com/?${trackingParams}`
     };
     
     const redirectUrl = affiliateUrls[clickData.program];
