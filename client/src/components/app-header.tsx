@@ -25,8 +25,8 @@ export default function AppHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-800 bg-netflix-black/95 backdrop-blur supports-[backdrop-filter]:bg-netflix-black/60">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-800 bg-netflix-black">
+      <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <PurviceLogo />
@@ -73,68 +73,44 @@ export default function AppHeader() {
 
           {/* Right side controls */}
           <div className="flex items-center space-x-2">
-            {/* City Management */}
-            <div className="hidden lg:block">
-              <CityManagement />
-            </div>
-
             {/* Language Selector */}
             <LanguageSelector />
 
             {/* Mobile menu button */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="md:hidden text-gray-400 hover:text-white z-50"
+            <button
+              className="md:hidden p-2 text-gray-400 hover:text-white"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
+            </button>
           </div>
         </div>
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-800 bg-netflix-black absolute top-full left-0 right-0 z-50 shadow-lg">
-            <nav className="flex flex-col space-y-2 px-4 py-4">
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button 
-                  variant={isActive("/") ? "default" : "ghost"}
-                  className={`w-full justify-start ${isActive("/") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
-                >
-                  {t('home')}
-                </Button>
+          <div className="md:hidden bg-netflix-black border-t border-gray-800">
+            <div className="px-4 py-2 space-y-1">
+              <Link href="/" className="block" onClick={() => setIsMobileMenuOpen(false)}>
+                <div className="px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded">
+                  Home
+                </div>
               </Link>
-              <Link href="/explore" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button 
-                  variant={isActive("/explore") ? "default" : "ghost"}
-                  className={`w-full justify-start ${isActive("/explore") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
-                >
-                  {t('explore')}
-                </Button>
+              <Link href="/explore" className="block" onClick={() => setIsMobileMenuOpen(false)}>
+                <div className="px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded">
+                  Explore
+                </div>
               </Link>
-              <Link href="/ai-travel-agent" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button 
-                  variant={isActive("/ai-travel-agent") ? "default" : "ghost"}
-                  className={`w-full justify-start ${isActive("/ai-travel-agent") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
-                >
-                  {t('aiExpert')}
-                </Button>
+              <Link href="/ai-travel-agent" className="block" onClick={() => setIsMobileMenuOpen(false)}>
+                <div className="px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded">
+                  AI Agent
+                </div>
               </Link>
-              <Link href="/monetization" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button 
-                  variant={isActive("/monetization") ? "default" : "ghost"}
-                  className={`w-full justify-start ${isActive("/monetization") ? "bg-red-600 hover:bg-red-700" : "text-gray-300 hover:text-white"}`}
-                >
+              <Link href="/monetization" className="block" onClick={() => setIsMobileMenuOpen(false)}>
+                <div className="px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded">
                   Book Travel
-                </Button>
+                </div>
               </Link>
-              
-              {/* Mobile City Management */}
-              <div className="pt-2 border-t border-gray-700">
-                <CityManagement />
-              </div>
-            </nav>
+            </div>
           </div>
         )}
       </div>
