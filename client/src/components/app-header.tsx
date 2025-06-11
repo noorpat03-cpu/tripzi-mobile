@@ -26,13 +26,13 @@ export default function AppHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-800 bg-netflix-black/95 backdrop-blur supports-[backdrop-filter]:bg-netflix-black/60">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <PurviceLogo />
 
           {/* Desktop Navigation */}
-          <nav className="hidden sm:flex items-center space-x-1">
+          <nav className="hidden md:flex items-center space-x-1">
             <Link href="/">
               <Button 
                 variant={isActive("/") ? "default" : "ghost"}
@@ -85,7 +85,7 @@ export default function AppHeader() {
             <Button
               variant="ghost"
               size="sm"
-              className="sm:hidden text-gray-400 hover:text-white"
+              className="md:hidden text-gray-400 hover:text-white z-50"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -95,7 +95,7 @@ export default function AppHeader() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="sm:hidden border-t border-gray-800 bg-netflix-black">
+          <div className="md:hidden border-t border-gray-800 bg-netflix-black absolute top-full left-0 right-0 z-50 shadow-lg">
             <nav className="flex flex-col space-y-2 px-4 py-4">
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
                 <Button 
