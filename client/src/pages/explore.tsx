@@ -51,17 +51,23 @@ export default function Explore() {
             </Badge>
           </div>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
             {selectedCity && (
-              <div className="text-sm text-gray-300">
+              <div className="text-xs text-gray-300 hidden sm:block">
                 Exploring: <span className="text-white font-medium">{selectedCity.name}</span>
               </div>
             )}
-            <Link href="/">
-              <Button variant="outline" size="sm" className="border-gray-600 text-gray-300 hover:bg-gray-700">
-                <Home className="h-4 w-4 mr-2" />
-                Home
-              </Button>
+            <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              Home
+            </Link>
+            <Link href="/explore" className="text-xs sm:text-sm px-2 py-1 rounded bg-purple-600 text-white">
+              Explore
+            </Link>
+            <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              AI
+            </Link>
+            <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors">
+              Book
             </Link>
           </div>
         </nav>

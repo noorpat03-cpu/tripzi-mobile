@@ -46,23 +46,20 @@ export default function Home() {
               <PurviceLogo size="sm" />
               <span className="text-xl font-bold text-red-600">Purvice</span>
             </div>
-            <div className="hidden md:flex items-center space-x-6">
-              <Link href="/" className="text-text-secondary hover:text-white transition-colors">
+            <div className="flex items-center space-x-2">
+              <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
                 Home
               </Link>
-              <Link href="/explore" className="text-text-secondary hover:text-white transition-colors">
+              <Link href="/explore" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
                 Explore
               </Link>
-              <Link href="/ai-travel-agent" className="text-text-secondary hover:text-white transition-colors">
-                AI Agent
+              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
+                AI
               </Link>
-              <Link href="/monetization" className="text-green-400 hover:text-green-300 transition-colors font-medium">
-                Book Travel
+              <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors font-medium">
+                Book
               </Link>
             </div>
-            <Button variant="ghost" size="sm" className="md:hidden">
-              <Menu className="h-5 w-5" />
-            </Button>
           </div>
         </div>
       </nav>

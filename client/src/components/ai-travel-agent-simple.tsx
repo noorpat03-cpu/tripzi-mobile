@@ -382,23 +382,20 @@ export default function AITravelAgent() {
               <PurviceLogo size="sm" />
               <span className="text-xl font-bold text-red-600">Purvice</span>
             </div>
-            <div className="hidden md:flex items-center space-x-6">
-              <Link href="/" className="text-text-secondary hover:text-white transition-colors">
+            <div className="flex items-center space-x-2">
+              <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
                 Home
               </Link>
-              <Link href="/explore" className="text-text-secondary hover:text-white transition-colors">
+              <Link href="/explore" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
                 Explore
               </Link>
-              <Link href="/ai-travel-agent" className="text-blue-400 hover:text-blue-300 transition-colors font-medium">
-                AI Agent
+              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded bg-blue-600 text-white">
+                AI
               </Link>
-              <Link href="/monetization" className="text-text-secondary hover:text-white transition-colors">
-                Book Travel
+              <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
+                Book
               </Link>
             </div>
-            <Button variant="ghost" size="sm" className="md:hidden">
-              <Menu className="h-5 w-5" />
-            </Button>
           </div>
         </div>
       </nav>

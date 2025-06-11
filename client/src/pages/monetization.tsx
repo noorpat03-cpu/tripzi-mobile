@@ -29,26 +29,20 @@ export default function MonetizationPage() {
               <PurviceLogo size="sm" />
               <span className="text-xl font-bold text-red-600">Purvice</span>
             </div>
-            <div className="hidden md:flex items-center space-x-6">
-              <Link href="/" className="text-gray-300 hover:text-white transition-colors">
+            <div className="flex items-center space-x-2">
+              <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
                 Home
               </Link>
-              <Link href="/explore" className="text-gray-300 hover:text-white transition-colors">
+              <Link href="/explore" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
                 Explore
               </Link>
-              <Link href="/ai-travel-agent" className="text-gray-300 hover:text-white transition-colors">
-                AI Agent
+              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+                AI
               </Link>
-              <Link href="/monetization" className="text-green-400 hover:text-green-300 transition-colors font-medium">
-                Book Travel
+              <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors font-medium">
+                Book
               </Link>
             </div>
-            <Link href="/">
-              <Button variant="outline" size="sm" className="border-gray-600 text-gray-300 hover:bg-gray-700 md:hidden">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Button>
-            </Link>
           </div>
         </div>
       </nav>
