@@ -78,15 +78,13 @@ router.post('/api/affiliate/track-click', (req, res) => {
         break;
         
       case 'skyscanner':
-        // Pass city info to Skyscanner with proper search parameters
-        const cityParam = encodeURIComponent(clickData.cityName);
-        affiliateUrl = `https://www.skyscanner.com/transport/flights-to/${cityParam.toLowerCase().replace(/\s+/g, '-')}/?${trackingParams}`;
+        // Simple Skyscanner homepage with tracking - user can search from there
+        affiliateUrl = `https://www.skyscanner.com/?${trackingParams}`;
         break;
         
       case 'rentalcars':
-        // Pass city info to car rental search
-        const citySlug = clickData.cityName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        affiliateUrl = `https://www.rentalcars.com/en/city/${citySlug}?${trackingParams}`;
+        // Simple RentalCars homepage with tracking - user can search from there
+        affiliateUrl = `https://www.rentalcars.com/?${trackingParams}`;
         break;
         
       case 'worldnomads':
