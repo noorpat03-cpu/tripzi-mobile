@@ -286,9 +286,20 @@ export function TravelBookingWidget({
                               service.id.includes('currency') ? 'wise' : 'saily';
                 const clickType = service.id.includes('insurance') ? 'insurance' :
                                  service.id.includes('currency') ? 'currency' : 'data';
-                const url = await trackAffiliateClick(program, clickType);
-                if (url) {
-                  window.open(url, '_blank');
+                
+                const newWindow = window.open('about:blank', '_blank');
+                try {
+                  const url = await trackAffiliateClick(program, clickType);
+                  if (url && newWindow) {
+                    newWindow.location.href = url;
+                  } else if (url) {
+                    window.location.href = url;
+                  } else {
+                    if (newWindow) newWindow.close();
+                  }
+                } catch (error: any) {
+                  if (newWindow) newWindow.close();
+                  console.error('Essential service error:', error);
                 }
               }}
             >
