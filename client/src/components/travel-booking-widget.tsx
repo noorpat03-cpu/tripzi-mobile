@@ -35,6 +35,8 @@ export function TravelBookingWidget({
 }: TravelBookingWidgetProps) {
   const [activeTab, setActiveTab] = useState('hotels');
 
+
+
   // Track affiliate clicks and generate tracking URLs
   const trackAffiliateClick = async (program: string, clickType: string) => {
     const sessionId = localStorage.getItem('sessionId') || Date.now().toString();
@@ -222,16 +224,25 @@ export function TravelBookingWidget({
             
             console.log('Booking button clicked:', { program, clickType, optionId: option.id, originalId: option.id });
             
+            // For mobile compatibility, open window immediately and then redirect
+            const newWindow = window.open('about:blank', '_blank');
+            
             try {
               const url = await trackAffiliateClick(program, clickType);
               console.log('Received redirect URL:', url);
-              if (url) {
-                window.open(url, '_blank');
+              
+              if (url && newWindow) {
+                newWindow.location.href = url;
+              } else if (url) {
+                // Fallback to direct navigation if popup was blocked
+                window.location.href = url;
               } else {
+                if (newWindow) newWindow.close();
                 console.error('No URL returned from affiliate tracking');
                 alert('Unable to generate booking link. Please try again.');
               }
             } catch (error: any) {
+              if (newWindow) newWindow.close();
               console.error('Booking error details:', error);
               // Show user-friendly error for missing affiliate setup
               if (error.message?.includes('requires setup')) {
