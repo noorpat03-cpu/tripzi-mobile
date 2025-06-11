@@ -40,6 +40,14 @@ export function TravelBookingWidget({
     const sessionId = localStorage.getItem('sessionId') || Date.now().toString();
     localStorage.setItem('sessionId', sessionId);
 
+    console.log('Making affiliate tracking request:', {
+      program,
+      cityName,
+      countryCode,
+      sessionId,
+      clickType
+    });
+
     const response = await fetch('/api/affiliate/track-click', {
       method: 'POST',
       headers: {
@@ -55,12 +63,16 @@ export function TravelBookingWidget({
       })
     });
 
+    console.log('Affiliate tracking response status:', response.status);
+
     if (!response.ok) {
       const errorData = await response.json();
+      console.error('Affiliate tracking error:', errorData);
       throw new Error(errorData.error || 'Booking service temporarily unavailable');
     }
 
     const data = await response.json();
+    console.log('Affiliate tracking response data:', data);
     return data.redirectUrl;
   };
 
@@ -198,17 +210,23 @@ export function TravelBookingWidget({
             const clickType = option.id.includes('hotel') ? 'hotel' : 
                              option.id.includes('flight') ? 'flight' : 'car';
             
+            console.log('Booking button clicked:', { program, clickType, optionId: option.id });
+            
             try {
               const url = await trackAffiliateClick(program, clickType);
+              console.log('Received redirect URL:', url);
               if (url) {
                 window.open(url, '_blank');
+              } else {
+                console.error('No URL returned from affiliate tracking');
+                alert('Unable to generate booking link. Please try again.');
               }
             } catch (error: any) {
+              console.error('Booking error details:', error);
               // Show user-friendly error for missing affiliate setup
               if (error.message?.includes('requires setup')) {
                 alert(`${option.name} booking is temporarily unavailable. We're working to activate this partner. Please try other booking options.`);
               } else {
-                console.error('Booking error:', error);
                 alert('Unable to open booking page. Please try again later.');
               }
             }
