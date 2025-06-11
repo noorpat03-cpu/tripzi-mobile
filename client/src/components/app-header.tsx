@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Plane } from "lucide-react";
 
+// Mobile navigation fix - v2
 export default function AppHeader() {
   const [location] = useLocation();
 
