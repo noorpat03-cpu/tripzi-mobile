@@ -57,21 +57,60 @@ router.post('/api/affiliate/track-click', (req, res) => {
     const bookingAffiliateId = process.env.BOOKING_AFFILIATE_ID;
     const expediaAffiliateId = process.env.EXPEDIA_AFFILIATE_ID;
     
-    const affiliateUrls = {
-      booking: bookingAffiliateId 
-        ? `https://www.booking.com/searchresults.html?aid=${bookingAffiliateId}&ss=${encodeURIComponent(clickData.cityName)}&${trackingParams}`
-        : `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(clickData.cityName)}&${trackingParams}`,
-      expedia: `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(clickData.cityName)}&${trackingParams}`,
-      skyscanner: `https://www.skyscanner.com/transport/flights-to/${encodeURIComponent(clickData.cityName.toLowerCase().replace(/\s+/g, '-'))}/?${trackingParams}`,
-      rentalcars: `https://www.rentalcars.com/en/city/${encodeURIComponent(clickData.cityName.toLowerCase().replace(/\s+/g, '-'))}?${trackingParams}`,
-      worldnomads: `https://www.worldnomads.com/travel-insurance?${trackingParams}`,
-      wise: `https://wise.com/gb/send-money?${trackingParams}`,
-      saily: `https://saily.com/?${trackingParams}`
-    };
+    // Generate appropriate URLs based on click type and program
+    let affiliateUrl = '';
     
-    const redirectUrl = affiliateUrls[clickData.program];
+    switch (clickData.program) {
+      case 'booking':
+        affiliateUrl = bookingAffiliateId 
+          ? `https://www.booking.com/searchresults.html?aid=${bookingAffiliateId}&ss=${encodeURIComponent(clickData.cityName)}&${trackingParams}`
+          : `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(clickData.cityName)}&${trackingParams}`;
+        break;
+        
+      case 'expedia':
+        if (clickData.clickType === 'hotel') {
+          affiliateUrl = `https://www.expedia.com/Hotel-Search?destination=${encodeURIComponent(clickData.cityName)}&${trackingParams}`;
+        } else if (clickData.clickType === 'flight') {
+          affiliateUrl = `https://www.expedia.com/Flights-Search?flight-type=on&starDate=&endDate=&mode=search&trip=oneway&leg1=from:,to:${encodeURIComponent(clickData.cityName)}&${trackingParams}`;
+        } else if (clickData.clickType === 'car') {
+          affiliateUrl = `https://www.expedia.com/Cars-Search?locn=${encodeURIComponent(clickData.cityName)}&${trackingParams}`;
+        }
+        break;
+        
+      case 'skyscanner':
+        // Pass city info to Skyscanner with proper search parameters
+        const cityParam = encodeURIComponent(clickData.cityName);
+        affiliateUrl = `https://www.skyscanner.com/transport/flights-to/${cityParam.toLowerCase().replace(/\s+/g, '-')}/?${trackingParams}`;
+        break;
+        
+      case 'rentalcars':
+        // Pass city info to car rental search
+        const citySlug = clickData.cityName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        affiliateUrl = `https://www.rentalcars.com/en/city/${citySlug}?${trackingParams}`;
+        break;
+        
+      case 'worldnomads':
+        // WorldNomads travel insurance with destination info
+        affiliateUrl = `https://www.worldnomads.com/travel-insurance?destination=${encodeURIComponent(clickData.cityName)}&${trackingParams}`;
+        break;
+        
+      case 'wise':
+        affiliateUrl = `https://wise.com/gb/send-money?${trackingParams}`;
+        break;
+        
+      case 'saily':
+        affiliateUrl = `https://saily.com/?${trackingParams}`;
+        break;
+        
+      default:
+        return res.status(400).json({
+          success: false,
+          error: `Unknown affiliate program: ${clickData.program}`,
+          clickId: clickRecord.id
+        });
+    }
     
-    if (redirectUrl === null) {
+    if (!affiliateUrl) {
       return res.status(400).json({
         success: false,
         error: `Affiliate program "${clickData.program}" requires setup. Please contact support to activate this booking partner.`,
@@ -83,7 +122,7 @@ router.post('/api/affiliate/track-click', (req, res) => {
     res.json({
       success: true,
       clickId: clickRecord.id,
-      redirectUrl: redirectUrl,
+      redirectUrl: affiliateUrl,
       trackingParams: Object.fromEntries(trackingParams)
     });
   } catch (error) {
