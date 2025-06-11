@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Booking Links</title>
+</head>
+<body>
+    <h1>Test Booking Functionality</h1>
+    <button onclick="testBooking()">Test Booking.com Link</button>
+    <button onclick="testExpedia()">Test Expedia Link</button>
+    <div id="output"></div>
+
+    <script>
+        async function testBooking() {
+            try {
+                const response = await fetch('/api/affiliate/track-click', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        program: 'booking',
+                        cityName: 'Tokyo',
+                        countryCode: 'JP',
+                        sessionId: 'test123',
+                        clickType: 'hotel',
+                        clickedAt: new Date().toISOString()
+                    })
+                });
+
+                const data = await response.json();
+                console.log('Booking response:', data);
+                
+                if (data.redirectUrl) {
+                    window.open(data.redirectUrl, '_blank');
+                    document.getElementById('output').innerHTML += '<p>Booking.com link opened: ' + data.redirectUrl + '</p>';
+                } else {
+                    document.getElementById('output').innerHTML += '<p>Error: No redirect URL received</p>';
+                }
+            } catch (error) {
+                console.error('Booking error:', error);
+                document.getElementById('output').innerHTML += '<p>Error: ' + error.message + '</p>';
+            }
+        }
+
+        async function testExpedia() {
+            try {
+                const response = await fetch('/api/affiliate/track-click', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        program: 'expedia',
+                        cityName: 'Tokyo',
+                        countryCode: 'JP',
+                        sessionId: 'test123',
+                        clickType: 'hotel',
+                        clickedAt: new Date().toISOString()
+                    })
+                });
+
+                const data = await response.json();
+                console.log('Expedia response:', data);
+                
+                if (data.redirectUrl) {
+                    window.open(data.redirectUrl, '_blank');
+                    document.getElementById('output').innerHTML += '<p>Expedia link opened: ' + data.redirectUrl + '</p>';
+                } else {
+                    document.getElementById('output').innerHTML += '<p>Error: No redirect URL received</p>';
+                }
+            } catch (error) {
+                console.error('Expedia error:', error);
+                document.getElementById('output').innerHTML += '<p>Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

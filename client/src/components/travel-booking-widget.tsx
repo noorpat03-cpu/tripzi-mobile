@@ -206,11 +206,21 @@ export function TravelBookingWidget({
         <Button 
           className="w-full" 
           onClick={async () => {
-            const program = option.id.split('-')[0]; // Extract program from id
+            // Map booking option IDs to correct affiliate program names
+            const programMap: Record<string, string> = {
+              'booking-hotels': 'booking',
+              'expedia-hotels': 'expedia',
+              'skyscanner-flights': 'skyscanner',
+              'expedia-flights': 'expedia',
+              'rentalcars-cars': 'rentalcars',
+              'expedia-cars': 'expedia'
+            };
+            
+            const program = programMap[option.id] || option.id.split('-')[0];
             const clickType = option.id.includes('hotel') ? 'hotel' : 
                              option.id.includes('flight') ? 'flight' : 'car';
             
-            console.log('Booking button clicked:', { program, clickType, optionId: option.id });
+            console.log('Booking button clicked:', { program, clickType, optionId: option.id, originalId: option.id });
             
             try {
               const url = await trackAffiliateClick(program, clickType);
