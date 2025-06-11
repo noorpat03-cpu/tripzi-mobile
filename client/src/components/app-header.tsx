@@ -1,23 +1,14 @@
 import { Link, useLocation } from "wouter";
-import { Plane, Menu, X } from "lucide-react";
-import { useState } from "react";
-import LanguageSelector from "./language-selector";
+import { Plane } from "lucide-react";
 
 export default function AppHeader() {
   const [location] = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const isActive = (path: string) => location === path;
 
-  const navigationItems = [
-    { href: "/", label: "Home" },
-    { href: "/explore", label: "Explore" },
-    { href: "/ai-travel-agent", label: "AI Agent" },
-    { href: "/monetization", label: "Book Travel" }
-  ];
-
   return (
     <header className="bg-black text-white sticky top-0 z-50 border-b border-gray-800">
+      {/* Main Header */}
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -28,57 +19,46 @@ export default function AppHeader() {
             <span className="text-xl font-bold">Purvice</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-1">
-            {navigationItems.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <div className={`px-3 py-2 rounded text-sm ${
-                  isActive(item.href) 
-                    ? 'bg-red-600 text-white' 
-                    : 'text-gray-300 hover:text-white hover:bg-gray-700'
-                }`}>
-                  {item.label}
-                </div>
-              </Link>
-            ))}
+          {/* Always visible navigation */}
+          <nav className="flex space-x-1">
+            <Link href="/">
+              <div className={`px-2 py-1 rounded text-xs sm:text-sm ${
+                isActive("/") 
+                  ? 'bg-red-600 text-white' 
+                  : 'text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}>
+                Home
+              </div>
+            </Link>
+            <Link href="/explore">
+              <div className={`px-2 py-1 rounded text-xs sm:text-sm ${
+                isActive("/explore") 
+                  ? 'bg-red-600 text-white' 
+                  : 'text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}>
+                Explore
+              </div>
+            </Link>
+            <Link href="/ai-travel-agent">
+              <div className={`px-2 py-1 rounded text-xs sm:text-sm ${
+                isActive("/ai-travel-agent") 
+                  ? 'bg-red-600 text-white' 
+                  : 'text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}>
+                AI
+              </div>
+            </Link>
+            <Link href="/monetization">
+              <div className={`px-2 py-1 rounded text-xs sm:text-sm ${
+                isActive("/monetization") 
+                  ? 'bg-red-600 text-white' 
+                  : 'text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}>
+                Book
+              </div>
+            </Link>
           </nav>
-
-          {/* Right side */}
-          <div className="flex items-center space-x-2">
-            <LanguageSelector />
-            
-            {/* Mobile menu button */}
-            <button 
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 text-gray-400 hover:text-white rounded focus:outline-none"
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden bg-black border-t border-gray-700 pb-4">
-            <div className="pt-4 space-y-2">
-              {navigationItems.map((item) => (
-                <Link 
-                  key={item.href} 
-                  href={item.href} 
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <div className={`block px-4 py-3 mx-4 rounded ${
-                    isActive(item.href)
-                      ? 'bg-red-600 text-white'
-                      : 'text-gray-300 hover:text-white hover:bg-gray-700'
-                  }`}>
-                    {item.label}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </header>
   );
