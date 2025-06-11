@@ -117,6 +117,18 @@ export function TravelBookingWidget({
       link: '',
       image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=200&fit=crop',
       badge: 'Price Comparison'
+    },
+    {
+      id: 'kiwi-flights',
+      name: 'Kiwi.com',
+      description: `Smart flight search to ${cityName}`,
+      price: 'Virtual Interlining',
+      rating: 4.4,
+      reviews: 280000,
+      features: ['Unique Routes', 'Kiwi.com Guarantee', 'Nomad'],
+      link: '',
+      image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=200&fit=crop',
+      badge: 'Smart Travel'
     }
   ];
 
@@ -213,6 +225,7 @@ export function TravelBookingWidget({
               'booking-hotels': 'booking',
               'expedia-hotels': 'expedia',
               'skyscanner-flights': 'skyscanner',
+              'kiwi-flights': 'kiwi',
               'expedia-flights': 'expedia',
               'rentalcars-cars': 'rentalcars',
               'expedia-cars': 'expedia'

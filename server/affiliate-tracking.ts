@@ -5,7 +5,7 @@ const router = express.Router();
 
 // Affiliate click tracking schema
 const affiliateClickSchema = z.object({
-  program: z.enum(['booking', 'expedia', 'skyscanner', 'rentalcars', 'worldnomads', 'wise', 'saily']),
+  program: z.enum(['booking', 'expedia', 'skyscanner', 'kiwi', 'rentalcars', 'worldnomads', 'wise', 'saily']),
   cityName: z.string(),
   countryCode: z.string(),
   userId: z.string().optional(),
@@ -80,6 +80,11 @@ router.post('/api/affiliate/track-click', (req, res) => {
       case 'skyscanner':
         // Simple Skyscanner homepage with tracking - user can search from there
         affiliateUrl = `https://www.skyscanner.com/?${trackingParams}`;
+        break;
+        
+      case 'kiwi':
+        // Kiwi.com affiliate link with tracking
+        affiliateUrl = `https://www.kiwi.com/deep?${trackingParams}`;
         break;
         
       case 'rentalcars':
