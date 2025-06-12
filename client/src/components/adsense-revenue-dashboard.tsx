@@ -110,6 +110,11 @@ export function AdSenseRevenueDashboard() {
     setOptimizationSuggestions(suggestions);
   };
 
+  // Show setup guide if AdSense is not configured
+  if (showSetup) {
+    return <AdSenseSetupGuide />;
+  }
+
   return (
     <div className="space-y-6 p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
       <div className="flex items-center justify-between">
