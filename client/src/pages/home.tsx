@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Menu } from "lucide-react";
 import type { City } from "@shared/schema";
+import { MonetizedContent } from "@/components/content-monetization";
+import { AdSenseAutoAds } from "@/components/adsense-manager";
 
 export default function Home() {
   const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
@@ -58,6 +60,9 @@ export default function Home() {
               </Link>
               <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors font-medium">
                 Book
+              </Link>
+              <Link href="/adsense-dashboard" className="text-xs sm:text-sm px-2 py-1 rounded text-yellow-400 hover:text-yellow-300 hover:bg-gray-700 transition-colors font-medium">
+                Revenue
               </Link>
             </div>
           </div>
@@ -98,16 +103,27 @@ export default function Home() {
       {/* City Hero Section */}
       {selectedCity && <CityHero selectedCity={selectedCity} />}
 
-      {/* Main Content */}
+      {/* AdSense Auto Ads */}
+      <AdSenseAutoAds />
+      
+      {/* Main Content with Revenue Optimization */}
       <main>
-        <HeroSection selectedCity={selectedCity} />
-        {isWidgetEnabled("currency") && selectedCity && <CurrencyConverter selectedCity={selectedCity} />}
-        {isWidgetEnabled("translation") && <LiveTranslation />}
-        {isWidgetEnabled("smart-features") && selectedCity && <SmartFeatures selectedCity={selectedCity} />}
-        {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
-        {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
-        {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
-        {isWidgetEnabled("itinerary") && <ItineraryPlanner cityId={selectedCityId} />}
+        <MonetizedContent 
+          cityName={selectedCity?.name || "Global"} 
+          contentType="home"
+          primaryContent={
+            <>
+              <HeroSection selectedCity={selectedCity} />
+              {isWidgetEnabled("currency") && selectedCity && <CurrencyConverter selectedCity={selectedCity} />}
+              {isWidgetEnabled("translation") && <LiveTranslation />}
+              {isWidgetEnabled("smart-features") && selectedCity && <SmartFeatures selectedCity={selectedCity} />}
+              {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
+              {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
+              {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
+              {isWidgetEnabled("itinerary") && <ItineraryPlanner cityId={selectedCityId} />}
+            </>
+          }
+        />
         
         {/* Travel Booking Integration */}
         {selectedCity && (

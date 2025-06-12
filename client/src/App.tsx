@@ -6,6 +6,7 @@ import Home from "./pages/home";
 import Explore from "./pages/explore";
 import AITravelAgent from "./pages/ai-travel-agent";
 import Monetization from "./pages/monetization";
+import AdSenseDashboard from "./pages/adsense-dashboard";
 import NotFound from "./pages/not-found";
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/explore" component={Explore} />
           <Route path="/ai-travel-agent" component={AITravelAgent} />
           <Route path="/monetization" component={Monetization} />
+          <Route path="/adsense-dashboard" component={AdSenseDashboard} />
           <Route component={NotFound} />
         </Switch>
         <Toaster />
