@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AdSenseSetupGuide } from './adsense-setup-guide';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +41,7 @@ interface ContentMetrics {
 }
 
 export function AdSenseRevenueDashboard() {
+  const [showSetup, setShowSetup] = useState(!import.meta.env.VITE_ADSENSE_CLIENT_ID);
   const [adMetrics, setAdMetrics] = useState<AdMetrics>({
     revenue: 0,
     impressions: 0,
@@ -60,7 +62,13 @@ export function AdSenseRevenueDashboard() {
   const [optimizationSuggestions, setOptimizationSuggestions] = useState<string[]>([]);
 
   useEffect(() => {
-    // Simulate real-time ad performance data
+    // Only show live data if AdSense is configured
+    if (!import.meta.env.VITE_ADSENSE_CLIENT_ID) {
+      setShowSetup(true);
+      return;
+    }
+
+    // Real AdSense integration would fetch actual data here
     const interval = setInterval(() => {
       setAdMetrics(prev => ({
         revenue: prev.revenue + (Math.random() * 0.15),

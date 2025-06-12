@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface AdSenseAdProps {
   adSlot: string;
-  adFormat?: 'auto' | 'rectangle' | 'vertical' | 'horizontal';
+  adFormat?: 'auto' | 'rectangle' | 'vertical' | 'horizontal' | 'leaderboard' | 'skyscraper';
   fullWidthResponsive?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -22,17 +22,91 @@ export function AdSenseAd({
   style 
 }: AdSenseAdProps) {
   const isAdLoaded = useRef(false);
+  const [isDemo, setIsDemo] = useState(!import.meta.env.VITE_ADSENSE_CLIENT_ID);
 
   useEffect(() => {
-    if (!isAdLoaded.current) {
+    if (!isAdLoaded.current && import.meta.env.VITE_ADSENSE_CLIENT_ID) {
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
         isAdLoaded.current = true;
+        setIsDemo(false);
       } catch (error) {
         console.error('AdSense error:', error);
+        setIsDemo(true);
       }
     }
   }, []);
+
+  // Demo mode - shows realistic ad placeholders
+  if (isDemo) {
+    const getAdContent = () => {
+      const adTypes = {
+        'destination-header': {
+          title: 'Book Your Tokyo Hotel',
+          description: 'Save up to 40% on luxury hotels in Tokyo',
+          cta: 'Book Now',
+          advertiser: 'Booking.com'
+        },
+        'restaurant-sidebar': {
+          title: 'Tokyo Food Tours',
+          description: 'Authentic local cuisine experiences',
+          cta: 'Explore Tours',
+          advertiser: 'Viator'
+        },
+        'itinerary-content': {
+          title: 'Travel Insurance',
+          description: 'Protect your trip with comprehensive coverage',
+          cta: 'Get Quote',
+          advertiser: 'World Nomads'
+        }
+      };
+      
+      return adTypes[adSlot as keyof typeof adTypes] || {
+        title: 'Travel Deals',
+        description: 'Exclusive offers for your next adventure',
+        cta: 'Learn More',
+        advertiser: 'TravelAd'
+      };
+    };
+
+    const adContent = getAdContent();
+    const adHeight = adFormat === 'leaderboard' ? '90px' : adFormat === 'skyscraper' ? '600px' : '250px';
+
+    return (
+      <div className={`adsense-demo-container ${className || ''}`} style={{ ...style, minHeight: adHeight }}>
+        <div className="bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex items-center justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-2 py-1 rounded">
+                Ad
+              </span>
+              <span className="text-xs text-gray-500">{adContent.advertiser}</span>
+            </div>
+            <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+              {adContent.title}
+            </h4>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+              {adContent.description}
+            </p>
+            <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium transition-colors">
+              {adContent.cta}
+            </button>
+          </div>
+          {adFormat !== 'leaderboard' && (
+            <div className="ml-4 w-20 h-20 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+              <span className="text-xs text-gray-500">Logo</span>
+            </div>
+          )}
+        </div>
+        
+        <div className="text-center mt-2">
+          <span className="text-xs text-gray-400">
+            Demo AdSense Placement - Slot: {adSlot}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`adsense-container ${className || ''}`} style={style}>
