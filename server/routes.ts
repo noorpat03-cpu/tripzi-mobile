@@ -10,6 +10,7 @@ import { travelAgent } from "./travel-agent";
 import { sendTravelPlanEmail } from "./email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
+import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 
 import express from "express";
 import path from "path";
@@ -967,6 +968,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to generate recommendations" });
     }
   });
+
+  // AdSense Performance Tracking
+  app.post("/api/adsense/track", trackAdPerformance);
+  
+  // Content Analytics for Ad Optimization
+  app.post("/api/adsense/analyze", analyzeContent);
 
   // Mount affiliate tracking routes
   app.use(affiliateTracking);
