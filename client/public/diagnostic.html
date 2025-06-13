@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purvice Diagnostic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e293b, #1e40af);
+            color: white;
+            min-height: 100vh;
+        }
+        .status { 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-radius: 8px; 
+            border-left: 4px solid;
+        }
+        .success { 
+            background: rgba(16, 185, 129, 0.2); 
+            border-color: #10b981; 
+        }
+        .error { 
+            background: rgba(239, 68, 68, 0.2); 
+            border-color: #ef4444; 
+        }
+        .warning { 
+            background: rgba(245, 158, 11, 0.2); 
+            border-color: #f59e0b; 
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #2563eb; }
+        .code {
+            background: #374151;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Purvice Loading Diagnostic</h1>
+    
+    <div id="results"></div>
+    
+    <div style="margin-top: 30px;">
+        <button onclick="runDiagnostics()">Run Full Diagnostics</button>
+        <button onclick="clearAllCache()">Clear All Cache</button>
+        <button onclick="testMainApp()">Test Main App</button>
+        <button onclick="window.location.href='/'">Go to Main Site</button>
+    </div>
+
+    <div class="code">
+        <strong>Manual Debug Steps:</strong><br>
+        1. Open Chrome DevTools (F12)<br>
+        2. Go to Console tab<br>
+        3. Look for error messages<br>
+        4. Check Network tab for failed requests<br>
+        5. Clear cache and hard refresh (Ctrl+Shift+R)
+    </div>
+
+    <script>
+        function addResult(message, type = 'success') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function runDiagnostics() {
+            clearResults();
+            addResult('🚀 Starting diagnostics...', 'warning');
+
+            // Test 1: Basic JavaScript
+            try {
+                const test = [1,2,3].map(x => x * 2);
+                addResult('✅ JavaScript execution: Working');
+            } catch (e) {
+                addResult('❌ JavaScript execution: Failed - ' + e.message, 'error');
+            }
+
+            // Test 2: DOM manipulation
+            try {
+                const testDiv = document.createElement('div');
+                testDiv.innerHTML = 'Test';
+                addResult('✅ DOM manipulation: Working');
+            } catch (e) {
+                addResult('❌ DOM manipulation: Failed - ' + e.message, 'error');
+            }
+
+            // Test 3: Fetch API
+            try {
+                const response = await fetch('/api/cities');
+                if (response.ok) {
+                    addResult('✅ API connectivity: Working');
+                } else {
+                    addResult('⚠️ API connectivity: HTTP ' + response.status, 'warning');
+                }
+            } catch (e) {
+                addResult('❌ API connectivity: Failed - ' + e.message, 'error');
+            }
+
+            // Test 4: Local Storage
+            try {
+                localStorage.setItem('test', 'value');
+                localStorage.removeItem('test');
+                addResult('✅ Local Storage: Working');
+            } catch (e) {
+                addResult('❌ Local Storage: Failed - ' + e.message, 'error');
+            }
+
+            // Test 5: Console availability
+            try {
+                console.log('Diagnostic test');
+                addResult('✅ Console logging: Working');
+            } catch (e) {
+                addResult('❌ Console logging: Failed - ' + e.message, 'error');
+            }
+
+            // Test 6: Service Worker
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    addResult(`✅ Service Worker: ${registrations.length} registered`);
+                } catch (e) {
+                    addResult('❌ Service Worker: Failed - ' + e.message, 'error');
+                }
+            } else {
+                addResult('⚠️ Service Worker: Not supported', 'warning');
+            }
+
+            // Test 7: Module support
+            try {
+                const moduleTest = await import('data:text/javascript,export default "test"');
+                addResult('✅ ES Modules: Working');
+            } catch (e) {
+                addResult('❌ ES Modules: Failed - ' + e.message, 'error');
+            }
+
+            addResult('🏁 Diagnostics complete!', 'success');
+        }
+
+        async function clearAllCache() {
+            addResult('🧹 Clearing all cache...', 'warning');
+            
+            try {
+                // Clear browser cache
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(
+                        cacheNames.map(cacheName => caches.delete(cacheName))
+                    );
+                    addResult(`✅ Cleared ${cacheNames.length} browser caches`);
+                }
+
+                // Clear local storage
+                localStorage.clear();
+                sessionStorage.clear();
+                addResult('✅ Cleared local and session storage');
+
+                // Clear server cache
+                const response = await fetch('/api/cache/clear', { method: 'POST' });
+                if (response.ok) {
+                    addResult('✅ Cleared server cache');
+                } else {
+                    addResult('⚠️ Server cache clear failed', 'warning');
+                }
+
+                addResult('🎉 All cache cleared! Try refreshing main site.', 'success');
+            } catch (e) {
+                addResult('❌ Cache clear failed: ' + e.message, 'error');
+            }
+        }
+
+        async function testMainApp() {
+            addResult('🧪 Testing main app loading...', 'warning');
+            
+            try {
+                // Test if main script loads
+                const script = document.createElement('script');
+                script.type = 'module';
+                script.src = '/src/main.tsx';
+                
+                script.onload = () => {
+                    addResult('✅ Main script loaded successfully');
+                };
+                
+                script.onerror = (e) => {
+                    addResult('❌ Main script failed to load', 'error');
+                };
+
+                document.head.appendChild(script);
+                
+                setTimeout(() => {
+                    addResult('⏱️ Script load test timeout after 5 seconds', 'warning');
+                }, 5000);
+                
+            } catch (e) {
+                addResult('❌ Main app test failed: ' + e.message, 'error');
+            }
+        }
+
+        // Auto-run on page load
+        window.addEventListener('load', () => {
+            addResult('📄 Diagnostic page loaded successfully', 'success');
+            
+            // Check URL and referrer
+            addResult(`🌐 Current URL: ${window.location.href}`);
+            addResult(`🔗 Referrer: ${document.referrer || 'Direct access'}`);
+            addResult(`👀 User Agent: ${navigator.userAgent}`);
+        });
+    </script>
+</body>
+</html>
