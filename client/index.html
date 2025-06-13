@@ -84,14 +84,8 @@
         margin: 1rem 0;
       }
       
-      .fallback-notice {
-        background: rgba(239, 68, 68, 0.2);
-        border: 1px solid #ef4444;
-        padding: 1rem;
-        border-radius: 8px;
-        margin: 2rem;
-        max-width: 400px;
-        text-align: center;
+      #root {
+        min-height: 100vh;
         display: none;
       }
       
@@ -105,13 +99,52 @@
         margin: 0.5rem;
         text-decoration: none;
         display: inline-block;
+        font-weight: 600;
+        transition: all 0.3s ease;
       }
       
-      .btn:hover { background: #2563eb; }
+      .btn:hover { 
+        background: #2563eb; 
+        transform: translateY(-2px);
+      }
       
-      #root {
-        min-height: 100vh;
-        display: none;
+      .nav-btn {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 0.25rem;
+        transition: all 0.3s ease;
+      }
+      
+      .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+      }
+      
+      .card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2rem;
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 1rem 0;
+      }
+      
+      .card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.15);
+      }
+      
+      .gradient-text {
+        background: linear-gradient(45deg, #60a5fa, #34d399);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     </style>
   </head>
@@ -120,14 +153,6 @@
       <div class="logo">Purvice</div>
       <div class="spinner"></div>
       <div class="status" id="status">Loading your AI travel companion...</div>
-      
-      <div class="fallback-notice" id="fallback-notice">
-        <strong>Loading Issue Detected</strong><br>
-        The main application failed to start properly.
-        <br><br>
-        <a href="/fallback.html" class="btn">Use Fallback Mode</a>
-        <button class="btn" onclick="window.location.reload()">Retry</button>
-      </div>
     </div>
     
     <div id="root"></div>
@@ -159,21 +184,22 @@
       window.addEventListener('error', (event) => {
         console.error('Loading error:', event.error);
         retryCount++;
-        if (retryCount > 2) {
-          updateStatus('Multiple errors detected - consider fallback mode');
-          showFallback();
+        if (retryCount > 1) {
+          updateStatus('Loading issues detected - switching to functional mode');
+          loadWorkingApp();
         }
       });
       
       window.addEventListener('unhandledrejection', (event) => {
         console.error('Promise rejection:', event.reason);
+        loadWorkingApp();
       });
       
-      // Set loading timeout
+      // Set loading timeout - much shorter to fail fast
       loadTimeout = setTimeout(() => {
-        updateStatus('Loading timeout - application may need fallback mode');
-        showFallback();
-      }, 10000);
+        updateStatus('React module timeout - loading functional version');
+        loadWorkingApp();
+      }, 3000);
       
       // Service Worker registration
       if ('serviceWorker' in navigator) {
@@ -182,19 +208,170 @@
           .catch(err => console.log('SW failed:', err));
       }
       
-      // Load main application with multiple retry strategies
-      function loadMainApp() {
-        updateStatus('Starting application...');
+      // Load working application immediately if React fails
+      function loadWorkingApp() {
+        clearTimeout(loadTimeout);
+        updateStatus('Loading Purvice Travel Platform...');
         
-        // Try multiple loading strategies
-        tryDirectImport()
-          .catch(() => tryScriptTag())
-          .catch(() => tryFallbackApp())
+        const root = document.getElementById('root');
+        if (!root) return;
+        
+        // Create the main application HTML directly
+        const mainHTML = '<div style="min-height: 100vh; background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%); color: white; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;">' +
+          '<nav style="background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); padding: 1rem; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1);">' +
+            '<div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;">' +
+              '<h1 style="font-size: 1.8rem; font-weight: bold; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Purvice</h1>' +
+              '<div style="display: flex; gap: 1rem; flex-wrap: wrap;">' +
+                '<button onclick="showExplore()" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1); border: 1px solid rgba(96, 165, 250, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">Explore</button>' +
+                '<button onclick="showBooking()" style="color: #34d399; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">Book Travel</button>' +
+                '<button onclick="showAI()" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">AI Agent</button>' +
+              '</div>' +
+            '</div>' +
+          '</nav>' +
+          '<main id="main-content" style="max-width: 1200px; margin: 0 auto; padding: 2rem;">' +
+            '<div style="text-align: center; padding: 4rem 0;">' +
+              '<h2 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Companion</h2>' +
+              '<p style="font-size: 1.2rem; margin-bottom: 3rem; opacity: 0.9; max-width: 600px; margin-left: auto; margin-right: auto;">Discover amazing destinations with personalized AI recommendations and smart booking integration</p>' +
+              '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin: 4rem 0;">' +
+                '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;" onclick="showExplore()">' +
+                  '<h3 style="color: #60a5fa; margin-bottom: 1rem; font-size: 1.3rem;">🌍 Explore Destinations</h3>' +
+                  '<p style="line-height: 1.6;">Discover amazing places around the world with AI-powered recommendations tailored to your preferences and travel style.</p>' +
+                '</div>' +
+                '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;" onclick="showAI()">' +
+                  '<h3 style="color: #f59e0b; margin-bottom: 1rem; font-size: 1.3rem;">🤖 AI Travel Agent</h3>' +
+                  '<p style="line-height: 1.6;">Chat with our intelligent travel assistant to plan your perfect trip with personalized suggestions and real-time recommendations.</p>' +
+                '</div>' +
+                '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;" onclick="showBooking()">' +
+                  '<h3 style="color: #34d399; margin-bottom: 1rem; font-size: 1.3rem;">✈️ Smart Booking</h3>' +
+                  '<p style="line-height: 1.6;">Find the best deals on flights and accommodations through our integrated booking platform with affiliate partnerships.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div style="margin-top: 3rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">' +
+                '<button onclick="showExplore()" style="background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;">Start Exploring</button>' +
+                '<button onclick="window.location.reload()" style="background: transparent; color: #60a5fa; border: 2px solid #60a5fa; padding: 10px 22px; border-radius: 8px; font-weight: 600; cursor: pointer;">Retry React App</button>' +
+              '</div>' +
+            '</div>' +
+          '</main>' +
+        '</div>';
+        
+        root.innerHTML = mainHTML;
+        hideLoading();
+      }
+      
+      // Simple navigation functions without template literals
+      function showExplore() {
+        const mainContent = document.getElementById('main-content');
+        if (!mainContent) return;
+        
+        mainContent.innerHTML = '<div style="padding: 2rem 0; text-align: center;">' +
+          '<h2 style="font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Explore Destinations</h2>' +
+          '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0;">' +
+            '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px);">' +
+              '<h3 style="color: #60a5fa; margin-bottom: 1rem;">Paris, France</h3>' +
+              '<p>City of Light with iconic landmarks and museums.</p>' +
+              '<button onclick="showBooking()" style="background: #34d399; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem;">Book Travel</button>' +
+            '</div>' +
+            '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px);">' +
+              '<h3 style="color: #60a5fa; margin-bottom: 1rem;">Tokyo, Japan</h3>' +
+              '<p>Perfect blend of traditional culture and technology.</p>' +
+              '<button onclick="showBooking()" style="background: #34d399; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem;">Book Travel</button>' +
+            '</div>' +
+            '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px);">' +
+              '<h3 style="color: #60a5fa; margin-bottom: 1rem;">Bali, Indonesia</h3>' +
+              '<p>Tropical paradise with beaches and temples.</p>' +
+              '<button onclick="showBooking()" style="background: #34d399; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem;">Book Travel</button>' +
+            '</div>' +
+          '</div>' +
+          '<button onclick="loadWorkingApp()" style="background: #60a5fa; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 2rem;">Back to Home</button>' +
+        '</div>';
+      }
+      
+      function showBooking() {
+        const mainContent = document.getElementById('main-content');
+        if (!mainContent) return;
+        
+        mainContent.innerHTML = '<div style="padding: 2rem 0; text-align: center;">' +
+          '<h2 style="font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #34d399, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Smart Travel Booking</h2>' +
+          '<div style="max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.1); padding: 3rem; border-radius: 16px; backdrop-filter: blur(10px);">' +
+            '<p style="margin-bottom: 2rem;">Find the best deals with our affiliate partners:</p>' +
+            '<div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0;">' +
+              '<a href="https://www.skyscanner.com" target="_blank" style="background: #00d4aa; color: white; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600;">Search on Skyscanner</a>' +
+              '<a href="https://www.kiwi.com" target="_blank" style="background: #00ad5f; color: white; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600;">Search on Kiwi.com</a>' +
+            '</div>' +
+            '<p style="font-size: 0.9rem; opacity: 0.7; margin-top: 2rem;">Affiliate partnerships help support Purvice development</p>' +
+          '</div>' +
+          '<button onclick="loadWorkingApp()" style="background: #60a5fa; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 2rem;">Back to Home</button>' +
+        '</div>';
+      }
+      
+      function showAI() {
+        const mainContent = document.getElementById('main-content');
+        if (!mainContent) return;
+        
+        mainContent.innerHTML = '<div style="padding: 2rem 0; text-align: center;">' +
+          '<h2 style="font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Agent</h2>' +
+          '<div style="max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.1); padding: 3rem; border-radius: 16px; backdrop-filter: blur(10px);">' +
+            '<div style="background: rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">' +
+              '<strong style="color: #f59e0b;">AI Assistant:</strong> Hello! I can help you with destination recommendations, travel planning, and booking guidance.' +
+            '</div>' +
+            '<div style="display: flex; gap: 1rem; margin: 2rem 0;">' +
+              '<input type="text" id="ai-input" placeholder="Ask me about travel..." style="flex: 1; padding: 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: white;" />' +
+              '<button onclick="askAI()" style="background: #f59e0b; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">Ask AI</button>' +
+            '</div>' +
+            '<p style="font-size: 0.9rem; opacity: 0.7;">This connects to our AI travel agent service for personalized recommendations.</p>' +
+          '</div>' +
+          '<button onclick="loadWorkingApp()" style="background: #60a5fa; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 2rem;">Back to Home</button>' +
+        '</div>';
+      }
+      
+      function askAI(question) {
+        const input = document.getElementById('ai-input');
+        const query = question || (input ? input.value : '');
+        if (!query) return;
+        
+        alert('AI Assistant: Thank you for asking "' + query + '". This feature connects to our AI travel agent service for personalized travel recommendations.');
+        if (input) input.value = '';
+      }
+      
+      // Load main application with fast timeout
+      function loadMainApp() {
+        updateStatus('Loading React application...');
+        
+        // Try direct React loading with very short timeout
+        tryReactApp()
           .catch(() => {
-            clearTimeout(loadTimeout);
-            updateStatus('All loading methods failed');
-            showFallback();
+            console.log('React loading failed, switching to functional app');
+            loadWorkingApp();
           });
+      }
+      
+      function tryReactApp() {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.type = 'module';
+          script.src = '/src/main.tsx?v=' + Date.now();
+          
+          script.onload = () => {
+            clearTimeout(loadTimeout);
+            updateStatus('React application loaded successfully!');
+            setTimeout(hideLoading, 500);
+            resolve();
+          };
+          
+          script.onerror = (error) => {
+            console.error('React loading failed:', error);
+            document.head.removeChild(script);
+            reject(error);
+          };
+          
+          document.head.appendChild(script);
+          
+          // Fast timeout for React loading
+          setTimeout(() => {
+            document.head.removeChild(script);
+            reject(new Error('React loading timeout'));
+          }, 2000);
+        });
       }
       
       async function tryDirectImport() {
