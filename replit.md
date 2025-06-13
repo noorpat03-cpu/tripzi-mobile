@@ -1,0 +1,115 @@
+# Purvice Travel Platform
+
+## Overview
+
+Purvice is a comprehensive AI-powered travel companion platform that helps users discover destinations, plan trips, and make bookings. The application combines travel discovery features with AI-driven recommendations, affiliate marketing integration, and monetization through booking partnerships and advertising.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized builds
+- **Styling**: Tailwind CSS with custom Netflix-inspired dark theme
+- **UI Components**: Radix UI components with shadcn/ui styling
+- **State Management**: TanStack React Query for server state, React hooks for local state
+- **Routing**: Wouter for lightweight client-side routing
+- **PWA Support**: Progressive Web App capabilities with service worker and manifest
+
+### Backend Architecture
+- **Runtime**: Node.js 20 with TypeScript
+- **Framework**: Express.js with RESTful API design
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **AI Integration**: Anthropic Claude API for travel planning and recommendations
+- **Email Service**: SendGrid for travel plan delivery
+- **Development**: tsx for TypeScript execution in development
+
+### Database Schema
+- **Cities**: Core city data with geographic, cultural, and practical information
+- **Destinations**: Tourist attractions and points of interest linked to cities
+- **Restaurants**: Dining recommendations with ratings and cuisine types
+- **User Preferences**: Personalized travel preferences and settings
+- **Itineraries**: Custom travel plans and saved trips
+- **Travel Memories**: User-generated content and experiences
+- **Memory Comments/Likes**: Social features for community engagement
+
+## Key Components
+
+### Travel Discovery System
+- Global city database with 80+ destinations
+- Real-time weather and timezone information
+- Currency conversion and exchange rates
+- Multi-language translation support
+- Comprehensive destination and restaurant databases
+
+### AI Travel Agent
+- Claude-powered conversational travel planning
+- Multi-language support (12+ languages)
+- PDF export of travel plans
+- Email delivery of itineraries
+- Personalized recommendations based on user preferences
+
+### Monetization Framework
+- **Affiliate Programs**: Booking.com, Expedia, Skyscanner integration
+- **Revenue Tracking**: Click tracking and commission monitoring
+- **AdSense Integration**: Optimized ad placement and performance tracking
+- **Booking Widgets**: Seamless integration with travel booking platforms
+
+### Progressive Web App Features
+- Installable mobile app experience
+- Offline capability through service worker
+- Push notifications for travel updates
+- Responsive design optimized for mobile and desktop
+
+## Data Flow
+
+1. **User Interaction**: Users browse cities, interact with AI agent, or use booking widgets
+2. **API Processing**: Express server handles requests, queries database, or calls external APIs
+3. **AI Processing**: Travel agent requests are processed through Anthropic Claude API
+4. **Data Storage**: User preferences, itineraries, and memories stored in PostgreSQL
+5. **External Integrations**: Real-time data from weather APIs, currency services, and booking platforms
+6. **Response Delivery**: JSON responses for UI updates, PDF generation for exports, email delivery for plans
+
+## External Dependencies
+
+### Core Services
+- **Database**: PostgreSQL (Neon serverless)
+- **AI Provider**: Anthropic Claude API
+- **Email Service**: SendGrid
+- **Maps/Places**: Google Places API (for city validation)
+
+### Travel Data APIs
+- **Weather**: OpenMeteo API (no key required)
+- **Currency**: Exchange rate APIs
+- **Booking Partners**: Booking.com, Expedia affiliate APIs
+
+### Frontend Libraries
+- **React**: ^18.x with hooks and context
+- **TanStack Query**: ^5.x for server state management
+- **Radix UI**: Comprehensive component library
+- **Tailwind CSS**: Utility-first styling
+- **jsPDF**: Client-side PDF generation
+
+## Deployment Strategy
+
+### Development Environment
+- **Replit Integration**: Full development environment with PostgreSQL support
+- **Hot Reload**: Vite HMR for instant feedback during development
+- **Environment Variables**: Secure API key management
+
+### Production Build
+- **Build Process**: Vite builds client, esbuild bundles server
+- **Static Assets**: Optimized and versioned static file serving
+- **Database Migrations**: Drizzle migrations for schema changes
+
+### Hosting Requirements
+- **Node.js 20+**: For ES modules and latest features
+- **PostgreSQL 16**: Database with connection pooling
+- **Environment Variables**: API keys for external services
+- **HTTPS**: Required for PWA features and secure API calls
+
+## Changelog
+- June 13, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
