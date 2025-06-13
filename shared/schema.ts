@@ -1,6 +1,40 @@
-import { pgTable, text, serial, integer, boolean, real, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { 
+  pgTable, 
+  text, 
+  varchar,
+  serial, 
+  integer, 
+  boolean, 
+  real, 
+  timestamp, 
+  jsonb,
+  index 
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table for Replit Auth
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
 export const cities = pgTable("cities", {
   id: serial("id").primaryKey(),
@@ -145,6 +179,10 @@ export const insertTravelMemorySchema = createInsertSchema(travelMemories).omit(
 export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit({ id: true, createdAt: true });
 export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
 
+// Replit Auth schemas
+export const insertUserSchema = createInsertSchema(users);
+export const upsertUserSchema = insertUserSchema.omit({ createdAt: true, updatedAt: true });
+
 // Types
 export type City = typeof cities.$inferSelect;
 export type Destination = typeof destinations.$inferSelect;
@@ -167,3 +205,5 @@ export type InsertTranslation = z.infer<typeof insertTranslationSchema>;
 export type InsertTravelMemory = z.infer<typeof insertTravelMemorySchema>;
 export type InsertMemoryComment = z.infer<typeof insertMemoryCommentSchema>;
 export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;
+export type UpsertUser = z.infer<typeof upsertUserSchema>;
+export type User = typeof users.$inferSelect;
