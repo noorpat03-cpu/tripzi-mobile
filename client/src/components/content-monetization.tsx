@@ -157,29 +157,8 @@ function ContentAdSection({ section, cityName }: { section: ContentSection; city
         {section.adPlacement === 'middle' && (
           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 my-4">
             <div className="text-center text-sm text-gray-500 mb-2">Advertisement</div>
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">
-                      Sponsored
-                    </span>
-                    <span className="text-xs text-gray-500">GetYourGuide</span>
-                  </div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
-                    Skip-the-Line Tours in {cityName}
-                  </h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-                    Book premium guided experiences with instant confirmation
-                  </p>
-                  <button className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm font-medium transition-colors">
-                    Browse Tours
-                  </button>
-                </div>
-                <div className="ml-4 w-16 h-16 bg-purple-100 dark:bg-purple-800 rounded flex items-center justify-center">
-                  <span className="text-xs text-purple-600 dark:text-purple-300">🎯</span>
-                </div>
-              </div>
+            <div style={{ minHeight: '200px' }} className="bg-white dark:bg-gray-700 rounded border-2 border-dashed border-gray-300 flex items-center justify-center">
+              <span className="text-gray-400">AdSense Content Ad</span>
             </div>
           </div>
         )}
@@ -222,29 +201,8 @@ function RevenueOptimizedSidebar({ cityName }: { cityName: string }) {
       <Card>
         <CardContent className="p-4">
           <div className="text-center text-sm text-gray-500 mb-2">Sponsored</div>
-          <div className="bg-gradient-to-b from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-            <div className="text-center space-y-3">
-              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-800 rounded-full mx-auto flex items-center justify-center">
-                <span className="text-2xl">✈️</span>
-              </div>
-              <div>
-                <div className="flex items-center justify-center gap-2 mb-2">
-                  <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">
-                    Travel Deal
-                  </span>
-                </div>
-                <h4 className="font-semibold text-gray-900 dark:text-white mb-2">
-                  Save 25% on {cityName} Hotels
-                </h4>
-                <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                  Exclusive rates at premium properties. Limited time offer for verified travelers.
-                </p>
-                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium transition-colors">
-                  View Deals
-                </button>
-                <p className="text-xs text-gray-500 mt-2">Expires in 2 days</p>
-              </div>
-            </div>
+          <div style={{ minHeight: '300px' }} className="bg-gray-50 dark:bg-gray-800 rounded border-2 border-dashed border-gray-300 flex items-center justify-center">
+            <span className="text-gray-400">AdSense Sidebar Ad</span>
           </div>
         </CardContent>
       </Card>

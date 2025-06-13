@@ -1,59 +1,26 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { useAuth } from "@/hooks/useAuth";
-import Landing from "@/pages/Landing";
-import Home from "@/pages/Home";
-import Booking from "@/pages/Booking";
-import Destinations from "@/pages/Destinations";
-import NotFound from "@/pages/NotFound";
-import AIAgent from "@/pages/AIAgent";
-import Navigation from "@/components/Navigation";
-import LoadingSpinner from "@/components/LoadingSpinner";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
-
-function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
-      {isAuthenticated && <Navigation />}
-      
-      <Switch>
-        {!isAuthenticated ? (
-          <Route path="/" component={Landing} />
-        ) : (
-          <>
-            <Route path="/" component={Home} />
-            <Route path="/destinations" component={Destinations} />
-            <Route path="/booking" component={Booking} />
-            <Route path="/ai-agent" component={AIAgent} />
-          </>
-        )}
-        <Route component={NotFound} />
-      </Switch>
-      
-      <Toaster />
-    </div>
-  );
-}
+import Home from "./pages/home";
+import Explore from "./pages/explore";
+import AITravelAgent from "./pages/ai-travel-agent";
+import Monetization from "./pages/monetization";
+import NotFound from "./pages/not-found";
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/explore" component={Explore} />
+          <Route path="/ai-travel-agent" component={AITravelAgent} />
+          <Route path="/monetization" component={Monetization} />
+          <Route component={NotFound} />
+        </Switch>
+        <Toaster />
+      </div>
     </QueryClientProvider>
   );
 }
