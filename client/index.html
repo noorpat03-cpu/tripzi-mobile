@@ -2,128 +2,99 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/icons/icon-192x192.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Purvice - AI Travel Companion</title>
-    <meta name="description" content="Discover amazing destinations with Purvice, your AI-powered travel companion. Get personalized recommendations, real-time weather, and smart travel planning." />
-    
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#1e40af" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Purvice" />
-    
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Purvice - AI Travel Companion" />
-    <meta property="og:description" content="Discover amazing destinations with AI-powered travel recommendations" />
-    <meta property="og:image" content="/icons/icon-512x512.png" />
-    
-    <!-- Preconnect to improve loading -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="/manifest.json" />
-    
-    <!-- Apple Icons -->
-    <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png" />
-    
     <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
-        margin: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%);
         color: white;
         min-height: 100vh;
       }
-      
-      #loading-screen {
-        position: fixed;
+      .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+      .nav {
+        background: rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+        padding: 1rem 0;
+        position: sticky;
         top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
+        z-index: 100;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+      .nav-content {
         display: flex;
         align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        z-index: 9999;
-        background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%);
+        justify-content: space-between;
+        flex-wrap: wrap;
       }
-      
       .logo {
-        font-size: 3rem;
+        font-size: 1.8rem;
         font-weight: bold;
         background: linear-gradient(45deg, #60a5fa, #34d399);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
-        margin-bottom: 2rem;
       }
-      
-      .spinner {
-        width: 40px;
-        height: 40px;
-        border: 3px solid rgba(255, 255, 255, 0.3);
-        border-top: 3px solid #60a5fa;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin-bottom: 1rem;
+      .nav-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
       }
-      
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-      
-      .status {
-        color: #94a3b8;
-        text-align: center;
-        margin: 1rem 0;
-      }
-      
-      #root {
-        min-height: 100vh;
-        display: none;
-      }
-      
       .btn {
         background: #3b82f6;
         color: white;
         border: none;
-        padding: 10px 20px;
+        padding: 0.75rem 1.5rem;
         border-radius: 6px;
         cursor: pointer;
-        margin: 0.5rem;
+        font-weight: 600;
         text-decoration: none;
         display: inline-block;
-        font-weight: 600;
         transition: all 0.3s ease;
+        font-size: 0.9rem;
       }
-      
-      .btn:hover { 
-        background: #2563eb; 
+      .btn:hover {
+        background: #2563eb;
         transform: translateY(-2px);
       }
-      
       .nav-btn {
-        color: white;
         background: rgba(255, 255, 255, 0.1);
         border: 1px solid rgba(255, 255, 255, 0.3);
         padding: 0.5rem 1rem;
-        border-radius: 6px;
-        cursor: pointer;
-        margin: 0.25rem;
-        transition: all 0.3s ease;
+        font-size: 0.9rem;
       }
-      
       .nav-btn:hover {
         background: rgba(255, 255, 255, 0.2);
-        transform: translateY(-1px);
       }
-      
+      .main { padding: 2rem 0; }
+      .hero {
+        text-align: center;
+        padding: 4rem 0;
+      }
+      .hero h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(45deg, #60a5fa, #34d399);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .hero p {
+        font-size: 1.2rem;
+        margin-bottom: 3rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        margin: 4rem 0;
+      }
       .card {
         background: rgba(255, 255, 255, 0.1);
         padding: 2rem;
@@ -132,564 +103,281 @@
         border: 1px solid rgba(255, 255, 255, 0.2);
         cursor: pointer;
         transition: all 0.3s ease;
-        margin: 1rem 0;
       }
-      
       .card:hover {
         transform: translateY(-5px);
         background: rgba(255, 255, 255, 0.15);
       }
-      
-      .gradient-text {
-        background: linear-gradient(45deg, #60a5fa, #34d399);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+      .card h3 {
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+      }
+      .card p {
+        line-height: 1.6;
+        margin-bottom: 1rem;
+      }
+      .hero-buttons {
+        margin-top: 3rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .content {
+        padding: 2rem 0;
+        display: none;
+      }
+      .content.active {
+        display: block;
+      }
+      .back-btn {
+        margin-bottom: 2rem;
+      }
+      .booking-links {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 2rem 0;
+      }
+      .booking-link {
+        background: #34d399;
+        color: white;
+        text-decoration: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+      .booking-link:hover {
+        background: #059669;
+        transform: translateY(-2px);
+      }
+      .ai-chat {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2rem;
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .ai-input {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+      }
+      .ai-input input {
+        flex: 1;
+        min-width: 300px;
+        padding: 12px;
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 8px;
+        background: rgba(255,255,255,0.1);
+        color: white;
+        font-size: 1rem;
+      }
+      .ai-input input::placeholder {
+        color: rgba(255,255,255,0.7);
+      }
+      @media (max-width: 768px) {
+        .hero h1 { font-size: 2rem; }
+        .hero p { font-size: 1rem; }
+        .nav-content { flex-direction: column; gap: 1rem; }
+        .hero-buttons { flex-direction: column; align-items: center; }
+        .cards { grid-template-columns: 1fr; }
       }
     </style>
   </head>
   <body>
-    <div id="loading-screen">
-      <div class="logo">Purvice</div>
-      <div class="spinner"></div>
-      <div class="status" id="status">Loading your AI travel companion...</div>
-    </div>
-    
-    <div id="root"></div>
-    
-    <script>
-      let loadTimeout;
-      
-      function updateStatus(message) {
-        const statusEl = document.getElementById('status');
-        if (statusEl) statusEl.textContent = message;
-      }
-      
-      function hideLoading() {
-        const loadingEl = document.getElementById('loading-screen');
-        const rootEl = document.getElementById('root');
-        if (loadingEl) loadingEl.style.display = 'none';
-        if (rootEl) rootEl.style.display = 'block';
-      }
-      
-      // Load working application
-      function loadWorkingApp() {
-        updateStatus('Loading Purvice Travel Platform...');
-        
-        const root = document.getElementById('root');
-        if (!root) return;
-        
-        const mainHTML = 
-          '<div style="min-height: 100vh; background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%); color: white; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;">' +
-            '<nav style="background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); padding: 1rem; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1);">' +
-              '<div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">' +
-                '<h1 style="font-size: 1.8rem; font-weight: bold; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Purvice</h1>' +
-                '<div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">' +
-                  '<button onclick="showExplore()" class="nav-btn">🌍 Explore</button>' +
-                  '<button onclick="showBooking()" class="nav-btn">✈️ Book Travel</button>' +
-                  '<button onclick="showAI()" class="nav-btn">🤖 AI Agent</button>' +
-                '</div>' +
-              '</div>' +
-            '</nav>' +
-            '<main id="main-content" style="max-width: 1200px; margin: 0 auto; padding: 2rem;">' +
-              '<div style="text-align: center; padding: 4rem 0;">' +
-                '<h2 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Companion</h2>' +
-                '<p style="font-size: 1.2rem; margin-bottom: 3rem; opacity: 0.9; max-width: 600px; margin-left: auto; margin-right: auto;">Discover amazing destinations with personalized AI recommendations and smart booking integration</p>' +
-                '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin: 4rem 0;">' +
-                  '<div class="card" onclick="showExplore()">' +
-                    '<h3 style="color: #60a5fa; margin-bottom: 1rem; font-size: 1.3rem;">🌍 Explore Destinations</h3>' +
-                    '<p style="line-height: 1.6;">Discover amazing places around the world with AI-powered recommendations tailored to your preferences and travel style.</p>' +
-                  '</div>' +
-                  '<div class="card" onclick="showAI()">' +
-                    '<h3 style="color: #f59e0b; margin-bottom: 1rem; font-size: 1.3rem;">🤖 AI Travel Agent</h3>' +
-                    '<p style="line-height: 1.6;">Chat with our intelligent travel assistant to plan your perfect trip with personalized suggestions and real-time recommendations.</p>' +
-                  '</div>' +
-                  '<div class="card" onclick="showBooking()">' +
-                    '<h3 style="color: #34d399; margin-bottom: 1rem; font-size: 1.3rem;">✈️ Smart Booking</h3>' +
-                    '<p style="line-height: 1.6;">Find the best deals on flights and accommodations through our integrated booking platform with affiliate partnerships.</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div style="margin-top: 3rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">' +
-                  '<button onclick="showExplore()" class="btn">Start Exploring</button>' +
-                  '<button onclick="window.location.reload()" style="background: transparent; color: #60a5fa; border: 2px solid #60a5fa;" class="btn">Retry React App</button>' +
-                '</div>' +
-              '</div>' +
-            '</main>' +
-          '</div>';
-        
-        root.innerHTML = mainHTML;
-        hideLoading();
-      }
-      
-      // Navigation functions
-      function showExplore() {
-        const mainContent = document.getElementById('main-content');
-        if (!mainContent) return;
-        
-        mainContent.innerHTML = 
-          '<div style="padding: 2rem 0;">' +
-            '<div style="text-align: center; margin-bottom: 3rem;">' +
-              '<h2 class="gradient-text" style="font-size: 2.5rem; margin-bottom: 1rem;">Explore Destinations</h2>' +
-              '<p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Discover amazing places around the world with AI-powered recommendations</p>' +
-            '</div>' +
-            '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 3rem 0;">' +
-              '<div class="card">' +
-                '<h3 style="color: #60a5fa; margin-bottom: 1rem;">🗼 Paris, France</h3>' +
-                '<p style="line-height: 1.6; margin-bottom: 1rem;">The City of Light awaits with its iconic landmarks, world-class museums, and romantic atmosphere. Perfect for art lovers and culture enthusiasts.</p>' +
-                '<button onclick="showBooking()" class="btn" style="background: #34d399;">Book Travel</button>' +
-              '</div>' +
-              '<div class="card">' +
-                '<h3 style="color: #60a5fa; margin-bottom: 1rem;">🏔️ Tokyo, Japan</h3>' +
-                '<p style="line-height: 1.6; margin-bottom: 1rem;">Experience the perfect blend of traditional culture and cutting-edge technology in Japan\'s vibrant capital city.</p>' +
-                '<button onclick="showBooking()" class="btn" style="background: #34d399;">Book Travel</button>' +
-              '</div>' +
-              '<div class="card">' +
-                '<h3 style="color: #60a5fa; margin-bottom: 1rem;">🏖️ Bali, Indonesia</h3>' +
-                '<p style="line-height: 1.6; margin-bottom: 1rem;">Tropical paradise with stunning beaches, ancient temples, and rich cultural heritage. Ideal for relaxation and adventure.</p>' +
-                '<button onclick="showBooking()" class="btn" style="background: #34d399;">Book Travel</button>' +
-              '</div>' +
-            '</div>' +
-            '<div style="text-align: center; margin-top: 3rem;">' +
-              '<button onclick="showAI()" class="btn" style="background: #f59e0b;">Get AI Recommendations</button>' +
-              '<button onclick="loadWorkingApp()" class="btn">Back to Home</button>' +
-            '</div>' +
-          '</div>';
-      }
-      
-      function showBooking() {
-        const mainContent = document.getElementById('main-content');
-        if (!mainContent) return;
-        
-        mainContent.innerHTML = 
-          '<div style="padding: 2rem 0;">' +
-            '<div style="text-align: center; margin-bottom: 3rem;">' +
-              '<h2 style="font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(45deg, #34d399, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Smart Travel Booking</h2>' +
-              '<p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Find the best deals on flights and accommodations with our affiliate partners</p>' +
-            '</div>' +
-            '<div style="max-width: 800px; margin: 0 auto;">' +
-              '<div class="card" style="padding: 3rem;">' +
-                '<h3 style="color: #34d399; margin-bottom: 2rem; text-align: center;">Flight Search Partners</h3>' +
-                '<p style="margin-bottom: 2rem; text-align: center;">Compare prices and find the best deals:</p>' +
-                '<div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0;">' +
-                  '<a href="https://www.skyscanner.com" target="_blank" style="background: #00d4aa; color: white; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; display: inline-block;">🔍 Search on Skyscanner</a>' +
-                  '<a href="https://www.kiwi.com" target="_blank" style="background: #00ad5f; color: white; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; display: inline-block;">✈️ Search on Kiwi.com</a>' +
-                '</div>' +
-                '<div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.2);">' +
-                  '<p style="font-size: 0.9rem; opacity: 0.7;">Affiliate partnerships help support Purvice development</p>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div style="text-align: center; margin-top: 3rem;">' +
-              '<button onclick="showExplore()" class="btn">Explore Destinations</button>' +
-              '<button onclick="loadWorkingApp()" class="btn">Back to Home</button>' +
-            '</div>' +
-          '</div>';
-      }
-      
-      function showAI() {
-        const mainContent = document.getElementById('main-content');
-        if (!mainContent) return;
-        
-        mainContent.innerHTML = 
-          '<div style="padding: 2rem 0;">' +
-            '<div style="text-align: center; margin-bottom: 3rem;">' +
-              '<h2 style="font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(45deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Agent</h2>' +
-              '<p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Chat with our intelligent assistant for personalized travel recommendations</p>' +
-            '</div>' +
-            '<div style="max-width: 800px; margin: 0 auto;">' +
-              '<div class="card" style="padding: 2rem; min-height: 400px;">' +
-                '<div style="border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1rem; margin-bottom: 2rem;">' +
-                  '<h3 style="color: #f59e0b; margin: 0;">🤖 Travel Assistant</h3>' +
-                  '<p style="margin: 0.5rem 0 0 0; opacity: 0.8; font-size: 0.9rem;">Ask me anything about travel planning, destinations, or booking advice!</p>' +
-                '</div>' +
-                '<div style="background: rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">' +
-                  '<strong style="color: #f59e0b;">AI Assistant:</strong> Hello! I can help you with destination recommendations, travel planning, flight booking guidance, and local tips. What would you like to know about your next adventure?' +
-                '</div>' +
-                '<div style="display: flex; gap: 1rem; margin: 2rem 0; flex-wrap: wrap;">' +
-                  '<input type="text" id="ai-input" placeholder="Ask me about travel destinations, planning tips, or booking advice..." style="flex: 1; min-width: 300px; padding: 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: white;" />' +
-                  '<button onclick="askAI()" class="btn" style="background: #f59e0b;">Ask AI</button>' +
-                '</div>' +
-                '<div style="text-align: center; margin-top: 2rem;">' +
-                  '<p style="font-size: 0.9rem; opacity: 0.7;">This connects to our AI travel agent service for personalized recommendations</p>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div style="text-align: center; margin-top: 3rem;">' +
-              '<button onclick="showBooking()" class="btn" style="background: #34d399;">Book Travel</button>' +
-              '<button onclick="loadWorkingApp()" class="btn">Back to Home</button>' +
-            '</div>' +
-          '</div>';
-      }
-      
-      function askAI(question) {
-        const input = document.getElementById('ai-input');
-        const query = question || (input ? input.value : '');
-        if (!query) return;
-        
-        alert('AI Assistant: Thank you for asking "' + query + '". This feature connects to our AI travel agent service for personalized travel recommendations and planning assistance.');
-        if (input) input.value = '';
-      }
-      
-      // Initialize application
-      function initApp() {
-        updateStatus('Starting Purvice...');
-        
-        // Try React first, fallback to working app
-        const script = document.createElement('script');
-        script.type = 'module';
-        script.src = '/src/main.tsx?v=' + Date.now();
-        
-        script.onload = () => {
-          clearTimeout(loadTimeout);
-          updateStatus('React application loaded successfully!');
-          setTimeout(hideLoading, 500);
-        };
-        
-        script.onerror = () => {
-          console.log('React loading failed, using functional app');
-          loadWorkingApp();
-        };
-        
-        document.head.appendChild(script);
-        
-        // Fallback timeout
-        loadTimeout = setTimeout(() => {
-          console.log('React loading timeout, using functional app');
-          loadWorkingApp();
-        }, 3000);
-      }
-      
-      // Service Worker registration
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js')
-          .then(reg => console.log('SW registered'))
-          .catch(err => console.log('SW failed:', err));
-      }
-      
-      // Start the application
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
-      
-      function updateStatus(message) {
-        const statusEl = document.getElementById('status');
-        if (statusEl) statusEl.textContent = message;
-      }
-      
-      function showFallback() {
-        const fallbackEl = document.getElementById('fallback-notice');
-        const spinnerEl = document.querySelector('.spinner');
-        if (fallbackEl) fallbackEl.style.display = 'block';
-        if (spinnerEl) spinnerEl.style.display = 'none';
-      }
-      
-      function hideLoading() {
-        const loadingEl = document.getElementById('loading-screen');
-        const rootEl = document.getElementById('root');
-        if (loadingEl) loadingEl.style.display = 'none';
-        if (rootEl) rootEl.style.display = 'block';
-      }
-      
-      // Enhanced error handling
-      window.addEventListener('error', (event) => {
-        console.error('Loading error:', event.error);
-        retryCount++;
-        if (retryCount > 1) {
-          updateStatus('Loading issues detected - switching to functional mode');
-          loadWorkingApp();
-        }
-      });
-      
-      window.addEventListener('unhandledrejection', (event) => {
-        console.error('Promise rejection:', event.reason);
-        loadWorkingApp();
-      });
-      
-      // Set loading timeout - much shorter to fail fast
-      loadTimeout = setTimeout(() => {
-        updateStatus('React module timeout - loading functional version');
-        loadWorkingApp();
-      }, 3000);
-      
-      // Service Worker registration
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js')
-          .then(reg => console.log('SW registered'))
-          .catch(err => console.log('SW failed:', err));
-      }
-      
-      // Load working application immediately if React fails
-      function loadWorkingApp() {
-        clearTimeout(loadTimeout);
-        updateStatus('Loading Purvice Travel Platform...');
-        
-        const root = document.getElementById('root');
-        if (!root) return;
-        
-        // Create the main application HTML directly
-        const mainHTML = '<div style="min-height: 100vh; background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%); color: white; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;">' +
-          '<nav style="background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); padding: 1rem; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1);">' +
-            '<div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;">' +
-              '<h1 style="font-size: 1.8rem; font-weight: bold; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Purvice</h1>' +
-              '<div style="display: flex; gap: 1rem; flex-wrap: wrap;">' +
-                '<button onclick="showExplore()" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1); border: 1px solid rgba(96, 165, 250, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">Explore</button>' +
-                '<button onclick="showBooking()" style="color: #34d399; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">Book Travel</button>' +
-                '<button onclick="showAI()" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">AI Agent</button>' +
-              '</div>' +
-            '</div>' +
-          '</nav>' +
-          '<main id="main-content" style="max-width: 1200px; margin: 0 auto; padding: 2rem;">' +
-            '<div style="text-align: center; padding: 4rem 0;">' +
-              '<h2 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Companion</h2>' +
-              '<p style="font-size: 1.2rem; margin-bottom: 3rem; opacity: 0.9; max-width: 600px; margin-left: auto; margin-right: auto;">Discover amazing destinations with personalized AI recommendations and smart booking integration</p>' +
-              '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin: 4rem 0;">' +
-                '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;" onclick="showExplore()">' +
-                  '<h3 style="color: #60a5fa; margin-bottom: 1rem; font-size: 1.3rem;">🌍 Explore Destinations</h3>' +
-                  '<p style="line-height: 1.6;">Discover amazing places around the world with AI-powered recommendations tailored to your preferences and travel style.</p>' +
-                '</div>' +
-                '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;" onclick="showAI()">' +
-                  '<h3 style="color: #f59e0b; margin-bottom: 1rem; font-size: 1.3rem;">🤖 AI Travel Agent</h3>' +
-                  '<p style="line-height: 1.6;">Chat with our intelligent travel assistant to plan your perfect trip with personalized suggestions and real-time recommendations.</p>' +
-                '</div>' +
-                '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;" onclick="showBooking()">' +
-                  '<h3 style="color: #34d399; margin-bottom: 1rem; font-size: 1.3rem;">✈️ Smart Booking</h3>' +
-                  '<p style="line-height: 1.6;">Find the best deals on flights and accommodations through our integrated booking platform with affiliate partnerships.</p>' +
-                '</div>' +
-              '</div>' +
-              '<div style="margin-top: 3rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">' +
-                '<button onclick="showExplore()" style="background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;">Start Exploring</button>' +
-                '<button onclick="window.location.reload()" style="background: transparent; color: #60a5fa; border: 2px solid #60a5fa; padding: 10px 22px; border-radius: 8px; font-weight: 600; cursor: pointer;">Retry React App</button>' +
-              '</div>' +
-            '</div>' +
-          '</main>' +
-        '</div>';
-        
-        root.innerHTML = mainHTML;
-        hideLoading();
-      }
-      
-      // Simple navigation functions without template literals
-      function showExplore() {
-        const mainContent = document.getElementById('main-content');
-        if (!mainContent) return;
-        
-        mainContent.innerHTML = '<div style="padding: 2rem 0; text-align: center;">' +
-          '<h2 style="font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Explore Destinations</h2>' +
-          '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0;">' +
-            '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px);">' +
-              '<h3 style="color: #60a5fa; margin-bottom: 1rem;">Paris, France</h3>' +
-              '<p>City of Light with iconic landmarks and museums.</p>' +
-              '<button onclick="showBooking()" style="background: #34d399; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem;">Book Travel</button>' +
-            '</div>' +
-            '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px);">' +
-              '<h3 style="color: #60a5fa; margin-bottom: 1rem;">Tokyo, Japan</h3>' +
-              '<p>Perfect blend of traditional culture and technology.</p>' +
-              '<button onclick="showBooking()" style="background: #34d399; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem;">Book Travel</button>' +
-            '</div>' +
-            '<div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px);">' +
-              '<h3 style="color: #60a5fa; margin-bottom: 1rem;">Bali, Indonesia</h3>' +
-              '<p>Tropical paradise with beaches and temples.</p>' +
-              '<button onclick="showBooking()" style="background: #34d399; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 1rem;">Book Travel</button>' +
-            '</div>' +
-          '</div>' +
-          '<button onclick="loadWorkingApp()" style="background: #60a5fa; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 2rem;">Back to Home</button>' +
-        '</div>';
-      }
-      
-      function showBooking() {
-        const mainContent = document.getElementById('main-content');
-        if (!mainContent) return;
-        
-        mainContent.innerHTML = '<div style="padding: 2rem 0; text-align: center;">' +
-          '<h2 style="font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #34d399, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Smart Travel Booking</h2>' +
-          '<div style="max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.1); padding: 3rem; border-radius: 16px; backdrop-filter: blur(10px);">' +
-            '<p style="margin-bottom: 2rem;">Find the best deals with our affiliate partners:</p>' +
-            '<div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0;">' +
-              '<a href="https://www.skyscanner.com" target="_blank" style="background: #00d4aa; color: white; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600;">Search on Skyscanner</a>' +
-              '<a href="https://www.kiwi.com" target="_blank" style="background: #00ad5f; color: white; text-decoration: none; padding: 15px 30px; border-radius: 8px; font-weight: 600;">Search on Kiwi.com</a>' +
-            '</div>' +
-            '<p style="font-size: 0.9rem; opacity: 0.7; margin-top: 2rem;">Affiliate partnerships help support Purvice development</p>' +
-          '</div>' +
-          '<button onclick="loadWorkingApp()" style="background: #60a5fa; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 2rem;">Back to Home</button>' +
-        '</div>';
-      }
-      
-      function showAI() {
-        const mainContent = document.getElementById('main-content');
-        if (!mainContent) return;
-        
-        mainContent.innerHTML = '<div style="padding: 2rem 0; text-align: center;">' +
-          '<h2 style="font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Agent</h2>' +
-          '<div style="max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.1); padding: 3rem; border-radius: 16px; backdrop-filter: blur(10px);">' +
-            '<div style="background: rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">' +
-              '<strong style="color: #f59e0b;">AI Assistant:</strong> Hello! I can help you with destination recommendations, travel planning, and booking guidance.' +
-            '</div>' +
-            '<div style="display: flex; gap: 1rem; margin: 2rem 0;">' +
-              '<input type="text" id="ai-input" placeholder="Ask me about travel..." style="flex: 1; padding: 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: white;" />' +
-              '<button onclick="askAI()" style="background: #f59e0b; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">Ask AI</button>' +
-            '</div>' +
-            '<p style="font-size: 0.9rem; opacity: 0.7;">This connects to our AI travel agent service for personalized recommendations.</p>' +
-          '</div>' +
-          '<button onclick="loadWorkingApp()" style="background: #60a5fa; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin-top: 2rem;">Back to Home</button>' +
-        '</div>';
-      }
-      
-      function askAI(question) {
-        const input = document.getElementById('ai-input');
-        const query = question || (input ? input.value : '');
-        if (!query) return;
-        
-        alert('AI Assistant: Thank you for asking "' + query + '". This feature connects to our AI travel agent service for personalized travel recommendations.');
-        if (input) input.value = '';
-      }
-      
-      // Load main application with fast timeout
-      function loadMainApp() {
-        updateStatus('Loading React application...');
-        
-        // Try direct React loading with very short timeout
-        tryReactApp()
-          .catch(() => {
-            console.log('React loading failed, switching to functional app');
-            loadWorkingApp();
-          });
-      }
-      
-      function tryReactApp() {
-        return new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.type = 'module';
-          script.src = '/src/main.tsx?v=' + Date.now();
-          
-          script.onload = () => {
-            clearTimeout(loadTimeout);
-            updateStatus('React application loaded successfully!');
-            setTimeout(hideLoading, 500);
-            resolve();
-          };
-          
-          script.onerror = (error) => {
-            console.error('React loading failed:', error);
-            document.head.removeChild(script);
-            reject(error);
-          };
-          
-          document.head.appendChild(script);
-          
-          // Fast timeout for React loading
-          setTimeout(() => {
-            document.head.removeChild(script);
-            reject(new Error('React loading timeout'));
-          }, 2000);
-        });
-      }
-      
-      async function tryDirectImport() {
-        try {
-          updateStatus('Loading React application...');
-          await import('/src/main.tsx');
-          clearTimeout(loadTimeout);
-          updateStatus('Application loaded successfully!');
-          setTimeout(hideLoading, 500);
-        } catch (error) {
-          console.error('Direct import failed:', error);
-          throw error;
-        }
-      }
-      
-      function tryScriptTag() {
-        return new Promise((resolve, reject) => {
-          updateStatus('Trying alternative loading method...');
-          
-          const script = document.createElement('script');
-          script.type = 'module';
-          script.src = '/src/main.tsx?v=' + Date.now();
-          
-          script.onload = () => {
-            clearTimeout(loadTimeout);
-            updateStatus('Application loaded via script tag!');
-            setTimeout(hideLoading, 500);
-            resolve();
-          };
-          
-          script.onerror = (error) => {
-            console.error('Script tag loading failed:', error);
-            document.head.removeChild(script);
-            reject(error);
-          };
-          
-          document.head.appendChild(script);
-        });
-      }
-      
-      function tryFallbackApp() {
-        return new Promise((resolve, reject) => {
-          updateStatus('Loading minimal application...');
-          
-          // Create a minimal React-like interface
-          const root = document.getElementById('root');
-          if (root) {
-            root.innerHTML = `
-              <div style="min-height: 100vh; background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%); color: white; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                <nav style="background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); padding: 1rem;">
-                  <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;">
-                    <h1 style="font-size: 1.5rem; font-weight: bold; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Purvice</h1>
-                    <div style="display: flex; gap: 1rem;">
-                      <a href="/explore" style="color: #60a5fa; text-decoration: none; padding: 0.5rem 1rem; background: rgba(96, 165, 250, 0.1); border-radius: 6px; border: 1px solid rgba(96, 165, 250, 0.3);">Explore</a>
-                      <a href="/monetization" style="color: #34d399; text-decoration: none; padding: 0.5rem 1rem; background: rgba(52, 211, 153, 0.1); border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.3);">Book Travel</a>
-                    </div>
-                  </div>
-                </nav>
-                
-                <main style="max-width: 1200px; margin: 0 auto; padding: 2rem; text-align: center;">
-                  <div style="padding: 4rem 0;">
-                    <h2 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Companion</h2>
-                    <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">Discover amazing destinations with personalized AI recommendations</p>
-                    
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 4rem 0;">
-                      <div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
-                        <h3 style="color: #60a5fa; margin-bottom: 1rem;">🌍 Explore Destinations</h3>
-                        <p>Discover amazing places around the world with AI-powered recommendations tailored to your preferences.</p>
-                      </div>
-                      
-                      <div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
-                        <h3 style="color: #60a5fa; margin-bottom: 1rem;">🤖 AI Travel Agent</h3>
-                        <p>Chat with our intelligent travel assistant to plan your perfect trip with personalized suggestions.</p>
-                      </div>
-                      
-                      <div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
-                        <h3 style="color: #60a5fa; margin-bottom: 1rem;">✈️ Smart Booking</h3>
-                        <p>Find the best deals on flights and accommodations through our integrated booking platform.</p>
-                      </div>
-                    </div>
-                    
-                    <div style="margin-top: 3rem;">
-                      <a href="/fallback.html" style="display: inline-block; background: #3b82f6; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 0.5rem;">Full Interface</a>
-                      <button onclick="window.location.reload()" style="display: inline-block; background: transparent; color: #60a5fa; border: 2px solid #60a5fa; padding: 10px 22px; border-radius: 8px; font-weight: 600; margin: 0.5rem; cursor: pointer;">Retry Loading</button>
-                    </div>
-                  </div>
-                </main>
-              </div>
-            `;
+    <nav class="nav">
+      <div class="container">
+        <div class="nav-content">
+          <div class="logo">Purvice</div>
+          <div class="nav-buttons">
+            <button class="btn nav-btn" onclick="showSection('home')">🏠 Home</button>
+            <button class="btn nav-btn" onclick="showSection('explore')">🌍 Explore</button>
+            <button class="btn nav-btn" onclick="showSection('booking')">✈️ Book Travel</button>
+            <button class="btn nav-btn" onclick="showSection('ai')">🤖 AI Agent</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <div class="container">
+        <!-- Home Section -->
+        <div id="home" class="content active">
+          <div class="hero">
+            <h1>AI Travel Companion</h1>
+            <p>Discover amazing destinations with personalized AI recommendations and smart booking integration</p>
             
-            clearTimeout(loadTimeout);
-            hideLoading();
-            updateStatus('Minimal interface loaded');
-            resolve();
-          } else {
-            reject(new Error('Root element not found'));
-          }
+            <div class="cards">
+              <div class="card" onclick="showSection('explore')">
+                <h3 style="color: #60a5fa;">🌍 Explore Destinations</h3>
+                <p>Discover amazing places around the world with AI-powered recommendations tailored to your preferences and travel style.</p>
+              </div>
+              
+              <div class="card" onclick="showSection('ai')">
+                <h3 style="color: #f59e0b;">🤖 AI Travel Agent</h3>
+                <p>Chat with our intelligent travel assistant to plan your perfect trip with personalized suggestions and real-time recommendations.</p>
+              </div>
+              
+              <div class="card" onclick="showSection('booking')">
+                <h3 style="color: #34d399;">✈️ Smart Booking</h3>
+                <p>Find the best deals on flights and accommodations through our integrated booking platform with affiliate partnerships.</p>
+              </div>
+            </div>
+            
+            <div class="hero-buttons">
+              <button class="btn" onclick="showSection('explore')">Start Exploring</button>
+              <button class="btn" style="background: transparent; color: #60a5fa; border: 2px solid #60a5fa;">Learn More</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explore Section -->
+        <div id="explore" class="content">
+          <button class="btn back-btn" onclick="showSection('home')">← Back to Home</button>
+          
+          <div style="text-align: center; margin-bottom: 3rem;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(45deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Explore Destinations</h2>
+            <p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Discover amazing places around the world with AI-powered recommendations</p>
+          </div>
+          
+          <div class="cards">
+            <div class="card">
+              <h3 style="color: #60a5fa;">🗼 Paris, France</h3>
+              <p>The City of Light awaits with its iconic landmarks, world-class museums, and romantic atmosphere. Perfect for art lovers and culture enthusiasts.</p>
+              <button class="btn" style="background: #34d399;" onclick="showSection('booking')">Book Travel</button>
+            </div>
+            
+            <div class="card">
+              <h3 style="color: #60a5fa;">🏔️ Tokyo, Japan</h3>
+              <p>Experience the perfect blend of traditional culture and cutting-edge technology in Japan's vibrant capital city.</p>
+              <button class="btn" style="background: #34d399;" onclick="showSection('booking')">Book Travel</button>
+            </div>
+            
+            <div class="card">
+              <h3 style="color: #60a5fa;">🏖️ Bali, Indonesia</h3>
+              <p>Tropical paradise with stunning beaches, ancient temples, and rich cultural heritage. Ideal for relaxation and adventure.</p>
+              <button class="btn" style="background: #34d399;" onclick="showSection('booking')">Book Travel</button>
+            </div>
+          </div>
+          
+          <div style="text-align: center; margin-top: 3rem;">
+            <button class="btn" style="background: #f59e0b;" onclick="showSection('ai')">Get AI Recommendations</button>
+          </div>
+        </div>
+
+        <!-- Booking Section -->
+        <div id="booking" class="content">
+          <button class="btn back-btn" onclick="showSection('home')">← Back to Home</button>
+          
+          <div style="text-align: center; margin-bottom: 3rem;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(45deg, #34d399, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Smart Travel Booking</h2>
+            <p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Find the best deals on flights and accommodations with our affiliate partners</p>
+          </div>
+          
+          <div class="card" style="max-width: 800px; margin: 0 auto; padding: 3rem;">
+            <h3 style="color: #34d399; margin-bottom: 2rem; text-align: center;">Flight Search Partners</h3>
+            <p style="margin-bottom: 2rem; text-align: center;">Compare prices and find the best deals with our trusted partners:</p>
+            
+            <div class="booking-links">
+              <a href="https://www.skyscanner.com" target="_blank" class="booking-link" style="background: #00d4aa;">
+                🔍 Search on Skyscanner
+              </a>
+              <a href="https://www.kiwi.com" target="_blank" class="booking-link" style="background: #00ad5f;">
+                ✈️ Search on Kiwi.com
+              </a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.2);">
+              <p style="font-size: 0.9rem; opacity: 0.7;">Affiliate partnerships help support Purvice development</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Section -->
+        <div id="ai" class="content">
+          <button class="btn back-btn" onclick="showSection('home')">← Back to Home</button>
+          
+          <div style="text-align: center; margin-bottom: 3rem;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(45deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Travel Agent</h2>
+            <p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Chat with our intelligent assistant for personalized travel recommendations</p>
+          </div>
+          
+          <div class="ai-chat">
+            <div style="border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1rem; margin-bottom: 2rem;">
+              <h3 style="color: #f59e0b; margin: 0;">🤖 Travel Assistant</h3>
+              <p style="margin: 0.5rem 0 0 0; opacity: 0.8; font-size: 0.9rem;">Ask me anything about travel planning, destinations, or booking advice!</p>
+            </div>
+            
+            <div style="background: rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+              <strong style="color: #f59e0b;">AI Assistant:</strong> Hello! I can help you with destination recommendations, travel planning, flight booking guidance, and local tips. What would you like to know about your next adventure?
+            </div>
+            
+            <div class="ai-input">
+              <input type="text" id="ai-question" placeholder="Ask me about travel destinations, planning tips, or booking advice..." />
+              <button class="btn" style="background: #f59e0b;" onclick="askAI()">Ask AI</button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+              <p style="font-size: 0.9rem; opacity: 0.7;">This connects to our AI travel agent service for personalized recommendations</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function showSection(sectionName) {
+        // Hide all sections
+        const sections = document.querySelectorAll('.content');
+        sections.forEach(section => {
+          section.classList.remove('active');
         });
+        
+        // Show the selected section
+        const targetSection = document.getElementById(sectionName);
+        if (targetSection) {
+          targetSection.classList.add('active');
+        }
+        
+        // Scroll to top
+        window.scrollTo(0, 0);
       }
       
-      // Start loading
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', loadMainApp);
-      } else {
-        loadMainApp();
+      function askAI() {
+        const input = document.getElementById('ai-question');
+        const question = input ? input.value.trim() : '';
+        
+        if (!question) {
+          alert('Please enter a question about travel!');
+          return;
+        }
+        
+        alert('AI Assistant: Thank you for asking "' + question + '". This feature connects to our AI travel agent service for personalized travel recommendations and planning assistance.');
+        
+        if (input) {
+          input.value = '';
+        }
       }
+      
+      // Handle Enter key in AI input
+      document.addEventListener('DOMContentLoaded', function() {
+        const aiInput = document.getElementById('ai-question');
+        if (aiInput) {
+          aiInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+              askAI();
+            }
+          });
+        }
+      });
+      
+      console.log('Purvice Travel Platform loaded successfully!');
     </script>
   </body>
 </html>
