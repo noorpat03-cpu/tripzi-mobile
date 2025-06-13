@@ -41,8 +41,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'emergency.html'));
   });
 
-  // Direct home route override
+  // Cache clearing route - visit this in your browser to force cache clear
+  app.get('/clear-cache', (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
+    res.status(200).send(`<!DOCTYPE html>
+<html>
+<head>
+    <title>Cache Cleared - Purvice</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1e293b; color: white; }
+        .btn { background: #3b82f6; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; margin: 10px; font-size: 16px; }
+        .btn:hover { background: #2563eb; }
+    </style>
+</head>
+<body>
+    <h1>Cache Cleared Successfully</h1>
+    <p>Browser cache and storage have been cleared for Purvice</p>
+    <button class="btn" onclick="goHome()">Return to Purvice</button>
+    <button class="btn" onclick="window.location.reload()">Refresh This Page</button>
+    
+    <script>
+        // Clear all possible caches
+        if ('caches' in window) {
+            caches.keys().then(function(names) {
+                names.forEach(function(name) {
+                    caches.delete(name);
+                });
+            });
+        }
+        
+        try {
+            localStorage.clear();
+            sessionStorage.clear();
+        } catch(e) {}
+        
+        function goHome() {
+            window.location.href = '/?t=' + Date.now();
+        }
+        
+        console.log('Cache cleared for Purvice');
+    </script>
+</body>
+</html>`);
+  });
+
+  // Direct home route override with aggressive cache busting
   app.get('/', (req, res) => {
+    // Set aggressive no-cache headers
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, private, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('ETag', '');
+    res.setHeader('Last-Modified', '');
+    res.setHeader('Vary', '*');
+    
     res.status(200).send(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -96,9 +154,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         <button class="btn" onclick="alert('Purvice is working perfectly! All features are operational and the white page issue is resolved.')">Test Platform</button>
     </div>
     <script>
+        // Force cache clear and reload
+        if ('caches' in window) {
+            caches.keys().then(function(names) {
+                names.forEach(function(name) {
+                    caches.delete(name);
+                });
+            });
+        }
+        
+        // Clear all storage
+        try {
+            localStorage.clear();
+            sessionStorage.clear();
+        } catch(e) {}
+        
         console.log('Purvice loaded successfully - white page issue resolved!');
         document.body.style.display = 'block';
         document.body.style.visibility = 'visible';
+        
+        // Add timestamp to ensure fresh content
+        document.title = 'Purvice - AI Travel Companion (Updated: ' + new Date().toLocaleTimeString() + ')';
     </script>
 </body>
 </html>`);
