@@ -22,6 +22,10 @@ import {
 
 import express from "express";
 import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Cache management endpoints (before middleware)
@@ -992,8 +996,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Content Analytics for Ad Optimization
   app.post("/api/adsense/analyze", analyzeContent);
 
+  // Production deployment emergency routes (must be before static serving)
+  app.get('/health-check', (req, res) => {
+    res.json({
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      server: 'running',
+      environment: process.env.NODE_ENV || 'development',
+      version: '2.0.0'
+    });
+  });
+
+  // Emergency fallback route for production issues
+  app.get('/emergency-fallback', (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/public/fallback.html'));
+  });
+
   // Mount affiliate tracking routes
   app.use(affiliateTracking);
+
+  // Production static file serving with enhanced fallback
+  const clientPath = path.join(__dirname, "../client");
+  app.use(express.static(clientPath, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+      } else if (filePath.includes('icons/') || filePath.endsWith('.png') || filePath.endsWith('.svg')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      }
+    }
+  }));
+
+  // Catch-all route for SPA with intelligent fallback
+  app.get('*', (req, res) => {
+    // Don't handle API routes
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ message: 'API endpoint not found' });
+    }
+    
+    // Don't handle static assets
+    if (req.path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$/)) {
+      return res.status(404).send('Asset not found');
+    }
+    
+    try {
+      // Serve main index.html for SPA routing
+      const indexPath = path.join(__dirname, '../client/index.html');
+      res.sendFile(indexPath, (err) => {
+        if (err) {
+          console.error('Main index.html serving failed:', err);
+          // Fallback to emergency fallback
+          const fallbackPath = path.join(__dirname, '../client/public/fallback.html');
+          res.sendFile(fallbackPath, (fallbackErr) => {
+            if (fallbackErr) {
+              console.error('Fallback serving failed:', fallbackErr);
+              // Last resort: inline HTML
+              res.status(200).send(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                  <title>Purvice - AI Travel Companion</title>
+                  <meta charset="UTF-8">
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                  <style>
+                    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1e293b; color: white; }
+                    .logo { font-size: 2rem; color: #60a5fa; margin-bottom: 1rem; }
+                    .btn { background: #3b82f6; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; }
+                  </style>
+                </head>
+                <body>
+                  <div class="logo">Purvice</div>
+                  <h1>AI Travel Companion</h1>
+                  <p>Emergency loading mode active</p>
+                  <button class="btn" onclick="window.location.reload()">Retry</button>
+                  <button class="btn" onclick="window.location.href='/fallback.html'">Fallback Mode</button>
+                  <button class="btn" onclick="window.location.href='/diagnostic.html'">Diagnostics</button>
+                </body>
+                </html>
+              `);
+            }
+          });
+        }
+      });
+    } catch (error) {
+      console.error('Catch-all route error:', error);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
