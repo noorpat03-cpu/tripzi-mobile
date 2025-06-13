@@ -177,19 +177,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createOrUpdateUserPreferences(insertPreferences: InsertUserPreferences): Promise<UserPreferences> {
-    const existing = await this.getUserPreferences(insertPreferences.userId);
-    
-    if (existing) {
-      const [updated] = await db
-        .update(userPreferences)
-        .set(insertPreferences)
-        .where(eq(userPreferences.userId, insertPreferences.userId))
-        .returning();
-      return updated;
-    } else {
-      const [preferences] = await db.insert(userPreferences).values(insertPreferences).returning();
-      return preferences;
-    }
+    const [preferences] = await db
+      .insert(userPreferences)
+      .values(insertPreferences)
+      .onConflictDoUpdate({
+        target: userPreferences.userId,
+        set: {
+          ...insertPreferences,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return preferences;
   }
 
   // Itineraries
