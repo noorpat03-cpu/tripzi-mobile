@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, MapPin, Calendar, User, LogOut, Menu, X } from "lucide-react";
+import { Home, MapPin, Plane, Bot, Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
@@ -8,10 +8,10 @@ export default function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { path: "/", label: "Home", icon: Home },
-    { path: "/destinations", label: "Destinations", icon: MapPin },
-    { path: "/planner", label: "Trip Planner", icon: Calendar },
-    { path: "/profile", label: "Profile", icon: User },
+    { path: "/", label: "🏠 Home", icon: Home },
+    { path: "/destinations", label: "🌍 Explore", icon: MapPin },
+    { path: "/booking", label: "✈️ Book Travel", icon: Plane },
+    { path: "/ai-agent", label: "🤖 AI Agent", icon: Bot },
   ];
 
   return (

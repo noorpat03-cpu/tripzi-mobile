@@ -4,8 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
-import Profile from "@/pages/Profile";
-import TravelPlanner from "@/pages/TravelPlanner";
+import Booking from "@/pages/Booking";
 import Destinations from "@/pages/Destinations";
 import NotFound from "@/pages/NotFound";
 import AIAgent from "@/pages/AIAgent";
@@ -38,9 +37,8 @@ function Router() {
         ) : (
           <>
             <Route path="/" component={Home} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/planner" component={TravelPlanner} />
             <Route path="/destinations" component={Destinations} />
+            <Route path="/booking" component={Booking} />
             <Route path="/ai-agent" component={AIAgent} />
           </>
         )}
