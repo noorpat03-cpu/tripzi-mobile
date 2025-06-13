@@ -9,6 +9,7 @@ import {
   travelMemories,
   memoryComments,
   memoryLikes,
+  users,
   type City,
   type Destination,
   type Restaurant,
@@ -19,6 +20,7 @@ import {
   type TravelMemory,
   type MemoryComment,
   type MemoryLike,
+  type User,
   type InsertCity,
   type InsertDestination,
   type InsertRestaurant,
@@ -29,11 +31,16 @@ import {
   type InsertTravelMemory,
   type InsertMemoryComment,
   type InsertMemoryLike,
+  type UpsertUser,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations (mandatory for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+
   // Cities
   getAllCities(): Promise<City[]>;
   getCityById(id: number): Promise<City | undefined>;
@@ -92,6 +99,27 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   constructor() {
     this.seedInitialData().catch(console.error);
+  }
+
+  // User operations (mandatory for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
   }
 
   private async seedInitialData() {

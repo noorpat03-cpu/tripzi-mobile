@@ -11,11 +11,15 @@ import { sendTravelPlanEmail } from "./email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 import express from "express";
 import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware setup
+  await setupAuth(app);
+
   // PWA Static Files
   app.get('/manifest.json', (req, res) => {
     res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'manifest.json'));
@@ -966,6 +970,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recommendations);
     } catch (error) {
       res.status(500).json({ message: "Failed to generate recommendations" });
+    }
+  });
+
+  // Authentication routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
     }
   });
 
