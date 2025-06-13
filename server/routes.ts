@@ -82,19 +82,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 </html>`);
   });
 
-  // Setup authentication
-  await setupAuth(app);
-
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
+  // Placeholder auth routes for now
+  app.get('/api/auth/user', (req, res) => {
+    res.json({ message: "Auth will be implemented" });
   });
 
   // Direct home route override with aggressive cache busting
