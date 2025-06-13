@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purvice Deployment Checklist</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .checklist {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #1e40af; }
+        h2 { color: #3730a3; margin-top: 30px; }
+        .item {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8fafc;
+            border-left: 4px solid #e2e8f0;
+            border-radius: 4px;
+        }
+        .item.critical { border-left-color: #dc2626; }
+        .item.important { border-left-color: #ea580c; }
+        .item.optional { border-left-color: #059669; }
+        .checkbox {
+            margin-right: 15px;
+            margin-top: 2px;
+        }
+        .code {
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+        .warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="checklist">
+        <h1>Purvice.com Deployment Checklist</h1>
+        
+        <div class="warning">
+            <strong>Site Loading Issues?</strong> Complete this checklist to ensure proper deployment and cache management.
+        </div>
+
+        <h2>DNS & Domain Configuration</h2>
+        <div class="item critical">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>DNS A Record:</strong> Point purvice.com to your server IP address<br>
+                <small>Check: <span class="code">dig purvice.com</span> or <span class="code">nslookup purvice.com</span></small>
+            </div>
+        </div>
+        
+        <div class="item critical">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>CNAME Record:</strong> Point www.purvice.com to purvice.com<br>
+                <small>Allows both www and non-www access</small>
+            </div>
+        </div>
+
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>SSL Certificate:</strong> Valid HTTPS certificate for purvice.com<br>
+                <small>Test: Visit https://purvice.com (should show secure lock icon)</small>
+            </div>
+        </div>
+
+        <h2>Server Configuration</h2>
+        <div class="item critical">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Clear Server Cache:</strong> POST to /api/cache/clear<br>
+                <small>Forces server to serve fresh content</small>
+            </div>
+        </div>
+
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Environment Variables:</strong> Production settings configured<br>
+                <small>NODE_ENV=production, proper database URLs, API keys</small>
+            </div>
+        </div>
+
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Port Configuration:</strong> Server listening on correct port<br>
+                <small>Usually port 80 (HTTP) or 443 (HTTPS) for production</small>
+            </div>
+        </div>
+
+        <h2>CDN & Caching</h2>
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>CDN Cache Purge:</strong> Clear Cloudflare/AWS/Vercel cache<br>
+                <small>Go to your CDN dashboard and purge all cache</small>
+            </div>
+        </div>
+
+        <div class="item optional">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Cache Headers:</strong> Proper cache-control headers set<br>
+                <small>Static assets cached, dynamic content fresh</small>
+            </div>
+        </div>
+
+        <h2>Browser Testing</h2>
+        <div class="item critical">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Hard Refresh:</strong> Ctrl+F5 (PC) or Cmd+Shift+R (Mac)<br>
+                <small>Forces browser to ignore cache and reload everything</small>
+            </div>
+        </div>
+
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Clear Browser Cache:</strong> Delete site data for purvice.com<br>
+                <small>Chrome: Settings → Privacy → Clear browsing data</small>
+            </div>
+        </div>
+
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Incognito Test:</strong> Open purvice.com in private/incognito window<br>
+                <small>Tests loading without any cached data</small>
+            </div>
+        </div>
+
+        <div class="item optional">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Multiple Browsers:</strong> Test in Chrome, Firefox, Safari, Edge<br>
+                <small>Ensures cross-browser compatibility</small>
+            </div>
+        </div>
+
+        <h2>Mobile Testing</h2>
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Mobile Browsers:</strong> Test on actual mobile devices<br>
+                <small>iPhone Safari, Android Chrome, Samsung Internet</small>
+            </div>
+        </div>
+
+        <div class="item optional">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>PWA Installation:</strong> Test "Add to Home Screen" functionality<br>
+                <small>Should work properly with manifest.json</small>
+            </div>
+        </div>
+
+        <h2>Performance Verification</h2>
+        <div class="item optional">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Page Speed:</strong> Test loading speed with Google PageSpeed Insights<br>
+                <small>Should score 90+ for performance</small>
+            </div>
+        </div>
+
+        <div class="item optional">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>Service Worker:</strong> Verify SW registration in browser dev tools<br>
+                <small>Application tab → Service Workers</small>
+            </div>
+        </div>
+
+        <h2>Final Verification</h2>
+        <div class="item critical">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>All Features Working:</strong> Test core functionality<br>
+                <small>City selection, travel booking, AI agent, affiliate links</small>
+            </div>
+        </div>
+
+        <div class="item important">
+            <input type="checkbox" class="checkbox">
+            <div>
+                <strong>AdSense Ready:</strong> Demo ads displaying, setup guide accessible<br>
+                <small>Visit /adsense-dashboard to configure real ads</small>
+            </div>
+        </div>
+
+        <div class="success" id="completion-message" style="display: none;">
+            <strong>✅ Deployment Complete!</strong> Purvice.com should now be fully accessible across all browsers and devices.
+        </div>
+
+        <div style="margin-top: 40px; text-align: center; color: #64748b;">
+            <small>
+                Need help? Visit <span class="code">/cache-management</span> for automated cache clearing tools<br>
+                or check the browser console for any error messages.
+            </small>
+        </div>
+    </div>
+
+    <script>
+        // Auto-check completion
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        const completionMessage = document.getElementById('completion-message');
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+                const totalCount = checkboxes.length;
+                
+                if (checkedCount === totalCount) {
+                    completionMessage.style.display = 'block';
+                    completionMessage.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    completionMessage.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

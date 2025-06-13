@@ -24,17 +24,17 @@ import express from "express";
 import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Apply cache control and browser compatibility middleware
-  app.use(cacheControlMiddleware);
-  app.use(browserCompatibilityHeaders);
-
-  // Cache management endpoints
+  // Cache management endpoints (before middleware)
   app.post('/api/cache/clear', forceCacheInvalidation);
   app.post('/api/cache/purge-cdn', purgeCDNCache);
   app.get('/api/domain/verify', domainVerification);
   
   // Service Worker with cache busting
   app.get('/sw.js', serviceWorkerCache);
+
+  // Apply cache control and browser compatibility middleware
+  app.use(cacheControlMiddleware);
+  app.use(browserCompatibilityHeaders);
 
   // PWA Static Files with proper cache headers
   app.get('/manifest.json', (req, res) => {
