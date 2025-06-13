@@ -11,18 +11,35 @@ import { sendTravelPlanEmail } from "./email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
+import { 
+  cacheControlMiddleware, 
+  forceCacheInvalidation, 
+  purgeCDNCache, 
+  browserCompatibilityHeaders,
+  domainVerification,
+  serviceWorkerCache
+} from "./cache-management";
 
 import express from "express";
 import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // PWA Static Files
-  app.get('/manifest.json', (req, res) => {
-    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'manifest.json'));
-  });
+  // Apply cache control and browser compatibility middleware
+  app.use(cacheControlMiddleware);
+  app.use(browserCompatibilityHeaders);
+
+  // Cache management endpoints
+  app.post('/api/cache/clear', forceCacheInvalidation);
+  app.post('/api/cache/purge-cdn', purgeCDNCache);
+  app.get('/api/domain/verify', domainVerification);
   
-  app.get('/sw.js', (req, res) => {
-    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'sw.js'));
+  // Service Worker with cache busting
+  app.get('/sw.js', serviceWorkerCache);
+
+  // PWA Static Files with proper cache headers
+  app.get('/manifest.json', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'manifest.json'));
   });
   
   app.use('/icons', express.static(path.resolve(import.meta.dirname, '..', 'client', 'public', 'icons')));

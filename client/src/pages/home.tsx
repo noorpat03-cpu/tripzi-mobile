@@ -64,6 +64,9 @@ export default function Home() {
               <Link href="/adsense-dashboard" className="text-xs sm:text-sm px-2 py-1 rounded text-yellow-400 hover:text-yellow-300 hover:bg-gray-700 transition-colors font-medium">
                 Revenue
               </Link>
+              <Link href="/cache-management" className="text-xs sm:text-sm px-2 py-1 rounded text-red-400 hover:text-red-300 hover:bg-gray-700 transition-colors font-medium">
+                Cache
+              </Link>
             </div>
           </div>
         </div>
