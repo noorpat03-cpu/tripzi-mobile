@@ -51,23 +51,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 <html>
 <head>
     <title>Cache Cleared - Purvice</title>
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
     <style>
         body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1e293b; color: white; }
-        .btn { background: #3b82f6; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; margin: 10px; font-size: 16px; }
+        .btn { background: #3b82f6; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; margin: 10px; font-size: 16px; text-decoration: none; display: inline-block; }
         .btn:hover { background: #2563eb; }
     </style>
 </head>
 <body>
     <h1>Cache Cleared Successfully</h1>
-    <p>Browser cache and storage have been cleared for Purvice</p>
-    <button class="btn" onclick="goHome()">Return to Purvice</button>
-    <button class="btn" onclick="window.location.reload()">Refresh This Page</button>
+    <p>Browser cache has been cleared for Purvice</p>
+    <a href="/?cachebust=${Date.now()}" class="btn">Return to Purvice</a>
     
     <script>
-        // Clear all possible caches
         if ('caches' in window) {
             caches.keys().then(function(names) {
                 names.forEach(function(name) {
@@ -80,10 +75,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             localStorage.clear();
             sessionStorage.clear();
         } catch(e) {}
-        
-        function goHome() {
-            window.location.href = '/?t=' + Date.now();
-        }
         
         console.log('Cache cleared for Purvice');
     </script>
@@ -152,6 +143,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <p style="margin-top: 2rem; font-size: 0.9rem; opacity: 0.7;">Affiliate partnerships help support Purvice development</p>
         </div>
         <button class="btn" onclick="alert('Purvice is working perfectly! All features are operational and the white page issue is resolved.')">Test Platform</button>
+        
+        <div style="margin-top: 3rem; padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px;">
+            <h3 style="color: #f59e0b; margin-bottom: 1rem;">Manual Cache Clear</h3>
+            <p style="margin-bottom: 1rem;">If you still see issues in regular browser mode:</p>
+            <button class="btn" onclick="performManualCacheClear()" style="background: #dc2626;">Clear Browser Cache Now</button>
+            <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.7;">
+                Or press <strong>Ctrl+Shift+R</strong> (Windows) or <strong>Cmd+Shift+R</strong> (Mac) to force refresh
+            </p>
+        </div>
     </div>
     <script>
         // Force cache clear and reload
@@ -175,6 +175,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Add timestamp to ensure fresh content
         document.title = 'Purvice - AI Travel Companion (Updated: ' + new Date().toLocaleTimeString() + ')';
+        
+        // Add manual cache clear instructions
+        document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;top:10px;right:10px;background:rgba(0,0,0,0.8);color:white;padding:10px;border-radius:8px;font-size:12px;z-index:9999;"><strong>If issues persist:</strong><br>Press Ctrl+Shift+R (Windows)<br>or Cmd+Shift+R (Mac)<br>to force refresh</div>');
+        
+        // Manual cache clear function
+        window.performManualCacheClear = function() {
+            // Clear all caches
+            if ('caches' in window) {
+                caches.keys().then(function(names) {
+                    names.forEach(function(name) {
+                        caches.delete(name);
+                    });
+                });
+            }
+            
+            // Clear storage
+            try {
+                localStorage.clear();
+                sessionStorage.clear();
+            } catch(e) {}
+            
+            // Force reload with cache bust
+            alert('Cache cleared! The page will now reload with fresh content.');
+            window.location.href = '/?cachebust=' + Date.now();
+        };
     </script>
 </body>
 </html>`);
