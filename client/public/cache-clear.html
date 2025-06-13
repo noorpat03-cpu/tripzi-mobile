@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purvice - Cache Clear</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script>
+        // Force cache clear and redirect
+        if ('caches' in window) {
+            caches.keys().then(function(names) {
+                names.forEach(function(name) {
+                    caches.delete(name);
+                });
+                window.location.href = '/?t=' + Date.now();
+            });
+        } else {
+            window.location.href = '/?t=' + Date.now();
+        }
+    </script>
+</head>
+<body>
+    <p>Clearing cache and redirecting...</p>
+</body>
+</html>
