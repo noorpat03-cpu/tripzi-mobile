@@ -136,7 +136,7 @@ export default function Destinations() {
                     <div className="text-center py-8">
                       <div className="text-white">Loading destinations for {selectedCity.name}...</div>
                     </div>
-                  ) : cityDestinations && cityDestinations.length > 0 ? (
+                  ) : cityDestinations && Array.isArray(cityDestinations) && cityDestinations.length > 0 ? (
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {cityDestinations.slice(0, 6).map((destination: Destination) => (
                         <Card key={destination.id} className="bg-white/5 border-white/10 hover:bg-white/10 transition-all duration-300">
