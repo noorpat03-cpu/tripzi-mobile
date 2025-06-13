@@ -76,15 +76,17 @@ export default function Home() {
             </Card>
           </Link>
 
-          <Card className="bg-white/5 border-white/10 hover:bg-white/10 transition-all duration-300 cursor-pointer group">
-            <CardContent className="p-6 text-center">
-              <div className="bg-emerald-500/20 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                <Heart className="w-6 h-6 text-emerald-400" />
-              </div>
-              <h3 className="font-semibold text-lg mb-2">AI Assistant</h3>
-              <p className="text-gray-400 text-sm">Chat with your travel companion</p>
-            </CardContent>
-          </Card>
+          <Link href="/ai-agent">
+            <Card className="bg-white/5 border-white/10 hover:bg-white/10 transition-all duration-300 cursor-pointer group">
+              <CardContent className="p-6 text-center">
+                <div className="bg-emerald-500/20 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Heart className="w-6 h-6 text-emerald-400" />
+                </div>
+                <h3 className="font-semibold text-lg mb-2">AI Assistant</h3>
+                <p className="text-gray-400 text-sm">Chat with your travel companion</p>
+              </CardContent>
+            </Card>
+          </Link>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">

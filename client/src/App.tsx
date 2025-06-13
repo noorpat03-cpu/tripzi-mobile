@@ -8,6 +8,7 @@ import Profile from "@/pages/Profile";
 import TravelPlanner from "@/pages/TravelPlanner";
 import Destinations from "@/pages/Destinations";
 import NotFound from "@/pages/NotFound";
+import AIAgent from "@/pages/AIAgent";
 import Navigation from "@/components/Navigation";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
@@ -40,6 +41,7 @@ function Router() {
             <Route path="/profile" component={Profile} />
             <Route path="/planner" component={TravelPlanner} />
             <Route path="/destinations" component={Destinations} />
+            <Route path="/ai-agent" component={AIAgent} />
           </>
         )}
         <Route component={NotFound} />
