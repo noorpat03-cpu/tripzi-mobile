@@ -95,6 +95,31 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="container mx-auto px-2 sm:px-4 py-4">
+        {/* Personalized Welcome for Authenticated Users */}
+        {isAuthenticated && user && (
+          <div className="mb-8 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-lg p-6 border border-blue-800/30">
+            <h2 className="text-2xl font-bold text-white mb-2">
+              Welcome back, {user.firstName || 'Traveler'}!
+            </h2>
+            <p className="text-slate-300 mb-4">
+              Ready to discover your next adventure? Your personalized travel experience awaits.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/profile">
+                <Button variant="outline" size="sm" className="border-blue-600 text-blue-400 hover:bg-blue-900/20">
+                  <User className="h-4 w-4 mr-2" />
+                  View Profile
+                </Button>
+              </Link>
+              <Link href="/ai-travel-agent">
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                  Plan New Trip
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* City selection and weather */}
         <div className="mb-6">
           {selectedCity && (
