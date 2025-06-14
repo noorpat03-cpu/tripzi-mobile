@@ -67,6 +67,27 @@ export default function Home() {
               <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors font-medium">
                 Book
               </Link>
+              {isAuthenticated && user ? (
+                <div className="flex items-center space-x-2 ml-4">
+                  <Link href="/profile" className="flex items-center space-x-2 text-text-secondary hover:text-white transition-colors">
+                    <Avatar className="h-6 w-6">
+                      <AvatarImage src={user.profileImageUrl || ''} />
+                      <AvatarFallback className="bg-blue-600 text-white text-xs">
+                        {userInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
+                  </Link>
+                </div>
+              ) : (
+                <Button 
+                  size="sm"
+                  onClick={() => window.location.href = '/api/login'}
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
+                >
+                  Sign In
+                </Button>
+              )}
             </div>
           </div>
         </div>
