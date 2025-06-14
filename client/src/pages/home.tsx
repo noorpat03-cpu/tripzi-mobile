@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 import CitySelector from "@/components/city-selector";
 import CityHero from "@/components/city-hero";
 import HeroSection from "@/components/hero-section";
@@ -18,13 +19,15 @@ import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
-import { Menu } from "lucide-react";
+import { Menu, User, LogOut } from "lucide-react";
 import type { City } from "@shared/schema";
 
 export default function Home() {
   const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
   const { widgets, toggleWidget, isWidgetEnabled } = useWidgetPreferences();
+  const { user, isAuthenticated } = useAuth();
 
   const { data: cities = [] } = useQuery<City[]>({
     queryKey: ["/api/cities"],
@@ -35,6 +38,11 @@ export default function Home() {
   });
 
   const selectedCity = cities.find((c: City) => c.id === selectedCityId);
+
+  const userInitials = user?.firstName && user?.lastName 
+    ? `${user.firstName[0]}${user.lastName[0]}`
+    : user?.email ? user.email[0].toUpperCase()
+    : 'U';
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
