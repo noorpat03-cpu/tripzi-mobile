@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { 
@@ -17,7 +19,8 @@ import {
   Radio,
   ChevronDown,
   ArrowLeft,
-  Menu
+  Menu,
+  User
 } from "lucide-react";
 import { Link } from "wouter";
 import PurviceLogo from "@/components/purvice-logo";
@@ -35,11 +38,17 @@ export default function AITravelAgent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const { t } = useTranslation();
+  const { user, isAuthenticated } = useAuth();
 
   const [autoScroll, setAutoScroll] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContentRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  const userInitials = user?.firstName && user?.lastName 
+    ? `${user.firstName[0]}${user.lastName[0]}`
+    : user?.email ? user.email[0].toUpperCase()
+    : 'U';
 
   const languages = [
     "English", "Spanish", "French", "German", "Italian", 
@@ -389,12 +398,33 @@ export default function AITravelAgent() {
               <Link href="/explore" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
                 Explore
               </Link>
-              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded bg-blue-600 text-white">
+              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded bg-green-600 text-white">
                 AI
               </Link>
-              <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
+              <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors">
                 Book
               </Link>
+              {isAuthenticated && user ? (
+                <div className="flex items-center space-x-2 ml-4">
+                  <Link href="/profile" className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
+                    <Avatar className="h-6 w-6">
+                      <AvatarImage src={user.profileImageUrl || ''} />
+                      <AvatarFallback className="bg-blue-600 text-white text-xs">
+                        {userInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
+                  </Link>
+                </div>
+              ) : (
+                <Button 
+                  size="sm"
+                  onClick={() => window.location.href = '/api/login'}
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
+                >
+                  Sign In
+                </Button>
+              )}
             </div>
           </div>
         </div>

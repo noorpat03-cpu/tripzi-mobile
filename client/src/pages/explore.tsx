@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 import CityDiscovery from "@/components/city-discovery";
 import SmartNavigation from "@/components/smart-navigation";
 import TravelInsightsDashboard from "@/components/travel-insights-dashboard";
@@ -8,13 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Compass,
   Map,
   BarChart3,
   Calendar,
   Home,
-  ArrowLeft
+  ArrowLeft,
+  User
 } from "lucide-react";
 import { Link } from "wouter";
 import PurviceLogo from "@/components/purvice-logo";
@@ -23,12 +26,18 @@ import type { City } from "@shared/schema";
 export default function Explore() {
   const [selectedCityId, setSelectedCityId] = useState<number>(1);
   const [activeView, setActiveView] = useState<'discover' | 'insights' | 'plan'>('discover');
+  const { user, isAuthenticated } = useAuth();
 
   const { data: cities = [] } = useQuery<City[]>({
     queryKey: ["/api/cities"],
   });
 
   const selectedCity = cities.find(c => c.id === selectedCityId);
+
+  const userInitials = user?.firstName && user?.lastName 
+    ? `${user.firstName[0]}${user.lastName[0]}`
+    : user?.email ? user.email[0].toUpperCase()
+    : 'U';
 
   const viewOptions = [
     { key: 'discover', label: 'Discover Cities', icon: Compass },
@@ -69,6 +78,27 @@ export default function Explore() {
             <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors">
               Book
             </Link>
+            {isAuthenticated && user ? (
+              <div className="flex items-center space-x-2 ml-4">
+                <Link href="/profile" className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
+                  <Avatar className="h-6 w-6">
+                    <AvatarImage src={user.profileImageUrl || ''} />
+                    <AvatarFallback className="bg-blue-600 text-white text-xs">
+                      {userInitials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
+                </Link>
+              </div>
+            ) : (
+              <Button 
+                size="sm"
+                onClick={() => window.location.href = '/api/login'}
+                className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
+              >
+                Sign In
+              </Button>
+            )}
           </div>
         </nav>
       </header>
