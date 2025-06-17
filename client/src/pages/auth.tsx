@@ -8,11 +8,11 @@ import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import PurviceLogo from "@/components/purvice-logo";
 import { 
-  signInWithGoogle, 
-  signInWithApple, 
-  signInWithEmail, 
-  createAccountWithEmail,
-  handleRedirectResult 
+  loginWithGoogle, 
+  loginWithApple, 
+  handleRedirect,
+  signInWithEmail,
+  createAccountWithEmail
 } from "@/lib/firebase";
 
 export default function AuthPage() {
@@ -25,60 +25,17 @@ export default function AuthPage() {
 
   // Handle redirect result when user returns from Google/Apple sign-in
   useEffect(() => {
-    const handleAuthRedirect = async () => {
-      try {
-        const result = await handleRedirectResult();
-        if (result && result.user) {
-          console.log('Redirect sign-in successful:', result.user.email);
-          toast({
-            title: "Success!",
-            description: "Successfully signed in.",
-          });
-          window.location.href = '/';
-        }
-      } catch (error: any) {
-        console.error('Redirect result error:', error);
-        if (error.message && !error.message.includes('No redirect operation')) {
-          toast({
-            title: "Sign-in failed",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
-      }
-    };
+    handleRedirect();
+  }, []);
 
-    handleAuthRedirect();
-  }, [toast]);
-
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = () => {
     setLoading(true);
-    try {
-      await signInWithGoogle();
-      // Redirect authentication will navigate away from this page
-    } catch (error: any) {
-      toast({
-        title: "Sign-in failed",
-        description: error.message,
-        variant: "destructive",
-      });
-      setLoading(false);
-    }
+    loginWithGoogle();
   };
 
-  const handleAppleSignIn = async () => {
+  const handleAppleSignIn = () => {
     setLoading(true);
-    try {
-      await signInWithApple();
-      // Redirect authentication will navigate away from this page
-    } catch (error: any) {
-      toast({
-        title: "Sign-in failed",
-        description: error.message,
-        variant: "destructive",
-      });
-      setLoading(false);
-    }
+    loginWithApple();
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
