@@ -19,26 +19,353 @@ export class BookingParser {
   static parseContent(content: string, importType: string): ParsedBooking[] {
     const bookings: ParsedBooking[] = [];
     
-    // Clean and normalize content
-    const normalizedContent = content.toLowerCase();
+    // Clean content and remove headers/footers
+    const cleanContent = this.cleanContent(content);
+    const normalizedContent = cleanContent.toLowerCase();
+    
+    // Check if this is a TripIt format
+    if (this.isTripItFormat(content)) {
+      return this.parseTripItFormat(cleanContent);
+    }
     
     // Parse flights
-    const flights = this.parseFlights(content, normalizedContent);
+    const flights = this.parseFlights(cleanContent, normalizedContent);
     bookings.push(...flights);
     
     // Parse hotels
-    const hotels = this.parseHotels(content, normalizedContent);
+    const hotels = this.parseHotels(cleanContent, normalizedContent);
     bookings.push(...hotels);
     
     // Parse car rentals
-    const cars = this.parseCars(content, normalizedContent);
+    const cars = this.parseCars(cleanContent, normalizedContent);
     bookings.push(...cars);
     
     // Parse activities/restaurants
-    const activities = this.parseActivities(content, normalizedContent);
+    const activities = this.parseActivities(cleanContent, normalizedContent);
     bookings.push(...activities);
     
     return bookings;
+  }
+  
+  private static cleanContent(content: string): string {
+    // Remove common headers and footers
+    const lines = content.split('\n');
+    const cleanLines = lines.filter(line => {
+      const lower = line.toLowerCase().trim();
+      return !lower.includes('tripit') && 
+             !lower.includes('courtesy of') &&
+             !lower.includes('my info on') &&
+             !lower.includes('learn more') &&
+             !lower.includes('https://');
+    });
+    return cleanLines.join('\n');
+  }
+  
+  private static isTripItFormat(content: string): boolean {
+    return content.includes('TripIt') || 
+           /\w{2,3}\s+\d+\s+\([^)]+Airlines?\)/.test(content) ||
+           /Check In|Check Out/.test(content) ||
+           /GMT[+-]\d+|PDT|EDT|PST|EST/.test(content);
+  }
+  
+  private static parseTripItFormat(content: string): ParsedBooking[] {
+    const bookings: ParsedBooking[] = [];
+    const lines = content.split('\n').map(line => line.trim()).filter(line => line);
+    
+    let i = 0;
+    while (i < lines.length) {
+      // Parse flights
+      if (this.isFlightLine(lines[i], lines[i + 1])) {
+        const flight = this.parseTripItFlight(lines, i);
+        if (flight.booking) {
+          bookings.push(flight.booking);
+        }
+        i = flight.nextIndex;
+      }
+      // Parse hotels/accommodations
+      else if (this.isHotelLine(lines[i])) {
+        const hotel = this.parseTripItHotel(lines, i);
+        if (hotel.booking) {
+          bookings.push(hotel.booking);
+        }
+        i = hotel.nextIndex;
+      }
+      else {
+        i++;
+      }
+    }
+    
+    return bookings;
+  }
+  
+  private static isFlightLine(line: string, nextLine?: string): boolean {
+    return /[A-Z]{3}\s*→\s*[A-Z]{3}/.test(line) ||
+           /\w{2,3}\s+\d+\s+\([^)]+Airlines?\)/.test(line) ||
+           (nextLine ? /\w{2,3}\s+\d+\s+\([^)]+Airlines?\)/.test(nextLine) : false);
+  }
+  
+  private static isHotelLine(line: string): boolean {
+    return /Check In|Check Out/.test(line);
+  }
+  
+  private static parseTripItFlight(lines: string[], startIndex: number): { booking: ParsedBooking | null, nextIndex: number } {
+    let i = startIndex;
+    let departureInfo: any = {};
+    let arrivalInfo: any = {};
+    let flightInfo: any = {};
+    let layoverInfo = '';
+    
+    // Look backwards for date/time
+    if (i > 0 && this.isDateTime(lines[i - 1])) {
+      departureInfo.dateTime = this.parseDateTime(lines[i - 1]);
+    }
+    if (i > 1 && this.isDate(lines[i - 2])) {
+      departureInfo.date = this.parseDate(lines[i - 2]);
+    }
+    
+    // Parse route (SFO → IST)
+    const routeMatch = lines[i].match(/([A-Z]{3})\s*→\s*([A-Z]{3})/);
+    if (routeMatch) {
+      departureInfo.airport = routeMatch[1];
+      arrivalInfo.airport = routeMatch[2];
+    }
+    
+    i++;
+    
+    // Parse flight number and airline
+    while (i < lines.length) {
+      const line = lines[i];
+      
+      // Flight number pattern: TK 80 (Turkish Airlines)
+      const flightMatch = line.match(/(\w{2,3})\s+(\d+)\s+\(([^)]+)\)/);
+      if (flightMatch) {
+        flightInfo.airline = flightMatch[3];
+        flightInfo.flightNumber = `${flightMatch[1]}${flightMatch[2]}`;
+        i++;
+        continue;
+      }
+      
+      // Arrival time and date
+      if (line.includes('Arrive')) {
+        const arriveMatch = line.match(/Arrive\s+([A-Z]{3})/);
+        if (arriveMatch) {
+          arrivalInfo.airport = arriveMatch[1];
+        }
+        
+        // Look for arrival time in previous line
+        if (i > 0 && this.isDateTime(lines[i - 1])) {
+          arrivalInfo.dateTime = this.parseDateTime(lines[i - 1]);
+        }
+        if (i > 1 && this.isDate(lines[i - 2])) {
+          arrivalInfo.date = this.parseDate(lines[i - 2]);
+        }
+        i++;
+        continue;
+      }
+      
+      // Layover information
+      if (line.includes('layover')) {
+        layoverInfo = line;
+        i++;
+        continue;
+      }
+      
+      // If we hit another flight or different booking type, stop
+      if (this.isFlightLine(line, lines[i + 1]) || this.isHotelLine(line)) {
+        break;
+      }
+      
+      i++;
+    }
+    
+    // Create flight booking
+    if (departureInfo.airport && arrivalInfo.airport && flightInfo.airline) {
+      const booking: ParsedBooking = {
+        type: 'flight',
+        title: `${flightInfo.airline} ${flightInfo.flightNumber}`,
+        confirmationNumber: this.generateFallbackConfirmation(),
+        startDate: departureInfo.date || this.generateFallbackDate(),
+        endDate: arrivalInfo.date || departureInfo.date || this.generateFallbackDate(),
+        startTime: departureInfo.dateTime?.time || '',
+        endTime: arrivalInfo.dateTime?.time || '',
+        location: `${departureInfo.airport} → ${arrivalInfo.airport}`,
+        notes: layoverInfo ? `Layover: ${layoverInfo}` : 'Imported from TripIt',
+        details: {
+          airline: flightInfo.airline,
+          flightNumber: flightInfo.flightNumber,
+          departure: {
+            airport: departureInfo.airport,
+            time: departureInfo.dateTime?.time || '',
+            timezone: departureInfo.dateTime?.timezone || '',
+            date: departureInfo.date || ''
+          },
+          arrival: {
+            airport: arrivalInfo.airport,
+            time: arrivalInfo.dateTime?.time || '',
+            timezone: arrivalInfo.dateTime?.timezone || '',
+            date: arrivalInfo.date || ''
+          },
+          layover: layoverInfo
+        },
+        status: 'confirmed' as const
+      };
+      
+      return { booking, nextIndex: i };
+    }
+    
+    return { booking: null, nextIndex: i };
+  }
+  
+  private static parseTripItHotel(lines: string[], startIndex: number): { booking: ParsedBooking | null, nextIndex: number } {
+    let i = startIndex;
+    let hotelInfo: any = {};
+    let checkInInfo: any = {};
+    let checkOutInfo: any = {};
+    
+    const line = lines[i];
+    
+    // Parse check-in or check-out
+    if (line.includes('Check In')) {
+      const hotelMatch = line.match(/Check In\s+(.+)/);
+      if (hotelMatch) {
+        hotelInfo.name = hotelMatch[1];
+        hotelInfo.isCheckIn = true;
+      }
+      
+      // Look backwards for date/time
+      if (i > 0 && this.isDateTime(lines[i - 1])) {
+        checkInInfo.dateTime = this.parseDateTime(lines[i - 1]);
+      }
+      if (i > 1 && this.isDate(lines[i - 2])) {
+        checkInInfo.date = this.parseDate(lines[i - 2]);
+      }
+    } else if (line.includes('Check Out')) {
+      const hotelMatch = line.match(/Check Out\s+(.+)/);
+      if (hotelMatch) {
+        hotelInfo.name = hotelMatch[1];
+        hotelInfo.isCheckOut = true;
+      }
+      
+      // Look backwards for date/time
+      if (i > 0 && this.isDateTime(lines[i - 1])) {
+        checkOutInfo.dateTime = this.parseDateTime(lines[i - 1]);
+      }
+      if (i > 1 && this.isDate(lines[i - 2])) {
+        checkOutInfo.date = this.parseDate(lines[i - 2]);
+      }
+    }
+    
+    i++;
+    
+    // Parse address and details
+    let address = '';
+    let details = '';
+    
+    while (i < lines.length) {
+      const currentLine = lines[i];
+      
+      // Stop if we hit another booking
+      if (this.isFlightLine(currentLine, lines[i + 1]) || this.isHotelLine(currentLine)) {
+        break;
+      }
+      
+      // Collect address and details
+      if (currentLine.includes('United Arab Emirates') || 
+          currentLine.includes('Dubai') ||
+          currentLine.includes('P.O. Box') ||
+          /\d+.*(?:Street|Avenue|Road|Drive|Lane)/.test(currentLine)) {
+        address += (address ? ' ' : '') + currentLine;
+      } else if (currentLine.includes('House rules') || 
+                currentLine.includes('BR') ||
+                currentLine.includes('guests maximum')) {
+        details += (details ? ' ' : '') + currentLine;
+      }
+      
+      i++;
+    }
+    
+    // Create hotel booking (only for check-ins to avoid duplicates)
+    if (hotelInfo.name && hotelInfo.isCheckIn) {
+      const booking: ParsedBooking = {
+        type: 'hotel',
+        title: hotelInfo.name,
+        confirmationNumber: this.generateFallbackConfirmation(),
+        startDate: checkInInfo.date || this.generateFallbackDate(),
+        endDate: this.generateFallbackDate(10), // Default 10-day stay
+        startTime: checkInInfo.dateTime?.time || '',
+        location: address || 'Dubai, UAE',
+        notes: details || 'Imported from TripIt',
+        details: {
+          address: address,
+          checkIn: checkInInfo.date,
+          checkInTime: checkInInfo.dateTime?.time || '',
+          timezone: checkInInfo.dateTime?.timezone || '',
+          propertyDetails: details,
+          propertyType: hotelInfo.name.includes('Airbnb') ? 'Airbnb' : 'Hotel'
+        },
+        status: 'confirmed' as const
+      };
+      
+      return { booking, nextIndex: i };
+    }
+    
+    return { booking: null, nextIndex: i };
+  }
+  
+  private static isDate(line: string): boolean {
+    return /\w+,\s+\w+\s+\d+/.test(line) || // Sat, Jun 21
+           /\d{1,2}\/\d{1,2}\/\d{4}/.test(line) ||
+           /\d{4}-\d{2}-\d{2}/.test(line);
+  }
+  
+  private static isDateTime(line: string): boolean {
+    return /\d{1,2}:\d{2}\s*(AM|PM)?\s*(PDT|EDT|PST|EST|GMT[+-]\d+)/.test(line);
+  }
+  
+  private static parseDateTime(line: string): { time: string, timezone: string } {
+    const match = line.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)\s*(PDT|EDT|PST|EST|GMT[+-]\d+)/);
+    if (match) {
+      return {
+        time: match[1],
+        timezone: match[2]
+      };
+    }
+    return { time: '', timezone: '' };
+  }
+  
+  private static parseDate(dateString: string): string | null {
+    // Handle formats like "Sat, Jun 21" or "Mon, Jun 23"
+    const monthMap: { [key: string]: string } = {
+      'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04', 'may': '05', 'jun': '06',
+      'jul': '07', 'aug': '08', 'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12'
+    };
+    
+    const match = dateString.match(/\w+,\s+(\w+)\s+(\d+)/);
+    if (match) {
+      const month = monthMap[match[1].toLowerCase()];
+      const day = match[2].padStart(2, '0');
+      const year = new Date().getFullYear(); // Use current year as default
+      
+      if (month) {
+        return `${year}-${month}-${day}`;
+      }
+    }
+    
+    // Handle other date formats
+    const isoMatch = dateString.match(/\d{4}-\d{2}-\d{2}/);
+    if (isoMatch) {
+      return isoMatch[0];
+    }
+    
+    const slashMatch = dateString.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (slashMatch) {
+      const month = slashMatch[1].padStart(2, '0');
+      const day = slashMatch[2].padStart(2, '0');
+      const year = slashMatch[3];
+      return `${year}-${month}-${day}`;
+    }
+    
+    return null;
   }
   
   private static parseFlights(content: string, normalized: string): ParsedBooking[] {
@@ -289,18 +616,7 @@ export class BookingParser {
     return activities;
   }
   
-  private static parseDate(dateString: string): string | null {
-    if (!dateString) return null;
-    
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return null;
-      return date.toISOString().split('T')[0];
-    } catch {
-      return null;
-    }
-  }
-  
+
   private static parseTime(timeString: string): string {
     if (!timeString) return '';
     
