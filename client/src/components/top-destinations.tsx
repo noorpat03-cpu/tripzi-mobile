@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,10 +17,20 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
   const [showAll, setShowAll] = useState(false);
   const { tw } = useWidgetTranslation();
 
-  const { data: destinations, isLoading } = useQuery({
-    queryKey: ["/api/destinations", cityId],
-    queryFn: () => fetch(`/api/destinations/${cityId}`).then(res => res.json()),
+  const queryClient = useQueryClient();
+  
+  const { data: destinations, isLoading, refetch } = useQuery({
+    queryKey: ["/api/destinations", cityId, Date.now()], // Add timestamp to force fresh queries
+    queryFn: () => fetch(`/api/destinations/${cityId}?t=${Date.now()}`).then(res => res.json()),
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
+
+  // Force refetch on mount to ensure fresh data
+  useEffect(() => {
+    refetch();
+  }, [cityId, refetch]);
 
   if (isLoading) {
     return (
