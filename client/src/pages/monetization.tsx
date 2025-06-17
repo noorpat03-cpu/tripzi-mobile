@@ -47,6 +47,9 @@ export default function MonetizationPage() {
               <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
                 AI
               </Link>
+              <Link href="/itinerary" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+                Trips
+              </Link>
               <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors font-medium">
                 Book
               </Link>

@@ -36,6 +36,11 @@ export default function AITravelAgent() {
                   Home
                 </Button>
               </Link>
+              <Link href="/itinerary">
+                <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
+                  Trips
+                </Button>
+              </Link>
               
               {isAuthenticated ? (
                 <div className="flex items-center space-x-3">
