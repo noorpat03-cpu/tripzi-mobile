@@ -54,16 +54,8 @@ export default function AuthPage() {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      const result = await signInWithGoogle();
-      if (result && result.user) {
-        console.log('Google sign-in successful:', result.user.email);
-        toast({
-          title: "Success!",
-          description: "Successfully signed in with Google.",
-        });
-        window.location.href = '/';
-      }
-      // If result is null, redirect authentication is in progress
+      await signInWithGoogle();
+      // Redirect authentication will navigate away from this page
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
@@ -77,16 +69,8 @@ export default function AuthPage() {
   const handleAppleSignIn = async () => {
     setLoading(true);
     try {
-      const result = await signInWithApple();
-      if (result && result.user) {
-        console.log('Apple sign-in successful:', result.user.email);
-        toast({
-          title: "Success!",
-          description: "Successfully signed in with Apple.",
-        });
-        window.location.href = '/';
-      }
-      // If result is null, redirect authentication is in progress
+      await signInWithApple();
+      // Redirect authentication will navigate away from this page
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
