@@ -56,27 +56,29 @@ export default function Home() {
               <PurviceLogo size="sm" />
               <span className="text-xl font-bold text-red-600">Purvice</span>
             </div>
-            <div className="flex items-center space-x-2">
-              <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Home
-              </Link>
-              <Link href="/destinations" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Destinations
-              </Link>
-              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                AI Assistant
-              </Link>
-              <Link href="/itinerary" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Trips
-              </Link>
-              {isAuthenticated && (
-                <Link href="/memories" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                  Memories
+            <div className="flex items-center space-x-1 sm:space-x-2 overflow-x-auto">
+              <div className="flex items-center space-x-1 sm:space-x-2 min-w-0">
+                <Link href="/" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
+                  Home
                 </Link>
-              )}
+                <Link href="/destinations" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
+                  Destinations
+                </Link>
+                <Link href="/ai-travel-agent" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
+                  AI Assistant
+                </Link>
+                <Link href="/itinerary" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
+                  Trips
+                </Link>
+                {isAuthenticated && (
+                  <Link href="/memories" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
+                    Memories
+                  </Link>
+                )}
+              </div>
               {isAuthenticated && user ? (
-                <div className="flex items-center space-x-2 ml-4">
-                  <Link href="/memories" className="flex items-center space-x-2 text-text-secondary hover:text-white transition-colors">
+                <div className="flex items-center ml-2 flex-shrink-0">
+                  <Link href="/memories" className="flex items-center space-x-1 text-text-secondary hover:text-white transition-colors">
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={user.profileImageUrl || ''} />
                       <AvatarFallback className="bg-blue-600 text-white text-xs">
@@ -90,7 +92,7 @@ export default function Home() {
                 <Button 
                   size="sm"
                   onClick={() => window.location.href = '/api/login'}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs ml-2 flex-shrink-0"
                 >
                   Sign In
                 </Button>
@@ -104,28 +106,31 @@ export default function Home() {
       <div className="container mx-auto px-2 sm:px-4 py-4">
         {/* Personalized Welcome for Authenticated Users */}
         {isAuthenticated && user && (
-          <div className="mb-8 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-lg p-6 border border-blue-800/30">
-            <h2 className="text-2xl font-bold text-white mb-2">
+          <div className="mb-6 sm:mb-8 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-lg p-4 sm:p-6 border border-blue-800/30">
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
               Welcome back, {user.firstName || 'Traveler'}!
             </h2>
-            <p className="text-slate-300 mb-4">
+            <p className="text-slate-300 mb-3 sm:mb-4 text-sm sm:text-base">
               Ready to discover your next adventure? Your personalized travel experience awaits.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               <Link href="/profile">
-                <Button variant="outline" size="sm" className="border-blue-600 text-blue-400 hover:bg-blue-900/20">
-                  <User className="h-4 w-4 mr-2" />
-                  View Profile
+                <Button variant="outline" size="sm" className="border-blue-600 text-blue-400 hover:bg-blue-900/20 text-xs sm:text-sm">
+                  <User className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">View Profile</span>
+                  <span className="sm:hidden">Profile</span>
                 </Button>
               </Link>
               <Link href="/ai-travel-agent">
-                <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                  AI Travel Expert
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-xs sm:text-sm">
+                  <span className="hidden sm:inline">AI Travel Expert</span>
+                  <span className="sm:hidden">AI Expert</span>
                 </Button>
               </Link>
-              <Button size="sm" variant="outline" className="border-green-600 text-green-400 hover:bg-green-900/20" onClick={() => setShowAIGuru(true)}>
-                <Bot className="h-4 w-4 mr-2" />
-                AI Travel Guru
+              <Button size="sm" variant="outline" className="border-green-600 text-green-400 hover:bg-green-900/20 text-xs sm:text-sm" onClick={() => setShowAIGuru(true)}>
+                <Bot className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">AI Travel Guru</span>
+                <span className="sm:hidden">AI Guru</span>
               </Button>
             </div>
           </div>

@@ -494,28 +494,30 @@ export default function ItineraryPage() {
   return (
     <div className="container mx-auto p-4">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold">My Trips</h1>
-            <p className="text-muted-foreground">Manage your travel bookings and itineraries</p>
+            <h1 className="text-2xl sm:text-3xl font-bold">My Trips</h1>
+            <p className="text-muted-foreground text-sm sm:text-base">Manage your travel bookings and itineraries</p>
           </div>
-        <div className="flex gap-3">
-          <Button variant="outline" className="gap-2" onClick={() => {
+        <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+          <Button variant="outline" className="gap-2 text-xs sm:text-sm" onClick={() => {
             navigator.clipboard.writeText(window.location.href);
             toast({ title: "Link copied to clipboard!" });
           }}>
-            <Share2 className="h-4 w-4" />
-            Share
+            <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Share</span>
+            <span className="sm:hidden">Share</span>
           </Button>
           
           <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <Upload className="h-4 w-4" />
-                Import
+              <Button variant="outline" className="gap-2 text-xs sm:text-sm">
+                <Upload className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Import</span>
+                <span className="sm:hidden">Import</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-2xl mx-4">
               <DialogHeader>
                 <DialogTitle>Import Travel Bookings</DialogTitle>
               </DialogHeader>
@@ -528,12 +530,13 @@ export default function ItineraryPage() {
 
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
             <DialogTrigger asChild>
-              <Button className="gap-2">
-                <Plus className="h-4 w-4" />
-                Add Booking
+              <Button className="gap-2 text-xs sm:text-sm">
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Add Booking</span>
+                <span className="sm:hidden">Add</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-2xl mx-4">
               <DialogHeader>
                 <DialogTitle>Add New Booking</DialogTitle>
               </DialogHeader>

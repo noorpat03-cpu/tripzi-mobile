@@ -117,6 +117,7 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Optimized mobile experience across all pages - fixed navigation overflow, responsive buttons, and mobile-friendly layouts
 - June 17, 2025. Enhanced itinerary sorting by timestamp - bookings now display in proper chronological order including time
 - June 17, 2025. Re-implemented sharing functionality - added Share button to copy itinerary link to clipboard
 - June 17, 2025. Cleaned up landing page - removed stale "Your itinerary" and "Generate plan" sections

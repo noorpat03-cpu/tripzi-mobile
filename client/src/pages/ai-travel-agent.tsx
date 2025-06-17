@@ -34,23 +34,25 @@ export default function AITravelAgent() {
 
       {/* Tab Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex justify-center">
-          <div className="bg-slate-900/50 rounded-lg p-1 border border-slate-700">
+        <div className="flex justify-center overflow-x-auto">
+          <div className="bg-slate-900/50 rounded-lg p-1 border border-slate-700 flex-shrink-0">
             <Button
               variant={activeTab === 'expert' ? 'default' : 'ghost'}
               onClick={() => setActiveTab('expert')}
-              className={`mr-1 ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white'}`}
+              className={`mr-1 text-xs sm:text-sm ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white'}`}
             >
-              <Zap className="h-4 w-4 mr-2" />
-              AI Travel Expert (Planning)
+              <Zap className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">AI Travel Expert (Planning)</span>
+              <span className="sm:hidden">Planning</span>
             </Button>
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
               onClick={() => setActiveTab('guru')}
-              className={activeTab === 'guru' ? 'bg-green-600 hover:bg-green-700' : 'text-slate-300 hover:text-white'}
+              className={`text-xs sm:text-sm ${activeTab === 'guru' ? 'bg-green-600 hover:bg-green-700' : 'text-slate-300 hover:text-white'}`}
             >
-              <Bot className="h-4 w-4 mr-2" />
-              AI Companion (While you're traveling)
+              <Bot className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">AI Companion (While you're traveling)</span>
+              <span className="sm:hidden">Companion</span>
             </Button>
           </div>
         </div>
@@ -58,7 +60,7 @@ export default function AITravelAgent() {
 
       {/* AI Interface */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-350px)] min-h-[600px]">
+        <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-280px)] sm:h-[calc(100vh-350px)] min-h-[500px] sm:min-h-[600px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && <AITravelGuru />}
         </div>
