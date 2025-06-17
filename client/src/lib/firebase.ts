@@ -9,7 +9,8 @@ import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut,
-  updateProfile
+  updateProfile,
+  onAuthStateChanged
 } from "firebase/auth";
 
 const firebaseConfig = {
@@ -23,46 +24,39 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
 
-const auth = getAuth();
-
-// Call this function on page load when the user is redirected back to your site
-export function handleRedirect() {
-  getRedirectResult(auth)
-    .then((result) => {
-      if (result) {
-        // The signed-in user info.
-        const user = result.user;
-        console.log('Sign-in successful:', user.email);
-        // Redirect to home page
-        window.location.href = '/';
-      }
-    })
-    .catch((error) => {
-      // Handle Errors here.
-      const errorCode = error.code;
-      const errorMessage = error.message;
-      console.error('Sign-in error:', errorCode, errorMessage);
-    });
-}
-
-// Call this function when the user clicks on the "Google Login" button
-export function loginWithGoogle() {
+// Simple redirect-based authentication
+export const signInWithGoogle = () => {
   const provider = new GoogleAuthProvider();
   provider.addScope('email');
   provider.addScope('profile');
   signInWithRedirect(auth, provider);
-}
+};
 
-// Call this function when the user clicks on the "Apple Login" button
-export function loginWithApple() {
+export const signInWithApple = () => {
   const provider = new OAuthProvider('apple.com');
   provider.addScope('email');
   provider.addScope('name');
   signInWithRedirect(auth, provider);
-}
+};
 
-// Email authentication functions
+// Handle redirect result
+export const handleRedirectResult = async () => {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result && result.user) {
+      console.log('Authentication successful:', result.user.email);
+      window.location.href = '/';
+    }
+    return result;
+  } catch (error) {
+    console.error('Authentication error:', error);
+    throw error;
+  }
+};
+
+// Email authentication
 export const signInWithEmail = (email: string, password: string) => 
   signInWithEmailAndPassword(auth, email, password);
 
@@ -77,5 +71,9 @@ export const updateUserProfile = (displayName: string, photoURL?: string) =>
 
 export const signOutUser = () => signOut(auth);
 
-export { auth };
+// Auth state listener
+export const onAuthChange = (callback: (user: any) => void) => {
+  return onAuthStateChanged(auth, callback);
+};
+
 export default app;

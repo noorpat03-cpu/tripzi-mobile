@@ -8,9 +8,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import PurviceLogo from "@/components/purvice-logo";
 import { 
-  loginWithGoogle, 
-  loginWithApple, 
-  handleRedirect,
+  signInWithGoogle, 
+  signInWithApple, 
+  handleRedirectResult,
   signInWithEmail,
   createAccountWithEmail
 } from "@/lib/firebase";
@@ -25,17 +25,17 @@ export default function AuthPage() {
 
   // Handle redirect result when user returns from Google/Apple sign-in
   useEffect(() => {
-    handleRedirect();
+    handleRedirectResult();
   }, []);
 
   const handleGoogleSignIn = () => {
     setLoading(true);
-    loginWithGoogle();
+    signInWithGoogle();
   };
 
   const handleAppleSignIn = () => {
     setLoading(true);
-    loginWithApple();
+    signInWithApple();
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {

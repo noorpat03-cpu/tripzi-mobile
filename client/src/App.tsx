@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/ui/toast-provider";
 import { NavigationBanner } from "@/components/NavigationBanner";
 import { useAuth } from "./hooks/useAuth";
 import { useEffect } from "react";
-import { handleRedirect } from "./lib/firebase";
+import { handleRedirectResult } from "./lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Home from "./pages/home";
 import Explore from "./pages/explore";
@@ -22,7 +22,7 @@ function Router() {
   const { toast } = useToast();
 
   useEffect(() => {
-    handleRedirect();
+    handleRedirectResult();
   }, []);
 
   return (
