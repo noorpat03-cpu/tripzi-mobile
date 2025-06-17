@@ -36,9 +36,33 @@ export const appleProvider = new OAuthProvider('apple.com');
 appleProvider.addScope('email');
 appleProvider.addScope('name');
 
-// Authentication functions
-export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
-export const signInWithApple = () => signInWithPopup(auth, appleProvider);
+// Authentication functions with fallback
+export const signInWithGoogle = async () => {
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (error: any) {
+    console.error('Google popup auth failed:', error);
+    // Fallback to redirect if popup is blocked
+    if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+      return signInWithRedirect(auth, googleProvider);
+    }
+    throw error;
+  }
+};
+
+export const signInWithApple = async () => {
+  try {
+    return await signInWithPopup(auth, appleProvider);
+  } catch (error: any) {
+    console.error('Apple popup auth failed:', error);
+    // Fallback to redirect if popup is blocked
+    if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+      return signInWithRedirect(auth, appleProvider);
+    }
+    throw error;
+  }
+};
+
 export const signInWithGoogleRedirect = () => signInWithRedirect(auth, googleProvider);
 export const signInWithAppleRedirect = () => signInWithRedirect(auth, appleProvider);
 

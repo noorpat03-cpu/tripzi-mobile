@@ -12,7 +12,7 @@ import {
   signInWithApple, 
   signInWithEmail, 
   createAccountWithEmail 
-} from "@/lib/firebase-auth";
+} from "@/lib/firebase";
 
 export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -25,19 +25,14 @@ export default function AuthPage() {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      await signInWithGoogle();
-      toast({
-        title: "Success!",
-        description: "Successfully signed in with Google.",
-      });
-      window.location.href = '/';
+      await signInWithGoogleRedirect();
+      // Redirect will handle the rest - no need for success toast here
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
         description: error.message,
         variant: "destructive",
       });
-    } finally {
       setLoading(false);
     }
   };
@@ -45,19 +40,14 @@ export default function AuthPage() {
   const handleAppleSignIn = async () => {
     setLoading(true);
     try {
-      await signInWithApple();
-      toast({
-        title: "Success!",
-        description: "Successfully signed in with Apple.",
-      });
-      window.location.href = '/';
+      await signInWithAppleRedirect();
+      // Redirect will handle the rest - no need for success toast here
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
         description: error.message,
         variant: "destructive",
       });
-    } finally {
       setLoading(false);
     }
   };
