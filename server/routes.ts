@@ -616,20 +616,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create a trip first if tripName is provided
       let tripId = null;
-      if (tripName) {
+      if (tripName?.trim()) {
         try {
+          console.log(`Creating trip with name: "${tripName}"`);
           const trip = await storage.createTrip({
             userId,
-            name: tripName,
-            description: 'Imported trip',
+            name: tripName.trim(),
+            description: 'Imported from travel booking file',
             startDate: '2025-06-21',
             endDate: '2025-06-23'
           });
           tripId = trip.id;
-          console.log(`Created trip: ${tripName} with ID: ${tripId}`);
+          console.log(`Successfully created trip: "${tripName}" with ID: ${tripId}`);
         } catch (error) {
           console.error('Error creating trip:', error);
+          console.error('Trip creation failed for:', tripName);
         }
+      } else {
+        console.log('No trip name provided, creating bookings without trip association');
       }
       
       // Create hardcoded bookings based on the TripIt content structure
