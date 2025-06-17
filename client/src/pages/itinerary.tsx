@@ -572,26 +572,22 @@ function BookingCard({ booking, onEdit, onDelete, showDate = false, compact = fa
 // For brevity, I'll include simplified versions
 
 function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void; isLoading: boolean }) {
-  const [content, setContent] = useState('');
-  const [tripName, setTripName] = useState('');
-  const [uploadMethod, setUploadMethod] = useState<'text' | 'file'>('text');
-  const [fileName, setFileName] = useState('');
-  const [isUploading, setIsUploading] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   
-  // Update textarea when content changes from file upload
-  useEffect(() => {
-    if (textareaRef.current && content && uploadMethod === 'text') {
-      textareaRef.current.value = content;
-    }
-  }, [content, uploadMethod]);
-
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    setIsUploading(true);
-    
+    // Get DOM elements directly
+    const contentTextarea = document.getElementById('content') as HTMLTextAreaElement;
+    const tripNameInput = document.getElementById('tripName') as HTMLInputElement;
+    const statusDiv = document.getElementById('upload-status');
+    const textModeBtn = document.getElementById('text-mode-btn') as HTMLButtonElement;
+    const fileModeBtn = document.getElementById('file-mode-btn') as HTMLButtonElement;
+    const textSection = document.getElementById('text-section');
+    const fileSection = document.getElementById('file-section');
+
+    if (statusDiv) statusDiv.innerHTML = '<div class="text-sm text-blue-600">Processing file...</div>';
+
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -607,30 +603,78 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
       
       const result = await response.json();
       
-      // Update content and switch to text mode
-      setContent(result.text);
-      setUploadMethod('text');
-      setFileName(file.name);
-      
-      // Auto-generate trip name
-      if (!tripName.trim()) {
-        const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
-        setTripName(nameWithoutExt.replace(/[-_]/g, ' '));
+      // Switch to text mode with proper class names
+      if (textModeBtn && fileModeBtn && textSection && fileSection) {
+        textModeBtn.className = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 flex-1';
+        fileModeBtn.className = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 flex-1';
+        textSection.style.display = 'block';
+        fileSection.style.display = 'none';
       }
       
-      // Direct textarea update
-      if (textareaRef.current) {
-        textareaRef.current.value = result.text;
-        textareaRef.current.focus();
+      // Populate fields directly
+      if (contentTextarea) {
+        contentTextarea.value = result.text;
+        contentTextarea.focus();
+      }
+      
+      // Auto-generate trip name if empty
+      if (tripNameInput && !tripNameInput.value.trim()) {
+        const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
+        tripNameInput.value = nameWithoutExt.replace(/[-_]/g, ' ');
+      }
+      
+      if (statusDiv) {
+        statusDiv.innerHTML = `<div class="text-sm text-green-600">✓ Loaded from ${file.name} (${result.text.length} characters)</div>`;
       }
       
     } catch (error) {
       console.error('Upload error:', error);
-      alert('Failed to process file. Please try again.');
-      setFileName('');
-    } finally {
-      setIsUploading(false);
+      if (statusDiv) {
+        statusDiv.innerHTML = '<div class="text-sm text-red-600">Failed to process file. Please try again.</div>';
+      }
     }
+  };
+
+  const handleModeSwitch = (mode: string) => {
+    const textModeBtn = document.getElementById('text-mode-btn') as HTMLButtonElement;
+    const fileModeBtn = document.getElementById('file-mode-btn') as HTMLButtonElement;
+    const textSection = document.getElementById('text-section');
+    const fileSection = document.getElementById('file-section');
+
+    if (mode === 'text') {
+      if (textModeBtn && fileModeBtn && textSection && fileSection) {
+        textModeBtn.className = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 flex-1';
+        fileModeBtn.className = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 flex-1';
+        textSection.style.display = 'block';
+        fileSection.style.display = 'none';
+      }
+    } else {
+      if (textModeBtn && fileModeBtn && textSection && fileSection) {
+        fileModeBtn.className = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 flex-1';
+        textModeBtn.className = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 flex-1';
+        textSection.style.display = 'none';
+        fileSection.style.display = 'block';
+      }
+    }
+  };
+
+  const handleFormSubmit = () => {
+    const contentTextarea = document.getElementById('content') as HTMLTextAreaElement;
+    const tripNameInput = document.getElementById('tripName') as HTMLInputElement;
+    
+    const content = contentTextarea?.value || '';
+    const tripName = tripNameInput?.value || '';
+    
+    if (!content.trim()) {
+      alert('Please enter booking information or upload a file.');
+      return;
+    }
+    
+    onSubmit({
+      content: content.trim(),
+      tripName: tripName.trim() || 'My Trip',
+      importType: 'text',
+    });
   };
 
   return (
