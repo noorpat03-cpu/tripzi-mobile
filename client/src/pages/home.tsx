@@ -77,8 +77,8 @@ export default function Home() {
               </Link>
               <Button size="sm" variant="outline" className="border-green-600 text-green-400 hover:bg-green-900/20 text-xs sm:text-sm" onClick={() => setShowAIGuru(true)}>
                 <Bot className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                <span className="hidden sm:inline">AI Travel Guru</span>
-                <span className="sm:hidden">AI Guru</span>
+                <span className="hidden sm:inline">AI Travel Companion</span>
+                <span className="sm:hidden">AI Companion</span>
               </Button>
             </div>
           </div>
@@ -173,7 +173,7 @@ export default function Home() {
             <div className="flex items-center justify-between p-4 border-b border-slate-700">
               <h2 className="text-xl font-bold text-white flex items-center">
                 <Bot className="h-5 w-5 mr-2 text-green-400" />
-                AI Travel Guru
+                AI Travel Companion
               </h2>
               <Button 
                 variant="ghost" 
