@@ -577,10 +577,14 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
   const [uploadMethod, setUploadMethod] = useState<'text' | 'file'>('text');
   const [fileName, setFileName] = useState('');
 
+  // Debug state changes
+  console.log('Component render - content length:', content.length, 'tripName:', tripName, 'uploadMethod:', uploadMethod);
+
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    console.log('Starting file upload:', file.name, file.type);
     setFileName(file.name);
     
     try {
@@ -628,9 +632,13 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         text = await file.text();
       }
       
-      // Set the extracted text content
-      setContent(text);
+      // Set the extracted text content and switch to text mode
       console.log('File upload successful, text extracted:', text.length, 'characters');
+      console.log('Content preview:', text.substring(0, 200));
+      
+      // Update all states in sequence
+      setContent(text);
+      setUploadMethod('text');
       
       // Auto-generate trip name from filename if not set
       if (!tripName) {
@@ -640,8 +648,10 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         console.log('Auto-generated trip name:', cleanName);
       }
       
-      // Switch to text mode to show the extracted content
-      setUploadMethod('text');
+      // Add a small delay to ensure state updates complete
+      setTimeout(() => {
+        console.log('State updated - content length:', content.length, 'tripName:', tripName);
+      }, 100);
       
     } catch (error) {
       console.error('Error reading file:', error);

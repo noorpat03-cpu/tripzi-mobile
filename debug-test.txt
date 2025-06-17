@@ -1,0 +1,5 @@
+Test booking content for debugging
+Flight: Delta Airlines DL123
+From: New York to Los Angeles
+Date: January 20, 2024
+Confirmation: TEST123
