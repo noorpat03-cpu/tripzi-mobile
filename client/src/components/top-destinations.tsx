@@ -19,18 +19,17 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
 
   const queryClient = useQueryClient();
   
-  const { data: destinations, isLoading, refetch } = useQuery({
-    queryKey: ["/api/destinations", cityId, Date.now()], // Add timestamp to force fresh queries
-    queryFn: () => fetch(`/api/destinations/${cityId}?t=${Date.now()}`).then(res => res.json()),
+  const { data: destinations, isLoading } = useQuery({
+    queryKey: ["/api/destinations", cityId],
+    queryFn: async () => {
+      const response = await fetch(`/api/destinations/${cityId}?t=${Date.now()}`);
+      const data = await response.json();
+      console.log('Destinations data received:', data);
+      return data;
+    },
     staleTime: 0,
     refetchOnMount: true,
-    refetchOnWindowFocus: true,
   });
-
-  // Force refetch on mount to ensure fresh data
-  useEffect(() => {
-    refetch();
-  }, [cityId, refetch]);
 
   if (isLoading) {
     return (

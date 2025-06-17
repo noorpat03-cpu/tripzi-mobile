@@ -357,14 +357,14 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
       const destination: InsertDestination = {
         cityId,
         name: place.name,
-        description: place.formatted_address || `Popular destination in ${cityName}`,
+        description: place.formatted_address || `Must-visit destination in ${cityName}`,
         category: category,
-        rating: place.rating || 4.0,
-        imageUrl: categoryImages[category] || getDefaultDestinationImage(),
+        rating: Math.round((place.rating || 4.0) * 10) / 10,
+        imageUrl: place.photos?.[0] ? getDestinationPhotoUrl(place.photos[0].photo_reference) : categoryImages[category] || getDefaultDestinationImage(),
         estimatedDuration: "2 hours",
         cost: "Varies",
         website: null,
-        placeId: place.place_id // Add unique identifier from Google Places
+        placeId: place.place_id
       };
       
       destinations.push(destination);
@@ -414,6 +414,54 @@ function getDestinationPhotoUrl(photoReference: string): string {
 
 function getDefaultDestinationImage(): string {
   return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop";
+}
+
+function generateDestinationDescription(name: string, types: string[], cityName: string): string {
+  if (types.includes('museum')) {
+    return `Discover art, history and culture at this renowned museum in ${cityName}`;
+  }
+  if (types.includes('park') || types.includes('natural_feature')) {
+    return `Beautiful green space offering tranquility and recreation in the heart of ${cityName}`;
+  }
+  if (types.includes('tourist_attraction')) {
+    return `Must-visit landmark showcasing the unique character and attractions of ${cityName}`;
+  }
+  if (types.includes('place_of_worship') || types.includes('church')) {
+    return `Historic religious site featuring stunning architecture and cultural significance`;
+  }
+  if (types.includes('shopping_mall') || types.includes('store')) {
+    return `Popular shopping destination with diverse retail options and local specialties`;
+  }
+  if (types.includes('amusement_park') || types.includes('zoo')) {
+    return `Family-friendly entertainment venue offering fun activities and memorable experiences`;
+  }
+  return `Popular destination offering unique experiences and insights into ${cityName}`;
+}
+
+function estimateDestinationDuration(types: string[]): string {
+  if (types.includes('museum') || types.includes('zoo') || types.includes('amusement_park')) {
+    return "3-4 hours";
+  }
+  if (types.includes('park') || types.includes('shopping_mall')) {
+    return "2-3 hours";
+  }
+  if (types.includes('tourist_attraction') || types.includes('place_of_worship')) {
+    return "1-2 hours";
+  }
+  return "2 hours";
+}
+
+function estimateDestinationCost(types: string[]): string {
+  if (types.includes('museum') || types.includes('zoo') || types.includes('amusement_park')) {
+    return "$15-30";
+  }
+  if (types.includes('park') || types.includes('place_of_worship')) {
+    return "Free";
+  }
+  if (types.includes('shopping_mall') || types.includes('store')) {
+    return "Varies";
+  }
+  return "$5-15";
 }
 
 // Real-time restaurant data from Google Places API
