@@ -16,20 +16,17 @@ function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
-    <>
-      <NavigationBanner />
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/destinations" component={Explore} />
-        <Route path="/ai-travel-agent" component={AITravelAgent} />
-        <Route path="/ai-travel-guru" component={AITravelAgent} />
-        <Route path="/itinerary" component={Itinerary} />
-        <Route path="/memories" component={Profile} />
-        <Route path="/monetization" component={Monetization} />
-        {isAuthenticated && <Route path="/profile" component={Profile} />}
-        <Route component={NotFound} />
-      </Switch>
-    </>
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/destinations" component={Explore} />
+      <Route path="/ai-travel-agent" component={AITravelAgent} />
+      <Route path="/ai-travel-guru" component={AITravelAgent} />
+      <Route path="/itinerary" component={Itinerary} />
+      <Route path="/memories" component={Profile} />
+      <Route path="/monetization" component={Monetization} />
+      {isAuthenticated && <Route path="/profile" component={Profile} />}
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 

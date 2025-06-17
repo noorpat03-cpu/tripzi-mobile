@@ -47,6 +47,67 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
+      {/* Header */}
+      <header className="bg-netflix-gray/95 backdrop-blur-sm shadow-lg sticky top-0 z-50 border-b border-gray-800">
+        <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-8">
+            <div className="flex items-center space-x-2">
+              <PurviceLogo size="md" />
+              <h1 className="text-xl md:text-2xl font-bold text-red-600">Purvice</h1>
+            </div>
+            <Badge className="bg-purple-600 text-white">
+              Destinations
+            </Badge>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            {selectedCity && (
+              <div className="text-xs text-gray-300 hidden sm:block">
+                Exploring: <span className="text-white font-medium">{selectedCity.name}</span>
+              </div>
+            )}
+            <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              Home
+            </Link>
+            <Link href="/destinations" className="text-xs sm:text-sm px-2 py-1 rounded bg-purple-600 text-white">
+              Destinations
+            </Link>
+            <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              AI Expert
+            </Link>
+            <Link href="/ai-travel-guru" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              AI Guru
+            </Link>
+            <Link href="/itinerary" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              Trips
+            </Link>
+            <Link href="/memories" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+              Memories
+            </Link>
+            {isAuthenticated && user ? (
+              <div className="flex items-center space-x-2 ml-4">
+                <Link href="/memories" className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
+                  <Avatar className="h-6 w-6">
+                    <AvatarImage src={user.profileImageUrl || ''} />
+                    <AvatarFallback className="bg-blue-600 text-white text-xs">
+                      {userInitials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
+                </Link>
+              </div>
+            ) : (
+              <Button 
+                size="sm"
+                onClick={() => window.location.href = '/api/login'}
+                className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
+              >
+                Sign In
+              </Button>
+            )}
+          </div>
+        </nav>
+      </header>
 
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
