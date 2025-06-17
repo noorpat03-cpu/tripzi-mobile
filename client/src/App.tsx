@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/ui/toast-provider";
 import { NavigationBanner } from "@/components/NavigationBanner";
 import { useAuth } from "./hooks/useAuth";
 import { useEffect } from "react";
-import { handleRedirectResult } from "./lib/firebase";
+import { handleRedirect } from "./lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Home from "./pages/home";
 import Explore from "./pages/explore";
@@ -22,29 +22,8 @@ function Router() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const handleFirebaseRedirect = async () => {
-      try {
-        const result = await handleRedirectResult();
-        if (result?.user) {
-          toast({
-            title: "Success!",
-            description: "Successfully signed in.",
-          });
-        }
-      } catch (error: any) {
-        console.error("Redirect authentication error:", error);
-        if (error.message) {
-          toast({
-            title: "Authentication failed",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
-      }
-    };
-
-    handleFirebaseRedirect();
-  }, [toast]);
+    handleRedirect();
+  }, []);
 
   return (
     <Switch>

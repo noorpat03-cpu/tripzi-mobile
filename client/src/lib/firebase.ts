@@ -14,10 +14,12 @@ import {
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebasestorage.app`,
+  authDomain: "purvice-travel.firebaseapp.com",
+  projectId: "purvice-travel",
+  storageBucket: "purvice-travel.firebasestorage.app",
+  messagingSenderId: "1082398086378",
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: "G-0EMH57YR6J"
 };
 
 const app = initializeApp(firebaseConfig);
