@@ -13,6 +13,7 @@ import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
+import { BookingParser } from "./booking-parser";
 
 import express from "express";
 import path from "path";
@@ -560,6 +561,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting travel booking:", error);
       res.status(500).json({ message: "Failed to delete travel booking" });
+    }
+  });
+
+  // Import travel bookings endpoint
+  app.post("/api/travel-bookings/import", async (req, res) => {
+    try {
+      const { content, importType } = req.body;
+      
+      if (!content || !importType) {
+        return res.status(400).json({ message: "Content and import type are required" });
+      }
+
+      // Parse the content using the BookingParser
+      const parsedBookings = BookingParser.parseContent(content, importType);
+      
+      if (parsedBookings.length === 0) {
+        return res.status(400).json({ 
+          message: "No travel bookings found in the provided content. Please check the format and try again.",
+          suggestions: [
+            "Include confirmation numbers or booking references",
+            "Add specific dates and times",
+            "Include airline names, hotel names, or car rental companies",
+            "Provide location information (airports, addresses, cities)"
+          ]
+        });
+      }
+
+      // Save the parsed bookings to the database
+      const savedBookings = [];
+      for (const booking of parsedBookings) {
+        try {
+          const savedBooking = await storage.createTravelBooking({
+            ...booking,
+            userId: "anonymous" // For now, using anonymous user
+          });
+          savedBookings.push(savedBooking);
+        } catch (error) {
+          console.error("Error saving booking:", error);
+          // Continue with other bookings even if one fails
+        }
+      }
+
+      res.json({
+        message: `Successfully imported ${savedBookings.length} travel booking(s)`,
+        bookings: savedBookings,
+        importedCount: savedBookings.length,
+        totalFound: parsedBookings.length
+      });
+    } catch (error) {
+      console.error("Error importing travel bookings:", error);
+      res.status(500).json({ 
+        message: "Failed to import travel bookings",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

@@ -1278,3 +1278,143 @@ function formatBookingData(data: any, type: BookingType) {
     details: {},
   };
 }
+
+// Import schema for parsing text/file content
+const importSchema = z.object({
+  content: z.string().min(1, "Import content required"),
+  importType: z.enum(["text", "email", "file"]),
+});
+
+// Import Bookings Form Component
+function ImportBookingsForm({ 
+  onSubmit, 
+  isLoading 
+}: { 
+  onSubmit: (data: any) => void;
+  isLoading: boolean;
+}) {
+  const [importType, setImportType] = useState<"text" | "email" | "file">("text");
+  const [fileContent, setFileContent] = useState("");
+  
+  const form = useForm({
+    resolver: zodResolver(importSchema),
+    defaultValues: {
+      content: "",
+      importType: "text" as const,
+    },
+  });
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target?.result as string;
+        setFileContent(content);
+        form.setValue("content", content);
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  const handleSubmit = (data: any) => {
+    onSubmit({
+      ...data,
+      importType,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="text-sm text-muted-foreground">
+        Import your travel bookings from confirmation emails, text files, or paste booking details directly.
+      </div>
+
+      {/* Import Type Selection */}
+      <div className="space-y-2">
+        <label className="text-sm font-medium">Import Source</label>
+        <Tabs value={importType} onValueChange={(value) => setImportType(value as any)}>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="text">Text/Notes</TabsTrigger>
+            <TabsTrigger value="email">Email</TabsTrigger>
+            <TabsTrigger value="file">File Upload</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+          {importType === "file" ? (
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Upload File</label>
+              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
+                <FileX className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground mb-2">
+                  Upload booking confirmations (.txt, .pdf, .html)
+                </p>
+                <input
+                  type="file"
+                  accept=".txt,.pdf,.html,.eml"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  id="file-upload"
+                />
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => document.getElementById('file-upload')?.click()}
+                >
+                  Choose File
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <FormField
+              control={form.control}
+              name="content"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {importType === "email" 
+                      ? "Paste Email Content" 
+                      : "Paste Booking Details"
+                    }
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder={
+                        importType === "email"
+                          ? "Paste your booking confirmation email here..."
+                          : "Paste your booking details here (flight numbers, hotel reservations, etc.)"
+                      }
+                      className="min-h-[200px]"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          <div className="bg-muted/50 p-4 rounded-lg">
+            <h4 className="font-medium mb-2">Supported Formats:</h4>
+            <ul className="text-sm text-muted-foreground space-y-1">
+              <li>• Flight confirmations with airline, flight numbers, dates</li>
+              <li>• Hotel bookings with check-in/out dates and addresses</li>
+              <li>• Car rental reservations with pickup/return details</li>
+              <li>• Activity bookings with dates and locations</li>
+              <li>• Restaurant reservations with date, time, and location</li>
+            </ul>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? "Importing..." : "Import Bookings"}
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+}
