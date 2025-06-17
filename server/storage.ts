@@ -34,6 +34,8 @@ import {
   type InsertMemoryLike,
   type InsertTravelBooking,
   type TravelBooking,
+  type InsertTrip,
+  type Trip,
   type UpsertUser,
 } from "@shared/schema";
 import { db } from "./db";
