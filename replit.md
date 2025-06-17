@@ -85,6 +85,11 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **AI Provider**: Anthropic Claude API
 - **Email Service**: SendGrid
 - **Maps/Places**: Google Places API (for city validation)
+- **Authentication**: Firebase Auth (Google, Apple/iCloud, email sign-in)
+
+### Important Notes
+- **Replit Domain Changes**: Each preview restart generates a new domain (e.g., `36411d71-44ea-4394-b459-a49931b1964e.riker.prod.repl.run`) that must be manually added to Firebase console → Authentication → Settings → Authorized domains for OAuth to work
+- **Domain Helper Component**: Added to /auth page to display current domain with copy button for easy Firebase configuration
 
 ### Travel Data APIs
 - **Weather**: OpenMeteo API (no key required)
@@ -117,7 +122,8 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
-- June 17, 2025. Firebase authentication domain issue identified - Replit domains change on restart, requiring manual domain updates in Firebase console for OAuth to work
+- June 17, 2025. Firebase authentication working successfully - Added domain helper component to display current Replit domain for easy copying to Firebase console
+- June 17, 2025. Firebase authentication domain issue resolved - Replit domains change on each preview restart, requiring manual domain updates in Firebase console for OAuth to work
 - June 17, 2025. Fixed mobile navigation layout - proper spacing between elements, sign-in button now visible on all screen sizes
 - June 17, 2025. Updated all user property references from Replit to Firebase user structure (displayName, photoURL, email)
 - June 17, 2025. Implemented Firebase authentication system with Google, Apple (iCloud), and email sign-in options
