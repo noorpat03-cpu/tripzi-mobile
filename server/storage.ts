@@ -4,6 +4,7 @@ import {
   restaurants,
   userPreferences,
   itineraries,
+  trips,
   currencyRates,
   translations,
   travelMemories,
@@ -39,7 +40,7 @@ import {
   type UpsertUser,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -100,12 +101,22 @@ export interface IStorage {
   getMemoryLikes(memoryId: number): Promise<MemoryLike[]>;
   toggleMemoryLike(memoryId: number, userId: string): Promise<boolean>;
 
+  // Trips
+  getTripsByUser(userId: string): Promise<Trip[]>;
+  getTripById(id: number): Promise<Trip | undefined>;
+  createTrip(trip: InsertTrip): Promise<Trip>;
+  updateTrip(id: number, trip: Partial<InsertTrip>): Promise<Trip | undefined>;
+  deleteTrip(id: number): Promise<boolean>;
+  mergeTrips(targetTripId: number, sourceTripIds: number[], userId: string): Promise<Trip | undefined>;
+
   // Travel Bookings
   getTravelBookingsByUser(userId: string): Promise<TravelBooking[]>;
+  getTravelBookingsByTrip(tripId: number): Promise<TravelBooking[]>;
   getTravelBookingById(id: number): Promise<TravelBooking | undefined>;
   createTravelBooking(booking: InsertTravelBooking): Promise<TravelBooking>;
   updateTravelBooking(id: number, booking: Partial<InsertTravelBooking>): Promise<TravelBooking | undefined>;
   deleteTravelBooking(id: number): Promise<boolean>;
+  createBookingsWithTrip(tripName: string, bookings: InsertTravelBooking[], userId: string): Promise<{ trip: Trip, bookings: TravelBooking[] }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -834,6 +845,86 @@ export class DatabaseStorage implements IStorage {
   async deleteTravelBooking(id: number): Promise<boolean> {
     const result = await db.delete(travelBookings).where(eq(travelBookings.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Trip Management
+  async getTripsByUser(userId: string): Promise<Trip[]> {
+    return await db.select().from(trips).where(eq(trips.userId, userId));
+  }
+
+  async getTripById(id: number): Promise<Trip | undefined> {
+    const [trip] = await db.select().from(trips).where(eq(trips.id, id));
+    return trip;
+  }
+
+  async createTrip(trip: InsertTrip): Promise<Trip> {
+    const [newTrip] = await db.insert(trips).values(trip).returning();
+    return newTrip;
+  }
+
+  async updateTrip(id: number, trip: Partial<InsertTrip>): Promise<Trip | undefined> {
+    const [updatedTrip] = await db
+      .update(trips)
+      .set({ ...trip, updatedAt: new Date() })
+      .where(eq(trips.id, id))
+      .returning();
+    return updatedTrip;
+  }
+
+  async deleteTrip(id: number): Promise<boolean> {
+    const result = await db.delete(trips).where(eq(trips.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getTravelBookingsByTrip(tripId: number): Promise<TravelBooking[]> {
+    return await db.select().from(travelBookings).where(eq(travelBookings.tripId, tripId));
+  }
+
+  async mergeTrips(targetTripId: number, sourceTripIds: number[], userId: string): Promise<Trip | undefined> {
+    // Update all bookings from source trips to target trip
+    for (const sourceId of sourceTripIds) {
+      await db
+        .update(travelBookings)
+        .set({ tripId: targetTripId })
+        .where(eq(travelBookings.tripId, sourceId));
+    }
+
+    // Delete source trips
+    await db.delete(trips).where(and(
+      eq(trips.userId, userId),
+      inArray(trips.id, sourceTripIds)
+    ));
+
+    // Return updated target trip
+    return await this.getTripById(targetTripId);
+  }
+
+  async createBookingsWithTrip(tripName: string, bookings: InsertTravelBooking[], userId: string): Promise<{ trip: Trip, bookings: TravelBooking[] }> {
+    // Create trip first
+    const destinations = Array.from(new Set(bookings.map(b => b.location).filter(Boolean)));
+    const startDates = bookings.map(b => b.startDate).filter(Boolean).sort();
+    const endDates = bookings.map(b => b.endDate).filter(Boolean).sort();
+
+    const trip = await this.createTrip({
+      userId,
+      name: tripName,
+      description: `Imported trip with ${bookings.length} bookings`,
+      startDate: startDates[0] || new Date().toISOString().split('T')[0],
+      endDate: endDates[endDates.length - 1] || startDates[0] || new Date().toISOString().split('T')[0],
+      destinations
+    });
+
+    // Create bookings with trip ID
+    const createdBookings: TravelBooking[] = [];
+    for (const booking of bookings) {
+      const newBooking = await this.createTravelBooking({
+        ...booking,
+        tripId: trip.id
+      });
+      createdBookings.push(newBooking);
+    }
+
+    return { trip, bookings: createdBookings };
   }
 }
 
