@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import PurviceLogo from "@/components/purvice-logo";
+import { DomainHelper } from "@/components/DomainHelper";
 import { 
   signInWithGoogle, 
   signInWithApple, 
@@ -103,6 +104,9 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-netflix-black via-gray-900 to-netflix-gray flex items-center justify-center p-4">
       <div className="w-full max-w-md">
+        {/* Domain Helper */}
+        <DomainHelper />
+        
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center space-x-3 mb-4">
