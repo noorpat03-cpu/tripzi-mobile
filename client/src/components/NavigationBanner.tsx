@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import logoImage from "@assets/image_1750192416781.png";
+import PurviceLogo from "@/components/purvice-logo";
 
 export function NavigationBanner() {
   const [location] = useLocation();
@@ -18,7 +18,7 @@ export function NavigationBanner() {
         <div className="flex items-center justify-between h-14">
           {/* Logo/Brand */}
           <Link href="/" className="flex items-center space-x-2">
-            <img src={logoImage} alt="Purvice" className="h-8 w-8 rounded-full" />
+            <PurviceLogo variant={5} size="md" />
             <span className="font-semibold text-lg text-white">Purvice</span>
           </Link>
 

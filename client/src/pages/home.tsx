@@ -144,7 +144,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <div className="sm:col-span-2 lg:col-span-1">
               <div className="flex items-center space-x-2 mb-3 sm:mb-4">
-                <PurviceLogo size="sm" />
+                <PurviceLogo variant={5} size="sm" />
                 <h5 className="text-lg sm:text-xl font-bold text-red-600">Purvice</h5>
               </div>
               <p className="text-text-secondary text-sm sm:text-base mb-4 max-w-sm">

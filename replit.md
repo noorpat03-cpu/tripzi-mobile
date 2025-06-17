@@ -117,6 +117,7 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Implemented Globe Compass logo design (Variant 5) across NavigationBanner, footer, and all logo instances for consistent professional branding
 - June 17, 2025. Updated widget menu to reflect current application state - removed outdated sections, added Travel Booking widget control
 - June 17, 2025. Fixed duplicate navigation headers across all pages - now uses single NavigationBanner with authentic red Purvice logo
 - June 17, 2025. Enhanced intelligent booking parser to handle ANY email format - now supports Delta Airlines, Hilton, Hertz, Expedia, and simple copy-paste formats beyond TripIt
