@@ -640,6 +640,9 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         console.log('Auto-generated trip name:', cleanName);
       }
       
+      // Switch to text mode to show the extracted content
+      setUploadMethod('text');
+      
     } catch (error) {
       console.error('Error reading file:', error);
       
@@ -723,12 +726,14 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
           
           {content && (
             <div className="mt-4">
-              <Label>Extracted Content Preview</Label>
+              <Label htmlFor="extractedContent">Extracted Content (Edit if needed)</Label>
               <Textarea
-                value={content.substring(0, 500) + (content.length > 500 ? '...' : '')}
-                readOnly
-                rows={4}
-                className="text-xs"
+                id="extractedContent"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={8}
+                className="text-sm"
+                placeholder="Extracted content will appear here..."
               />
             </div>
           )}
