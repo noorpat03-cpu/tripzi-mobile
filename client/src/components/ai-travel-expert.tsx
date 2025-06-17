@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Send, Bot, Download, Mail, RotateCcw, Sparkles, User, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import jsPDF from "jspdf";
 import type { City } from "@shared/schema";
@@ -104,7 +103,7 @@ How can I assist with your travel planning today?`,
       setMessages(prev => [...prev, assistantMessage]);
       setIsTyping(false);
     },
-    onError: (error) => {
+    onError: () => {
       const errorMessage: Message = {
         role: 'assistant',
         content: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
@@ -152,7 +151,7 @@ How can I assist with your travel planning today?`,
         description: "Your custom itinerary is ready!",
       });
     },
-    onError: (error) => {
+    onError: () => {
       setIsGeneratingPlan(false);
       toast({
         title: "Generation Failed",
@@ -190,7 +189,7 @@ How can I assist with your travel planning today?`,
         description: "Your travel plan has been sent successfully!",
       });
     },
-    onError: (error) => {
+    onError: () => {
       setIsSendingEmail(false);
       
       toast({

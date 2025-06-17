@@ -68,26 +68,49 @@ export default function AITravelAgent() {
       </header>
 
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-green-900/30 to-blue-900/30 border-b border-green-800/30">
+      <div className="bg-gradient-to-r from-blue-900/30 to-green-900/30 border-b border-blue-800/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <Bot className="h-12 w-12 text-green-400 mr-3" />
-              <h1 className="text-4xl font-bold text-white">AI Travel Guru</h1>
+              <Zap className="h-12 w-12 text-blue-400 mr-3" />
+              <h1 className="text-4xl font-bold text-white">AI Travel Services</h1>
               <Sparkles className="h-8 w-8 text-yellow-400 ml-3" />
             </div>
             <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-              Your intelligent travel companion powered by advanced AI. Get personalized recommendations, 
-              instant translations, restaurant suggestions, and real-time travel assistance.
+              Choose your AI assistant: Travel Expert for comprehensive trip planning or Travel Guru for real-time travel assistance.
             </p>
           </div>
         </div>
       </div>
 
-      {/* AI Travel Guru Interface */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-300px)] min-h-[600px]">
-          <AITravelGuru />
+      {/* Tab Navigation */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="flex justify-center">
+          <div className="bg-slate-900/50 rounded-lg p-1 border border-slate-700">
+            <Button
+              variant={activeTab === 'expert' ? 'default' : 'ghost'}
+              onClick={() => setActiveTab('expert')}
+              className={`mr-1 ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white'}`}
+            >
+              <Zap className="h-4 w-4 mr-2" />
+              AI Travel Expert
+            </Button>
+            <Button
+              variant={activeTab === 'guru' ? 'default' : 'ghost'}
+              onClick={() => setActiveTab('guru')}
+              className={activeTab === 'guru' ? 'bg-green-600 hover:bg-green-700' : 'text-slate-300 hover:text-white'}
+            >
+              <Bot className="h-4 w-4 mr-2" />
+              AI Travel Guru
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* AI Interface */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-350px)] min-h-[600px]">
+          {activeTab === 'expert' ? <AITravelExpert /> : <AITravelGuru />}
         </div>
       </div>
 

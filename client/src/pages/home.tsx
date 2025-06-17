@@ -115,7 +115,7 @@ export default function Home() {
               </Link>
               <Link href="/ai-travel-agent">
                 <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                  Plan New Trip
+                  AI Travel Expert
                 </Button>
               </Link>
               <Button size="sm" variant="outline" className="border-green-600 text-green-400 hover:bg-green-900/20" onClick={() => setShowAIGuru(true)}>
