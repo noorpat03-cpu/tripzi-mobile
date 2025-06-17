@@ -501,8 +501,11 @@ export default function ItineraryPage() {
           </div>
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <Button variant="outline" className="gap-2 text-xs sm:text-sm" onClick={() => {
-            navigator.clipboard.writeText(window.location.href);
-            toast({ title: "Link copied to clipboard!" });
+            navigator.clipboard.writeText(window.location.href).then(() => {
+              toast({ title: "Link copied to clipboard!" });
+            }).catch(() => {
+              toast({ title: "Failed to copy link", variant: "destructive" });
+            });
           }}>
             <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Share</span>

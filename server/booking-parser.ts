@@ -94,16 +94,13 @@ export class BookingParser {
             flightNumber = `${flightMatch[1]} ${flightMatch[2]}`;
           }
           
-          // Date pattern: Sat, Jun 21
-          const dateMatch = checkLine.match(/(\w+),\s+(\w+)\s+(\d+)/);
-          if (dateMatch) {
-            date = this.parseDate(checkLine) || '2025-06-21';
+          // Enhanced date extraction using the improved function
+          const dateInfo = this.extractDateInfo(j > 0 ? lines[j-1] : '', checkLine, j < lines.length - 1 ? lines[j+1] : '');
+          if (dateInfo.date && !date) {
+            date = dateInfo.date;
           }
-          
-          // Time pattern: 6:45 PM PDT
-          const timeMatch = checkLine.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/);
-          if (timeMatch) {
-            time = timeMatch[1];
+          if (dateInfo.time && !time) {
+            time = dateInfo.time;
           }
         }
         
@@ -150,6 +147,9 @@ export class BookingParser {
         let details = '';
         
         // Look for confirmation number and details nearby
+        let hotelDate = '';
+        let checkInTime = '';
+        
         for (let j = i; j <= Math.min(lines.length - 1, i + 5); j++) {
           const checkLine = lines[j];
           
@@ -164,10 +164,13 @@ export class BookingParser {
             address = checkLine;
           }
           
-          // Check-in time
-          const timeMatch = checkLine.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/);
-          if (timeMatch) {
-            checkIn = timeMatch[1];
+          // Enhanced date/time extraction
+          const dateInfo = this.extractDateInfo(j > 0 ? lines[j-1] : '', checkLine, j < lines.length - 1 ? lines[j+1] : '');
+          if (dateInfo.date && !hotelDate) {
+            hotelDate = dateInfo.date;
+          }
+          if (dateInfo.time && !checkInTime) {
+            checkInTime = dateInfo.time;
           }
           
           // Additional details
@@ -176,12 +179,14 @@ export class BookingParser {
           }
         }
         
+        checkIn = checkInTime;
+        
         const hotel: ParsedBooking = {
           type: 'hotel',
           title: hotelName,
           confirmationNumber: confirmation || this.generateFallbackConfirmation(),
-          startDate: '2025-06-21',
-          endDate: '2025-06-22',
+          startDate: hotelDate || this.generateFallbackDate(1),
+          endDate: hotelDate ? this.generateNextDay(hotelDate) : this.generateFallbackDate(2),
           startTime: checkIn || '3:00 PM',
           location: address || 'Dubai, UAE',
           notes: details || 'Imported from TripIt',
@@ -210,17 +215,45 @@ export class BookingParser {
     let dateInfo: any = {};
     
     for (const line of lines) {
-      // Look for dates like "Sat, Jun 21" or "Mon, Jun 23"
-      const dateMatch = line.match(/(\w+),\s+(\w+)\s+(\d+)/);
-      if (dateMatch && !dateInfo.date) {
-        dateInfo.date = this.parseDate(line);
+      // Enhanced date patterns
+      const datePatterns = [
+        /(\w+),\s+(\w+)\s+(\d+)/,  // "Sat, Jun 21"
+        /(\w+)\s+(\d+),?\s+(\d{4})/,  // "June 21, 2025"
+        /(\d+)\s+(\w+)\s+(\d{4})/,  // "21 June 2025"
+        /(\d{1,2})\/(\d{1,2})\/(\d{4})/,  // "6/21/2025"
+        /(\d{4})-(\d{2})-(\d{2})/  // "2025-06-21"
+      ];
+      
+      if (!dateInfo.date) {
+        for (const pattern of datePatterns) {
+          const match = line.match(pattern);
+          if (match) {
+            const parsed = this.parseDate(line);
+            if (parsed) {
+              dateInfo.date = parsed;
+              break;
+            }
+          }
+        }
       }
       
-      // Look for times like "6:45 PM PDT"
-      const timeMatch = line.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)\s*([A-Z]{3,4}|GMT[+-]\d+)?/);
-      if (timeMatch && !dateInfo.time) {
-        dateInfo.time = timeMatch[1];
-        dateInfo.timezone = timeMatch[2] || '';
+      // Enhanced time patterns with timezone support
+      const timePatterns = [
+        /(\d{1,2}:\d{2}\s*(?:AM|PM))\s*([A-Z]{3,4}|GMT[+-]\d+)?/i,  // "6:45 PM PDT"
+        /(\d{1,2}:\d{2})\s*([A-Z]{3,4}|GMT[+-]\d+)?/,  // "18:45 PDT"
+        /Depart:\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i,  // "Depart: 6:45 PM"
+        /Arrive:\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i   // "Arrive: 10:30 AM"
+      ];
+      
+      if (!dateInfo.time) {
+        for (const pattern of timePatterns) {
+          const match = line.match(pattern);
+          if (match) {
+            dateInfo.time = match[1].trim();
+            dateInfo.timezone = match[2] || '';
+            break;
+          }
+        }
       }
     }
     
@@ -401,35 +434,62 @@ export class BookingParser {
   private static parseDate(dateString: string): string | null {
     if (!dateString) return null;
     
-    // Handle formats like "Sat, Jun 21" or "Mon, Jun 23"
     const monthMap: { [key: string]: string } = {
-      'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04', 'may': '05', 'jun': '06',
-      'jul': '07', 'aug': '08', 'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12'
+      'jan': '01', 'january': '01', 'feb': '02', 'february': '02', 'mar': '03', 'march': '03',
+      'apr': '04', 'april': '04', 'may': '05', 'jun': '06', 'june': '06',
+      'jul': '07', 'july': '07', 'aug': '08', 'august': '08', 'sep': '09', 'september': '09',
+      'oct': '10', 'october': '10', 'nov': '11', 'november': '11', 'dec': '12', 'december': '12'
     };
     
-    const match = dateString.match(/\w+,\s+(\w+)\s+(\d+)/);
+    // Pattern 1: "Sat, Jun 21" or "Mon, Jun 23"
+    let match = dateString.match(/\w+,\s+(\w+)\s+(\d+)/);
     if (match) {
       const month = monthMap[match[1].toLowerCase()];
       const day = match[2].padStart(2, '0');
-      // For TripIt data, use 2025 as the year since the sample shows Jun 21
-      const year = '2025';
+      const currentYear = new Date().getFullYear();
+      const year = currentYear.toString();
       
       if (month) {
         return `${year}-${month}-${day}`;
       }
     }
     
-    // Handle other date formats
-    const isoMatch = dateString.match(/\d{4}-\d{2}-\d{2}/);
-    if (isoMatch) {
-      return isoMatch[0];
+    // Pattern 2: "June 21, 2025" or "June 21 2025"
+    match = dateString.match(/(\w+)\s+(\d+),?\s+(\d{4})/);
+    if (match) {
+      const month = monthMap[match[1].toLowerCase()];
+      const day = match[2].padStart(2, '0');
+      const year = match[3];
+      
+      if (month) {
+        return `${year}-${month}-${day}`;
+      }
     }
     
-    const slashMatch = dateString.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if (slashMatch) {
-      const month = slashMatch[1].padStart(2, '0');
-      const day = slashMatch[2].padStart(2, '0');
-      const year = slashMatch[3];
+    // Pattern 3: "21 June 2025"
+    match = dateString.match(/(\d+)\s+(\w+)\s+(\d{4})/);
+    if (match) {
+      const day = match[1].padStart(2, '0');
+      const month = monthMap[match[2].toLowerCase()];
+      const year = match[3];
+      
+      if (month) {
+        return `${year}-${month}-${day}`;
+      }
+    }
+    
+    // Pattern 4: ISO format "2025-06-21"
+    match = dateString.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (match) {
+      return match[0];
+    }
+    
+    // Pattern 5: US format "6/21/2025"
+    match = dateString.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (match) {
+      const month = match[1].padStart(2, '0');
+      const day = match[2].padStart(2, '0');
+      const year = match[3];
       return `${year}-${month}-${day}`;
     }
     
