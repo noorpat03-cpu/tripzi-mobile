@@ -10,6 +10,7 @@ import AITravelAgent from "./pages/ai-travel-agent";
 import Itinerary from "./pages/itinerary";
 import Monetization from "./pages/monetization";
 import Profile from "./pages/profile";
+import LogoPreview from "./pages/logo-preview";
 import NotFound from "./pages/not-found";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/itinerary" component={Itinerary} />
       <Route path="/memories" component={Profile} />
       <Route path="/monetization" component={Monetization} />
+      <Route path="/logo-preview" component={LogoPreview} />
       {isAuthenticated && <Route path="/profile" component={Profile} />}
       <Route component={NotFound} />
     </Switch>
