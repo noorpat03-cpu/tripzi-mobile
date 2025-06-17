@@ -620,19 +620,24 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
           const result = await response.json();
           text = result.text;
         } else {
-          throw new Error('Failed to extract text from Word document');
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to extract text from Word document');
         }
       } else {
         // Try to read as text for other formats (like .eml, .msg)
         text = await file.text();
       }
       
+      // Set the extracted text content
       setContent(text);
+      console.log('File upload successful, text extracted:', text.length, 'characters');
       
       // Auto-generate trip name from filename if not set
       if (!tripName) {
         const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
-        setTripName(nameWithoutExt.replace(/[-_]/g, ' '));
+        const cleanName = nameWithoutExt.replace(/[-_]/g, ' ');
+        setTripName(cleanName);
+        console.log('Auto-generated trip name:', cleanName);
       }
       
     } catch (error) {
