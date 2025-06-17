@@ -10,7 +10,7 @@ import { Home, User, LogOut, Bot, Sparkles, Zap } from "lucide-react";
 
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
+  const [activeTab, setActiveTab] = useState<'expert' | 'guru' | 'deepseek'>('expert');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
@@ -25,7 +25,7 @@ export default function AITravelAgent() {
               <Sparkles className="h-8 w-8 text-yellow-400 ml-3" />
             </div>
             <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-              Choose your AI assistant: Travel Expert for comprehensive trip planning or Travel Guru for real-time travel assistance.
+              Choose your AI assistant: Travel Expert for comprehensive trip planning, Travel Guru for real-time assistance, or DeepSeek for advanced travel insights.
             </p>
           </div>
         </div>
@@ -51,6 +51,14 @@ export default function AITravelAgent() {
               <Bot className="h-4 w-4 mr-2" />
               AI Travel Guru
             </Button>
+            <Button
+              variant={activeTab === 'deepseek' ? 'default' : 'ghost'}
+              onClick={() => setActiveTab('deepseek')}
+              className={activeTab === 'deepseek' ? 'bg-purple-600 hover:bg-purple-700' : 'text-slate-300 hover:text-white'}
+            >
+              <Sparkles className="h-4 w-4 mr-2" />
+              DeepSeek AI
+            </Button>
           </div>
         </div>
       </div>
@@ -58,7 +66,9 @@ export default function AITravelAgent() {
       {/* AI Interface */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-350px)] min-h-[600px]">
-          {activeTab === 'expert' ? <AITravelExpert /> : <AITravelGuru />}
+          {activeTab === 'expert' && <AITravelExpert />}
+          {activeTab === 'guru' && <AITravelGuru />}
+          {activeTab === 'deepseek' && <DeepSeekTravelAI />}
         </div>
       </div>
 

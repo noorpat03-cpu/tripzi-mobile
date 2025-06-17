@@ -64,17 +64,16 @@ export default function Home() {
                 Destinations
               </Link>
               <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                AI Expert
-              </Link>
-              <Link href="/ai-travel-guru" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                AI Guru
+                AI Assistant
               </Link>
               <Link href="/itinerary" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
                 Trips
               </Link>
-              <Link href="/memories" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Memories
-              </Link>
+              {isAuthenticated && (
+                <Link href="/memories" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
+                  Memories
+                </Link>
+              )}
               {isAuthenticated && user ? (
                 <div className="flex items-center space-x-2 ml-4">
                   <Link href="/memories" className="flex items-center space-x-2 text-text-secondary hover:text-white transition-colors">
