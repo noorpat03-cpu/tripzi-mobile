@@ -18,14 +18,16 @@ import { WidgetMenu } from "@/components/widget-menu";
 import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
+import AITravelGuru from "@/components/ai-travel-guru";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
-import { Menu, User, LogOut } from "lucide-react";
+import { Menu, User, LogOut, Bot } from "lucide-react";
 import type { City } from "@shared/schema";
 
 export default function Home() {
   const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
+  const [showAIGuru, setShowAIGuru] = useState(false);
   const { widgets, toggleWidget, isWidgetEnabled } = useWidgetPreferences();
   const { user, isAuthenticated } = useAuth();
 
@@ -116,6 +118,10 @@ export default function Home() {
                   Plan New Trip
                 </Button>
               </Link>
+              <Button size="sm" variant="outline" className="border-green-600 text-green-400 hover:bg-green-900/20" onClick={() => setShowAIGuru(true)}>
+                <Bot className="h-4 w-4 mr-2" />
+                AI Travel Guru
+              </Button>
             </div>
           </div>
         )}
@@ -204,6 +210,31 @@ export default function Home() {
       </footer>
 
       <FloatingActionButton />
+      
+      {/* AI Travel Guru Modal */}
+      {showAIGuru && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-slate-900 rounded-lg border border-slate-700 w-full max-w-4xl h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-slate-700">
+              <h2 className="text-xl font-bold text-white flex items-center">
+                <Bot className="h-5 w-5 mr-2 text-green-400" />
+                AI Travel Guru
+              </h2>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowAIGuru(false)}
+                className="text-slate-400 hover:text-white"
+              >
+                ×
+              </Button>
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <AITravelGuru />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

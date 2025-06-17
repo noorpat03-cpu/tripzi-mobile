@@ -136,7 +136,7 @@ What would you like to explore today?`,
 
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
-      const response = await apiRequest("/api/travel-guru/chat", {
+      const response = await fetch("/api/travel-guru/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
@@ -149,6 +149,11 @@ What would you like to explore today?`,
           }
         })
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to get response from travel guru');
+      }
+      
       return response.json();
     },
     onMutate: () => {
