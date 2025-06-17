@@ -1,0 +1,41 @@
+FLIGHT CONFIRMATION
+American Airlines Flight AA1234
+Confirmation Number: ABC123XYZ
+Date: March 15, 2024
+Departure: JFK Airport, New York at 2:30 PM
+Arrival: LAX Airport, Los Angeles at 5:45 PM
+Seat: 12A
+
+HOTEL RESERVATION
+Grand Hotel Los Angeles
+Confirmation Number: HTL456DEF
+Check-in: March 15, 2024
+Check-out: March 18, 2024
+Address: 123 Downtown Street, Los Angeles, CA
+Room Type: Deluxe King
+Guests: 2
+
+CAR RENTAL
+Hertz Car Rental
+Confirmation Number: CAR789GHI
+Pickup Date: March 15, 2024
+Return Date: March 18, 2024
+Pickup Location: LAX Airport
+Return Location: LAX Airport
+Car Type: Economy
+
+RESTAURANT RESERVATION
+The French Laundry
+Confirmation Number: RES321JKL
+Date: March 16, 2024
+Time: 7:30 PM
+Location: 6640 Washington St, Yountville, CA
+Party Size: 2
+
+ACTIVITY BOOKING
+Universal Studios Hollywood
+Confirmation Number: ACT654MNO
+Date: March 17, 2024
+Time: 10:00 AM
+Location: 100 Universal City Plaza, Universal City, CA
+Ticket Type: VIP Experience
