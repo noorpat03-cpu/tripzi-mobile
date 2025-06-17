@@ -44,7 +44,7 @@ export const signInWithGoogle = () => {
     provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
     console.log('Calling signInWithRedirect...');
     signInWithRedirect(auth, provider);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in signInWithGoogle:', error);
     if (error.code === 'auth/unauthorized-domain') {
       console.error('Domain not authorized. Current domain:', window.location.hostname);
@@ -70,15 +70,23 @@ export const signInWithApple = () => {
 // Handle redirect result
 export const handleRedirectResult = async () => {
   try {
+    console.log('Checking for redirect result...');
     const result = await getRedirectResult(auth);
     if (result && result.user) {
       console.log('Authentication successful:', result.user.email);
       // Redirect to home page after successful authentication
       window.location.href = '/';
       return result;
+    } else {
+      console.log('No redirect result found');
     }
   } catch (error: any) {
     console.error('Authentication error:', error);
+    console.error('Error code:', error.code);
+    console.error('Error message:', error.message);
+    if (error.code === 'auth/unauthorized-domain') {
+      console.error('Domain still not authorized. Current domain:', window.location.hostname);
+    }
     throw error;
   }
 };
