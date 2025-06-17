@@ -13,8 +13,9 @@ import { Separator } from "@/components/ui/separator";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, Plane, Hotel, Car, MapPin, Calendar, Clock, FileText, Edit2, Trash2, Download, Share2, Upload, FileX } from "lucide-react";
+import { Plus, Plane, Hotel, Car, MapPin, Calendar, Clock, FileText, Edit2, Trash2, Download, Share2, Upload, FileX, Home, ArrowLeft } from "lucide-react";
 import { format, parseISO, isAfter, isBefore } from "date-fns";
+import { Link } from "wouter";
 
 // Travel booking types
 type BookingType = 'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport';
@@ -245,59 +246,70 @@ export default function ItineraryPage() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
-              Travel Itinerary
-            </h1>
-            <p className="text-muted-foreground">
-              Organize and track all your travel bookings in one place
-            </p>
+        <div className="flex flex-col gap-4 mb-8">
+          {/* Navigation */}
+          <div className="flex items-center gap-2">
+            <Link href="/">
+              <Button variant="ghost" size="sm" className="gap-2">
+                <Home className="h-4 w-4" />
+                Home
+              </Button>
+            </Link>
           </div>
           
-          <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
-              <Download className="h-4 w-4" />
-              Export
-            </Button>
-            <Button variant="outline" className="gap-2">
-              <Share2 className="h-4 w-4" />
-              Share
-            </Button>
-            <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <Upload className="h-4 w-4" />
-                  Import
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle>Import Travel Bookings</DialogTitle>
-                </DialogHeader>
-                <ImportBookingsForm
-                  onSubmit={(data) => importBookingsMutation.mutate(data)}
-                  isLoading={importBookingsMutation.isPending}
-                />
-              </DialogContent>
-            </Dialog>
-            <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-              <DialogTrigger asChild>
-                <Button className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  Add Booking
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>
-                    {editingBooking ? "Edit Booking" : "Add New Booking"}
-                  </DialogTitle>
-                </DialogHeader>
-                <AddBookingForm
-                  bookingType={selectedBookingType}
-                  onBookingTypeChange={setSelectedBookingType}
-                  onSubmit={(data) => {
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-2">
+                Travel Itinerary
+              </h1>
+              <p className="text-sm sm:text-base text-muted-foreground">
+                Organize and track all your travel bookings in one place
+              </p>
+            </div>
+            
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <Button variant="outline" className="gap-2 flex-1 sm:flex-none">
+                <Download className="h-4 w-4" />
+                <span className="hidden sm:inline">Export</span>
+              </Button>
+              <Button variant="outline" className="gap-2 flex-1 sm:flex-none">
+                <Share2 className="h-4 w-4" />
+                <span className="hidden sm:inline">Share</span>
+              </Button>
+              <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="gap-2 flex-1 sm:flex-none">
+                    <Upload className="h-4 w-4" />
+                    <span className="hidden sm:inline">Import</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Import Travel Bookings</DialogTitle>
+                  </DialogHeader>
+                  <ImportBookingsForm
+                    onSubmit={(data) => importBookingsMutation.mutate(data)}
+                    isLoading={importBookingsMutation.isPending}
+                  />
+                </DialogContent>
+              </Dialog>
+              <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+                <DialogTrigger asChild>
+                  <Button className="gap-2 flex-1 sm:flex-none">
+                    <Plus className="h-4 w-4" />
+                    <span className="hidden sm:inline">Add Booking</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>
+                      {editingBooking ? "Edit Booking" : "Add New Booking"}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <AddBookingForm
+                    bookingType={selectedBookingType}
+                    onBookingTypeChange={setSelectedBookingType}
+                    onSubmit={(data) => {
                     if (editingBooking) {
                       updateBookingMutation.mutate({ id: editingBooking.id, ...data });
                     } else {
@@ -309,6 +321,7 @@ export default function ItineraryPage() {
                 />
               </DialogContent>
             </Dialog>
+            </div>
           </div>
         </div>
 
