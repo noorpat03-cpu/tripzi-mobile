@@ -14,63 +14,6 @@ export default function AITravelAgent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
-      {/* Header */}
-      <header className="border-b border-slate-700/50 bg-slate-900/80 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <Link href="/">
-                <PurviceLogo className="h-8 w-auto" />
-              </Link>
-              <div className="hidden sm:flex items-center space-x-2">
-                <Zap className="h-5 w-5 text-blue-400" />
-                <span className="text-lg font-semibold text-white">AI Travel Services</span>
-                <Sparkles className="h-4 w-4 text-yellow-400" />
-              </div>
-            </div>
-
-            <nav className="flex items-center space-x-4">
-              <Link href="/">
-                <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
-                  <Home className="h-4 w-4 mr-2" />
-                  Home
-                </Button>
-              </Link>
-              <Link href="/itinerary">
-                <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
-                  Trips
-                </Button>
-              </Link>
-              
-              {isAuthenticated ? (
-                <div className="flex items-center space-x-3">
-                  <span className="text-sm text-slate-300">
-                    {user?.firstName || 'Traveler'}
-                  </span>
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src={user?.profileImageUrl || ''} />
-                    <AvatarFallback className="bg-blue-600 text-white text-xs">
-                      {user?.firstName?.[0] || user?.email?.[0] || 'U'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <a href="/api/logout">
-                    <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">
-                      <LogOut className="h-4 w-4" />
-                    </Button>
-                  </a>
-                </div>
-              ) : (
-                <a href="/api/login">
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                    <User className="h-4 w-4 mr-2" />
-                    Sign In
-                  </Button>
-                </a>
-              )}
-            </nav>
-          </div>
-        </div>
-      </header>
 
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-blue-900/30 to-green-900/30 border-b border-blue-800/30">

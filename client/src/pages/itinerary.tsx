@@ -589,10 +589,8 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
       let extractedText = '';
       
       if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-        // Handle text files directly
         extractedText = await file.text();
       } else {
-        // Handle PDF, Word, and other files via backend
         const formData = new FormData();
         formData.append('file', file);
         
@@ -610,22 +608,29 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         }
       }
       
-      // Switch to text mode and update content
-      setUploadMethod('text');
+      // Force updates and ensure text mode
       setContent(extractedText);
+      setUploadMethod('text');
       
-      // Auto-generate trip name from filename if not set
+      // Auto-generate trip name
       if (!tripName.trim()) {
         const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
         const cleanName = nameWithoutExt.replace(/[-_]/g, ' ');
         setTripName(cleanName);
       }
       
+      // Use setTimeout to ensure state updates are applied
+      setTimeout(() => {
+        const textarea = document.getElementById('content') as HTMLTextAreaElement;
+        if (textarea) {
+          textarea.value = extractedText;
+        }
+      }, 100);
+      
     } catch (error) {
       console.error('File upload error:', error);
       alert(error instanceof Error ? error.message : 'Failed to process file');
       
-      // Reset file input
       if (event.target) {
         event.target.value = '';
       }

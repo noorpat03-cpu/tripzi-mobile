@@ -1,0 +1,12 @@
+Flight: American Airlines AA101
+Date: March 15, 2024
+From: New York (JFK) 
+To: Paris (CDG)
+Departure: 9:30 PM
+Confirmation: TEST456
+
+Hotel: Hotel Le Marais
+Check-in: March 16, 2024
+Check-out: March 20, 2024
+Address: 4 Rue de Malte, Paris
+Confirmation: HOTEL789

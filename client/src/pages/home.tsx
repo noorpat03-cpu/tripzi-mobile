@@ -48,55 +48,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
-      {/* Navigation Header */}
-      <nav className="bg-netflix-gray/90 backdrop-blur-sm border-b border-gray-800">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <PurviceLogo size="sm" />
-              <span className="text-xl font-bold text-red-600">Purvice</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Home
-              </Link>
-              <Link href="/explore" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Explore
-              </Link>
-              <Link href="/ai-travel-agent" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                AI
-              </Link>
-              <Link href="/itinerary" className="text-xs sm:text-sm px-2 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors">
-                Trips
-              </Link>
-              <Link href="/monetization" className="text-xs sm:text-sm px-2 py-1 rounded text-green-400 hover:text-green-300 hover:bg-gray-700 transition-colors font-medium">
-                Book
-              </Link>
-              {isAuthenticated && user ? (
-                <div className="flex items-center space-x-2 ml-4">
-                  <Link href="/profile" className="flex items-center space-x-2 text-text-secondary hover:text-white transition-colors">
-                    <Avatar className="h-6 w-6">
-                      <AvatarImage src={user.profileImageUrl || ''} />
-                      <AvatarFallback className="bg-blue-600 text-white text-xs">
-                        {userInitials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
-                  </Link>
-                </div>
-              ) : (
-                <Button 
-                  size="sm"
-                  onClick={() => window.location.href = '/api/login'}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
-                >
-                  Sign In
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
 
       {/* Main Content */}
       <div className="container mx-auto px-2 sm:px-4 py-4">
