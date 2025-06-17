@@ -25,8 +25,12 @@ export default function AuthPage() {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      await signInWithGoogleRedirect();
-      // Redirect will handle the rest - no need for success toast here
+      const result = await signInWithGoogle();
+      toast({
+        title: "Success!",
+        description: "Successfully signed in with Google.",
+      });
+      window.location.href = '/';
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
@@ -40,8 +44,12 @@ export default function AuthPage() {
   const handleAppleSignIn = async () => {
     setLoading(true);
     try {
-      await signInWithAppleRedirect();
-      // Redirect will handle the rest - no need for success toast here
+      const result = await signInWithApple();
+      toast({
+        title: "Success!",
+        description: "Successfully signed in with Apple.",
+      });
+      window.location.href = '/';
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
