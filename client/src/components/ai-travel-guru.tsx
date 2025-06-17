@@ -233,7 +233,7 @@ What would you like to explore today?`,
           <MessageCircle className="w-6 h-6" />
         </Button>
         <div className="absolute -top-12 right-0 bg-black/80 text-white text-xs px-3 py-1 rounded-lg opacity-0 hover:opacity-100 transition-opacity">
-          AI Travel Guru
+          AI Travel Companion
         </div>
       </div>
     );
@@ -252,7 +252,7 @@ What would you like to explore today?`,
               <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
             </div>
             <div>
-              <h3 className="font-semibold text-lg">AI Travel Guru</h3>
+              <h3 className="font-semibold text-lg">AI Travel Companion</h3>
               {userLocation && (
                 <div className="flex items-center space-x-1 text-xs opacity-90">
                   <MapPin className="w-3 h-3" />
