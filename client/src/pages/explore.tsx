@@ -33,8 +33,8 @@ export default function Explore() {
 
   const selectedCity = cities.find(c => c.id === selectedCityId);
 
-  const userInitials = user?.firstName && user?.lastName 
-    ? `${user.firstName[0]}${user.lastName[0]}`
+  const userInitials = user?.displayName 
+    ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
     : user?.email ? user.email[0].toUpperCase()
     : 'U';
 
@@ -59,12 +59,12 @@ export default function Explore() {
           {isAuthenticated && user && (
             <div className="flex items-center space-x-2">
               <Avatar className="h-8 w-8">
-                <AvatarImage src={user.profileImageUrl || ''} />
+                <AvatarImage src={user.photoURL || ''} />
                 <AvatarFallback className="bg-blue-600 text-white text-sm">
                   {userInitials}
                 </AvatarFallback>
               </Avatar>
-              <span className="hidden sm:inline text-sm text-gray-300">{user.firstName || 'User'}</span>
+              <span className="hidden sm:inline text-sm text-gray-300">{user.displayName?.split(' ')[0] || 'User'}</span>
             </div>
           )}
         </div>

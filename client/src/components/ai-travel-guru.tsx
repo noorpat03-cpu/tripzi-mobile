@@ -119,7 +119,7 @@ export default function AITravelGuru() {
       role: 'assistant',
       content: `🌟 Hello! I'm your AI Travel Guru! I'm here to help you discover amazing places, find great restaurants, translate languages, and guide you through your travel adventures.
 
-${isAuthenticated && user ? `Welcome back, ${user.firstName || 'traveler'}!` : 'I can assist you with:'} 
+${isAuthenticated && user ? `Welcome back, ${user.displayName?.split(' ')[0] || 'traveler'}!` : 'I can assist you with:'} 
 
 🗺️ **Location-aware guidance** - I know where you are
 🍽️ **Restaurant recommendations** - Local cuisine suggestions  

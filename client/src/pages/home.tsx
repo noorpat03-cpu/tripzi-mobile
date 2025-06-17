@@ -41,8 +41,8 @@ export default function Home() {
 
   const selectedCity = cities.find((c: City) => c.id === selectedCityId);
 
-  const userInitials = user?.firstName && user?.lastName 
-    ? `${user.firstName[0]}${user.lastName[0]}`
+  const userInitials = user?.displayName 
+    ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
     : user?.email ? user.email[0].toUpperCase()
     : 'U';
 
@@ -56,7 +56,7 @@ export default function Home() {
         {isAuthenticated && user && (
           <div className="mb-6 sm:mb-8 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-lg p-4 sm:p-6 border border-blue-800/30">
             <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
-              Welcome back, {user.firstName || 'Traveler'}!
+              Welcome back, {user.displayName?.split(' ')[0] || 'Traveler'}!
             </h2>
             <p className="text-slate-300 mb-3 sm:mb-4 text-sm sm:text-base">
               Ready to discover your next adventure? Your personalized travel experience awaits.
