@@ -44,56 +44,25 @@ export const appleProvider = new OAuthProvider('apple.com');
 appleProvider.addScope('email');
 appleProvider.addScope('name');
 
-// Authentication functions with better error handling
+// Authentication functions using redirect to avoid popup issues
 export const signInWithGoogle = async () => {
   try {
-    console.log('Initiating Google sign-in...');
-    const result = await signInWithPopup(auth, googleProvider);
-    console.log('Google sign-in successful:', result.user.email);
-    return result;
+    console.log('Initiating Google sign-in with redirect...');
+    await signInWithRedirect(auth, googleProvider);
+    // Don't return anything - redirect will handle the flow
   } catch (error: any) {
     console.error('Google authentication error:', error);
-    
-    // Handle specific Firebase auth errors
-    if (error.code === 'auth/popup-blocked') {
-      throw new Error('Popup was blocked. Please allow popups for this site and try again.');
-    }
-    if (error.code === 'auth/popup-closed-by-user') {
-      throw new Error('Sign-in was cancelled. Please try again.');
-    }
-    if (error.code === 'auth/configuration-not-found') {
-      throw new Error('Google sign-in is not properly configured. Please contact support.');
-    }
-    if (error.code === 'auth/invalid-api-key') {
-      throw new Error('Authentication service is misconfigured. Please contact support.');
-    }
-    
-    // Generic error message for other cases
     throw new Error(error.message || 'Google sign-in failed. Please try again.');
   }
 };
 
 export const signInWithApple = async () => {
   try {
-    console.log('Initiating Apple sign-in...');
-    const result = await signInWithPopup(auth, appleProvider);
-    console.log('Apple sign-in successful:', result.user.email);
-    return result;
+    console.log('Initiating Apple sign-in with redirect...');
+    await signInWithRedirect(auth, appleProvider);
+    // Don't return anything - redirect will handle the flow
   } catch (error: any) {
     console.error('Apple authentication error:', error);
-    
-    // Handle specific Firebase auth errors
-    if (error.code === 'auth/popup-blocked') {
-      throw new Error('Popup was blocked. Please allow popups for this site and try again.');
-    }
-    if (error.code === 'auth/popup-closed-by-user') {
-      throw new Error('Sign-in was cancelled. Please try again.');
-    }
-    if (error.code === 'auth/configuration-not-found') {
-      throw new Error('Apple sign-in is not properly configured. Please contact support.');
-    }
-    
-    // Generic error message for other cases
     throw new Error(error.message || 'Apple sign-in failed. Please try again.');
   }
 };

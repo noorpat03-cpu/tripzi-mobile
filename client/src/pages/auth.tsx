@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,8 @@ import {
   signInWithGoogle, 
   signInWithApple, 
   signInWithEmail, 
-  createAccountWithEmail 
+  createAccountWithEmail,
+  handleRedirectResult 
 } from "@/lib/firebase";
 
 export default function AuthPage() {
@@ -22,15 +23,39 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
+  // Handle redirect result when user returns from Google/Apple sign-in
+  useEffect(() => {
+    const handleAuthRedirect = async () => {
+      try {
+        const result = await handleRedirectResult();
+        if (result && result.user) {
+          console.log('Redirect sign-in successful:', result.user.email);
+          toast({
+            title: "Success!",
+            description: "Successfully signed in.",
+          });
+          window.location.href = '/';
+        }
+      } catch (error: any) {
+        console.error('Redirect result error:', error);
+        if (error.message && !error.message.includes('No redirect operation')) {
+          toast({
+            title: "Sign-in failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
+      }
+    };
+
+    handleAuthRedirect();
+  }, [toast]);
+
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      const result = await signInWithGoogle();
-      toast({
-        title: "Success!",
-        description: "Successfully signed in with Google.",
-      });
-      window.location.href = '/';
+      await signInWithGoogle();
+      // Redirect authentication will handle navigation automatically
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
@@ -44,12 +69,8 @@ export default function AuthPage() {
   const handleAppleSignIn = async () => {
     setLoading(true);
     try {
-      const result = await signInWithApple();
-      toast({
-        title: "Success!",
-        description: "Successfully signed in with Apple.",
-      });
-      window.location.href = '/';
+      await signInWithApple();
+      // Redirect authentication will handle navigation automatically
     } catch (error: any) {
       toast({
         title: "Sign-in failed",
