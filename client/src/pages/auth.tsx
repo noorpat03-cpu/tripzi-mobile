@@ -7,6 +7,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import PurviceLogo from "@/components/purvice-logo";
+import { 
+  signInWithGoogle, 
+  signInWithApple, 
+  signInWithEmail, 
+  createAccountWithEmail 
+} from "@/lib/firebase-auth";
 
 export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,38 +22,94 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleGoogleSignIn = () => {
-    toast({
-      title: "Firebase Setup Required",
-      description: "Google Sign-In will be available once Firebase is configured.",
-      variant: "destructive",
-    });
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      await signInWithGoogle();
+      toast({
+        title: "Success!",
+        description: "Successfully signed in with Google.",
+      });
+      window.location.href = '/';
+    } catch (error: any) {
+      toast({
+        title: "Sign-in failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleAppleSignIn = () => {
-    toast({
-      title: "Firebase Setup Required", 
-      description: "Apple Sign-In will be available once Firebase is configured.",
-      variant: "destructive",
-    });
+  const handleAppleSignIn = async () => {
+    setLoading(true);
+    try {
+      await signInWithApple();
+      toast({
+        title: "Success!",
+        description: "Successfully signed in with Apple.",
+      });
+      window.location.href = '/';
+    } catch (error: any) {
+      toast({
+        title: "Sign-in failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleEmailSignIn = (e: React.FormEvent) => {
+  const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Firebase Setup Required",
-      description: "Email authentication will be available once Firebase is configured.",
-      variant: "destructive",
-    });
+    setLoading(true);
+    try {
+      await signInWithEmail(email, password);
+      toast({
+        title: "Success!",
+        description: "Successfully signed in.",
+      });
+      window.location.href = '/';
+    } catch (error: any) {
+      toast({
+        title: "Sign-in failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleCreateAccount = (e: React.FormEvent) => {
+  const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Firebase Setup Required",
-      description: "Account creation will be available once Firebase is configured.",
-      variant: "destructive",
-    });
+    if (password !== confirmPassword) {
+      toast({
+        title: "Passwords don't match",
+        description: "Please make sure your passwords match.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      await createAccountWithEmail(email, password);
+      toast({
+        title: "Success!",
+        description: "Account created successfully.",
+      });
+      window.location.href = '/';
+    } catch (error: any) {
+      toast({
+        title: "Account creation failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -218,12 +280,11 @@ export default function AuthPage() {
               </TabsContent>
             </Tabs>
 
-            {/* Setup Instructions */}
-            <div className="mt-6 p-4 bg-blue-900/20 rounded-lg border border-blue-800/30">
-              <h3 className="text-sm font-medium text-blue-400 mb-2">Firebase Setup Required</h3>
+            {/* Info Panel */}
+            <div className="mt-6 p-4 bg-green-900/20 rounded-lg border border-green-800/30">
+              <h3 className="text-sm font-medium text-green-400 mb-2">Ready to Sign In</h3>
               <p className="text-xs text-slate-400">
-                To enable authentication, configure Firebase in the console:
-                Build → Authentication → Sign-in method
+                Choose your preferred sign-in method above. Google sign-in includes Drive and Photos access for enhanced travel planning.
               </p>
             </div>
           </CardContent>
