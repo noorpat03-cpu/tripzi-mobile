@@ -574,19 +574,148 @@ function BookingCard({ booking, onEdit, onDelete, showDate = false, compact = fa
 function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void; isLoading: boolean }) {
   const [content, setContent] = useState('');
   const [tripName, setTripName] = useState('');
+  const [uploadMethod, setUploadMethod] = useState<'text' | 'file'>('text');
+  const [fileName, setFileName] = useState('');
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setFileName(file.name);
+    
+    try {
+      let text = '';
+      
+      if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+        // Handle text files
+        text = await file.text();
+      } else if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+        // Handle PDF files - we'll need to extract text
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('/api/extract-text', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          text = result.text;
+        } else {
+          throw new Error('Failed to extract text from PDF');
+        }
+      } else if (file.type.includes('word') || file.name.endsWith('.docx') || file.name.endsWith('.doc')) {
+        // Handle Word documents
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('/api/extract-text', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          text = result.text;
+        } else {
+          throw new Error('Failed to extract text from Word document');
+        }
+      } else {
+        // Try to read as text for other formats (like .eml, .msg)
+        text = await file.text();
+      }
+      
+      setContent(text);
+      
+      // Auto-generate trip name from filename if not set
+      if (!tripName) {
+        const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
+        setTripName(nameWithoutExt.replace(/[-_]/g, ' '));
+      }
+      
+    } catch (error) {
+      console.error('Error reading file:', error);
+      alert('Error reading file. Please try copying and pasting the content instead.');
+    }
+  };
 
   return (
     <div className="space-y-4">
-      <div>
-        <Label htmlFor="content">Booking Information</Label>
-        <Textarea
-          id="content"
-          placeholder="Paste your booking confirmations, emails, or trip details here..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={8}
-        />
+      {/* Upload Method Toggle */}
+      <div className="flex gap-2 p-1 bg-muted rounded-lg">
+        <Button
+          type="button"
+          variant={uploadMethod === 'text' ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => setUploadMethod('text')}
+          className="flex-1"
+        >
+          Paste Text
+        </Button>
+        <Button
+          type="button"
+          variant={uploadMethod === 'file' ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => setUploadMethod('file')}
+          className="flex-1"
+        >
+          Upload File
+        </Button>
       </div>
+
+      {uploadMethod === 'text' ? (
+        <div>
+          <Label htmlFor="content">Booking Information</Label>
+          <Textarea
+            id="content"
+            placeholder="Paste your booking confirmations, emails, or trip details here..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            rows={8}
+          />
+        </div>
+      ) : (
+        <div>
+          <Label htmlFor="file">Upload Itinerary File</Label>
+          <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
+            <input
+              id="file"
+              type="file"
+              accept=".txt,.pdf,.docx,.doc,.eml,.msg,text/*"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <label htmlFor="file" className="cursor-pointer">
+              <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground mb-1">
+                Click to upload or drag and drop
+              </p>
+              <p className="text-xs text-muted-foreground">
+                PDF, Word, Text, or Email files
+              </p>
+            </label>
+            {fileName && (
+              <p className="text-sm font-medium mt-2 text-green-600">
+                Uploaded: {fileName}
+              </p>
+            )}
+          </div>
+          
+          {content && (
+            <div className="mt-4">
+              <Label>Extracted Content Preview</Label>
+              <Textarea
+                value={content.substring(0, 500) + (content.length > 500 ? '...' : '')}
+                readOnly
+                rows={4}
+                className="text-xs"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       <div>
         <Label htmlFor="tripName">Trip Name (optional)</Label>
         <Input
@@ -596,6 +725,7 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
           onChange={(e) => setTripName(e.target.value)}
         />
       </div>
+      
       <Button 
         onClick={() => onSubmit({ content, importType: 'generic', tripName })}
         disabled={!content.trim() || isLoading}

@@ -14,6 +14,7 @@ import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
+import { uploadMiddleware, extractTextFromFile } from "./file-upload";
 
 import express from "express";
 import path from "path";
