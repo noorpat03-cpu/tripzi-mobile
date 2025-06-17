@@ -145,19 +145,68 @@ export default function ItineraryPage() {
     },
   });
 
-  // Import bookings mutation
+  // Enhanced import bookings mutation with trip management
   const importBookingsMutation = useMutation({
-    mutationFn: async (importData: { content: string; importType: string }) => {
-      const response = await fetch("/api/travel-bookings/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(importData),
-      });
-      if (!response.ok) throw new Error("Failed to import bookings");
-      return response.json();
+    mutationFn: async (importData: any) => {
+      if (importData.useTrip && importData.tripName) {
+        // Create new trip with bookings
+        const response = await fetch("/api/bookings/import-with-trip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tripName: importData.tripName,
+            bookings: importData.bookings
+          }),
+        });
+        if (!response.ok) throw new Error("Failed to create trip with bookings");
+        return response.json();
+      } else if (importData.useTrip && importData.tripId) {
+        // Add bookings to existing trip
+        const bookingsWithTrip = importData.bookings.map((booking: any) => ({
+          ...booking,
+          tripId: importData.tripId
+        }));
+        
+        const responses = await Promise.all(
+          bookingsWithTrip.map((booking: any) =>
+            fetch("/api/travel-bookings", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(booking),
+            })
+          )
+        );
+        
+        const results = await Promise.all(responses.map(r => r.json()));
+        return { bookings: results };
+      } else if (importData.bookings) {
+        // Import bookings without trip organization
+        const responses = await Promise.all(
+          importData.bookings.map((booking: any) =>
+            fetch("/api/travel-bookings", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(booking),
+            })
+          )
+        );
+        
+        const results = await Promise.all(responses.map(r => r.json()));
+        return { bookings: results };
+      } else {
+        // Legacy import flow
+        const response = await fetch("/api/travel-bookings/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(importData),
+        });
+        if (!response.ok) throw new Error("Failed to import bookings");
+        return response.json();
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/travel-bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trips"] });
       setShowImportDialog(false);
       setImportPreview([]);
     },

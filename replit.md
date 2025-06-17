@@ -117,6 +117,9 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Enhanced import dialog with intelligent trip naming and merging capabilities for better booking organization
+- June 17, 2025. Added comprehensive trip management API endpoints with create, merge, and organization functionality
+- June 17, 2025. Implemented enhanced booking import system with automatic trip creation and existing trip merging
 - June 17, 2025. Built comprehensive TripIt-style itinerary tracking system with flight, hotel, car rental, and activity management
 - June 17, 2025. Added travel bookings database schema with full CRUD operations and API endpoints
 - June 17, 2025. Implemented timeline, trips, upcoming/past views for organized travel management
