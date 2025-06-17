@@ -44,25 +44,39 @@ export const appleProvider = new OAuthProvider('apple.com');
 appleProvider.addScope('email');
 appleProvider.addScope('name');
 
-// Authentication functions using redirect to avoid popup issues
+// Authentication functions - try popup first, fallback to redirect
 export const signInWithGoogle = async () => {
   try {
-    console.log('Initiating Google sign-in with redirect...');
-    await signInWithRedirect(auth, googleProvider);
-    // Don't return anything - redirect will handle the flow
+    console.log('Attempting Google sign-in with popup...');
+    const result = await signInWithPopup(auth, googleProvider);
+    console.log('Google sign-in successful:', result.user.email);
+    return result;
   } catch (error: any) {
-    console.error('Google authentication error:', error);
+    console.error('Google popup failed, trying redirect:', error);
+    // If popup fails, try redirect as fallback
+    if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+      console.log('Falling back to redirect authentication...');
+      await signInWithRedirect(auth, googleProvider);
+      return null; // Redirect will handle the return
+    }
     throw new Error(error.message || 'Google sign-in failed. Please try again.');
   }
 };
 
 export const signInWithApple = async () => {
   try {
-    console.log('Initiating Apple sign-in with redirect...');
-    await signInWithRedirect(auth, appleProvider);
-    // Don't return anything - redirect will handle the flow
+    console.log('Attempting Apple sign-in with popup...');
+    const result = await signInWithPopup(auth, appleProvider);
+    console.log('Apple sign-in successful:', result.user.email);
+    return result;
   } catch (error: any) {
-    console.error('Apple authentication error:', error);
+    console.error('Apple popup failed, trying redirect:', error);
+    // If popup fails, try redirect as fallback
+    if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+      console.log('Falling back to redirect authentication...');
+      await signInWithRedirect(auth, appleProvider);
+      return null; // Redirect will handle the return
+    }
     throw new Error(error.message || 'Apple sign-in failed. Please try again.');
   }
 };
