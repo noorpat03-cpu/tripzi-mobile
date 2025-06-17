@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Languages, RefreshCw, Wand2, X } from "lucide-react";
+import { Plus, Languages, RefreshCw, Wand2, X, ArrowUp, ArrowDown } from "lucide-react";
 
 export default function FloatingActionButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,26 +9,48 @@ export default function FloatingActionButton() {
 
   const quickActions = [
     {
-      icon: Languages,
-      label: "Quick Translate",
+      icon: ArrowUp,
+      label: "Scroll to Top",
       action: () => {
-        document.getElementById("smart-features")?.scrollIntoView({ behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setIsOpen(false);
+      }
+    },
+    {
+      icon: Languages,
+      label: "Translation",
+      action: () => {
+        const translationSection = document.querySelector('[data-widget="translation"]') || 
+                                 document.querySelector('main');
+        translationSection?.scrollIntoView({ behavior: "smooth" });
         setIsOpen(false);
       }
     },
     {
       icon: RefreshCw,
-      label: "Currency Convert",
+      label: "Currency",
       action: () => {
-        document.getElementById("smart-features")?.scrollIntoView({ behavior: "smooth" });
+        const currencySection = document.querySelector('[data-widget="currency"]') || 
+                               document.querySelector('main');
+        currencySection?.scrollIntoView({ behavior: "smooth" });
         setIsOpen(false);
       }
     },
     {
       icon: Wand2,
-      label: "AI Recommendations",
+      label: "Destinations",
       action: () => {
-        document.getElementById("itinerary")?.scrollIntoView({ behavior: "smooth" });
+        const destinationsSection = document.querySelector('[data-widget="destinations"]') || 
+                                   document.querySelector('main');
+        destinationsSection?.scrollIntoView({ behavior: "smooth" });
+        setIsOpen(false);
+      }
+    },
+    {
+      icon: ArrowDown,
+      label: "Scroll to Bottom",
+      action: () => {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
         setIsOpen(false);
       }
     }

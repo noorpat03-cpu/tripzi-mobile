@@ -119,14 +119,30 @@ export default function Home() {
       {/* Main Content */}
       <main>
         <HeroSection selectedCity={selectedCity} />
-        {isWidgetEnabled("currency") && selectedCity && <CurrencyConverter selectedCity={selectedCity} />}
-        {isWidgetEnabled("translation") && <LiveTranslation />}
-        {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
-        {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
+        {isWidgetEnabled("currency") && selectedCity && (
+          <div data-widget="currency">
+            <CurrencyConverter selectedCity={selectedCity} />
+          </div>
+        )}
+        {isWidgetEnabled("translation") && (
+          <div data-widget="translation">
+            <LiveTranslation />
+          </div>
+        )}
+        {isWidgetEnabled("destinations") && (
+          <div data-widget="destinations">
+            <TopDestinations cityId={selectedCityId} />
+          </div>
+        )}
+        {isWidgetEnabled("restaurants") && (
+          <div data-widget="restaurants">
+            <RestaurantRecommendations cityId={selectedCityId} />
+          </div>
+        )}
         
         {/* Travel Booking Integration */}
         {isWidgetEnabled("booking") && selectedCity && (
-          <div className="my-8">
+          <div className="my-8" data-widget="booking">
             <TravelBookingWidget 
               cityName={selectedCity.name}
               countryName={selectedCity.country}

@@ -1,5 +1,17 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "firebase/auth";
+import { 
+  getAuth, 
+  GoogleAuthProvider, 
+  OAuthProvider, 
+  signInWithPopup, 
+  signInWithRedirect, 
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  getRedirectResult, 
+  signOut,
+  updateProfile 
+} from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,10 +25,12 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// Configure providers
+// Configure providers with enhanced scopes
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.addScope('email');
 googleProvider.addScope('profile');
+googleProvider.addScope('https://www.googleapis.com/auth/drive.file'); // Google Drive access
+googleProvider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly'); // Google Photos access
 
 export const appleProvider = new OAuthProvider('apple.com');
 appleProvider.addScope('email');
@@ -27,6 +41,20 @@ export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
 export const signInWithApple = () => signInWithPopup(auth, appleProvider);
 export const signInWithGoogleRedirect = () => signInWithRedirect(auth, googleProvider);
 export const signInWithAppleRedirect = () => signInWithRedirect(auth, appleProvider);
+
+// Email authentication
+export const signInWithEmail = (email: string, password: string) => 
+  signInWithEmailAndPassword(auth, email, password);
+
+export const createAccountWithEmail = (email: string, password: string) =>
+  createUserWithEmailAndPassword(auth, email, password);
+
+export const resetPassword = (email: string) =>
+  sendPasswordResetEmail(auth, email);
+
+export const updateUserProfile = (displayName: string, photoURL?: string) =>
+  updateProfile(auth.currentUser!, { displayName, photoURL });
+
 export const handleRedirectResult = () => getRedirectResult(auth);
 export const signOutUser = () => signOut(auth);
 
