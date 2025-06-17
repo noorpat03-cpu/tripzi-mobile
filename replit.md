@@ -117,8 +117,9 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Fixed file upload data loading issue with React state management - extracted text now properly displays in form fields
+- June 17, 2025. Reverted to original page-specific navigation banners per user request
 - June 17, 2025. Enhanced file upload system with automatic form population and mode switching
-- June 17, 2025. Fixed file upload data loading issue - content now properly displays in editable form fields
 - June 17, 2025. Added comprehensive navigation banner across all pages with mobile-optimized horizontal scrolling
 - June 17, 2025. Implemented dual-mode file upload supporting PDF, Word documents, text files, and email formats
 - June 17, 2025. Built automatic text extraction with backend processing using multer, pdf-parse, and mammoth

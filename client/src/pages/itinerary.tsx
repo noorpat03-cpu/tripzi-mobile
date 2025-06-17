@@ -673,7 +673,7 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
             onChange={(e) => setContent(e.target.value)}
             rows={8}
           />
-          {fileName && content && (
+              {fileName && content && (
             <p className="text-sm text-green-600 mt-1">
               Loaded content from {fileName} ({content.length} characters)
             </p>
