@@ -80,8 +80,10 @@ export class BookingParser {
     ];
     
     const airportPatterns = [
+      /(?:from|depart|departure).*?\(([A-Z]{3})\).*?(?:to|arrive|arrival).*?\(([A-Z]{3})\)/i,
       /(?:from|depart|departure).*?([A-Z]{3}).*?(?:to|arrive|arrival).*?([A-Z]{3})/i,
       /([A-Z]{3})\s*(?:→|->|to)\s*([A-Z]{3})/i,
+      /\(([A-Z]{3})\).*?\(([A-Z]{3})\)/,
       /\b([A-Z]{3})\b.*\b([A-Z]{3})\b/
     ];
     
@@ -117,7 +119,7 @@ export class BookingParser {
         
         // Extract airports
         let fromAirport = '', toAirport = '';
-        const searchLines = [prevLine, line, nextLine].join(' ');
+        const searchLines = lines.slice(Math.max(0, i - 2), i + 3).join(' ');
         
         for (const pattern of airportPatterns) {
           const match = searchLines.match(pattern);
@@ -126,6 +128,16 @@ export class BookingParser {
             toAirport = match[2];
             break;
           }
+        }
+        
+        // If not found, try individual line patterns for more specific matching
+        if (!fromAirport || !toAirport) {
+          const contextText = lines.slice(Math.max(0, i - 5), i + 5).join('\n');
+          const fromMatch = contextText.match(/(?:from|depart).*?\(([A-Z]{3})\)/i);
+          const toMatch = contextText.match(/(?:to|arrive).*?\(([A-Z]{3})\)/i);
+          
+          if (fromMatch) fromAirport = fromMatch[1];
+          if (toMatch) toAirport = toMatch[1];
         }
         
         // Extract date and time
@@ -193,54 +205,67 @@ export class BookingParser {
 
   private static extractUniversalHotels(lines: string[]): ParsedBooking[] {
     const hotels: ParsedBooking[] = [];
+    const processedLines = new Set<number>();
     
-    const hotelPatterns = [
-      /(?:hotel|hilton|marriott|hyatt|sheraton|westin|radisson|holiday inn|best western)/i,
-      /(?:check.?in|check.?out|reservation)/i
+    // More specific hotel patterns to avoid false positives
+    const hotelNamePatterns = [
+      /^(.*(?:hotel|inn|resort|marriott|hilton|hyatt|sheraton|westin|radisson|holiday inn|best western).*)$/i,
+      /^([^:]+(?:hotel|inn|resort)[^:]*?)$/i
     ];
     
     const datePatterns = [
       /check.?in.*?(\w+,?\s+\w+\s+\d{1,2},?\s+\d{4})/i,
-      /(\w+\s+\d{1,2},?\s+\d{4}).*check.?in/i,
+      /(\w+,?\s+\w+\s+\d{1,2},?\s+\d{4}).*check.?in/i,
       /(\d{1,2}\/\d{1,2}\/\d{4})/,
       /(\d{4}-\d{2}-\d{2})/
     ];
     
     for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const nextLines = lines.slice(i, i + 5).join(' ');
+      if (processedLines.has(i)) continue;
       
-      if (hotelPatterns.some(pattern => pattern.test(line))) {
-        console.log(`Found hotel reference: ${line}`);
-        
-        // Extract hotel name
-        let hotelName = line;
-        if (line.toLowerCase().includes('hotel') || 
-            line.toLowerCase().includes('inn') ||
-            line.toLowerCase().includes('resort')) {
-          hotelName = line;
+      const line = lines[i];
+      const nextLines = lines.slice(i, i + 8).join(' ');
+      
+      // Look for specific hotel names, not just keywords
+      let hotelName = '';
+      for (const pattern of hotelNamePatterns) {
+        const match = line.match(pattern);
+        if (match && !line.toLowerCase().includes('confirmation') && 
+            !line.toLowerCase().includes('check-in') && 
+            !line.toLowerCase().includes('check-out')) {
+          hotelName = match[1].trim();
+          break;
         }
+      }
+      
+      if (hotelName) {
+        console.log(`Found hotel: ${hotelName}`);
         
-        // Extract dates
+        // Extract dates from surrounding context
         let checkInDate = '', checkOutDate = '';
-        for (const pattern of datePatterns) {
-          const match = nextLines.match(pattern);
-          if (match) {
-            checkInDate = this.parseDate(match[1]) || this.generateFallbackDate();
-            checkOutDate = this.generateNextDay(checkInDate);
-            break;
-          }
+        const contextLines = lines.slice(Math.max(0, i - 3), i + 8).join(' ');
+        
+        // Look for check-in date
+        const checkinMatch = contextLines.match(/check.?in.*?(\w+,?\s+\w+\s+\d{1,2},?\s+\d{4})/i);
+        if (checkinMatch) {
+          checkInDate = this.parseDate(checkinMatch[1]) || this.generateFallbackDate();
         }
         
-        // Extract confirmation
+        // Look for check-out date
+        const checkoutMatch = contextLines.match(/check.?out.*?(\w+,?\s+\w+\s+\d{1,2},?\s+\d{4})/i);
+        if (checkoutMatch) {
+          checkOutDate = this.parseDate(checkoutMatch[1]) || this.generateNextDay(checkInDate);
+        }
+        
+        // Extract confirmation number
         let confirmationNumber = '';
         const confirmationPatterns = [
-          /confirmation.*?([A-Z0-9]{6,})/i,
-          /reservation.*?([A-Z0-9]{6,})/i
+          /confirmation.*?(?:number|#).*?([A-Z0-9]{6,})/i,
+          /(?:confirmation|reservation).*?([A-Z0-9]{6,})/i
         ];
         
         for (const pattern of confirmationPatterns) {
-          const match = nextLines.match(pattern);
+          const match = contextLines.match(pattern);
           if (match) {
             confirmationNumber = match[1];
             break;
@@ -268,6 +293,12 @@ export class BookingParser {
         };
         
         hotels.push(hotel);
+        processedLines.add(i);
+        
+        // Mark nearby lines as processed to avoid duplicates
+        for (let j = i - 2; j <= i + 2; j++) {
+          if (j >= 0 && j < lines.length) processedLines.add(j);
+        }
       }
     }
     
