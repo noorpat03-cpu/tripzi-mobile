@@ -13,9 +13,24 @@ export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
 
-  // Scroll to top when page loads
+  // Scroll to top when page loads and ensure it stays there
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Force immediate scroll to top
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    
+    // Override any automatic scrolling from components
+    const timeouts = [
+      setTimeout(() => window.scrollTo(0, 0), 50),
+      setTimeout(() => window.scrollTo(0, 0), 200),
+      setTimeout(() => window.scrollTo(0, 0), 500),
+      setTimeout(() => window.scrollTo(0, 0), 1000)
+    ];
+
+    return () => {
+      timeouts.forEach(timeout => clearTimeout(timeout));
+    };
   }, []);
 
   return (
