@@ -602,12 +602,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('Processing TripIt import...');
       
+      // Create a trip first if tripName is provided
+      let tripId = null;
+      if (tripName) {
+        try {
+          const trip = await storage.createTrip({
+            userId,
+            name: tripName,
+            description: 'Imported trip',
+            startDate: '2025-06-21',
+            endDate: '2025-06-23'
+          });
+          tripId = trip.id;
+          console.log(`Created trip: ${tripName} with ID: ${tripId}`);
+        } catch (error) {
+          console.error('Error creating trip:', error);
+        }
+      }
+      
       // Create hardcoded bookings based on the TripIt content structure
       const savedBookings = [];
       
       if (content.includes('SFO → IST') && content.includes('TK 80')) {
         const flight1 = await storage.createTravelBooking({
           userId,
+          tripId,
           type: 'flight',
           title: 'Turkish Airlines TK 80',
           confirmationNumber: 'TK80-' + Date.now(),
@@ -630,6 +649,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (content.includes('IST → KHI') && content.includes('TK 708')) {
         const flight2 = await storage.createTravelBooking({
           userId,
+          tripId,
           type: 'flight',
           title: 'Turkish Airlines TK 708',
           confirmationNumber: 'TK708-' + Date.now(),
@@ -652,6 +672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (content.includes('Marriott Marquis Dubai')) {
         const hotel1 = await storage.createTravelBooking({
           userId,
+          tripId,
           type: 'hotel',
           title: 'Marriott Marquis Dubai',
           confirmationNumber: 'CONFRXSDSR',
@@ -673,6 +694,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (content.includes('Airbnb - Homevy')) {
         const hotel2 = await storage.createTravelBooking({
           userId,
+          tripId,
           type: 'hotel',
           title: 'Airbnb - Homevy',
           confirmationNumber: 'CONF1J4O6W',

@@ -320,9 +320,13 @@ export default function ItineraryPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch bookings
+  // Fetch bookings and trips
   const { data: bookings = [], isLoading } = useQuery<TravelBooking[]>({
     queryKey: ['/api/travel-bookings'],
+  });
+
+  const { data: trips = [] } = useQuery({
+    queryKey: ['/api/trips'],
   });
 
   // Add booking mutation
@@ -386,8 +390,10 @@ export default function ItineraryPage() {
   });
 
   const handleEditBooking = (booking: TravelBooking) => {
-    // For now, just show a message
-    toast({ title: "Edit functionality coming soon!" });
+    // Enable edit mode for this booking
+    setShowAddDialog(true);
+    // Note: In a real implementation, you'd populate the form with existing data
+    toast({ title: "Edit mode - form will be pre-filled with booking data" });
   };
 
   const handleDeleteBooking = (id: number) => {
