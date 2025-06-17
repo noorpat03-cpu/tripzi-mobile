@@ -577,6 +577,7 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
   const [uploadMethod, setUploadMethod] = useState<'text' | 'file'>('text');
   const [fileName, setFileName] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [extractedContent, setExtractedContent] = useState('');
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -608,7 +609,8 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         }
       }
       
-      // Force updates and ensure text mode
+      // Update state and switch to text mode
+      setExtractedContent(extractedText);
       setContent(extractedText);
       setUploadMethod('text');
       
@@ -618,14 +620,6 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         const cleanName = nameWithoutExt.replace(/[-_]/g, ' ');
         setTripName(cleanName);
       }
-      
-      // Use setTimeout to ensure state updates are applied
-      setTimeout(() => {
-        const textarea = document.getElementById('content') as HTMLTextAreaElement;
-        if (textarea) {
-          textarea.value = extractedText;
-        }
-      }, 100);
       
     } catch (error) {
       console.error('File upload error:', error);
@@ -670,10 +664,18 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
           <Textarea
             id="content"
             placeholder="Paste your booking confirmations, emails, or trip details here..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
+            value={content || extractedContent}
+            onChange={(e) => {
+              setContent(e.target.value);
+              setExtractedContent('');
+            }}
             rows={8}
           />
+          {fileName && extractedContent && (
+            <p className="text-sm text-green-600 mt-1">
+              Loaded content from {fileName} ({extractedContent.length} characters)
+            </p>
+          )}
         </div>
       ) : (
         <div>
@@ -738,8 +740,8 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
       </div>
       
       <Button 
-        onClick={() => onSubmit({ content, importType: 'generic', tripName })}
-        disabled={!content.trim() || isLoading}
+        onClick={() => onSubmit({ content: content || extractedContent, importType: 'generic', tripName })}
+        disabled={!(content || extractedContent).trim() || isLoading}
         className="w-full"
       >
         {isLoading ? 'Adding your trip...' : 'Add my trip'}
