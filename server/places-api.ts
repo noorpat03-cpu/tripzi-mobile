@@ -1,6 +1,6 @@
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 
-const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY;
+const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_API_KEY2;
 const PLACES_API_BASE_URL = "https://maps.googleapis.com/maps/api/place";
 
 // Comprehensive destination database with authentic data
