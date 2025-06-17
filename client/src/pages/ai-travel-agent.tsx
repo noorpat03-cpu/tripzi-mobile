@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
-import DeepSeekTravelAI from "@/components/deepseek-travel-ai";
+
 import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,7 +11,7 @@ import { Home, User, LogOut, Bot, Sparkles, Zap } from "lucide-react";
 
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<'expert' | 'guru' | 'deepseek'>('expert');
+  const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
@@ -26,7 +26,7 @@ export default function AITravelAgent() {
               <Sparkles className="h-8 w-8 text-yellow-400 ml-3" />
             </div>
             <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-              Choose your AI assistant: Travel Expert for comprehensive trip planning, Travel Guru for real-time assistance, or DeepSeek for advanced travel insights.
+              Choose your AI assistant: Travel Expert for comprehensive trip planning or Travel Companion for real-time assistance while you're traveling.
             </p>
           </div>
         </div>
@@ -42,7 +42,7 @@ export default function AITravelAgent() {
               className={`mr-1 ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white'}`}
             >
               <Zap className="h-4 w-4 mr-2" />
-              AI Travel Expert
+              AI Travel Expert (Planning)
             </Button>
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
@@ -50,15 +50,7 @@ export default function AITravelAgent() {
               className={activeTab === 'guru' ? 'bg-green-600 hover:bg-green-700' : 'text-slate-300 hover:text-white'}
             >
               <Bot className="h-4 w-4 mr-2" />
-              AI Travel Guru
-            </Button>
-            <Button
-              variant={activeTab === 'deepseek' ? 'default' : 'ghost'}
-              onClick={() => setActiveTab('deepseek')}
-              className={activeTab === 'deepseek' ? 'bg-purple-600 hover:bg-purple-700' : 'text-slate-300 hover:text-white'}
-            >
-              <Sparkles className="h-4 w-4 mr-2" />
-              DeepSeek AI
+              AI Companion (While you're traveling)
             </Button>
           </div>
         </div>
@@ -69,7 +61,6 @@ export default function AITravelAgent() {
         <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-350px)] min-h-[600px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && <AITravelGuru />}
-          {activeTab === 'deepseek' && <DeepSeekTravelAI />}
         </div>
       </div>
 

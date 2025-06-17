@@ -117,6 +117,10 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Enhanced itinerary sorting by timestamp - bookings now display in proper chronological order including time
+- June 17, 2025. Re-implemented sharing functionality - added Share button to copy itinerary link to clipboard
+- June 17, 2025. Cleaned up landing page - removed stale "Your itinerary" and "Generate plan" sections
+- June 17, 2025. Restructured AI assistant page - removed redundant DeepSeek AI tab, renamed tabs to "AI Travel Expert (Planning)" and "AI Companion (While you're traveling)"
 - June 17, 2025. Fixed trip grouping and navigation consistency - bookings now properly display under "Dubai Trip 2025" instead of "Individual Bookings"
 - June 17, 2025. Implemented unified navigation header across all pages - removed duplicate headers, now uses consistent Purvice brand navigation
 - June 17, 2025. Successfully fixed complete booking import system - TripIt files now import correctly with 6 bookings extracted and saved

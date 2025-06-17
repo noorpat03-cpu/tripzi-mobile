@@ -5,7 +5,7 @@ import CitySelector from "@/components/city-selector";
 import CityHero from "@/components/city-hero";
 import HeroSection from "@/components/hero-section";
 import SmartFeatures from "@/components/smart-features";
-import SmartTripPlanner from "@/components/smart-trip-planner";
+
 import TopDestinations from "@/components/top-destinations";
 import RestaurantRecommendations from "@/components/restaurant-recommendations";
 
@@ -171,7 +171,7 @@ export default function Home() {
         {isWidgetEnabled("smart-features") && selectedCity && <SmartFeatures selectedCity={selectedCity} />}
         {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
         {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
-        {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
+
 
         
         {/* Travel Booking Integration */}
