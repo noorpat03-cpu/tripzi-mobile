@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, Plane, Hotel, Car, MapPin, Calendar, Clock, FileText, Edit2, Trash2, Download, Share2 } from "lucide-react";
+import { Plus, Plane, Hotel, Car, MapPin, Calendar, Clock, FileText, Edit2, Trash2, Download, Share2, Upload, FileX } from "lucide-react";
 import { format, parseISO, isAfter, isBefore } from "date-fns";
 
 // Travel booking types
@@ -83,8 +83,10 @@ const carSchema = z.object({
 export default function ItineraryPage() {
   const [selectedTab, setSelectedTab] = useState("timeline");
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
   const [selectedBookingType, setSelectedBookingType] = useState<BookingType>("flight");
   const [editingBooking, setEditingBooking] = useState<TravelBooking | null>(null);
+  const [importPreview, setImportPreview] = useState<TravelBooking[]>([]);
   const queryClient = useQueryClient();
 
   // Fetch travel bookings
@@ -143,6 +145,24 @@ export default function ItineraryPage() {
     },
   });
 
+  // Import bookings mutation
+  const importBookingsMutation = useMutation({
+    mutationFn: async (importData: { content: string; importType: string }) => {
+      const response = await fetch("/api/travel-bookings/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(importData),
+      });
+      if (!response.ok) throw new Error("Failed to import bookings");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/travel-bookings"] });
+      setShowImportDialog(false);
+      setImportPreview([]);
+    },
+  });
+
   // Sort bookings by date
   const sortedBookings = bookings.sort((a: TravelBooking, b: TravelBooking) => {
     return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
@@ -195,6 +215,23 @@ export default function ItineraryPage() {
               <Share2 className="h-4 w-4" />
               Share
             </Button>
+            <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Upload className="h-4 w-4" />
+                  Import
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Import Travel Bookings</DialogTitle>
+                </DialogHeader>
+                <ImportBookingsForm
+                  onSubmit={(data) => importBookingsMutation.mutate(data)}
+                  isLoading={importBookingsMutation.isPending}
+                />
+              </DialogContent>
+            </Dialog>
             <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
               <DialogTrigger asChild>
                 <Button className="gap-2">
