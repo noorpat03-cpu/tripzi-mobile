@@ -117,6 +117,10 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Implemented Firebase authentication system with Google, Apple (iCloud), and email sign-in options
+- June 17, 2025. Added Google Drive and Photos API scopes for enhanced data storage capabilities when users sign in with Google
+- June 17, 2025. Fixed red floating action button functionality with proper scroll navigation (scroll to top, bottom, and sections)
+- June 17, 2025. Created comprehensive authentication page with modern UI and Firebase setup instructions
 - June 17, 2025. Fixed AI modal popup text to display "AI Travel Companion" instead of "AI Travel Guru" for consistent branding across all interfaces
 - June 17, 2025. Implemented Globe Compass logo design (Variant 5) across NavigationBanner, footer, and all logo instances for consistent professional branding
 - June 17, 2025. Updated widget menu to reflect current application state - removed outdated sections, added Travel Booking widget control
