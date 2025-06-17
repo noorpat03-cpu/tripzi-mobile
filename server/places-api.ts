@@ -342,8 +342,11 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
     const response = await fetch(searchUrl);
     const data = await response.json();
     
+    console.log(`Destinations API response status: ${data.status}`);
+    console.log(`Destinations API results count: ${data.results?.length || 0}`);
+    
     if (data.status !== 'OK' || !data.results) {
-      console.log(`No destinations found for ${cityName} via Google Places API`);
+      console.log(`No destinations found for ${cityName} via Google Places API - Status: ${data.status}`);
       return [];
     }
     
@@ -463,7 +466,10 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number, 
     const response = await fetch(searchUrl);
     const data = await response.json();
     
-    if (data.status === 'OK' && data.results.length > 0) {
+    console.log(`Google Places API response status: ${data.status}`);
+    console.log(`Google Places API results count: ${data.results?.length || 0}`);
+    
+    if (data.status === 'OK' && data.results && data.results.length > 0) {
       // Process and format restaurant data
       for (const place of data.results.slice(0, 12)) { // Limit to 12 restaurants
         if (place.rating && place.rating >= 3.5) { // Only include well-rated restaurants
