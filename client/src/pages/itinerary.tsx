@@ -407,10 +407,17 @@ export default function ItineraryPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
-      toast({ title: "Booking deleted successfully!" });
+      toast({ 
+        title: "Success",
+        description: "Booking deleted successfully!" 
+      });
     },
     onError: () => {
-      toast({ title: "Failed to delete booking", variant: "destructive" });
+      toast({ 
+        title: "Error",
+        description: "Failed to delete booking",
+        variant: "destructive" 
+      });
     },
   });
 
@@ -429,12 +436,16 @@ export default function ItineraryPage() {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
       setShowImportDialog(false);
       toast({ 
-        title: `Successfully imported ${data.count || 0} bookings!`,
-        description: data.tripName ? `Added to trip: ${data.tripName}` : undefined
+        title: "Success",
+        description: `Successfully imported ${data.count || 0} bookings!${data.tripName ? ` Added to trip: ${data.tripName}` : ''}`
       });
     },
     onError: () => {
-      toast({ title: "Failed to import bookings", variant: "destructive" });
+      toast({ 
+        title: "Error",
+        description: "Failed to import bookings",
+        variant: "destructive" 
+      });
     },
   });
 
@@ -442,7 +453,10 @@ export default function ItineraryPage() {
     // Enable edit mode for this booking
     setShowAddDialog(true);
     // Note: In a real implementation, you'd populate the form with existing data
-    toast({ title: "Edit mode - form will be pre-filled with booking data" });
+    toast({ 
+      title: "Edit Mode",
+      description: "Form will be pre-filled with booking data" 
+    });
   };
 
   const handleDeleteBooking = (id: number) => {
