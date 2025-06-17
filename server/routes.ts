@@ -564,6 +564,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Parse bookings endpoint (returns parsed data without saving)
+  app.post("/api/bookings/parse", async (req, res) => {
+    try {
+      const { content, importType } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ message: "Content is required" });
+      }
+
+      console.log('Parsing content for preview...');
+      const parsedBookings = BookingParser.parseContent(content, importType || 'generic');
+      
+      res.json({
+        bookings: parsedBookings,
+        count: parsedBookings.length
+      });
+    } catch (error) {
+      console.error("Error parsing bookings:", error);
+      res.status(500).json({ 
+        message: "Failed to parse bookings",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Import travel bookings endpoint
   app.post("/api/travel-bookings/import", async (req, res) => {
     try {
