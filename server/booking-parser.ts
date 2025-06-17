@@ -59,14 +59,14 @@ export class BookingParser {
     // Define patterns for different booking types
     const patterns = {
       flight: {
-        indicators: [/→/, /flight/i, /airline/i, /airport/i, /\b[A-Z]{2,3}\s+\d+\b/, /\b[A-Z]{3}\b.*\b[A-Z]{3}\b/],
+        indicators: [/→/, /flight/i, /airline/i, /airport/i, /\b[A-Z]{2,3}\s*\d+/, /\b[A-Z]{3}\s*→\s*[A-Z]{3}/, /turkish airlines/i, /emirates/i, /united airlines/i],
         airports: /\b([A-Z]{3})\b/g,
         flightNumber: /\b([A-Z]{1,3}\s*\d{1,4})\b/,
-        airline: /\(([^)]*(?:airlines?|air)[^)]*)\)/i
+        airline: /\(([^)]*(?:airlines?|air|emirates)[^)]*)\)/i
       },
       hotel: {
-        indicators: [/check.?in/i, /check.?out/i, /hotel/i, /marriott/i, /airbnb/i, /resort/i, /inn\b/i],
-        address: /[^,\n]+(?:dubai|uae|united arab emirates|street|avenue|road|drive)[^,\n]*/i
+        indicators: [/check.?in/i, /check.?out/i, /hotel/i, /marriott/i, /airbnb/i, /resort/i, /inn\b/i, /homevy/i],
+        address: /[^,\n]+(?:dubai|uae|united arab emirates|street|avenue|road|drive|creek|kifaf)[^,\n]*/i
       },
       car: {
         indicators: [/rental/i, /car/i, /vehicle/i, /pickup/i, /drop.?off/i],
@@ -86,21 +86,34 @@ export class BookingParser {
       // Look for date patterns first
       const dateInfo = this.extractDateInfo(prevLine, currentLine, nextLine);
       
+      // Debug logging
+      const testText = currentLine + ' ' + nextLine;
+      const flightMatch = this.matchesPattern(testText, patterns.flight.indicators);
+      const hotelMatch = this.matchesPattern(currentLine, patterns.hotel.indicators);
+      
+      if (i < 20) { // Log first 20 lines for debugging
+        console.log(`Line ${i}: "${currentLine}" | Flight: ${flightMatch} | Hotel: ${hotelMatch}`);
+      }
+      
       // Check for flight patterns
-      if (this.matchesPattern(currentLine + ' ' + nextLine, patterns.flight.indicators)) {
+      if (flightMatch) {
+        console.log(`Found flight pattern at line ${i}: ${currentLine}`);
         const flight = this.parseGenericFlight(lines, i, dateInfo);
         if (flight.booking) {
           bookings.push(flight.booking);
+          console.log(`Added flight booking: ${flight.booking.title}`);
         }
         i = flight.nextIndex;
         continue;
       }
       
       // Check for hotel patterns
-      if (this.matchesPattern(currentLine, patterns.hotel.indicators)) {
+      if (hotelMatch) {
+        console.log(`Found hotel pattern at line ${i}: ${currentLine}`);
         const hotel = this.parseGenericHotel(lines, i, dateInfo);
         if (hotel.booking) {
           bookings.push(hotel.booking);
+          console.log(`Added hotel booking: ${hotel.booking.title}`);
         }
         i = hotel.nextIndex;
         continue;
