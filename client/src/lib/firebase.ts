@@ -35,6 +35,7 @@ export const auth = getAuth(app);
 // Google Sign-In
 export const signInWithGoogle = () => {
   console.log('Starting Google sign-in...');
+  console.log('Current domain:', window.location.hostname);
   try {
     const provider = new GoogleAuthProvider();
     provider.addScope('email');
@@ -45,6 +46,10 @@ export const signInWithGoogle = () => {
     signInWithRedirect(auth, provider);
   } catch (error) {
     console.error('Error in signInWithGoogle:', error);
+    if (error.code === 'auth/unauthorized-domain') {
+      console.error('Domain not authorized. Current domain:', window.location.hostname);
+      console.error('Please add this domain to Firebase authorized domains');
+    }
   }
 };
 
