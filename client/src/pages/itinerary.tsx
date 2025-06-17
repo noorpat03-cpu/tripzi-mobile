@@ -576,99 +576,62 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
   const [tripName, setTripName] = useState('');
   const [uploadMethod, setUploadMethod] = useState<'text' | 'file'>('text');
   const [fileName, setFileName] = useState('');
-
-  // Debug state changes
-  console.log('Component render - content length:', content.length, 'tripName:', tripName, 'uploadMethod:', uploadMethod);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    console.log('Starting file upload:', file.name, file.type);
+    setIsUploading(true);
     setFileName(file.name);
     
     try {
-      let text = '';
+      let extractedText = '';
       
       if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-        // Handle text files
-        text = await file.text();
-      } else if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-        // Handle PDF files - we'll need to extract text
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch('/api/extract-text', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (response.ok) {
-          const result = await response.json();
-          text = result.text;
-        } else {
-          const error = await response.json();
-          throw new Error(error.error || 'Failed to extract text from PDF');
-        }
-      } else if (file.type.includes('word') || file.name.endsWith('.docx') || file.name.endsWith('.doc')) {
-        // Handle Word documents
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch('/api/extract-text', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (response.ok) {
-          const result = await response.json();
-          text = result.text;
-        } else {
-          const error = await response.json();
-          throw new Error(error.error || 'Failed to extract text from Word document');
-        }
+        // Handle text files directly
+        extractedText = await file.text();
       } else {
-        // Try to read as text for other formats (like .eml, .msg)
-        text = await file.text();
+        // Handle PDF, Word, and other files via backend
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('/api/extract-text', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          extractedText = result.text;
+        } else {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to extract text from file');
+        }
       }
       
-      // Set the extracted text content and switch to text mode
-      console.log('File upload successful, text extracted:', text.length, 'characters');
-      console.log('Content preview:', text.substring(0, 200));
-      
-      // Update all states in sequence
-      setContent(text);
+      // Switch to text mode and update content
       setUploadMethod('text');
+      setContent(extractedText);
       
       // Auto-generate trip name from filename if not set
-      if (!tripName) {
+      if (!tripName.trim()) {
         const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
         const cleanName = nameWithoutExt.replace(/[-_]/g, ' ');
         setTripName(cleanName);
-        console.log('Auto-generated trip name:', cleanName);
       }
-      
-      // Add a small delay to ensure state updates complete
-      setTimeout(() => {
-        console.log('State updated - content length:', content.length, 'tripName:', tripName);
-      }, 100);
       
     } catch (error) {
-      console.error('Error reading file:', error);
-      
-      // Show more specific error message
-      let errorMessage = 'Error reading file. Please try copying and pasting the content instead.';
-      if (error instanceof Error) {
-        errorMessage = error.message;
-      }
-      
-      alert(errorMessage);
+      console.error('File upload error:', error);
+      alert(error instanceof Error ? error.message : 'Failed to process file');
       
       // Reset file input
       if (event.target) {
         event.target.value = '';
       }
       setFileName('');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -719,13 +682,22 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
               className="hidden"
             />
             <label htmlFor="file" className="cursor-pointer">
-              <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground mb-1">
-                Click to upload or drag and drop
-              </p>
-              <p className="text-xs text-muted-foreground">
-                PDF, Word, Text, or Email files
-              </p>
+              {isUploading ? (
+                <div className="flex flex-col items-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-2"></div>
+                  <p className="text-sm text-muted-foreground">Processing file...</p>
+                </div>
+              ) : (
+                <>
+                  <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground mb-1">
+                    Click to upload or drag and drop
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    PDF, Word, Text, or Email files
+                  </p>
+                </>
+              )}
             </label>
             {fileName && (
               <p className="text-sm font-medium mt-2 text-green-600">
