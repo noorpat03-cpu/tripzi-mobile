@@ -1557,7 +1557,7 @@ function ImportBookingsForm({
 
               <div className="flex justify-end gap-2">
                 <Button type="submit" disabled={isProcessing || isLoading}>
-                  {isProcessing ? "Processing..." : "Parse Bookings"}
+                  {isProcessing ? "Processing..." : "Add my trip"}
                 </Button>
               </div>
             </form>
