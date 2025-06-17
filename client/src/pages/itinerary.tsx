@@ -603,7 +603,8 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
           const result = await response.json();
           text = result.text;
         } else {
-          throw new Error('Failed to extract text from PDF');
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to extract text from PDF');
         }
       } else if (file.type.includes('word') || file.name.endsWith('.docx') || file.name.endsWith('.doc')) {
         // Handle Word documents
@@ -636,7 +637,20 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
       
     } catch (error) {
       console.error('Error reading file:', error);
-      alert('Error reading file. Please try copying and pasting the content instead.');
+      
+      // Show more specific error message
+      let errorMessage = 'Error reading file. Please try copying and pasting the content instead.';
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
+      alert(errorMessage);
+      
+      // Reset file input
+      if (event.target) {
+        event.target.value = '';
+      }
+      setFileName('');
     }
   };
 

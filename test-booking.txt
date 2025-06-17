@@ -1,0 +1,11 @@
+Flight: United Airlines UA123
+Date: January 15, 2024
+From: New York (JFK) 
+To: London (LHR)
+Departure: 8:00 PM
+Confirmation: ABC123
+
+Hotel: Marriott London
+Check-in: January 16, 2024
+Check-out: January 20, 2024
+Confirmation: DEF456

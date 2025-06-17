@@ -2,13 +2,8 @@ import multer from 'multer';
 import mammoth from 'mammoth';
 import type { Request, Response } from 'express';
 
-// Dynamic import for pdf-parse to avoid test file issues
-let pdfParse: any;
-try {
-  pdfParse = require('pdf-parse');
-} catch (error) {
-  console.warn('pdf-parse library not available:', error);
-}
+// Dynamic import for pdf-parse - will be loaded when needed
+let pdfParse: any = null;
 
 // Configure multer for file uploads
 const upload = multer({
@@ -52,16 +47,17 @@ export async function extractTextFromFile(req: Request, res: Response) {
 
     if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
       // Extract text from PDF
-      if (!pdfParse) {
-        return res.status(400).json({ error: 'PDF processing is temporarily unavailable. Please convert your PDF to text and try again.' });
-      }
-      
       try {
+        if (!pdfParse) {
+          // Try to dynamically import pdf-parse
+          const pdfParseModule = await import('pdf-parse');
+          pdfParse = pdfParseModule.default;
+        }
         const pdfData = await pdfParse(file.buffer);
         extractedText = pdfData.text;
       } catch (error) {
         console.error('PDF parsing error:', error);
-        return res.status(400).json({ error: 'Failed to extract text from PDF. The file may be corrupted or password-protected.' });
+        return res.status(400).json({ error: 'PDF processing temporarily unavailable. Please convert your PDF to text and paste it instead.' });
       }
     } else if (file.mimetype.includes('word') || file.originalname.toLowerCase().endsWith('.docx') || file.originalname.toLowerCase().endsWith('.doc')) {
       // Extract text from Word document
