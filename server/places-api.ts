@@ -311,24 +311,10 @@ const destinationDatabase: Record<string, InsertDestination[]> = {
   ]
 };
 
-// Get destinations by city name - with real-time Google Places API fallback
+// Get real-time destinations from Google Places API
 export async function fetchDestinationsForCity(cityName: string, cityId: number): Promise<InsertDestination[]> {
   try {
-    // First check hardcoded authentic destination data
-    const hardcodedDestinations = destinationDatabase[cityName] || [];
-    
-    if (hardcodedDestinations.length > 0) {
-      // Update cityId to match current city
-      const updatedDestinations = hardcodedDestinations.map(destination => ({
-        ...destination,
-        cityId
-      }));
-      
-      console.log(`Found ${updatedDestinations.length} authentic destinations for ${cityName}`);
-      return updatedDestinations.sort((a, b) => b.rating - a.rating);
-    }
-    
-    // If no hardcoded data, fetch from Google Places API
+    // Always fetch from Google Places API for fresh, local data
     if (!GOOGLE_PLACES_API_KEY) {
       console.log(`No authentic destinations available for ${cityName} - Google Places API key required`);
       return [];
