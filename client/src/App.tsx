@@ -6,6 +6,7 @@ import { useAuth } from "./hooks/useAuth";
 import Home from "./pages/home";
 import Explore from "./pages/explore";
 import AITravelAgent from "./pages/ai-travel-agent";
+import Itinerary from "./pages/itinerary";
 import Monetization from "./pages/monetization";
 import Profile from "./pages/profile";
 import NotFound from "./pages/not-found";
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/explore" component={Explore} />
       <Route path="/ai-travel-agent" component={AITravelAgent} />
+      <Route path="/itinerary" component={Itinerary} />
       <Route path="/monetization" component={Monetization} />
       {isAuthenticated && <Route path="/profile" component={Profile} />}
       <Route component={NotFound} />

@@ -49,6 +49,15 @@ export default function AppHeader() {
                 AI
               </div>
             </Link>
+            <Link href="/itinerary">
+              <div className={`px-2 py-1 rounded text-xs sm:text-sm ${
+                isActive("/itinerary") 
+                  ? 'bg-red-600 text-white' 
+                  : 'text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}>
+                Trips
+              </div>
+            </Link>
             <Link href="/monetization">
               <div className={`px-2 py-1 rounded text-xs sm:text-sm ${
                 isActive("/monetization") 

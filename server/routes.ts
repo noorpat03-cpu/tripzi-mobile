@@ -497,6 +497,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Travel Bookings API routes
+  app.get("/api/travel-bookings", async (req, res) => {
+    try {
+      const userId = "anonymous"; // For now, use anonymous user
+      const bookings = await storage.getTravelBookingsByUser(userId);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching travel bookings:", error);
+      res.status(500).json({ message: "Failed to fetch travel bookings" });
+    }
+  });
+
+  app.post("/api/travel-bookings", async (req, res) => {
+    try {
+      const userId = "anonymous"; // For now, use anonymous user
+      const bookingData = { ...req.body, userId };
+      const booking = await storage.createTravelBooking(bookingData);
+      res.json(booking);
+    } catch (error) {
+      console.error("Error creating travel booking:", error);
+      res.status(500).json({ message: "Failed to create travel booking" });
+    }
+  });
+
+  app.get("/api/travel-bookings/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const booking = await storage.getTravelBookingById(id);
+      if (!booking) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      res.json(booking);
+    } catch (error) {
+      console.error("Error fetching travel booking:", error);
+      res.status(500).json({ message: "Failed to fetch travel booking" });
+    }
+  });
+
+  app.put("/api/travel-bookings/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const booking = await storage.updateTravelBooking(id, req.body);
+      if (!booking) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      res.json(booking);
+    } catch (error) {
+      console.error("Error updating travel booking:", error);
+      res.status(500).json({ message: "Failed to update travel booking" });
+    }
+  });
+
+  app.delete("/api/travel-bookings/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteTravelBooking(id);
+      if (!success) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      res.json({ message: "Travel booking deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting travel booking:", error);
+      res.status(500).json({ message: "Failed to delete travel booking" });
+    }
+  });
+
   // Email travel plan endpoint
   app.post("/api/send-travel-plan", async (req, res) => {
     try {
