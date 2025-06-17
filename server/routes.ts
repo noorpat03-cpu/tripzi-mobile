@@ -681,6 +681,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File upload and text extraction endpoint
+  app.post("/api/extract-text", uploadMiddleware, extractTextFromFile);
+
   // N8n Voice interaction endpoint
   app.post("/api/n8n-voice", async (req, res) => {
     try {

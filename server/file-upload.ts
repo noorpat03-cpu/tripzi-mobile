@@ -1,7 +1,14 @@
 import multer from 'multer';
-import pdfParse from 'pdf-parse';
 import mammoth from 'mammoth';
 import type { Request, Response } from 'express';
+
+// Dynamic import for pdf-parse to avoid test file issues
+let pdfParse: any;
+try {
+  pdfParse = require('pdf-parse');
+} catch (error) {
+  console.warn('pdf-parse library not available:', error);
+}
 
 // Configure multer for file uploads
 const upload = multer({
@@ -45,6 +52,10 @@ export async function extractTextFromFile(req: Request, res: Response) {
 
     if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
       // Extract text from PDF
+      if (!pdfParse) {
+        return res.status(400).json({ error: 'PDF processing is temporarily unavailable. Please convert your PDF to text and try again.' });
+      }
+      
       try {
         const pdfData = await pdfParse(file.buffer);
         extractedText = pdfData.text;
