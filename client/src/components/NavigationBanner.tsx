@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { AlertCircle } from "lucide-react";
+import logoImage from "@assets/image_1750192416781.png";
 
 export function NavigationBanner() {
   const [location] = useLocation();
@@ -18,7 +18,7 @@ export function NavigationBanner() {
         <div className="flex items-center justify-between h-14">
           {/* Logo/Brand */}
           <Link href="/" className="flex items-center space-x-2">
-            <AlertCircle className="h-6 w-6 text-red-500" />
+            <img src={logoImage} alt="Purvice" className="h-8 w-8 rounded-full" />
             <span className="font-semibold text-lg text-white">Purvice</span>
           </Link>
 
