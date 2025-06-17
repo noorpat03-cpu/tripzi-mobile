@@ -29,13 +29,25 @@ export default function AuthPage() {
   }, []);
 
   const handleGoogleSignIn = () => {
+    console.log('Google sign-in button clicked');
     setLoading(true);
-    signInWithGoogle();
+    try {
+      signInWithGoogle();
+    } catch (error) {
+      console.error('Error calling signInWithGoogle:', error);
+      setLoading(false);
+    }
   };
 
   const handleAppleSignIn = () => {
+    console.log('Apple sign-in button clicked');
     setLoading(true);
-    signInWithApple();
+    try {
+      signInWithApple();
+    } catch (error) {
+      console.error('Error calling signInWithApple:', error);
+      setLoading(false);
+    }
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {

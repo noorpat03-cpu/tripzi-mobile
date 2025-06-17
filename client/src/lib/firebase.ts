@@ -34,20 +34,32 @@ export const auth = getAuth(app);
 
 // Google Sign-In
 export const signInWithGoogle = () => {
-  const provider = new GoogleAuthProvider();
-  provider.addScope('email');
-  provider.addScope('profile');
-  provider.addScope('https://www.googleapis.com/auth/drive.file');
-  provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
-  signInWithRedirect(auth, provider);
+  console.log('Starting Google sign-in...');
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.addScope('email');
+    provider.addScope('profile');
+    provider.addScope('https://www.googleapis.com/auth/drive.file');
+    provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
+    console.log('Calling signInWithRedirect...');
+    signInWithRedirect(auth, provider);
+  } catch (error) {
+    console.error('Error in signInWithGoogle:', error);
+  }
 };
 
 // Apple Sign-In
 export const signInWithApple = () => {
-  const provider = new OAuthProvider('apple.com');
-  provider.addScope('email');
-  provider.addScope('name');
-  signInWithRedirect(auth, provider);
+  console.log('Starting Apple sign-in...');
+  try {
+    const provider = new OAuthProvider('apple.com');
+    provider.addScope('email');
+    provider.addScope('name');
+    console.log('Calling signInWithRedirect for Apple...');
+    signInWithRedirect(auth, provider);
+  } catch (error) {
+    console.error('Error in signInWithApple:', error);
+  }
 };
 
 // Handle redirect result
