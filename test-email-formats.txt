@@ -1,0 +1,119 @@
+EMAIL FORMAT 1 - Delta Airlines Confirmation:
+=====================================
+Thank you for choosing Delta Air Lines!
+
+Flight Confirmation Number: ABC123DEF
+Passenger: John Smith
+
+DEPARTURE FLIGHT
+Date: Monday, March 15, 2025
+Flight: DL 1234
+From: New York (JFK) - Terminal 4
+To: Los Angeles (LAX) - Terminal 3
+Departure: 8:45 AM EST
+Arrival: 12:15 PM PST
+Aircraft: Boeing 737-800
+Seat: 12A
+
+RETURN FLIGHT
+Date: Friday, March 19, 2025  
+Flight: DL 5678
+From: Los Angeles (LAX) - Terminal 3
+To: New York (JFK) - Terminal 4
+Departure: 6:30 PM PST
+Arrival: 2:45 AM EST (next day)
+Aircraft: Airbus A321
+Seat: 15C
+
+---
+
+EMAIL FORMAT 2 - Hilton Hotel Confirmation:
+==========================================
+Your Hilton reservation is confirmed!
+
+Confirmation Number: HIL789012
+Guest Name: Sarah Johnson
+
+Hotel Details:
+Hilton Garden Inn Times Square
+790 8th Avenue, New York, NY 10019
+
+Check-in: Saturday, April 5, 2025 at 3:00 PM
+Check-out: Tuesday, April 8, 2025 at 11:00 AM
+Room Type: King Room with City View
+Number of Nights: 3
+Rate: $285.00 per night
+
+---
+
+EMAIL FORMAT 3 - Hertz Car Rental:
+=================================
+Hertz Car Rental Confirmation
+
+Reservation Number: HZ-456789123
+Renter: Michael Brown
+
+Pick-up Location: Miami International Airport (MIA)
+Pick-up Date: June 12, 2025
+Pick-up Time: 2:30 PM
+Return Date: June 19, 2025  
+Return Time: 10:00 AM
+Vehicle: Compact Car or Similar
+Estimated Total: $312.50
+
+---
+
+EMAIL FORMAT 4 - Expedia Package Deal:
+=====================================
+Your Expedia trip is booked!
+
+Confirmation #: EXP-987654321
+Traveler: Lisa Wilson
+
+FLIGHT DETAILS:
+Outbound: May 22, 2025
+American Airlines AA 456
+Chicago ORD to Las Vegas LAS
+Depart: 11:20 AM CDT
+Arrive: 1:45 PM PDT
+
+Return: May 26, 2025
+Southwest Airlines WN 789
+Las Vegas LAS to Chicago MDW  
+Depart: 7:15 PM PDT
+Arrive: 12:35 AM CDT (+1 day)
+
+HOTEL DETAILS:
+MGM Grand Las Vegas
+3799 Las Vegas Blvd S, Las Vegas, NV
+Check-in: May 22, 2025 (3:00 PM)
+Check-out: May 26, 2025 (11:00 AM)
+Room: Standard Queen Room
+
+---
+
+EMAIL FORMAT 5 - Simple Copy-Paste Format:
+==========================================
+Trip to Paris - July 2025
+
+Flight there:
+July 8, 2025 - 9:30am departure
+United flight 567 from SFO to CDG
+Landing 2:15pm Paris time next day
+
+Hotel: 
+Le Bristol Paris
+112 Rue du Faubourg Saint-Honoré, 75008 Paris
+July 9 check in 4pm
+July 14 check out 12pm
+Deluxe room with garden view
+
+Flight back:
+July 15, 2025 at 11:45am
+Air France 890 CDG to SFO  
+Arrive 2:30pm same day SF time
+
+Confirmation codes:
+United: UAL123456
+Hotel: BRI789012  
+Air France: AFR345678

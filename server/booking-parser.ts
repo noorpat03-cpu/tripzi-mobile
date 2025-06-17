@@ -17,7 +17,7 @@ interface ParsedBooking {
 export class BookingParser {
   
   static parseContent(content: string, importType: string): ParsedBooking[] {
-    console.log('Parsing TripIt content...');
+    console.log('Parsing booking content with intelligent detection...');
     
     const bookings: ParsedBooking[] = [];
     
@@ -27,15 +27,295 @@ export class BookingParser {
     
     console.log('Processing', lines.length, 'lines');
     
-    // Use TripIt-specific parsing
-    const extractedBookings = this.parseGeneric(lines);
-    bookings.push(...extractedBookings);
+    // Detect format and parse accordingly
+    if (BookingParser.isTripItFormat(lines)) {
+      console.log('Detected TripIt format');
+      const extractedBookings = this.parseGeneric(lines);
+      bookings.push(...extractedBookings);
+    } else {
+      console.log('Using intelligent universal parser');
+      const extractedBookings = BookingParser.parseUniversalFormat(lines);
+      bookings.push(...extractedBookings);
+    }
     
     console.log('Successfully extracted', bookings.length, 'bookings');
     
     return bookings;
   }
   
+  private static isTripItFormat(lines: string[]): boolean {
+    return lines.some(line => 
+      line.toLowerCase().includes('tripit') ||
+      line.includes('→') ||
+      /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \w{3} \d{1,2}$/.test(line)
+    );
+  }
+
+  private static parseUniversalFormat(lines: string[]): ParsedBooking[] {
+    const bookings: ParsedBooking[] = [];
+    
+    console.log('Starting universal format parsing...');
+    
+    // Look for flight patterns in any format
+    bookings.push(...this.extractUniversalFlights(lines));
+    
+    // Look for hotel patterns in any format
+    bookings.push(...this.extractUniversalHotels(lines));
+    
+    // Look for car rental patterns
+    bookings.push(...this.extractUniversalCars(lines));
+    
+    console.log(`Extracted ${bookings.length} bookings from universal format`);
+    return bookings;
+  }
+
+  private static extractUniversalFlights(lines: string[]): ParsedBooking[] {
+    const flights: ParsedBooking[] = [];
+    
+    // Flight detection patterns
+    const flightPatterns = [
+      /flight\s*(?:number|#)?\s*:?\s*([A-Z]{2}\s*\d+)/i,
+      /([A-Z]{2}\s*\d+)\s*\([^)]*airlines?\)/i,
+      /\b([A-Z]{2}\s*\d+)\b.*(?:depart|departure|flight)/i
+    ];
+    
+    const airportPatterns = [
+      /(?:from|depart|departure).*?([A-Z]{3}).*?(?:to|arrive|arrival).*?([A-Z]{3})/i,
+      /([A-Z]{3})\s*(?:→|->|to)\s*([A-Z]{3})/i,
+      /\b([A-Z]{3})\b.*\b([A-Z]{3})\b/
+    ];
+    
+    const datePatterns = [
+      /(?:date|on|departure).*?(\w+,?\s+\w+\s+\d{1,2},?\s+\d{4})/i,
+      /(\w+\s+\d{1,2},?\s+\d{4})/,
+      /(\d{1,2}\/\d{1,2}\/\d{4})/,
+      /(\d{4}-\d{2}-\d{2})/
+    ];
+    
+    const timePatterns = [
+      /(?:depart|departure|time).*?(\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+\w+)?)/i,
+      /(\d{1,2}:\d{2}\s*(?:AM|PM))/i
+    ];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const nextLine = lines[i + 1] || '';
+      const prevLine = lines[i - 1] || '';
+      
+      // Check for flight number
+      let flightNumber = '';
+      for (const pattern of flightPatterns) {
+        const match = line.match(pattern);
+        if (match) {
+          flightNumber = match[1].replace(/\s+/g, ' ').trim();
+          break;
+        }
+      }
+      
+      if (flightNumber) {
+        console.log(`Found flight: ${flightNumber}`);
+        
+        // Extract airports
+        let fromAirport = '', toAirport = '';
+        const searchLines = [prevLine, line, nextLine].join(' ');
+        
+        for (const pattern of airportPatterns) {
+          const match = searchLines.match(pattern);
+          if (match) {
+            fromAirport = match[1];
+            toAirport = match[2];
+            break;
+          }
+        }
+        
+        // Extract date and time
+        let date = '', time = '';
+        const contextLines = lines.slice(Math.max(0, i - 3), i + 4).join(' ');
+        
+        for (const pattern of datePatterns) {
+          const match = contextLines.match(pattern);
+          if (match) {
+            date = this.parseDate(match[1]) || this.generateFallbackDate();
+            break;
+          }
+        }
+        
+        for (const pattern of timePatterns) {
+          const match = contextLines.match(pattern);
+          if (match) {
+            time = match[1];
+            break;
+          }
+        }
+        
+        // Extract confirmation number
+        let confirmationNumber = '';
+        const confirmationPatterns = [
+          /confirmation.*?(?:number|#).*?([A-Z0-9]{6,})/i,
+          /(?:confirmation|record|booking).*?([A-Z0-9]{6,})/i,
+          /([A-Z0-9]{6,}).*confirmation/i
+        ];
+        
+        for (const pattern of confirmationPatterns) {
+          const match = contextLines.match(pattern);
+          if (match) {
+            confirmationNumber = match[1];
+            break;
+          }
+        }
+        
+        if (!date) date = this.generateFallbackDate();
+        if (!confirmationNumber) confirmationNumber = this.generateFallbackConfirmation();
+        
+        const flight: ParsedBooking = {
+          type: 'flight',
+          title: `${flightNumber} ${fromAirport} → ${toAirport}`,
+          confirmationNumber,
+          startDate: date,
+          startTime: time,
+          location: `${fromAirport} to ${toAirport}`,
+          notes: `Flight ${flightNumber}`,
+          details: {
+            flightNumber,
+            fromAirport,
+            toAirport,
+            airline: flightNumber.split(' ')[0]
+          },
+          status: 'confirmed'
+        };
+        
+        flights.push(flight);
+      }
+    }
+    
+    return flights;
+  }
+
+  private static extractUniversalHotels(lines: string[]): ParsedBooking[] {
+    const hotels: ParsedBooking[] = [];
+    
+    const hotelPatterns = [
+      /(?:hotel|hilton|marriott|hyatt|sheraton|westin|radisson|holiday inn|best western)/i,
+      /(?:check.?in|check.?out|reservation)/i
+    ];
+    
+    const datePatterns = [
+      /check.?in.*?(\w+,?\s+\w+\s+\d{1,2},?\s+\d{4})/i,
+      /(\w+\s+\d{1,2},?\s+\d{4}).*check.?in/i,
+      /(\d{1,2}\/\d{1,2}\/\d{4})/,
+      /(\d{4}-\d{2}-\d{2})/
+    ];
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const nextLines = lines.slice(i, i + 5).join(' ');
+      
+      if (hotelPatterns.some(pattern => pattern.test(line))) {
+        console.log(`Found hotel reference: ${line}`);
+        
+        // Extract hotel name
+        let hotelName = line;
+        if (line.toLowerCase().includes('hotel') || 
+            line.toLowerCase().includes('inn') ||
+            line.toLowerCase().includes('resort')) {
+          hotelName = line;
+        }
+        
+        // Extract dates
+        let checkInDate = '', checkOutDate = '';
+        for (const pattern of datePatterns) {
+          const match = nextLines.match(pattern);
+          if (match) {
+            checkInDate = this.parseDate(match[1]) || this.generateFallbackDate();
+            checkOutDate = this.generateNextDay(checkInDate);
+            break;
+          }
+        }
+        
+        // Extract confirmation
+        let confirmationNumber = '';
+        const confirmationPatterns = [
+          /confirmation.*?([A-Z0-9]{6,})/i,
+          /reservation.*?([A-Z0-9]{6,})/i
+        ];
+        
+        for (const pattern of confirmationPatterns) {
+          const match = nextLines.match(pattern);
+          if (match) {
+            confirmationNumber = match[1];
+            break;
+          }
+        }
+        
+        if (!checkInDate) checkInDate = this.generateFallbackDate();
+        if (!checkOutDate) checkOutDate = this.generateNextDay(checkInDate);
+        if (!confirmationNumber) confirmationNumber = this.generateFallbackConfirmation();
+        
+        const hotel: ParsedBooking = {
+          type: 'hotel',
+          title: hotelName,
+          confirmationNumber,
+          startDate: checkInDate,
+          endDate: checkOutDate,
+          location: hotelName,
+          notes: 'Hotel reservation',
+          details: {
+            hotelName,
+            checkIn: checkInDate,
+            checkOut: checkOutDate
+          },
+          status: 'confirmed'
+        };
+        
+        hotels.push(hotel);
+      }
+    }
+    
+    return hotels;
+  }
+
+  private static extractUniversalCars(lines: string[]): ParsedBooking[] {
+    const cars: ParsedBooking[] = [];
+    
+    const carPatterns = [
+      /(?:car rental|hertz|avis|budget|enterprise|alamo|national)/i,
+      /(?:pick.?up|return).*(?:car|vehicle)/i
+    ];
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const nextLines = lines.slice(i, i + 5).join(' ');
+      
+      if (carPatterns.some(pattern => pattern.test(line))) {
+        console.log(`Found car rental: ${line}`);
+        
+        let confirmationNumber = this.generateFallbackConfirmation();
+        let pickupDate = this.generateFallbackDate();
+        let returnDate = this.generateNextDay(pickupDate);
+        
+        const car: ParsedBooking = {
+          type: 'car',
+          title: 'Car Rental',
+          confirmationNumber,
+          startDate: pickupDate,
+          endDate: returnDate,
+          location: 'Car rental location',
+          notes: 'Car rental reservation',
+          details: {
+            company: line.includes('hertz') ? 'Hertz' : 
+                    line.includes('avis') ? 'Avis' : 
+                    'Car Rental'
+          },
+          status: 'confirmed'
+        };
+        
+        cars.push(car);
+      }
+    }
+    
+    return cars;
+  }
+
   private static cleanContent(content: string): string {
     // Remove common headers and footers
     const lines = content.split('\n');
@@ -44,6 +324,8 @@ export class BookingParser {
       return !lower.includes('courtesy of') &&
              !lower.includes('learn more') &&
              !lower.includes('https://www.tripit.com') &&
+             !lower.includes('unsubscribe') &&
+             !lower.includes('privacy policy') &&
              line.trim().length > 0;
     });
     return cleanLines.join('\n');
