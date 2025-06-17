@@ -578,6 +578,13 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
   const [fileName, setFileName] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
+  // Update textarea when content changes from file upload
+  useEffect(() => {
+    if (textareaRef.current && content && uploadMethod === 'text') {
+      textareaRef.current.value = content;
+    }
+  }, [content, uploadMethod]);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -654,12 +661,12 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
         <div>
           <Label htmlFor="content">Booking Information</Label>
           <Textarea
+            ref={textareaRef}
             id="content"
             placeholder="Paste your booking confirmations, emails, or trip details here..."
             defaultValue={content}
             onChange={(e) => setContent(e.target.value)}
             rows={8}
-            key={textareaKey} // Force re-render when file uploads
           />
               {fileName && (
             <p className="text-sm text-green-600 mt-1">
