@@ -11,6 +11,7 @@ import Itinerary from "./pages/itinerary";
 import Monetization from "./pages/monetization";
 import Profile from "./pages/profile";
 import LogoPreview from "./pages/logo-preview";
+import AuthPage from "./pages/auth";
 import NotFound from "./pages/not-found";
 
 function Router() {
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/memories" component={Profile} />
       <Route path="/monetization" component={Monetization} />
       <Route path="/logos" component={LogoPreview} />
+      <Route path="/auth" component={AuthPage} />
       {isAuthenticated && <Route path="/profile" component={Profile} />}
       <Route component={NotFound} />
     </Switch>
