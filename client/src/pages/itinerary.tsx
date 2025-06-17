@@ -1285,7 +1285,7 @@ const importSchema = z.object({
   importType: z.enum(["text", "email", "file"]),
 });
 
-// Import Bookings Form Component
+// Enhanced Import Bookings Form with Trip Management
 function ImportBookingsForm({ 
   onSubmit, 
   isLoading 
@@ -1295,6 +1295,12 @@ function ImportBookingsForm({
 }) {
   const [importType, setImportType] = useState<"text" | "email" | "file">("text");
   const [fileContent, setFileContent] = useState("");
+  const [showTripOptions, setShowTripOptions] = useState(false);
+  const [tripName, setTripName] = useState("");
+  const [createNewTrip, setCreateNewTrip] = useState(true);
+  const [selectedTrip, setSelectedTrip] = useState<number | null>(null);
+  const [parsedBookings, setParsedBookings] = useState<any[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
   
   const form = useForm({
     resolver: zodResolver(importSchema),
@@ -1302,6 +1308,12 @@ function ImportBookingsForm({
       content: "",
       importType: "text" as const,
     },
+  });
+
+  // Fetch existing trips for merging options
+  const { data: existingTrips = [] } = useQuery({
+    queryKey: ["/api/trips"],
+    enabled: showTripOptions && !createNewTrip
   });
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1317,104 +1329,308 @@ function ImportBookingsForm({
     }
   };
 
+  const handleParseBookings = async (data: any) => {
+    setIsProcessing(true);
+    try {
+      const response = await fetch("/api/bookings/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: data.content,
+          importType: data.importType
+        })
+      });
+
+      if (!response.ok) throw new Error("Failed to parse bookings");
+      
+      const bookings = await response.json();
+      setParsedBookings(bookings);
+      
+      if (bookings.length > 0) {
+        // Auto-generate trip name from destinations and dates
+        const destinations = Array.from(new Set(bookings.map((b: any) => b.location).filter(Boolean)));
+        const dates = bookings.map((b: any) => b.startDate).filter(Boolean).sort();
+        const startDate = dates[0];
+        const suggestedName = destinations.length > 0 && startDate 
+          ? `${destinations.slice(0, 2).join(' & ')} - ${format(parseISO(startDate), 'MMM yyyy')}`
+          : `Trip - ${format(new Date(), 'MMM dd, yyyy')}`;
+        
+        setTripName(suggestedName);
+        setShowTripOptions(true);
+      }
+    } catch (error) {
+      console.error("Parse error:", error);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleFinalImport = async () => {
+    if (parsedBookings.length === 0) return;
+
+    try {
+      if (createNewTrip && tripName.trim()) {
+        // Create new trip with bookings using enhanced API
+        await onSubmit({
+          tripName: tripName.trim(),
+          bookings: parsedBookings,
+          useTrip: true
+        });
+      } else if (!createNewTrip && selectedTrip) {
+        // Add bookings to existing trip
+        await onSubmit({
+          tripId: selectedTrip,
+          bookings: parsedBookings,
+          useTrip: true
+        });
+      } else {
+        // Import without trip organization
+        await onSubmit({
+          bookings: parsedBookings,
+          useTrip: false
+        });
+      }
+
+      // Reset form
+      form.reset();
+      setFileContent("");
+      setTripName("");
+      setParsedBookings([]);
+      setShowTripOptions(false);
+      setCreateNewTrip(true);
+      setSelectedTrip(null);
+    } catch (error) {
+      console.error("Final import error:", error);
+    }
+  };
+
   const handleSubmit = (data: any) => {
-    onSubmit({
-      ...data,
-      importType,
-    });
+    if (showTripOptions) {
+      handleFinalImport();
+    } else {
+      handleParseBookings({
+        ...data,
+        importType,
+      });
+    }
   };
 
   return (
     <div className="space-y-6">
-      <div className="text-sm text-muted-foreground">
-        Import your travel bookings from confirmation emails, text files, or paste booking details directly.
-      </div>
+      {!showTripOptions ? (
+        <>
+          <div className="text-sm text-muted-foreground">
+            Import your travel bookings from confirmation emails, text files, or paste booking details directly.
+          </div>
 
-      {/* Import Type Selection */}
-      <div className="space-y-2">
-        <label className="text-sm font-medium">Import Source</label>
-        <Tabs value={importType} onValueChange={(value) => setImportType(value as any)}>
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="text">Text/Notes</TabsTrigger>
-            <TabsTrigger value="email">Email</TabsTrigger>
-            <TabsTrigger value="file">File Upload</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
+          {/* Import Type Selection */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Import Source</label>
+            <Tabs value={importType} onValueChange={(value) => setImportType(value as any)}>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="text">Text/Notes</TabsTrigger>
+                <TabsTrigger value="email">Email</TabsTrigger>
+                <TabsTrigger value="file">File Upload</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-          {importType === "file" ? (
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Upload File</label>
-              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                <FileX className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">
-                  Upload booking confirmations (.txt, .pdf, .html)
-                </p>
-                <input
-                  type="file"
-                  accept=".txt,.pdf,.html,.eml"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                  id="file-upload"
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+              {importType === "file" ? (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Upload File</label>
+                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
+                    <FileX className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Upload booking confirmations (.txt, .pdf, .html)
+                    </p>
+                    <input
+                      type="file"
+                      accept=".txt,.pdf,.html,.eml"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      id="file-upload"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => document.getElementById('file-upload')?.click()}
+                    >
+                      Choose File
+                    </Button>
+                    {fileContent && (
+                      <div className="text-sm text-muted-foreground mt-2">
+                        File loaded successfully ({fileContent.length} characters)
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="content"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {importType === "email" 
+                          ? "Paste Email Content" 
+                          : "Paste Booking Details"
+                        }
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder={
+                            importType === "email"
+                              ? "Paste your booking confirmation email here..."
+                              : "Paste your booking details here (flight numbers, hotel reservations, etc.)"
+                          }
+                          className="min-h-[200px]"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => document.getElementById('file-upload')?.click()}
+              )}
+
+              <div className="bg-muted/50 p-4 rounded-lg">
+                <h4 className="font-medium mb-2">Supported Formats:</h4>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Flight confirmations with airline, flight numbers, dates</li>
+                  <li>• Hotel bookings with check-in/out dates and addresses</li>
+                  <li>• Car rental reservations with pickup/return details</li>
+                  <li>• Activity bookings with dates and locations</li>
+                  <li>• Restaurant reservations with date, time, and location</li>
+                </ul>
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <Button type="submit" disabled={isProcessing || isLoading}>
+                  {isProcessing ? "Processing..." : "Parse Bookings"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </>
+      ) : (
+        <>
+          <div className="space-y-4">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Organize Your Bookings</h3>
+              <p className="text-sm text-muted-foreground">
+                Found {parsedBookings.length} booking{parsedBookings.length !== 1 ? 's' : ''}. 
+                How would you like to organize them?
+              </p>
+            </div>
+
+            {/* Booking Preview */}
+            <div className="bg-muted/30 p-4 rounded-lg max-h-48 overflow-y-auto">
+              <h4 className="text-sm font-medium mb-2">Parsed Bookings:</h4>
+              <div className="space-y-2">
+                {parsedBookings.map((booking, index) => (
+                  <div key={index} className="text-sm bg-background p-2 rounded border">
+                    <div className="font-medium">{booking.title}</div>
+                    <div className="text-muted-foreground">
+                      {booking.type} • {booking.location} • {format(parseISO(booking.startDate), 'MMM d, yyyy')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Trip Organization Options */}
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={createNewTrip ? "default" : "outline"}
+                  onClick={() => setCreateNewTrip(true)}
+                  className="flex-1"
                 >
-                  Choose File
+                  Create New Trip
+                </Button>
+                <Button
+                  type="button"
+                  variant={!createNewTrip ? "default" : "outline"}
+                  onClick={() => setCreateNewTrip(false)}
+                  className="flex-1"
+                >
+                  Add to Existing Trip
+                </Button>
+              </div>
+
+              {createNewTrip ? (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Trip Name</label>
+                  <Input
+                    value={tripName}
+                    onChange={(e) => setTripName(e.target.value)}
+                    placeholder="Enter a name for your trip"
+                    className="w-full"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Give your trip a memorable name to easily find it later
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Select Existing Trip</label>
+                  <Select value={selectedTrip?.toString()} onValueChange={(value) => setSelectedTrip(parseInt(value))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a trip to add bookings to" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {existingTrips.map((trip: any) => (
+                        <SelectItem key={trip.id} value={trip.id.toString()}>
+                          {trip.name}
+                          <span className="text-muted-foreground ml-2">
+                            ({format(parseISO(trip.startDate), 'MMM yyyy')})
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowTripOptions(false);
+                  setParsedBookings([]);
+                  setTripName("");
+                }}
+              >
+                Back to Import
+              </Button>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleFinalImport()}
+                  disabled={isLoading}
+                >
+                  Import Without Trip
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => handleFinalImport()}
+                  disabled={isLoading || (createNewTrip && !tripName.trim()) || (!createNewTrip && !selectedTrip)}
+                >
+                  {isLoading ? "Importing..." : 
+                   createNewTrip ? "Create Trip & Import" : "Add to Trip"}
                 </Button>
               </div>
             </div>
-          ) : (
-            <FormField
-              control={form.control}
-              name="content"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {importType === "email" 
-                      ? "Paste Email Content" 
-                      : "Paste Booking Details"
-                    }
-                  </FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder={
-                        importType === "email"
-                          ? "Paste your booking confirmation email here..."
-                          : "Paste your booking details here (flight numbers, hotel reservations, etc.)"
-                      }
-                      className="min-h-[200px]"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
-
-          <div className="bg-muted/50 p-4 rounded-lg">
-            <h4 className="font-medium mb-2">Supported Formats:</h4>
-            <ul className="text-sm text-muted-foreground space-y-1">
-              <li>• Flight confirmations with airline, flight numbers, dates</li>
-              <li>• Hotel bookings with check-in/out dates and addresses</li>
-              <li>• Car rental reservations with pickup/return details</li>
-              <li>• Activity bookings with dates and locations</li>
-              <li>• Restaurant reservations with date, time, and location</li>
-            </ul>
           </div>
-
-          <div className="flex justify-end gap-2">
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? "Importing..." : "Import Bookings"}
-            </Button>
-          </div>
-        </form>
-      </Form>
+        </>
+      )}
     </div>
   );
 }

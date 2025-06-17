@@ -1182,6 +1182,129 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Content Analytics for Ad Optimization
   app.post("/api/adsense/analyze", analyzeContent);
 
+  // Trip management routes
+  app.get("/api/trips", async (req, res) => {
+    try {
+      const userId = "anonymous";
+      const trips = await storage.getTripsByUser(userId);
+      res.json(trips);
+    } catch (error) {
+      console.error("Error fetching trips:", error);
+      res.status(500).json({ message: "Failed to fetch trips" });
+    }
+  });
+
+  app.get("/api/trips/:id", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const trip = await storage.getTripById(tripId);
+      
+      if (!trip) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      
+      res.json(trip);
+    } catch (error) {
+      console.error("Error fetching trip:", error);
+      res.status(500).json({ message: "Failed to fetch trip" });
+    }
+  });
+
+  app.post("/api/trips", async (req, res) => {
+    try {
+      const userId = "anonymous";
+      const trip = await storage.createTrip({ ...req.body, userId });
+      res.json(trip);
+    } catch (error) {
+      console.error("Error creating trip:", error);
+      res.status(500).json({ message: "Failed to create trip" });
+    }
+  });
+
+  app.patch("/api/trips/:id", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const updatedTrip = await storage.updateTrip(tripId, req.body);
+      
+      if (!updatedTrip) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      
+      res.json(updatedTrip);
+    } catch (error) {
+      console.error("Error updating trip:", error);
+      res.status(500).json({ message: "Failed to update trip" });
+    }
+  });
+
+  app.delete("/api/trips/:id", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const deleted = await storage.deleteTrip(tripId);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      
+      res.json({ message: "Trip deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting trip:", error);
+      res.status(500).json({ message: "Failed to delete trip" });
+    }
+  });
+
+  app.post("/api/trips/:id/merge", async (req, res) => {
+    try {
+      const targetTripId = parseInt(req.params.id);
+      const { sourceTripIds } = req.body;
+      const userId = "anonymous";
+      
+      if (!Array.isArray(sourceTripIds) || sourceTripIds.length === 0) {
+        return res.status(400).json({ message: "sourceTripIds must be a non-empty array" });
+      }
+      
+      const mergedTrip = await storage.mergeTrips(targetTripId, sourceTripIds, userId);
+      
+      if (!mergedTrip) {
+        return res.status(404).json({ message: "Target trip not found" });
+      }
+      
+      res.json(mergedTrip);
+    } catch (error) {
+      console.error("Error merging trips:", error);
+      res.status(500).json({ message: "Failed to merge trips" });
+    }
+  });
+
+  app.get("/api/trips/:id/bookings", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const bookings = await storage.getTravelBookingsByTrip(tripId);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching trip bookings:", error);
+      res.status(500).json({ message: "Failed to fetch trip bookings" });
+    }
+  });
+
+  // Enhanced booking import with trip creation
+  app.post("/api/bookings/import-with-trip", async (req, res) => {
+    try {
+      const { tripName, bookings } = req.body;
+      const userId = "anonymous";
+      
+      if (!tripName || !Array.isArray(bookings) || bookings.length === 0) {
+        return res.status(400).json({ message: "Trip name and bookings array are required" });
+      }
+      
+      const result = await storage.createBookingsWithTrip(tripName, bookings, userId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error importing bookings with trip:", error);
+      res.status(500).json({ message: "Failed to import bookings with trip" });
+    }
+  });
+
   // Mount affiliate tracking routes
   app.use(affiliateTracking);
 
