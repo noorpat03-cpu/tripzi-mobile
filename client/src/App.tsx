@@ -25,7 +25,7 @@ function Router() {
       <Route path="/itinerary" component={Itinerary} />
       <Route path="/memories" component={Profile} />
       <Route path="/monetization" component={Monetization} />
-      <Route path="/logo-preview" component={LogoPreview} />
+      <Route path="/logos" component={LogoPreview} />
       {isAuthenticated && <Route path="/profile" component={Profile} />}
       <Route component={NotFound} />
     </Switch>
