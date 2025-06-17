@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -578,6 +578,16 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
   const [fileName, setFileName] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
+  // Force textarea update when content changes
+  useEffect(() => {
+    if (content && uploadMethod === 'text') {
+      const textarea = document.querySelector('#content') as HTMLTextAreaElement;
+      if (textarea && textarea.value !== content) {
+        textarea.value = content;
+      }
+    }
+  }, [content, uploadMethod]);
+
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -599,25 +609,24 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
       
       const result = await response.json();
       
-      // Immediately set content and switch to text mode
+      // Switch to text mode first
       setUploadMethod('text');
-      setContent(result.text);
       setFileName(file.name);
       
-      // Force textarea update
-      setTimeout(() => {
-        const textarea = document.querySelector('#content') as HTMLTextAreaElement;
-        if (textarea) {
-          textarea.value = result.text;
-          textarea.focus();
-        }
-      }, 100);
+      // Set content and trigger re-render
+      setContent(result.text);
       
       // Auto-generate trip name
       if (!tripName.trim()) {
         const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
         setTripName(nameWithoutExt.replace(/[-_]/g, ' '));
       }
+      
+      console.log('File upload complete:', {
+        fileName: file.name,
+        textLength: result.text.length,
+        preview: result.text.substring(0, 50) + '...'
+      });
       
     } catch (error) {
       console.error('Upload error:', error);
@@ -661,6 +670,7 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={8}
+            key={uploadMethod + fileName} // Force re-render when file uploads
           />
               {fileName && (
             <p className="text-sm text-green-600 mt-1">
