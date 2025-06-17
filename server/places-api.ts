@@ -471,6 +471,9 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number, 
     
     console.log(`Google Places API response status: ${data.status}`);
     console.log(`Google Places API results count: ${data.results?.length || 0}`);
+    if (data.error_message) {
+      console.log(`Google Places API error: ${data.error_message}`);
+    }
     
     if (data.status === 'OK' && data.results && data.results.length > 0) {
       // Process and format restaurant data
