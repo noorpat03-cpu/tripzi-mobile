@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
+import AITravelExpert from "@/components/ai-travel-expert";
 import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
-import { Home, User, LogOut, Bot, Sparkles } from "lucide-react";
+import { Home, User, LogOut, Bot, Sparkles, Zap } from "lucide-react";
 
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
+  const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
@@ -21,8 +23,8 @@ export default function AITravelAgent() {
                 <PurviceLogo className="h-8 w-auto" />
               </Link>
               <div className="hidden sm:flex items-center space-x-2">
-                <Bot className="h-5 w-5 text-green-400" />
-                <span className="text-lg font-semibold text-white">AI Travel Guru</span>
+                <Zap className="h-5 w-5 text-blue-400" />
+                <span className="text-lg font-semibold text-white">AI Travel Services</span>
                 <Sparkles className="h-4 w-4 text-yellow-400" />
               </div>
             </div>
