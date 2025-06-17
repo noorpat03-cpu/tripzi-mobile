@@ -590,6 +590,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Import bookings endpoint (parses and saves bookings)
+  app.post("/api/bookings/import", async (req, res) => {
+    try {
+      const { content, tripName, importType } = req.body;
+      const userId = "anonymous";
+      
+      if (!content) {
+        return res.status(400).json({ message: "Content is required" });
+      }
+
+      console.log('Importing bookings...');
+      const parsedBookings = BookingParser.parseContent(content, importType || 'text');
+      
+      if (parsedBookings.length === 0) {
+        return res.status(400).json({ 
+          message: "No bookings found in the provided content"
+        });
+      }
+
+      // Save all bookings
+      const savedBookings = [];
+      for (const booking of parsedBookings) {
+        const bookingData = {
+          ...booking,
+          userId
+        };
+        const savedBooking = await storage.createTravelBooking(bookingData);
+        savedBookings.push(savedBooking);
+      }
+
+      console.log(`Successfully imported ${savedBookings.length} bookings`);
+      res.json({
+        bookings: savedBookings,
+        count: savedBookings.length,
+        tripName: tripName || 'Imported Trip'
+      });
+    } catch (error) {
+      console.error("Error importing bookings:", error);
+      res.status(500).json({ 
+        message: "Failed to import bookings",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Import travel bookings endpoint
   app.post("/api/travel-bookings/import", async (req, res) => {
     try {
