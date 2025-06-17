@@ -1,4 +1,6 @@
+// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
 import { 
   getAuth, 
   signInWithRedirect, 
@@ -13,27 +15,34 @@ import {
   onAuthStateChanged
 } from "firebase/auth";
 
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  apiKey: "AIzaSyC9ft15gKu4kS7t_hfuiU-ZMwvF02hobFA",
   authDomain: "purvice-travel.firebaseapp.com",
   projectId: "purvice-travel",
   storageBucket: "purvice-travel.firebasestorage.app",
   messagingSenderId: "1082398086378",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  appId: "1:1082398086378:web:188f352e9e7c5a5f9e3393",
   measurementId: "G-0EMH57YR6J"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 export const auth = getAuth(app);
 
-// Simple redirect-based authentication
+// Google Sign-In
 export const signInWithGoogle = () => {
   const provider = new GoogleAuthProvider();
   provider.addScope('email');
   provider.addScope('profile');
+  provider.addScope('https://www.googleapis.com/auth/drive.file');
+  provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
   signInWithRedirect(auth, provider);
 };
 
+// Apple Sign-In
 export const signInWithApple = () => {
   const provider = new OAuthProvider('apple.com');
   provider.addScope('email');
@@ -47,10 +56,11 @@ export const handleRedirectResult = async () => {
     const result = await getRedirectResult(auth);
     if (result && result.user) {
       console.log('Authentication successful:', result.user.email);
+      // Redirect to home page after successful authentication
       window.location.href = '/';
+      return result;
     }
-    return result;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Authentication error:', error);
     throw error;
   }
