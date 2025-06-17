@@ -373,7 +373,7 @@ export default function ItineraryPage() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/auth";
       }, 2000);
     }
   }, [isAuthenticated, authLoading, toast]);
@@ -558,7 +558,7 @@ export default function ItineraryPage() {
             </div>
             
             <Button 
-              onClick={() => window.location.href = '/api/login'}
+              onClick={() => window.location.href = '/auth'}
               className="w-full bg-red-600 hover:bg-red-700"
             >
               <User className="h-4 w-4 mr-2" />
