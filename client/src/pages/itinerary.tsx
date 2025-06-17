@@ -1,5 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,9 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/toast-provider";
 import { Link } from "wouter";
-import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon } from "lucide-react";
+import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 
 // Simple booking form component
@@ -356,19 +357,38 @@ function BookingCard({ booking, onEdit, onDelete }: {
 }
 
 export default function ItineraryPage() {
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [selectedView, setSelectedView] = useState('timeline');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch bookings and trips
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      toast({
+        title: "Sign In Required",
+        description: "Please sign in to access your trips and bookings.",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 2000);
+    }
+  }, [isAuthenticated, authLoading, toast]);
+
+  // Only fetch data if authenticated to improve performance
   const { data: bookings = [], isLoading } = useQuery<TravelBooking[]>({
     queryKey: ['/api/travel-bookings'],
+    enabled: isAuthenticated,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
+    enabled: isAuthenticated,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   // Add booking mutation
@@ -504,10 +524,60 @@ export default function ItineraryPage() {
 
   const tripGroups = groupBookingsByTrip(sortedBookings);
 
-  if (isLoading) {
+  // Show login prompt for unauthenticated users
+  if (!isAuthenticated && !authLoading) {
     return (
       <div className="container mx-auto p-4">
-        <div className="text-center py-8">Loading...</div>
+        <div className="max-w-2xl mx-auto text-center py-12">
+          <Card className="p-8">
+            <div className="mb-6">
+              <Lock className="h-16 w-16 mx-auto text-slate-400 mb-4" />
+              <h1 className="text-3xl font-bold mb-4">Sign In to Access Your Trips</h1>
+              <p className="text-muted-foreground mb-6">
+                Create an account or sign in to manage your travel bookings, import itineraries, and access personalized features.
+              </p>
+            </div>
+            
+            <div className="space-y-4 mb-6">
+              <div className="flex items-center space-x-3 text-left">
+                <Plane className="h-5 w-5 text-blue-500" />
+                <span>Import and organize all your flight bookings</span>
+              </div>
+              <div className="flex items-center space-x-3 text-left">
+                <Hotel className="h-5 w-5 text-green-500" />
+                <span>Track hotel reservations and accommodations</span>
+              </div>
+              <div className="flex items-center space-x-3 text-left">
+                <Car className="h-5 w-5 text-orange-500" />
+                <span>Manage car rentals and transportation</span>
+              </div>
+              <div className="flex items-center space-x-3 text-left">
+                <Calendar className="h-5 w-5 text-purple-500" />
+                <span>Create organized trip timelines</span>
+              </div>
+            </div>
+            
+            <Button 
+              onClick={() => window.location.href = '/api/login'}
+              className="w-full bg-red-600 hover:bg-red-700"
+            >
+              <User className="h-4 w-4 mr-2" />
+              Sign In to Get Started
+            </Button>
+            
+            <p className="text-sm text-muted-foreground mt-4">
+              New to Purvice? Signing in will create your account automatically.
+            </p>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading || authLoading) {
+    return (
+      <div className="container mx-auto p-4">
+        <div className="text-center py-8">Loading your trips...</div>
       </div>
     );
   }
