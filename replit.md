@@ -48,6 +48,15 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - Email delivery of itineraries
 - Personalized recommendations based on user preferences
 
+### AI Travel Guru
+- DeepSeek-powered intelligent travel companion via OpenRouter API
+- Location-aware real-time travel assistance
+- Restaurant recommendations with local insights
+- Instant phrase translation with cultural context
+- Personalized itinerary planning suggestions
+- Conversational interface with chat history
+- Integration across multiple pages (modal on Home, dedicated page)
+
 ### Monetization Framework
 - **Affiliate Programs**: Booking.com, Expedia, Skyscanner integration
 - **Revenue Tracking**: Click tracking and commission monitoring
