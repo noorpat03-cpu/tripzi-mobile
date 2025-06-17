@@ -48,59 +48,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
-      {/* Navigation Header */}
-      <nav className="bg-netflix-gray/90 backdrop-blur-sm border-b border-gray-800">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <PurviceLogo size="sm" />
-              <span className="text-xl font-bold text-red-600">Purvice</span>
-            </div>
-            <div className="flex items-center space-x-1 sm:space-x-2 overflow-x-auto">
-              <div className="flex items-center space-x-1 sm:space-x-2 min-w-0">
-                <Link href="/" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
-                  Home
-                </Link>
-                <Link href="/destinations" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
-                  Destinations
-                </Link>
-                <Link href="/ai-travel-agent" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
-                  AI Assistant
-                </Link>
-                <Link href="/itinerary" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
-                  Trips
-                </Link>
-                {isAuthenticated && (
-                  <Link href="/memories" className="text-xs px-1.5 py-1 rounded text-text-secondary hover:text-white hover:bg-gray-700 transition-colors whitespace-nowrap">
-                    Memories
-                  </Link>
-                )}
-              </div>
-              {isAuthenticated && user ? (
-                <div className="flex items-center ml-2 flex-shrink-0">
-                  <Link href="/memories" className="flex items-center space-x-1 text-text-secondary hover:text-white transition-colors">
-                    <Avatar className="h-6 w-6">
-                      <AvatarImage src={user.profileImageUrl || ''} />
-                      <AvatarFallback className="bg-blue-600 text-white text-xs">
-                        {userInitials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
-                  </Link>
-                </div>
-              ) : (
-                <Button 
-                  size="sm"
-                  onClick={() => window.location.href = '/api/login'}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs ml-2 flex-shrink-0"
-                >
-                  Sign In
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
+
 
       {/* Main Content */}
       <div className="container mx-auto px-2 sm:px-4 py-4">
