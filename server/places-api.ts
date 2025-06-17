@@ -431,6 +431,9 @@ function getDefaultDestinationImage(): string {
 
 // Real-time restaurant data from Google Places API
 export async function fetchRestaurantsForCity(cityName: string, cityId: number, cuisine?: string): Promise<InsertRestaurant[]> {
+  console.log(`API key loaded: ${GOOGLE_PLACES_API_KEY ? 'Yes' : 'No'}`);
+  console.log(`API key length: ${GOOGLE_PLACES_API_KEY?.length || 0}`);
+  
   if (!GOOGLE_PLACES_API_KEY) {
     console.error('Google Places API key not found');
     return [];
