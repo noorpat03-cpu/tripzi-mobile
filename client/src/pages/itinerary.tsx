@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 
@@ -485,13 +486,41 @@ export default function ItineraryPage() {
   }
 
   return (
-    <div className="container mx-auto p-4">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold">My Trips</h1>
-          <p className="text-muted-foreground">Manage your travel bookings and itineraries</p>
+    <div className="min-h-screen bg-background">
+      {/* Main Navigation Header */}
+      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-8">
+              <Link to="/" className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                Purvice
+              </Link>
+              <nav className="hidden md:flex space-x-6">
+                <Link to="/" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">
+                  Home
+                </Link>
+                <Link to="/itinerary" className="text-blue-600 dark:text-blue-400 font-medium">
+                  Trips
+                </Link>
+                <Link to="/ai-travel-agent" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">
+                  AI Travel Agent
+                </Link>
+                <Link to="/memories" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">
+                  Memories
+                </Link>
+              </nav>
+            </div>
+          </div>
         </div>
+      </header>
+
+      <div className="container mx-auto p-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold">My Trips</h1>
+            <p className="text-muted-foreground">Manage your travel bookings and itineraries</p>
+          </div>
         <div className="flex gap-3">
           <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
             <DialogTrigger asChild>
@@ -647,6 +676,7 @@ export default function ItineraryPage() {
           )}
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   );
 }
