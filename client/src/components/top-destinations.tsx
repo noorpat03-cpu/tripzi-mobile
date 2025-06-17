@@ -70,9 +70,9 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
         </div>
         
         <div className={`${showAll ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6' : 'flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4'}`}>
-          {(showAll ? destinations : destinations?.slice(0, 10))?.map((destination: Destination) => (
+          {(showAll ? destinations : destinations?.slice(0, 10))?.map((destination: Destination, index: number) => (
             <Card 
-              key={destination.id} 
+              key={destination.placeId || destination.id || `dest-${index}`} 
               className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group"
               onClick={() => setSelectedDestination(destination)}
             >

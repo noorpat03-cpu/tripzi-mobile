@@ -363,7 +363,8 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number)
         imageUrl: categoryImages[category] || getDefaultDestinationImage(),
         estimatedDuration: "2 hours",
         cost: "Varies",
-        website: null
+        website: null,
+        placeId: place.place_id // Add unique identifier from Google Places
       };
       
       destinations.push(destination);

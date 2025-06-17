@@ -64,6 +64,7 @@ export const destinations = pgTable("destinations", {
   estimatedDuration: text("estimated_duration").notNull(), // "2 hours"
   cost: text("cost").notNull(), // "Free", "¥2,100", etc.
   website: text("website"),
+  placeId: text("place_id"), // Google Places API place_id for real-time data
 });
 
 export const restaurants = pgTable("restaurants", {
