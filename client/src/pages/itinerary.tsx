@@ -261,6 +261,47 @@ function ImportForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void; is
   );
 }
 
+// Trip group component
+function TripGroup({ tripGroup, onEdit, onDelete }: {
+  tripGroup: { trip: any; bookings: TravelBooking[] };
+  onEdit: (booking: TravelBooking) => void;
+  onDelete: (id: number) => void;
+}) {
+  const sortedBookings = tripGroup.bookings.sort((a, b) => 
+    new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+  );
+
+  return (
+    <Card className="p-6">
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold">{tripGroup.trip.name}</h3>
+        {tripGroup.trip.description && (
+          <p className="text-sm text-muted-foreground">{tripGroup.trip.description}</p>
+        )}
+        <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+          <span>{sortedBookings.length} booking{sortedBookings.length !== 1 ? 's' : ''}</span>
+          {sortedBookings.length > 0 && (
+            <span>
+              {sortedBookings[0].startDate} - {sortedBookings[sortedBookings.length - 1].endDate || sortedBookings[sortedBookings.length - 1].startDate}
+            </span>
+          )}
+        </div>
+      </div>
+      
+      <div className="space-y-3">
+        {sortedBookings.map((booking) => (
+          <BookingCard
+            key={booking.id}
+            booking={booking}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 // Booking card component
 function BookingCard({ booking, onEdit, onDelete }: { 
   booking: TravelBooking; 
@@ -277,39 +318,37 @@ function BookingCard({ booking, onEdit, onDelete }: {
   };
 
   return (
-    <Card className="p-4">
-      <div className="flex items-start justify-between">
-        <div className="flex items-start space-x-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            {getIcon()}
-          </div>
-          <div>
-            <h3 className="font-semibold">{booking.title}</h3>
-            <p className="text-sm text-muted-foreground">{booking.location}</p>
-            <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
-              <div className="flex items-center space-x-1">
-                <Calendar className="h-4 w-4" />
-                <span>{booking.startDate}</span>
-              </div>
-              {booking.startTime && <span>{booking.startTime}</span>}
-            </div>
-            {booking.confirmationNumber && (
-              <p className="text-xs text-muted-foreground mt-1">
-                Confirmation: {booking.confirmationNumber}
-              </p>
-            )}
-          </div>
+    <div className="flex items-start justify-between p-4 border rounded-lg bg-card">
+      <div className="flex items-start space-x-3">
+        <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+          {getIcon()}
         </div>
-        <div className="flex space-x-2">
-          <Button size="sm" variant="outline" onClick={() => onEdit(booking)}>
-            Edit
-          </Button>
-          <Button size="sm" variant="destructive" onClick={() => onDelete(booking.id)}>
-            Delete
-          </Button>
+        <div>
+          <h4 className="font-medium">{booking.title}</h4>
+          <p className="text-sm text-muted-foreground">{booking.location}</p>
+          <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+            <div className="flex items-center space-x-1">
+              <Calendar className="h-4 w-4" />
+              <span>{booking.startDate}</span>
+            </div>
+            {booking.startTime && <span>{booking.startTime}</span>}
+          </div>
+          {booking.confirmationNumber && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Confirmation: {booking.confirmationNumber}
+            </p>
+          )}
         </div>
       </div>
-    </Card>
+      <div className="flex space-x-2">
+        <Button size="sm" variant="outline" onClick={() => onEdit(booking)}>
+          Edit
+        </Button>
+        <Button size="sm" variant="destructive" onClick={() => onDelete(booking.id)}>
+          Delete
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -325,7 +364,7 @@ export default function ItineraryPage() {
     queryKey: ['/api/travel-bookings'],
   });
 
-  const { data: trips = [] } = useQuery({
+  const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
   });
 
@@ -402,6 +441,27 @@ export default function ItineraryPage() {
     }
   };
 
+  // Group bookings by trip
+  const groupBookingsByTrip = (bookings: TravelBooking[]) => {
+    const grouped: { [key: string]: { trip: any; bookings: TravelBooking[] } } = {};
+    
+    bookings.forEach(booking => {
+      const tripKey = booking.tripId ? `trip-${booking.tripId}` : 'no-trip';
+      
+      if (!grouped[tripKey]) {
+        const trip = booking.tripId ? trips.find(t => t.id === booking.tripId) : null;
+        grouped[tripKey] = {
+          trip: trip || { id: null, name: 'Individual Bookings', description: 'Bookings not assigned to a trip' },
+          bookings: []
+        };
+      }
+      
+      grouped[tripKey].bookings.push(booking);
+    });
+    
+    return Object.values(grouped);
+  };
+
   const sortedBookings = [...bookings].sort((a, b) => 
     new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
   );
@@ -413,6 +473,8 @@ export default function ItineraryPage() {
   const pastBookings = sortedBookings.filter(booking => 
     new Date(booking.startDate) < new Date()
   );
+
+  const tripGroups = groupBookingsByTrip(sortedBookings);
 
   if (isLoading) {
     return (
@@ -501,8 +563,9 @@ export default function ItineraryPage() {
 
       {/* View Toggle */}
       <Tabs value={selectedView} onValueChange={setSelectedView} className="mb-6">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="timeline">All Bookings</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="timeline">Timeline</TabsTrigger>
+          <TabsTrigger value="trips">Trips</TabsTrigger>
           <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
           <TabsTrigger value="past">Past</TabsTrigger>
         </TabsList>
@@ -522,6 +585,25 @@ export default function ItineraryPage() {
               <BookingCard
                 key={booking.id}
                 booking={booking}
+                onEdit={handleEditBooking}
+                onDelete={handleDeleteBooking}
+              />
+            ))
+          )}
+        </TabsContent>
+
+        <TabsContent value="trips" className="space-y-4">
+          {tripGroups.length === 0 ? (
+            <Card className="p-8 text-center">
+              <h3 className="text-lg font-medium mb-2">No trips organized yet</h3>
+              <p className="text-muted-foreground mb-4">Import your travel bookings to see them organized by trips</p>
+              <Button onClick={() => setShowImportDialog(true)}>Import Bookings</Button>
+            </Card>
+          ) : (
+            tripGroups.map((tripGroup, index) => (
+              <TripGroup
+                key={tripGroup.trip.id || `no-trip-${index}`}
+                tripGroup={tripGroup}
                 onEdit={handleEditBooking}
                 onDelete={handleDeleteBooking}
               />

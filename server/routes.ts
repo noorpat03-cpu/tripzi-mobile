@@ -499,6 +499,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trips API routes
+  app.get("/api/trips", async (req, res) => {
+    try {
+      const userId = "anonymous";
+      const trips = await storage.getTripsByUser(userId);
+      res.json(trips);
+    } catch (error) {
+      console.error("Error fetching trips:", error);
+      res.status(500).json({ message: "Failed to fetch trips" });
+    }
+  });
+
   // Travel Bookings API routes
   app.get("/api/travel-bookings", async (req, res) => {
     try {
