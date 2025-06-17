@@ -121,14 +121,11 @@ export default function Home() {
         <HeroSection selectedCity={selectedCity} />
         {isWidgetEnabled("currency") && selectedCity && <CurrencyConverter selectedCity={selectedCity} />}
         {isWidgetEnabled("translation") && <LiveTranslation />}
-        {isWidgetEnabled("smart-features") && selectedCity && <SmartFeatures selectedCity={selectedCity} />}
         {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
         {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
-
-
         
         {/* Travel Booking Integration */}
-        {selectedCity && (
+        {isWidgetEnabled("booking") && selectedCity && (
           <div className="my-8">
             <TravelBookingWidget 
               cityName={selectedCity.name}

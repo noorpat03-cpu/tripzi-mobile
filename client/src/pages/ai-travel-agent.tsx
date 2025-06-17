@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
@@ -12,6 +12,11 @@ import { Home, User, LogOut, Bot, Sparkles, Zap } from "lucide-react";
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
+
+  // Scroll to top when page loads
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
