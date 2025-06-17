@@ -385,10 +385,17 @@ export default function ItineraryPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
       setShowAddDialog(false);
-      toast({ title: "Booking added successfully!" });
+      toast({ 
+        title: "Success",
+        description: "Booking added successfully!" 
+      });
     },
     onError: () => {
-      toast({ title: "Failed to add booking", variant: "destructive" });
+      toast({ 
+        title: "Error",
+        description: "Failed to add booking",
+        variant: "destructive" 
+      });
     },
   });
 
@@ -502,9 +509,16 @@ export default function ItineraryPage() {
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <Button variant="outline" className="gap-2 text-xs sm:text-sm" onClick={() => {
             navigator.clipboard.writeText(window.location.href).then(() => {
-              toast({ title: "Link copied to clipboard!" });
+              toast({ 
+                title: "Success",
+                description: "Link copied to clipboard!"
+              });
             }).catch(() => {
-              toast({ title: "Failed to copy link", variant: "destructive" });
+              toast({ 
+                title: "Error",
+                description: "Failed to copy link",
+                variant: "destructive"
+              });
             });
           }}>
             <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />

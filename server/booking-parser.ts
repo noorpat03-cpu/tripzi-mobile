@@ -109,8 +109,8 @@ export class BookingParser {
           type: 'flight',
           title: airline ? `${airline} ${flightNumber}` : `Flight ${from} → ${to}`,
           confirmationNumber: this.generateFallbackConfirmation(),
-          startDate: date || '2025-06-21',
-          endDate: date || '2025-06-21',
+          startDate: date || this.generateFallbackDate(0),
+          endDate: date || this.generateFallbackDate(0),
           startTime: time || '',
           endTime: '',
           location: `${from} → ${to}`,
@@ -186,7 +186,7 @@ export class BookingParser {
           title: hotelName,
           confirmationNumber: confirmation || this.generateFallbackConfirmation(),
           startDate: hotelDate || this.generateFallbackDate(1),
-          endDate: hotelDate ? this.generateNextDay(hotelDate) : this.generateFallbackDate(2),
+          endDate: hotelDate ? BookingParser.generateNextDay(hotelDate) : this.generateFallbackDate(2),
           startTime: checkIn || '3:00 PM',
           location: address || 'Dubai, UAE',
           notes: details || 'Imported from TripIt',
@@ -503,6 +503,12 @@ export class BookingParser {
   private static generateFallbackDate(daysFromNow: number = 0): string {
     const date = new Date();
     date.setDate(date.getDate() + daysFromNow);
+    return date.toISOString().split('T')[0];
+  }
+
+  private static generateNextDay(dateString: string): string {
+    const date = new Date(dateString);
+    date.setDate(date.getDate() + 1);
     return date.toISOString().split('T')[0];
   }
 }
