@@ -1,0 +1,382 @@
+import { useState, useRef, useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { 
+  MessageCircle, 
+  Send, 
+  X, 
+  Minimize2, 
+  Maximize2,
+  MapPin,
+  Globe,
+  Camera,
+  Utensils,
+  Compass,
+  Clock,
+  Star
+} from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+  location?: {
+    city: string;
+    country: string;
+    coordinates?: { lat: number; lng: number };
+  };
+}
+
+interface LocationData {
+  city: string;
+  country: string;
+  coordinates?: { lat: number; lng: number };
+  timezone?: string;
+  weather?: string;
+}
+
+export default function AITravelGuru() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [userLocation, setUserLocation] = useState<LocationData | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const { user, isAuthenticated } = useAuth();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Initialize with welcome message and get location
+  useEffect(() => {
+    if (isOpen && messages.length === 0) {
+      initializeGuru();
+      getUserLocation();
+    }
+  }, [isOpen]);
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isTyping]);
+
+  const getUserLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          try {
+            // Reverse geocoding to get city name
+            const response = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+            );
+            const data = await response.json();
+            
+            const locationData: LocationData = {
+              city: data.city || data.locality || "Unknown City",
+              country: data.countryName || "Unknown Country",
+              coordinates: { lat: latitude, lng: longitude }
+            };
+            
+            setUserLocation(locationData);
+            
+            // Notify guru about location
+            if (messages.length > 0) {
+              sendLocationUpdate(locationData);
+            }
+          } catch (error) {
+            console.log("Could not get location details");
+          }
+        },
+        (error) => {
+          console.log("Location access denied");
+        }
+      );
+    }
+  };
+
+  const sendLocationUpdate = async (location: LocationData) => {
+    try {
+      const response = await fetch("/api/travel-guru/location", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ location })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to update location');
+      }
+    } catch (error) {
+      console.log("Failed to update location");
+    }
+  };
+
+  const initializeGuru = async () => {
+    const welcomeMessage: Message = {
+      role: 'assistant',
+      content: `🌟 Hello! I'm your AI Travel Guru! I'm here to help you discover amazing places, find great restaurants, translate languages, and guide you through your travel adventures.
+
+${isAuthenticated && user ? `Welcome back, ${user.firstName || 'traveler'}!` : 'I can assist you with:'} 
+
+🗺️ **Location-aware guidance** - I know where you are
+🍽️ **Restaurant recommendations** - Local cuisine suggestions  
+🌍 **Language translation** - Communicate anywhere
+🎯 **Personalized excursions** - Based on your interests
+📍 **Real-time assistance** - While you're exploring
+
+What would you like to explore today?`,
+      timestamp: new Date()
+    };
+    
+    setMessages([welcomeMessage]);
+  };
+
+  const chatMutation = useMutation({
+    mutationFn: async ({ message, context }: { message: string; context?: any }) => {
+      const response = await apiRequest("/api/travel-guru/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          message, 
+          context: {
+            ...context,
+            location: userLocation,
+            userProfile: isAuthenticated ? user : null,
+            currentPage: window.location.pathname
+          }
+        })
+      });
+      return response.json();
+    },
+    onMutate: () => {
+      setIsTyping(true);
+    },
+    onSuccess: (data) => {
+      setIsTyping(false);
+      const assistantMessage: Message = {
+        role: 'assistant',
+        content: data.message,
+        timestamp: new Date(),
+        location: userLocation || undefined
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+    },
+    onError: () => {
+      setIsTyping(false);
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: "I'm having trouble connecting right now. Please try again in a moment!",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    }
+  });
+
+  const handleSendMessage = () => {
+    if (!input.trim()) return;
+
+    const userMessage: Message = {
+      role: 'user',
+      content: input,
+      timestamp: new Date(),
+      location: userLocation || undefined
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    chatMutation.mutate({ message: input });
+    setInput("");
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  const quickActions = [
+    { icon: Utensils, label: "Find Restaurants", query: "Find good restaurants near me" },
+    { icon: Compass, label: "Explore Nearby", query: "What interesting places can I visit nearby?" },
+    { icon: Globe, label: "Translate", query: "Help me translate common travel phrases" },
+    { icon: Camera, label: "Photo Spots", query: "Where are the best photo spots around here?" },
+    { icon: Clock, label: "Plan Itinerary", query: "Help me plan a day itinerary" },
+    { icon: Star, label: "Local Tips", query: "Give me insider tips for this area" }
+  ];
+
+  const handleQuickAction = (query: string) => {
+    setInput(query);
+    const userMessage: Message = {
+      role: 'user',
+      content: query,
+      timestamp: new Date(),
+      location: userLocation || undefined
+    };
+    setMessages(prev => [...prev, userMessage]);
+    chatMutation.mutate({ message: query });
+  };
+
+  if (!isOpen) {
+    return (
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          onClick={() => setIsOpen(true)}
+          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-full w-14 h-14 shadow-lg hover:shadow-xl transition-all duration-300 animate-pulse"
+        >
+          <MessageCircle className="w-6 h-6" />
+        </Button>
+        <div className="absolute -top-12 right-0 bg-black/80 text-white text-xs px-3 py-1 rounded-lg opacity-0 hover:opacity-100 transition-opacity">
+          AI Travel Guru
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`fixed bottom-6 right-6 z-50 ${isMinimized ? 'w-80' : 'w-96'} transition-all duration-300`}>
+      <Card className="bg-white dark:bg-gray-900 shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="relative">
+              <Avatar className="w-10 h-10 border-2 border-white">
+                <AvatarFallback className="bg-yellow-500 text-white">🧭</AvatarFallback>
+              </Avatar>
+              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+            </div>
+            <div>
+              <h3 className="font-semibold text-lg">AI Travel Guru</h3>
+              {userLocation && (
+                <div className="flex items-center space-x-1 text-xs opacity-90">
+                  <MapPin className="w-3 h-3" />
+                  <span>{userLocation.city}, {userLocation.country}</span>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-white hover:bg-white/20"
+              onClick={() => setIsMinimized(!isMinimized)}
+            >
+              {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-white hover:bg-white/20"
+              onClick={() => setIsOpen(false)}
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+
+        {!isMinimized && (
+          <>
+            {/* Messages */}
+            <CardContent className="p-0">
+              <div className="h-96 overflow-y-auto p-4 space-y-4">
+                {messages.map((message, index) => (
+                  <div
+                    key={index}
+                    className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div
+                      className={`max-w-[80%] p-3 rounded-lg ${
+                        message.role === 'user'
+                          ? 'bg-blue-600 text-white ml-4'
+                          : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 mr-4'
+                      }`}
+                    >
+                      <div className="whitespace-pre-wrap text-sm">{message.content}</div>
+                      <div className={`text-xs mt-1 opacity-70 ${
+                        message.role === 'user' ? 'text-blue-100' : 'text-gray-500'
+                      }`}>
+                        {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {isTyping && (
+                  <div className="flex justify-start">
+                    <div className="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 p-3 rounded-lg mr-4">
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </CardContent>
+
+            {/* Quick Actions */}
+            {messages.length <= 1 && (
+              <div className="px-4 pb-2">
+                <div className="text-xs text-gray-500 mb-2">Quick Actions:</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {quickActions.map((action, index) => (
+                    <Button
+                      key={index}
+                      size="sm"
+                      variant="outline"
+                      className="text-xs p-2 h-auto flex flex-col items-center space-y-1"
+                      onClick={() => handleQuickAction(action.query)}
+                    >
+                      <action.icon className="w-4 h-4" />
+                      <span className="text-[10px]">{action.label}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Input */}
+            <div className="border-t border-gray-200 dark:border-gray-700 p-4">
+              <div className="flex space-x-2">
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Ask me anything about travel..."
+                  className="flex-1"
+                  disabled={chatMutation.isPending}
+                />
+                <Button
+                  onClick={handleSendMessage}
+                  disabled={!input.trim() || chatMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {isMinimized && (
+          <div className="p-4 text-center">
+            <div className="text-sm text-gray-600 dark:text-gray-400">
+              AI Travel Guru is ready to help!
+            </div>
+            <Button
+              size="sm"
+              className="mt-2 bg-blue-600 hover:bg-blue-700"
+              onClick={() => setIsMinimized(false)}
+            >
+              Start Chatting
+            </Button>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

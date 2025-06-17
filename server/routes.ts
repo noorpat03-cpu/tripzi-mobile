@@ -12,6 +12,7 @@ import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 
 import express from "express";
 import path from "path";
@@ -424,6 +425,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Travel agent reset error:', error);
       res.status(500).json({ message: "Failed to reset conversation" });
+    }
+  });
+
+  // DeepSeek Travel Guru endpoints
+  app.post("/api/travel-guru/chat", async (req, res) => {
+    try {
+      if (!process.env.OPENROUTER_API_KEY) {
+        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+      }
+
+      const response = await deepSeekTravelGuru.chat(req.body);
+      res.json(response);
+    } catch (error) {
+      console.error('Travel guru chat error:', error);
+      res.status(500).json({ message: "Failed to get response from travel guru" });
+    }
+  });
+
+  app.post("/api/travel-guru/location", async (req, res) => {
+    try {
+      const { location } = req.body;
+      await deepSeekTravelGuru.updateLocation(location);
+      res.json({ message: "Location updated successfully" });
+    } catch (error) {
+      console.error('Travel guru location update error:', error);
+      res.status(500).json({ message: "Failed to update location" });
+    }
+  });
+
+  app.post("/api/travel-guru/restaurants", async (req, res) => {
+    try {
+      if (!process.env.OPENROUTER_API_KEY) {
+        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+      }
+
+      const { location, preferences } = req.body;
+      const response = await deepSeekTravelGuru.getRestaurantRecommendations(location, preferences);
+      res.json(response);
+    } catch (error) {
+      console.error('Travel guru restaurant recommendations error:', error);
+      res.status(500).json({ message: "Failed to get restaurant recommendations" });
+    }
+  });
+
+  app.post("/api/travel-guru/translate", async (req, res) => {
+    try {
+      if (!process.env.OPENROUTER_API_KEY) {
+        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+      }
+
+      const { phrase, targetLanguage, location } = req.body;
+      const response = await deepSeekTravelGuru.translatePhrase(phrase, targetLanguage, location);
+      res.json(response);
+    } catch (error) {
+      console.error('Travel guru translation error:', error);
+      res.status(500).json({ message: "Failed to translate phrase" });
+    }
+  });
+
+  app.post("/api/travel-guru/plan", async (req, res) => {
+    try {
+      if (!process.env.OPENROUTER_API_KEY) {
+        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+      }
+
+      const { location, timeframe, interests } = req.body;
+      const response = await deepSeekTravelGuru.getPlanSuggestions(location, timeframe, interests);
+      res.json(response);
+    } catch (error) {
+      console.error('Travel guru plan suggestions error:', error);
+      res.status(500).json({ message: "Failed to get plan suggestions" });
+    }
+  });
+
+  app.post("/api/travel-guru/reset", async (req, res) => {
+    try {
+      deepSeekTravelGuru.clearHistory();
+      res.json({ message: "Travel guru conversation reset successfully" });
+    } catch (error) {
+      console.error('Travel guru reset error:', error);
+      res.status(500).json({ message: "Failed to reset travel guru conversation" });
     }
   });
 
