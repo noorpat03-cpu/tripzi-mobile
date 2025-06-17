@@ -114,6 +114,24 @@ export const itineraries = pgTable("itineraries", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const travelBookings = pgTable("travel_bookings", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().default("anonymous"),
+  type: text("type").notNull().$type<'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport'>(),
+  title: text("title").notNull(),
+  confirmationNumber: text("confirmation_number").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  startTime: text("start_time"),
+  endTime: text("end_time"),
+  location: text("location").notNull(),
+  notes: text("notes"),
+  details: jsonb("details").$type<Record<string, any>>().notNull().default({}),
+  status: text("status").notNull().default("confirmed").$type<'confirmed' | 'pending' | 'cancelled'>(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const currencyRates = pgTable("currency_rates", {
   id: serial("id").primaryKey(),
   baseCurrency: text("base_currency").notNull(),
@@ -179,6 +197,7 @@ export const insertTranslationSchema = createInsertSchema(translations).omit({ i
 export const insertTravelMemorySchema = createInsertSchema(travelMemories).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit({ id: true, createdAt: true });
 export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
+export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Replit Auth schemas
 export const insertUserSchema = createInsertSchema(users);
@@ -195,6 +214,7 @@ export type Translation = typeof translations.$inferSelect;
 export type TravelMemory = typeof travelMemories.$inferSelect;
 export type MemoryComment = typeof memoryComments.$inferSelect;
 export type MemoryLike = typeof memoryLikes.$inferSelect;
+export type TravelBooking = typeof travelBookings.$inferSelect;
 
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
@@ -206,5 +226,6 @@ export type InsertTranslation = z.infer<typeof insertTranslationSchema>;
 export type InsertTravelMemory = z.infer<typeof insertTravelMemorySchema>;
 export type InsertMemoryComment = z.infer<typeof insertMemoryCommentSchema>;
 export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;
+export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
