@@ -565,28 +565,22 @@ function AddBookingForm({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
         {/* Booking Type Selector */}
-        <FormField
-          control={form.control}
-          name="type"
-          render={() => (
-            <FormItem>
-              <FormLabel>Booking Type</FormLabel>
-              <Select value={bookingType} onValueChange={onBookingTypeChange}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="flight">Flight</SelectItem>
-                  <SelectItem value="hotel">Hotel</SelectItem>
-                  <SelectItem value="car">Car Rental</SelectItem>
-                  <SelectItem value="activity">Activity</SelectItem>
-                  <SelectItem value="restaurant">Restaurant</SelectItem>
-                  <SelectItem value="transport">Transport</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormItem>
-          )}
-        />
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Booking Type</label>
+          <Select value={bookingType} onValueChange={onBookingTypeChange}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="flight">Flight</SelectItem>
+              <SelectItem value="hotel">Hotel</SelectItem>
+              <SelectItem value="car">Car Rental</SelectItem>
+              <SelectItem value="activity">Activity</SelectItem>
+              <SelectItem value="restaurant">Restaurant</SelectItem>
+              <SelectItem value="transport">Transport</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         {/* Dynamic form fields based on booking type */}
         {bookingType === 'flight' && <FlightForm form={form} />}

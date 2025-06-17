@@ -9,6 +9,7 @@ import {
   travelMemories,
   memoryComments,
   memoryLikes,
+  travelBookings,
   users,
   type City,
   type Destination,
@@ -31,6 +32,8 @@ import {
   type InsertTravelMemory,
   type InsertMemoryComment,
   type InsertMemoryLike,
+  type InsertTravelBooking,
+  type TravelBooking,
   type UpsertUser,
 } from "@shared/schema";
 import { db } from "./db";
@@ -94,6 +97,13 @@ export interface IStorage {
   // Memory Likes
   getMemoryLikes(memoryId: number): Promise<MemoryLike[]>;
   toggleMemoryLike(memoryId: number, userId: string): Promise<boolean>;
+
+  // Travel Bookings
+  getTravelBookingsByUser(userId: string): Promise<TravelBooking[]>;
+  getTravelBookingById(id: number): Promise<TravelBooking | undefined>;
+  createTravelBooking(booking: InsertTravelBooking): Promise<TravelBooking>;
+  updateTravelBooking(id: number, booking: Partial<InsertTravelBooking>): Promise<TravelBooking | undefined>;
+  deleteTravelBooking(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -790,6 +800,38 @@ export class DatabaseStorage implements IStorage {
       await db.insert(memoryLikes).values({ memoryId, userId });
       return true;
     }
+  }
+
+  // Travel Bookings
+  async getTravelBookingsByUser(userId: string): Promise<TravelBooking[]> {
+    return await db.select().from(travelBookings).where(eq(travelBookings.userId, userId));
+  }
+
+  async getTravelBookingById(id: number): Promise<TravelBooking | undefined> {
+    const [booking] = await db.select().from(travelBookings).where(eq(travelBookings.id, id));
+    return booking;
+  }
+
+  async createTravelBooking(booking: InsertTravelBooking): Promise<TravelBooking> {
+    const [newBooking] = await db
+      .insert(travelBookings)
+      .values(booking)
+      .returning();
+    return newBooking;
+  }
+
+  async updateTravelBooking(id: number, booking: Partial<InsertTravelBooking>): Promise<TravelBooking | undefined> {
+    const [updatedBooking] = await db
+      .update(travelBookings)
+      .set({ ...booking, updatedAt: new Date() })
+      .where(eq(travelBookings.id, id))
+      .returning();
+    return updatedBooking;
+  }
+
+  async deleteTravelBooking(id: number): Promise<boolean> {
+    const result = await db.delete(travelBookings).where(eq(travelBookings.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 }
 
