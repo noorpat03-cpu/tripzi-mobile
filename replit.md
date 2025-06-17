@@ -117,6 +117,9 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Restored AI Travel Expert alongside AI Travel Guru with dual-tab interface on /ai-travel-agent page
+- June 17, 2025. Fixed Top Destinations and Restaurant Details features on home page
+- June 17, 2025. Updated navigation to support both AI systems for comprehensive travel planning
 - June 13, 2025. Initial setup
 
 ## User Preferences

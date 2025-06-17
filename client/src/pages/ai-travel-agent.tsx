@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
-import AITravelExpert from "@/components/ai-travel-expert";
+import AITravelExpert from "@/components/ai-travel-expert-simple";
 import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
