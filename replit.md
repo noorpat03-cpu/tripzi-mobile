@@ -117,6 +117,8 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 17, 2025. Fixed trip grouping and navigation consistency - bookings now properly display under "Dubai Trip 2025" instead of "Individual Bookings"
+- June 17, 2025. Implemented unified navigation header across all pages - removed duplicate headers, now uses consistent Purvice brand navigation
 - June 17, 2025. Successfully fixed complete booking import system - TripIt files now import correctly with 6 bookings extracted and saved
 - June 17, 2025. Fixed file upload data loading issue with React state management - extracted text now properly displays in form fields
 - June 17, 2025. Reverted to original page-specific navigation banners per user request

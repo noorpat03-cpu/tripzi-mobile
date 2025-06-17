@@ -8,7 +8,7 @@ import SmartFeatures from "@/components/smart-features";
 import SmartTripPlanner from "@/components/smart-trip-planner";
 import TopDestinations from "@/components/top-destinations";
 import RestaurantRecommendations from "@/components/restaurant-recommendations";
-import ItineraryPlanner from "@/components/itinerary-planner";
+
 import FloatingActionButton from "@/components/floating-action-button";
 import PurviceLogo from "@/components/purvice-logo";
 import HeaderWeather from "@/components/header-weather";
@@ -172,7 +172,7 @@ export default function Home() {
         {isWidgetEnabled("destinations") && <TopDestinations cityId={selectedCityId} />}
         {isWidgetEnabled("restaurants") && <RestaurantRecommendations cityId={selectedCityId} />}
         {selectedCity && isWidgetEnabled("smart-features") && <SmartTripPlanner selectedCity={selectedCity} />}
-        {isWidgetEnabled("itinerary") && <ItineraryPlanner cityId={selectedCityId} />}
+
         
         {/* Travel Booking Integration */}
         {selectedCity && (

@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera } from "lucide-react";
+import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 
 // Simple booking form component
@@ -268,9 +268,11 @@ function TripGroup({ tripGroup, onEdit, onDelete }: {
   onEdit: (booking: TravelBooking) => void;
   onDelete: (id: number) => void;
 }) {
-  const sortedBookings = tripGroup.bookings.sort((a, b) => 
-    new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-  );
+  const sortedBookings = tripGroup.bookings.sort((a, b) => {
+    const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+    const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+    return dateA.getTime() - dateB.getTime();
+  });
 
   return (
     <Card className="p-6">
@@ -463,17 +465,21 @@ export default function ItineraryPage() {
     return Object.values(grouped);
   };
 
-  const sortedBookings = [...bookings].sort((a, b) => 
-    new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-  );
+  const sortedBookings = [...bookings].sort((a, b) => {
+    const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+    const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+    return dateA.getTime() - dateB.getTime();
+  });
 
-  const upcomingBookings = sortedBookings.filter(booking => 
-    new Date(booking.startDate) >= new Date()
-  );
+  const upcomingBookings = sortedBookings.filter(booking => {
+    const bookingDate = new Date(`${booking.startDate} ${booking.startTime || '00:00'}`);
+    return bookingDate >= new Date();
+  });
 
-  const pastBookings = sortedBookings.filter(booking => 
-    new Date(booking.startDate) < new Date()
-  );
+  const pastBookings = sortedBookings.filter(booking => {
+    const bookingDate = new Date(`${booking.startDate} ${booking.startTime || '00:00'}`);
+    return bookingDate < new Date();
+  });
 
   const tripGroups = groupBookingsByTrip(sortedBookings);
 
@@ -494,6 +500,14 @@ export default function ItineraryPage() {
             <p className="text-muted-foreground">Manage your travel bookings and itineraries</p>
           </div>
         <div className="flex gap-3">
+          <Button variant="outline" className="gap-2" onClick={() => {
+            navigator.clipboard.writeText(window.location.href);
+            toast({ title: "Link copied to clipboard!" });
+          }}>
+            <Share2 className="h-4 w-4" />
+            Share
+          </Button>
+          
           <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
             <DialogTrigger asChild>
               <Button variant="outline" className="gap-2">
