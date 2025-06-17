@@ -16,6 +16,7 @@ import { z } from "zod";
 import { Plus, Plane, Hotel, Car, MapPin, Calendar, Clock, FileText, Edit2, Trash2, Download, Share2, Upload, FileX, Home, ArrowLeft } from "lucide-react";
 import { format, parseISO, isAfter, isBefore } from "date-fns";
 import { Link } from "wouter";
+import { HtmlImportForm } from "@/components/html-import-form";
 
 // Travel booking types
 type BookingType = 'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport';
@@ -202,7 +203,7 @@ export default function ItineraryPage() {
                   <DialogHeader>
                     <DialogTitle>Import Travel Bookings</DialogTitle>
                   </DialogHeader>
-                  <ImportBookingsForm
+                  <HtmlImportForm
                     onSubmit={(data) => importBookingsMutation.mutate(data)}
                     isLoading={importBookingsMutation.isPending}
                   />
