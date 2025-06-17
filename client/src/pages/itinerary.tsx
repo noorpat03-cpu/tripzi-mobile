@@ -583,56 +583,45 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
     if (!file) return;
 
     setIsUploading(true);
-    setFileName(file.name);
     
     try {
-      let extractedText = '';
+      const formData = new FormData();
+      formData.append('file', file);
       
-      if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-        extractedText = await file.text();
-      } else {
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch('/api/extract-text', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (response.ok) {
-          const result = await response.json();
-          extractedText = result.text;
-        } else {
-          const error = await response.json();
-          throw new Error(error.error || 'Failed to extract text from file');
-        }
+      const response = await fetch('/api/extract-text', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to extract text from file');
       }
       
-      // Set content directly and switch to text mode  
-      setContent(extractedText);
+      const result = await response.json();
+      
+      // Immediately set content and switch to text mode
       setUploadMethod('text');
+      setContent(result.text);
       setFileName(file.name);
+      
+      // Force textarea update
+      setTimeout(() => {
+        const textarea = document.querySelector('#content') as HTMLTextAreaElement;
+        if (textarea) {
+          textarea.value = result.text;
+          textarea.focus();
+        }
+      }, 100);
       
       // Auto-generate trip name
       if (!tripName.trim()) {
         const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
-        const cleanName = nameWithoutExt.replace(/[-_]/g, ' ');
-        setTripName(cleanName);
+        setTripName(nameWithoutExt.replace(/[-_]/g, ' '));
       }
-      
-      console.log('File upload successful:', {
-        fileName: file.name,
-        extractedLength: extractedText.length,
-        contentSet: extractedText.substring(0, 100)
-      });
       
     } catch (error) {
-      console.error('File upload error:', error);
-      alert(error instanceof Error ? error.message : 'Failed to process file');
-      
-      if (event.target) {
-        event.target.value = '';
-      }
+      console.error('Upload error:', error);
+      alert('Failed to process file. Please try again.');
       setFileName('');
     } finally {
       setIsUploading(false);
@@ -673,9 +662,9 @@ function ImportBookingsForm({ onSubmit, isLoading }: { onSubmit: (data: any) => 
             onChange={(e) => setContent(e.target.value)}
             rows={8}
           />
-              {fileName && content && (
+              {fileName && (
             <p className="text-sm text-green-600 mt-1">
-              Loaded content from {fileName} ({content.length} characters)
+              ✓ Loaded from {fileName} ({content.length} characters)
             </p>
           )}
         </div>
