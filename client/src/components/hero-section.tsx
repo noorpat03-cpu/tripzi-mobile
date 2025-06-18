@@ -23,16 +23,16 @@ export default function HeroSection({ selectedCity }: HeroSectionProps) {
 
   const getHeroTitle = (city?: City) => {
     if (city) {
-      return `Discover ${city.name}`;
+      return `AI-Powered Travel to ${city.name}`;
     }
-    return "Discover Your Next Adventure";
+    return "The World's Most Advanced AI Travel Platform";
   };
 
   const getHeroDescription = (city?: City) => {
     if (city?.description) {
-      return city.description;
+      return `${city.description} Powered by cutting-edge AI for personalized travel experiences.`;
     }
-    return "Experience the world with our intelligent travel companion. Get personalized recommendations, instant translations, and smart itinerary planning.";
+    return "Revolutionary AI travel companion that learns your preferences, creates perfect itineraries, and unlocks hidden destinations worldwide. Experience travel planning reimagined.";
   };
 
   return (

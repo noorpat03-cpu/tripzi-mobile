@@ -252,7 +252,12 @@ export default function SmartFeatures({ selectedCity }: SmartFeaturesProps) {
   return (
     <section className="py-8 sm:py-12 lg:py-16 bg-netflix-gray" id="smart-features">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-6 sm:mb-8 text-foreground">Smart Travel Tools</h3>
+        <div className="text-center mb-8 sm:mb-12">
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 text-foreground">AI-Powered Smart Travel Tools</h3>
+          <p className="text-lg text-gray-300 max-w-3xl mx-auto">
+            Experience next-generation travel technology with real-time AI translation, intelligent voice recognition, and instant local communication.
+          </p>
+        </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 sm:gap-6">
           {/* Real-time Translation */}
