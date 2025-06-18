@@ -46,6 +46,16 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Subscription management
+  updateUserSubscription(userId: string, updates: {
+    subscriptionPlan?: string;
+    subscriptionStatus?: string;
+    subscriptionStartDate?: Date;
+    subscriptionEndDate?: Date;
+  }): Promise<User | undefined>;
+  resetDailyAIMessages(userId: string): Promise<void>;
+  incrementAIMessages(userId: string): Promise<void>;
 
   // Cities
   getAllCities(): Promise<City[]>;
@@ -143,6 +153,48 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  // Subscription management
+  async updateUserSubscription(userId: string, updates: {
+    subscriptionPlan?: string;
+    subscriptionStatus?: string;
+    subscriptionStartDate?: Date;
+    subscriptionEndDate?: Date;
+  }): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async resetDailyAIMessages(userId: string): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        aiMessagesUsedToday: 0,
+        lastMessageResetDate: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async incrementAIMessages(userId: string): Promise<void> {
+    const user = await this.getUser(userId);
+    if (user) {
+      await db
+        .update(users)
+        .set({
+          aiMessagesUsedToday: (user.aiMessagesUsedToday || 0) + 1,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+    }
   }
 
   private async seedInitialData() {

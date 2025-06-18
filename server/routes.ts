@@ -15,6 +15,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
 import { uploadMiddleware, extractTextFromFile } from "./file-upload";
+import { subscriptionService } from "./subscription-service";
 
 import express from "express";
 import path from "path";
@@ -370,6 +371,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ message: "Travel agent requires Anthropic API key configuration" });
       }
 
+      // Check authentication for feature gating
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const userId = req.user?.claims?.sub;
+        const canUseAI = await subscriptionService.canUseAIMessage(userId);
+        
+        if (!canUseAI.allowed) {
+          return res.status(403).json({ 
+            message: "AI message limit reached for your plan",
+            remainingMessages: canUseAI.remainingMessages || 0,
+            upgradeRequired: true
+          });
+        }
+      }
+
       const { message, language = 'English' } = req.body;
       if (!message) {
         return res.status(400).json({ message: "Message is required" });
@@ -418,11 +433,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // DeepSeek Travel Guru endpoints
+  // Subscription Management API
+  app.get("/api/auth/subscription", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const subscriptionStatus = await subscriptionService.getSubscriptionStatus(userId);
+      res.json(subscriptionStatus);
+    } catch (error) {
+      console.error("Error fetching subscription status:", error);
+      res.status(500).json({ message: "Failed to fetch subscription status" });
+    }
+  });
+
+  app.post("/api/auth/subscription/upgrade", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const { plan } = req.body;
+      
+      if (!plan || !['traveler', 'pro'].includes(plan)) {
+        return res.status(400).json({ message: "Invalid plan selected" });
+      }
+
+      const success = await subscriptionService.upgradePlan(userId, plan);
+      if (success) {
+        const updatedStatus = await subscriptionService.getSubscriptionStatus(userId);
+        res.json(updatedStatus);
+      } else {
+        res.status(400).json({ message: "Failed to upgrade plan" });
+      }
+    } catch (error) {
+      console.error("Error upgrading subscription:", error);
+      res.status(500).json({ message: "Failed to upgrade subscription" });
+    }
+  });
+
+  app.get("/api/auth/subscription/limits", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const limits = await subscriptionService.getUserLimits(userId);
+      res.json(limits);
+    } catch (error) {
+      console.error("Error fetching subscription limits:", error);
+      res.status(500).json({ message: "Failed to fetch subscription limits" });
+    }
+  });
+
+  // DeepSeek Travel Guru endpoints with Feature Gating
   app.post("/api/travel-guru/chat", async (req, res) => {
     try {
       if (!process.env.OPENROUTER_API_KEY) {
         return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+      }
+
+      // Check authentication for feature gating
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const userId = req.user?.claims?.sub;
+        const canUseAI = await subscriptionService.canUseAIMessage(userId);
+        
+        if (!canUseAI.allowed) {
+          return res.status(403).json({ 
+            message: "AI message limit reached for your plan",
+            remainingMessages: canUseAI.remainingMessages || 0,
+            upgradeRequired: true
+          });
+        }
       }
 
       const response = await deepSeekTravelGuru.chat(req.body);
