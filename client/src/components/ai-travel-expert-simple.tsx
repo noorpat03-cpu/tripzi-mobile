@@ -164,24 +164,55 @@ How can I assist with your travel planning today?`,
 
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 20;
     const maxWidth = pageWidth - 2 * margin;
+    const lineHeight = 6;
+    let currentY = 30;
 
+    // Header
     doc.setFontSize(20);
-    doc.text("Your Travel Plan", margin, 30);
+    doc.text("Your Travel Plan", margin, currentY);
+    currentY += 20;
     
     doc.setFontSize(12);
-    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, 45);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, currentY);
+    currentY += 10;
+    doc.text("Powered by Purvice AI Travel Expert", margin, currentY);
+    currentY += 15;
     
+    // Add a line separator
+    doc.setDrawColor(220, 38, 38);
+    doc.line(margin, currentY, pageWidth - margin, currentY);
+    currentY += 15;
+    
+    // Content with multi-page support
     doc.setFontSize(11);
+    doc.setTextColor(0, 0, 0);
+    
     const splitContent = doc.splitTextToSize(currentPlan, maxWidth);
-    doc.text(splitContent, margin, 60);
+    
+    for (let i = 0; i < splitContent.length; i++) {
+      // Check if we need a new page
+      if (currentY + lineHeight > pageHeight - 30) {
+        doc.addPage();
+        currentY = 30;
+      }
+      
+      doc.text(splitContent[i], margin, currentY);
+      currentY += lineHeight;
+    }
+
+    // Footer on last page
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text("Plan created with Purvice - The World's Most Advanced AI Travel Platform", margin, pageHeight - 15);
 
     doc.save("travel-plan.pdf");
     
     toast({
       title: "PDF Downloaded",
-      description: "Your travel plan has been saved as PDF",
+      description: "Your complete travel plan has been saved as PDF",
     });
   };
 
@@ -197,39 +228,91 @@ How can I assist with your travel planning today?`,
   const handlePrint = () => {
     if (!currentPlan) return;
 
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 20;
-    const maxWidth = pageWidth - 2 * margin;
+    // Create a new window for printing
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
 
-    // Header
-    doc.setFontSize(20);
-    doc.text("Your Travel Plan", margin, 30);
-    
-    doc.setFontSize(12);
-    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, 45);
-    doc.text("Powered by Purvice AI Travel Expert", margin, 55);
-    
-    // Add a line separator
-    doc.setDrawColor(220, 38, 38); // Red color
-    doc.line(margin, 60, pageWidth - margin, 60);
-    
-    // Content
-    doc.setFontSize(11);
-    const splitContent = doc.splitTextToSize(currentPlan, maxWidth);
-    doc.text(splitContent, margin, 75);
+    // Format the content for printing
+    const formattedContent = currentPlan
+      .replace(/\n/g, '<br>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>');
 
-    // Footer
-    const pageHeight = doc.internal.pageSize.getHeight();
-    doc.setFontSize(8);
-    doc.setTextColor(100, 100, 100);
-    doc.text("Plan created with Purvice - The World's Most Advanced AI Travel Platform", margin, pageHeight - 15);
+    const printHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Your Travel Plan</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              margin: 40px;
+              line-height: 1.6;
+              color: #333;
+            }
+            .header {
+              text-align: center;
+              margin-bottom: 30px;
+              border-bottom: 2px solid #dc2626;
+              padding-bottom: 20px;
+            }
+            .header h1 {
+              color: #dc2626;
+              margin-bottom: 10px;
+              font-size: 24px;
+            }
+            .header p {
+              color: #666;
+              margin: 5px 0;
+            }
+            .content {
+              white-space: pre-wrap;
+              font-size: 12px;
+              line-height: 1.5;
+            }
+            .footer {
+              margin-top: 40px;
+              text-align: center;
+              color: #888;
+              font-size: 10px;
+              border-top: 1px solid #ddd;
+              padding-top: 20px;
+            }
+            @media print {
+              body { margin: 20px; }
+              .header h1 { font-size: 20px; }
+              .content { font-size: 11px; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Your Travel Plan</h1>
+            <p>Generated on: ${new Date().toLocaleDateString()}</p>
+            <p>Powered by Purvice AI Travel Expert</p>
+          </div>
+          <div class="content">${formattedContent}</div>
+          <div class="footer">
+            Plan created with Purvice - The World's Most Advanced AI Travel Platform
+          </div>
+        </body>
+      </html>
+    `;
 
-    doc.save("travel-plan.pdf");
+    printWindow.document.write(printHTML);
+    printWindow.document.close();
+    
+    // Wait for content to load, then print
+    printWindow.onload = () => {
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 500);
+    };
     
     toast({
-      title: "PDF Downloaded",
-      description: "Your travel plan has been saved as PDF",
+      title: "Print Ready",
+      description: "Your travel plan is ready to print",
     });
   };
 
