@@ -36,6 +36,8 @@ export const users = pgTable("users", {
   subscriptionStatus: varchar("subscription_status").notNull().default("active"), // active, cancelled, expired
   subscriptionStartDate: timestamp("subscription_start_date").defaultNow(),
   subscriptionEndDate: timestamp("subscription_end_date"),
+  stripeCustomerId: varchar("stripe_customer_id"),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
   aiMessagesUsedToday: integer("ai_messages_used_today").notNull().default(0),
   lastMessageResetDate: timestamp("last_message_reset_date").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
