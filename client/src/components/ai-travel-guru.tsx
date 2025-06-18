@@ -638,19 +638,6 @@ What's on your travel mind today? Where are you headed or what would you like to
                   <span className="text-xs ml-1">{speechEnabled ? 'ON' : 'OFF'}</span>
                 </Button>
 
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    console.log('Test button clicked');
-                    speakMessage("Hello! I'm your AI travel companion. The voice feature is working perfectly!");
-                  }}
-                  className="bg-green-50 border-green-200"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span className="text-xs ml-1">Test</span>
-                </Button>
-
                 {isSpeaking && (
                   <Button
                     size="sm"
