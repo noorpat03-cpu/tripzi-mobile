@@ -42,46 +42,39 @@ export default function Profile() {
   console.log('Current URL:', window.location.href);
   console.log('=== END DEBUG ===');
 
-  // Early error handling
-  try {
-    if (isLoading) {
-      console.log('Showing loading state');
-      return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-          <div className="text-white text-xl">Loading your profile...</div>
-        </div>
-      );
-    }
-
-    if (!user) {
-      console.log('No user, showing sign-in prompt');
-      return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-          <div className="text-center">
-            <p className="text-white text-xl mb-4">Please sign in to view your profile</p>
-            <Button onClick={() => window.location.href = '/auth'}>
-              Sign In
-            </Button>
-          </div>
-        </div>
-      );
-    }
-
-    console.log('User is authenticated, rendering profile');
-  } catch (error) {
-    console.error('Error in profile page early rendering:', error);
+  // Loading state
+  if (isLoading) {
+    console.log('Showing loading state');
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-white text-xl mb-4">Error loading profile</p>
-          <p className="text-red-400 mb-4">{error.message}</p>
-          <Button onClick={() => window.location.reload()}>
-            Reload Page
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+          <p className="text-white text-xl">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Not authenticated state
+  if (!user) {
+    console.log('No user, showing sign-in prompt');
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <User className="w-16 h-16 text-white mx-auto mb-4 opacity-50" />
+          <p className="text-white text-xl mb-4">Please sign in to view your profile</p>
+          <Button 
+            onClick={() => window.location.href = '/auth'}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            Sign In
           </Button>
         </div>
       </div>
     );
   }
+
+  console.log('User is authenticated, rendering profile');
 
   // Extract first name from displayName or email
   const getFirstName = () => {

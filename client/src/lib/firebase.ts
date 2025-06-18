@@ -33,39 +33,45 @@ const analytics = getAnalytics(app);
 export const auth = getAuth(app);
 
 // Google Sign-In
-export const signInWithGoogle = () => {
+export const signInWithGoogle = async () => {
   console.log('🔍 Starting Google sign-in...');
   console.log('Current domain:', window.location.hostname);
-  console.log('Auth instance:', auth);
-  console.log('Firebase config loaded:', !!auth.app);
+  console.log('Current URL:', window.location.href);
+  console.log('Auth instance ready:', !!auth);
+  console.log('Firebase app ID:', auth.app.options.appId);
   
   try {
     const provider = new GoogleAuthProvider();
     provider.addScope('email');
     provider.addScope('profile');
     
-    // Remove potentially problematic scopes
-    // provider.addScope('https://www.googleapis.com/auth/drive.file');
-    // provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
-    
-    console.log('Provider configured:', provider);
-    console.log('🚀 Calling signInWithRedirect...');
-    
-    signInWithRedirect(auth, provider);
-    console.log('✅ signInWithRedirect called successfully');
-    
-  } catch (error: any) {
-    console.error('❌ Error in signInWithGoogle:', error);
-    console.error('Error details:', {
-      code: error.code,
-      message: error.message,
-      stack: error.stack
+    // Set custom parameters to force account selection
+    provider.setCustomParameters({
+      prompt: 'select_account'
     });
     
+    console.log('Provider configured successfully');
+    console.log('🚀 Attempting signInWithRedirect...');
+    
+    await signInWithRedirect(auth, provider);
+    console.log('✅ Redirect initiated successfully');
+    
+  } catch (error: any) {
+    console.error('❌ Google sign-in error:', error);
+    console.error('Error code:', error.code);
+    console.error('Error message:', error.message);
+    
+    // Check for specific error types
     if (error.code === 'auth/unauthorized-domain') {
-      console.error('Domain not authorized. Current domain:', window.location.hostname);
-      console.error('Please add this domain to Firebase authorized domains');
+      console.error('🚨 DOMAIN ERROR: Current domain not authorized');
+      console.error('Domain:', window.location.hostname);
+      console.error('Add this domain to Firebase Console → Authentication → Settings → Authorized domains');
+    } else if (error.code === 'auth/operation-not-allowed') {
+      console.error('🚨 OAUTH ERROR: Google sign-in not enabled in Firebase Console');
+    } else if (error.code === 'auth/popup-blocked') {
+      console.error('🚨 POPUP BLOCKED: Browser blocked authentication popup');
     }
+    
     throw error;
   }
 };
