@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import PurviceLogo from "@/components/purvice-logo";
-import { DomainHelper } from "@/components/DomainHelper";
+
 import { 
   signInWithGoogle, 
   signInWithApple, 
@@ -241,18 +241,7 @@ export default function AuthPage() {
             </p>
           </CardHeader>
           <CardContent>
-            {/* OAuth Status */}
-            <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-lg mb-6">
-              <h3 className="text-sm font-medium text-green-300 mb-2">OAuth Configuration Status</h3>
-              <p className="text-xs text-green-200 mb-3">
-                Domain: <code className="bg-green-800/50 px-1 rounded">purvice.com</code> - Production Ready
-              </p>
-              <div className="space-y-1 text-xs text-green-200">
-                <p>✓ Firebase Console: Authorized domains configured</p>
-                <p>✓ Google Cloud Console: OAuth origins configured</p>
-                <p>✓ Custom domain operational</p>
-              </div>
-            </div>
+
 
             {/* Password Reset Section */}
             <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-lg mb-6">
