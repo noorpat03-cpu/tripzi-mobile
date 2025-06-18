@@ -107,6 +107,11 @@ export default function AuthPage() {
 
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('=== CREATE ACCOUNT ATTEMPT ===');
+    console.log('Email:', email);
+    console.log('Password length:', password.length);
+    console.log('Confirm password length:', confirmPassword.length);
+    
     if (password !== confirmPassword) {
       toast({
         title: "Passwords don't match",
@@ -115,18 +120,46 @@ export default function AuthPage() {
       });
       return;
     }
+    
+    if (password.length < 6) {
+      toast({
+        title: "Password too short",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setLoading(true);
     try {
-      await createAccountWithEmail(email, password);
+      console.log('Calling createAccountWithEmail...');
+      const result = await createAccountWithEmail(email, password);
+      console.log('Account creation successful:', result.user.email);
+      
       toast({
         title: "Success!",
         description: "Account created successfully.",
       });
-      window.location.href = '/';
+      
+      // Don't force redirect, let auth state change handle it
+      console.log('Auth state should change automatically');
     } catch (error: any) {
+      console.error('Account creation error:', error);
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+      
+      let errorMessage = error.message;
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = "An account with this email already exists.";
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = "Invalid email address.";
+      } else if (error.code === 'auth/weak-password') {
+        errorMessage = "Password is too weak. Use at least 6 characters.";
+      }
+      
       toast({
         title: "Account creation failed",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -157,6 +190,34 @@ export default function AuthPage() {
             </p>
           </CardHeader>
           <CardContent>
+            {/* Quick Test Account */}
+            <div className="p-4 bg-blue-900/30 border border-blue-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-blue-300 mb-2">Quick Demo Access</h3>
+              <p className="text-xs text-blue-200 mb-3">
+                Use these test credentials while OAuth setup is pending:
+              </p>
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between items-center">
+                  <span className="text-blue-300">Email:</span>
+                  <code className="text-blue-100 bg-blue-900/50 px-2 py-1 rounded">demo@purvice.travel</code>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-blue-300">Password:</span>
+                  <code className="text-blue-100 bg-blue-900/50 px-2 py-1 rounded">demo123456</code>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full mt-3 border-blue-500 text-blue-300 hover:bg-blue-900/50"
+                onClick={() => {
+                  setEmail('demo@purvice.travel');
+                  setPassword('demo123456');
+                }}
+              >
+                Fill Demo Credentials
+              </Button>
+            </div>
             <Tabs defaultValue="signin" className="space-y-4">
               <TabsList className="grid w-full grid-cols-2 bg-slate-800">
                 <TabsTrigger value="signin" className="text-slate-300 data-[state=active]:text-white">Sign In</TabsTrigger>
