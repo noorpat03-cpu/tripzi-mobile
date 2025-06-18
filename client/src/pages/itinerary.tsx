@@ -592,10 +592,12 @@ export default function ItineraryPage() {
           </div>
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <Button variant="outline" className="gap-2 text-xs sm:text-sm" onClick={() => {
-            navigator.clipboard.writeText(window.location.href).then(() => {
+            // Generate a public share URL with user's trip data
+            const shareUrl = `${window.location.origin}/shared-itinerary?user=${user?.uid}&trips=public`;
+            navigator.clipboard.writeText(shareUrl).then(() => {
               toast({ 
-                title: "Success",
-                description: "Link copied to clipboard!"
+                title: "Itinerary Link Copied!",
+                description: "Anyone with this link can view your trips. Share away!"
               });
             }).catch(() => {
               toast({ 

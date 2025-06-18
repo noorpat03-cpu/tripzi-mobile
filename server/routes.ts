@@ -577,6 +577,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public travel bookings endpoint (no authentication required)
+  app.get("/api/travel-bookings/public", async (req, res) => {
+    try {
+      const { userId } = req.query;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const bookings = await storage.getTravelBookingsByUser(userId as string);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching public travel bookings:", error);
+      res.status(500).json({ message: "Failed to fetch travel bookings" });
+    }
+  });
+
   // Parse bookings endpoint (returns parsed data without saving)
   app.post("/api/bookings/parse", async (req, res) => {
     try {
