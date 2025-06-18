@@ -34,23 +34,49 @@ export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
 
   // Debug logging
+  console.log('=== PROFILE PAGE DEBUG ===');
   console.log('Profile page - Auth state:', { user, isLoading });
+  console.log('User object:', user);
+  console.log('User type:', typeof user);
+  console.log('User keys:', user ? Object.keys(user) : 'null');
+  console.log('Current URL:', window.location.href);
+  console.log('=== END DEBUG ===');
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-        <div className="text-white text-xl">Loading your profile...</div>
-      </div>
-    );
-  }
+  // Early error handling
+  try {
+    if (isLoading) {
+      console.log('Showing loading state');
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+          <div className="text-white text-xl">Loading your profile...</div>
+        </div>
+      );
+    }
 
-  if (!user) {
+    if (!user) {
+      console.log('No user, showing sign-in prompt');
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-white text-xl mb-4">Please sign in to view your profile</p>
+            <Button onClick={() => window.location.href = '/auth'}>
+              Sign In
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    console.log('User is authenticated, rendering profile');
+  } catch (error) {
+    console.error('Error in profile page early rendering:', error);
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-white text-xl mb-4">Please sign in to view your profile</p>
-          <Button onClick={() => window.location.href = '/auth'}>
-            Sign In
+          <p className="text-white text-xl mb-4">Error loading profile</p>
+          <p className="text-red-400 mb-4">{error.message}</p>
+          <Button onClick={() => window.location.reload()}>
+            Reload Page
           </Button>
         </div>
       </div>
