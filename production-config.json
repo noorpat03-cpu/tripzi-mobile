@@ -1,0 +1,50 @@
+{
+  "name": "Purvice Travel Platform",
+  "description": "AI-powered travel companion with destination discovery, trip planning, and booking integration",
+  "version": "1.0.0",
+  "author": "Purvice Travel",
+  "homepage": "https://purvice-travel.replit.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/purvice/travel-platform"
+  },
+  "keywords": [
+    "travel",
+    "ai",
+    "destinations",
+    "trip-planning",
+    "firebase-auth",
+    "google-oauth",
+    "progressive-web-app"
+  ],
+  "domains": {
+    "production": "purvice-travel.replit.app",
+    "development": "localhost:5000"
+  },
+  "oauth": {
+    "providers": ["google", "email"],
+    "scopes": ["email", "profile", "drive.file", "photoslibrary.readonly"]
+  },
+  "apis": {
+    "firebase": {
+      "project": "purvice-travel",
+      "services": ["auth", "firestore"]
+    },
+    "google": {
+      "services": ["places", "oauth2"]
+    },
+    "openrouter": {
+      "models": ["deepseek/deepseek-chat"]
+    }
+  },
+  "features": [
+    "Google OAuth Authentication",
+    "Email Authentication", 
+    "AI Travel Companion",
+    "Real-time Destination Data",
+    "Trip Management",
+    "Currency Conversion",
+    "Weather Integration",
+    "Multi-language Support"
+  ]
+}
