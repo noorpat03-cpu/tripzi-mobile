@@ -1,0 +1,61 @@
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. auth
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+Cookie “_ga” has been rejected for invalid domain. auth
+Google sign-in button clicked index-ZbOcNmoS.js:2655:3047
+Google sign-in attempted index-ZbOcNmoS.js:2430:2254
+Current domain: bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run index-ZbOcNmoS.js:2430:2294
+Google sign-in error: Error: Google sign-in is temporarily unavailable due to dynamic domain changes. Please use email authentication instead.
+    jZ https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:2430
+    f https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:2655
+    FO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    zO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    UO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    e4 https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    wA https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    Ay https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    g5 https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:40
+    qk https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    Ay https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    qw https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    rF https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+index-ZbOcNmoS.js:2655:3122
+Google sign-in button clicked index-ZbOcNmoS.js:2655:3047
+Google sign-in attempted index-ZbOcNmoS.js:2430:2254
+Current domain: bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run index-ZbOcNmoS.js:2430:2294
+Google sign-in error: Error: Google sign-in is temporarily unavailable due to dynamic domain changes. Please use email authentication instead.
+    jZ https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:2430
+    f https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:2655
+    FO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    zO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    UO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    e4 https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    wA https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    Ay https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    g5 https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:40
+    qk https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    Ay https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    qw https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    rF https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+index-ZbOcNmoS.js:2655:3122
+Google sign-in button clicked index-ZbOcNmoS.js:2655:3047
+Google sign-in attempted index-ZbOcNmoS.js:2430:2254
+Current domain: bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run index-ZbOcNmoS.js:2430:2294
+Google sign-in error: Error: Google sign-in is temporarily unavailable due to dynamic domain changes. Please use email authentication instead.
+    jZ https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:2430
+    f https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:2655
+    FO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    zO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    UO https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    e4 https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    wA https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    Ay https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    g5 https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:40
+    qk https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    Ay https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    qw https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+    rF https://bd2a3096-7da2-48ad-a2bf-a693fa51d1db.riker.prod.repl.run/assets/index-ZbOcNmoS.js:37
+index-ZbOcNmoS.js:2655:3122
+
+​
+
