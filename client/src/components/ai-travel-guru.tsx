@@ -115,19 +115,30 @@ export default function AITravelGuru() {
   };
 
   const initializeGuru = async () => {
+    // Get user's first name for personalization
+    const getFirstName = () => {
+      if (user?.displayName) {
+        return user.displayName.split(' ')[0];
+      }
+      if (user?.email) {
+        return user.email.split('@')[0];
+      }
+      return 'traveler';
+    };
+
     const welcomeMessage: Message = {
       role: 'assistant',
-      content: `🌟 Hello! I'm your AI Travel Guru! I'm here to help you discover amazing places, find great restaurants, translate languages, and guide you through your travel adventures.
+      content: `🌟 Hello! I'm your AI Travel Companion! I'm here to provide personalized travel assistance based on your preferences and location.
 
-${isAuthenticated && user ? `Welcome back, ${user.displayName?.split(' ')[0] || 'traveler'}!` : 'I can assist you with:'} 
+${isAuthenticated && user ? `Welcome back, ${getFirstName()}! I remember your preferences and will provide customized recommendations just for you.` : 'I can assist you with:'} 
 
-🗺️ **Location-aware guidance** - I know where you are
-🍽️ **Restaurant recommendations** - Local cuisine suggestions  
-🌍 **Language translation** - Communicate anywhere
-🎯 **Personalized excursions** - Based on your interests
-📍 **Real-time assistance** - While you're exploring
+🗺️ **Smart location guidance** - Context-aware suggestions
+🍽️ **Personalized dining** - Recommendations based on your taste  
+🌍 **Language assistance** - Translation with cultural context
+🎯 **Custom itineraries** - Tailored to your interests and travel style
+📍 **Adaptive learning** - I get smarter with each interaction
 
-What would you like to explore today?`,
+${isAuthenticated ? 'Based on your profile, I can provide more personalized assistance. ' : ''}What would you like to explore today?`,
       timestamp: new Date()
     };
     
