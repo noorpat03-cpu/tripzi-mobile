@@ -53,6 +53,17 @@ export function NavigationBanner() {
     }
   };
 
+  // Extract first name from displayName or email
+  const getFirstName = () => {
+    if (user?.displayName) {
+      return user.displayName.split(' ')[0];
+    }
+    if (user?.email) {
+      return user.email.split('@')[0];
+    }
+    return 'Traveler';
+  };
+
   const userInitials = user?.displayName 
     ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
     : user?.email ? user.email[0].toUpperCase()

@@ -31,8 +31,29 @@ export default function Profile() {
     );
   }
 
-  const userInitials = user.firstName && user.lastName 
-    ? `${user.firstName[0]}${user.lastName[0]}`
+  // Extract first name from displayName or email
+  const getFirstName = () => {
+    if (user.displayName) {
+      return user.displayName.split(' ')[0];
+    }
+    if (user.email) {
+      return user.email.split('@')[0];
+    }
+    return 'Traveler';
+  };
+
+  const getFullName = () => {
+    if (user.displayName) {
+      return user.displayName;
+    }
+    if (user.email) {
+      return user.email.split('@')[0];
+    }
+    return 'Travel Enthusiast';
+  };
+
+  const userInitials = user.displayName 
+    ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
     : user.email ? user.email[0].toUpperCase()
     : 'U';
 
@@ -60,7 +81,7 @@ export default function Profile() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <span className="text-slate-300">Welcome, {user.firstName || 'Traveler'}</span>
+              <span className="text-slate-300">Welcome, {getFirstName()}</span>
               <Button 
                 variant="outline"
                 size="sm"
@@ -80,21 +101,18 @@ export default function Profile() {
         <div className="mb-8">
           <div className="flex items-center space-x-6">
             <Avatar className="h-20 w-20">
-              <AvatarImage src={user.profileImageUrl || ''} />
+              <AvatarImage src={user.photoURL || ''} />
               <AvatarFallback className="bg-blue-600 text-white text-xl">
                 {userInitials}
               </AvatarFallback>
             </Avatar>
             <div>
               <h1 className="text-3xl font-bold text-white">
-                {user.firstName && user.lastName 
-                  ? `${user.firstName} ${user.lastName}`
-                  : user.email || 'Travel Enthusiast'
-                }
+                {getFullName()}
               </h1>
               <p className="text-slate-300">{user.email}</p>
               <Badge variant="secondary" className="mt-2">
-                Member since {new Date(user.createdAt).toLocaleDateString()}
+                Member since {new Date().toLocaleDateString()}
               </Badge>
             </div>
           </div>
