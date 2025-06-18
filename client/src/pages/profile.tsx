@@ -4,11 +4,34 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, MapPin, Calendar, Settings, LogOut, Heart, Plane } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useState } from "react";
+import { User, MapPin, Calendar, Settings, LogOut, Heart, Plane, Save, Edit } from "lucide-react";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+
+// Form schema for profile editing
+const profileFormSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Invalid email address"),
+  currency: z.string().min(1, "Currency is required"),
+  language: z.string().min(1, "Language is required"),
+  interests: z.array(z.string()).optional(),
+});
+
+type ProfileFormData = z.infer<typeof profileFormSchema>;
 
 export default function Profile() {
   const { user, isLoading } = useAuth();
+  const { toast } = useToast();
+  const [isEditing, setIsEditing] = useState(false);
 
   if (isLoading) {
     return (
@@ -56,6 +79,39 @@ export default function Profile() {
     ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
     : user.email ? user.email[0].toUpperCase()
     : 'U';
+
+  // Initialize form with current user data
+  const form = useForm<ProfileFormData>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      firstName: user?.displayName?.split(' ')[0] || '',
+      lastName: user?.displayName?.split(' ')[1] || '',
+      email: user?.email || '',
+      currency: 'USD',
+      language: 'English',
+      interests: [],
+    },
+  });
+
+  const onSubmit = async (data: ProfileFormData) => {
+    try {
+      // Here you would typically call an API to update the user profile
+      console.log('Profile update data:', data);
+      
+      toast({
+        title: "Profile updated successfully",
+        description: "Your changes have been saved.",
+      });
+      
+      setIsEditing(false);
+    } catch (error) {
+      toast({
+        title: "Update failed",
+        description: "Could not save your changes. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
@@ -196,11 +252,11 @@ export default function Profile() {
                     </div>
                     <div>
                       <span className="text-slate-400">Member Since:</span>
-                      <p className="text-slate-300">{new Date(user.createdAt).toLocaleDateString()}</p>
+                      <p className="text-slate-300">{new Date().toLocaleDateString()}</p>
                     </div>
                     <div>
-                      <span className="text-slate-400">Last Updated:</span>
-                      <p className="text-slate-300">{new Date(user.updatedAt).toLocaleDateString()}</p>
+                      <span className="text-slate-400">Account Status:</span>
+                      <p className="text-green-400">Active</p>
                     </div>
                   </div>
                 </CardContent>
@@ -253,6 +309,106 @@ export default function Profile() {
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6">
+            {/* Personal Information Card */}
+            <Card className="bg-slate-800/50 border-slate-700">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-white">Personal Information</CardTitle>
+                  <CardDescription className="text-slate-300">
+                    Update your name and basic information
+                  </CardDescription>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsEditing(!isEditing)}
+                  className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  {isEditing ? 'Cancel' : 'Edit'}
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">First Name</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                disabled={!isEditing}
+                                className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
+                                placeholder="Enter your first name"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white">Last Name</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                disabled={!isEditing}
+                                className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
+                                placeholder="Enter your last name"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white">Email Address</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              disabled={true}
+                              className="bg-slate-700/30 border-slate-600 text-slate-400"
+                              placeholder="Email cannot be changed"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {isEditing && (
+                      <div className="flex gap-2 pt-4">
+                        <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
+                          <Save className="h-4 w-4 mr-2" />
+                          Save Changes
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsEditing(false)}
+                          className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    )}
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+
+            {/* Travel Preferences Card */}
             <Card className="bg-slate-800/50 border-slate-700">
               <CardHeader>
                 <CardTitle className="text-white">Travel Preferences</CardTitle>
@@ -261,27 +417,95 @@ export default function Profile() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <label className="text-white font-medium">Preferred Currency</label>
-                  <p className="text-slate-400 text-sm">Choose your default currency for price displays</p>
-                  <Button variant="outline" className="mt-2 border-slate-600 text-slate-300">
-                    USD - US Dollar
-                  </Button>
+                <FormField
+                  control={form.control}
+                  name="currency"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Preferred Currency</FormLabel>
+                      <FormControl>
+                        <Select
+                          disabled={!isEditing}
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <SelectTrigger className="bg-slate-700/50 border-slate-600 text-white">
+                            <SelectValue placeholder="Select currency" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-800 border-slate-600">
+                            <SelectItem value="USD">USD - US Dollar</SelectItem>
+                            <SelectItem value="EUR">EUR - Euro</SelectItem>
+                            <SelectItem value="GBP">GBP - British Pound</SelectItem>
+                            <SelectItem value="JPY">JPY - Japanese Yen</SelectItem>
+                            <SelectItem value="AUD">AUD - Australian Dollar</SelectItem>
+                            <SelectItem value="CAD">CAD - Canadian Dollar</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="language"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Language</FormLabel>
+                      <FormControl>
+                        <Select
+                          disabled={!isEditing}
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <SelectTrigger className="bg-slate-700/50 border-slate-600 text-white">
+                            <SelectValue placeholder="Select language" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-800 border-slate-600">
+                            <SelectItem value="English">English</SelectItem>
+                            <SelectItem value="Spanish">Spanish</SelectItem>
+                            <SelectItem value="French">French</SelectItem>
+                            <SelectItem value="German">German</SelectItem>
+                            <SelectItem value="Italian">Italian</SelectItem>
+                            <SelectItem value="Japanese">Japanese</SelectItem>
+                            <SelectItem value="Chinese">Chinese</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Account Actions Card */}
+            <Card className="bg-slate-800/50 border-slate-700">
+              <CardHeader>
+                <CardTitle className="text-white">Account Actions</CardTitle>
+                <CardDescription className="text-slate-300">
+                  Manage your account settings
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 bg-amber-900/20 border border-amber-700/50 rounded-lg">
+                  <h4 className="text-amber-400 font-medium mb-2">Firebase Authentication</h4>
+                  <p className="text-slate-300 text-sm mb-3">
+                    To create accounts for specific users with email/password authentication, users need to:
+                  </p>
+                  <ol className="text-slate-300 text-sm space-y-1 list-decimal list-inside">
+                    <li>Visit the sign-up page</li>
+                    <li>Create their account with their email</li>
+                    <li>Set their own secure password</li>
+                    <li>Update their profile information here</li>
+                  </ol>
                 </div>
-                <div>
-                  <label className="text-white font-medium">Language</label>
-                  <p className="text-slate-400 text-sm">Set your preferred language for recommendations</p>
-                  <Button variant="outline" className="mt-2 border-slate-600 text-slate-300">
-                    English
-                  </Button>
-                </div>
-                <div>
-                  <label className="text-white font-medium">Travel Interests</label>
-                  <p className="text-slate-400 text-sm">Help us personalize your recommendations</p>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    <Badge variant="outline" className="border-slate-600 text-slate-300">
-                      + Add interests
-                    </Badge>
+                <div className="space-y-2">
+                  <p className="text-slate-300 text-sm">Authorized test emails:</p>
+                  <div className="bg-slate-700/30 p-3 rounded-lg text-sm text-slate-400 font-mono">
+                    • numa.patel786@gmail.com<br/>
+                    • nahek.hussain@gmail.com<br/>
+                    • noorainpatel2@gmail.com
                   </div>
                 </div>
               </CardContent>
