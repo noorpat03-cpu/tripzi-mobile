@@ -277,10 +277,40 @@ export default function AuthPage() {
           </CardHeader>
           <CardContent>
             {/* Quick Test Account */}
+            <div className="p-4 bg-red-900/30 border border-red-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-red-300 mb-2">Firebase Domain Authorization Required</h3>
+              <p className="text-xs text-red-200 mb-3">
+                Current domain needs authorization for password reset and Google OAuth:
+              </p>
+              <div className="bg-red-800/30 p-2 rounded text-xs text-red-200 mb-3">
+                <strong>Domain to add:</strong> {window.location.hostname}
+              </div>
+              <div className="space-y-2 text-xs text-red-200">
+                <p>1. Go to Firebase console → Authentication → Settings</p>
+                <p>2. Scroll to "Authorized domains"</p>
+                <p>3. Click "Add domain" and paste the domain above</p>
+                <p>4. Save changes and try password reset again</p>
+              </div>
+              <div className="flex gap-2 mt-3">
+                <Button
+                  onClick={() => navigator.clipboard.writeText(window.location.hostname)}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-xs"
+                >
+                  Copy Domain
+                </Button>
+                <Button
+                  onClick={() => window.open('https://console.firebase.google.com/project/purvice-travel/authentication/settings', '_blank')}
+                  className="flex-1 bg-red-700 hover:bg-red-800 text-xs"
+                >
+                  Open Firebase
+                </Button>
+              </div>
+            </div>
+
             <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-lg mb-6">
-              <h3 className="text-sm font-medium text-green-300 mb-2">Password Reset Available</h3>
+              <h3 className="text-sm font-medium text-green-300 mb-2">Password Reset (After Domain Authorization)</h3>
               <p className="text-xs text-green-200 mb-3">
-                Forgot your password? Reset it for your original account:
+                Reset password for your original account:
               </p>
               <div className="flex gap-2">
                 <Input
@@ -300,6 +330,61 @@ export default function AuthPage() {
               </div>
             </div>
             
+            <div className="p-4 bg-purple-900/30 border border-purple-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-purple-300 mb-2">Create New Personal Account</h3>
+              <p className="text-xs text-purple-200 mb-3">
+                Alternative: Create a fresh account with a known password
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  onClick={async () => {
+                    setLoading(true);
+                    try {
+                      const newEmail = 'noor.personal@purvice.travel';
+                      await createAccountWithEmail(newEmail, 'NewPassword2025!');
+                      setEmail(newEmail);
+                      setPassword('NewPassword2025!');
+                      toast({
+                        title: "Personal account created",
+                        description: "Account ready to use with known credentials",
+                      });
+                    } catch (error: any) {
+                      if (error.code === 'auth/email-already-in-use') {
+                        setEmail('noor.personal@purvice.travel');
+                        setPassword('NewPassword2025!');
+                        toast({
+                          title: "Account exists",
+                          description: "Use existing credentials to sign in",
+                        });
+                      } else {
+                        toast({
+                          title: "Error",
+                          description: error.message,
+                          variant: "destructive",
+                        });
+                      }
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                  className="bg-purple-600 hover:bg-purple-700 text-xs"
+                  disabled={loading}
+                >
+                  Create Personal Account
+                </Button>
+                <Button
+                  onClick={() => {
+                    setEmail('noor.personal@purvice.travel');
+                    setPassword('NewPassword2025!');
+                  }}
+                  variant="outline"
+                  className="text-xs"
+                >
+                  Fill Form
+                </Button>
+              </div>
+            </div>
+
             <div className="p-4 bg-blue-900/30 border border-blue-500/30 rounded-lg mb-6">
               <h3 className="text-sm font-medium text-blue-300 mb-2">Demo Access</h3>
               <p className="text-xs text-blue-200 mb-3">

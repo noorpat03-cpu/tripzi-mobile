@@ -1,0 +1,35 @@
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. auth
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+Cookie “_ga” has been rejected for invalid domain. auth
+🔄 Starting password reset... index-DMm8GBab.js:2430:4181
+Email: noorpat01@gmail.com index-DMm8GBab.js:2430:4226
+Auth instance: true index-DMm8GBab.js:2430:4250
+❌ Password reset failed: FirebaseError: Firebase: Domain not allowlisted by project (auth/unauthorized-continue-uri).
+    NT https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:945
+    _T https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:1050
+index-DMm8GBab.js:2430:4441
+Error details: 
+Object { code: "auth/unauthorized-continue-uri", message: "Firebase: Domain not allowlisted by project (auth/unauthorized-continue-uri)." }
+index-DMm8GBab.js:2430:4485
+Password reset error: FirebaseError: Firebase: Domain not allowlisted by project (auth/unauthorized-continue-uri).
+    NT https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:945
+    _T https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:1050
+index-DMm8GBab.js:2655:4993
+🔄 Starting password reset... index-DMm8GBab.js:2430:4181
+Email: noorpat01@gmail.com index-DMm8GBab.js:2430:4226
+Auth instance: true index-DMm8GBab.js:2430:4250
+❌ Password reset failed: FirebaseError: Firebase: Domain not allowlisted by project (auth/unauthorized-continue-uri).
+    NT https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:945
+    _T https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:1050
+index-DMm8GBab.js:2430:4441
+Error details: 
+Object { code: "auth/unauthorized-continue-uri", message: "Firebase: Domain not allowlisted by project (auth/unauthorized-continue-uri)." }
+index-DMm8GBab.js:2430:4485
+Password reset error: FirebaseError: Firebase: Domain not allowlisted by project (auth/unauthorized-continue-uri).
+    NT https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:945
+    _T https://12bfc53a-1781-4807-9051-3e538b3fde2c.riker.prod.repl.run/assets/index-DMm8GBab.js:1050
+index-DMm8GBab.js:2655:4993
+
+​
+

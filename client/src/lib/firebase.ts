@@ -198,12 +198,11 @@ export const resetPassword = async (email: string) => {
   console.log('🔄 Starting password reset...');
   console.log('Email:', email);
   console.log('Auth instance:', !!auth);
+  console.log('Current domain:', window.location.hostname);
   
   try {
-    await sendPasswordResetEmail(auth, email, {
-      url: window.location.origin + '/auth',
-      handleCodeInApp: false
-    });
+    // Use simple reset without continue URL to avoid domain authorization issues
+    await sendPasswordResetEmail(auth, email);
     console.log('✅ Password reset email sent successfully');
     return true;
   } catch (error: any) {
@@ -212,6 +211,16 @@ export const resetPassword = async (email: string) => {
       code: error.code,
       message: error.message
     });
+    
+    // Handle specific domain authorization error
+    if (error.code === 'auth/unauthorized-continue-uri') {
+      throw new Error(`Domain authorization required. Add ${window.location.hostname} to Firebase console → Authentication → Settings → Authorized domains, then try again.`);
+    } else if (error.code === 'auth/user-not-found') {
+      throw new Error('No account found with this email address.');
+    } else if (error.code === 'auth/invalid-email') {
+      throw new Error('Invalid email address format.');
+    }
+    
     throw error;
   }
 };
