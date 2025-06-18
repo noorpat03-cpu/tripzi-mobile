@@ -55,7 +55,14 @@ export default function AITravelGuru() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechEnabled, setSpeechEnabled] = useState(true);
+  const [speechEnabled, setSpeechEnabled] = useState(() => {
+    // Initialize from localStorage if available
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('aiCompanionVoiceEnabled');
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
   const { user, isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -326,9 +333,16 @@ What's on your travel mind today? Where are you headed or what would you like to
   const startListening = () => {
     if (recognitionRef.current && !isListening) {
       try {
+        // Stop any ongoing speech before listening
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          setIsSpeaking(false);
+        }
         recognitionRef.current.start();
+        console.log('🎤 Listening started');
       } catch (error) {
-        console.log('Speech recognition not available');
+        console.error('Speech recognition error:', error);
+        setIsListening(false);
       }
     }
   };
@@ -336,6 +350,8 @@ What's on your travel mind today? Where are you headed or what would you like to
   const stopListening = () => {
     if (recognitionRef.current && isListening) {
       recognitionRef.current.stop();
+      setIsListening(false);
+      console.log('🔇 Listening stopped');
     }
   };
 
@@ -401,11 +417,21 @@ What's on your travel mind today? Where are you headed or what would you like to
   };
 
   const toggleSpeech = () => {
-    setSpeechEnabled(!speechEnabled);
+    const newState = !speechEnabled;
+    setSpeechEnabled(newState);
+    
+    // Save to localStorage
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('aiCompanionVoiceEnabled', JSON.stringify(newState));
+    }
+    
+    // Stop any current speech
     if (isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
     }
+    
+    console.log('Voice toggle:', newState ? 'ENABLED' : 'DISABLED');
   };
 
   const stopSpeaking = () => {
@@ -557,8 +583,36 @@ What's on your travel mind today? Where are you headed or what would you like to
             )}
 
             {/* Voice Controls */}
-            <div className="flex justify-center items-center p-2 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex space-x-2">
+            <div className="p-3 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+              {/* Voice Status Bar */}
+              <div className="mb-2 p-2 bg-white dark:bg-gray-900 rounded border">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium">Voice Status:</span>
+                  <div className="flex items-center space-x-2">
+                    {isSpeaking && (
+                      <span className="text-blue-600 flex items-center">
+                        <div className="w-1 h-1 bg-blue-500 rounded-full mr-1 animate-pulse"></div>
+                        Speaking
+                      </span>
+                    )}
+                    {isListening && (
+                      <span className="text-red-600 flex items-center">
+                        <div className="w-1 h-1 bg-red-500 rounded-full mr-1 animate-pulse"></div>
+                        Listening
+                      </span>
+                    )}
+                    <span className={`px-2 py-1 rounded text-xs font-medium ${
+                      speechEnabled 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-gray-100 text-gray-500'
+                    }`}>
+                      {speechEnabled ? 'Voice ON' : 'Voice OFF'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center space-x-2">
                 <Button
                   size="sm"
                   variant={isListening ? "default" : "outline"}
@@ -572,12 +626,16 @@ What's on your travel mind today? Where are you headed or what would you like to
                 
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant={speechEnabled ? "default" : "outline"}
                   onClick={toggleSpeech}
-                  className={`${speechEnabled ? 'bg-blue-50 border-blue-200 text-blue-700' : 'opacity-50'}`}
+                  className={`transition-all duration-200 ${
+                    speechEnabled 
+                      ? 'bg-green-500 hover:bg-green-600 text-white border-green-500' 
+                      : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
+                  }`}
                 >
                   {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-                  <span className="text-xs ml-1">{speechEnabled ? 'Voice ON' : 'Voice OFF'}</span>
+                  <span className="text-xs ml-1">{speechEnabled ? 'ON' : 'OFF'}</span>
                 </Button>
 
                 <Button
