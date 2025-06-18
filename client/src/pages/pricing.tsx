@@ -22,11 +22,13 @@ import {
 import { Link } from "wouter";
 import PurviceLogo from "@/components/purvice-logo";
 import { useToast } from "@/hooks/use-toast";
+import { StripeCheckout } from "@/components/stripe-checkout";
 
 const plans = [
   {
     name: "Explorer",
     price: "Free",
+    priceId: null,
     description: "Perfect for casual travelers",
     features: [
       { name: "Browse 80+ destinations", included: true, icon: <MapPin className="h-4 w-4" /> },
@@ -49,6 +51,7 @@ const plans = [
     name: "Traveler",
     price: "$9.99",
     period: "/month",
+    priceId: "price_1QUxrI3gFmC7vFx7Y7F8nQhE", // Monthly Traveler plan
     description: "For frequent travelers who need more",
     features: [
       { name: "Everything in Explorer", included: true, icon: <Check className="h-4 w-4" /> },
@@ -70,6 +73,7 @@ const plans = [
     name: "Explorer Pro",
     price: "$19.99",
     period: "/month",
+    priceId: "price_1QUxrM3gFmC7vFx7KJH4jQ8N", // Monthly Pro plan
     description: "Ultimate travel planning experience",
     features: [
       { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" /> },
@@ -239,12 +243,23 @@ export default function PricingPage() {
                 </ul>
                 
                 <div className="pt-6">
-                  <Button 
-                    onClick={() => handlePlanSelection(plan.name)}
-                    className={`w-full ${plan.buttonClass} text-white`}
-                  >
-                    {plan.buttonText}
-                  </Button>
+                  {plan.priceId ? (
+                    <StripeCheckout
+                      planName={plan.name}
+                      priceId={plan.priceId}
+                      billingCycle={billingCycle}
+                      className={`w-full ${plan.buttonClass} text-white`}
+                    >
+                      {plan.buttonText}
+                    </StripeCheckout>
+                  ) : (
+                    <Button 
+                      onClick={() => handlePlanSelection(plan.name)}
+                      className={`w-full ${plan.buttonClass} text-white`}
+                    >
+                      {plan.buttonText}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

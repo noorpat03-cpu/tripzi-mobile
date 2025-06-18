@@ -1594,6 +1594,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount affiliate tracking routes
   app.use(affiliateTracking);
 
+  // Register subscription routes
+  registerSubscriptionRoutes(app);
+
   const httpServer = createServer(app);
   return httpServer;
 }
