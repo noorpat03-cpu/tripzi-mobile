@@ -436,7 +436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Subscription Management API
   app.get("/api/auth/subscription", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as any)?.claims?.sub;
       const subscriptionStatus = await subscriptionService.getSubscriptionStatus(userId);
       res.json(subscriptionStatus);
     } catch (error) {
