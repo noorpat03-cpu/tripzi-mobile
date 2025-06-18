@@ -1,0 +1,26 @@
+Current URL: https://a8317c22-1b10-4050-89ab-82e08c59f84d.riker.prod.repl.run/auth index-CB1xwbqn.js:2430:3456
+Auth state before getRedirectResult: null index-CB1xwbqn.js:2430:3505
+🔥 Auth state changed: User logged out 2 index-CB1xwbqn.js:2430:5491
+Redirect result: null index-CB1xwbqn.js:2430:3596
+No redirect result found index-CB1xwbqn.js:2430:3866
+Current auth user after check: null index-CB1xwbqn.js:2430:3906
+Redirect result: null index-CB1xwbqn.js:2430:3596
+No redirect result found index-CB1xwbqn.js:2430:3866
+Current auth user after check: null index-CB1xwbqn.js:2430:3906
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. auth
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+Cookie “_ga” has been rejected for invalid domain. auth
+Google sign-in button clicked index-CB1xwbqn.js:2655:3042
+Starting Google authentication... index-CB1xwbqn.js:2430:2248
+Domain: a8317c22-1b10-4050-89ab-82e08c59f84d.riker.prod.repl.run index-CB1xwbqn.js:2430:2297
+Initiating Google popup... index-CB1xwbqn.js:2430:2465
+Partitioned cookie or storage access was provided to “https://purvice-travel.firebaseapp.com/__/auth/iframe?apiKey=AIzaSyC9ft15gKu4kS7t_hfuiU-ZMwvF02hobFA&appName=%5BDEFAULT%5D&v=11.9.0&eid=p&usegapi=1&jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.nJpyt-fjzo8.O%2Fd%3D1%2Frs%3DAHpOoo9fTqXSCmwMDsu9FH68l5KSqr6MBg%2Fm%3D__features__#id=I0_1750270124885&_gfid=I0_1750270124885&parent=https%3A%2F%2Fa8317c22-1b10-4050-89ab-82e08c59f84d.riker.prod.repl.run&pfname=&rpctoken=34622850” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+iframe.js:306:226
+Google authentication failed: auth/unauthorized-domain Firebase: Error (auth/unauthorized-domain). index-CB1xwbqn.js:2430:2697
+Uncaught (in promise) Error: This domain is not authorized. Please contact support.
+    CZ https://a8317c22-1b10-4050-89ab-82e08c59f84d.riker.prod.repl.run/assets/index-CB1xwbqn.js:2430
+index-CB1xwbqn.js:2430:2977
+Info: The current domain is not authorized for OAuth operations. This will prevent signInWithPopup, signInWithRedirect, linkWithPopup and linkWithRedirect from working. Add your domain (a8317c22-1b10-4050-89ab-82e08c59f84d.riker.prod.repl.run) to the OAuth redirect domains list in the Firebase console -> Authentication -> Settings -> Authorized domains tab. iframe.js:310:475
+
+​
