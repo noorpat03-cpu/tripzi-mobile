@@ -40,16 +40,33 @@ export async function sendTravelPlanEmail(recipientEmail: string, content: strin
 `;
 
   try {
-    await mailService.send({
+    const msg = {
       to: recipientEmail,
-      from: 'support@purvice.com', // Using verified alias email
+      from: {
+        email: 'support@purvice.com',
+        name: 'Support'
+      },
       subject: subject,
       html: emailContent,
       text: content // Plain text fallback
-    });
+    };
+    
+    console.log('Sending email with config:', JSON.stringify(msg, null, 2));
+    await mailService.send(msg);
     return true;
   } catch (error) {
-    console.error('SendGrid email error:', error);
+    console.error('SendGrid email error details:', {
+      code: error.code,
+      message: error.message,
+      response: error.response?.body,
+      fullError: JSON.stringify(error, null, 2)
+    });
+    
+    // Extract more specific error information
+    if (error.response?.body?.errors) {
+      console.error('SendGrid specific errors:', error.response.body.errors);
+    }
+    
     throw error; // Re-throw to get more details in the frontend
   }
 }
