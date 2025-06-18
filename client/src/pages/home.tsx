@@ -19,7 +19,6 @@ import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
 import AITravelGuru from "@/components/ai-travel-guru";
-import { NavigationBanner } from "@/components/NavigationBanner";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
@@ -49,8 +48,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
-      <NavigationBanner />
-
       {/* Main Content */}
       <div className="container mx-auto px-2 sm:px-4 py-4">
         {/* Personalized Welcome for Authenticated Users */}
