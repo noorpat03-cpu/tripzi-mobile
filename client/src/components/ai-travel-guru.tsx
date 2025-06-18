@@ -142,18 +142,27 @@ export default function AITravelGuru() {
             
             setUserLocation(locationData);
             
-            // Notify guru about location
-            if (messages.length > 0) {
-              sendLocationUpdate(locationData);
-            }
+            // Always notify guru about location when detected
+            sendLocationUpdate(locationData);
           } catch (error) {
             console.log("Could not get location details");
           }
         },
         (error) => {
           console.log("Location access denied");
+          // Show a friendly message about location access
+          if (messages.length > 0) {
+            const locationMessage: Message = {
+              role: 'assistant',
+              content: "I'd love to give you location-specific recommendations! Feel free to tell me where you are or what city you're exploring, and I can help you find the best spots around there.",
+              timestamp: new Date()
+            };
+            setMessages(prev => [...prev, locationMessage]);
+          }
         }
       );
+    } else {
+      console.log("Geolocation not supported");
     }
   };
 
@@ -181,22 +190,16 @@ export default function AITravelGuru() {
       if (user?.email) {
         return user.email.split('@')[0];
       }
-      return 'traveler';
+      return 'friend';
     };
 
     const welcomeMessage: Message = {
       role: 'assistant',
-      content: `🌟 Hello! I'm your AI Travel Companion! I'm here to provide personalized travel assistance based on your preferences and location.
+      content: `Hey there! I'm your travel companion and I'm excited to help you explore! ${isAuthenticated && user ? `Great to see you again, ${getFirstName()}!` : ''}
 
-${isAuthenticated && user ? `Welcome back, ${getFirstName()}! I remember your preferences and will provide customized recommendations just for you.` : 'I can assist you with:'} 
+I'm here to chat about travel, share recommendations, and help you discover amazing places. Whether you're looking for restaurants, attractions, or just want to know what's happening around you - I've got you covered!
 
-🗺️ **Smart location guidance** - Context-aware suggestions
-🍽️ **Personalized dining** - Recommendations based on your taste  
-🌍 **Language assistance** - Translation with cultural context
-🎯 **Custom itineraries** - Tailored to your interests and travel style
-📍 **Adaptive learning** - I get smarter with each interaction
-
-${isAuthenticated ? 'Based on your profile, I can provide more personalized assistance. ' : ''}What would you like to explore today?`,
+What's on your travel mind today? Where are you headed or what would you like to explore?`,
       timestamp: new Date()
     };
     
