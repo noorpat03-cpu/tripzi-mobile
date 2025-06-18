@@ -70,24 +70,42 @@ export const signInWithApple = () => {
 // Handle redirect result
 export const handleRedirectResult = async () => {
   try {
-    console.log('Checking for redirect result...');
+    console.log('=== CHECKING REDIRECT RESULT ===');
+    console.log('Current URL:', window.location.href);
+    console.log('Auth state before getRedirectResult:', auth.currentUser);
+    
     const result = await getRedirectResult(auth);
+    console.log('Redirect result:', result);
+    
     if (result && result.user) {
-      console.log('Authentication successful:', result.user.email);
-      // Redirect to home page after successful authentication
-      window.location.href = '/';
+      console.log('✅ Authentication successful!');
+      console.log('User email:', result.user.email);
+      console.log('User displayName:', result.user.displayName);
+      console.log('User photoURL:', result.user.photoURL);
+      console.log('User ID:', result.user.uid);
+      
+      // Don't redirect immediately, let the auth state change handle it
       return result;
     } else {
       console.log('No redirect result found');
+      console.log('Current auth user after check:', auth.currentUser);
     }
   } catch (error: any) {
-    console.error('Authentication error:', error);
+    console.error('❌ Authentication error:', error);
     console.error('Error code:', error.code);
     console.error('Error message:', error.message);
+    console.error('Error details:', error);
+    
     if (error.code === 'auth/unauthorized-domain') {
-      console.error('Domain still not authorized. Current domain:', window.location.hostname);
+      console.error('Domain not authorized. Current domain:', window.location.hostname);
+    } else if (error.code === 'auth/popup-blocked') {
+      console.error('Popup was blocked by browser');
+    } else if (error.code === 'auth/cancelled-popup-request') {
+      console.error('Popup request was cancelled');
     }
-    throw error;
+    
+    // Don't throw error, just log it to prevent app crashes
+    return null;
   }
 };
 
