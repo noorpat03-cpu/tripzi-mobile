@@ -77,11 +77,9 @@ const plans = [
       { name: "Advanced AI planning", included: true, icon: <Zap className="h-4 w-4" /> },
       { name: "Unlimited booking imports", included: true, icon: <Plane className="h-4 w-4" /> },
       { name: "Custom trip templates", included: true, icon: <Crown className="h-4 w-4" /> },
-      { name: "API access", included: true, icon: <Globe className="h-4 w-4" /> },
-      { name: "White-label options", included: true, icon: <Star className="h-4 w-4" /> },
+      { name: "Priority customer support", included: true, icon: <Star className="h-4 w-4" /> },
       { name: "Early access to features", included: true, icon: <Zap className="h-4 w-4" /> },
-      { name: "Revenue sharing program", included: true, icon: <Star className="h-4 w-4" /> },
-      { name: "Custom integrations", included: true, icon: <Crown className="h-4 w-4" /> }
+      { name: "Advanced analytics", included: true, icon: <Globe className="h-4 w-4" /> }
     ],
     buttonText: "Go Pro",
     buttonClass: "bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700",
