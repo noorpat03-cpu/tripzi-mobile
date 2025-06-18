@@ -1,0 +1,129 @@
+=== EMAIL SIGN IN ATTEMPT === index-DPJbHkEA.js:2640:3069
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2640:3114
+Password length: 11 index-DPJbHkEA.js:2640:3138
+Calling signInWithEmail... index-DPJbHkEA.js:2640:3311
+🔐 Starting email sign-in... index-DPJbHkEA.js:2415:3284
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2415:3328
+Auth instance ready: true index-DPJbHkEA.js:2415:3352
+❌ Email sign-in failed: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Wi https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2415:3580
+Error details: 
+Object { code: "auth/invalid-credential", message: "Firebase: Error (auth/invalid-credential)." }
+index-DPJbHkEA.js:2415:3623
+Email sign-in error: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Wi https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2640:3546
+Error code: auth/invalid-credential index-DPJbHkEA.js:2640:3586
+Error message: Firebase: Error (auth/invalid-credential). index-DPJbHkEA.js:2640:3622
+=== CREATE ACCOUNT ATTEMPT === index-DPJbHkEA.js:2640:4074
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2640:4120
+Password length: 11 index-DPJbHkEA.js:2640:4144
+Confirm password length: 11 index-DPJbHkEA.js:2640:4185
+Calling createAccountWithEmail... index-DPJbHkEA.js:2640:4503
+📝 Starting account creation... index-DPJbHkEA.js:2415:3707
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2415:3754
+Password length: 11 index-DPJbHkEA.js:2415:3778
+Auth instance ready: true index-DPJbHkEA.js:2415:3819
+❌ Account creation failed: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2415:4054
+Error details: 
+Object { code: "auth/email-already-in-use", message: "Firebase: Error (auth/email-already-in-use)." }
+index-DPJbHkEA.js:2415:4100
+Account creation error: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2640:4760
+Error code: auth/email-already-in-use index-DPJbHkEA.js:2640:4803
+Error message: Firebase: Error (auth/email-already-in-use). index-DPJbHkEA.js:2640:4839
+=== CREATE ACCOUNT ATTEMPT === index-DPJbHkEA.js:2640:4074
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2640:4120
+Password length: 11 index-DPJbHkEA.js:2640:4144
+Confirm password length: 11 index-DPJbHkEA.js:2640:4185
+Calling createAccountWithEmail... index-DPJbHkEA.js:2640:4503
+📝 Starting account creation... index-DPJbHkEA.js:2415:3707
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2415:3754
+Password length: 11 index-DPJbHkEA.js:2415:3778
+Auth instance ready: true index-DPJbHkEA.js:2415:3819
+❌ Account creation failed: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2415:4054
+Error details: 
+Object { code: "auth/email-already-in-use", message: "Firebase: Error (auth/email-already-in-use)." }
+index-DPJbHkEA.js:2415:4100
+Account creation error: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2640:4760
+Error code: auth/email-already-in-use index-DPJbHkEA.js:2640:4803
+Error message: Firebase: Error (auth/email-already-in-use). index-DPJbHkEA.js:2640:4839
+=== CREATE ACCOUNT ATTEMPT === index-DPJbHkEA.js:2640:4074
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2640:4120
+Password length: 11 index-DPJbHkEA.js:2640:4144
+Confirm password length: 11 index-DPJbHkEA.js:2640:4185
+Calling createAccountWithEmail... index-DPJbHkEA.js:2640:4503
+📝 Starting account creation... index-DPJbHkEA.js:2415:3707
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2415:3754
+Password length: 11 index-DPJbHkEA.js:2415:3778
+Auth instance ready: true index-DPJbHkEA.js:2415:3819
+❌ Account creation failed: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2415:4054
+Error details: 
+Object { code: "auth/email-already-in-use", message: "Firebase: Error (auth/email-already-in-use)." }
+index-DPJbHkEA.js:2415:4100
+Account creation error: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2640:4760
+Error code: auth/email-already-in-use index-DPJbHkEA.js:2640:4803
+Error message: Firebase: Error (auth/email-already-in-use). index-DPJbHkEA.js:2640:4839
+=== CREATE ACCOUNT ATTEMPT === index-DPJbHkEA.js:2640:4074
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2640:4120
+Password length: 11 index-DPJbHkEA.js:2640:4144
+Confirm password length: 11 index-DPJbHkEA.js:2640:4185
+Calling createAccountWithEmail... index-DPJbHkEA.js:2640:4503
+📝 Starting account creation... index-DPJbHkEA.js:2415:3707
+Email: noorpat01@gmail.com index-DPJbHkEA.js:2415:3754
+Password length: 11 index-DPJbHkEA.js:2415:3778
+Auth instance ready: true index-DPJbHkEA.js:2415:3819
+❌ Account creation failed: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2415:4054
+Error details: 
+Object { code: "auth/email-already-in-use", message: "Firebase: Error (auth/email-already-in-use)." }
+index-DPJbHkEA.js:2415:4100
+Account creation error: FirebaseError: Firebase: Error (auth/email-already-in-use).
+    cb https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    _a https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:945
+    Mg https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+    ST https://db264a01-1770-4039-8d93-8793f963848d.riker.prod.repl.run/assets/index-DPJbHkEA.js:1050
+index-DPJbHkEA.js:2640:4760
+Error code: auth/email-already-in-use index-DPJbHkEA.js:2640:4803
+Error message: Firebase: Error (auth/email-already-in-use). index-DPJbHkEA.js:2640:4839
+
+​
+

@@ -13,7 +13,8 @@ import {
   signInWithApple, 
   handleRedirectResult,
   signInWithEmail,
-  createAccountWithEmail
+  createAccountWithEmail,
+  resetPassword
 } from "@/lib/firebase";
 
 export default function AuthPage() {
@@ -22,6 +23,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { toast } = useToast();
 
   // Handle redirect result when user returns from Google/Apple sign-in
@@ -103,6 +105,44 @@ export default function AuthPage() {
       
       toast({
         title: "Sign-in failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({
+        title: "Email required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await resetPassword(email);
+      toast({
+        title: "Password reset sent",
+        description: "Check your email for password reset instructions.",
+      });
+      setShowForgotPassword(false);
+    } catch (error: any) {
+      console.error('Password reset error:', error);
+      let errorMessage = error.message;
+      if (error.code === 'auth/user-not-found') {
+        errorMessage = "No account found with this email address.";
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = "Invalid email address.";
+      }
+      
+      toast({
+        title: "Password reset failed",
         description: errorMessage,
         variant: "destructive",
       });
@@ -351,6 +391,56 @@ export default function AuthPage() {
                     <LogIn className="h-4 w-4 mr-2" />
                     Sign In
                   </Button>
+                  
+                  {/* Forgot Password Link */}
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotPassword(!showForgotPassword)}
+                      className="text-sm text-slate-400 hover:text-slate-300 underline"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                  
+                  {/* Password Reset Form */}
+                  {showForgotPassword && (
+                    <div className="bg-slate-800 border border-slate-600 rounded-lg p-4">
+                      <form onSubmit={handleForgotPassword} className="space-y-3">
+                        <div>
+                          <Label className="text-slate-300 text-sm">Reset Password</Label>
+                          <p className="text-xs text-slate-400 mb-2">Enter your email to receive reset instructions</p>
+                          <Input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Your email address"
+                            className="bg-slate-700 border-slate-500 text-white placeholder:text-slate-400"
+                            required
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            type="submit"
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700"
+                            disabled={loading}
+                          >
+                            Send Reset Email
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="border-slate-500 text-slate-300"
+                            onClick={() => setShowForgotPassword(false)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    </div>
+                  )}
                 </form>
               </TabsContent>
 
