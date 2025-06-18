@@ -431,6 +431,14 @@ What's on your travel mind today? Where are you headed or what would you like to
       setIsSpeaking(false);
     }
     
+    // Test speech when enabling voice
+    if (newState) {
+      console.log('Voice enabled - testing speech');
+      setTimeout(() => {
+        speakMessage("Voice enabled! I can now speak my responses to you.");
+      }, 500);
+    }
+    
     console.log('Voice toggle:', newState ? 'ENABLED' : 'DISABLED');
   };
 
