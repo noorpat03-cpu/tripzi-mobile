@@ -34,22 +34,39 @@ export const auth = getAuth(app);
 
 // Google Sign-In
 export const signInWithGoogle = () => {
-  console.log('Starting Google sign-in...');
+  console.log('🔍 Starting Google sign-in...');
   console.log('Current domain:', window.location.hostname);
+  console.log('Auth instance:', auth);
+  console.log('Firebase config loaded:', !!auth.app);
+  
   try {
     const provider = new GoogleAuthProvider();
     provider.addScope('email');
     provider.addScope('profile');
-    provider.addScope('https://www.googleapis.com/auth/drive.file');
-    provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
-    console.log('Calling signInWithRedirect...');
+    
+    // Remove potentially problematic scopes
+    // provider.addScope('https://www.googleapis.com/auth/drive.file');
+    // provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
+    
+    console.log('Provider configured:', provider);
+    console.log('🚀 Calling signInWithRedirect...');
+    
     signInWithRedirect(auth, provider);
+    console.log('✅ signInWithRedirect called successfully');
+    
   } catch (error: any) {
-    console.error('Error in signInWithGoogle:', error);
+    console.error('❌ Error in signInWithGoogle:', error);
+    console.error('Error details:', {
+      code: error.code,
+      message: error.message,
+      stack: error.stack
+    });
+    
     if (error.code === 'auth/unauthorized-domain') {
       console.error('Domain not authorized. Current domain:', window.location.hostname);
       console.error('Please add this domain to Firebase authorized domains');
     }
+    throw error;
   }
 };
 
@@ -110,11 +127,54 @@ export const handleRedirectResult = async () => {
 };
 
 // Email authentication
-export const signInWithEmail = (email: string, password: string) => 
-  signInWithEmailAndPassword(auth, email, password);
+export const signInWithEmail = async (email: string, password: string) => {
+  console.log('🔐 Starting email sign-in...');
+  console.log('Email:', email);
+  console.log('Auth instance ready:', !!auth);
+  
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    console.log('✅ Email sign-in successful');
+    console.log('User:', {
+      uid: result.user.uid,
+      email: result.user.email,
+      emailVerified: result.user.emailVerified
+    });
+    return result;
+  } catch (error: any) {
+    console.error('❌ Email sign-in failed:', error);
+    console.error('Error details:', {
+      code: error.code,
+      message: error.message
+    });
+    throw error;
+  }
+};
 
-export const createAccountWithEmail = (email: string, password: string) =>
-  createUserWithEmailAndPassword(auth, email, password);
+export const createAccountWithEmail = async (email: string, password: string) => {
+  console.log('📝 Starting account creation...');
+  console.log('Email:', email);
+  console.log('Password length:', password.length);
+  console.log('Auth instance ready:', !!auth);
+  
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    console.log('✅ Account creation successful');
+    console.log('New user:', {
+      uid: result.user.uid,
+      email: result.user.email,
+      emailVerified: result.user.emailVerified
+    });
+    return result;
+  } catch (error: any) {
+    console.error('❌ Account creation failed:', error);
+    console.error('Error details:', {
+      code: error.code,
+      message: error.message
+    });
+    throw error;
+  }
+};
 
 export const resetPassword = (email: string) =>
   sendPasswordResetEmail(auth, email);
