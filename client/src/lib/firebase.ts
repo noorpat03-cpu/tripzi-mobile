@@ -33,14 +33,59 @@ const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 export const auth = getAuth(app);
 
-// Google Sign-In - simplified approach focusing on email auth
+// Google Sign-In with enhanced error handling
 export const signInWithGoogle = async () => {
-  console.log('Google sign-in attempted');
-  console.log('Current domain:', window.location.hostname);
+  console.log('🚀 Initiating Google authentication...');
+  console.log('Domain:', window.location.hostname);
+  console.log('Full URL:', window.location.href);
   
-  // Due to Replit's dynamic domain changes, OAuth is unreliable
-  // Recommend email authentication instead
-  throw new Error('Google sign-in is temporarily unavailable due to dynamic domain changes. Please use email authentication instead.');
+  const provider = new GoogleAuthProvider();
+  provider.addScope('email');
+  provider.addScope('profile');
+  
+  // Enhanced custom parameters
+  provider.setCustomParameters({
+    prompt: 'select_account',
+    access_type: 'online'
+  });
+  
+  try {
+    console.log('✅ Attempting popup authentication...');
+    
+    const result = await signInWithPopup(auth, provider);
+    
+    console.log('✅ Google authentication successful');
+    console.log('User data:', {
+      uid: result.user.uid,
+      email: result.user.email,
+      displayName: result.user.displayName,
+      photoURL: result.user.photoURL
+    });
+    
+    return result;
+    
+  } catch (error: any) {
+    console.error('❌ Google authentication error:', {
+      code: error.code,
+      message: error.message,
+      stack: error.stack
+    });
+    
+    // Enhanced error handling with specific messages
+    if (error.code === 'auth/popup-blocked') {
+      throw new Error('Browser blocked the authentication popup. Please allow popups and try again.');
+    } else if (error.code === 'auth/popup-closed-by-user') {
+      throw new Error('Authentication cancelled. Please try again.');
+    } else if (error.code === 'auth/unauthorized-domain') {
+      throw new Error(`Domain "${window.location.hostname}" is not authorized for Google authentication. Please add it to Firebase console.`);
+    } else if (error.code === 'auth/operation-not-allowed') {
+      throw new Error('Google sign-in is not enabled. Please contact support.');
+    } else if (error.code === 'auth/cancelled-popup-request') {
+      throw new Error('Another authentication is in progress. Please wait and try again.');
+    }
+    
+    throw new Error(`Authentication failed: ${error.message || 'Unknown error'}`);
+  }
 };
 
 // Apple Sign-In
