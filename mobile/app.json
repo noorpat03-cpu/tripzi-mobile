@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "Purvice - AI Travel Companion",
+    "slug": "purvice-travel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1e40af"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.purvice.travel",
+      "buildNumber": "1.0.0",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Purvice uses your location to provide personalized travel recommendations and local insights.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Purvice uses your location to provide personalized travel recommendations and local insights.",
+        "NSCameraUsageDescription": "Purvice uses camera to capture and share travel memories.",
+        "NSMicrophoneUsageDescription": "Purvice uses microphone for voice conversations with AI travel companion.",
+        "NSSpeechRecognitionUsageDescription": "Purvice uses speech recognition for hands-free travel assistance.",
+        "NSPhotoLibraryUsageDescription": "Purvice accesses your photo library to save and share travel memories."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1e40af"
+      },
+      "package": "com.purvice.travel",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Purvice to use your location for personalized travel recommendations."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Purvice to access camera for capturing travel memories."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Allow Purvice to access microphone for voice travel assistance."
+        }
+      ]
+    ],
+    "scheme": "purvice",
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "purvice-travel-app"
+      }
+    }
+  }
+}

@@ -35,6 +35,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.use('/icons', express.static(path.resolve(import.meta.dirname, '..', 'client', 'public', 'icons')));
 
+  // SEO Files
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain');
+    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'robots.txt'));
+  });
+  
+  app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml');
+    res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'sitemap.xml'));
+  });
+
   // Cities
   app.get("/api/cities/all", async (req, res) => {
     try {
