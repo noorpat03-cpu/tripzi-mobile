@@ -239,10 +239,52 @@ export default function AuthPage() {
           </CardHeader>
           <CardContent>
             {/* Quick Test Account */}
+            <div className="p-4 bg-orange-900/30 border border-orange-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-orange-300 mb-2">Personal Account Recovery</h3>
+              <p className="text-xs text-orange-200 mb-3">
+                Create a new personal account with known credentials:
+              </p>
+              <Button
+                className="w-full bg-orange-600 hover:bg-orange-700 text-white mb-4"
+                onClick={async () => {
+                  setLoading(true);
+                  try {
+                    await createAccountWithEmail('noorpat02@gmail.com', 'demo123456');
+                    setEmail('noorpat02@gmail.com');
+                    setPassword('demo123456');
+                    toast({
+                      title: "New account created!",
+                      description: "Use noorpat02@gmail.com with password demo123456",
+                    });
+                  } catch (error: any) {
+                    if (error.code === 'auth/email-already-in-use') {
+                      setEmail('noorpat02@gmail.com');
+                      setPassword('demo123456');
+                      toast({
+                        title: "Account exists!",
+                        description: "Use noorpat02@gmail.com with password demo123456",
+                      });
+                    } else {
+                      toast({
+                        title: "Error",
+                        description: error.message,
+                        variant: "destructive",
+                      });
+                    }
+                  } finally {
+                    setLoading(false);
+                  }
+                }}
+                disabled={loading}
+              >
+                Create noorpat02@gmail.com Account
+              </Button>
+            </div>
+            
             <div className="p-4 bg-blue-900/30 border border-blue-500/30 rounded-lg mb-6">
-              <h3 className="text-sm font-medium text-blue-300 mb-2">Quick Demo Access</h3>
+              <h3 className="text-sm font-medium text-blue-300 mb-2">Demo Access</h3>
               <p className="text-xs text-blue-200 mb-3">
-                Use these test credentials while OAuth setup is pending:
+                Use demo credentials for testing:
               </p>
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between items-center">

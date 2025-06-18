@@ -1,0 +1,72 @@
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. auth
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+Cookie “_ga” has been rejected for invalid domain. auth
+=== EMAIL SIGN IN ATTEMPT === index-CZjw9pyj.js:2655:3090
+Email: noorpat01@gmail.com index-CZjw9pyj.js:2655:3135
+Password length: 10 index-CZjw9pyj.js:2655:3159
+Calling signInWithEmail... index-CZjw9pyj.js:2655:3332
+🔐 Starting email sign-in... index-CZjw9pyj.js:2430:3284
+Email: noorpat01@gmail.com index-CZjw9pyj.js:2430:3328
+Auth instance ready: true index-CZjw9pyj.js:2430:3352
+❌ Email sign-in failed: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    Gi https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    ST https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:1050
+index-CZjw9pyj.js:2430:3580
+Error details: 
+Object { code: "auth/invalid-credential", message: "Firebase: Error (auth/invalid-credential)." }
+index-CZjw9pyj.js:2430:3623
+Email sign-in error: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    Gi https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    ST https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:1050
+index-CZjw9pyj.js:2655:3567
+Error code: auth/invalid-credential index-CZjw9pyj.js:2655:3607
+Error message: Firebase: Error (auth/invalid-credential). index-CZjw9pyj.js:2655:3643
+=== EMAIL SIGN IN ATTEMPT === index-CZjw9pyj.js:2655:3090
+Email: noorpat01@gmail.com index-CZjw9pyj.js:2655:3135
+Password length: 10 index-CZjw9pyj.js:2655:3159
+Calling signInWithEmail... index-CZjw9pyj.js:2655:3332
+🔐 Starting email sign-in... index-CZjw9pyj.js:2430:3284
+Email: noorpat01@gmail.com index-CZjw9pyj.js:2430:3328
+Auth instance ready: true index-CZjw9pyj.js:2430:3352
+❌ Email sign-in failed: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    Gi https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    ST https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:1050
+index-CZjw9pyj.js:2430:3580
+Error details: 
+Object { code: "auth/invalid-credential", message: "Firebase: Error (auth/invalid-credential)." }
+index-CZjw9pyj.js:2430:3623
+Email sign-in error: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    Gi https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    ST https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:1050
+index-CZjw9pyj.js:2655:3567
+Error code: auth/invalid-credential index-CZjw9pyj.js:2655:3607
+Error message: Firebase: Error (auth/invalid-credential). index-CZjw9pyj.js:2655:3643
+=== EMAIL SIGN IN ATTEMPT === index-CZjw9pyj.js:2655:3090
+Email: noorpat01@gmail.com index-CZjw9pyj.js:2655:3135
+Password length: 10 index-CZjw9pyj.js:2655:3159
+Calling signInWithEmail... index-CZjw9pyj.js:2655:3332
+🔐 Starting email sign-in... index-CZjw9pyj.js:2430:3284
+Email: noorpat01@gmail.com index-CZjw9pyj.js:2430:3328
+Auth instance ready: true index-CZjw9pyj.js:2430:3352
+❌ Email sign-in failed: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    Gi https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    ST https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:1050
+index-CZjw9pyj.js:2430:3580
+Error details: 
+Object { code: "auth/invalid-credential", message: "Firebase: Error (auth/invalid-credential)." }
+index-CZjw9pyj.js:2430:3623
+Email sign-in error: FirebaseError: Firebase: Error (auth/invalid-credential).
+    cb https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    Gi https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:945
+    ST https://dc2d8804-5811-4529-9c46-fb7a691f92cb.riker.prod.repl.run/assets/index-CZjw9pyj.js:1050
+index-CZjw9pyj.js:2655:3567
+Error code: auth/invalid-credential index-CZjw9pyj.js:2655:3607
+Error message: Firebase: Error (auth/invalid-credential). index-CZjw9pyj.js:2655:3643
+
+​

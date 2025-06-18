@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Account Recovery Helper</title>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBXbz8wKmF5D4wbZ9g1Zn1vY3JJ8v6XjM4",
+            authDomain: "purvice-travel-platform.firebaseapp.com",
+            projectId: "purvice-travel-platform",
+            storageBucket: "purvice-travel-platform.firebasestorage.app",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef123456789"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        window.createNewAccount = async () => {
+            try {
+                const result = await createUserWithEmailAndPassword(auth, 'noorpat02@gmail.com', 'demo123456');
+                console.log('New account created:', result.user.email);
+                alert('New account created: noorpat02@gmail.com / demo123456');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            }
+        };
+
+        window.testLogin = async () => {
+            try {
+                const result = await signInWithEmailAndPassword(auth, 'noorpat02@gmail.com', 'demo123456');
+                console.log('Login successful:', result.user.email);
+                alert('Login successful!');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            }
+        };
+    </script>
+</head>
+<body>
+    <h2>Account Recovery</h2>
+    <button onclick="createNewAccount()">Create noorpat02@gmail.com</button>
+    <button onclick="testLogin()">Test Login</button>
+</body>
+</html>
