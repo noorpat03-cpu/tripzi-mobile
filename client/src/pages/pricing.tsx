@@ -73,7 +73,7 @@ const plans = [
     name: "Explorer Pro",
     price: "$19.99",
     period: "/month",
-    priceId: "price_1QUxrM3gFmC7vFx7KJH4jQ8N", // Monthly Pro plan
+    priceId: "price_1RbVewKYcFQYka6AiT4sRaJC", // Monthly Pro plan
     description: "Ultimate travel planning experience",
     features: [
       { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" /> },
