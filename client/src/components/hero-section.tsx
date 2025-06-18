@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Play, Info, Bot } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import CityDetailsModal from "./city-details-modal";
 import type { City } from "@shared/schema";
@@ -11,6 +11,14 @@ interface HeroSectionProps {
 
 export default function HeroSection({ selectedCity }: HeroSectionProps) {
   const [showCityDetails, setShowCityDetails] = useState(false);
+  const [initialTitle, setInitialTitle] = useState<string | null>(null);
+
+  // Set initial title once to prevent flashing
+  useEffect(() => {
+    if (initialTitle === null) {
+      setInitialTitle(selectedCity ? `AI-Powered Travel to ${selectedCity.name}` : "The World's Most Advanced AI Travel Platform");
+    }
+  }, [selectedCity, initialTitle]);
 
   const getHeroImage = (city?: City) => {
     if (city?.imageUrl) {
@@ -21,11 +29,8 @@ export default function HeroSection({ selectedCity }: HeroSectionProps) {
     return 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop';
   };
 
-  const getHeroTitle = (city?: City) => {
-    if (city) {
-      return `AI-Powered Travel to ${city.name}`;
-    }
-    return "The World's Most Advanced AI Travel Platform";
+  const getHeroTitle = () => {
+    return initialTitle || "The World's Most Advanced AI Travel Platform";
   };
 
   const getHeroDescription = (city?: City) => {
@@ -50,7 +55,7 @@ export default function HeroSection({ selectedCity }: HeroSectionProps) {
       {/* Content */}
       <div className="relative z-10 text-center text-white px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold mb-6 tracking-tight">
-          {getHeroTitle(selectedCity)}
+          {getHeroTitle()}
         </h1>
         <p className="text-lg sm:text-xl lg:text-2xl mb-8 max-w-3xl mx-auto leading-relaxed opacity-90">
           {getHeroDescription(selectedCity)}
