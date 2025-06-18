@@ -206,17 +206,48 @@ export default function AuthPage() {
                   <code className="text-blue-100 bg-blue-900/50 px-2 py-1 rounded">demo123456</code>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full mt-3 border-blue-500 text-blue-300 hover:bg-blue-900/50"
-                onClick={() => {
-                  setEmail('demo@purvice.travel');
-                  setPassword('demo123456');
-                }}
-              >
-                Fill Demo Credentials
-              </Button>
+              <div className="grid grid-cols-2 gap-2 mt-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-blue-500 text-blue-300 hover:bg-blue-900/50"
+                  onClick={() => {
+                    setEmail('demo@purvice.travel');
+                    setPassword('demo123456');
+                  }}
+                >
+                  Fill Demo
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={async () => {
+                    console.log('Creating demo account...');
+                    setLoading(true);
+                    try {
+                      await createAccountWithEmail('demo@purvice.travel', 'demo123456');
+                      toast({
+                        title: "Demo account created!",
+                        description: "You can now sign in with the demo credentials.",
+                      });
+                    } catch (error: any) {
+                      if (error.code === 'auth/email-already-in-use') {
+                        toast({
+                          title: "Demo account ready!",
+                          description: "Demo account already exists. Use 'Fill Demo' and sign in.",
+                        });
+                      } else {
+                        console.error('Demo account creation error:', error);
+                      }
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                  disabled={loading}
+                >
+                  Create Demo
+                </Button>
+              </div>
             </div>
             <Tabs defaultValue="signin" className="space-y-4">
               <TabsList className="grid w-full grid-cols-2 bg-slate-800">
