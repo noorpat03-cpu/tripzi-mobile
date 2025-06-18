@@ -122,6 +122,7 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **HTTPS**: Required for PWA features and secure API calls
 
 ## Changelog
+- June 18, 2025. Fixed duplicate navigation banners - removed redundant NavigationBanner from home page, now using single global navigation from App.tsx for consistent user experience across all pages
 - June 17, 2025. Enhanced landing page with powerful AI-focused marketing copy - Updated hero title to "World's Most Advanced AI Travel Platform" and optimized SEO meta descriptions for better search visibility
 - June 17, 2025. Firebase authentication working successfully - Added domain helper component to display current Replit domain for easy copying to Firebase console
 - June 17, 2025. Firebase authentication domain issue resolved - Replit domains change on each preview restart, requiring manual domain updates in Firebase console for OAuth to work
