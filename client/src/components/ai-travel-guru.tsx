@@ -389,20 +389,33 @@ What's on your travel mind today? Where are you headed or what would you like to
         utterance.volume = 1.0;
         utterance.lang = 'en-US';
         
-        // Load voices and set preferred voice
+        // Load voices and set preferred voice - prioritize consistent female voices
         const voices = window.speechSynthesis.getVoices();
         console.log('Available voices:', voices.length);
         
         if (voices.length > 0) {
-          // Try to find a good English voice
-          const preferredVoice = voices.find(voice => 
-            voice.lang === 'en-US' && voice.name.includes('Google')
-          ) || voices.find(voice => 
-            voice.lang.startsWith('en')
-          ) || voices[0];
+          // Priority order for consistent female voice across platforms
+          const preferredVoice = 
+            // iOS/Safari female voices
+            voices.find(voice => voice.name.includes('Samantha') && voice.lang.startsWith('en')) ||
+            voices.find(voice => voice.name.includes('Karen') && voice.lang.startsWith('en')) ||
+            voices.find(voice => voice.name.includes('Tessa') && voice.lang.startsWith('en')) ||
+            // Android/Chrome female voices
+            voices.find(voice => voice.name.includes('Google US English Female')) ||
+            voices.find(voice => voice.name.includes('Google UK English Female')) ||
+            voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('en')) ||
+            // Windows female voices
+            voices.find(voice => voice.name.includes('Zira') && voice.lang.startsWith('en')) ||
+            voices.find(voice => voice.name.includes('Eva') && voice.lang.startsWith('en')) ||
+            // Generic English female voices
+            voices.find(voice => voice.lang === 'en-GB' && !voice.name.toLowerCase().includes('male')) ||
+            voices.find(voice => voice.lang === 'en-US' && !voice.name.toLowerCase().includes('male')) ||
+            // Fallback to any English voice
+            voices.find(voice => voice.lang.startsWith('en')) ||
+            voices[0];
           
           utterance.voice = preferredVoice;
-          console.log('Selected voice:', preferredVoice?.name || 'Default');
+          console.log('Selected voice:', preferredVoice?.name || 'Default', 'Language:', preferredVoice?.lang);
         }
         
         utterance.onstart = () => {
