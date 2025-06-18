@@ -36,7 +36,7 @@ function Router() {
       <Route path="/monetization" component={Monetization} />
       <Route path="/logos" component={LogoPreview} />
       <Route path="/auth" component={AuthPage} />
-      {isAuthenticated && <Route path="/profile" component={Profile} />}
+      <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -33,6 +33,9 @@ export default function Profile() {
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
 
+  // Debug logging
+  console.log('Profile page - Auth state:', { user, isLoading });
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
@@ -46,7 +49,7 @@ export default function Profile() {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
         <div className="text-center">
           <p className="text-white text-xl mb-4">Please sign in to view your profile</p>
-          <Button onClick={() => window.location.href = '/api/login'}>
+          <Button onClick={() => window.location.href = '/auth'}>
             Sign In
           </Button>
         </div>
