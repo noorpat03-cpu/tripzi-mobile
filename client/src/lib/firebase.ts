@@ -33,49 +33,75 @@ const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 export const auth = getAuth(app);
 
-// Google Sign-In - direct popup approach
+// Google Sign-In with enhanced popup handling
 export const signInWithGoogle = async () => {
-  console.log('Starting Google authentication...');
+  console.log('🚀 Initiating Google authentication...');
   console.log('Domain:', window.location.hostname);
+  console.log('User agent:', navigator.userAgent);
   
   const provider = new GoogleAuthProvider();
   provider.addScope('email');
   provider.addScope('profile');
   
-  // Force account selection to ensure fresh login
+  // Enhanced custom parameters
   provider.setCustomParameters({
     prompt: 'select_account',
-    hd: undefined // Remove any domain hints
+    access_type: 'online'
   });
   
   try {
-    console.log('Initiating Google popup...');
-    const result = await signInWithPopup(auth, provider);
+    // Pre-check for popup blockers
+    console.log('Testing popup capability...');
+    const testPopup = window.open('', '_blank', 'width=1,height=1');
+    if (!testPopup || testPopup.closed) {
+      console.error('Popup blocked by browser');
+      throw new Error('Popup blocked. Please disable popup blocker and try again.');
+    }
+    testPopup.close();
     
-    console.log('Google authentication successful');
-    console.log('User authenticated:', {
+    console.log('✅ Popup test passed, proceeding with authentication...');
+    
+    // Attempt authentication with longer timeout
+    const result = await Promise.race([
+      signInWithPopup(auth, provider),
+      new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Authentication timeout')), 30000)
+      )
+    ]) as any;
+    
+    console.log('✅ Google authentication successful');
+    console.log('User data:', {
       uid: result.user.uid,
       email: result.user.email,
-      name: result.user.displayName
+      displayName: result.user.displayName,
+      photoURL: result.user.photoURL
     });
     
     return result;
     
   } catch (error: any) {
-    console.error('Google authentication failed:', error.code, error.message);
+    console.error('❌ Google authentication error:', {
+      code: error.code,
+      message: error.message,
+      stack: error.stack
+    });
     
-    // Handle specific errors
+    // Enhanced error handling
     if (error.code === 'auth/popup-blocked') {
-      throw new Error('Popup was blocked by browser. Please allow popups and try again.');
+      throw new Error('Browser blocked the authentication popup. Please allow popups and try again.');
     } else if (error.code === 'auth/popup-closed-by-user') {
-      throw new Error('Authentication was cancelled.');
+      throw new Error('Authentication cancelled. Please try again.');
     } else if (error.code === 'auth/unauthorized-domain') {
-      throw new Error('This domain is not authorized. Please contact support.');
+      throw new Error('Domain not authorized for Google authentication.');
     } else if (error.code === 'auth/operation-not-allowed') {
-      throw new Error('Google sign-in is not configured properly.');
+      throw new Error('Google sign-in is not enabled. Please contact support.');
+    } else if (error.code === 'auth/cancelled-popup-request') {
+      throw new Error('Another authentication is in progress. Please wait and try again.');
+    } else if (error.message === 'Authentication timeout') {
+      throw new Error('Authentication took too long. Please try again.');
     }
     
-    throw error;
+    throw new Error(`Authentication failed: ${error.message || 'Unknown error'}`);
   }
 };
 
