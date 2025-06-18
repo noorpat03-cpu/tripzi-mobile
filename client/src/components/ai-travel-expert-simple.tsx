@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Send, Bot, Download, Mail, RotateCcw, Sparkles, User } from "lucide-react";
+import { Send, Bot, Download, Mail, RotateCcw, Sparkles, User, Printer } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import jsPDF from "jspdf";
@@ -194,6 +194,45 @@ How can I assist with your travel planning today?`,
     });
   };
 
+  const handlePrint = () => {
+    if (!currentPlan) return;
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - 2 * margin;
+
+    // Header
+    doc.setFontSize(20);
+    doc.text("Your Travel Plan", margin, 30);
+    
+    doc.setFontSize(12);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, 45);
+    doc.text("Powered by Purvice AI Travel Expert", margin, 55);
+    
+    // Add a line separator
+    doc.setDrawColor(220, 38, 38); // Red color
+    doc.line(margin, 60, pageWidth - margin, 60);
+    
+    // Content
+    doc.setFontSize(11);
+    const splitContent = doc.splitTextToSize(currentPlan, maxWidth);
+    doc.text(splitContent, margin, 75);
+
+    // Footer
+    const pageHeight = doc.internal.pageSize.getHeight();
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text("Plan created with Purvice - The World's Most Advanced AI Travel Platform", margin, pageHeight - 15);
+
+    doc.save("travel-plan.pdf");
+    
+    toast({
+      title: "PDF Downloaded",
+      description: "Your travel plan has been saved as PDF",
+    });
+  };
+
   const handleReset = () => {
     setMessages([]);
     setCurrentPlan("");
@@ -224,6 +263,16 @@ How can I assist with your travel planning today?`,
         <div className="flex items-center space-x-2">
           {currentPlan && (
             <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handlePrint}
+                className="border-orange-600 text-orange-400 hover:bg-orange-900/20"
+              >
+                <Printer className="h-4 w-4 mr-1" />
+                Print
+              </Button>
+              
               <Button
                 variant="outline"
                 size="sm"
