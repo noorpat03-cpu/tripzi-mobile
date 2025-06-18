@@ -48,6 +48,7 @@ export default function AITravelGuru() {
   const [input, setInput] = useState("");
   const [userLocation, setUserLocation] = useState<LocationData | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const { user, isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -179,6 +180,11 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
         location: userLocation || undefined
       };
       setMessages(prev => [...prev, assistantMessage]);
+      
+      // Update suggestions from AI response
+      if (data.suggestions && data.suggestions.length > 0) {
+        setSuggestions(data.suggestions);
+      }
     },
     onError: () => {
       setIsTyping(false);
@@ -191,19 +197,30 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
     }
   });
 
-  const handleSendMessage = () => {
-    if (!input.trim()) return;
+  const handleSendMessage = (messageText?: string) => {
+    const messageToSend = messageText || input;
+    if (!messageToSend.trim()) return;
 
     const userMessage: Message = {
       role: 'user',
-      content: input,
+      content: messageToSend,
       timestamp: new Date(),
       location: userLocation || undefined
     };
 
     setMessages(prev => [...prev, userMessage]);
-    chatMutation.mutate({ message: input });
-    setInput("");
+    if (!messageText) setInput(""); // Only clear input if using text input
+    setSuggestions([]); // Clear suggestions when user sends message
+    
+    chatMutation.mutate({ 
+      message: messageToSend,
+      context: {
+        location: userLocation,
+        userProfile: isAuthenticated ? user : null,
+        currentPage: window.location.pathname,
+        conversationHistory: messages.slice(-8) // Send more context for better personalization
+      }
+    });
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -223,15 +240,11 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
   ];
 
   const handleQuickAction = (query: string) => {
-    setInput(query);
-    const userMessage: Message = {
-      role: 'user',
-      content: query,
-      timestamp: new Date(),
-      location: userLocation || undefined
-    };
-    setMessages(prev => [...prev, userMessage]);
-    chatMutation.mutate({ message: query });
+    handleSendMessage(query);
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    handleSendMessage(suggestion);
   };
 
   if (!isOpen) {

@@ -29,7 +29,12 @@ class DeepSeekTravelGuru {
   private apiKey: string;
   private baseURL = 'https://openrouter.ai/api/v1';
   private model = 'deepseek/deepseek-chat';
-  private conversationHistory: Map<string, Array<{ role: string; content: string }>> = new Map();
+  private conversationHistory: Map<string, Array<{ 
+    role: string; 
+    content: string; 
+    timestamp?: string;
+    location?: any;
+  }>> = new Map();
 
   constructor() {
     this.apiKey = process.env.OPENROUTER_API_KEY!;
@@ -59,12 +64,16 @@ ${location ? `- Current location: ${location.city}, ${location.country}` : '- Lo
 
 PERSONALITY: Friendly, knowledgeable, culturally aware, and adaptive. Always address the user by name when appropriate and remember their preferences from previous interactions.
 
+ADAPTIVE LEARNING INSIGHTS: ${context?.userLearning || 'Learning user preferences'}
+CONVERSATION TONE: ${context?.conversationTone || 'neutral'} - Adapt your response style accordingly
+
 ADAPTIVE LEARNING PRINCIPLES:
 - Remember user preferences, interests, and past conversations
 - Adapt recommendations based on user's travel style and budget
 - Learn from feedback to improve future suggestions
 - Use conversation history to provide continuity and avoid repetition
 - Personalize responses using preferred language and cultural context
+- Address the user as ${userName} to create a personal connection
 
 PURVICE PLATFORM SERVICES - Always recommend these when relevant:
 
@@ -175,7 +184,7 @@ Remember: You're a Purvice travel companion who connects users to the platform's
 
       const messages = [
         { role: 'system', content: this.getSystemPrompt(enhancedContext) },
-        ...history
+        ...history.map(h => ({ role: h.role, content: h.content }))
       ];
 
       const response = await fetch(`${this.baseURL}/chat/completions`, {
