@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { User, LogOut, Bot, Share2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { signOutUser } from "@/lib/firebase";
 import PurviceLogo from "@/components/purvice-logo";
 
 export function NavigationBanner() {
@@ -35,9 +36,21 @@ export function NavigationBanner() {
     }
   };
 
-  const handleSignOut = () => {
-    // Firebase sign out logic will be handled here
-    window.location.href = '/auth';
+  const handleSignOut = async () => {
+    try {
+      await signOutUser();
+      toast({
+        title: "Signed out successfully",
+        description: "You have been logged out",
+      });
+      window.location.href = '/';
+    } catch (error) {
+      toast({
+        title: "Sign out failed",
+        description: "Could not sign out. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const userInitials = user?.displayName 
