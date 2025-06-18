@@ -580,7 +580,10 @@ What's on your travel mind today? Where are you headed or what would you like to
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => speakMessage("Hello! This is a voice test.")}
+                  onClick={() => {
+                    console.log('Test button clicked');
+                    speakMessage("Hello! I'm your AI travel companion. The voice feature is working perfectly!");
+                  }}
                   className="bg-green-50 border-green-200"
                 >
                   <Volume2 className="w-4 h-4" />
