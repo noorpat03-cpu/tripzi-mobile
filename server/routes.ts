@@ -16,6 +16,7 @@ import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
 import { uploadMiddleware, extractTextFromFile } from "./file-upload";
 import { subscriptionService } from "./subscription-service";
+import { registerSubscriptionRoutes } from "./subscription-routes";
 
 import express from "express";
 import path from "path";

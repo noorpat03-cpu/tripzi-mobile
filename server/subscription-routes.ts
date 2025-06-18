@@ -1,26 +1,25 @@
-import type { Express, Request, Response } from "express";
+import { Express, Request, Response } from "express";
 import { stripe, STRIPE_PRICES, PLAN_MAPPING } from "./stripe-config";
-import { isAuthenticated } from "./replitAuth";
 import { storage } from "./storage";
+import { isAuthenticated } from "./replitAuth";
 
 export function registerSubscriptionRoutes(app: Express) {
-  // Create checkout session for subscription
+  // Create Stripe checkout session
   app.post('/api/subscriptions/create-checkout', isAuthenticated, async (req: any, res: Response) => {
     try {
-      const { priceId, billingCycle } = req.body;
+      const { priceId, billingCycle, planName } = req.body;
       const userId = req.user.claims.sub;
-      
-      if (!priceId) {
-        return res.status(400).json({ error: 'Price ID is required' });
+      const user = await storage.getUser(userId);
+
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
       }
 
-      // Get or create Stripe customer
-      const user = await storage.getUser(userId);
-      let customerId = user?.stripeCustomerId;
-
+      // Create or retrieve Stripe customer
+      let customerId = user.stripeCustomerId;
       if (!customerId) {
         const customer = await stripe.customers.create({
-          email: user?.email || '',
+          email: user.email || undefined,
           metadata: {
             userId: userId,
           },
@@ -28,7 +27,9 @@ export function registerSubscriptionRoutes(app: Express) {
         customerId = customer.id;
         
         // Update user with Stripe customer ID
-        await storage.updateUserStripeInfo(userId, { stripeCustomerId: customerId });
+        await storage.updateUserStripeInfo(userId, {
+          stripeCustomerId: customerId,
+        });
       }
 
       // Create checkout session
@@ -42,18 +43,18 @@ export function registerSubscriptionRoutes(app: Express) {
           },
         ],
         mode: 'subscription',
-        success_url: `${req.headers.origin}/subscription-success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${req.headers.origin}/pricing?canceled=true`,
+        success_url: `${req.protocol}://${req.hostname}/subscriptions/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${req.protocol}://${req.hostname}/pricing`,
         metadata: {
           userId: userId,
-          priceId: priceId,
+          planName: planName,
           billingCycle: billingCycle,
         },
       });
 
       res.json({ url: session.url });
     } catch (error: any) {
-      console.error('Error creating checkout session:', error);
+      console.error('Stripe checkout error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -65,31 +66,39 @@ export function registerSubscriptionRoutes(app: Express) {
       const userId = req.user.claims.sub;
 
       if (!session_id) {
-        return res.status(400).json({ error: 'Session ID is required' });
+        return res.status(400).json({ error: 'Session ID required' });
       }
 
       const session = await stripe.checkout.sessions.retrieve(session_id as string, {
         expand: ['subscription'],
       });
 
-      if (session.payment_status === 'paid' && session.subscription) {
-        const subscription = session.subscription as Stripe.Subscription;
-        const priceId = subscription.items.data[0].price.id;
-        const planInfo = PLAN_MAPPING[priceId];
-
-        if (planInfo) {
-          await storage.updateUserSubscription(userId, {
-            plan: planInfo.plan,
-            stripeSubscriptionId: subscription.id,
-            status: subscription.status,
-            currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-          });
-        }
+      if (session.metadata?.userId !== userId) {
+        return res.status(403).json({ error: 'Unauthorized' });
       }
 
-      res.json({ success: true, subscription: session.subscription });
+      const subscription = session.subscription as any;
+      const planInfo = PLAN_MAPPING[session.metadata?.planName as keyof typeof PLAN_MAPPING];
+
+      if (subscription && planInfo) {
+        // Update user subscription in database
+        await storage.updateUserSubscription(userId, {
+          subscriptionPlan: planInfo.plan,
+          subscriptionStatus: subscription.status,
+          subscriptionEndDate: new Date(subscription.current_period_end * 1000),
+        });
+        
+        await storage.updateUserStripeInfo(userId, {
+          stripeSubscriptionId: subscription.id,
+        });
+
+        // Reset AI message limits for new subscription
+        await storage.resetDailyAIMessages(userId);
+      }
+
+      res.redirect('/pricing?success=true');
     } catch (error: any) {
-      console.error('Error handling subscription success:', error);
+      console.error('Subscription success error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -100,20 +109,31 @@ export function registerSubscriptionRoutes(app: Express) {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
 
-      if (!user?.stripeSubscriptionId) {
-        return res.json({ plan: 'explorer', status: 'active' });
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
       }
 
-      const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
-      
+      let stripeStatus = null;
+      if (user.stripeSubscriptionId) {
+        try {
+          const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+          stripeStatus = subscription;
+        } catch (error) {
+          console.error('Error fetching Stripe subscription:', error);
+        }
+      }
+
       res.json({
-        plan: user.plan || 'explorer',
-        status: subscription.status,
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-        cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        user: {
+          subscriptionPlan: user.subscriptionPlan,
+          subscriptionStatus: user.subscriptionStatus,
+          subscriptionEndDate: user.subscriptionEndDate,
+          aiMessagesUsedToday: user.aiMessagesUsedToday,
+        },
+        stripeStatus,
       });
     } catch (error: any) {
-      console.error('Error getting subscription status:', error);
+      console.error('Subscription status error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -125,16 +145,20 @@ export function registerSubscriptionRoutes(app: Express) {
       const user = await storage.getUser(userId);
 
       if (!user?.stripeSubscriptionId) {
-        return res.status(400).json({ error: 'No active subscription found' });
+        return res.status(404).json({ error: 'No active subscription found' });
       }
 
-      const subscription = await stripe.subscriptions.update(user.stripeSubscriptionId, {
+      await stripe.subscriptions.update(user.stripeSubscriptionId, {
         cancel_at_period_end: true,
       });
 
-      res.json({ success: true, cancelAtPeriodEnd: subscription.cancel_at_period_end });
+      await storage.updateUserSubscription(userId, {
+        subscriptionStatus: 'cancelled',
+      });
+
+      res.json({ success: true });
     } catch (error: any) {
-      console.error('Error canceling subscription:', error);
+      console.error('Subscription cancel error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -146,27 +170,31 @@ export function registerSubscriptionRoutes(app: Express) {
       const user = await storage.getUser(userId);
 
       if (!user?.stripeSubscriptionId) {
-        return res.status(400).json({ error: 'No subscription found' });
+        return res.status(404).json({ error: 'No subscription found' });
       }
 
-      const subscription = await stripe.subscriptions.update(user.stripeSubscriptionId, {
+      await stripe.subscriptions.update(user.stripeSubscriptionId, {
         cancel_at_period_end: false,
       });
 
-      res.json({ success: true, cancelAtPeriodEnd: subscription.cancel_at_period_end });
+      await storage.updateUserSubscription(userId, {
+        subscriptionStatus: 'active',
+      });
+
+      res.json({ success: true });
     } catch (error: any) {
-      console.error('Error reactivating subscription:', error);
+      console.error('Subscription reactivate error:', error);
       res.status(500).json({ error: error.message });
     }
   });
 
-  // Webhook for Stripe events
+  // Stripe webhook handler
   app.post('/api/webhooks/stripe', async (req: Request, res: Response) => {
     const sig = req.headers['stripe-signature'];
-    let event: Stripe.Event;
+    let event;
 
     try {
-      event = stripe.webhooks.constructEvent(req.body, sig as string, process.env.STRIPE_WEBHOOK_SECRET || '');
+      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
     } catch (err: any) {
       console.error('Webhook signature verification failed:', err.message);
       return res.status(400).send(`Webhook Error: ${err.message}`);
@@ -174,38 +202,41 @@ export function registerSubscriptionRoutes(app: Express) {
 
     try {
       switch (event.type) {
-        case 'subscription.updated':
-        case 'subscription.deleted':
-          const subscription = event.data.object as Stripe.Subscription;
-          const customerId = subscription.customer as string;
+        case 'customer.subscription.updated':
+        case 'customer.subscription.deleted':
+          const subscription = event.data.object as any;
+          const customer = await stripe.customers.retrieve(subscription.customer);
           
-          // Find user by Stripe customer ID
-          const user = await storage.getUserByStripeCustomerId(customerId);
-          if (user) {
-            const priceId = subscription.items.data[0].price.id;
-            const planInfo = PLAN_MAPPING[priceId];
+          if ('metadata' in customer && customer.metadata?.userId) {
+            const userId = customer.metadata.userId;
             
-            await storage.updateUserSubscription(user.id, {
-              plan: subscription.status === 'active' ? (planInfo?.plan || 'explorer') : 'explorer',
-              status: subscription.status,
-              currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+            await storage.updateUserSubscription(userId, {
+              subscriptionStatus: subscription.status,
+              subscriptionEndDate: new Date(subscription.current_period_end * 1000),
             });
           }
           break;
 
         case 'invoice.payment_failed':
-          // Handle failed payments
-          const invoice = event.data.object as Stripe.Invoice;
-          console.log('Payment failed for customer:', invoice.customer);
+          const invoice = event.data.object as any;
+          const failedCustomer = await stripe.customers.retrieve(invoice.customer);
+          
+          if ('metadata' in failedCustomer && failedCustomer.metadata?.userId) {
+            const userId = failedCustomer.metadata.userId;
+            
+            await storage.updateUserSubscription(userId, {
+              subscriptionStatus: 'past_due',
+            });
+          }
           break;
 
         default:
-          console.log(`Unhandled event type: ${event.type}`);
+          console.log(`Unhandled event type ${event.type}`);
       }
 
       res.json({ received: true });
     } catch (error: any) {
-      console.error('Error processing webhook:', error);
+      console.error('Webhook processing error:', error);
       res.status(500).json({ error: error.message });
     }
   });
