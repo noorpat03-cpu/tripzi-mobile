@@ -194,8 +194,27 @@ export const createAccountWithEmail = async (email: string, password: string) =>
   }
 };
 
-export const resetPassword = (email: string) =>
-  sendPasswordResetEmail(auth, email);
+export const resetPassword = async (email: string) => {
+  console.log('🔄 Starting password reset...');
+  console.log('Email:', email);
+  console.log('Auth instance:', !!auth);
+  
+  try {
+    await sendPasswordResetEmail(auth, email, {
+      url: window.location.origin + '/auth',
+      handleCodeInApp: false
+    });
+    console.log('✅ Password reset email sent successfully');
+    return true;
+  } catch (error: any) {
+    console.error('❌ Password reset failed:', error);
+    console.error('Error details:', {
+      code: error.code,
+      message: error.message
+    });
+    throw error;
+  }
+};
 
 export const updateUserProfile = (displayName: string, photoURL?: string) =>
   updateProfile(auth.currentUser!, { displayName, photoURL });

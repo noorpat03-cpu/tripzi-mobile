@@ -97,6 +97,8 @@ export default function AuthPage() {
         errorMessage = "No account found with this email address.";
       } else if (error.code === 'auth/wrong-password') {
         errorMessage = "Incorrect password.";
+      } else if (error.code === 'auth/invalid-credential') {
+        errorMessage = "Invalid email or password. Please check your credentials.";
       } else if (error.code === 'auth/invalid-email') {
         errorMessage = "Invalid email address.";
       } else if (error.code === 'auth/too-many-requests') {
