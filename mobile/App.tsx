@@ -17,6 +17,7 @@ import ProfileScreen from './app/screens/ProfileScreen';
 import AuthScreen from './app/screens/AuthScreen';
 import CityDetailScreen from './app/screens/CityDetailScreen';
 import TripDetailScreen from './app/screens/TripDetailScreen';
+import PricingScreen from './app/screens/PricingScreen';
 
 // Providers
 import { AuthProvider, useAuth } from './hooks/useAuth';
@@ -146,6 +147,15 @@ function AppNavigator() {
               component={TripDetailScreen}
               options={{ 
                 title: 'Trip Details',
+                headerStyle: { backgroundColor: '#1e40af' },
+                headerTintColor: 'white'
+              }}
+            />
+            <Stack.Screen 
+              name="Pricing" 
+              component={PricingScreen}
+              options={{ 
+                title: 'Subscription Plans',
                 headerStyle: { backgroundColor: '#1e40af' },
                 headerTintColor: 'white'
               }}
