@@ -18,6 +18,7 @@ export function NavigationBanner() {
     { path: "/destinations", label: "Destinations" },
     { path: "/ai-travel-agent", label: "AI Assistant" },
     { path: "/itinerary", label: "Trips" },
+    { path: "/pricing", label: "Pricing" },
   ];
 
   const handleShare = async () => {

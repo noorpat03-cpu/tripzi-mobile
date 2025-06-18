@@ -13,6 +13,7 @@ import AITravelAgent from "./pages/ai-travel-agent";
 import Itinerary from "./pages/itinerary";
 import SharedItinerary from "./pages/shared-itinerary";
 import Monetization from "./pages/monetization";
+import Pricing from "./pages/pricing";
 import Profile from "./pages/profile";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/shared-itinerary" component={SharedItinerary} />
       <Route path="/memories" component={Profile} />
       <Route path="/monetization" component={Monetization} />
+      <Route path="/pricing" component={Pricing} />
       <Route path="/logos" component={LogoPreview} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/profile" component={Profile} />

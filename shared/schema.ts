@@ -32,6 +32,12 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  subscriptionPlan: varchar("subscription_plan").notNull().default("explorer"), // explorer, traveler, pro
+  subscriptionStatus: varchar("subscription_status").notNull().default("active"), // active, cancelled, expired
+  subscriptionStartDate: timestamp("subscription_start_date").defaultNow(),
+  subscriptionEndDate: timestamp("subscription_end_date"),
+  aiMessagesUsedToday: integer("ai_messages_used_today").notNull().default(0),
+  lastMessageResetDate: timestamp("last_message_reset_date").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
