@@ -1,0 +1,28 @@
+🔥 Auth state changed: User logged out 2 index-D77X8xVy.js:2430:4818
+Redirect result: null index-D77X8xVy.js:2430:2923
+No redirect result found index-D77X8xVy.js:2430:3193
+Current auth user after check: null index-D77X8xVy.js:2430:3233
+Redirect result: null index-D77X8xVy.js:2430:2923
+No redirect result found index-D77X8xVy.js:2430:3193
+Current auth user after check: null index-D77X8xVy.js:2430:3233
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. auth
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. auth
+Cookie “_ga” has been rejected for invalid domain. auth
+Google sign-in button clicked index-D77X8xVy.js:2655:3042
+Google sign-in attempted index-D77X8xVy.js:2430:2254
+Current domain: 7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run index-D77X8xVy.js:2430:2294
+Uncaught (in promise) Error: Google sign-in is temporarily unavailable due to dynamic domain changes. Please use email authentication instead.
+    jZ https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:2430
+    f https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:2655
+    FO https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    zO https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    UO https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    e4 https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    wA https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    Ay https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    g5 https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:40
+    qk https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    Ay https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    qw https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37
+    rF https://7e6d11d2-4544-4311-b154-b03f2dbeca24.riker.prod.repl.run/assets/index-D77X8xVy.js:37

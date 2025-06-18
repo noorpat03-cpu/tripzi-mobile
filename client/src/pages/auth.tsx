@@ -29,13 +29,19 @@ export default function AuthPage() {
     handleRedirectResult();
   }, []);
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     console.log('Google sign-in button clicked');
     setLoading(true);
     try {
-      signInWithGoogle();
-    } catch (error) {
-      console.error('Error calling signInWithGoogle:', error);
+      await signInWithGoogle();
+    } catch (error: any) {
+      console.error('Google sign-in error:', error);
+      toast({
+        title: "Google Sign-In Unavailable",
+        description: error.message || "Please use email authentication instead.",
+        variant: "destructive",
+      });
+    } finally {
       setLoading(false);
     }
   };
