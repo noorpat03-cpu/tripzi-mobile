@@ -31,11 +31,6 @@ const plans = [
     priceId: null,
     description: "Perfect for casual travelers",
     features: [
-      { name: "Browse 80+ destinations", included: true, icon: <MapPin className="h-4 w-4" /> },
-      { name: "Basic city information", included: true, icon: <Globe className="h-4 w-4" /> },
-      { name: "5 AI chat messages/day", included: true, icon: <Bot className="h-4 w-4" /> },
-      { name: "View restaurant recommendations", included: true, icon: <Star className="h-4 w-4" /> },
-      { name: "Basic trip planning", included: true, icon: <Calendar className="h-4 w-4" /> },
       { name: "Voice AI assistance", included: false, icon: <Mic className="h-4 w-4" /> },
       { name: "PDF export", included: false, icon: <Download className="h-4 w-4" /> },
       { name: "Email itineraries", included: false, icon: <Mail className="h-4 w-4" /> },
@@ -54,16 +49,12 @@ const plans = [
     priceId: "price_1RbVewKYcFQYka6ABNwL6Mvk", // Monthly Traveler plan
     description: "For frequent travelers who need more",
     features: [
-      { name: "Everything in Explorer", included: true, icon: <Check className="h-4 w-4" /> },
-      { name: "50 AI chat messages/day", included: true, icon: <Bot className="h-4 w-4" /> },
       { name: "Voice AI assistance", included: true, icon: <Mic className="h-4 w-4" /> },
       { name: "PDF export", included: true, icon: <Download className="h-4 w-4" /> },
       { name: "Email itineraries", included: true, icon: <Mail className="h-4 w-4" /> },
-      { name: "Share itineraries", included: true, icon: <Share2 className="h-4 w-4" /> },
-      { name: "Import up to 10 bookings", included: true, icon: <Plane className="h-4 w-4" /> },
       { name: "Advanced AI planning", included: false, icon: <Zap className="h-4 w-4" /> },
-      { name: "Unlimited bookings", included: false, icon: <Calendar className="h-4 w-4" /> },
-      { name: "Custom trip templates", included: false, icon: <Crown className="h-4 w-4" /> }
+      { name: "Import bookings", included: true, icon: <Plane className="h-4 w-4" /> },
+      { name: "Share itineraries", included: true, icon: <Share2 className="h-4 w-4" /> }
     ],
     buttonText: "Upgrade to Traveler",
     buttonClass: "bg-blue-600 hover:bg-blue-700",
@@ -76,14 +67,12 @@ const plans = [
     priceId: "price_1RbVewKYcFQYka6AiT4sRaJC", // Monthly Pro plan
     description: "Ultimate travel planning experience",
     features: [
-      { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" /> },
-      { name: "Unlimited AI conversations", included: true, icon: <Bot className="h-4 w-4" /> },
+      { name: "Voice AI assistance", included: true, icon: <Mic className="h-4 w-4" /> },
+      { name: "PDF export", included: true, icon: <Download className="h-4 w-4" /> },
+      { name: "Email itineraries", included: true, icon: <Mail className="h-4 w-4" /> },
       { name: "Advanced AI planning", included: true, icon: <Zap className="h-4 w-4" /> },
-      { name: "Unlimited booking imports", included: true, icon: <Plane className="h-4 w-4" /> },
-      { name: "Custom trip templates", included: true, icon: <Crown className="h-4 w-4" /> },
-      { name: "Priority customer support", included: true, icon: <Star className="h-4 w-4" /> },
-      { name: "Early access to features", included: true, icon: <Zap className="h-4 w-4" /> },
-      { name: "Advanced analytics", included: true, icon: <Globe className="h-4 w-4" /> }
+      { name: "Import bookings", included: true, icon: <Plane className="h-4 w-4" /> },
+      { name: "Share itineraries", included: true, icon: <Share2 className="h-4 w-4" /> }
     ],
     buttonText: "Go Pro",
     buttonClass: "bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700",
