@@ -337,45 +337,63 @@ What's on your travel mind today? Where are you headed or what would you like to
   };
 
   const speakMessage = (text: string) => {
-    console.log('speakMessage called with:', text.substring(0, 50) + '...');
-    console.log('speechSynthesis available:', 'speechSynthesis' in window);
-    console.log('speechEnabled state:', speechEnabled);
-    
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && speechEnabled) {
-      // Cancel any ongoing speech
-      window.speechSynthesis.cancel();
-      
-      setIsSpeaking(true);
-      console.log('Creating speech utterance...');
-      
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
-      utterance.volume = 0.8;
-      
-      utterance.onstart = () => {
-        console.log('Speech started');
-        setIsSpeaking(true);
-      };
-      
-      utterance.onend = () => {
-        console.log('Speech ended');
-        setIsSpeaking(false);
-      };
-      
-      utterance.onerror = (event) => {
-        console.log('Speech error:', event);
-        setIsSpeaking(false);
-      };
-      
-      console.log('Starting speech synthesis...');
-      // Small delay to ensure the speech synthesis is ready
-      setTimeout(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !speechEnabled) {
+      console.log('Speech not available or disabled');
+      return;
+    }
+
+    try {
+      // Ensure speech synthesis is ready
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+
+      // Wait for voices to load if needed
+      const speak = () => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        
+        // Set voice properties
+        utterance.rate = 0.9;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+        
+        // Get available voices and prefer English
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length > 0) {
+          const englishVoice = voices.find(voice => voice.lang.startsWith('en')) || voices[0];
+          utterance.voice = englishVoice;
+        }
+        
+        utterance.onstart = () => {
+          console.log('🔊 Speech started');
+          setIsSpeaking(true);
+        };
+        
+        utterance.onend = () => {
+          console.log('🔇 Speech ended');
+          setIsSpeaking(false);
+        };
+        
+        utterance.onerror = (event) => {
+          console.error('Speech error:', event.error);
+          setIsSpeaking(false);
+        };
+        
         window.speechSynthesis.speak(utterance);
-        console.log('Speech utterance queued');
-      }, 100);
-    } else {
-      console.log('Speech synthesis not available or disabled');
+        console.log('Speech synthesis triggered for:', text.substring(0, 50) + '...');
+      };
+
+      // Handle voice loading
+      if (window.speechSynthesis.getVoices().length === 0) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          speak();
+          window.speechSynthesis.onvoiceschanged = null;
+        };
+      } else {
+        speak();
+      }
+    } catch (error) {
+      console.error('Speech synthesis error:', error);
     }
   };
 
@@ -557,6 +575,16 @@ What's on your travel mind today? Where are you headed or what would you like to
                 >
                   {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                   <span className="text-xs ml-1">Voice</span>
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => speakMessage("Hello! This is a voice test.")}
+                  className="bg-green-50 border-green-200"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  <span className="text-xs ml-1">Test</span>
                 </Button>
 
                 {isSpeaking && (
