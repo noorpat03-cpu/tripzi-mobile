@@ -508,6 +508,44 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
               </div>
             )}
 
+            {/* Voice Controls */}
+            <div className="flex justify-center items-center p-2 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+              <div className="flex space-x-2">
+                <Button
+                  size="sm"
+                  variant={isListening ? "default" : "outline"}
+                  onClick={isListening ? stopListening : startListening}
+                  disabled={chatMutation.isPending}
+                  className={`${isListening ? 'bg-red-500 hover:bg-red-600 text-white' : ''}`}
+                >
+                  {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  <span className="text-xs ml-1">{isListening ? 'Stop' : 'Talk'}</span>
+                </Button>
+                
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={toggleSpeech}
+                  className={`${!speechEnabled ? 'opacity-50' : ''}`}
+                >
+                  {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  <span className="text-xs ml-1">Voice</span>
+                </Button>
+
+                {isSpeaking && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={stopSpeaking}
+                    className="bg-orange-50 border-orange-200"
+                  >
+                    <VolumeX className="w-4 h-4" />
+                    <span className="text-xs ml-1">Stop</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+
             {/* Input */}
             <div className="border-t border-gray-200 dark:border-gray-700 p-4">
               <div className="flex space-x-2">
@@ -515,13 +553,13 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Ask me anything about travel..."
+                  placeholder={isListening ? "Listening..." : "Ask me anything about travel..."}
                   className="flex-1"
-                  disabled={chatMutation.isPending}
+                  disabled={chatMutation.isPending || isListening}
                 />
                 <Button
                   onClick={handleSendMessage}
-                  disabled={!input.trim() || chatMutation.isPending}
+                  disabled={!input.trim() || chatMutation.isPending || isListening}
                   className="bg-blue-600 hover:bg-blue-700"
                 >
                   <Send className="w-4 h-4" />
