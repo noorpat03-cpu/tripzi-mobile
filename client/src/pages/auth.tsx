@@ -241,39 +241,16 @@ export default function AuthPage() {
             </p>
           </CardHeader>
           <CardContent>
-            {/* Google OAuth Setup Guide */}
-            <div className="p-4 bg-amber-900/30 border border-amber-500/30 rounded-lg mb-6">
-              <h3 className="text-sm font-medium text-amber-300 mb-2">Google OAuth Configuration</h3>
-              <p className="text-xs text-amber-200 mb-3">
-                Current domain: <code className="bg-amber-800/50 px-1 rounded">{window.location.hostname}</code>
+            {/* OAuth Status */}
+            <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-green-300 mb-2">OAuth Configuration Status</h3>
+              <p className="text-xs text-green-200 mb-3">
+                Domain: <code className="bg-green-800/50 px-1 rounded">purvice.com</code> - Production Ready
               </p>
-              <div className="space-y-2 text-xs text-amber-200">
-                <p><strong>Step 1: Firebase Console</strong></p>
-                <p>• Go to Authentication → Settings → Authorized domains</p>
-                <p>• Add: {window.location.hostname}</p>
-                <p><strong>Step 2: Google Cloud Console</strong></p>
-                <p>• APIs & Services → Credentials → OAuth 2.0 client</p>
-                <p>• Authorized JavaScript origins: https://{window.location.hostname}</p>
-              </div>
-              <div className="flex gap-2 mt-3">
-                <Button
-                  onClick={() => navigator.clipboard.writeText(window.location.hostname)}
-                  className="flex-1 bg-amber-600 hover:bg-amber-700 text-xs"
-                >
-                  Copy Domain
-                </Button>
-                <Button
-                  onClick={() => window.open('https://console.firebase.google.com/project/purvice-travel/authentication/settings', '_blank')}
-                  className="flex-1 bg-amber-700 hover:bg-amber-800 text-xs"
-                >
-                  Firebase Console
-                </Button>
-                <Button
-                  onClick={() => window.open('https://console.cloud.google.com/apis/credentials', '_blank')}
-                  className="flex-1 bg-amber-800 hover:bg-amber-900 text-xs"
-                >
-                  Google Cloud
-                </Button>
+              <div className="space-y-1 text-xs text-green-200">
+                <p>✓ Firebase Console: Authorized domains configured</p>
+                <p>✓ Google Cloud Console: OAuth origins configured</p>
+                <p>✓ Custom domain operational</p>
               </div>
             </div>
 

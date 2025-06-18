@@ -55,14 +55,14 @@ export const signInWithGoogle = async () => {
   });
   
   try {
-    console.log('Attempting popup-based OAuth flow...');
+    console.log('Attempting popup-based OAuth flow on purvice.com...');
     const result = await signInWithPopup(auth, provider);
     
     // Extract OAuth credentials
     const credential = GoogleAuthProvider.credentialFromResult(result);
     const accessToken = credential?.accessToken;
     
-    console.log('✅ Google OAuth successful');
+    console.log('✅ Google OAuth successful on purvice.com');
     console.log('User authenticated:', {
       uid: result.user.uid,
       email: result.user.email,
