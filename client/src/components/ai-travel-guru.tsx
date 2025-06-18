@@ -197,23 +197,21 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
     }
   });
 
-  const handleSendMessage = (messageText?: string) => {
-    const messageToSend = messageText || input;
-    if (!messageToSend.trim()) return;
+  const sendMessage = (messageText: string) => {
+    if (!messageText.trim()) return;
 
     const userMessage: Message = {
       role: 'user',
-      content: messageToSend,
+      content: messageText,
       timestamp: new Date(),
       location: userLocation || undefined
     };
 
     setMessages(prev => [...prev, userMessage]);
-    if (!messageText) setInput(""); // Only clear input if using text input
     setSuggestions([]); // Clear suggestions when user sends message
     
     chatMutation.mutate({ 
-      message: messageToSend,
+      message: messageText,
       context: {
         location: userLocation,
         userProfile: isAuthenticated ? user : null,
@@ -221,6 +219,11 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
         conversationHistory: messages.slice(-8) // Send more context for better personalization
       }
     });
+  };
+
+  const handleSendMessage = () => {
+    sendMessage(input);
+    setInput("");
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -240,11 +243,11 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
   ];
 
   const handleQuickAction = (query: string) => {
-    handleSendMessage(query);
+    sendMessage(query);
   };
 
   const handleSuggestionClick = (suggestion: string) => {
-    handleSendMessage(suggestion);
+    sendMessage(suggestion);
   };
 
   if (!isOpen) {
@@ -362,6 +365,26 @@ ${isAuthenticated ? 'Based on your profile, I can provide more personalized assi
                     >
                       <action.icon className="w-4 h-4" />
                       <span className="text-[10px]">{action.label}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* AI Suggestions */}
+            {suggestions.length > 0 && (
+              <div className="px-4 pb-2 border-t border-gray-100 dark:border-gray-800">
+                <div className="text-xs text-gray-500 mb-2">AI Suggestions:</div>
+                <div className="flex flex-wrap gap-2">
+                  {suggestions.map((suggestion, index) => (
+                    <Button
+                      key={index}
+                      size="sm"
+                      variant="outline"
+                      className="text-xs h-7 px-2 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/40"
+                      onClick={() => handleSuggestionClick(suggestion)}
+                    >
+                      {suggestion}
                     </Button>
                   ))}
                 </div>
