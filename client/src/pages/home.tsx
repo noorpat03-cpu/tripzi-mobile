@@ -19,6 +19,7 @@ import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
 import AITravelGuru from "@/components/ai-travel-guru";
+import { NavigationBanner } from "@/components/NavigationBanner";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
@@ -48,7 +49,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
-
+      <NavigationBanner />
 
       {/* Main Content */}
       <div className="container mx-auto px-2 sm:px-4 py-4">
@@ -56,7 +57,7 @@ export default function Home() {
         {isAuthenticated && user && (
           <div className="mb-6 sm:mb-8 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-lg p-4 sm:p-6 border border-blue-800/30">
             <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
-              Welcome back, {user.displayName?.split(' ')[0] || 'Traveler'}!
+              Welcome back, {user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Traveler'}!
             </h2>
             <p className="text-slate-300 mb-3 sm:mb-4 text-sm sm:text-base">
               Ready to discover your next adventure? Your personalized travel experience awaits.

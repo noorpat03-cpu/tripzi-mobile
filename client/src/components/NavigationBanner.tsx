@@ -1,9 +1,16 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { User, LogOut, Bot, Share2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import PurviceLogo from "@/components/purvice-logo";
 
 export function NavigationBanner() {
   const [location] = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
 
   const navItems = [
     { path: "/", label: "Home" },
@@ -11,6 +18,32 @@ export function NavigationBanner() {
     { path: "/ai-travel-agent", label: "AI Assistant" },
     { path: "/itinerary", label: "Trips" },
   ];
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast({
+        title: "Link copied!",
+        description: "Page link copied to clipboard",
+      });
+    } catch (err) {
+      toast({
+        title: "Share failed",
+        description: "Could not copy link to clipboard",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSignOut = () => {
+    // Firebase sign out logic will be handled here
+    window.location.href = '/auth';
+  };
+
+  const userInitials = user?.displayName 
+    ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
+    : user?.email ? user.email[0].toUpperCase()
+    : 'U';
 
   return (
     <div className="bg-slate-800 text-white sticky top-0 z-50 border-b border-slate-700">
@@ -40,15 +73,49 @@ export function NavigationBanner() {
               );
             })}
             
-            {/* Sign In Button */}
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-transparent border-slate-600 text-white hover:bg-slate-700 hover:text-white text-xs sm:text-sm px-2 sm:px-3 flex-shrink-0 ml-2"
-              onClick={() => window.location.href = '/auth'}
-            >
-              Sign In
-            </Button>
+            {/* User Menu or Sign In */}
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 rounded-full p-0">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
+                      <AvatarFallback className="bg-blue-600 text-white text-xs">
+                        {userInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <div className="px-2 py-1.5 text-sm font-medium">
+                    {user.displayName || user.email}
+                  </div>
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile" className="flex items-center">
+                      <User className="mr-2 h-4 w-4" />
+                      Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleShare}>
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Share Page
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-transparent border-slate-600 text-white hover:bg-slate-700 hover:text-white text-xs sm:text-sm px-2 sm:px-3 flex-shrink-0 ml-2"
+                onClick={() => window.location.href = '/auth'}
+              >
+                Sign In
+              </Button>
+            )}
           </nav>
         </div>
       </div>
