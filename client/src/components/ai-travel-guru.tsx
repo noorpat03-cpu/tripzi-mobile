@@ -248,7 +248,11 @@ What's on your travel mind today? Where are you headed or what would you like to
       
       // Speak the AI response if speech is enabled
       if (speechEnabled && data.message) {
+        console.log('Attempting to speak message:', data.message.substring(0, 50) + '...');
+        console.log('Speech enabled:', speechEnabled);
         speakMessage(data.message);
+      } else {
+        console.log('Speech disabled or no message to speak');
       }
     },
     onError: () => {
@@ -333,39 +337,59 @@ What's on your travel mind today? Where are you headed or what would you like to
   };
 
   const speakMessage = (text: string) => {
-    if (synthRef.current && speechEnabled) {
+    console.log('speakMessage called with:', text.substring(0, 50) + '...');
+    console.log('speechSynthesis available:', 'speechSynthesis' in window);
+    console.log('speechEnabled state:', speechEnabled);
+    
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && speechEnabled) {
       // Cancel any ongoing speech
-      synthRef.current.cancel();
+      window.speechSynthesis.cancel();
       
       setIsSpeaking(true);
+      console.log('Creating speech utterance...');
+      
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 0.9;
       utterance.pitch = 1;
       utterance.volume = 0.8;
       
+      utterance.onstart = () => {
+        console.log('Speech started');
+        setIsSpeaking(true);
+      };
+      
       utterance.onend = () => {
+        console.log('Speech ended');
         setIsSpeaking(false);
       };
       
-      utterance.onerror = () => {
+      utterance.onerror = (event) => {
+        console.log('Speech error:', event);
         setIsSpeaking(false);
       };
       
-      synthRef.current.speak(utterance);
+      console.log('Starting speech synthesis...');
+      // Small delay to ensure the speech synthesis is ready
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+        console.log('Speech utterance queued');
+      }, 100);
+    } else {
+      console.log('Speech synthesis not available or disabled');
     }
   };
 
   const toggleSpeech = () => {
     setSpeechEnabled(!speechEnabled);
-    if (isSpeaking && synthRef.current) {
-      synthRef.current.cancel();
+    if (isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
       setIsSpeaking(false);
     }
   };
 
   const stopSpeaking = () => {
-    if (synthRef.current && isSpeaking) {
-      synthRef.current.cancel();
+    if (isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
       setIsSpeaking(false);
     }
   };
