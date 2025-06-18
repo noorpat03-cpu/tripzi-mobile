@@ -1,0 +1,74 @@
+Auth state before getRedirectResult: null index-bARiu_XO.js:2427:761
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. f8e68b10-70ed-405b-ae89-de79058e0ec6.riker.prod.repl.run
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. f8e68b10-70ed-405b-ae89-de79058e0ec6.riker.prod.repl.run
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. f8e68b10-70ed-405b-ae89-de79058e0ec6.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. f8e68b10-70ed-405b-ae89-de79058e0ec6.riker.prod.repl.run
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Redirect result: null index-bARiu_XO.js:2427:852
+No redirect result found index-bARiu_XO.js:2427:1122
+Current auth user after check: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE0YTEwZGVjZTk4MzY2ZDZmNjNlMTY3Mjg2YWU5YjYxMWQyYmFhMjciLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTm9vciBQYXRlbCIsInBpY3R1cmUiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NMLUNEbk9SZ0FSUTNZaTdMT3VabGYzeEhoWUZsVUN4UTdUVkpHRWtQT0R0QzdWNVE9czk2LWMiLCJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc1MDI3NTAyMywidXNlcl9pZCI6Im5UbWRRZENJSzhUZnJmR3pWRzJkZzl1M1U3QzMiLCJzdWIiOiJuVG1kUWRDSUs4VGZyZkd6VkcyZGc5dTNVN0MzIiwiaWF0IjoxNzUwMjc1MDIzLCJleHAiOjE3NTAyNzg2MjMsImVtYWlsIjoibm9vcnBhdDAxQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJmaXJlYmFzZSI6eyJpZGVudGl0aWVzIjp7Imdvb2dsZS5jb20iOlsiMTEwNzQ5MTQ4MTE2NzkwNjg2NjY4Il0sImVtYWlsIjpbIm5vb3JwYXQwMUBnbWFpbC5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.cn3kOhin7Vsq8KsnfkLbw9acQQBOSUqHqf4zzxFkNKmOwJW9ME0qHKyhtysIsCkVdeINnVdm5eps1Zwrk8ORz-gAShD7dRGMInbWt2v7PWCnyC6PaEht48YaMSsPNMbBjbEqwSMLJkdyf4kVAnH1CGqpGtqviZ9OcKczEHVVKEGOf9mNeqiL6cAfRTUbhQLWzpMu5X6GTf7_2CXjkKMTnKac31ISTTwLRcqixXHG-mYgaN60Zgnv6P2Z9XFwhUX4YfVOxhrVfWTsQmBeWKQdDHHCVxgjMMlXunJKEiXXT5lXd0V8c74r0tqP4s_AjL0pvHhqjRkJNxHj8Q8ECBfenw", displayName: "Noor Patel", email: "noorpat01@gmail.com", … }
+index-bARiu_XO.js:2427:1162
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-bARiu_XO.js:2431:223895
+Cleaning up auth listener index-bARiu_XO.js:2427:3848
+=== SETTING UP AUTH LISTENER === index-bARiu_XO.js:2427:3429
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Cleaning up auth listener index-bARiu_XO.js:2427:3848
+=== SETTING UP AUTH LISTENER === index-bARiu_XO.js:2427:3429
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-bARiu_XO.js:2431:223895
+Cleaning up auth listener index-bARiu_XO.js:2427:3848
+=== SETTING UP AUTH LISTENER === 2 index-bARiu_XO.js:2427:3429
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Cleaning up auth listener 2 index-bARiu_XO.js:2427:3848
+=== SETTING UP AUTH LISTENER === index-bARiu_XO.js:2427:3429
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Cleaning up auth listener index-bARiu_XO.js:2427:3848
+=== SETTING UP AUTH LISTENER === index-bARiu_XO.js:2427:3429
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Cleaning up auth listener index-bARiu_XO.js:2427:3848
+=== SETTING UP AUTH LISTENER === index-bARiu_XO.js:2427:3429
+🔥 Auth state changed: User logged in index-bARiu_XO.js:2427:3495
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+index-bARiu_XO.js:2427:3573
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-bARiu_XO.js:2431:223895
+
+​
+
