@@ -672,13 +672,13 @@ What's on your travel mind today? Where are you headed or what would you like to
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    console.log('🧪 Testing speech synthesis...');
-                    speakMessage("Testing voice output. If you hear this, speech is working correctly.");
+                    console.log('🎙️ Initiating voice conversation...');
+                    speakMessage("Voice conversation ready! I'm here to help with all your travel questions. Go ahead and ask me anything!");
                   }}
-                  className="bg-blue-50 border-blue-200 text-blue-700"
+                  className="bg-purple-50 border-purple-200 text-purple-700"
                 >
                   <Volume2 className="w-4 h-4" />
-                  <span className="text-xs ml-1">Test</span>
+                  <span className="text-xs ml-1">Start Voice</span>
                 </Button>
 
                 {isSpeaking && (
