@@ -247,12 +247,15 @@ What's on your travel mind today? Where are you headed or what would you like to
       }
       
       // Speak the AI response if speech is enabled
+      console.log('Response received - Speech enabled:', speechEnabled, 'Message available:', !!data.message);
       if (speechEnabled && data.message) {
-        console.log('Attempting to speak message:', data.message.substring(0, 50) + '...');
-        console.log('Speech enabled:', speechEnabled);
-        speakMessage(data.message);
+        console.log('Speaking AI response:', data.message.substring(0, 50) + '...');
+        // Small delay to ensure UI updates first
+        setTimeout(() => {
+          speakMessage(data.message);
+        }, 500);
       } else {
-        console.log('Speech disabled or no message to speak');
+        console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
       }
     },
     onError: () => {
@@ -571,10 +574,10 @@ What's on your travel mind today? Where are you headed or what would you like to
                   size="sm"
                   variant="outline"
                   onClick={toggleSpeech}
-                  className={`${!speechEnabled ? 'opacity-50' : ''}`}
+                  className={`${speechEnabled ? 'bg-blue-50 border-blue-200 text-blue-700' : 'opacity-50'}`}
                 >
                   {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-                  <span className="text-xs ml-1">Voice</span>
+                  <span className="text-xs ml-1">{speechEnabled ? 'Voice ON' : 'Voice OFF'}</span>
                 </Button>
 
                 <Button
