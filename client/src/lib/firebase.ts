@@ -32,44 +32,62 @@ const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 export const auth = getAuth(app);
 
-// Google Sign-In
+// Google Sign-In with popup fallback
 export const signInWithGoogle = async () => {
   console.log('🔍 Starting Google sign-in...');
   console.log('Current domain:', window.location.hostname);
   console.log('Current URL:', window.location.href);
-  console.log('Auth instance ready:', !!auth);
-  console.log('Firebase app ID:', auth.app.options.appId);
   
   try {
     const provider = new GoogleAuthProvider();
     provider.addScope('email');
     provider.addScope('profile');
     
-    // Set custom parameters to force account selection
+    // Set custom parameters
     provider.setCustomParameters({
       prompt: 'select_account'
     });
     
-    console.log('Provider configured successfully');
-    console.log('🚀 Attempting signInWithRedirect...');
+    console.log('🚀 Attempting popup sign-in first...');
     
-    await signInWithRedirect(auth, provider);
-    console.log('✅ Redirect initiated successfully');
+    // Try popup first, then fallback to redirect
+    try {
+      const result = await signInWithPopup(auth, provider);
+      console.log('✅ Popup sign-in successful');
+      console.log('User:', {
+        uid: result.user.uid,
+        email: result.user.email,
+        displayName: result.user.displayName
+      });
+      return result;
+    } catch (popupError: any) {
+      console.log('Popup failed, trying redirect method...');
+      console.log('Popup error:', popupError.code);
+      
+      if (popupError.code === 'auth/popup-blocked' || 
+          popupError.code === 'auth/popup-closed-by-user' ||
+          popupError.code === 'auth/cancelled-popup-request') {
+        console.log('🔄 Falling back to redirect method...');
+        await signInWithRedirect(auth, provider);
+        console.log('✅ Redirect initiated');
+        return null;
+      } else {
+        throw popupError;
+      }
+    }
     
   } catch (error: any) {
     console.error('❌ Google sign-in error:', error);
     console.error('Error code:', error.code);
     console.error('Error message:', error.message);
     
-    // Check for specific error types
     if (error.code === 'auth/unauthorized-domain') {
-      console.error('🚨 DOMAIN ERROR: Current domain not authorized');
-      console.error('Domain:', window.location.hostname);
-      console.error('Add this domain to Firebase Console → Authentication → Settings → Authorized domains');
+      console.error('🚨 DOMAIN ERROR: Add domain to Firebase authorized domains');
+      console.error('Current domain:', window.location.hostname);
+      throw new Error(`Domain ${window.location.hostname} not authorized. Please add it to Firebase Console.`);
     } else if (error.code === 'auth/operation-not-allowed') {
-      console.error('🚨 OAUTH ERROR: Google sign-in not enabled in Firebase Console');
-    } else if (error.code === 'auth/popup-blocked') {
-      console.error('🚨 POPUP BLOCKED: Browser blocked authentication popup');
+      console.error('🚨 OAUTH ERROR: Google sign-in not enabled');
+      throw new Error('Google sign-in is not enabled in Firebase Console.');
     }
     
     throw error;
