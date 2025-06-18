@@ -136,10 +136,18 @@ How can I assist with your travel planning today?`,
         description: "Your travel plan has been sent successfully!",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      setShowEmailDialog(false);
+      setEmailAddress("");
+      
+      const errorMessage = error?.message || "Unable to send email. Please try again later.";
+      const isVerificationError = errorMessage.includes("verified Sender Identity");
+      
       toast({
         title: "Email Failed",
-        description: "Unable to send email. Please try again later.",
+        description: isVerificationError 
+          ? "Email service needs setup. Contact support for assistance."
+          : errorMessage,
         variant: "destructive",
       });
     },

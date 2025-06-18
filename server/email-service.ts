@@ -42,7 +42,7 @@ export async function sendTravelPlanEmail(recipientEmail: string, content: strin
   try {
     await mailService.send({
       to: recipientEmail,
-      from: 'noreply@purvice.app', // Using replit.app domain which should work with SendGrid
+      from: 'support@purvice.com', // Using verified alias email
       subject: subject,
       html: emailContent,
       text: content // Plain text fallback
