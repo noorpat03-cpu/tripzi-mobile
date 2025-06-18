@@ -88,7 +88,9 @@ Purvice is a comprehensive AI-powered travel companion platform that helps users
 - **Authentication**: Firebase Auth (Google, Apple/iCloud, email sign-in)
 
 ### Important Notes
-- **Replit Domain Changes**: Each preview restart generates a new domain (e.g., `36411d71-44ea-4394-b459-a49931b1964e.riker.prod.repl.run`) that must be manually added to Firebase console → Authentication → Settings → Authorized domains for OAuth to work
+- **Domain Strategy**: Moving to custom Purvice domain for stable OAuth configuration
+- **Current Setup**: Development uses dynamic Replit domains requiring manual Firebase authorization
+- **Production Plan**: Deploy with custom domain to eliminate OAuth domain management overhead
 - **Domain Helper Component**: Added to /auth page to display current domain with copy button for easy Firebase configuration
 
 ### Travel Data APIs
