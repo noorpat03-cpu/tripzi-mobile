@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { User, MapPin, Calendar, Settings, LogOut, Heart, Plane, Save, Edit } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -102,17 +102,19 @@ export default function Profile() {
     : user.email ? user.email[0].toUpperCase()
     : 'U';
 
-  // Initialize form with current user data
+  // Initialize form with current user data (memoized to prevent infinite re-renders)
+  const defaultValues = useMemo(() => ({
+    firstName: user?.displayName?.split(' ')[0] || '',
+    lastName: user?.displayName?.split(' ')[1] || '',
+    email: user?.email || '',
+    currency: 'USD',
+    language: 'English',
+    interests: [],
+  }), [user?.displayName, user?.email]);
+
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: {
-      firstName: user?.displayName?.split(' ')[0] || '',
-      lastName: user?.displayName?.split(' ')[1] || '',
-      email: user?.email || '',
-      currency: 'USD',
-      language: 'English',
-      interests: [],
-    },
+    defaultValues,
   });
 
   const onSubmit = async (data: ProfileFormData) => {

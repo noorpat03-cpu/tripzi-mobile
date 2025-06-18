@@ -22,6 +22,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { toast } = useToast();
@@ -153,6 +154,43 @@ export default function AuthPage() {
     }
   };
 
+  const handlePasswordReset = async () => {
+    if (!resetEmail) {
+      toast({
+        title: "Email required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await resetPassword(resetEmail);
+      toast({
+        title: "Password reset sent",
+        description: "Check your email for password reset instructions.",
+      });
+      setResetEmail("");
+    } catch (error: any) {
+      console.error('Password reset error:', error);
+      let errorMessage = error.message;
+      if (error.code === 'auth/user-not-found') {
+        errorMessage = "No account found with this email address.";
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = "Invalid email address.";
+      }
+      
+      toast({
+        title: "Password reset failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log('=== CREATE ACCOUNT ATTEMPT ===');
@@ -239,46 +277,27 @@ export default function AuthPage() {
           </CardHeader>
           <CardContent>
             {/* Quick Test Account */}
-            <div className="p-4 bg-orange-900/30 border border-orange-500/30 rounded-lg mb-6">
-              <h3 className="text-sm font-medium text-orange-300 mb-2">Personal Account Recovery</h3>
-              <p className="text-xs text-orange-200 mb-3">
-                Create a new personal account with known credentials:
+            <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-green-300 mb-2">Password Reset Available</h3>
+              <p className="text-xs text-green-200 mb-3">
+                Forgot your password? Reset it for your original account:
               </p>
-              <Button
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white mb-4"
-                onClick={async () => {
-                  setLoading(true);
-                  try {
-                    await createAccountWithEmail('noorpat02@gmail.com', 'demo123456');
-                    setEmail('noorpat02@gmail.com');
-                    setPassword('demo123456');
-                    toast({
-                      title: "New account created!",
-                      description: "Use noorpat02@gmail.com with password demo123456",
-                    });
-                  } catch (error: any) {
-                    if (error.code === 'auth/email-already-in-use') {
-                      setEmail('noorpat02@gmail.com');
-                      setPassword('demo123456');
-                      toast({
-                        title: "Account exists!",
-                        description: "Use noorpat02@gmail.com with password demo123456",
-                      });
-                    } else {
-                      toast({
-                        title: "Error",
-                        description: error.message,
-                        variant: "destructive",
-                      });
-                    }
-                  } finally {
-                    setLoading(false);
-                  }
-                }}
-                disabled={loading}
-              >
-                Create noorpat02@gmail.com Account
-              </Button>
+              <div className="flex gap-2">
+                <Input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  className="flex-1"
+                />
+                <Button
+                  onClick={handlePasswordReset}
+                  disabled={loading || !resetEmail}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  Reset
+                </Button>
+              </div>
             </div>
             
             <div className="p-4 bg-blue-900/30 border border-blue-500/30 rounded-lg mb-6">

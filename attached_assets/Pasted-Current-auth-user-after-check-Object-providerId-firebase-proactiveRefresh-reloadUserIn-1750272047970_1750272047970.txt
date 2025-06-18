@@ -1,0 +1,91 @@
+Current auth user after check: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "5Ypfez7v2SVdDWgXhJMjyoYyeBx1", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE0YTEwZGVjZTk4MzY2ZDZmNjNlMTY3Mjg2YWU5YjYxMWQyYmFhMjciLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc1MDI3MTk0NywidXNlcl9pZCI6IjVZcGZlejd2MlNWZERXZ1hoSk1qeW9ZeWVCeDEiLCJzdWIiOiI1WXBmZXo3djJTVmREV2dYaEpNanlvWXllQngxIiwiaWF0IjoxNzUwMjcxOTQ3LCJleHAiOjE3NTAyNzU1NDcsImVtYWlsIjoibm9vcnBhdDAyQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJlbWFpbCI6WyJub29ycGF0MDJAZ21haWwuY29tIl19LCJzaWduX2luX3Byb3ZpZGVyIjoicGFzc3dvcmQifX0.JbHrSHUq4B7oPAeNr1AZVe7HxvLmJb2WyRHn9q9MzeIVk6E19B6_U4yCeKoytQwT_a70nvDfWT0t5qUeUiZb6qZ7T0bjCttHYPTF4nqKAFm5LlPz247KKTUcGCCs7Slx8-lWwz-a3e1gWg48cbORHaxu39MTvxgr_DDR5Yup1rdKxmQUDWOvGo5LGSdOAAE5PyXtR8dCW1fc1lbgS-fzaw9jp-LCVpxUANx5HPpIitHbYsrs8XyPsohxzyahPnhg6svKkWwBsh0XhXpSj6nc681hMkWxCwFGEAA2bKDPQfp4eyynaVcuVN3VOO-Cl3V7hZEDth6uesmzqf6OEDkHjQ", displayName: null, email: "noorpat02@gmail.com", … }
+index-C741NI5g.js:2430:2750
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. 856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. 856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-C741NI5g.js:2434:223887
+=== PROFILE PAGE DEBUG === index-C741NI5g.js:2654:31891
+Profile page - Auth state: 
+Object { user: null, isLoading: true }
+index-C741NI5g.js:2654:31933
+User object: null index-C741NI5g.js:2654:31996
+User type: object index-C741NI5g.js:2654:32026
+User keys: null index-C741NI5g.js:2654:32061
+Current URL: https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/profile index-C741NI5g.js:2654:32111
+=== END DEBUG === index-C741NI5g.js:2654:32160
+Showing loading state index-C741NI5g.js:2654:32202
+Cleaning up auth listener index-C741NI5g.js:2430:5073
+=== SETTING UP AUTH LISTENER === index-C741NI5g.js:2430:4654
+🔥 Auth state changed: User logged in index-C741NI5g.js:2430:4720
+User details: 
+Object { uid: "5Ypfez7v2SVdDWgXhJMjyoYyeBx1", email: "noorpat02@gmail.com", displayName: null, photoURL: null, emailVerified: false }
+index-C741NI5g.js:2430:4798
+=== PROFILE PAGE DEBUG === index-C741NI5g.js:2654:31891
+Profile page - Auth state: 
+Object { user: {…}, isLoading: false }
+index-C741NI5g.js:2654:31933
+User object: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "5Ypfez7v2SVdDWgXhJMjyoYyeBx1", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE0YTEwZGVjZTk4MzY2ZDZmNjNlMTY3Mjg2YWU5YjYxMWQyYmFhMjciLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc1MDI3MTk0NywidXNlcl9pZCI6IjVZcGZlejd2MlNWZERXZ1hoSk1qeW9ZeWVCeDEiLCJzdWIiOiI1WXBmZXo3djJTVmREV2dYaEpNanlvWXllQngxIiwiaWF0IjoxNzUwMjcxOTQ3LCJleHAiOjE3NTAyNzU1NDcsImVtYWlsIjoibm9vcnBhdDAyQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJlbWFpbCI6WyJub29ycGF0MDJAZ21haWwuY29tIl19LCJzaWduX2luX3Byb3ZpZGVyIjoicGFzc3dvcmQifX0.JbHrSHUq4B7oPAeNr1AZVe7HxvLmJb2WyRHn9q9MzeIVk6E19B6_U4yCeKoytQwT_a70nvDfWT0t5qUeUiZb6qZ7T0bjCttHYPTF4nqKAFm5LlPz247KKTUcGCCs7Slx8-lWwz-a3e1gWg48cbORHaxu39MTvxgr_DDR5Yup1rdKxmQUDWOvGo5LGSdOAAE5PyXtR8dCW1fc1lbgS-fzaw9jp-LCVpxUANx5HPpIitHbYsrs8XyPsohxzyahPnhg6svKkWwBsh0XhXpSj6nc681hMkWxCwFGEAA2bKDPQfp4eyynaVcuVN3VOO-Cl3V7hZEDth6uesmzqf6OEDkHjQ", displayName: null, email: "noorpat02@gmail.com", … }
+index-C741NI5g.js:2654:31996
+User type: object index-C741NI5g.js:2654:32026
+User keys: 
+Array(17) [ "providerId", "proactiveRefresh", "reloadUserInfo", "reloadListener", "uid", "auth", "stsTokenManager", "accessToken", "displayName", "email", … ]
+index-C741NI5g.js:2654:32061
+Current URL: https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/profile index-C741NI5g.js:2654:32111
+=== END DEBUG === index-C741NI5g.js:2654:32160
+User is authenticated, rendering profile index-C741NI5g.js:2654:33141
+=== PROFILE PAGE DEBUG === index-C741NI5g.js:2654:31891
+Profile page - Auth state: 
+Object { user: {…}, isLoading: false }
+index-C741NI5g.js:2654:31933
+User object: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "5Ypfez7v2SVdDWgXhJMjyoYyeBx1", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE0YTEwZGVjZTk4MzY2ZDZmNjNlMTY3Mjg2YWU5YjYxMWQyYmFhMjciLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc1MDI3MTk0NywidXNlcl9pZCI6IjVZcGZlejd2MlNWZERXZ1hoSk1qeW9ZeWVCeDEiLCJzdWIiOiI1WXBmZXo3djJTVmREV2dYaEpNanlvWXllQngxIiwiaWF0IjoxNzUwMjcxOTQ3LCJleHAiOjE3NTAyNzU1NDcsImVtYWlsIjoibm9vcnBhdDAyQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJlbWFpbCI6WyJub29ycGF0MDJAZ21haWwuY29tIl19LCJzaWduX2luX3Byb3ZpZGVyIjoicGFzc3dvcmQifX0.JbHrSHUq4B7oPAeNr1AZVe7HxvLmJb2WyRHn9q9MzeIVk6E19B6_U4yCeKoytQwT_a70nvDfWT0t5qUeUiZb6qZ7T0bjCttHYPTF4nqKAFm5LlPz247KKTUcGCCs7Slx8-lWwz-a3e1gWg48cbORHaxu39MTvxgr_DDR5Yup1rdKxmQUDWOvGo5LGSdOAAE5PyXtR8dCW1fc1lbgS-fzaw9jp-LCVpxUANx5HPpIitHbYsrs8XyPsohxzyahPnhg6svKkWwBsh0XhXpSj6nc681hMkWxCwFGEAA2bKDPQfp4eyynaVcuVN3VOO-Cl3V7hZEDth6uesmzqf6OEDkHjQ", displayName: null, email: "noorpat02@gmail.com", … }
+index-C741NI5g.js:2654:31996
+User type: object index-C741NI5g.js:2654:32026
+User keys: 
+Array(17) [ "providerId", "proactiveRefresh", "reloadUserInfo", "reloadListener", "uid", "auth", "stsTokenManager", "accessToken", "displayName", "email", … ]
+index-C741NI5g.js:2654:32061
+Current URL: https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/profile index-C741NI5g.js:2654:32111
+=== END DEBUG === index-C741NI5g.js:2654:32160
+User is authenticated, rendering profile index-C741NI5g.js:2654:33141
+Error: Minified React error #310; visit https://reactjs.org/docs/error-decoder.html?invariant=310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    di https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    DA https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    useRef https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:9
+    g7 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:2434
+    d_ https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:2654
+    l5 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    lx https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    vP https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    pP https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    f9 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    O0 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    xx https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    A4 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    nc https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    ws https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+index-C741NI5g.js:40:161
+Uncaught Error: Minified React error #310; visit https://reactjs.org/docs/error-decoder.html?invariant=310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    di https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    DA https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    useRef https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:9
+    g7 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:2434
+    d_ https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:2654
+    l5 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    lx https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    vP https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    pP https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    f9 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    O0 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    xx https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    A4 https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+    nc https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:38
+    ws https://856fe08e-ebcd-4cfb-ba9a-243df4f277a6.riker.prod.repl.run/assets/index-C741NI5g.js:40
+index-C741NI5g.js:38:17648
+Cleaning up auth listener 3 index-C741NI5g.js:2430:5073
+
+​
