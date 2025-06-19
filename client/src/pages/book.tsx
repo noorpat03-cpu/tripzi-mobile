@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Hotel, Plane, Car, MapPin, Star, ExternalLink, 
-  Percent, Clock, DollarSign, Users, Camera, Utensils
+  Percent, Clock, DollarSign, Users, Camera, Utensils, Calendar
 } from "lucide-react";
 import { NavigationBanner } from "@/components/NavigationBanner";
 import { SupportAIAgent } from "@/components/support-ai-agent";
