@@ -8,6 +8,7 @@ import {
   Percent, Clock, DollarSign, Users, Camera, Utensils, Calendar
 } from "lucide-react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
+import { DynamicExclusiveDeals } from "@/components/dynamic-exclusive-deals";
 import { useAuth } from "@/hooks/useAuth";
 
 interface BookingOption {
@@ -354,142 +355,9 @@ export default function Book() {
             ))}
           </Tabs>
 
-          {/* Exclusive Travel Deals Section */}
+          {/* Dynamic Exclusive Travel Deals */}
           <div className="mt-12">
-            <div className="relative bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-indigo-900/40 border border-purple-500/30 rounded-2xl overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5"></div>
-              
-              <div className="relative p-8">
-                <div className="text-center mb-8">
-                  <h3 className="text-3xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent mb-2">
-                    🎯 Exclusive Travel Deals
-                  </h3>
-                  <p className="text-lg text-gray-300">Limited-time offers curated by our travel experts</p>
-                </div>
-
-                {/* Deal Cards */}
-                <div className="grid md:grid-cols-3 gap-6 mb-8">
-                  {/* Premium Tokyo Package */}
-                  <div className="group bg-gradient-to-br from-slate-800/80 to-slate-900/60 backdrop-blur-md rounded-xl border border-purple-500/20 p-6 hover:border-purple-400/40 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center space-x-2">
-                        <Star className="h-5 w-5 text-yellow-400" />
-                        <span className="text-xs bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-2 py-1 rounded-full font-semibold">
-                          PREMIUM
-                        </span>
-                      </div>
-                      <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-white transition-colors" />
-                    </div>
-                    
-                    <h4 className="text-xl font-bold text-white mb-2">Tokyo Cultural Experience</h4>
-                    <div className="flex items-center text-sm text-gray-400 mb-3">
-                      <MapPin className="h-4 w-4 mr-1" />
-                      <span>Tokyo, Japan</span>
-                      <Clock className="h-4 w-4 ml-3 mr-1" />
-                      <span>7 days</span>
-                    </div>
-                    
-                    <p className="text-gray-300 text-sm mb-4 line-clamp-2">
-                      Authentic cultural immersion with private guides, traditional ryokan stays, and exclusive temple access.
-                    </p>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="text-2xl font-bold text-white">$2,899</span>
-                        <span className="text-sm text-gray-400 line-through ml-2">$3,499</span>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-green-400 font-semibold text-sm">Save $600</div>
-                        <div className="text-xs text-gray-400">Limited: 3 spots left</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* European Adventure */}
-                  <div className="group bg-gradient-to-br from-slate-800/80 to-slate-900/60 backdrop-blur-md rounded-xl border border-blue-500/20 p-6 hover:border-blue-400/40 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center space-x-2">
-                        <Users className="h-5 w-5 text-blue-400" />
-                        <span className="text-xs bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-2 py-1 rounded-full font-semibold">
-                          GROUP
-                        </span>
-                      </div>
-                      <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-white transition-colors" />
-                    </div>
-                    
-                    <h4 className="text-xl font-bold text-white mb-2">European Grand Tour</h4>
-                    <div className="flex items-center text-sm text-gray-400 mb-3">
-                      <MapPin className="h-4 w-4 mr-1" />
-                      <span>Paris, Rome, Barcelona</span>
-                      <Clock className="h-4 w-4 ml-3 mr-1" />
-                      <span>12 days</span>
-                    </div>
-                    
-                    <p className="text-gray-300 text-sm mb-4 line-clamp-2">
-                      Multi-city European adventure with high-speed rail passes, boutique hotels, and guided city tours.
-                    </p>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="text-2xl font-bold text-white">$1,799</span>
-                        <span className="text-sm text-gray-400 line-through ml-2">$2,299</span>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-green-400 font-semibold text-sm">Save $500</div>
-                        <div className="text-xs text-gray-400">Group of 8-12</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Tropical Escape */}
-                  <div className="group bg-gradient-to-br from-slate-800/80 to-slate-900/60 backdrop-blur-md rounded-xl border border-emerald-500/20 p-6 hover:border-emerald-400/40 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center space-x-2">
-                        <Calendar className="h-4 w-4 text-emerald-400" />
-                        <span className="text-xs bg-gradient-to-r from-emerald-500 to-green-500 text-white px-2 py-1 rounded-full font-semibold">
-                          FLASH SALE
-                        </span>
-                      </div>
-                      <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-white transition-colors" />
-                    </div>
-                    
-                    <h4 className="text-xl font-bold text-white mb-2">Maldives Paradise</h4>
-                    <div className="flex items-center text-sm text-gray-400 mb-3">
-                      <MapPin className="h-4 w-4 mr-1" />
-                      <span>Maldives</span>
-                      <Clock className="h-4 w-4 ml-3 mr-1" />
-                      <span>5 days</span>
-                    </div>
-                    
-                    <p className="text-gray-300 text-sm mb-4 line-clamp-2">
-                      Overwater villa resort with all-inclusive dining, spa treatments, and private beach access.
-                    </p>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="text-2xl font-bold text-white">$1,299</span>
-                        <span className="text-sm text-gray-400 line-through ml-2">$1,899</span>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-green-400 font-semibold text-sm">Save $600</div>
-                        <div className="text-xs text-red-400">Ends in 2 days</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <div className="text-center">
-                  <p className="text-sm text-gray-400 mb-4">
-                    Deals curated by travel experts • Updated daily • Best prices guaranteed
-                  </p>
-                  <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transform transition-all duration-300 hover:scale-105">
-                    View All Exclusive Deals
-                    <ExternalLink className="h-4 w-4 ml-2" />
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <DynamicExclusiveDeals />
           </div>
         </div>
       </div>
