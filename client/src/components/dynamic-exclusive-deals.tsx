@@ -69,7 +69,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-blue-500/20 hover:border-blue-400/40",
     clicks: 1247,
     conversionRate: 15.8,
-    partnerUrl: "https://www.expedia.com/Hotel-Search?destination=Reykjavik,+Iceland&startDate=2025-07-01&endDate=2025-07-06&rooms=1&adults=2",
+    partnerUrl: "https://expedia.com/affiliates/expedia-home.LzblWkg",
     partner: "Expedia"
   },
   {
