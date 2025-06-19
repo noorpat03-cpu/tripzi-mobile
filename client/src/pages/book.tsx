@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { DynamicExclusiveDeals } from "@/components/dynamic-exclusive-deals";
+import { AutoAdSense } from "@/components/conditional-adsense";
 import { useAuth } from "@/hooks/useAuth";
 
 interface BookingOption {
@@ -246,40 +247,8 @@ export default function Book() {
             </div>
           </div>
 
-          {/* Intelligent AdSense Placement */}
-          <div className="mb-8">
-            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 backdrop-blur-sm border border-white/20 rounded-xl p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-blue-500/20 rounded-lg">
-                    <MapPin className="h-5 w-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">Personalized Travel Recommendations</h3>
-                    <p className="text-sm text-gray-300">Based on your preferences and trending destinations</p>
-                  </div>
-                </div>
-                <Badge className="bg-green-500/20 text-green-300 border-green-500/30">
-                  Smart Ads
-                </Badge>
-              </div>
-              
-              {/* Contextual Ad Space */}
-              <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                <div className="flex items-center justify-center h-24 text-gray-400">
-                  <div className="text-center">
-                    <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">Intelligent ads loading based on your travel interests...</p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between mt-4 text-xs text-gray-400">
-                <span>Powered by Smart AdSense</span>
-                <span>Relevant • Personalized • Non-intrusive</span>
-              </div>
-            </div>
-          </div>
+          {/* Conditional AdSense - Only for non-subscribed users */}
+          <AutoAdSense className="mb-8 flex justify-center" />
 
           {/* Booking Tabs */}
           <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
