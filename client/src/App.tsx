@@ -14,7 +14,7 @@ import Itinerary from "./pages/itinerary";
 import SharedItinerary from "./pages/shared-itinerary";
 import Monetization from "./pages/monetization";
 import Pricing from "./pages/pricing";
-import MarketingDashboard from "./pages/marketing-dashboard-simple";
+import MarketingDashboard from "./pages/marketing-basic";
 import Profile from "./pages/profile";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
