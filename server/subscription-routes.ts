@@ -1,5 +1,5 @@
 import { Express, Request, Response } from "express";
-import { stripe, STRIPE_PRICES, PLAN_MAPPING } from "./stripe-config";
+import { stripe, STRIPE_PRICES, PLAN_MAPPING, isStripeConfigured } from "./stripe-config";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
 
@@ -7,6 +7,13 @@ export function registerSubscriptionRoutes(app: Express) {
   // Create Stripe checkout session
   app.post('/api/subscriptions/create-checkout', isAuthenticated, async (req: any, res: Response) => {
     try {
+      if (!isStripeConfigured()) {
+        return res.status(503).json({ 
+          error: 'Payment system temporarily unavailable',
+          message: 'Stripe configuration is missing. Please contact support.'
+        });
+      }
+
       const { priceId, billingCycle, planName } = req.body;
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -18,7 +25,7 @@ export function registerSubscriptionRoutes(app: Express) {
       // Create or retrieve Stripe customer
       let customerId = user.stripeCustomerId;
       if (!customerId) {
-        const customer = await stripe.customers.create({
+        const customer = await stripe!.customers.create({
           email: user.email || undefined,
           metadata: {
             userId: userId,
@@ -33,7 +40,7 @@ export function registerSubscriptionRoutes(app: Express) {
       }
 
       // Create checkout session
-      const session = await stripe.checkout.sessions.create({
+      const session = await stripe!.checkout.sessions.create({
         customer: customerId,
         payment_method_types: ['card'],
         line_items: [

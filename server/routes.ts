@@ -1730,8 +1730,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount affiliate tracking routes
   app.use(affiliateTracking);
 
-  // Register subscription routes
-  registerSubscriptionRoutes(app);
+  // Register subscription routes only if Stripe is configured
+  try {
+    const { isStripeConfigured } = await import("./stripe-config");
+    if (isStripeConfigured()) {
+      registerSubscriptionRoutes(app);
+      console.log("✓ Stripe subscription routes registered");
+    } else {
+      console.log("⚠ Stripe not configured - subscription routes disabled");
+      // Add fallback subscription status endpoint
+      app.get('/api/subscriptions/status', (req, res) => {
+        res.json({ 
+          user: { subscriptionPlan: 'explorer', subscriptionStatus: 'active' },
+          stripeConfigured: false 
+        });
+      });
+    }
+  } catch (error) {
+    console.log("⚠ Stripe configuration error - subscription routes disabled");
+  }
 
   const httpServer = createServer(app);
   return httpServer;

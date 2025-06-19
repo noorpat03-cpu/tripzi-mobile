@@ -1,12 +1,16 @@
 import Stripe from 'stripe';
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
-}
+// Create Stripe instance only if secret key is available
+export const stripe = process.env.STRIPE_SECRET_KEY 
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-05-28.basil',
+    })
+  : null;
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2025-05-28.basil',
-});
+// Helper function to check if Stripe is configured
+export const isStripeConfigured = (): boolean => {
+  return !!process.env.STRIPE_SECRET_KEY && !!stripe;
+};
 
 // Stripe Price IDs - these need to be created in Stripe Dashboard
 export const STRIPE_PRICES = {
