@@ -5,6 +5,7 @@ import CityDiscovery from "@/components/city-discovery";
 import SmartNavigation from "@/components/smart-navigation";
 import TravelInsightsDashboard from "@/components/travel-insights-dashboard";
 import ComprehensiveTripPlanner from "@/components/comprehensive-trip-planner";
+import { SupportAIAgent } from "@/components/support-ai-agent";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -157,6 +158,9 @@ export default function Explore() {
           </div>
         </div>
       </div>
+      
+      {/* Support AI Agent */}
+      <SupportAIAgent />
     </div>
   );
 }
