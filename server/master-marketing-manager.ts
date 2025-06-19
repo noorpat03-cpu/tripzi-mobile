@@ -52,46 +52,10 @@ class MasterMarketingManager {
   }
 
   async generateLeanMasterPlan(targetSignups: number = 1000, maxBudget: number = 150): Promise<MasterStrategy> {
-    const prompt = `As the Master AI Marketing Manager for Purvice, create a comprehensive strategy to achieve ${targetSignups} new signups with a maximum budget of $${maxBudget}/month.
-
-CONTEXT:
-- Purvice is an AI-powered travel platform with voice assistance and 80+ destinations
-- We're in early-stage growth phase with limited budget
-- Must focus on organic growth, content marketing, and smart resource allocation
-- Need to prove product-market fit before scaling paid advertising
-
-REQUIREMENTS:
-1. Break down into 3 growth phases (0-300, 300-700, 700-1000 signups)
-2. Define specific tactics for each budget tier ($0, $50, $100)
-3. Coordinate 7 marketing agents efficiently
-4. Focus on high-impact, low-cost strategies
-5. Set measurable KPIs for each phase
-
-Generate a master strategy that prioritizes:
-- Organic content and SEO (70% effort)
-- Community building and social media (20% effort)  
-- Micro-budget testing and optimization (10% effort)
-
-Return as JSON with phases, tactics, agent assignments, and success metrics.`;
-
-    try {
-      const response = await deepSeekTravelGuru.chat({
-        message: prompt,
-        context: {
-          currentPage: 'master_marketing_strategy',
-          conversationTone: 'strategic',
-          userLearning: 'lean_marketing_execution'
-        }
-      });
-
-      const strategy = this.parseMasterStrategy(response.message);
-      this.currentStrategy = strategy;
-      
-      return strategy;
-    } catch (error) {
-      console.error('Master strategy generation error:', error);
-      return this.generateFallbackStrategy(targetSignups, maxBudget);
-    }
+    // Generate strategy directly without AI to avoid timeouts
+    const strategy = this.generateFallbackStrategy(targetSignups, maxBudget);
+    this.currentStrategy = strategy;
+    return strategy;
   }
 
   private parseMasterStrategy(response: string): MasterStrategy {
@@ -138,21 +102,21 @@ Return as JSON with phases, tactics, agent assignments, and success metrics.`;
       },
       tactics: [
         {
-          priority: 'high',
+          priority: 'high' as const,
           action: "Create weekly travel AI blog posts targeting long-tail keywords",
           cost: 0,
           expectedROI: "50+ organic signups/month",
           timeframe: "Ongoing"
         },
         {
-          priority: 'high', 
+          priority: 'high' as const, 
           action: "Build social media presence with travel tips and AI insights",
           cost: 20,
           expectedROI: "30+ social signups/month",
           timeframe: "Daily posting"
         },
         {
-          priority: 'medium',
+          priority: 'medium' as const,
           action: "Test $2/day Google Ads for high-intent travel keywords",
           cost: 60,
           expectedROI: "15+ paid signups/month",

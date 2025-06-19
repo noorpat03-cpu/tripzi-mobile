@@ -1,0 +1,23 @@
+Current URL: https://purvice.com/marketing index-Dgzn9PSU.js:2432:712
+Auth state before getRedirectResult: null index-Dgzn9PSU.js:2432:761
+🔥 Auth state changed: User logged in index-Dgzn9PSU.js:2432:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Dgzn9PSU.js:2432:3573
+🔥 Auth state changed: User logged in index-Dgzn9PSU.js:2432:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Dgzn9PSU.js:2432:3573
+🔥 Auth state changed: User logged in index-Dgzn9PSU.js:2432:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Dgzn9PSU.js:2432:3573
+Redirect result: null index-Dgzn9PSU.js:2432:852
+No redirect result found index-Dgzn9PSU.js:2432:1122
+Current auth user after check: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE0YTEwZGVjZTk4MzY2ZDZmNjNlMTY3Mjg2YWU5YjYxMWQyYmFhMjciLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiUHVydmljZSIsInBpY3R1cmUiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NLVFprdW5FaUkyMk9OT050aGdYajhhemFQUDduUmVqcHRxQjVQQjRYWUU3WEI2MVE9czk2LWMiLCJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc1MDI5NjU3NywidXNlcl9pZCI6InVJVGk4ZUdRMWlSSkVLRkt0VHRWV0x0TVM0STIiLCJzdWIiOiJ1SVRpOGVHUTFpUkpFS0ZLdFR0VldMdE1TNEkyIiwiaWF0IjoxNzUwMjk2NTc3LCJleHAiOjE3NTAzMDAxNzcsImVtYWlsIjoicHVydmljZXRyYXZlbEBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjEwMjY2NzgyMzc0NDMzMTk0NzgwMyJdLCJlbWFpbCI6WyJwdXJ2aWNldHJhdmVsQGdtYWlsLmNvbSJdfSwic2lnbl9pbl9wcm92aWRlciI6Imdvb2dsZS5jb20ifX0.WwC016SD7wyHw9OXzaDTbEp2ILBndosxmSk3hn_390DVvcmJ_auhSVG3GLYN8NAIrSTyr-ERfvdSDhR6WiMety-6eZDU8nlIB3oBQ22nlr1BGBjYOaL-3vAoR9iVxNXKil1icAl9yI06nC8JY7aMMf1YKl6FXfgi0FW6EG5FchHDkypZJuSjfO0oHurHYap11vQG44-YCuHWJdCSEM16SGYTDN6gkShUNqQRsSiPbHhQHJNNN_EXGBkQhfj0wV27SN2GI74UnV9crtwhNDsV-BizIUUS7JIcvgm5Tylh4ov-7HH5LLIfsnEFU8FzImarKV68uAY4jy9_7osi8jffZA", displayName: "Purvice", email: "purvicetravel@gmail.com", … }
+index-Dgzn9PSU.js:2432:1162
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. marketing
+
+​
+
