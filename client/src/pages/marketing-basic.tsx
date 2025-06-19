@@ -118,6 +118,21 @@ export default function MarketingBasic() {
 
   const launchCampaign = async (campaignData: any) => {
     try {
+      // First check authentication status
+      const authResponse = await fetch('/api/marketing/auth-debug');
+      const authStatus = await authResponse.json();
+      
+      if (!authStatus.isAuthenticated) {
+        alert('Please sign in first using Google OAuth with purvicetravel@gmail.com to access the marketing dashboard.');
+        window.location.href = '/auth';
+        return;
+      }
+
+      if (!authStatus.userEmail || !['purvicetravel@gmail.com', 'noorpat01@gmail.com', 'demo@purvice.travel'].includes(authStatus.userEmail)) {
+        alert(`Access denied. Current email: ${authStatus.userEmail || 'none'}. Please sign in with purvicetravel@gmail.com for admin access.`);
+        return;
+      }
+
       const response = await fetch('/api/marketing/campaigns', {
         method: 'POST',
         headers: {
@@ -127,6 +142,7 @@ export default function MarketingBasic() {
       });
 
       if (response.ok) {
+        const result = await response.json();
         alert('Campaign launched successfully! AI agents are now processing your marketing strategy.');
       } else {
         const error = await response.json();
@@ -202,6 +218,16 @@ export default function MarketingBasic() {
               className="bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-lg"
             >
               View Current Strategy
+            </button>
+            <button 
+              onClick={async () => {
+                const response = await fetch('/api/marketing/auth-debug');
+                const authStatus = await response.json();
+                alert(`Debug Info:\nAuthenticated: ${authStatus.isAuthenticated}\nEmail: ${authStatus.userEmail || 'none'}\nUser Keys: ${JSON.stringify(authStatus.userStructure)}`);
+              }}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg text-sm"
+            >
+              Debug Auth
             </button>
           </div>
         </div>
