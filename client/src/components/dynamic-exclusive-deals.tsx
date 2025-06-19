@@ -231,10 +231,10 @@ export function DynamicExclusiveDeals() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-slate-900/80 to-indigo-900/40 backdrop-blur-md rounded-2xl border border-indigo-500/20 p-8">
+    <div className="bg-gradient-to-br from-slate-900/80 to-indigo-900/40 backdrop-blur-md rounded-2xl border border-indigo-500/20 p-4 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent mb-2">
+          <h3 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent mb-2">
             🔥 Live Exclusive Deals
           </h3>
           <div className="flex items-center space-x-4 text-sm text-gray-400">
@@ -252,7 +252,7 @@ export function DynamicExclusiveDeals() {
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
         {currentDeals.map((deal, index) => {
           const IconComponent = deal.badge.icon;
           
@@ -260,7 +260,7 @@ export function DynamicExclusiveDeals() {
             <div 
               key={`${deal.id}-${rotationIndex}-${index}`}
               onClick={() => handleDealClick(deal)}
-              className={`group bg-gradient-to-br from-slate-800/80 to-slate-900/60 backdrop-blur-md rounded-xl border ${deal.borderColor} p-6 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer animate-fadeIn`}
+              className={`group bg-gradient-to-br from-slate-800/80 to-slate-900/60 backdrop-blur-md rounded-xl border ${deal.borderColor} p-4 sm:p-6 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer animate-fadeIn`}
               style={{ animationDelay: `${index * 200}ms` }}
             >
               <div className="flex items-center justify-between mb-4">
@@ -273,7 +273,7 @@ export function DynamicExclusiveDeals() {
                 <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-white transition-colors" />
               </div>
               
-              <h4 className="text-xl font-bold text-white mb-2 group-hover:text-blue-200 transition-colors">
+              <h4 className="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-blue-200 transition-colors">
                 {deal.title}
               </h4>
               <div className="flex items-center text-sm text-gray-400 mb-3">
@@ -289,10 +289,10 @@ export function DynamicExclusiveDeals() {
               
               <div className="flex items-center justify-between mb-2">
                 <div>
-                  <span className="text-2xl font-bold text-white">
+                  <span className="text-xl sm:text-2xl font-bold text-white">
                     ${deal.dealPrice.toLocaleString()}
                   </span>
-                  <span className="text-sm text-gray-400 line-through ml-2">
+                  <span className="text-xs sm:text-sm text-gray-400 line-through ml-2">
                     ${deal.originalPrice.toLocaleString()}
                   </span>
                 </div>

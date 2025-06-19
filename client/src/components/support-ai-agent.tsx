@@ -258,7 +258,7 @@ export function SupportAIAgent() {
   }
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 w-96 max-w-[calc(100vw-2rem)] transition-all duration-300">
+    <div className="fixed bottom-24 right-4 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] transition-all duration-300">
       <Card className="bg-gradient-to-br from-slate-900/95 to-blue-900/95 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
         <div className="flex items-center justify-between p-4 border-b border-blue-500/20">
           <div className="flex items-center space-x-2">
