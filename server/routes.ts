@@ -1478,11 +1478,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Objective and target audience are required" });
       }
 
-      const campaigns = await marketingAI.generateCampaignStrategy(
+      // Set timeout for AI generation
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Campaign generation timeout')), 25000);
+      });
+
+      const campaignPromise = marketingAI.generateCampaignStrategy(
         objective, 
         Array.isArray(targetAudience) ? targetAudience : [targetAudience], 
         budget
       );
+
+      const campaigns = await Promise.race([campaignPromise, timeoutPromise]);
       
       res.json({ campaigns });
     } catch (error) {
@@ -1500,6 +1507,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ campaigns });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch campaigns" });
+    }
+  });
+
+  // Quick test endpoint for marketing agents
+  app.get("/api/marketing/test", async (req, res) => {
+    try {
+      res.json({
+        status: "Marketing AI Agents Ready",
+        agents: [
+          "Campaign Strategy Generator",
+          "Content Creator", 
+          "SEO Optimizer",
+          "Performance Analyzer",
+          "Influencer Outreach",
+          "Launch Planner",
+          "AdSense Optimizer"
+        ],
+        endpoints: [
+          "POST /api/marketing/campaigns",
+          "GET /api/marketing/campaigns", 
+          "POST /api/marketing/content/:campaignId",
+          "POST /api/marketing/seo",
+          "POST /api/marketing/performance/:campaignId",
+          "POST /api/marketing/influencers",
+          "POST /api/marketing/launch"
+        ],
+        configuration: {
+          aiProvider: "DeepSeek via OpenRouter",
+          apiKeyConfigured: !!process.env.OPENROUTER_API_KEY,
+          ready: true
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Marketing agents not ready" });
     }
   });
 
