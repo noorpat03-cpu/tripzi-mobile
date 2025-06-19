@@ -374,12 +374,12 @@ export default function AITravelAgent() {
                 <div className="flex items-center space-x-2 ml-4">
                   <Link href="/profile" className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
                     <Avatar className="h-6 w-6">
-                      <AvatarImage src={user.profileImageUrl || ''} />
+                      <AvatarImage src={user.photoURL || ''} />
                       <AvatarFallback className="bg-blue-600 text-white text-xs">
                         {userInitials}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="hidden sm:inline text-xs">{user.firstName || 'Profile'}</span>
+                    <span className="hidden sm:inline text-xs">{user.displayName || 'Profile'}</span>
                   </Link>
                 </div>
               ) : (

@@ -54,7 +54,7 @@ export async function sendTravelPlanEmail(recipientEmail: string, content: strin
     console.log('Sending email with config:', JSON.stringify(msg, null, 2));
     await mailService.send(msg);
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('SendGrid email error details:', {
       code: error.code,
       message: error.message,
