@@ -52,7 +52,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-red-500/20 hover:border-red-400/40",
     clicks: 892,
     conversionRate: 12.4,
-    partnerUrl: "https://www.booking.com/?aid=382003",
+    partnerUrl: "https://www.booking.com/searchresults.html?ss=Tokyo%2C+Japan&aid=1610687",
     partner: "Booking.com"
   },
   {
@@ -69,7 +69,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-blue-500/20 hover:border-blue-400/40",
     clicks: 1247,
     conversionRate: 15.8,
-    partnerUrl: "https://www.expedia.com/?SEMCID=US.UB.ADWORDS.DT.CAR&kenshoo_ida=Expedia",
+    partnerUrl: "https://www.expedia.com/Hotel-Search?destination=Reykjavik,+Iceland&startDate=2025-07-01&endDate=2025-07-06&rooms=1&adults=2",
     partner: "Expedia"
   },
   {
@@ -86,7 +86,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-purple-500/20 hover:border-purple-400/40",
     clicks: 567,
     conversionRate: 18.2,
-    partnerUrl: "https://www.kayak.com/?a=expedia_flights",
+    partnerUrl: "https://www.kayak.com/hotels/Santorini,Greece-c24028/2025-07-15/2025-07-21/2adults",
     partner: "Kayak"
   },
   {
@@ -103,7 +103,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-green-500/20 hover:border-green-400/40",
     clicks: 423,
     conversionRate: 14.7,
-    partnerUrl: "https://www.getyourguide.com/?partner_id=VHHMDA0",
+    partnerUrl: "https://www.getyourguide.com/tanzania-l85/safari-tc5/",
     partner: "GetYourGuide"
   },
   {
@@ -120,7 +120,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-cyan-500/20 hover:border-cyan-400/40",
     clicks: 634,
     conversionRate: 11.3,
-    partnerUrl: "https://www.skyscanner.com/?associateid=SkyPartnerAPI_B2B_00001",
+    partnerUrl: "https://www.skyscanner.com/hotels/switzerland/zermatt",
     partner: "Skyscanner"
   },
   {
@@ -137,7 +137,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-emerald-500/20 hover:border-emerald-400/40",
     clicks: 789,
     conversionRate: 16.9,
-    partnerUrl: "https://www.viator.com/?aid=382003",
+    partnerUrl: "https://www.viator.com/Bali/d99",
     partner: "Viator"
   }
 ];
@@ -322,7 +322,7 @@ export function DynamicExclusiveDeals() {
           Live deals from trusted travel partners • Prices update every 30 seconds • Book before they're gone
         </p>
         <Button 
-          onClick={() => window.open('https://www.booking.com/?aid=382003', '_blank')}
+          onClick={() => window.open('https://www.booking.com/searchresults.html?aid=1610687', '_blank')}
           className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transform transition-all duration-300 hover:scale-105"
         >
           View All Live Deals
