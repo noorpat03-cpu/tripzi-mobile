@@ -67,11 +67,12 @@ const plans: Plan[] = [
     price: "$9.99",
     period: "/month",
     priceId: "price_1RbVewKYcFQYka6ABNwL6Mvk",
-    description: "For frequent travelers who need more",
+    description: "Ad-free experience for frequent travelers",
     baseFeatures: [
       { name: "Everything in Explorer", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
     ],
     premiumFeatures: [
+      { name: "No Ads", included: true, icon: <Crown className="h-4 w-4" />, highlight: true },
       { name: "Voice AI Assistance", included: true, icon: <Mic className="h-4 w-4" />, new: true },
       { name: "PDF Export & Download", included: true, icon: <Download className="h-4 w-4" />, new: true },
       { name: "Email Itineraries", included: true, icon: <Mail className="h-4 w-4" />, new: true },
@@ -87,11 +88,12 @@ const plans: Plan[] = [
     price: "$19.99",
     period: "/month",
     priceId: "price_1RbVewKYcFQYka6AiT4sRaJC",
-    description: "Ultimate travel planning experience",
+    description: "Premium ad-free travel experience",
     baseFeatures: [
       { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
     ],
     premiumFeatures: [
+      { name: "No Ads", included: true, icon: <Crown className="h-4 w-4" />, highlight: true },
       { name: "Advanced AI Planning", included: true, icon: <Zap className="h-4 w-4" />, new: true },
       { name: "Unlimited AI Messages", included: true, icon: <Bot className="h-4 w-4" />, new: true },
       { name: "Priority AI Response", included: true, icon: <Crown className="h-4 w-4" />, new: true },
