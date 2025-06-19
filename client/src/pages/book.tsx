@@ -7,7 +7,6 @@ import {
   Hotel, Plane, Car, MapPin, Star, ExternalLink, 
   Percent, Clock, DollarSign, Users, Camera, Utensils, Calendar
 } from "lucide-react";
-import { NavigationBanner } from "@/components/NavigationBanner";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -215,8 +214,6 @@ export default function Book() {
         <div className="absolute top-1/2 left-1/4 text-3xl">🏔️</div>
         <div className="absolute top-1/3 right-1/4 text-4xl">🏛️</div>
       </div>
-      
-      <NavigationBanner />
       
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
