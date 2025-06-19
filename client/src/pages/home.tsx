@@ -20,6 +20,7 @@ import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
 import AITravelGuru from "@/components/ai-travel-guru";
 import { SupportAIAgent } from "@/components/support-ai-agent";
+import { AutoAdSense } from "@/components/conditional-adsense";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
@@ -144,6 +145,10 @@ export default function Home() {
             <TopDestinations cityId={selectedCityId} />
           </div>
         )}
+        
+        {/* Conditional AdSense - Only for non-subscribed users */}
+        <AutoAdSense className="my-8 flex justify-center" />
+        
         {isWidgetEnabled("restaurants") && (
           <div data-widget="restaurants">
             <RestaurantRecommendations cityId={selectedCityId} />

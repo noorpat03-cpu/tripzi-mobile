@@ -68,9 +68,26 @@
     <meta name="distribution" content="global" />
     <meta name="rating" content="general" />
     
-    <!-- Google AdSense Auto Ads -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210"
-         crossorigin="anonymous"></script>
+    <!-- Google AdSense Auto Ads - Conditional Loading -->
+    <script>
+      // Only load AdSense for non-premium users
+      window.checkAdSenseEligibility = function() {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const subscription = JSON.parse(localStorage.getItem('subscription') || '{}');
+        const isFreePlan = !subscription.plan || subscription.plan === 'explorer';
+        
+        if (!user.email || isFreePlan) {
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210';
+          script.crossOrigin = 'anonymous';
+          document.head.appendChild(script);
+        }
+      };
+      
+      // Check eligibility after page load
+      window.addEventListener('load', window.checkAdSenseEligibility);
+    </script>
     
     <!-- Preconnect to improve loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

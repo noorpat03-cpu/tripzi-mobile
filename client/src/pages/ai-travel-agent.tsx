@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
+import { AutoAdSense } from "@/components/conditional-adsense";
 
 import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,9 @@ export default function AITravelAgent() {
           </div>
         </div>
       </div>
+
+      {/* Conditional AdSense - Only for non-subscribed users */}
+      <AutoAdSense className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6 flex justify-center" />
 
       {/* AI Interface */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
