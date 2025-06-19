@@ -154,7 +154,7 @@ export default function MarketingBasic() {
             </div>
             <div>
               <span className="text-gray-400">AI Provider:</span>
-              <p className="text-white">DeepSeek via OpenRouter</p>
+              <p className="text-white">Advanced AI via OpenRouter</p>
             </div>
             <div>
               <span className="text-gray-400">API Configured:</span>

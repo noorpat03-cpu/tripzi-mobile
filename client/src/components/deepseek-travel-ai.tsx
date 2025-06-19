@@ -15,7 +15,7 @@ export default function DeepSeekTravelAI() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hello! I\'m DeepSeek AI, your advanced travel intelligence assistant. I can help with:\n\n• Complex itinerary optimization\n• Cultural insights and local customs\n• Advanced travel logistics\n• Multi-destination trip planning\n• Real-time travel analysis\n\nWhat would you like to explore today?',
+      content: 'Hello! I\'m your AI travel intelligence assistant. I can help with:\n\n• Complex itinerary optimization\n• Cultural insights and local customs\n• Advanced travel logistics\n• Multi-destination trip planning\n• Real-time travel analysis\n\nWhat would you like to explore today?',
       timestamp: new Date()
     }
   ]);
@@ -51,7 +51,7 @@ export default function DeepSeekTravelAI() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to get response from DeepSeek AI');
+        throw new Error('Failed to get response from AI assistant');
       }
 
       const data = await response.json();
@@ -64,7 +64,7 @@ export default function DeepSeekTravelAI() {
 
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
-      console.error('DeepSeek AI error:', error);
+      console.error('AI assistant error:', error);
       const errorMessage: Message = {
         role: 'assistant',
         content: 'I apologize, but I\'m currently experiencing technical difficulties. Please try again in a moment.',
@@ -93,7 +93,7 @@ export default function DeepSeekTravelAI() {
             <Sparkles className="h-4 w-4 text-yellow-400 absolute -top-1 -right-1" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">DeepSeek Travel AI</h2>
+            <h2 className="text-xl font-bold text-white">AI Travel Assistant</h2>
             <p className="text-sm text-purple-300">Advanced Travel Intelligence</p>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function DeepSeekTravelAI() {
                   <Brain className="h-5 w-5 text-purple-400" />
                   <div className="flex items-center space-x-2">
                     <Loader2 className="h-4 w-4 animate-spin text-purple-400" />
-                    <span className="text-sm text-slate-300">DeepSeek is thinking...</span>
+                    <span className="text-sm text-slate-300">AI is thinking...</span>
                   </div>
                 </div>
               </CardContent>
