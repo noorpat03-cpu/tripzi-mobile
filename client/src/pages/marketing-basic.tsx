@@ -61,6 +61,21 @@ export default function MarketingBasic() {
 
   const generateMasterStrategy = async () => {
     try {
+      // First check authentication status
+      const authResponse = await fetch('/api/marketing/auth-debug');
+      const authStatus = await authResponse.json();
+      
+      if (!authStatus.isAuthenticated) {
+        alert('Please sign in first using Google OAuth with purvicetravel@gmail.com to access the marketing dashboard.');
+        window.location.href = '/auth';
+        return;
+      }
+
+      if (!authStatus.userEmail || !['purvicetravel@gmail.com', 'noorpat01@gmail.com', 'demo@purvice.travel'].includes(authStatus.userEmail)) {
+        alert(`Access denied. Current email: ${authStatus.userEmail || 'none'}. Please sign in with purvicetravel@gmail.com for admin access.`);
+        return;
+      }
+
       const response = await fetch('/api/marketing/master-strategy', {
         method: 'POST',
         headers: {

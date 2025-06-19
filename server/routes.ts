@@ -1479,11 +1479,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       'admin@purvice.com'
     ];
 
-    if (!req.isAuthenticated() || !req.user?.claims?.email) {
+    // Check if user is authenticated
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
       return res.status(401).json({ message: "Authentication required for marketing dashboard" });
     }
 
-    if (!adminEmails.includes(req.user.claims.email)) {
+    // Get email from user object - handle both Firebase and other auth structures
+    let userEmail = null;
+    if (req.user?.email) {
+      userEmail = req.user.email;
+    } else if (req.user?.claims?.email) {
+      userEmail = req.user.claims.email;
+    }
+
+    if (!userEmail) {
+      return res.status(401).json({ message: "User email required for marketing dashboard access" });
+    }
+
+    if (!adminEmails.includes(userEmail)) {
       return res.status(403).json({ message: "Admin access required for marketing operations" });
     }
 
@@ -1568,6 +1581,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch master strategy" });
+    }
+  });
+
+  // Debug authentication endpoint
+  app.get("/api/marketing/auth-debug", async (req, res) => {
+    try {
+      const authStatus = {
+        isAuthenticated: req.isAuthenticated ? req.isAuthenticated() : false,
+        userExists: !!req.user,
+        userStructure: req.user ? Object.keys(req.user) : null,
+        userEmail: req.user?.email || req.user?.claims?.email || null,
+        fullUser: req.user // For debugging - remove in production
+      };
+      
+      res.json(authStatus);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
     }
   });
 
