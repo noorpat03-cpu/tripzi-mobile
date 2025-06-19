@@ -20,6 +20,7 @@ import {
 import { Link } from "wouter";
 import PurviceLogo from "@/components/purvice-logo";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 
 interface Feature {
@@ -130,7 +131,7 @@ export default function PricingPage() {
   const { toast } = useToast();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
-  const handlePlanSelection = (planName: string) => {
+  const handlePlanSelection = async (planName: string, priceId?: string | null) => {
     if (!isAuthenticated) {
       toast({
         title: "Sign In Required",
@@ -148,10 +149,36 @@ export default function PricingPage() {
       return;
     }
 
-    toast({
-      title: "Opening Checkout",
-      description: `Redirecting to secure checkout for ${planName} plan...`
-    });
+    if (!priceId) {
+      toast({
+        title: "Coming Soon",
+        description: `${planName} plan will be available soon!`,
+      });
+      return;
+    }
+
+    try {
+      const response = await apiRequest('POST', '/api/subscriptions/create-checkout', {
+        priceId,
+        billingCycle,
+        planName
+      });
+
+      const { url } = await response.json();
+      
+      if (url) {
+        window.location.href = url;
+      } else {
+        throw new Error('No checkout URL received');
+      }
+    } catch (error: any) {
+      console.error('Checkout error:', error);
+      toast({
+        title: "Checkout Error",
+        description: error.message || "Failed to start checkout process. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -283,23 +310,12 @@ export default function PricingPage() {
                 </div>
                 
                 <div className="pt-6">
-                  {plan.priceId ? (
-                    <StripeCheckout
-                      planName={plan.name}
-                      priceId={plan.priceId}
-                      billingCycle={billingCycle}
-                      className={`w-full ${plan.buttonClass} text-white`}
-                    >
-                      {plan.buttonText}
-                    </StripeCheckout>
-                  ) : (
-                    <Button 
-                      onClick={() => handlePlanSelection(plan.name)}
-                      className={`w-full ${plan.buttonClass} text-white`}
-                    >
-                      {plan.buttonText}
-                    </Button>
-                  )}
+                  <Button 
+                    onClick={() => handlePlanSelection(plan.name, plan.priceId)}
+                    className={`w-full ${plan.buttonClass} text-white`}
+                  >
+                    {plan.buttonText}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
