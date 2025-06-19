@@ -1,0 +1,31 @@
+Current auth user after check: null index-ZCK6dQN4.js:2457:1162
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-ZCK6dQN4.js:2461:224340
+ReferenceError: Calendar is not defined
+    $te https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:2477
+    gb https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:38
+    AP https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    _P https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    C9 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    q0 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    k2 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    B4 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    cc https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:38
+    ys https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+index-ZCK6dQN4.js:40:161
+Uncaught ReferenceError: Calendar is not defined
+    $te https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:2477
+    gb https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:38
+    AP https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    _P https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    C9 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    q0 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    k2 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    B4 https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
+    cc https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:38
+    ys https://b561f9ed-5469-4538-8d35-147ac0b0e5e6.riker.prod.repl.run/assets/index-ZCK6dQN4.js:40
