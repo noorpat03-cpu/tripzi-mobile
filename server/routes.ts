@@ -17,6 +17,7 @@ import { BookingParser } from "./booking-parser";
 import { uploadMiddleware, extractTextFromFile } from "./file-upload";
 import { subscriptionService } from "./subscription-service";
 import { registerSubscriptionRoutes } from "./subscription-routes";
+import { marketingAI } from "./marketing-ai-agent";
 
 import express from "express";
 import path from "path";
@@ -1467,6 +1468,141 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Content Analytics for Ad Optimization
   app.post("/api/adsense/analyze", analyzeContent);
+
+  // Marketing AI Agent Routes
+  app.post("/api/marketing/campaigns", async (req, res) => {
+    try {
+      const { objective, targetAudience, budget } = req.body;
+      
+      if (!objective || !targetAudience) {
+        return res.status(400).json({ message: "Objective and target audience are required" });
+      }
+
+      const campaigns = await marketingAI.generateCampaignStrategy(
+        objective, 
+        Array.isArray(targetAudience) ? targetAudience : [targetAudience], 
+        budget
+      );
+      
+      res.json({ campaigns });
+    } catch (error) {
+      console.error('Campaign generation error:', error);
+      res.status(500).json({ 
+        message: "Failed to generate marketing campaigns",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/marketing/campaigns", async (req, res) => {
+    try {
+      const campaigns = marketingAI.getCampaigns();
+      res.json({ campaigns });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch campaigns" });
+    }
+  });
+
+  app.post("/api/marketing/content/:campaignId", async (req, res) => {
+    try {
+      const { campaignId } = req.params;
+      const { contentType, destination } = req.body;
+      
+      if (!contentType) {
+        return res.status(400).json({ message: "Content type is required" });
+      }
+
+      const content = await marketingAI.generateContent(campaignId, contentType, destination);
+      res.json(content);
+    } catch (error) {
+      console.error('Content generation error:', error);
+      res.status(500).json({ 
+        message: "Failed to generate content",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/marketing/seo", async (req, res) => {
+    try {
+      const { keywords, content } = req.body;
+      
+      if (!keywords || !content) {
+        return res.status(400).json({ message: "Keywords and content are required" });
+      }
+
+      const seoOptimization = await marketingAI.optimizeSEO(
+        Array.isArray(keywords) ? keywords : [keywords], 
+        content
+      );
+      
+      res.json(seoOptimization);
+    } catch (error) {
+      console.error('SEO optimization error:', error);
+      res.status(500).json({ 
+        message: "Failed to optimize SEO",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/marketing/performance/:campaignId", async (req, res) => {
+    try {
+      const { campaignId } = req.params;
+      const { metrics } = req.body;
+      
+      if (!metrics) {
+        return res.status(400).json({ message: "Performance metrics are required" });
+      }
+
+      const insights = await marketingAI.analyzePerformance(campaignId, metrics);
+      res.json({ insights });
+    } catch (error) {
+      console.error('Performance analysis error:', error);
+      res.status(500).json({ 
+        message: "Failed to analyze performance",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/marketing/influencers", async (req, res) => {
+    try {
+      const { niche, followerRange } = req.body;
+      
+      if (!niche || !followerRange) {
+        return res.status(400).json({ message: "Niche and follower range are required" });
+      }
+
+      const outreach = await marketingAI.generateInfluencerOutreach(niche, followerRange);
+      res.json(outreach);
+    } catch (error) {
+      console.error('Influencer outreach error:', error);
+      res.status(500).json({ 
+        message: "Failed to generate influencer outreach",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/marketing/launch", async (req, res) => {
+    try {
+      const { platform, timeline } = req.body;
+      
+      if (!platform || !timeline) {
+        return res.status(400).json({ message: "Platform and timeline are required" });
+      }
+
+      const strategy = await marketingAI.createLaunchStrategy(platform, timeline);
+      res.json(strategy);
+    } catch (error) {
+      console.error('Launch strategy error:', error);
+      res.status(500).json({ 
+        message: "Failed to create launch strategy",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
 
   // Trip management routes
   app.get("/api/trips", async (req, res) => {

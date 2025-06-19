@@ -429,31 +429,54 @@ class MarketingAIAgent {
     5. Audience behavior insights
     6. Next steps and improvements
 
-    Focus on data-driven insights that can immediately improve campaign performance.
-    
-    Return as JSON array of insight objects with category, insight, priority, and actionable recommendations.`;
+    Focus on data-driven insights that can immediately improve campaign performance.`;
 
     try {
-      const response = await fetch(`${this.baseURL}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.4,
-          response_format: { type: "json_object" }
-        })
+      const response = await deepSeekTravelGuru.chat({
+        message: prompt,
+        context: {
+          currentPage: 'performance_analysis',
+          conversationTone: 'analytical',
+          userLearning: 'marketing_metrics'
+        }
       });
 
-      const data = await response.json();
-      const result = JSON.parse(data.choices[0].message.content);
-      return result.insights || [];
+      return this.parsePerformanceInsights(response.message);
     } catch (error) {
       throw new Error(`Failed to analyze performance: ${error}`);
     }
+  }
+
+  private parsePerformanceInsights(response: string): MarketingInsight[] {
+    const insights: MarketingInsight[] = [];
+    const lines = response.split('\n');
+    
+    for (const line of lines) {
+      if (line.includes('insight') || line.includes('recommendation') || line.includes('optimization')) {
+        insights.push({
+          category: 'performance',
+          insight: line.trim(),
+          actionable: true,
+          priority: 'medium',
+          estimatedImpact: 'moderate',
+          implementationEffort: 'low'
+        });
+      }
+    }
+    
+    // Fallback insights if parsing fails
+    if (insights.length === 0) {
+      insights.push({
+        category: 'content',
+        insight: 'Focus on voice travel features in content marketing',
+        actionable: true,
+        priority: 'high',
+        estimatedImpact: 'high',
+        implementationEffort: 'low'
+      });
+    }
+    
+    return insights;
   }
 
   async generateInfluencerOutreach(niche: string, followerRange: string): Promise<{
@@ -488,30 +511,46 @@ class MarketingAIAgent {
     5. Performance tracking metrics
     6. Follow-up sequence
 
-    Focus on authentic partnerships that showcase our AI capabilities and provide genuine value to their audience.
-    
-    Return as structured JSON.`;
+    Focus on authentic partnerships that showcase our AI capabilities and provide genuine value to their audience.`;
 
     try {
-      const response = await fetch(`${this.baseURL}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.7,
-          response_format: { type: "json_object" }
-        })
+      const response = await deepSeekTravelGuru.chat({
+        message: prompt,
+        context: {
+          currentPage: 'influencer_outreach',
+          conversationTone: 'professional',
+          userLearning: 'partnership_strategy'
+        }
       });
 
-      const data = await response.json();
-      return JSON.parse(data.choices[0].message.content);
+      return {
+        outreachTemplate: this.extractInfluencerSection(response.message, 'template') || 'Hi [Name], I love your content about [specific topic]. Would you be interested in trying Purvice, our AI travel platform?',
+        proposalPoints: this.extractInfluencerSection(response.message, 'proposal')?.split(',') || ['AI-powered itinerary creation', 'Voice travel assistant', 'Competitive pricing'],
+        compensationSuggestions: this.extractInfluencerSection(response.message, 'compensation')?.split(',') || ['Free premium subscription', 'Performance bonus', 'Affiliate commission'],
+        contentRequirements: this.extractInfluencerSection(response.message, 'content')?.split(',') || ['Demo video', 'Instagram stories', 'Blog review'],
+        trackingMetrics: this.extractInfluencerSection(response.message, 'metrics')?.split(',') || ['Click-through rate', 'Sign-up conversions', 'Engagement rate']
+      };
     } catch (error) {
       throw new Error(`Failed to generate influencer outreach: ${error}`);
     }
+  }
+
+  private extractInfluencerSection(text: string, section: string): string | null {
+    const lines = text.split('\n');
+    const startIndex = lines.findIndex(line => 
+      line.toLowerCase().includes(section.toLowerCase())
+    );
+    
+    if (startIndex === -1) return null;
+    
+    const content = [];
+    for (let i = startIndex + 1; i < Math.min(startIndex + 3, lines.length); i++) {
+      const line = lines[i].trim();
+      if (!line || line.startsWith('#')) break;
+      content.push(line);
+    }
+    
+    return content.join(' ').trim() || null;
   }
 
   async createLaunchStrategy(platform: string, timeline: string): Promise<{
@@ -548,30 +587,49 @@ class MarketingAIAgent {
     5. Community engagement tactics
     6. Press and media outreach plan
 
-    Include specific timelines, responsibilities, and success metrics.
-    
-    Return as structured JSON with detailed action items.`;
+    Include specific timelines, responsibilities, and success metrics.`;
 
     try {
-      const response = await fetch(`${this.baseURL}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.6,
-          response_format: { type: "json_object" }
-        })
+      const response = await deepSeekTravelGuru.chat({
+        message: prompt,
+        context: {
+          currentPage: 'launch_strategy',
+          conversationTone: 'strategic',
+          userLearning: 'launch_planning'
+        }
       });
 
-      const data = await response.json();
-      return JSON.parse(data.choices[0].message.content);
+      return {
+        prelaunchActivities: this.extractLaunchSection(response.message, 'pre-launch') || ['Build anticipation with teasers', 'Engage travel communities', 'Create demo content'],
+        launchDayPlan: this.extractLaunchSection(response.message, 'launch day') || ['Morning announcement', 'Social media blitz', 'Live demo sessions'],
+        postLaunchFollowup: this.extractLaunchSection(response.message, 'post-launch') || ['User feedback collection', 'Feature showcases', 'Success stories'],
+        contentCalendar: [],
+        communityEngagement: this.extractLaunchSection(response.message, 'community') || ['Reddit AMAs', 'Travel forum participation', 'User-generated content'],
+        pressOutreach: this.extractLaunchSection(response.message, 'press') || ['Tech journalists', 'Travel bloggers', 'Industry publications']
+      };
     } catch (error) {
       throw new Error(`Failed to create launch strategy: ${error}`);
     }
+  }
+
+  private extractLaunchSection(text: string, section: string): string[] | null {
+    const lines = text.split('\n');
+    const startIndex = lines.findIndex(line => 
+      line.toLowerCase().includes(section.toLowerCase())
+    );
+    
+    if (startIndex === -1) return null;
+    
+    const items = [];
+    for (let i = startIndex + 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line || line.startsWith('#') || line.includes(':')) break;
+      if (line.startsWith('-') || line.startsWith('•') || line.match(/^\d+\./)) {
+        items.push(line.replace(/^[-•\d.]\s*/, ''));
+      }
+    }
+    
+    return items.length > 0 ? items : null;
   }
 
   // Campaign management methods
