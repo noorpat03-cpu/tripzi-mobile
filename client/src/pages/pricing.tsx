@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   Check, 
-  X, 
   Star, 
   Zap, 
   Crown,
@@ -24,7 +23,28 @@ import PurviceLogo from "@/components/purvice-logo";
 import { useToast } from "@/hooks/use-toast";
 import { StripeCheckout } from "@/components/stripe-checkout";
 
-const plans = [
+interface Feature {
+  name: string;
+  included: boolean;
+  icon: React.ReactNode;
+  highlight?: boolean;
+  new?: boolean;
+}
+
+interface Plan {
+  name: string;
+  price: string;
+  period?: string;
+  priceId: string | null;
+  description: string;
+  baseFeatures: Feature[];
+  premiumFeatures: Feature[];
+  buttonText: string;
+  buttonClass: string;
+  popular: boolean;
+}
+
+const plans: Plan[] = [
   {
     name: "Explorer",
     price: "Free",
@@ -46,7 +66,7 @@ const plans = [
     name: "Traveler",
     price: "$9.99",
     period: "/month",
-    priceId: "price_1RbVewKYcFQYka6ABNwL6Mvk", // Monthly Traveler plan
+    priceId: "price_1RbVewKYcFQYka6ABNwL6Mvk",
     description: "For frequent travelers who need more",
     baseFeatures: [
       { name: "Everything in Explorer", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
@@ -66,7 +86,7 @@ const plans = [
     name: "Explorer Pro",
     price: "$19.99",
     period: "/month",
-    priceId: "price_1RbVewKYcFQYka6AiT4sRaJC", // Monthly Pro plan
+    priceId: "price_1RbVewKYcFQYka6AiT4sRaJC",
     description: "Ultimate travel planning experience",
     baseFeatures: [
       { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
@@ -129,10 +149,9 @@ export default function PricingPage() {
       return;
     }
 
-    // In a real implementation, this would integrate with Stripe or similar
     toast({
-      title: "Coming Soon",
-      description: `${planName} plan integration is being finalized. You'll be notified when it's ready!`
+      title: "Opening Checkout",
+      description: `Redirecting to secure checkout for ${planName} plan...`
     });
   };
 
@@ -327,15 +346,11 @@ export default function PricingPage() {
             Frequently Asked Questions
           </h2>
           
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-8">
             {faqs.map((faq, index) => (
-              <Card key={index} className="bg-slate-900/50 border-slate-700">
-                <CardHeader>
-                  <CardTitle className="text-lg text-white">{faq.question}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-slate-400">{faq.answer}</p>
-                </CardContent>
+              <Card key={index} className="bg-slate-900/50 border-slate-700 p-6">
+                <h3 className="text-lg font-bold text-white mb-3">{faq.question}</h3>
+                <p className="text-slate-400">{faq.answer}</p>
               </Card>
             ))}
           </div>
@@ -343,27 +358,18 @@ export default function PricingPage() {
 
         {/* CTA Section */}
         <div className="mt-20 text-center">
-          <Card className="bg-gradient-to-r from-red-900/50 to-orange-900/50 border-red-800/50 p-8">
-            <CardContent>
-              <h2 className="text-3xl font-bold text-white mb-4">
-                Ready to Transform Your Travel Planning?
-              </h2>
-              <p className="text-xl text-slate-300 mb-8">
-                Join thousands of travelers who've discovered smarter, more personalized trip planning.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/auth">
-                  <Button className="bg-red-600 hover:bg-red-700 text-white px-8 py-3">
-                    Start Free Trial
-                  </Button>
-                </Link>
-                <Link href="/ai-travel-agent">
-                  <Button variant="outline" className="border-slate-600 text-white hover:bg-slate-800 px-8 py-3">
-                    Try AI Demo
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
+          <Card className="bg-gradient-to-r from-red-900/50 to-orange-900/50 border-red-800/30 p-8">
+            <h2 className="text-3xl font-bold text-white mb-4">
+              Ready to Transform Your Travel Experience?
+            </h2>
+            <p className="text-xl text-slate-300 mb-6">
+              Join thousands of travelers who trust Purvice for their adventures.
+            </p>
+            <Link href="/">
+              <Button className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-lg px-8 py-3">
+                Start Exploring Now
+              </Button>
+            </Link>
           </Card>
         </div>
       </div>
