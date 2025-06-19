@@ -59,6 +59,48 @@ export default function MarketingBasic() {
     );
   }
 
+  const generateMasterStrategy = async () => {
+    try {
+      const response = await fetch('/api/marketing/master-strategy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          targetSignups: 1000,
+          maxBudget: 150
+        }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        alert(`Master Strategy Generated! ${result.message}\n\nCoordinated plan with all 7 agents ready for execution.`);
+      } else {
+        const error = await response.json();
+        alert(`Master Strategy Failed: ${error.message}`);
+      }
+    } catch (error) {
+      alert('Failed to generate master strategy. Please try again.');
+    }
+  };
+
+  const checkMasterStrategy = async () => {
+    try {
+      const response = await fetch('/api/marketing/master-strategy');
+      
+      if (response.ok) {
+        const result = await response.json();
+        if (result.coordinated) {
+          alert(`Active Master Strategy Found!\n\nGoal: ${result.strategy.timeline}\nBudget: $${result.strategy.budget.total}/month\nFocus: ${result.strategy.focusAreas.join(', ')}`);
+        } else {
+          alert('No master strategy found. Generate one first using the button above.');
+        }
+      }
+    } catch (error) {
+      alert('Failed to check master strategy. Please try again.');
+    }
+  };
+
   const launchCampaign = async (campaignData: any) => {
     try {
       const response = await fetch('/api/marketing/campaigns', {
@@ -127,8 +169,30 @@ export default function MarketingBasic() {
           ))}
         </div>
 
+        <div className="bg-gray-900 rounded-lg p-6 mb-8 border border-red-600">
+          <h2 className="text-2xl font-bold text-white mb-4">🎯 Master AI Marketing Manager</h2>
+          <p className="text-gray-300 mb-6">
+            Orchestrates all 7 AI agents with a lean strategy to achieve 1000 signups using minimal budget. 
+            Focuses on organic growth, smart resource allocation, and goal-focused execution.
+          </p>
+          <div className="flex gap-4">
+            <button 
+              onClick={() => generateMasterStrategy()}
+              className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-lg font-semibold flex-1"
+            >
+              Generate Master Strategy (1000 Signups, $150/month)
+            </button>
+            <button 
+              onClick={() => checkMasterStrategy()}
+              className="bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-lg"
+            >
+              View Current Strategy
+            </button>
+          </div>
+        </div>
+
         <div className="space-y-6">
-          <h2 className="text-2xl font-bold text-white">🚀 Quick Launch Campaigns</h2>
+          <h2 className="text-2xl font-bold text-white">📋 Individual Agent Tasks</h2>
           
           <div className="space-y-4">
             <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">

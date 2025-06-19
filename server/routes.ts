@@ -18,6 +18,7 @@ import { uploadMiddleware, extractTextFromFile } from "./file-upload";
 import { subscriptionService } from "./subscription-service";
 import { registerSubscriptionRoutes } from "./subscription-routes";
 import { marketingAI } from "./marketing-ai-agent";
+import { masterMarketingManager } from "./master-marketing-manager";
 
 import express from "express";
 import path from "path";
@@ -1530,11 +1531,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Master Marketing Manager - Orchestrates all 7 agents
+  app.post("/api/marketing/master-strategy", isMarketingAdmin, async (req, res) => {
+    try {
+      const { targetSignups = 1000, maxBudget = 150 } = req.body;
+      
+      const masterPlan = await masterMarketingManager.executeCoordinatedCampaign(
+        targetSignups, 
+        maxBudget
+      );
+      
+      res.json({
+        success: true,
+        masterPlan,
+        message: `Master strategy generated for ${targetSignups} signups with $${maxBudget}/month budget`
+      });
+    } catch (error) {
+      console.error('Master strategy error:', error);
+      res.status(500).json({ 
+        message: "Failed to generate master marketing strategy",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Get current master strategy
+  app.get("/api/marketing/master-strategy", isMarketingAdmin, async (req, res) => {
+    try {
+      const currentStrategy = masterMarketingManager.getMasterStrategy();
+      const agentCoordination = masterMarketingManager.getAgentCoordination();
+      
+      res.json({
+        strategy: currentStrategy,
+        agentTasks: Array.from(agentCoordination.entries()),
+        coordinated: !!currentStrategy
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch master strategy" });
+    }
+  });
+
   // Quick test endpoint for marketing agents
   app.get("/api/marketing/test", isMarketingAdmin, async (req, res) => {
     try {
       res.json({
-        status: "Marketing AI Agents Ready",
+        status: "Master AI Marketing Manager Ready",
+        masterManager: true,
         agents: [
           "Campaign Strategy Generator",
           "Content Creator", 
@@ -1545,6 +1587,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           "AdSense Optimizer"
         ],
         endpoints: [
+          "POST /api/marketing/master-strategy",
+          "GET /api/marketing/master-strategy",
           "POST /api/marketing/campaigns",
           "GET /api/marketing/campaigns", 
           "POST /api/marketing/content/:campaignId",
@@ -1556,7 +1600,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         configuration: {
           aiProvider: "DeepSeek via OpenRouter",
           apiKeyConfigured: !!process.env.OPENROUTER_API_KEY,
-          ready: true
+          ready: true,
+          goalOrientedStrategy: "1000 signups with minimal budget"
         }
       });
     } catch (error) {
