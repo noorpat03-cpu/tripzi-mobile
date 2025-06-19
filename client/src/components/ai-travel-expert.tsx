@@ -223,27 +223,102 @@ How can I assist with your travel planning today?`,
 
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 20;
     const maxWidth = pageWidth - 2 * margin;
+    let yPosition = 30;
 
-    // Title
-    doc.setFontSize(20);
-    doc.text("Your Travel Plan", margin, 30);
+    // Enhanced page break handler
+    const addNewPageIfNeeded = (requiredSpace: number = 15) => {
+      if (yPosition > pageHeight - requiredSpace) {
+        doc.addPage();
+        yPosition = margin;
+        return true;
+      }
+      return false;
+    };
+
+    // Add text with automatic page breaks
+    const addTextWithPageBreaks = (text: string, fontSize: number = 11) => {
+      doc.setFontSize(fontSize);
+      const splitText = doc.splitTextToSize(text, maxWidth);
+      
+      for (let i = 0; i < splitText.length; i++) {
+        addNewPageIfNeeded();
+        doc.text(splitText[i], margin, yPosition);
+        yPosition += fontSize === 11 ? 7 : 9;
+      }
+    };
+
+    // Professional header
+    doc.setFillColor(220, 38, 38); // Red header
+    doc.rect(0, 0, pageWidth, 25, 'F');
     
-    // Date
+    doc.setFontSize(24);
+    doc.setTextColor(255, 255, 255);
+    doc.text("PURVICE TRAVEL PLAN", margin, 18);
+    
+    yPosition = 40;
+    
+    // Date and metadata
     doc.setFontSize(12);
-    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, 45);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, yPosition);
+    yPosition += 20;
+
+    // Parse and format content intelligently
+    const sections = currentPlan.split(/(?=^(?:Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency))/im);
     
-    // Content
-    doc.setFontSize(11);
-    const splitContent = doc.splitTextToSize(currentPlan, maxWidth);
-    doc.text(splitContent, margin, 60);
+    sections.forEach((section, index) => {
+      if (!section.trim()) return;
+      
+      const lines = section.trim().split('\n');
+      const firstLine = lines[0];
+      
+      // Check if this is a section header
+      if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency)/i)) {
+        // Ensure space for header
+        addNewPageIfNeeded(40);
+        
+        // Section header styling
+        doc.setFillColor(240, 240, 240);
+        doc.rect(margin - 5, yPosition - 5, maxWidth + 10, 15, 'F');
+        
+        doc.setFontSize(16);
+        doc.setTextColor(220, 38, 38);
+        doc.text(firstLine.toUpperCase(), margin, yPosition + 5);
+        yPosition += 25;
+        
+        // Section content
+        const content = lines.slice(1).join('\n').trim();
+        if (content) {
+          doc.setTextColor(60, 60, 60);
+          addTextWithPageBreaks(content, 11);
+        }
+        yPosition += 10;
+        
+      } else {
+        // Regular content
+        doc.setTextColor(60, 60, 60);
+        addTextWithPageBreaks(section, 11);
+        yPosition += 8;
+      }
+    });
+
+    // Add footer to all pages
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Page ${i} of ${totalPages} | Created with Purvice - AI Travel Platform`, margin, pageHeight - 10);
+    }
 
     doc.save("travel-plan.pdf");
     
     toast({
       title: "PDF Downloaded",
-      description: "Your travel plan has been saved as PDF",
+      description: "Your complete travel plan has been saved as PDF",
     });
   };
 

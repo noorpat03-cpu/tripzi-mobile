@@ -175,46 +175,135 @@ How can I assist with your travel planning today?`,
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 20;
     const maxWidth = pageWidth - 2 * margin;
-    const lineHeight = 6;
-    let currentY = 30;
+    let yPosition = 30;
 
-    // Header
-    doc.setFontSize(20);
-    doc.text("Your Travel Plan", margin, currentY);
-    currentY += 20;
-    
-    doc.setFontSize(12);
-    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, currentY);
-    currentY += 10;
-    doc.text("Powered by Purvice AI Travel Expert", margin, currentY);
-    currentY += 15;
-    
-    // Add a line separator
-    doc.setDrawColor(220, 38, 38);
-    doc.line(margin, currentY, pageWidth - margin, currentY);
-    currentY += 15;
-    
-    // Content with multi-page support
-    doc.setFontSize(11);
-    doc.setTextColor(0, 0, 0);
-    
-    const splitContent = doc.splitTextToSize(currentPlan, maxWidth);
-    
-    for (let i = 0; i < splitContent.length; i++) {
-      // Check if we need a new page
-      if (currentY + lineHeight > pageHeight - 30) {
+    // Enhanced page break handler
+    const addNewPageIfNeeded = (requiredSpace: number = 15) => {
+      if (yPosition > pageHeight - requiredSpace) {
         doc.addPage();
-        currentY = 30;
+        yPosition = margin;
+        return true;
       }
-      
-      doc.text(splitContent[i], margin, currentY);
-      currentY += lineHeight;
-    }
+      return false;
+    };
 
-    // Footer on last page
-    doc.setFontSize(8);
+    // Add text with automatic page breaks and formatting
+    const addTextWithPageBreaks = (text: string, fontSize: number = 11, color: [number, number, number] = [60, 60, 60]) => {
+      doc.setFontSize(fontSize);
+      doc.setTextColor(color[0], color[1], color[2]);
+      const splitText = doc.splitTextToSize(text, maxWidth);
+      
+      for (let i = 0; i < splitText.length; i++) {
+        addNewPageIfNeeded();
+        
+        // Apply intelligent color coding
+        const line = splitText[i];
+        if (line.includes('•') || line.includes('-')) {
+          doc.setTextColor(34, 197, 94); // Green for bullet points
+        } else if (line.includes('$') || line.includes('€') || line.includes('£')) {
+          doc.setTextColor(34, 197, 94); // Green for prices
+        } else if (line.match(/\b(\d{1,2}:\d{2}|morning|afternoon|evening|night)\b/i)) {
+          doc.setTextColor(59, 130, 246); // Blue for time references
+        } else if (line.match(/\b(hotel|restaurant|attraction|museum|park|beach|market)\b/i)) {
+          doc.setTextColor(168, 85, 247); // Purple for places
+        } else {
+          doc.setTextColor(color[0], color[1], color[2]); // Default color
+        }
+        
+        doc.text(line, margin, yPosition);
+        yPosition += fontSize === 11 ? 7 : 9;
+      }
+    };
+
+    // Professional header with gradient effect
+    doc.setFillColor(220, 38, 38); // Red header
+    doc.rect(0, 0, pageWidth, 30, 'F');
+    
+    doc.setFontSize(24);
+    doc.setTextColor(255, 255, 255);
+    doc.text("PURVICE TRAVEL PLAN", margin, 20);
+    
+    yPosition = 45;
+    
+    // Date and metadata with styling
+    doc.setFontSize(12);
     doc.setTextColor(100, 100, 100);
-    doc.text("Plan created with Purvice - The World's Most Advanced AI Travel Platform", margin, pageHeight - 15);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, margin, yPosition);
+    doc.text(`Total Length: ${Math.ceil(currentPlan.length / 1000)} pages estimated`, pageWidth - margin - 60, yPosition);
+    yPosition += 25;
+
+    // Parse content intelligently for better formatting
+    const sections = currentPlan.split(/(?=^(?:Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency|Hotels?|Restaurants?|Attractions?))/im);
+    
+    sections.forEach((section, index) => {
+      if (!section.trim()) return;
+      
+      const lines = section.trim().split('\n');
+      const firstLine = lines[0];
+      
+      // Enhanced section header detection
+      if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency|Hotels?|Restaurants?|Attractions?)/i)) {
+        // Ensure adequate space for header and some content
+        addNewPageIfNeeded(50);
+        
+        // Stylized section header
+        const headerColors = [
+          [220, 38, 38],   // Red
+          [59, 130, 246],  // Blue  
+          [34, 197, 94],   // Green
+          [168, 85, 247],  // Purple
+          [245, 101, 101], // Light red
+          [251, 191, 36],  // Yellow
+          [99, 102, 241],  // Indigo
+          [236, 72, 153]   // Pink
+        ];
+        const colorIndex = index % headerColors.length;
+        const [r, g, b] = headerColors[colorIndex];
+        
+        // Header background with rounded corners
+        doc.setFillColor(r, g, b);
+        doc.roundedRect(margin - 5, yPosition - 8, maxWidth + 10, 18, 3, 3, 'F');
+        
+        // Header text
+        doc.setFontSize(16);
+        doc.setTextColor(255, 255, 255);
+        doc.text(firstLine.toUpperCase(), margin + 5, yPosition + 3);
+        yPosition += 28;
+        
+        // Section content
+        const content = lines.slice(1).join('\n').trim();
+        if (content) {
+          addTextWithPageBreaks(content, 11);
+        }
+        yPosition += 12;
+        
+      } else {
+        // Regular content block
+        addTextWithPageBreaks(section, 11);
+        yPosition += 8;
+      }
+    });
+
+    // Enhanced footer on all pages
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      
+      // Footer background
+      doc.setFillColor(248, 250, 252);
+      doc.rect(0, pageHeight - 20, pageWidth, 20, 'F');
+      
+      // Footer content
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text("Created with Purvice - AI Travel Platform", margin, pageHeight - 10);
+      doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 30, pageHeight - 10);
+      
+      // Decorative footer line
+      doc.setDrawColor(220, 38, 38);
+      doc.setLineWidth(1);
+      doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+    }
 
     doc.save("travel-plan.pdf");
     

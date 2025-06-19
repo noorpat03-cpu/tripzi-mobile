@@ -45,8 +45,8 @@ export default function AITravelAgent() {
   const chatContentRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  const userInitials = user?.firstName && user?.lastName 
-    ? `${user.firstName[0]}${user.lastName[0]}`
+  const userInitials = user?.displayName
+    ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
     : user?.email ? user.email[0].toUpperCase()
     : 'U';
 
@@ -204,127 +204,93 @@ export default function AITravelAgent() {
         // Combine all AI responses into a cohesive travel plan
         const fullPlan = travelPlanMessages.map(msg => msg.content).join('\n\n');
         
-        // Parse and format the travel plan with sections
-        const sections = fullPlan.split(/(?=Day \d+|Itinerary|Recommendations|Budget|Tips)/i);
+        // Enhanced PDF generation with better page handling
+        const addNewPageIfNeeded = (requiredSpace: number = 25) => {
+          if (yPosition > pageHeight - requiredSpace) {
+            pdf.addPage();
+            yPosition = 35;
+            return true;
+          }
+          return false;
+        };
+
+        const addTextWithPageBreaks = (text: string, fontSize: number = 11, color: [number, number, number] = [31, 41, 55]) => {
+          pdf.setFontSize(fontSize);
+          pdf.setTextColor(color[0], color[1], color[2]);
+          
+          const splitText = pdf.splitTextToSize(text, contentWidth);
+          
+          for (let i = 0; i < splitText.length; i++) {
+            const line = splitText[i];
+            addNewPageIfNeeded();
+            
+            // Apply color coding for different content types
+            if (line.includes('•') || line.includes('-')) {
+              pdf.setTextColor(34, 197, 94); // Green for bullet points
+            } else if (line.includes('$') || line.includes('€') || line.includes('£')) {
+              pdf.setTextColor(34, 197, 94); // Green for prices
+            } else if (line.includes('time') || line.includes('hour') || line.includes('am') || line.includes('pm')) {
+              pdf.setTextColor(59, 130, 246); // Blue for time references
+            } else if (line.match(/\b(hotel|restaurant|attraction|museum|park)\b/i)) {
+              pdf.setTextColor(168, 85, 247); // Purple for places
+            } else {
+              pdf.setTextColor(color[0], color[1], color[2]); // Default color
+            }
+            
+            pdf.text(line, margin, yPosition);
+            yPosition += fontSize === 11 ? 6 : 8;
+          }
+        };
+
+        // Parse travel plan more intelligently
+        const sections = fullPlan.split(/(?=^(?:Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency))/im);
         
         sections.forEach((section, index) => {
           if (!section.trim()) return;
           
-          // Check for new page
-          if (yPosition > pageHeight - 60) {
-            pdf.addPage();
-            yPosition = 35;
-          }
-
-          // Section header detection and styling
           const lines = section.trim().split('\n');
           const firstLine = lines[0];
           
-          if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips)/i)) {
-            // Colorful section header with background
+          // Check if this is a section header
+          if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency)/i)) {
+            // Ensure enough space for header + some content
+            addNewPageIfNeeded(50);
+            
+            // Colorful section header
             const headerColors = [
               [255, 99, 132],  // Pink/Red
               [54, 162, 235],  // Blue  
               [255, 205, 86],  // Yellow
               [75, 192, 192],  // Teal
               [153, 102, 255], // Purple
-              [255, 159, 64]   // Orange
+              [255, 159, 64],  // Orange
+              [34, 197, 94],   // Green
+              [239, 68, 68]    // Red
             ];
             const colorIndex = index % headerColors.length;
             const [r, g, b] = headerColors[colorIndex];
             
-            // Colorful background rectangle
+            // Header background
             pdf.setFillColor(r, g, b);
             pdf.roundedRect(margin - 5, yPosition - 8, contentWidth + 10, 18, 5, 5, 'F');
             
-            // Add emoji-style icons
-            pdf.setFillColor(255, 255, 255);
-            if (firstLine.toLowerCase().includes('day')) {
-              // Sun icon
-              pdf.circle(margin + 5, yPosition, 4, 'F');
-              pdf.setFillColor(r, g, b);
-              pdf.circle(margin + 5, yPosition, 2, 'F');
-            } else if (firstLine.toLowerCase().includes('recommendation')) {
-              // Star icon (simplified with circles)
-              pdf.setFillColor(255, 215, 0); // Gold
-              pdf.circle(margin + 5, yPosition, 4, 'F');
-              pdf.setFillColor(255, 255, 255);
-              pdf.circle(margin + 5, yPosition, 2, 'F');
+            // Header text
+            pdf.setFontSize(16);
+            pdf.setTextColor(255, 255, 255);
+            pdf.text(firstLine.toUpperCase(), margin + 10, yPosition + 2);
+            yPosition += 25;
+            
+            // Section content
+            const content = lines.slice(1).join('\n').trim();
+            if (content) {
+              addTextWithPageBreaks(content);
             }
-            
-            pdf.setFontSize(18);
-            pdf.setTextColor(255, 255, 255); // White text
-            pdf.text(firstLine.toUpperCase(), margin + 15, yPosition + 2);
-            yPosition += 20;
-            
-            // Decorative zigzag line
-            pdf.setDrawColor(r, g, b);
-            pdf.setLineWidth(2);
-            for (let x = margin; x < margin + 100; x += 8) {
-              pdf.line(x, yPosition - 3, x + 4, yPosition - 1);
-              pdf.line(x + 4, yPosition - 1, x + 8, yPosition - 3);
-            }
-            yPosition += 8;
-            
-            // Content
-            const content = lines.slice(1).join('\n');
-            pdf.setFontSize(11);
-            pdf.setTextColor(31, 41, 55);
-            
-            const splitContent = pdf.splitTextToSize(content, contentWidth);
-            splitContent.forEach((line: string) => {
-              if (yPosition > pageHeight - 25) {
-                pdf.addPage();
-                yPosition = 35;
-              }
-              
-              // Highlight important items with varied colors
-              if (line.includes('•') || line.includes('-')) {
-                const bulletColors = [
-                  [34, 197, 94],   // Green
-                  [59, 130, 246],  // Blue
-                  [168, 85, 247],  // Purple
-                  [245, 101, 101], // Red
-                  [251, 191, 36],  // Yellow
-                  [6, 182, 212]    // Cyan
-                ];
-                const colorIndex = Math.floor(Math.random() * bulletColors.length);
-                const [r, g, b] = bulletColors[colorIndex];
-                pdf.setTextColor(r, g, b);
-              } else if (line.includes('$') || line.includes('€') || line.includes('£')) {
-                pdf.setTextColor(34, 197, 94); // Green for prices
-              } else if (line.includes('time') || line.includes('hour') || line.includes('am') || line.includes('pm')) {
-                pdf.setTextColor(59, 130, 246); // Blue for time references
-              } else {
-                pdf.setTextColor(31, 41, 55); // Dark gray for regular text
-              }
-              
-              pdf.text(line, margin, yPosition);
-              yPosition += 6;
-            });
-            yPosition += 8;
-          } else {
-            // Regular content
-            pdf.setFontSize(11);
-            pdf.setTextColor(31, 41, 55);
-            
-            const splitText = pdf.splitTextToSize(section, contentWidth);
-            splitText.forEach((line: string) => {
-              if (yPosition > pageHeight - 25) {
-                pdf.addPage();
-                yPosition = 35;
-              }
-              
-              if (line.includes('•') || line.includes('-')) {
-                pdf.setTextColor(16, 185, 129);
-              } else {
-                pdf.setTextColor(31, 41, 55);
-              }
-              
-              pdf.text(line, margin, yPosition);
-              yPosition += 6;
-            });
             yPosition += 10;
+            
+          } else {
+            // Regular content without header
+            addTextWithPageBreaks(section);
+            yPosition += 8;
           }
         });
       }

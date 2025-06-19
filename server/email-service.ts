@@ -72,13 +72,74 @@ export async function sendTravelPlanEmail(recipientEmail: string, content: strin
 }
 
 function formatContentForEmail(content: string): string {
-  const messages = content.split('\n\n');
-  return messages.map(message => {
-    if (message.startsWith('You:')) {
-      return `<div class="message user-message"><strong>You:</strong><br>${message.substring(4)}</div>`;
-    } else if (message.startsWith('Travel Expert:')) {
-      return `<div class="message assistant-message"><strong>Travel Expert:</strong><br>${message.substring(15)}</div>`;
+  // Enhanced content formatting for long travel plans
+  
+  // First, split content into logical sections
+  const sections = content.split(/(?=^(?:Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency|Hotels?|Restaurants?|Attractions?))/im);
+  
+  let formattedContent = '';
+  
+  sections.forEach((section, index) => {
+    if (!section.trim()) return;
+    
+    const lines = section.trim().split('\n');
+    const firstLine = lines[0];
+    
+    // Check if this is a section header
+    if (firstLine.match(/^(Day \d+|Itinerary|Recommendations|Budget|Tips|Overview|Activities|Transportation|Accommodation|Food|Shopping|Safety|Weather|Packing|Emergency|Hotels?|Restaurants?|Attractions?)/i)) {
+      // Section header with styling
+      const headerColors = [
+        '#dc2626', '#2563eb', '#059669', '#7c3aed', 
+        '#db2777', '#ea580c', '#0891b2', '#16a34a'
+      ];
+      const colorIndex = index % headerColors.length;
+      
+      formattedContent += `
+        <div style="margin: 20px 0;">
+          <h2 style="background-color: ${headerColors[colorIndex]}; color: white; padding: 12px 16px; margin: 0; border-radius: 8px; font-size: 18px;">
+            ${firstLine.toUpperCase()}
+          </h2>
+          <div style="background-color: #f8f9fa; padding: 16px; border-radius: 0 0 8px 8px; margin: 0;">
+      `;
+      
+      // Section content
+      const content = lines.slice(1).join('\n').trim();
+      if (content) {
+        formattedContent += formatTextContent(content);
+      }
+      
+      formattedContent += '</div></div>';
+      
+    } else {
+      // Regular content block
+      formattedContent += `<div style="margin: 15px 0;">${formatTextContent(section)}</div>`;
     }
-    return `<div class="message">${message}</div>`;
-  }).join('');
+  });
+  
+  return formattedContent;
+}
+
+function formatTextContent(text: string): string {
+  return text
+    .split('\n')
+    .map(line => {
+      const trimmedLine = line.trim();
+      if (!trimmedLine) return '<br>';
+      
+      // Apply styling based on content
+      if (trimmedLine.includes('•') || trimmedLine.includes('-')) {
+        return `<div style="margin: 8px 0; color: #059669; font-weight: 500;">📍 ${trimmedLine.replace(/^[•\-]\s*/, '')}</div>`;
+      } else if (trimmedLine.match(/\$\d+|\€\d+|£\d+/)) {
+        return `<div style="margin: 8px 0; color: #059669; font-weight: 600;">💰 ${trimmedLine}</div>`;
+      } else if (trimmedLine.match(/\b(\d{1,2}:\d{2}|morning|afternoon|evening|night)\b/i)) {
+        return `<div style="margin: 8px 0; color: #2563eb; font-weight: 500;">🕐 ${trimmedLine}</div>`;
+      } else if (trimmedLine.match(/\b(hotel|restaurant|attraction|museum|park|beach|market)\b/i)) {
+        return `<div style="margin: 8px 0; color: #7c3aed; font-weight: 500;">📍 ${trimmedLine}</div>`;
+      } else if (trimmedLine.match(/^(Note|Important|Tip|Warning):/i)) {
+        return `<div style="margin: 12px 0; padding: 10px; background-color: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e;">💡 ${trimmedLine}</div>`;
+      } else {
+        return `<div style="margin: 8px 0; line-height: 1.6;">${trimmedLine}</div>`;
+      }
+    })
+    .join('');
 }
