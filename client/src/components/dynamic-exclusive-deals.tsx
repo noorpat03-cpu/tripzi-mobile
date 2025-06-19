@@ -120,7 +120,7 @@ const dealPool: ExclusiveDeal[] = [
     borderColor: "border-cyan-500/20 hover:border-cyan-400/40",
     clicks: 634,
     conversionRate: 11.3,
-    partnerUrl: "https://www.skyscanner.com/hotels/switzerland/zermatt",
+    partnerUrl: "https://www.skyscanner.com/hotels",
     partner: "Skyscanner"
   },
   {
