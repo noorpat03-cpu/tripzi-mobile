@@ -132,64 +132,64 @@ export default function MarketingBasic() {
           
           <div className="space-y-4">
             <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
-              <h3 className="text-xl font-bold text-white mb-2">User Acquisition Blitz</h3>
-              <p className="text-gray-400 mb-4">Drive 1000 new signups in 30 days</p>
+              <h3 className="text-xl font-bold text-white mb-2">Organic Content Strategy</h3>
+              <p className="text-gray-400 mb-4">Build audience through valuable content and SEO</p>
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm text-gray-400">Target: travelers, tech-savvy users, millennials</p>
-                  <p className="text-sm text-gray-400">Budget: $2,500</p>
+                  <p className="text-sm text-gray-400">Focus: Blog posts, social content, keyword optimization</p>
+                  <p className="text-sm text-gray-400">Budget: $0 (Organic)</p>
                 </div>
                 <button 
                   onClick={() => launchCampaign({
-                    objective: "Drive 1000 new signups in 30 days",
-                    targetAudience: ["travelers", "tech-savvy users", "millennials"],
-                    budget: 2500
+                    objective: "Create organic content strategy for travel AI platform",
+                    targetAudience: ["travel enthusiasts", "AI early adopters", "travel planners"],
+                    budget: 0
                   })}
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg"
+                  className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg"
                 >
-                  Launch Now
+                  Generate Strategy
                 </button>
               </div>
             </div>
 
             <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
-              <h3 className="text-xl font-bold text-white mb-2">Social Media Launch</h3>
-              <p className="text-gray-400 mb-4">Build brand awareness across social platforms</p>
+              <h3 className="text-xl font-bold text-white mb-2">Social Media Growth</h3>
+              <p className="text-gray-400 mb-4">Build community through engaging posts and interactions</p>
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm text-gray-400">Target: travel enthusiasts, AI early adopters</p>
-                  <p className="text-sm text-gray-400">Budget: $1,500</p>
+                  <p className="text-sm text-gray-400">Platforms: Twitter, LinkedIn, Instagram, TikTok</p>
+                  <p className="text-sm text-gray-400">Budget: $50/month (Tools only)</p>
                 </div>
                 <button 
                   onClick={() => launchCampaign({
-                    objective: "Build brand awareness across social platforms",
-                    targetAudience: ["travel enthusiasts", "AI early adopters"],
-                    budget: 1500
+                    objective: "Create social media content calendar and growth strategy",
+                    targetAudience: ["travel enthusiasts", "tech-savvy users", "content creators"],
+                    budget: 50
                   })}
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg"
                 >
-                  Launch Now
+                  Generate Content
                 </button>
               </div>
             </div>
 
             <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
-              <h3 className="text-xl font-bold text-white mb-2">SEO Content Push</h3>
-              <p className="text-gray-400 mb-4">Rank for top travel AI keywords</p>
+              <h3 className="text-xl font-bold text-white mb-2">Micro-Budget Testing</h3>
+              <p className="text-gray-400 mb-4">Test small paid campaigns to validate messaging</p>
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm text-gray-400">Target: organic search users, travel planners</p>
-                  <p className="text-sm text-gray-400">Budget: $1,000</p>
+                  <p className="text-sm text-gray-400">Platform: Google Ads, Facebook/Meta</p>
+                  <p className="text-sm text-gray-400">Budget: $100/month (Testing)</p>
                 </div>
                 <button 
                   onClick={() => launchCampaign({
-                    objective: "Rank for top travel AI keywords",
-                    targetAudience: ["organic search users", "travel planners"],
-                    budget: 1000
+                    objective: "Create micro-budget ad campaigns to test messaging and audiences",
+                    targetAudience: ["travel planners", "AI enthusiasts"],
+                    budget: 100
                   })}
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg"
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-2 rounded-lg"
                 >
-                  Launch Now
+                  Plan Tests
                 </button>
               </div>
             </div>
