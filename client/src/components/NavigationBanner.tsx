@@ -25,6 +25,7 @@ export function NavigationBanner() {
   const navItems = [
     { path: "/", label: "Home" },
     { path: "/destinations", label: "Destinations" },
+    { path: "/book", label: "Book" },
     { path: "/ai-travel-agent", label: "AI Assistant" },
     { path: "/itinerary", label: "Trips" },
     { path: "/pricing", label: "Pricing" },

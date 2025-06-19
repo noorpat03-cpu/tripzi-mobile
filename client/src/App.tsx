@@ -9,6 +9,7 @@ import { handleRedirectResult } from "./lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import Home from "./pages/home";
 import Explore from "./pages/explore";
+import Book from "./pages/book";
 import AITravelAgent from "./pages/ai-travel-agent";
 import Itinerary from "./pages/itinerary";
 import SharedItinerary from "./pages/shared-itinerary";
@@ -32,6 +33,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/destinations" component={Explore} />
+      <Route path="/book" component={Book} />
       <Route path="/ai-travel-agent" component={AITravelAgent} />
       <Route path="/ai-travel-guru" component={AITravelAgent} />
       <Route path="/itinerary" component={Itinerary} />
