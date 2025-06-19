@@ -1,0 +1,73 @@
+Current URL: https://purvice.com/ index-Cl0t29qh.js:2452:712
+Auth state before getRedirectResult: null index-Cl0t29qh.js:2452:761
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. purvice.com
+🔥 Auth state changed: User logged in index-Cl0t29qh.js:2452:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Cl0t29qh.js:2452:3573
+🔥 Auth state changed: User logged in index-Cl0t29qh.js:2452:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Cl0t29qh.js:2452:3573
+🔥 Auth state changed: User logged in index-Cl0t29qh.js:2452:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Cl0t29qh.js:2452:3573
+Redirect result: null index-Cl0t29qh.js:2452:852
+No redirect result found index-Cl0t29qh.js:2452:1122
+Current auth user after check: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE0YTEwZGVjZTk4MzY2ZDZmNjNlMTY3Mjg2YWU5YjYxMWQyYmFhMjciLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiUHVydmljZSIsInBpY3R1cmUiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NLVFprdW5FaUkyMk9OT050aGdYajhhemFQUDduUmVqcHRxQjVQQjRYWUU3WEI2MVE9czk2LWMiLCJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc1MDI5NTEzMSwidXNlcl9pZCI6InVJVGk4ZUdRMWlSSkVLRkt0VHRWV0x0TVM0STIiLCJzdWIiOiJ1SVRpOGVHUTFpUkpFS0ZLdFR0VldMdE1TNEkyIiwiaWF0IjoxNzUwMjk1MTMxLCJleHAiOjE3NTAyOTg3MzEsImVtYWlsIjoicHVydmljZXRyYXZlbEBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjEwMjY2NzgyMzc0NDMzMTk0NzgwMyJdLCJlbWFpbCI6WyJwdXJ2aWNldHJhdmVsQGdtYWlsLmNvbSJdfSwic2lnbl9pbl9wcm92aWRlciI6Imdvb2dsZS5jb20ifX0.Zc5DgTb-69SoT1uydLiTffp7Joh9f0jSzRDQbKwLZh0i8LdB1_1362MABI85Yn_cD7UUf27_W6d7l0RJWAc9cqcOilLvjfeCuRC_mE7p-N67FjthDzM8FUfwVJS099ZuwLug0YJwDNpCwaO7gxHVkJjgMHWeCAcYfdjSOgkhSmkJmXFlnD6yMe2mnEGoWbsXU0VNnivBEJozCqVHuBixWbs8nf2AU1vhcZn_iluDy-cKu-Dft7X6PpCEFOGAGoAOVW3F0PHrMWOM8gpuPplbF9YFzL6G3E3aJ08N-IAdS7anTztY9VHcNwLQsqwJOJoPQBRAxegpvDdLkHQlXf2l0A", displayName: "Purvice", email: "purvicetravel@gmail.com", … }
+index-Cl0t29qh.js:2452:1162
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-Cl0t29qh.js:2456:224356
+Cleaning up auth listener index-Cl0t29qh.js:2452:3848
+=== SETTING UP AUTH LISTENER === index-Cl0t29qh.js:2452:3429
+🔥 Auth state changed: User logged in index-Cl0t29qh.js:2452:3495
+User details: 
+Object { uid: "uITi8eGQ1iRJEKFKtTtVWLtMS4I2", email: "purvicetravel@gmail.com", displayName: "Purvice", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocKTZkunEiI22ONONthgXj8azaPP7nRejptqB5PB4XYE7XB61Q=s96-c", emailVerified: true }
+index-Cl0t29qh.js:2452:3573
+Error: Minified React error #310; visit https://reactjs.org/docs/error-decoder.html?invariant=310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    vi https://purvice.com/assets/index-Cl0t29qh.js:38
+    V1 https://purvice.com/assets/index-Cl0t29qh.js:38
+    y5 https://purvice.com/assets/index-Cl0t29qh.js:38
+    useEffect https://purvice.com/assets/index-Cl0t29qh.js:9
+    QB https://purvice.com/assets/index-Cl0t29qh.js:48
+    ez https://purvice.com/assets/index-Cl0t29qh.js:48
+    pn https://purvice.com/assets/index-Cl0t29qh.js:48
+    yre https://purvice.com/assets/index-Cl0t29qh.js:2740
+    g5 https://purvice.com/assets/index-Cl0t29qh.js:38
+    m2 https://purvice.com/assets/index-Cl0t29qh.js:40
+    IP https://purvice.com/assets/index-Cl0t29qh.js:40
+    kP https://purvice.com/assets/index-Cl0t29qh.js:40
+    T9 https://purvice.com/assets/index-Cl0t29qh.js:40
+    V0 https://purvice.com/assets/index-Cl0t29qh.js:40
+    C2 https://purvice.com/assets/index-Cl0t29qh.js:40
+    z4 https://purvice.com/assets/index-Cl0t29qh.js:40
+    lc https://purvice.com/assets/index-Cl0t29qh.js:38
+    vs https://purvice.com/assets/index-Cl0t29qh.js:40
+index-Cl0t29qh.js:40:161
+Uncaught Error: Minified React error #310; visit https://reactjs.org/docs/error-decoder.html?invariant=310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    vi https://purvice.com/assets/index-Cl0t29qh.js:38
+    V1 https://purvice.com/assets/index-Cl0t29qh.js:38
+    y5 https://purvice.com/assets/index-Cl0t29qh.js:38
+    useEffect https://purvice.com/assets/index-Cl0t29qh.js:9
+    QB https://purvice.com/assets/index-Cl0t29qh.js:48
+    ez https://purvice.com/assets/index-Cl0t29qh.js:48
+    pn https://purvice.com/assets/index-Cl0t29qh.js:48
+    yre https://purvice.com/assets/index-Cl0t29qh.js:2740
+    g5 https://purvice.com/assets/index-Cl0t29qh.js:38
+    m2 https://purvice.com/assets/index-Cl0t29qh.js:40
+    IP https://purvice.com/assets/index-Cl0t29qh.js:40
+    kP https://purvice.com/assets/index-Cl0t29qh.js:40
+    T9 https://purvice.com/assets/index-Cl0t29qh.js:40
+    V0 https://purvice.com/assets/index-Cl0t29qh.js:40
+    C2 https://purvice.com/assets/index-Cl0t29qh.js:40
+    z4 https://purvice.com/assets/index-Cl0t29qh.js:40
+    lc https://purvice.com/assets/index-Cl0t29qh.js:38
+    vs https://purvice.com/assets/index-Cl0t29qh.js:40
+index-Cl0t29qh.js:38:17648
+Cleaning up auth listener 3 index-Cl0t29qh.js:2452:3848
+
+​
+
