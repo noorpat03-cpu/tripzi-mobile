@@ -139,6 +139,7 @@ export default function PricingPage() {
         title: "Explorer Plan",
         description: "This is our free plan with core travel features. Sign up to get started!",
       });
+      alert("Explorer Plan: This is our free plan with core travel features. Sign up to get started!");
       return;
     }
 
@@ -147,6 +148,7 @@ export default function PricingPage() {
         title: "Coming Soon",
         description: `${planName} plan will be available soon!`,
       });
+      alert(`Coming Soon: ${planName} plan will be available soon!`);
       return;
     }
 
@@ -156,6 +158,7 @@ export default function PricingPage() {
         description: `Sign in to subscribe to the ${planName} plan and unlock premium features.`,
         variant: "destructive"
       });
+      alert(`Sign In Required: Sign in to subscribe to the ${planName} plan and unlock premium features.`);
       return;
     }
 
