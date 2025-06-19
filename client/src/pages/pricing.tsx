@@ -132,19 +132,12 @@ export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
   const handlePlanSelection = async (planName: string, priceId?: string | null) => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Sign In Required",
-        description: "Please sign in to select a plan.",
-        variant: "destructive"
-      });
-      return;
-    }
-
+    console.log('Button clicked:', planName, priceId);
+    
     if (planName === "Explorer") {
       toast({
-        title: "You're All Set!",
-        description: "You're already on the free Explorer plan. Start exploring destinations!"
+        title: "Explorer Plan",
+        description: "This is our free plan with core travel features. Sign up to get started!",
       });
       return;
     }
@@ -157,7 +150,21 @@ export default function PricingPage() {
       return;
     }
 
+    if (!isAuthenticated) {
+      toast({
+        title: "Sign In Required",
+        description: `Sign in to subscribe to the ${planName} plan and unlock premium features.`,
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
+      toast({
+        title: "Redirecting to Checkout",
+        description: `Opening secure payment for ${planName} plan...`,
+      });
+
       const response = await apiRequest('POST', '/api/subscriptions/create-checkout', {
         priceId,
         billingCycle,
