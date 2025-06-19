@@ -285,12 +285,12 @@ export default function MarketingBasic() {
           </div>
         </div>
 
-        <div className="mt-8 text-center">
-          <p className="text-gray-400 text-sm">
-            AI agents will process campaigns in the background and generate comprehensive marketing strategies.
-            Results typically available within 20-30 seconds.
-          </p>
-        </div>
+            <div className="mt-8 text-center">
+              <p className="text-gray-400 text-sm">
+                AI agents will process campaigns in the background and generate comprehensive marketing strategies.
+                Results typically available within 20-30 seconds.
+              </p>
+            </div>
           </TabsContent>
 
           <TabsContent value="revenue-analytics">
