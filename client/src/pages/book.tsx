@@ -31,12 +31,12 @@ const bookingOptions: BookingOption[] = [
     name: 'Booking.com',
     description: 'World\'s largest accommodation platform with 28+ million listings',
     category: 'hotels',
-    commissionRate: '25-40%',
+    commissionRate: '4-7%',
     icon: <Hotel className="h-6 w-6" />,
     color: 'bg-blue-600',
     features: ['Hotels', 'Apartments', 'Vacation Rentals', 'Free Cancellation'],
     userBenefit: 'Best price guarantee and instant confirmation',
-    affiliateUrl: '/api/affiliate/click'
+    affiliateUrl: 'https://www.booking.com/index.html?aid=7956794'
   },
   {
     id: 'expedia-hotels',

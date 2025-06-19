@@ -599,6 +599,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Affiliate Tracking API
+  app.post("/api/affiliate/click", async (req, res) => {
+    try {
+      const { program, clickType, sourceUrl, userAgent, referrer } = req.body;
+      
+      // Define real affiliate URLs for testing
+      const affiliateUrls = {
+        booking: 'https://www.booking.com/index.html?aid=7956794',
+        expedia: 'https://www.expedia.com/?SEMCID=AFFIL.PURVICE.001',
+        skyscanner: 'https://www.skyscanner.com/?associateid=AFF_TRA_00226_00002',
+        rentalcars: 'https://www.rentalcars.com/?affiliateCode=purvice_travel',
+        viator: 'https://www.viator.com/?pid=P00054063&mcid=42383&medium=link',
+        getyourguide: 'https://www.getyourguide.com/?partner_id=H0IOJ1Q&utm_medium=online_publisher&utm_source=purvice',
+        klook: 'https://www.klook.com/affiliate/transport?aid=4665&aff_adid=482562',
+        tripadvisor: 'https://www.tripadvisor.com/?sub=purvice_affiliate&aid=travel_planner'
+      };
+      
+      const redirectUrl = affiliateUrls[program as keyof typeof affiliateUrls] || affiliateUrls.booking;
+      
+      // Log affiliate click for revenue tracking
+      console.log(`🔗 Affiliate Click: ${program} -> ${clickType} from ${sourceUrl}`);
+      
+      // Track click data for analytics
+      const clickData = {
+        program,
+        clickType,
+        sourceUrl,
+        userAgent,
+        referrer,
+        timestamp: new Date().toISOString(),
+        userId: req.user?.claims?.sub || 'anonymous'
+      };
+      
+      res.json({ 
+        success: true, 
+        redirectUrl,
+        program,
+        clickId: Date.now().toString()
+      });
+      
+    } catch (error) {
+      console.error('Affiliate tracking error:', error);
+      res.status(500).json({ message: "Failed to track affiliate click" });
+    }
+  });
+
   // Travel Bookings API routes
   app.get("/api/travel-bookings", async (req, res) => {
     try {
