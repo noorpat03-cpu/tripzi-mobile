@@ -8,6 +8,7 @@ import {
   Percent, Clock, DollarSign, Users, Camera, Utensils
 } from "lucide-react";
 import { NavigationBanner } from "@/components/NavigationBanner";
+import { SupportAIAgent } from "@/components/support-ai-agent";
 import { useAuth } from "@/hooks/useAuth";
 
 interface BookingOption {
@@ -345,6 +346,9 @@ export default function Book() {
           </div>
         </div>
       </div>
+      
+      {/* Support AI Agent */}
+      <SupportAIAgent />
     </div>
   );
 }

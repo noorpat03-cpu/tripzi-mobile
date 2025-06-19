@@ -85,14 +85,14 @@ export function NavigationBanner() {
     <div className="bg-slate-800 text-white sticky top-0 z-50 border-b border-slate-700">
       <div className="container mx-auto px-2 sm:px-4">
         <div className="flex items-center justify-between h-14">
-          {/* Logo/Brand */}
-          <Link href="/" className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+          {/* Logo/Brand - Enhanced mobile spacing */}
+          <Link href="/" className="flex items-center space-x-2 flex-shrink-0 mr-4">
             <PurviceLogo variant={5} size="sm" />
             <span className="font-semibold text-base sm:text-lg text-white">Purvice</span>
           </Link>
 
-          {/* Navigation Links - Responsive */}
-          <nav className="flex items-center space-x-1 sm:space-x-3 md:space-x-6 overflow-x-auto">
+          {/* Navigation Links - Optimized mobile layout */}
+          <nav className="flex items-center space-x-2 sm:space-x-4 md:space-x-6 overflow-x-auto scrollbar-hide">
             {navItems.map((item) => {
               const isActive = location === item.path;
               
@@ -100,8 +100,8 @@ export function NavigationBanner() {
                 <Link
                   key={item.path}
                   href={item.path}
-                  className={`text-xs sm:text-sm font-medium transition-colors hover:text-white whitespace-nowrap px-1 sm:px-2 ${
-                    isActive ? "text-white" : "text-slate-300"
+                  className={`text-xs sm:text-sm font-medium transition-colors hover:text-white whitespace-nowrap px-2 py-1 rounded-md ${
+                    isActive ? "text-white bg-slate-700/50" : "text-slate-300 hover:bg-slate-700/30"
                   }`}
                 >
                   {item.label}

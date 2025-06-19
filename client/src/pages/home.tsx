@@ -19,6 +19,7 @@ import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
 import AITravelGuru from "@/components/ai-travel-guru";
+import { SupportAIAgent } from "@/components/support-ai-agent";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
@@ -215,6 +216,9 @@ export default function Home() {
           </div>
         </div>
       )}
+      
+      {/* Support AI Agent */}
+      <SupportAIAgent />
     </div>
   );
 }
