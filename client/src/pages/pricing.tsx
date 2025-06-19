@@ -30,14 +30,14 @@ const plans = [
     price: "Free",
     priceId: null,
     description: "Perfect for casual travelers",
-    features: [
-      { name: "Voice AI assistance", included: false, icon: <Mic className="h-4 w-4" /> },
-      { name: "PDF export", included: false, icon: <Download className="h-4 w-4" /> },
-      { name: "Email itineraries", included: false, icon: <Mail className="h-4 w-4" /> },
-      { name: "Advanced AI planning", included: false, icon: <Zap className="h-4 w-4" /> },
-      { name: "Import bookings", included: false, icon: <Plane className="h-4 w-4" /> },
-      { name: "Share itineraries", included: false, icon: <Share2 className="h-4 w-4" /> }
+    baseFeatures: [
+      { name: "AI Travel Companion", included: true, icon: <Bot className="h-4 w-4" /> },
+      { name: "Destination Discovery", included: true, icon: <MapPin className="h-4 w-4" /> },
+      { name: "Trip Planning", included: true, icon: <Calendar className="h-4 w-4" /> },
+      { name: "Browse Cities & Restaurants", included: true, icon: <Globe className="h-4 w-4" /> },
+      { name: "Basic Trip Management", included: true, icon: <Star className="h-4 w-4" /> }
     ],
+    premiumFeatures: [],
     buttonText: "Get Started",
     buttonClass: "bg-gray-600 hover:bg-gray-700",
     popular: false
@@ -48,13 +48,15 @@ const plans = [
     period: "/month",
     priceId: "price_1RbVewKYcFQYka6ABNwL6Mvk", // Monthly Traveler plan
     description: "For frequent travelers who need more",
-    features: [
-      { name: "Voice AI assistance", included: true, icon: <Mic className="h-4 w-4" /> },
-      { name: "PDF export", included: true, icon: <Download className="h-4 w-4" /> },
-      { name: "Email itineraries", included: true, icon: <Mail className="h-4 w-4" /> },
-      { name: "Advanced AI planning", included: false, icon: <Zap className="h-4 w-4" /> },
-      { name: "Import bookings", included: true, icon: <Plane className="h-4 w-4" /> },
-      { name: "Share itineraries", included: true, icon: <Share2 className="h-4 w-4" /> }
+    baseFeatures: [
+      { name: "Everything in Explorer", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
+    ],
+    premiumFeatures: [
+      { name: "Voice AI Assistance", included: true, icon: <Mic className="h-4 w-4" />, new: true },
+      { name: "PDF Export & Download", included: true, icon: <Download className="h-4 w-4" />, new: true },
+      { name: "Email Itineraries", included: true, icon: <Mail className="h-4 w-4" />, new: true },
+      { name: "Import Travel Bookings", included: true, icon: <Plane className="h-4 w-4" />, new: true },
+      { name: "Share Trip Itineraries", included: true, icon: <Share2 className="h-4 w-4" />, new: true }
     ],
     buttonText: "Upgrade to Traveler",
     buttonClass: "bg-blue-600 hover:bg-blue-700",
@@ -66,13 +68,14 @@ const plans = [
     period: "/month",
     priceId: "price_1RbVewKYcFQYka6AiT4sRaJC", // Monthly Pro plan
     description: "Ultimate travel planning experience",
-    features: [
-      { name: "Voice AI assistance", included: true, icon: <Mic className="h-4 w-4" /> },
-      { name: "PDF export", included: true, icon: <Download className="h-4 w-4" /> },
-      { name: "Email itineraries", included: true, icon: <Mail className="h-4 w-4" /> },
-      { name: "Advanced AI planning", included: true, icon: <Zap className="h-4 w-4" /> },
-      { name: "Import bookings", included: true, icon: <Plane className="h-4 w-4" /> },
-      { name: "Share itineraries", included: true, icon: <Share2 className="h-4 w-4" /> }
+    baseFeatures: [
+      { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
+    ],
+    premiumFeatures: [
+      { name: "Advanced AI Planning", included: true, icon: <Zap className="h-4 w-4" />, new: true },
+      { name: "Unlimited AI Messages", included: true, icon: <Bot className="h-4 w-4" />, new: true },
+      { name: "Priority AI Response", included: true, icon: <Crown className="h-4 w-4" />, new: true },
+      { name: "Premium Travel Insights", included: true, icon: <Star className="h-4 w-4" />, new: true }
     ],
     buttonText: "Go Pro",
     buttonClass: "bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700",
@@ -215,21 +218,51 @@ export default function PricingPage() {
               </CardHeader>
               
               <CardContent className="space-y-4">
-                <ul className="space-y-3">
-                  {plan.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-center">
-                      <div className={`mr-3 ${feature.included ? 'text-green-400' : 'text-slate-500'}`}>
-                        {feature.included ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
+                <div className="space-y-4">
+                  {/* Base Features */}
+                  <ul className="space-y-3">
+                    {plan.baseFeatures.map((feature, featureIndex) => (
+                      <li key={featureIndex} className="flex items-center">
+                        <div className="mr-3 text-green-400">
+                          <Check className="h-4 w-4" />
+                        </div>
+                        <div className="flex items-center">
+                          <span className="mr-2 text-slate-400">{feature.icon}</span>
+                          <span className={`text-white ${feature.highlight ? 'font-semibold text-blue-400' : ''}`}>
+                            {feature.name}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Premium Features */}
+                  {plan.premiumFeatures.length > 0 && (
+                    <>
+                      <div className="border-t border-slate-700 pt-3">
+                        <p className="text-sm font-semibold text-blue-400 mb-3">New in {plan.name}:</p>
+                        <ul className="space-y-3">
+                          {plan.premiumFeatures.map((feature, featureIndex) => (
+                            <li key={featureIndex} className="flex items-center">
+                              <div className="mr-3 text-green-400">
+                                <Check className="h-4 w-4" />
+                              </div>
+                              <div className="flex items-center">
+                                <span className="mr-2 text-slate-400">{feature.icon}</span>
+                                <span className="text-white">
+                                  {feature.name}
+                                  {feature.new && (
+                                    <Badge className="ml-2 bg-blue-600 text-white text-xs px-1 py-0">NEW</Badge>
+                                  )}
+                                </span>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      <div className="flex items-center">
-                        <span className="mr-2 text-slate-400">{feature.icon}</span>
-                        <span className={feature.included ? 'text-white' : 'text-slate-500'}>
-                          {feature.name}
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                    </>
+                  )}
+                </div>
                 
                 <div className="pt-6">
                   {plan.priceId ? (
