@@ -120,6 +120,29 @@ export function registerSubscriptionRoutes(app: Express) {
         return res.status(404).json({ error: 'User not found' });
       }
 
+      // Grant master admin full Pro access automatically
+      if (user.email === 'purvicetravel@gmail.com') {
+        return res.json({
+          plan: 'pro',
+          status: 'active',
+          isAdmin: true,
+          limits: {
+            aiMessages: 'unlimited',
+            voiceMinutes: 'unlimited',
+            pdfExports: 'unlimited',
+            emailDeliveries: 'unlimited',
+            bookingImports: 'unlimited'
+          },
+          usage: {
+            aiMessages: 0,
+            voiceMinutes: 0,
+            pdfExports: 0,
+            emailDeliveries: 0,
+            bookingImports: 0
+          }
+        });
+      }
+
       let stripeStatus = null;
       if (user.stripeSubscriptionId) {
         try {

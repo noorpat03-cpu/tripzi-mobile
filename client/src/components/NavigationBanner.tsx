@@ -13,12 +13,22 @@ export function NavigationBanner() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
 
+  // Check if current user is admin
+  const adminEmails = [
+    'purvicetravel@gmail.com',
+    'noorpat01@gmail.com',
+    'demo@purvice.travel',
+    'admin@purvice.com'
+  ];
+  const isAdmin = user?.email && adminEmails.includes(user.email);
+
   const navItems = [
     { path: "/", label: "Home" },
     { path: "/destinations", label: "Destinations" },
     { path: "/ai-travel-agent", label: "AI Assistant" },
     { path: "/itinerary", label: "Trips" },
     { path: "/pricing", label: "Pricing" },
+    ...(isAdmin ? [{ path: "/marketing", label: "Marketing" }] : []),
   ];
 
   const handleShare = async () => {
