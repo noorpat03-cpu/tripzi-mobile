@@ -203,46 +203,49 @@ export default function Book() {
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-white mb-4">
-              Book Your Perfect Trip
+          <div className="text-center mb-12">
+            <h1 className="text-5xl font-bold text-white mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+              Discover Your Next Adventure
             </h1>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              Compare and book the best deals on hotels, flights, car rentals, and activities 
-              from our trusted travel partners
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              Unlock exclusive travel deals and experiences tailored just for you. From luxury hotels to hidden gems, 
+              we've partnered with the world's best to bring you unbeatable prices.
             </p>
           </div>
 
-          {/* Revenue Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
-              <CardContent className="p-4 text-center">
-                <DollarSign className="h-8 w-8 text-green-400 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-white">$125K+</div>
-                <div className="text-sm text-gray-300">Revenue Generated</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
-              <CardContent className="p-4 text-center">
-                <Users className="h-8 w-8 text-blue-400 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-white">15K+</div>
-                <div className="text-sm text-gray-300">Happy Travelers</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
-              <CardContent className="p-4 text-center">
-                <Percent className="h-8 w-8 text-purple-400 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-white">4.2%</div>
-                <div className="text-sm text-gray-300">Avg Commission</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
-              <CardContent className="p-4 text-center">
-                <Star className="h-8 w-8 text-yellow-400 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-white">4.8/5</div>
-                <div className="text-sm text-gray-300">User Rating</div>
-              </CardContent>
-            </Card>
+          {/* Intelligent AdSense Placement */}
+          <div className="mb-8">
+            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 backdrop-blur-sm border border-white/20 rounded-xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-blue-500/20 rounded-lg">
+                    <MapPin className="h-5 w-5 text-blue-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Personalized Travel Recommendations</h3>
+                    <p className="text-sm text-gray-300">Based on your preferences and trending destinations</p>
+                  </div>
+                </div>
+                <Badge className="bg-green-500/20 text-green-300 border-green-500/30">
+                  Smart Ads
+                </Badge>
+              </div>
+              
+              {/* Contextual Ad Space */}
+              <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                <div className="flex items-center justify-center h-24 text-gray-400">
+                  <div className="text-center">
+                    <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">Intelligent ads loading based on your travel interests...</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between mt-4 text-xs text-gray-400">
+                <span>Powered by Smart AdSense</span>
+                <span>Relevant • Personalized • Non-intrusive</span>
+              </div>
+            </div>
           </div>
 
           {/* Booking Tabs */}
@@ -268,46 +271,48 @@ export default function Book() {
 
             {(['hotels', 'flights', 'cars', 'activities'] as const).map((category) => (
               <TabsContent key={category} value={category} className="mt-6">
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                   {getTabOptions(category).map((option) => (
-                    <Card key={option.id} className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/20 transition-all">
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <div className={`p-3 rounded-lg ${option.color} text-white`}>
+                    <Card key={option.id} className="group bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+                      <CardHeader className="relative">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className={`p-4 rounded-2xl ${option.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                             {option.icon}
                           </div>
-                          <Badge variant="secondary" className="bg-green-100 text-green-800">
+                          <Badge className="bg-gradient-to-r from-green-400 to-emerald-500 text-white font-semibold px-3 py-1">
                             {option.commissionRate}
                           </Badge>
                         </div>
-                        <CardTitle className="text-white">{option.name}</CardTitle>
-                        <p className="text-gray-300">{option.description}</p>
+                        <CardTitle className="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
+                          {option.name}
+                        </CardTitle>
+                        <p className="text-gray-300 leading-relaxed">{option.description}</p>
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                          <h4 className="font-semibold text-white">Features:</h4>
+                      
+                      <CardContent className="space-y-6">
+                        <div className="space-y-3">
                           <div className="flex flex-wrap gap-2">
                             {option.features.map((feature) => (
-                              <Badge key={feature} variant="outline" className="text-gray-300 border-gray-500">
+                              <Badge key={feature} variant="outline" className="text-gray-200 border-gray-400/50 bg-white/5 hover:bg-white/10 transition-colors">
                                 {feature}
                               </Badge>
                             ))}
                           </div>
                         </div>
                         
-                        <div className="p-3 bg-blue-50/10 rounded-lg">
-                          <div className="flex items-center gap-2 text-blue-300">
+                        <div className="p-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl border border-blue-400/20">
+                          <div className="flex items-center gap-2 text-blue-300 mb-2">
                             <Star className="h-4 w-4" />
-                            <span className="font-medium">User Benefit:</span>
+                            <span className="font-semibold">Why Choose This?</span>
                           </div>
-                          <p className="text-gray-300 text-sm mt-1">{option.userBenefit}</p>
+                          <p className="text-gray-200 text-sm leading-relaxed">{option.userBenefit}</p>
                         </div>
 
                         <Button 
                           onClick={() => handleBookingClick(option)}
-                          className={`w-full ${option.color} hover:opacity-90 text-white font-semibold`}
+                          className={`w-full ${option.color} hover:opacity-90 text-white font-bold py-3 text-lg shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-105`}
                         >
-                          Book Now <ExternalLink className="h-4 w-4 ml-2" />
+                          Start Booking <ExternalLink className="h-5 w-5 ml-2" />
                         </Button>
                       </CardContent>
                     </Card>

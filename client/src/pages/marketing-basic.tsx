@@ -1,4 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
+import { RevenueAnalyticsDashboard } from "@/components/revenue-analytics-dashboard";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function MarketingBasic() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -125,11 +127,23 @@ export default function MarketingBasic() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-950 to-black text-white p-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-4">🧠 AI Marketing Command Center</h1>
-          <p className="text-xl text-gray-300">Welcome {user?.displayName}! Control all 7 AI marketing agents.</p>
+          <p className="text-xl text-gray-300">Welcome {user?.displayName}! Control marketing automation and revenue optimization.</p>
         </div>
+
+        <Tabs defaultValue="ai-marketing" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-gray-900 mb-8">
+            <TabsTrigger value="ai-marketing" className="data-[state=active]:bg-red-600">
+              AI Marketing Agents
+            </TabsTrigger>
+            <TabsTrigger value="revenue-analytics" className="data-[state=active]:bg-blue-600">
+              Revenue Analytics
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="ai-marketing" className="space-y-8">
 
         <div className="bg-gray-900 rounded-lg p-6 mb-8 border border-gray-800">
           <h2 className="text-2xl font-bold mb-4">🛡️ System Status</h2>
@@ -277,6 +291,12 @@ export default function MarketingBasic() {
             Results typically available within 20-30 seconds.
           </p>
         </div>
+          </TabsContent>
+
+          <TabsContent value="revenue-analytics">
+            <RevenueAnalyticsDashboard />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
