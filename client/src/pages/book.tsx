@@ -197,20 +197,55 @@ export default function Book() {
     bookingOptions.filter(option => option.category === category);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 relative overflow-hidden">
+      {/* Travel-themed background elements */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-10 left-10 w-32 h-32 bg-yellow-400 rounded-full blur-3xl"></div>
+        <div className="absolute top-40 right-20 w-24 h-24 bg-blue-400 rounded-full blur-2xl"></div>
+        <div className="absolute bottom-20 left-1/4 w-40 h-40 bg-green-400 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-40 right-1/3 w-28 h-28 bg-orange-400 rounded-full blur-2xl"></div>
+      </div>
+      
+      {/* Floating travel icons */}
+      <div className="absolute inset-0 pointer-events-none opacity-5">
+        <div className="absolute top-20 left-20 text-6xl">✈️</div>
+        <div className="absolute top-32 right-32 text-4xl">🗺️</div>
+        <div className="absolute bottom-32 left-32 text-5xl">🏖️</div>
+        <div className="absolute bottom-20 right-20 text-4xl">🎒</div>
+        <div className="absolute top-1/2 left-1/4 text-3xl">🏔️</div>
+        <div className="absolute top-1/3 right-1/4 text-4xl">🏛️</div>
+      </div>
+      
       <NavigationBanner />
       
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold text-white mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-              Discover Your Next Adventure
-            </h1>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              Unlock exclusive travel deals and experiences tailored just for you. From luxury hotels to hidden gems, 
-              we've partnered with the world's best to bring you unbeatable prices.
-            </p>
+          <div className="relative text-center mb-12">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5 backdrop-blur-sm"></div>
+            <div className="relative">
+              <h1 className="text-6xl font-bold text-white mb-6 bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent">
+                🌍 Discover Your Next Adventure
+              </h1>
+              <p className="text-xl text-gray-200 max-w-4xl mx-auto leading-relaxed">
+                Explore the world's most incredible destinations with our curated travel experiences. 
+                From luxury escapes to cultural adventures, find your perfect journey.
+              </p>
+              <div className="mt-6 flex justify-center space-x-6 text-sm text-purple-200">
+                <span className="flex items-center">
+                  <div className="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+                  Verified Partners
+                </span>
+                <span className="flex items-center">
+                  <div className="w-2 h-2 bg-blue-400 rounded-full mr-2"></div>
+                  Best Prices
+                </span>
+                <span className="flex items-center">
+                  <div className="w-2 h-2 bg-yellow-400 rounded-full mr-2"></div>
+                  Instant Booking
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* Intelligent AdSense Placement */}
@@ -279,8 +314,8 @@ export default function Book() {
                           <div className={`p-4 rounded-2xl ${option.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                             {option.icon}
                           </div>
-                          <Badge className="bg-gradient-to-r from-green-400 to-emerald-500 text-white font-semibold px-3 py-1">
-                            {option.commissionRate}
+                          <Badge className="bg-gradient-to-r from-blue-400 to-purple-500 text-white font-semibold px-3 py-1">
+                            Trusted Partner
                           </Badge>
                         </div>
                         <CardTitle className="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
@@ -322,32 +357,69 @@ export default function Book() {
             ))}
           </Tabs>
 
-          {/* AdSense Optimization Section */}
-          <div className="mt-12 text-center">
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20">
-              <CardContent className="p-8">
-                <h3 className="text-2xl font-bold text-white mb-4">
-                  Save More with Purvice Travel Deals
-                </h3>
-                <p className="text-gray-300 mb-6">
-                  Get exclusive discounts, price alerts, and member-only deals when you book through our platform
-                </p>
-                <div className="flex flex-wrap justify-center gap-4">
-                  <Badge className="bg-green-600 text-white px-4 py-2">
-                    <Clock className="h-4 w-4 mr-2" />
-                    Real-time Price Tracking
-                  </Badge>
-                  <Badge className="bg-blue-600 text-white px-4 py-2">
-                    <Percent className="h-4 w-4 mr-2" />
-                    Up to 40% Commission Back
-                  </Badge>
-                  <Badge className="bg-purple-600 text-white px-4 py-2">
-                    <Star className="h-4 w-4 mr-2" />
-                    Verified Reviews
-                  </Badge>
+          {/* Travel Inspiration Section */}
+          <div className="mt-12">
+            <div className="relative bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-indigo-900/40 border border-purple-500/30 rounded-2xl overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5"></div>
+              
+              <div className="relative p-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-3xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent mb-4">
+                    ✨ Start Your Dream Adventure Today
+                  </h3>
+                  <p className="text-lg text-gray-300 max-w-3xl mx-auto">
+                    Join millions of travelers who trust our platform for seamless booking experiences and unforgettable journeys
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+
+                <div className="grid md:grid-cols-3 gap-6 mb-8">
+                  <div className="text-center">
+                    <div className="p-4 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl mb-4 mx-auto w-fit">
+                      <span className="text-4xl">🏆</span>
+                    </div>
+                    <h4 className="text-lg font-semibold text-white mb-2">Award-Winning Service</h4>
+                    <p className="text-gray-300 text-sm">Recognized by travelers worldwide for exceptional booking experiences</p>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="p-4 bg-gradient-to-r from-green-500/20 to-blue-500/20 rounded-xl mb-4 mx-auto w-fit">
+                      <span className="text-4xl">🔒</span>
+                    </div>
+                    <h4 className="text-lg font-semibold text-white mb-2">Secure & Protected</h4>
+                    <p className="text-gray-300 text-sm">Your personal information and payments are completely secure</p>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="p-4 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl mb-4 mx-auto w-fit">
+                      <span className="text-4xl">💎</span>
+                    </div>
+                    <h4 className="text-lg font-semibold text-white mb-2">Premium Quality</h4>
+                    <p className="text-gray-300 text-sm">Curated selection of the world's finest travel experiences</p>
+                  </div>
+                </div>
+
+                <div className="text-center">
+                  <div className="flex flex-wrap justify-center gap-4 mb-6">
+                    <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2">
+                      <Clock className="h-4 w-4 mr-2" />
+                      24/7 Support
+                    </Badge>
+                    <Badge className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2">
+                      <Star className="h-4 w-4 mr-2" />
+                      Best Price Guarantee
+                    </Badge>
+                    <Badge className="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-4 py-2">
+                      <Users className="h-4 w-4 mr-2" />
+                      Trusted by Millions
+                    </Badge>
+                  </div>
+                  
+                  <p className="text-sm text-gray-400">
+                    Ready to explore? Choose your adventure above and start your journey with confidence.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
