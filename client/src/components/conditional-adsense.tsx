@@ -1,5 +1,12 @@
+import React from "react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/hooks/useAuth";
+
+declare global {
+  interface Window {
+    adsbygoogle: any[];
+  }
+}
 
 interface ConditionalAdSenseProps {
   slot?: string;
@@ -10,7 +17,7 @@ interface ConditionalAdSenseProps {
 }
 
 export function ConditionalAdSense({ 
-  slot, 
+  slot = "6611037549", 
   format = "auto", 
   responsive = true, 
   className = "",
@@ -48,14 +55,30 @@ export function AutoAdSense({ className = "", style = {} }: { className?: string
   // Show ads only to non-authenticated users or users on free plan
   const shouldShowAds = !isAuthenticated || isFreePlan();
 
+  React.useEffect(() => {
+    if (shouldShowAds) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (err) {
+        console.log('AdSense error:', err);
+      }
+    }
+  }, [shouldShowAds]);
+
   if (!shouldShowAds) {
     return null;
   }
 
-  // Auto ads are handled by the script in HTML head, but we can add placeholder divs
   return (
-    <div className={`adsense-placeholder ${className}`} style={style}>
-      {/* Auto ads will be inserted here by Google */}
+    <div className={className} style={style}>
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block' }}
+        data-ad-client="ca-pub-6416425673924210"
+        data-ad-slot="6611037549"
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
     </div>
   );
 }
