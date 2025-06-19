@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +20,7 @@ import {
 import { Link } from "wouter";
 import PurviceLogo from "@/components/purvice-logo";
 import { useToast } from "@/hooks/use-toast";
-import { StripeCheckout } from "@/components/stripe-checkout";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Feature {
   name: string;
