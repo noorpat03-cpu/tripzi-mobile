@@ -110,12 +110,21 @@ export default function MarketingDashboard() {
     );
   }
   
-  const { data: campaigns = [], isLoading: campaignsLoading } = useQuery({
+  const { data: campaigns = [], isLoading: campaignsLoading } = useQuery<MarketingCampaign[]>({
     queryKey: ["/api/marketing/campaigns"],
     refetchInterval: 5000 // Refresh every 5 seconds
   });
 
-  const { data: agentTest } = useQuery({
+  const { data: agentTest } = useQuery<{
+    status: string;
+    agents: string[];
+    endpoints: string[];
+    configuration: {
+      aiProvider: string;
+      apiKeyConfigured: boolean;
+      ready: boolean;
+    };
+  }>({
     queryKey: ["/api/marketing/test"]
   });
 
@@ -236,7 +245,7 @@ export default function MarketingDashboard() {
                     <div className="animate-spin w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full" />
                     <span className="ml-3 text-gray-400">Loading campaigns...</span>
                   </div>
-                ) : campaigns.length === 0 ? (
+                ) : !campaigns || campaigns.length === 0 ? (
                   <div className="text-center py-8">
                     <Activity className="w-12 h-12 text-gray-600 mx-auto mb-4" />
                     <p className="text-gray-400 mb-4">Campaigns are processing in the background</p>
@@ -403,17 +412,17 @@ export default function MarketingDashboard() {
                 </div>
                 <div>
                   <span className="text-gray-400">AI Provider:</span>
-                  <p className="text-white">{agentTest.configuration?.aiProvider}</p>
+                  <p className="text-white">{agentTest.configuration.aiProvider}</p>
                 </div>
                 <div>
                   <span className="text-gray-400">API Configured:</span>
-                  <p className={agentTest.configuration?.apiKeyConfigured ? "text-green-400" : "text-red-400"}>
-                    {agentTest.configuration?.apiKeyConfigured ? "Yes" : "No"}
+                  <p className={agentTest.configuration.apiKeyConfigured ? "text-green-400" : "text-red-400"}>
+                    {agentTest.configuration.apiKeyConfigured ? "Yes" : "No"}
                   </p>
                 </div>
                 <div>
                   <span className="text-gray-400">Agents Ready:</span>
-                  <p className="text-green-400">{agentTest.agents?.length || 0}/7</p>
+                  <p className="text-green-400">{agentTest.agents.length}/7</p>
                 </div>
               </div>
             </CardContent>
