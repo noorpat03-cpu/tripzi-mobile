@@ -1469,8 +1469,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Content Analytics for Ad Optimization
   app.post("/api/adsense/analyze", analyzeContent);
 
-  // Marketing AI Agent Routes
-  app.post("/api/marketing/campaigns", async (req, res) => {
+  // Admin check middleware for marketing routes
+  const isMarketingAdmin = (req: any, res: any, next: any) => {
+    const adminEmails = [
+      'purvicetravel@gmail.com', // Master admin account
+      'noorpat01@gmail.com',
+      'demo@purvice.travel', 
+      'admin@purvice.com'
+    ];
+
+    if (!req.isAuthenticated() || !req.user?.claims?.email) {
+      return res.status(401).json({ message: "Authentication required for marketing dashboard" });
+    }
+
+    if (!adminEmails.includes(req.user.claims.email)) {
+      return res.status(403).json({ message: "Admin access required for marketing operations" });
+    }
+
+    next();
+  };
+
+  // Marketing AI Agent Routes (Admin Only)
+  app.post("/api/marketing/campaigns", isMarketingAdmin, async (req, res) => {
     try {
       const { objective, targetAudience, budget } = req.body;
       
@@ -1501,7 +1521,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/marketing/campaigns", async (req, res) => {
+  app.get("/api/marketing/campaigns", isMarketingAdmin, async (req, res) => {
     try {
       const campaigns = marketingAI.getCampaigns();
       res.json({ campaigns });
@@ -1511,7 +1531,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Quick test endpoint for marketing agents
-  app.get("/api/marketing/test", async (req, res) => {
+  app.get("/api/marketing/test", isMarketingAdmin, async (req, res) => {
     try {
       res.json({
         status: "Marketing AI Agents Ready",

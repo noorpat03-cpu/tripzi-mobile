@@ -39,6 +39,7 @@ function Router() {
       <Route path="/memories" component={Profile} />
       <Route path="/monetization" component={Monetization} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/marketing" component={MarketingDashboard} />
       <Route path="/logos" component={LogoPreview} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/profile" component={Profile} />

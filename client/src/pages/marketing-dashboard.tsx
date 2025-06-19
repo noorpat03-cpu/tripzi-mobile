@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   TrendingUp, 
   Users, 
@@ -17,7 +18,9 @@ import {
   Rocket,
   Zap,
   Activity,
-  Brain
+  Brain,
+  Shield,
+  Lock
 } from "lucide-react";
 
 interface MarketingCampaign {
@@ -49,6 +52,63 @@ interface AgentStatus {
 export default function MarketingDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  // Admin email list - only these users can access marketing dashboard
+  const adminEmails = [
+    'purvicetravel@gmail.com', // Master admin account
+    'noorpat01@gmail.com',
+    'demo@purvice.travel',
+    'admin@purvice.com'
+  ];
+
+  // Check if current user is admin
+  const isAdmin = user?.email && adminEmails.includes(user.email);
+
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Access Restricted",
+        description: "Please sign in to access marketing dashboard",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/auth";
+      }, 1500);
+      return;
+    }
+  }, [isAuthenticated, isLoading, toast]);
+
+  // Show access denied for non-admin users
+  if (!isLoading && isAuthenticated && !isAdmin) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-950 to-black text-white flex items-center justify-center">
+        <Card className="bg-gray-900 border-gray-800 max-w-md mx-auto">
+          <CardHeader className="text-center">
+            <Lock className="w-16 h-16 text-red-500 mx-auto mb-4" />
+            <CardTitle className="text-white">Access Restricted</CardTitle>
+            <CardDescription>This marketing dashboard is only available to authorized administrators.</CardDescription>
+          </CardHeader>
+          <CardContent className="text-center">
+            <Button onClick={() => window.location.href = "/"} className="bg-red-600 hover:bg-red-700">
+              Return to Home
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-950 to-black text-white flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full" />
+        <span className="ml-3 text-gray-400">Verifying access...</span>
+      </div>
+    );
+  }
   
   const { data: campaigns = [], isLoading: campaignsLoading } = useQuery({
     queryKey: ["/api/marketing/campaigns"],
