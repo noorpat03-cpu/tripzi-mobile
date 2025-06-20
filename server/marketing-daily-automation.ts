@@ -127,13 +127,14 @@ class MarketingDailyAutomation {
   }
 
   private async getSocialStatus(): Promise<string> {
-    // Check if social media accounts are actually created
-    return 'setup-required'; // Will update when accounts are created
+    // Instagram @purvicetravel active, other accounts pending
+    return 'partially-active';
   }
 
   private async getSocialAccountCount(): Promise<number> {
-    // TODO: Check actual social media account creation status
-    return 0; // Real count when accounts are created
+    // Instagram: @purvicetravel (active)
+    // Pending: Twitter @PurviceTravel, LinkedIn, TikTok @purvice.travel
+    return 1;
   }
 
   private async getSocialPostCount(): Promise<number> {
@@ -203,7 +204,8 @@ class MarketingDailyAutomation {
     
     if (!socialAccountsExist) {
       actions.push('Create Twitter @PurviceTravel account');
-      actions.push('Create Instagram @purvice.travel account');
+      actions.push('Create LinkedIn business profile');
+      actions.push('Create TikTok @purvice.travel account');
     }
     
     if (!contentExists) {
