@@ -270,6 +270,14 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         ...history.map(h => ({ role: h.role, content: h.content }))
       ];
 
+      console.log('🤖 DeepSeek API Request:', {
+        baseURL: this.baseURL,
+        model: this.model,
+        messagesCount: messages.length,
+        apiKeyPresent: !!this.apiKey,
+        apiKeyPrefix: this.apiKey?.substring(0, 8) + '...'
+      });
+
       const response = await fetch(`${this.baseURL}/chat/completions`, {
         method: 'POST',
         headers: {
@@ -289,8 +297,16 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         })
       });
 
+      console.log('📥 DeepSeek API Response:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok
+      });
+
       if (!response.ok) {
-        throw new Error(`OpenRouter API error: ${response.status}`);
+        const errorText = await response.text();
+        console.error('❌ DeepSeek API Error Response:', errorText);
+        throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
       }
 
       const data = await response.json();
@@ -323,10 +339,39 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         model: this.model
       });
       
+      // Provide helpful fallback response instead of generic error
+      const location = request.context?.location;
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
+      
+      let fallbackMessage = `Hello ${userName}! I'm your AI Travel Companion, though I'm currently running in limited mode. `;
+      
+      if (location) {
+        fallbackMessage += `I can see you're in ${location.city}, ${location.country}. `;
+      }
+      
+      // Generate contextual suggestions based on the request
+      if (request.message.toLowerCase().includes('restaurant')) {
+        fallbackMessage += `For restaurant recommendations in ${location?.city || 'your area'}, I'd suggest checking out local food review sites or asking locals for their favorite spots. Popular areas for dining are usually the city center or cultural districts.`;
+      } else if (request.message.toLowerCase().includes('translate') || request.message.toLowerCase().includes('phrase')) {
+        fallbackMessage += `For quick translations, try using the translation widget on our home page, or apps like Google Translate for basic phrases.`;
+      } else if (request.message.toLowerCase().includes('weather') || request.message.toLowerCase().includes('temperature')) {
+        fallbackMessage += `Check the weather widget on our home page for current conditions in ${location?.city || 'your location'}.`;
+      } else {
+        fallbackMessage += `I'm here to help with travel questions, restaurant recommendations, local phrases, and navigating Purvice features. What specific travel assistance do you need?`;
+      }
+      
       return {
-        message: `I apologize ${userName}, but I'm experiencing technical difficulties. Please try again in a moment.`,
-        locationRelevant: false
+        message: fallbackMessage,
+        locationRelevant: !!location,
+        suggestions: location ? [
+          `Explore ${location.city}`,
+          `Weather in ${location.city}`,
+          `Local phrases for ${location.country}`
+        ] : [
+          "Find destinations near me",
+          "Currency converter", 
+          "Translation help"
+        ]
       };
     }
   }
