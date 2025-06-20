@@ -1,0 +1,86 @@
+Current URL: https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/ index-CYOD1T9c.js:2467:712
+Auth state before getRedirectResult: null index-CYOD1T9c.js:2467:761
+🔥 Auth state changed: User logged out 5 index-CYOD1T9c.js:2467:3495
+Redirect result: null index-CYOD1T9c.js:2467:852
+No redirect result found index-CYOD1T9c.js:2467:1122
+Current auth user after check: null index-CYOD1T9c.js:2467:1162
+Flight options array: 
+Array(3) [ {…}, {…}, {…} ]
+index-CYOD1T9c.js:2471:201938
+Flight options length: 3 index-CYOD1T9c.js:2471:201977
+Flight 0: Kiwi.com kiwi-flights index-CYOD1T9c.js:2471:202042
+Flight 1: Skyscanner Flights skyscanner-flights index-CYOD1T9c.js:2471:202042
+Flight 2: Expedia Flights expedia-flights index-CYOD1T9c.js:2471:202042
+EXPLICIT RENDER: Should show Kiwi.com, Skyscanner, Kiwi.com Alternative index-CYOD1T9c.js:2471:202084
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run
+The value of the attribute “expires” for the cookie “_ga_0EMH57YR6J” has been overwritten. 98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. 98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run
+Flight options array: 
+Array(3) [ {…}, {…}, {…} ]
+index-CYOD1T9c.js:2471:201938
+Flight options length: 3 index-CYOD1T9c.js:2471:201977
+Flight 0: Kiwi.com kiwi-flights index-CYOD1T9c.js:2471:202042
+Flight 1: Skyscanner Flights skyscanner-flights index-CYOD1T9c.js:2471:202042
+Flight 2: Expedia Flights expedia-flights index-CYOD1T9c.js:2471:202042
+EXPLICIT RENDER: Should show Kiwi.com, Skyscanner, Kiwi.com Alternative index-CYOD1T9c.js:2471:202084
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+index-CYOD1T9c.js:2471:226003
+Uncaught TagError: adsbygoogle.push() error: No slot size for availableWidth=0
+    ap https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:166
+    $o https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:165
+    hp https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:169
+    op https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:183
+    ir https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:212
+    hr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:211
+    rr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:229
+    mr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:220
+    g https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:89
+    wk https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:90
+    mr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:220
+    lr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:217
+    <anonymous> https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:238
+    g https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:89
+    wk https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:90
+    <anonymous> https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:236
+    <anonymous> https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:238
+    <anonymous> https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:240
+adsbygoogle.js:90:184
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. gen_204
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+Content-Security-Policy warnings 4
+Partitioned cookie or storage access was provided to “https://www.google.com/recaptcha/api2/aframe” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+aframe:1:501
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+Cleaning up auth listener 3 index-CYOD1T9c.js:2467:3848
+=== SETTING UP AUTH LISTENER === index-CYOD1T9c.js:2467:3429
+AdSense error: TagError: adsbygoogle.push() error: No slot size for availableWidth=0
+    ap https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:166
+    $o https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:165
+    hp https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:169
+    op https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:183
+    ir https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:212
+    hr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:211
+    rr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:229
+    mr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:220
+    g https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:89
+    wk https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:90
+    mr https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:220
+    push https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210:237
+    sN https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:2487
+    Y1 https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:40
+    Td https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:40
+    A9 https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:40
+    Ic https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:40
+    U4 https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:40
+    hc https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:38
+    ys https://98cd01b6-2675-45b0-9566-d04945acb9dc.riker.prod.repl.run/assets/index-CYOD1T9c.js:40
+index-CYOD1T9c.js:2487:24686
+=== SETTING UP AUTH LISTENER === 2 index-CYOD1T9c.js:2467:3429
+🔥 Auth state changed: User logged out 3 index-CYOD1T9c.js:2467:3495
+
+​
+
