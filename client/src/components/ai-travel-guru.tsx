@@ -46,8 +46,7 @@ interface LocationData {
 }
 
 export default function AITravelGuru() {
-  console.log("🔧 AITravelGuru component loaded");
-  const [isOpen, setIsOpen] = useState(true); // Auto-open when component loads
+  const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -129,22 +128,14 @@ export default function AITravelGuru() {
 
   // Initialize with welcome message and show location prompt
   useEffect(() => {
-    console.log('🔧 Component mounted/opened check:', { isOpen, messagesLength: messages.length, showLocationPrompt });
     if (isOpen && messages.length === 0) {
-      console.log('🔧 Initializing guru and showing location prompt');
       initializeGuru();
-      // Show location prompt immediately after guru initialization
+      // Show location prompt after welcome message
       setTimeout(() => {
-        console.log('🔧 Setting location prompt to true');
         setShowLocationPrompt(true);
       }, 3000);
     }
   }, [isOpen]);
-
-  // Debug location prompt state changes
-  useEffect(() => {
-    console.log('🔧 Location prompt state changed:', showLocationPrompt);
-  }, [showLocationPrompt]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -214,7 +205,6 @@ export default function AITravelGuru() {
               };
             }
             
-            console.log("✅ Final location data:", locationData);
             setUserLocation(locationData);
             setShowLocationPrompt(false);
             
@@ -230,7 +220,6 @@ export default function AITravelGuru() {
             };
             setMessages(prev => [...prev, locationMessage]);
           } catch (error) {
-            console.error("❌ Location detection failed:", error);
             setShowLocationPrompt(false);
             
             // Still provide a helpful message
@@ -243,7 +232,6 @@ export default function AITravelGuru() {
           }
         },
         (error) => {
-          console.log("❌ Location access denied:", error);
           setShowLocationPrompt(false);
           // Show a friendly message about location access
           const locationMessage: Message = {
@@ -273,12 +261,10 @@ export default function AITravelGuru() {
   };
 
   const handleLocationRequest = () => {
-    console.log("🔘 Location request button clicked");
     getUserLocation();
   };
 
   const handleLocationSkip = () => {
-    console.log("🔘 Location skip button clicked");
     setShowLocationPrompt(false);
     const skipMessage: Message = {
       role: 'assistant',
