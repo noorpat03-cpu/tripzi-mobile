@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { dailyMarketingReporter } from "./daily-marketing-report";
+import { authenticDailyMarketingReporter } from "./authentic-daily-report";
 import { systemMonitor } from "./system-monitor";
 
 const app = express();
@@ -69,8 +69,8 @@ app.use((req, res, next) => {
   server.listen(port, "0.0.0.0", () => {
     log(`serving on port ${port}`);
     
-    // Start daily marketing reporting system
-    dailyMarketingReporter.startDailyReporting();
-    log('Daily marketing reporting system activated');
+    // Start authentic daily status reporting
+    authenticDailyMarketingReporter.startDailyReporting();
+    log('Authentic daily status reporting system activated');
   });
 })();

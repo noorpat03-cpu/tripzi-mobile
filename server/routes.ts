@@ -1830,12 +1830,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/marketing/report/send", isMarketingAdmin, async (req, res) => {
     try {
-      await dailyMarketingReporter.sendReportNow();
-      res.json({ message: "Daily report sent successfully" });
+      const { authenticDailyMarketingReporter } = await import('./authentic-daily-report');
+      await authenticDailyMarketingReporter.sendReportNow();
+      res.json({ message: "Authentic daily report sent successfully" });
     } catch (error) {
       console.error('Report sending error:', error);
       res.status(500).json({ 
-        message: "Failed to send daily report",
+        message: "Failed to send authentic daily report",
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }
