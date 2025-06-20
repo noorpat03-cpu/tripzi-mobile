@@ -315,6 +315,14 @@ Remember: You're their intelligent travel companion AND helpful support expert w
 
     } catch (error) {
       console.error('DeepSeek Travel Guru error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack,
+        apiKey: this.apiKey ? 'Present' : 'Missing',
+        baseURL: this.baseURL,
+        model: this.model
+      });
+      
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
       return {
         message: `I apologize ${userName}, but I'm experiencing technical difficulties. Please try again in a moment.`,
