@@ -290,7 +290,7 @@ Remember: You're their intelligent travel companion AND helpful support expert w
           model: this.model,
           messages,
           temperature: 0.7,
-          max_tokens: 1000,
+          max_tokens: 500,
           top_p: 0.9,
           frequency_penalty: 0.1,
           presence_penalty: 0.1
