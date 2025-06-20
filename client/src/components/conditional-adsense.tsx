@@ -24,13 +24,12 @@ export function ConditionalAdSense({
   style = {}
 }: ConditionalAdSenseProps) {
   const { isAuthenticated } = useAuth();
-  const { isFreePlan } = useSubscription();
+  const [isLoaded, setIsLoaded] = React.useState(false);
 
-  // Show ads only to non-authenticated users or users on free plan
-  const shouldShowAds = !isAuthenticated || isFreePlan();
+  // Show ads only to non-authenticated users (simplified logic)
+  const shouldShowAds = !isAuthenticated;
 
-  // Temporarily disable ads to prevent errors
-  if (!shouldShowAds || true) {
+  if (!shouldShowAds) {
     return null;
   }
 
@@ -41,17 +40,32 @@ export function ConditionalAdSense({
     ...style
   };
 
+  React.useEffect(() => {
+    if (shouldShowAds && !isLoaded) {
+      const timer = setTimeout(() => {
+        try {
+          console.log('Initializing AdSense ad for slot:', slot);
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+          setIsLoaded(true);
+        } catch (err) {
+          console.log('AdSense error:', err);
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [shouldShowAds, isLoaded, slot]);
+
   return (
     <div className={className} style={containerStyle}>
-      <div style={{ 
-        background: '#f0f0f0', 
-        border: '1px dashed #ccc', 
-        padding: '20px', 
-        textAlign: 'center',
-        color: '#666'
-      }}>
-        Ad Space Reserved
-      </div>
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block', width: '100%', height: '250px' }}
+        data-ad-client="ca-pub-6416425673924210"
+        data-ad-slot={slot}
+        data-ad-format={format}
+        data-full-width-responsive={responsive.toString()}
+      />
     </div>
   );
 }
@@ -59,11 +73,10 @@ export function ConditionalAdSense({
 // Auto Ad component for general placement
 export function AutoAdSense({ className = "", style = {} }: { className?: string; style?: React.CSSProperties }) {
   const { isAuthenticated } = useAuth();
-  const { isFreePlan } = useSubscription();
   const [isLoaded, setIsLoaded] = React.useState(false);
 
-  // Show ads only to non-authenticated users or users on free plan
-  const shouldShowAds = !isAuthenticated || isFreePlan();
+  // Show ads to non-authenticated users (simplified logic to avoid subscription API calls)
+  const shouldShowAds = !isAuthenticated;
 
   React.useEffect(() => {
     if (shouldShowAds && !isLoaded) {
