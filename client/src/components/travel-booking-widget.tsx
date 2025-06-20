@@ -394,7 +394,7 @@ export function TravelBookingWidget({
         </TabsContent>
 
         <TabsContent value="flights" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             {flightOptions.map((option) => (
               <BookingCard key={option.id} option={option} />
             ))}
