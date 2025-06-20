@@ -63,6 +63,12 @@ export default function AITravelGuru() {
     }
     return true;
   });
+  const [selectedLanguage, setSelectedLanguage] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('aiCompanionLanguage') || navigator.language || 'en-US';
+    }
+    return 'en-US';
+  });
   const { user, isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -383,36 +389,85 @@ What's on your travel mind today? Where are you headed or what would you like to
       setTimeout(() => {
         const utterance = new SpeechSynthesisUtterance(text);
         
+        // Detect user's preferred language from localStorage, profile, or browser
+        const savedLanguage = localStorage.getItem('aiCompanionLanguage');
+        const userLanguage = savedLanguage || navigator.language || 'en-US';
+        console.log('User language preference:', userLanguage);
+        
         // Set voice properties
         utterance.rate = 0.8;
         utterance.pitch = 1.0;
         utterance.volume = 1.0;
-        utterance.lang = 'en-US';
+        utterance.lang = userLanguage;
         
-        // Load voices and set preferred voice - prioritize consistent female voices
+        // Load voices and set preferred voice based on user language
         const voices = window.speechSynthesis.getVoices();
         console.log('Available voices:', voices.length);
         
         if (voices.length > 0) {
-          // Priority order for consistent female voice across platforms
-          const preferredVoice = 
-            // iOS/Safari female voices
-            voices.find(voice => voice.name.includes('Samantha') && voice.lang.startsWith('en')) ||
-            voices.find(voice => voice.name.includes('Karen') && voice.lang.startsWith('en')) ||
-            voices.find(voice => voice.name.includes('Tessa') && voice.lang.startsWith('en')) ||
-            // Android/Chrome female voices
-            voices.find(voice => voice.name.includes('Google US English Female')) ||
-            voices.find(voice => voice.name.includes('Google UK English Female')) ||
-            voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('en')) ||
-            // Windows female voices
-            voices.find(voice => voice.name.includes('Zira') && voice.lang.startsWith('en')) ||
-            voices.find(voice => voice.name.includes('Eva') && voice.lang.startsWith('en')) ||
-            // Generic English female voices
-            voices.find(voice => voice.lang === 'en-GB' && !voice.name.toLowerCase().includes('male')) ||
-            voices.find(voice => voice.lang === 'en-US' && !voice.name.toLowerCase().includes('male')) ||
-            // Fallback to any English voice
-            voices.find(voice => voice.lang.startsWith('en')) ||
-            voices[0];
+          // Get language prefix (e.g., 'en' from 'en-US')
+          const langPrefix = userLanguage.split('-')[0];
+          
+          // Multi-language voice selection with female preference
+          let preferredVoice;
+          
+          if (langPrefix === 'en') {
+            // English voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Samantha') && voice.lang.startsWith('en')) ||
+              voices.find(voice => voice.name.includes('Karen') && voice.lang.startsWith('en')) ||
+              voices.find(voice => voice.name.includes('Google US English Female')) ||
+              voices.find(voice => voice.name.includes('Google UK English Female')) ||
+              voices.find(voice => voice.name.includes('Zira') && voice.lang.startsWith('en')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('en'));
+          } else if (langPrefix === 'es') {
+            // Spanish voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Mónica') && voice.lang.startsWith('es')) ||
+              voices.find(voice => voice.name.includes('Paulina') && voice.lang.startsWith('es')) ||
+              voices.find(voice => voice.name.includes('Google español Female')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('es'));
+          } else if (langPrefix === 'fr') {
+            // French voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Amélie') && voice.lang.startsWith('fr')) ||
+              voices.find(voice => voice.name.includes('Virginie') && voice.lang.startsWith('fr')) ||
+              voices.find(voice => voice.name.includes('Google français Female')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('fr'));
+          } else if (langPrefix === 'de') {
+            // German voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Anna') && voice.lang.startsWith('de')) ||
+              voices.find(voice => voice.name.includes('Petra') && voice.lang.startsWith('de')) ||
+              voices.find(voice => voice.name.includes('Google Deutsch Female')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('de'));
+          } else if (langPrefix === 'ja') {
+            // Japanese voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Kyoko') && voice.lang.startsWith('ja')) ||
+              voices.find(voice => voice.name.includes('Google 日本語 Female')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('ja'));
+          } else if (langPrefix === 'zh') {
+            // Chinese voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Ting-Ting') && voice.lang.startsWith('zh')) ||
+              voices.find(voice => voice.name.includes('Google 普通话 Female')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('zh'));
+          } else {
+            // Generic language matching with female preference
+            preferredVoice = 
+              voices.find(voice => voice.lang === userLanguage && voice.name.toLowerCase().includes('female')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith(langPrefix)) ||
+              voices.find(voice => voice.lang.startsWith('en')) ||
+              voices[0];
+          }
           
           utterance.voice = preferredVoice;
           console.log('Selected voice:', preferredVoice?.name || 'Default', 'Language:', preferredVoice?.lang);
