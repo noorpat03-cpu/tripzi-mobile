@@ -156,23 +156,69 @@ export default function AITravelGuru() {
   }, [messages, isTyping]);
 
   const getUserLocation = () => {
+    console.log("🌍 Getting user location...");
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           const { latitude, longitude } = position.coords;
+          console.log("📍 Location coordinates:", { latitude, longitude });
+          
           try {
-            // Reverse geocoding to get city name
-            const response = await fetch(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
-            );
-            const data = await response.json();
+            // Try multiple geocoding services for better reliability
+            let locationData: LocationData | null = null;
             
-            const locationData: LocationData = {
-              city: data.city || data.locality || "Unknown City",
-              country: data.countryName || "Unknown Country",
-              coordinates: { lat: latitude, lng: longitude }
-            };
+            // First try BigDataCloud
+            try {
+              const response = await fetch(
+                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+              );
+              const data = await response.json();
+              console.log("🗺️ BigDataCloud response:", data);
+              
+              if (data.city || data.locality) {
+                locationData = {
+                  city: data.city || data.locality || "Unknown City",
+                  country: data.countryName || "Unknown Country",
+                  coordinates: { lat: latitude, lng: longitude }
+                };
+              }
+            } catch (error) {
+              console.log("BigDataCloud failed, trying alternative...");
+            }
             
+            // Fallback to OpenStreetMap Nominatim if BigDataCloud fails
+            if (!locationData) {
+              try {
+                const response = await fetch(
+                  `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=en`
+                );
+                const data = await response.json();
+                console.log("🗺️ Nominatim response:", data);
+                
+                const city = data.address?.city || data.address?.town || data.address?.village || 
+                           data.address?.municipality || data.display_name?.split(',')[0] || "Your Location";
+                const country = data.address?.country || "Unknown Country";
+                
+                locationData = {
+                  city,
+                  country,
+                  coordinates: { lat: latitude, lng: longitude }
+                };
+              } catch (error) {
+                console.log("Nominatim also failed");
+              }
+            }
+            
+            // If we still don't have location data, use coordinates
+            if (!locationData) {
+              locationData = {
+                city: `Location (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`,
+                country: "Unknown",
+                coordinates: { lat: latitude, lng: longitude }
+              };
+            }
+            
+            console.log("✅ Final location data:", locationData);
             setUserLocation(locationData);
             setShowLocationPrompt(false);
             
@@ -188,12 +234,20 @@ export default function AITravelGuru() {
             };
             setMessages(prev => [...prev, locationMessage]);
           } catch (error) {
-            console.log("Could not get location details");
+            console.error("❌ Location detection failed:", error);
             setShowLocationPrompt(false);
+            
+            // Still provide a helpful message
+            const locationMessage: Message = {
+              role: 'assistant',
+              content: "I couldn't automatically detect your exact location, but that's okay! Just tell me what city you're in or exploring, and I can give you great local recommendations.",
+              timestamp: new Date()
+            };
+            setMessages(prev => [...prev, locationMessage]);
           }
         },
         (error) => {
-          console.log("Location access denied");
+          console.log("❌ Location access denied:", error);
           setShowLocationPrompt(false);
           // Show a friendly message about location access
           const locationMessage: Message = {
@@ -202,11 +256,23 @@ export default function AITravelGuru() {
             timestamp: new Date()
           };
           setMessages(prev => [...prev, locationMessage]);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 300000
         }
       );
     } else {
-      console.log("Geolocation not supported");
+      console.log("❌ Geolocation not supported");
       setShowLocationPrompt(false);
+      
+      const locationMessage: Message = {
+        role: 'assistant',
+        content: "Your browser doesn't support location detection, but no problem! Just tell me what city you're in and I can help you explore it.",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, locationMessage]);
     }
   };
 
