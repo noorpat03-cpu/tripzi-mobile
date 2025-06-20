@@ -387,6 +387,48 @@ What's on your travel mind today? Where are you headed or what would you like to
     return savedLanguage || navigator.language || 'en-US';
   };
 
+  // Urdu to phonetic English helper for better pronunciation
+  const transliterateUrduToPhonetic = (text: string): string => {
+    const urduToPhonetic: { [key: string]: string } = {
+      'میں': 'mein',
+      'آپ': 'aap',
+      'ہے': 'hai',
+      'کے': 'kay',
+      'کو': 'ko',
+      'سے': 'say',
+      'پر': 'par',
+      'اور': 'aur',
+      'یہ': 'yeh',
+      'وہ': 'woh',
+      'کہ': 'keh',
+      'کیا': 'kya',
+      'تھا': 'tha',
+      'ہوں': 'hun',
+      'ہیں': 'hain',
+      'کرتے': 'kartay',
+      'کریں': 'karain',
+      'بہت': 'bohot',
+      'اچھا': 'achha',
+      'اچھے': 'achhay',
+      'ریستوران': 'restaurant',
+      'کہاں': 'kahan',
+      'یہاں': 'yahan',
+      'وہاں': 'wahan',
+      'کھانا': 'khana',
+      'پانی': 'pani',
+      'شکریہ': 'shukriya',
+      'نمسکار': 'namaste',
+      'سلام': 'salam'
+    };
+
+    let transliterated = text;
+    Object.entries(urduToPhonetic).forEach(([urdu, phonetic]) => {
+      transliterated = transliterated.replace(new RegExp(urdu, 'g'), phonetic);
+    });
+    
+    return transliterated;
+  };
+
   const speakMessage = (text: string, detectedLanguage?: string) => {
     console.log('=== SPEECH DEBUG ===');
     console.log('Window available:', typeof window !== 'undefined');
@@ -413,11 +455,27 @@ What's on your travel mind today? Where are you headed or what would you like to
 
       // Small delay to ensure clean state
       setTimeout(() => {
-        const utterance = new SpeechSynthesisUtterance(text);
-        
         // Use detected language from text analysis or fallback to saved preference
         const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || navigator.language || 'en-US';
         console.log('Using language for speech:', userLanguage, 'Detected from text:', detectedLanguage);
+        
+        // Use phonetic transliteration for Urdu if no proper Urdu voice is available
+        let speechText = text;
+        const isUrdu = detectedLanguage === 'ur-PK' || detectedLanguage === 'ur-IN';
+        
+        if (isUrdu) {
+          const voices = window.speechSynthesis.getVoices();
+          const hasUrduVoice = voices.some(v => v.lang.startsWith('ur'));
+          const hasHindiVoice = voices.some(v => v.lang.startsWith('hi'));
+          
+          // If no Urdu or Hindi voices, use phonetic transliteration with English voice
+          if (!hasUrduVoice && !hasHindiVoice) {
+            speechText = transliterateUrduToPhonetic(text);
+            console.log('Using phonetic transliteration:', speechText);
+          }
+        }
+        
+        const utterance = new SpeechSynthesisUtterance(speechText);
         
         // Set voice properties
         utterance.rate = 0.8;
