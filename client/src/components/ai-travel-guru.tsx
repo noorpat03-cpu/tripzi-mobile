@@ -81,7 +81,10 @@ export default function AITravelGuru() {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current!.continuous = false;
       recognitionRef.current!.interimResults = false;
-      recognitionRef.current!.lang = 'en-US';
+      // Use selected language for speech recognition
+      const savedLanguage = localStorage.getItem('aiCompanionLanguage');
+      const userLanguage = savedLanguage || navigator.language || 'en-US';
+      recognitionRef.current!.lang = userLanguage;
 
       recognitionRef.current!.onstart = () => {
         setIsListening(true);
@@ -459,6 +462,40 @@ What's on your travel mind today? Where are you headed or what would you like to
               voices.find(voice => voice.name.includes('Google 普通话 Female')) ||
               voices.find(voice => voice.lang === userLanguage) ||
               voices.find(voice => voice.lang.startsWith('zh'));
+          } else if (langPrefix === 'ur') {
+            // Urdu voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('ur')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('ur')) ||
+              voices.find(voice => voice.lang === 'ur-PK') ||
+              voices.find(voice => voice.lang === 'ur-IN');
+          } else if (langPrefix === 'ar') {
+            // Arabic voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('ar')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('ar'));
+          } else if (langPrefix === 'hi') {
+            // Hindi voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('hi')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('hi'));
+          } else if (langPrefix === 'it') {
+            // Italian voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Alice') && voice.lang.startsWith('it')) ||
+              voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('it')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('it'));
+          } else if (langPrefix === 'pt') {
+            // Portuguese voices with female preference
+            preferredVoice = 
+              voices.find(voice => voice.name.includes('Fernanda') && voice.lang.startsWith('pt')) ||
+              voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('pt')) ||
+              voices.find(voice => voice.lang === userLanguage) ||
+              voices.find(voice => voice.lang.startsWith('pt'));
           } else {
             // Generic language matching with female preference
             preferredVoice = 
