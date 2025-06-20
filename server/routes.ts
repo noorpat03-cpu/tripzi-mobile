@@ -23,6 +23,7 @@ import { dailyMarketingReporter } from "./daily-marketing-report";
 import { systemMonitor } from "./system-monitor";
 import { seoAutomation } from "./seo-automation";
 import { socialProfiling } from "./social-profiling";
+import { sendMarketingPlanEmail, sendDailyMarketingProgress, getCurrentMarketingProgress } from "./marketing-email-service";
 
 import express from "express";
 import path from "path";
@@ -1723,6 +1724,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to get marketing status" });
+    }
+  });
+
+  // Email Marketing Plan
+  app.post("/api/marketing/email-plan", isMarketingAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email address required" });
+      }
+
+      const success = await sendMarketingPlanEmail(email);
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: "Marketing plan sent successfully",
+          email: email
+        });
+      } else {
+        res.status(500).json({ message: "Failed to send marketing plan email" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Email service error" });
+    }
+  });
+
+  // Send Daily Progress Report
+  app.post("/api/marketing/daily-report", isMarketingAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email address required" });
+      }
+
+      const progressData = await getCurrentMarketingProgress();
+      const success = await sendDailyMarketingProgress(email, progressData);
+      
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: "Daily progress report sent",
+          data: progressData
+        });
+      } else {
+        res.status(500).json({ message: "Failed to send daily report" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Daily report service error" });
     }
   });
 
