@@ -29,20 +29,29 @@ export function ConditionalAdSense({
   // Show ads only to non-authenticated users or users on free plan
   const shouldShowAds = !isAuthenticated || isFreePlan();
 
-  if (!shouldShowAds) {
+  // Temporarily disable ads to prevent errors
+  if (!shouldShowAds || true) {
     return null;
   }
 
+  const containerStyle = {
+    minWidth: '300px',
+    minHeight: '250px',
+    display: 'block',
+    ...style
+  };
+
   return (
-    <div className={className} style={style}>
-      <ins
-        className="adsbygoogle"
-        style={{ display: 'block', ...style }}
-        data-ad-client="ca-pub-6416425673924210"
-        data-ad-slot={slot}
-        data-ad-format={format}
-        data-full-width-responsive={responsive.toString()}
-      />
+    <div className={className} style={containerStyle}>
+      <div style={{ 
+        background: '#f0f0f0', 
+        border: '1px dashed #ccc', 
+        padding: '20px', 
+        textAlign: 'center',
+        color: '#666'
+      }}>
+        Ad Space Reserved
+      </div>
     </div>
   );
 }
@@ -51,29 +60,42 @@ export function ConditionalAdSense({
 export function AutoAdSense({ className = "", style = {} }: { className?: string; style?: React.CSSProperties }) {
   const { isAuthenticated } = useAuth();
   const { isFreePlan } = useSubscription();
+  const [isLoaded, setIsLoaded] = React.useState(false);
 
   // Show ads only to non-authenticated users or users on free plan
   const shouldShowAds = !isAuthenticated || isFreePlan();
 
   React.useEffect(() => {
-    if (shouldShowAds) {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (err) {
-        console.log('AdSense error:', err);
-      }
+    if (shouldShowAds && !isLoaded) {
+      const timer = setTimeout(() => {
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+          setIsLoaded(true);
+        } catch (err) {
+          console.log('AdSense error:', err);
+        }
+      }, 150);
+
+      return () => clearTimeout(timer);
     }
-  }, [shouldShowAds]);
+  }, [shouldShowAds, isLoaded]);
 
   if (!shouldShowAds) {
     return null;
   }
 
+  const containerStyle = {
+    minWidth: '300px',
+    minHeight: '250px',
+    display: 'block',
+    ...style
+  };
+
   return (
-    <div className={className} style={style}>
+    <div className={className} style={containerStyle}>
       <ins
         className="adsbygoogle"
-        style={{ display: 'block' }}
+        style={{ display: 'block', width: '100%', height: '250px' }}
         data-ad-client="ca-pub-6416425673924210"
         data-ad-slot="6611037549"
         data-ad-format="auto"
