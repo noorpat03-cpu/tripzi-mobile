@@ -46,7 +46,8 @@ interface LocationData {
 }
 
 export default function AITravelGuru() {
-  const [isOpen, setIsOpen] = useState(false);
+  console.log("🔧 AITravelGuru component loaded");
+  const [isOpen, setIsOpen] = useState(true); // Auto-open when component loads
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -128,7 +129,7 @@ export default function AITravelGuru() {
 
   // Initialize with welcome message and show location prompt
   useEffect(() => {
-    console.log('🔧 Component mounted/opened check:', { isOpen, messagesLength: messages.length });
+    console.log('🔧 Component mounted/opened check:', { isOpen, messagesLength: messages.length, showLocationPrompt });
     if (isOpen && messages.length === 0) {
       console.log('🔧 Initializing guru and showing location prompt');
       initializeGuru();
@@ -139,6 +140,11 @@ export default function AITravelGuru() {
       }, 3000);
     }
   }, [isOpen]);
+
+  // Debug location prompt state changes
+  useEffect(() => {
+    console.log('🔧 Location prompt state changed:', showLocationPrompt);
+  }, [showLocationPrompt]);
 
   // Auto-scroll to bottom
   useEffect(() => {
