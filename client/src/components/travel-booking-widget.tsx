@@ -129,6 +129,18 @@ export function TravelBookingWidget({
       link: '',
       image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=200&fit=crop',
       badge: 'Smart Travel'
+    },
+    {
+      id: 'expedia-flights',
+      name: 'Expedia Flights',
+      description: `Flight deals to ${cityName}`,
+      price: 'Bundle & Save',
+      rating: 4.3,
+      reviews: 89000,
+      features: ['Bundle Discounts', 'Rewards Points', 'Flexible Booking'],
+      link: '',
+      image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400&h=200&fit=crop',
+      badge: 'Best Value'
     }
   ];
 
