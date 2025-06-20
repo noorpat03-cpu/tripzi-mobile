@@ -21,6 +21,8 @@ import { marketingAI } from "./marketing-ai-agent";
 import { masterMarketingManager } from "./master-marketing-manager";
 import { dailyMarketingReporter } from "./daily-marketing-report";
 import { systemMonitor } from "./system-monitor";
+import { seoAutomation } from "./seo-automation";
+import { socialProfiling } from "./social-profiling";
 
 import express from "express";
 import path from "path";
@@ -1655,6 +1657,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch master strategy" });
+    }
+  });
+
+  // SEO Automation Routes
+  app.post("/api/marketing/seo/activate", isMarketingAdmin, async (req, res) => {
+    try {
+      const result = await seoAutomation.activateSEOStrategy();
+      res.json({
+        success: true,
+        message: "SEO automation activated for Purvice.com",
+        ...result
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to activate SEO automation" });
+    }
+  });
+
+  app.get("/api/marketing/seo/status", isMarketingAdmin, async (req, res) => {
+    try {
+      const status = seoAutomation.getActiveStatus();
+      res.json(status);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get SEO status" });
+    }
+  });
+
+  // Social Profiling Routes
+  app.post("/api/marketing/social/activate", isMarketingAdmin, async (req, res) => {
+    try {
+      const result = await socialProfiling.activateSocialStrategy();
+      res.json({
+        success: true,
+        message: "Social media strategy activated",
+        ...result
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to activate social strategy" });
+    }
+  });
+
+  app.get("/api/marketing/social/status", isMarketingAdmin, async (req, res) => {
+    try {
+      const status = await socialProfiling.getActivationStatus();
+      res.json(status);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get social status" });
+    }
+  });
+
+  // Marketing Status Dashboard
+  app.get("/api/marketing/status", isMarketingAdmin, async (req, res) => {
+    try {
+      const seoStatus = seoAutomation.getActiveStatus();
+      const socialStatus = await socialProfiling.getActivationStatus();
+      const masterStrategy = masterMarketingManager.getMasterStrategy();
+      
+      res.json({
+        masterStrategy: !!masterStrategy,
+        seo: seoStatus,
+        social: socialStatus,
+        overallStatus: "ACTIVE - Marketing systems operational",
+        nextMilestone: "1000 signups in 90 days",
+        activeChannels: ["SEO", "Social Media", "Content Marketing", "Affiliate Programs"]
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get marketing status" });
     }
   });
 
