@@ -268,7 +268,7 @@ What's on your travel mind today? Where are you headed or what would you like to
         console.log('Speaking AI response:', data.message.substring(0, 50) + '...');
         // Small delay to ensure UI updates first
         setTimeout(() => {
-          speakMessage(data.message);
+          speakMessage(data.message, detectLanguageFromText(data.message));
         }, 500);
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
@@ -364,7 +364,30 @@ What's on your travel mind today? Where are you headed or what would you like to
     }
   };
 
-  const speakMessage = (text: string) => {
+  // Language detection function
+  const detectLanguageFromText = (text: string): string => {
+    // Simple language detection based on character patterns
+    if (/[\u0600-\u06FF]/.test(text)) return 'ur-PK'; // Urdu/Arabic script
+    if (/[\u4e00-\u9fff]/.test(text)) return 'zh-CN'; // Chinese characters
+    if (/[\u3040-\u309f\u30a0-\u30ff]/.test(text)) return 'ja-JP'; // Japanese hiragana/katakana
+    if (/[\u0900-\u097F]/.test(text)) return 'hi-IN'; // Hindi/Devanagari
+    if (/[¿¡ñáéíóúü]/.test(text)) return 'es-ES'; // Spanish indicators
+    if (/[àâäéèêëîïôöùûüÿç]/.test(text)) return 'fr-FR'; // French indicators
+    if (/[äöüß]/.test(text)) return 'de-DE'; // German indicators
+    if (/[àèéìíîòóù]/.test(text)) return 'it-IT'; // Italian indicators
+    if (/[ãáâàéêíóôõú]/.test(text)) return 'pt-BR'; // Portuguese indicators
+    
+    // Check for common Urdu words
+    if (/\b(میں|آپ|ہے|کے|کو|سے|پر|اور|یہ|وہ|کہ|کیا|تھا|ہوں|ہیں|کرتے|کریں|بہت|اچھا|اچھے|ریستوران|کہاں|یہاں|وہاں)\b/.test(text)) {
+      return 'ur-PK';
+    }
+    
+    // Default fallback
+    const savedLanguage = localStorage.getItem('aiCompanionLanguage');
+    return savedLanguage || navigator.language || 'en-US';
+  };
+
+  const speakMessage = (text: string, detectedLanguage?: string) => {
     console.log('=== SPEECH DEBUG ===');
     console.log('Window available:', typeof window !== 'undefined');
     console.log('SpeechSynthesis available:', typeof window !== 'undefined' && 'speechSynthesis' in window);
@@ -392,10 +415,9 @@ What's on your travel mind today? Where are you headed or what would you like to
       setTimeout(() => {
         const utterance = new SpeechSynthesisUtterance(text);
         
-        // Detect user's preferred language from localStorage, profile, or browser
-        const savedLanguage = localStorage.getItem('aiCompanionLanguage');
-        const userLanguage = savedLanguage || navigator.language || 'en-US';
-        console.log('User language preference:', userLanguage);
+        // Use detected language from text analysis or fallback to saved preference
+        const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || navigator.language || 'en-US';
+        console.log('Using language for speech:', userLanguage, 'Detected from text:', detectedLanguage);
         
         // Set voice properties
         utterance.rate = 0.8;
