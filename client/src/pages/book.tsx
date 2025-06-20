@@ -54,13 +54,25 @@ const bookingOptions: BookingOption[] = [
   
   // Flights
   {
+    id: 'kiwi-flights',
+    name: 'Kiwi.com',
+    description: 'Smart flight search with virtual interlining and unique routes',
+    category: 'flights',
+    commissionRate: '3-6%',
+    icon: <Plane className="h-6 w-6" />,
+    color: 'bg-emerald-600',
+    features: ['Virtual Interlining', 'Kiwi.com Guarantee', 'Nomad Features', 'Unique Routes'],
+    userBenefit: 'Discover routes others can\'t find with smart combinations',
+    affiliateUrl: '/api/affiliate/click'
+  },
+  {
     id: 'skyscanner-flights',
     name: 'Skyscanner',
     description: 'Compare millions of flights to find the best deals',
     category: 'flights',
     commissionRate: '$0.50-2.00 per click',
     icon: <Plane className="h-6 w-6" />,
-    color: 'bg-green-600',
+    color: 'bg-blue-600',
     features: ['Flight Comparison', 'Price Alerts', 'Flexible Dates', 'Multi-city'],
     userBenefit: 'Find cheapest flights with flexible dates',
     affiliateUrl: '/api/affiliate/click'
@@ -169,7 +181,7 @@ const trackAffiliateClick = async (program: string, category: string) => {
 
 export default function Book() {
   const { isAuthenticated, user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'hotels' | 'flights' | 'cars' | 'activities'>('hotels');
+  const [activeTab, setActiveTab] = useState<'hotels' | 'flights' | 'cars' | 'activities'>('flights');
 
   const handleBookingClick = async (option: BookingOption) => {
     const program = option.id.split('-')[0];
@@ -182,6 +194,7 @@ export default function Book() {
       const fallbackUrls: Record<string, string> = {
         'booking-hotels': 'https://www.booking.com',
         'expedia-hotels': 'https://www.expedia.com/Hotels',
+        'kiwi-flights': 'https://www.kiwi.com',
         'skyscanner-flights': 'https://www.skyscanner.com',
         'expedia-flights': 'https://www.expedia.com/Flights',
         'rentalcars-cars': 'https://www.rentalcars.com',
