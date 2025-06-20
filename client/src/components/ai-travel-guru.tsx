@@ -128,27 +128,17 @@ export default function AITravelGuru() {
 
   // Initialize with welcome message and show location prompt
   useEffect(() => {
+    console.log('🔧 Component mounted/opened check:', { isOpen, messagesLength: messages.length });
     if (isOpen && messages.length === 0) {
+      console.log('🔧 Initializing guru and showing location prompt');
       initializeGuru();
+      // Show location prompt immediately after guru initialization
+      setTimeout(() => {
+        console.log('🔧 Setting location prompt to true');
+        setShowLocationPrompt(true);
+      }, 3000);
     }
   }, [isOpen]);
-
-  // Show location prompt after welcome message is added
-  useEffect(() => {
-    console.log('Location prompt check:', { 
-      isOpen, 
-      messagesLength: messages.length, 
-      userLocation, 
-      showLocationPrompt 
-    });
-    if (isOpen && messages.length === 1 && !userLocation && !showLocationPrompt) {
-      console.log('Setting location prompt to show in 2 seconds');
-      setTimeout(() => {
-        console.log('Showing location prompt now');
-        setShowLocationPrompt(true);
-      }, 2000);
-    }
-  }, [isOpen, messages.length, userLocation, showLocationPrompt]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -909,7 +899,6 @@ What's on your travel mind today? Where are you headed or what would you like to
             {/* Location Permission Prompt */}
             {showLocationPrompt && (
               <div className="px-4 pb-2 border-t border-gray-100 dark:border-gray-800">
-                {console.log("📍 Location prompt is rendering")}
                 <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
                   <div className="flex items-start space-x-2">
                     <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
