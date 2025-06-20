@@ -69,6 +69,7 @@ export default function AITravelGuru() {
     }
     return 'en-US';
   });
+  const [showLocationPrompt, setShowLocationPrompt] = useState(false);
   const { user, isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -125,11 +126,14 @@ export default function AITravelGuru() {
     };
   }, []);
 
-  // Initialize with welcome message and get location
+  // Initialize with welcome message and show location prompt
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       initializeGuru();
-      getUserLocation();
+      // Show location prompt after a short delay
+      setTimeout(() => {
+        setShowLocationPrompt(true);
+      }, 1000);
     }
   }, [isOpen]);
 
@@ -157,29 +161,54 @@ export default function AITravelGuru() {
             };
             
             setUserLocation(locationData);
+            setShowLocationPrompt(false);
             
-            // Always notify guru about location when detected
+            // Notify guru about location when detected
             sendLocationUpdate(locationData);
+            
+            // Add a location confirmation message
+            const locationMessage: Message = {
+              role: 'assistant',
+              content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. Now I can give you personalized recommendations for local restaurants, attractions, and travel tips specific to your area!`,
+              timestamp: new Date(),
+              location: locationData
+            };
+            setMessages(prev => [...prev, locationMessage]);
           } catch (error) {
             console.log("Could not get location details");
+            setShowLocationPrompt(false);
           }
         },
         (error) => {
           console.log("Location access denied");
+          setShowLocationPrompt(false);
           // Show a friendly message about location access
-          if (messages.length > 0) {
-            const locationMessage: Message = {
-              role: 'assistant',
-              content: "I'd love to give you location-specific recommendations! Feel free to tell me where you are or what city you're exploring, and I can help you find the best spots around there.",
-              timestamp: new Date()
-            };
-            setMessages(prev => [...prev, locationMessage]);
-          }
+          const locationMessage: Message = {
+            role: 'assistant',
+            content: "No worries! I'd love to give you location-specific recommendations. Feel free to tell me where you are or what city you're exploring, and I can help you find the best spots around there.",
+            timestamp: new Date()
+          };
+          setMessages(prev => [...prev, locationMessage]);
         }
       );
     } else {
       console.log("Geolocation not supported");
+      setShowLocationPrompt(false);
     }
+  };
+
+  const handleLocationRequest = () => {
+    getUserLocation();
+  };
+
+  const handleLocationSkip = () => {
+    setShowLocationPrompt(false);
+    const skipMessage: Message = {
+      role: 'assistant',
+      content: "That's fine! You can always tell me your location later, or I can help with general travel advice. Just let me know what you'd like to explore!",
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, skipMessage]);
   };
 
   const sendLocationUpdate = async (location: LocationData) => {
@@ -792,6 +821,43 @@ What's on your travel mind today? Where are you headed or what would you like to
                       <span className="text-[10px]">{action.label}</span>
                     </Button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* Location Permission Prompt */}
+            {showLocationPrompt && (
+              <div className="px-4 pb-2 border-t border-gray-100 dark:border-gray-800">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                  <div className="flex items-start space-x-2">
+                    <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <div className="flex-1">
+                      <h4 className="text-sm font-medium text-blue-900 dark:text-blue-100 mb-1">
+                        Enable Location for Better Recommendations
+                      </h4>
+                      <p className="text-xs text-blue-700 dark:text-blue-200 mb-3">
+                        I can provide personalized restaurant recommendations, local attractions, and travel tips specific to your current location.
+                      </p>
+                      <div className="flex space-x-2">
+                        <Button
+                          size="sm"
+                          onClick={handleLocationRequest}
+                          className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1 h-auto"
+                        >
+                          <MapPin className="w-3 h-3 mr-1" />
+                          Share Location
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={handleLocationSkip}
+                          className="text-xs px-3 py-1 h-auto border-blue-300 text-blue-700 hover:bg-blue-50"
+                        >
+                          Not Now
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
