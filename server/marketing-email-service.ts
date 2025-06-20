@@ -1,4 +1,5 @@
 import { MailService } from '@sendgrid/mail';
+import { sendEmailDirect } from './sendgrid-direct';
 
 if (!process.env.SENDGRID_API_KEY) {
   throw new Error("SENDGRID_API_KEY environment variable must be set");
@@ -212,7 +213,7 @@ STATUS: ACTIVE MARKETING - All systems operational
 `;
 
   try {
-    await mailService.send({
+    await sendEmailDirect({
       to: recipientEmail,
       from: {
         email: 'support@purvice.com',

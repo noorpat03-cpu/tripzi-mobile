@@ -1750,6 +1750,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Send Daily Progress Report Now
+  app.post("/api/marketing/send-daily-report", async (req, res) => {
+    try {
+      const progressData = await getCurrentMarketingProgress();
+      const success = await sendDailyMarketingProgress('purvicetravel@gmail.com', progressData);
+      
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: "Daily progress report sent to purvicetravel@gmail.com",
+          data: progressData
+        });
+      } else {
+        res.status(500).json({ message: "Failed to send daily report" });
+      }
+    } catch (error) {
+      console.error('Daily report error:', error);
+      res.status(500).json({ message: "Daily report service error" });
+    }
+  });
+
   // Send Daily Progress Report
   app.post("/api/marketing/daily-report", isMarketingAdmin, async (req, res) => {
     try {
