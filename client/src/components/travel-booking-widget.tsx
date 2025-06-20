@@ -107,18 +107,6 @@ export function TravelBookingWidget({
 
   const flightOptions: BookingOption[] = [
     {
-      id: 'skyscanner-flights',
-      name: 'Skyscanner Flights',
-      description: `Compare flights to ${cityName}`,
-      price: 'From $299',
-      rating: 4.6,
-      reviews: 45000,
-      features: ['Price Alerts', 'Flexible Dates', 'Compare Airlines'],
-      link: '',
-      image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=200&fit=crop',
-      badge: 'Price Comparison'
-    },
-    {
       id: 'kiwi-flights',
       name: 'Kiwi.com',
       description: `Smart flight search to ${cityName}`,
@@ -129,6 +117,18 @@ export function TravelBookingWidget({
       link: '',
       image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=200&fit=crop',
       badge: 'Smart Travel'
+    },
+    {
+      id: 'skyscanner-flights',
+      name: 'Skyscanner Flights',
+      description: `Compare flights to ${cityName}`,
+      price: 'From $299',
+      rating: 4.6,
+      reviews: 45000,
+      features: ['Price Alerts', 'Flexible Dates', 'Compare Airlines'],
+      link: '',
+      image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=200&fit=crop',
+      badge: 'Price Comparison'
     },
     {
       id: 'expedia-flights',
