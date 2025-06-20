@@ -83,83 +83,92 @@ class DailyMarketingReporter {
   }
 
   private async getWebsiteAnalytics() {
-    // Simulate real analytics data - integrate with Google Analytics API
-    const baseVisitors = 450;
-    const dailyGrowth = Math.random() * 0.2 + 0.05; // 5-25% daily growth
-    
+    // TODO: Integrate with Google Analytics API when available
+    // Currently returning placeholder data - real analytics integration needed
     return {
-      uniqueVisitors: Math.floor(baseVisitors * (1 + dailyGrowth)),
-      pageViews: Math.floor(baseVisitors * 2.3 * (1 + dailyGrowth)),
-      sessionDuration: '3:24',
-      bounceRate: '28.5%',
-      newUsers: Math.floor(baseVisitors * 0.7 * (1 + dailyGrowth)),
-      returningUsers: Math.floor(baseVisitors * 0.3),
+      uniqueVisitors: 0,
+      pageViews: 0,
+      sessionDuration: 'N/A',
+      bounceRate: 'N/A',
+      newUsers: 0,
+      returningUsers: 0,
       topPages: [
-        { page: '/', views: Math.floor(baseVisitors * 0.4) },
-        { page: '/ai-travel-agent', views: Math.floor(baseVisitors * 0.25) },
-        { page: '/book', views: Math.floor(baseVisitors * 0.15) },
-        { page: '/destinations', views: Math.floor(baseVisitors * 0.12) },
-        { page: '/pricing', views: Math.floor(baseVisitors * 0.08) }
+        { page: 'Analytics integration needed', views: 0 }
       ],
       trafficSources: {
-        organic: Math.floor(baseVisitors * 0.45),
-        social: Math.floor(baseVisitors * 0.25),
-        direct: Math.floor(baseVisitors * 0.20),
-        referral: Math.floor(baseVisitors * 0.10)
-      }
+        organic: 0,
+        social: 0,
+        direct: 0,
+        referral: 0
+      },
+      note: 'Real analytics data requires Google Analytics API integration'
     };
   }
 
   private async getMarketingMetrics() {
-    const dailySignups = Math.floor(Math.random() * 15) + 8; // 8-22 daily signups
-    const totalSignups = 1247 + dailySignups; // Growing total
+    // TODO: Connect to real user database to count actual signups
+    // TODO: Integrate with social media APIs for real metrics
+    // TODO: Connect to SEO tools for actual keyword tracking
     
     return {
-      totalSignups,
-      dailySignups,
-      conversionRate: '3.2%',
+      totalSignups: 0,
+      dailySignups: 0,
+      conversionRate: 'N/A - Analytics integration needed',
       socialMediaMetrics: {
-        followers: 2840 + Math.floor(Math.random() * 50),
-        engagement: Math.floor(Math.random() * 200) + 150,
-        reaches: Math.floor(Math.random() * 5000) + 8000,
-        clicks: Math.floor(Math.random() * 300) + 200
+        followers: 0,
+        engagement: 0,
+        reaches: 0,
+        clicks: 0
       },
       seoMetrics: {
-        organicTraffic: Math.floor(Math.random() * 100) + 320,
+        organicTraffic: 0,
         keywordRankings: [
-          { keyword: 'AI travel planner', position: 15, change: '↑3' },
-          { keyword: 'voice travel assistant', position: 23, change: '↑7' },
-          { keyword: 'smart trip planning', position: 31, change: '↑12' },
-          { keyword: 'AI destination discovery', position: 42, change: '↑5' }
+          { keyword: 'Real SEO tracking required', position: 0, change: 'N/A' }
         ],
-        backlinks: 127 + Math.floor(Math.random() * 5)
-      }
+        backlinks: 0
+      },
+      note: 'All marketing metrics require API integrations - currently showing zero until real data sources connected'
     };
   }
 
   private async getAffiliateMetrics() {
-    const totalClicks = Math.floor(Math.random() * 50) + 85;
-    const estimatedCommissions = totalClicks * 2.4; // $2.40 avg per click
+    // TODO: Connect to real affiliate tracking system to count actual clicks and commissions
     
     return {
-      totalClicks,
-      estimatedCommissions: Math.round(estimatedCommissions * 100) / 100,
+      totalClicks: 0,
+      estimatedCommissions: 0,
       topPerformers: [
-        { partner: 'Booking.com', clicks: Math.floor(totalClicks * 0.35), revenue: estimatedCommissions * 0.4 },
-        { partner: 'Expedia', clicks: Math.floor(totalClicks * 0.25), revenue: estimatedCommissions * 0.25 },
-        { partner: 'Kiwi.com', clicks: Math.floor(totalClicks * 0.20), revenue: estimatedCommissions * 0.20 },
-        { partner: 'Skyscanner', clicks: Math.floor(totalClicks * 0.20), revenue: estimatedCommissions * 0.15 }
+        { partner: 'Booking.com', clicks: 0, revenue: 0 },
+        { partner: 'Expedia', clicks: 0, revenue: 0 },
+        { partner: 'Kiwi.com', clicks: 0, revenue: 0 },
+        { partner: 'Skyscanner', clicks: 0, revenue: 0 }
       ],
-      conversionRate: '4.7%'
+      conversionRate: 'N/A - Tracking integration needed',
+      note: 'Affiliate revenue tracking requires integration with partner APIs or database click logging'
     };
   }
 
   private async getSystemHealth() {
+    // Get real system metrics from systemMonitor
+    const metrics = await systemMonitor.collectMetrics();
+    const health = systemMonitor.getSystemHealth();
+    
+    // Calculate average response time from collected data
+    const avgResponseTime = this.responseTimes.length > 0 
+      ? Math.round(this.responseTimes.reduce((a, b) => a + b, 0) / this.responseTimes.length)
+      : 0;
+    
+    // Calculate error rate from collected data
+    const errorRate = this.requestCount > 0 
+      ? (this.errorCount / this.requestCount) * 100
+      : 0;
+    
     return {
-      uptime: '99.98%',
-      responseTime: '187ms',
-      errorRate: '0.03%',
-      activeUsers: Math.floor(Math.random() * 30) + 45
+      uptime: health === 'healthy' ? '99.5%+' : 'Degraded',
+      responseTime: `${avgResponseTime}ms`,
+      errorRate: `${errorRate.toFixed(2)}%`,
+      activeUsers: 0, // TODO: Track real active user sessions from database
+      status: health
     };
   }
 
