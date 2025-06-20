@@ -45,8 +45,8 @@ interface LocationData {
   weather?: string;
 }
 
-export default function AITravelGuru() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function AITravelGuru({ inModal = false }: { inModal?: boolean }) {
+  const [isOpen, setIsOpen] = useState(inModal ? true : false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -126,16 +126,16 @@ export default function AITravelGuru() {
     };
   }, []);
 
-  // Initialize with welcome message and show location prompt
+  // Initialize with welcome message and show location prompt when component mounts
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
+    if (messages.length === 0) {
       initializeGuru();
       // Show location prompt after welcome message
       setTimeout(() => {
         setShowLocationPrompt(true);
       }, 3000);
     }
-  }, [isOpen]);
+  }, []);
 
   // Auto-scroll to bottom
   useEffect(() => {
