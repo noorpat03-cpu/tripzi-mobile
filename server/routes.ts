@@ -19,6 +19,7 @@ import { subscriptionService } from "./subscription-service";
 import { registerSubscriptionRoutes } from "./subscription-routes";
 import { marketingAI } from "./marketing-ai-agent";
 import { masterMarketingManager } from "./master-marketing-manager";
+import { dailyMarketingReporter } from "./daily-marketing-report";
 
 import express from "express";
 import path from "path";
@@ -1807,6 +1808,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Launch strategy error:', error);
       res.status(500).json({ 
         message: "Failed to create launch strategy",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Daily Marketing Report Routes
+  app.get("/api/marketing/report/daily", isMarketingAdmin, async (req, res) => {
+    try {
+      const report = await dailyMarketingReporter.generateDailyReport();
+      res.json(report);
+    } catch (error) {
+      console.error('Daily report generation error:', error);
+      res.status(500).json({ 
+        message: "Failed to generate daily report",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/marketing/report/send", isMarketingAdmin, async (req, res) => {
+    try {
+      await dailyMarketingReporter.sendReportNow();
+      res.json({ message: "Daily report sent successfully" });
+    } catch (error) {
+      console.error('Report sending error:', error);
+      res.status(500).json({ 
+        message: "Failed to send daily report",
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }
