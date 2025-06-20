@@ -173,7 +173,8 @@ export function SupportAIAgent() {
   }, [userActivity, isVisible]);
 
   const handleQuestionClick = (question: string) => {
-    const detailedResponse = currentContext.detailedResponses?.[question];
+    const responses = currentContext.detailedResponses;
+    const detailedResponse = responses && question in responses ? responses[question as keyof typeof responses] : null;
     if (detailedResponse) {
       const newMessage: SupportMessage = {
         id: Date.now().toString(),
@@ -240,7 +241,7 @@ export function SupportAIAgent() {
   // Minimized floating button
   if (!isVisible) {
     return (
-      <div className={`fixed bottom-64 right-6 z-50 transition-all duration-300 ${showInitialPrompt ? 'animate-pulse' : ''}`}>
+      <div className={`fixed bottom-96 right-6 z-50 transition-all duration-300 ${showInitialPrompt ? 'animate-pulse' : ''}`}>
         <Button
           onClick={() => setIsVisible(true)}
           className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
@@ -258,7 +259,7 @@ export function SupportAIAgent() {
   }
 
   return (
-    <div className="fixed bottom-24 right-4 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] transition-all duration-300">
+    <div className="fixed bottom-40 right-4 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] transition-all duration-300">
       <Card className="bg-gradient-to-br from-slate-900/95 to-blue-900/95 backdrop-blur-lg border border-blue-500/30 shadow-2xl">
         <div className="flex items-center justify-between p-4 border-b border-blue-500/20">
           <div className="flex items-center space-x-2">
