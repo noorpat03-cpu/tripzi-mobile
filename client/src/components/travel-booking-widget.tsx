@@ -33,7 +33,7 @@ export function TravelBookingWidget({
   currency, 
   compact = false 
 }: TravelBookingWidgetProps) {
-  const [activeTab, setActiveTab] = useState('hotels');
+  const [activeTab, setActiveTab] = useState('flights');
 
 
 
@@ -396,12 +396,15 @@ export function TravelBookingWidget({
         </TabsContent>
 
         <TabsContent value="flights" className="space-y-4">
+          <div className="mb-4 p-3 bg-green-100 rounded-lg text-center">
+            <strong>🔥 FLIGHTS TAB ACTIVE - All 3 options should display below</strong>
+          </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {/* Kiwi.com */}
-            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 hover:shadow-lg transition-shadow">
+            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 hover:shadow-lg transition-shadow border-4">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-bold text-green-700">✈️ Kiwi.com</h3>
+                  <h3 className="text-xl font-bold text-green-700">🟢 KIWI.COM</h3>
                   <Badge className="bg-green-100 text-green-700">Smart Travel</Badge>
                 </div>
                 <p className="text-sm text-gray-600 mb-2">Smart flight search to {cityName}</p>
