@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purvice Logo Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .logo-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo-sizes {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .size-demo {
+            text-align: center;
+        }
+        .size-label {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        #logoCanvas {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .download-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .download-btn:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <h1>Purvice Logo - Current Design</h1>
+        <p>Globe Compass (Variant 5) - Active logo used across the platform</p>
+        
+        <!-- Main Logo Display -->
+        <svg id="mainLogo" width="200" height="200" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" fill="#dc2626"/>
+            <circle cx="20" cy="20" r="15" stroke="white" stroke-width="0.5" fill="none" opacity="0.3"/>
+            <circle cx="20" cy="20" r="12" stroke="white" stroke-width="0.3" fill="none" opacity="0.2"/>
+            <path d="M20 5 L22 15 L20 13 L18 15 Z" fill="white"/>
+            <path d="M20 35 L18 25 L20 27 L22 25 Z" fill="#fbbf24"/>
+            <path d="M35 20 L25 18 L27 20 L25 22 Z" fill="white" opacity="0.7"/>
+            <path d="M5 20 L15 22 L13 20 L15 18 Z" fill="white" opacity="0.7"/>
+            <path d="M29.1 10.9 L19.9 19.1 L21.1 20.3 L30.3 11.1 Z" fill="white" opacity="0.5" stroke="white" stroke-width="0.2"/>
+            <path d="M10.9 29.1 L20.1 19.9 L19.9 20.1 L10.7 29.3 Z" fill="white" opacity="0.5" stroke="white" stroke-width="0.2"/>
+            <circle cx="20" cy="20" r="2.5" fill="white"/>
+            <circle cx="20" cy="20" r="1.2" fill="#dc2626"/>
+            <text x="20" y="3" text-anchor="middle" fill="white" font-size="2.5" font-weight="bold">N</text>
+        </svg>
+
+        <canvas id="logoCanvas" width="512" height="512" style="display: none;"></canvas>
+        
+        <div>
+            <button class="download-btn" onclick="downloadLogo(512, 'purvice-logo-512.jpg')">Download 512x512 JPEG</button>
+            <button class="download-btn" onclick="downloadLogo(256, 'purvice-logo-256.jpg')">Download 256x256 JPEG</button>
+            <button class="download-btn" onclick="downloadLogo(128, 'purvice-logo-128.jpg')">Download 128x128 JPEG</button>
+            <button class="download-btn" onclick="downloadLogo(64, 'purvice-logo-64.jpg')">Download 64x64 JPEG</button>
+        </div>
+        
+        <div class="logo-sizes">
+            <div class="size-demo">
+                <svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#dc2626"/>
+                    <circle cx="20" cy="20" r="15" stroke="white" stroke-width="0.5" fill="none" opacity="0.3"/>
+                    <path d="M20 5 L22 15 L20 13 L18 15 Z" fill="white"/>
+                    <path d="M20 35 L18 25 L20 27 L22 25 Z" fill="#fbbf24"/>
+                    <circle cx="20" cy="20" r="2.5" fill="white"/>
+                    <circle cx="20" cy="20" r="1.2" fill="#dc2626"/>
+                </svg>
+                <div class="size-label">Small (64px)</div>
+            </div>
+            <div class="size-demo">
+                <svg width="128" height="128" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#dc2626"/>
+                    <circle cx="20" cy="20" r="15" stroke="white" stroke-width="0.5" fill="none" opacity="0.3"/>
+                    <circle cx="20" cy="20" r="12" stroke="white" stroke-width="0.3" fill="none" opacity="0.2"/>
+                    <path d="M20 5 L22 15 L20 13 L18 15 Z" fill="white"/>
+                    <path d="M20 35 L18 25 L20 27 L22 25 Z" fill="#fbbf24"/>
+                    <path d="M35 20 L25 18 L27 20 L25 22 Z" fill="white" opacity="0.7"/>
+                    <path d="M5 20 L15 22 L13 20 L15 18 Z" fill="white" opacity="0.7"/>
+                    <circle cx="20" cy="20" r="2.5" fill="white"/>
+                    <circle cx="20" cy="20" r="1.2" fill="#dc2626"/>
+                </svg>
+                <div class="size-label">Medium (128px)</div>
+            </div>
+            <div class="size-demo">
+                <svg width="256" height="256" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#dc2626"/>
+                    <circle cx="20" cy="20" r="15" stroke="white" stroke-width="0.5" fill="none" opacity="0.3"/>
+                    <circle cx="20" cy="20" r="12" stroke="white" stroke-width="0.3" fill="none" opacity="0.2"/>
+                    <path d="M20 5 L22 15 L20 13 L18 15 Z" fill="white"/>
+                    <path d="M20 35 L18 25 L20 27 L22 25 Z" fill="#fbbf24"/>
+                    <path d="M35 20 L25 18 L27 20 L25 22 Z" fill="white" opacity="0.7"/>
+                    <path d="M5 20 L15 22 L13 20 L15 18 Z" fill="white" opacity="0.7"/>
+                    <path d="M29.1 10.9 L19.9 19.1 L21.1 20.3 L30.3 11.1 Z" fill="white" opacity="0.5"/>
+                    <path d="M10.9 29.1 L20.1 19.9 L19.9 20.1 L10.7 29.3 Z" fill="white" opacity="0.5"/>
+                    <circle cx="20" cy="20" r="2.5" fill="white"/>
+                    <circle cx="20" cy="20" r="1.2" fill="#dc2626"/>
+                    <text x="20" y="3" text-anchor="middle" fill="white" font-size="2.5" font-weight="bold">N</text>
+                </svg>
+                <div class="size-label">Large (256px)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function downloadLogo(size, filename) {
+            const canvas = document.getElementById('logoCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = size;
+            canvas.height = size;
+            
+            // Create SVG data URL
+            const svgData = `
+                <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#dc2626"/>
+                    <circle cx="20" cy="20" r="15" stroke="white" stroke-width="0.5" fill="none" opacity="0.3"/>
+                    <circle cx="20" cy="20" r="12" stroke="white" stroke-width="0.3" fill="none" opacity="0.2"/>
+                    <path d="M20 5 L22 15 L20 13 L18 15 Z" fill="white"/>
+                    <path d="M20 35 L18 25 L20 27 L22 25 Z" fill="#fbbf24"/>
+                    <path d="M35 20 L25 18 L27 20 L25 22 Z" fill="white" opacity="0.7"/>
+                    <path d="M5 20 L15 22 L13 20 L15 18 Z" fill="white" opacity="0.7"/>
+                    <path d="M29.1 10.9 L19.9 19.1 L21.1 20.3 L30.3 11.1 Z" fill="white" opacity="0.5" stroke="white" stroke-width="0.2"/>
+                    <path d="M10.9 29.1 L20.1 19.9 L19.9 20.1 L10.7 29.3 Z" fill="white" opacity="0.5" stroke="white" stroke-width="0.2"/>
+                    <circle cx="20" cy="20" r="2.5" fill="white"/>
+                    <circle cx="20" cy="20" r="1.2" fill="#dc2626"/>
+                    <text x="20" y="3" text-anchor="middle" fill="white" font-size="2.5" font-weight="bold">N</text>
+                </svg>
+            `;
+            
+            const img = new Image();
+            const svgBlob = new Blob([svgData], {type: 'image/svg+xml'});
+            const url = URL.createObjectURL(svgBlob);
+            
+            img.onload = function() {
+                // Fill white background
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, size, size);
+                
+                // Draw SVG
+                ctx.drawImage(img, 0, 0, size, size);
+                
+                // Convert to JPEG and download
+                canvas.toBlob(function(blob) {
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = URL.createObjectURL(blob);
+                    link.click();
+                    URL.revokeObjectURL(url);
+                }, 'image/jpeg', 0.95);
+            };
+            
+            img.src = url;
+        }
+    </script>
+</body>
+</html>
