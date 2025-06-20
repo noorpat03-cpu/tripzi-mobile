@@ -613,7 +613,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rentalcars: 'https://www.rentalcars.com/?affiliateCode=purvice_travel',
         viator: 'https://www.viator.com/?pid=P00054063&mcid=42383&medium=link',
         getyourguide: 'https://www.getyourguide.com/?partner_id=H0IOJ1Q&utm_medium=online_publisher&utm_source=purvice',
-        klook: 'https://www.klook.com/affiliate/transport?aid=4665&aff_adid=482562',
+        klook: 'https://www.klook.com',
         tripadvisor: 'https://www.tripadvisor.com/?sub=purvice_affiliate&aid=travel_planner'
       };
       
