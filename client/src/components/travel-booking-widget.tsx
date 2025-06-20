@@ -394,11 +394,18 @@ export function TravelBookingWidget({
         </TabsContent>
 
         <TabsContent value="flights" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {flightOptions.map((option) => (
               <BookingCard key={option.id} option={option} />
             ))}
           </div>
+          {/* Debug info */}
+          {process.env.NODE_ENV === 'development' && (
+            <div className="text-xs text-gray-500 mt-2">
+              Flight options count: {flightOptions.length} | 
+              Options: {flightOptions.map(o => o.name).join(', ')}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="cars" className="space-y-4">
