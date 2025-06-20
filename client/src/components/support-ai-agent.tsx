@@ -240,7 +240,7 @@ export function SupportAIAgent() {
   // Minimized floating button
   if (!isVisible) {
     return (
-      <div className={`fixed bottom-36 right-6 z-50 transition-all duration-300 ${showInitialPrompt ? 'animate-pulse' : ''}`}>
+      <div className={`fixed bottom-48 right-6 z-50 transition-all duration-300 ${showInitialPrompt ? 'animate-pulse' : ''}`}>
         <Button
           onClick={() => setIsVisible(true)}
           className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
