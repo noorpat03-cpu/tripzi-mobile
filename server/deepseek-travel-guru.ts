@@ -37,9 +37,9 @@ class DeepSeekTravelGuru {
   }>> = new Map();
 
   constructor() {
-    this.apiKey = process.env.OPENROUTER_API_KEY!;
+    this.apiKey = process.env.OPENAI_API_KEY!;
     if (!this.apiKey) {
-      throw new Error('OPENROUTER_API_KEY is required for DeepSeek Travel Guru');
+      throw new Error('OPENAI_API_KEY is required for AI Travel Guru');
     }
   }
 
@@ -274,9 +274,7 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://purvice.com',
-          'X-Title': 'Purvice Travel Platform'
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           model: this.model,
