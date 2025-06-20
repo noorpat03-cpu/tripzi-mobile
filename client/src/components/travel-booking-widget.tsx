@@ -150,6 +150,7 @@ export function TravelBookingWidget({
   flightOptions.forEach((option, index) => {
     console.log(`Flight ${index}:`, option.name, option.id);
   });
+  console.log('EXPLICIT RENDER: Should show Kiwi.com, Skyscanner, Kiwi.com Alternative');
 
   const carOptions: BookingOption[] = [
     {
