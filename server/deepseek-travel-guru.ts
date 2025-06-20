@@ -43,6 +43,33 @@ class DeepSeekTravelGuru {
     }
   }
 
+  private async makeAPIRequest(messages: any[], useBackup: boolean = false): Promise<any> {
+    const apiKey = useBackup ? process.env.DEEPSEEK_BACKUP_KEY : this.apiKey;
+    const baseURL = useBackup ? 'https://api.deepseek.com/v1' : this.baseURL;
+    const headers = useBackup 
+      ? { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' }
+      : { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://purvice.com', 'X-Title': 'Purvice Travel Platform' };
+
+    const response = await fetch(`${baseURL}/chat/completions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: this.model,
+        messages,
+        max_tokens: 1000,
+        temperature: 0.7,
+        stream: false
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`API Error ${response.status}: ${errorText}`);
+    }
+
+    return await response.json();
+  }
+
   private getSystemPrompt(context?: any): string {
     const location = context?.location;
     const userProfile = context?.userProfile;
@@ -270,28 +297,25 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         ...history.map(h => ({ role: h.role, content: h.content }))
       ];
 
-      const response = await fetch(`${this.baseURL}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://purvice.com',
-          'X-Title': 'Purvice Travel Platform'
-        },
-        body: JSON.stringify({
-          model: this.model,
-          messages,
-          temperature: 0.7,
-          max_tokens: 500,
-          top_p: 0.9,
-          frequency_penalty: 0.1,
-          presence_penalty: 0.1
-        })
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
+      let response;
+      let usingBackup = false;
+      
+      try {
+        response = await this.makeAPIRequest(messages);
+      } catch (primaryError) {
+        console.log('Primary API failed, attempting backup:', primaryError.message);
+        if (process.env.DEEPSEEK_BACKUP_KEY) {
+          try {
+            response = await this.makeAPIRequest(messages, true);
+            usingBackup = true;
+            console.log('Backup API successful');
+          } catch (backupError) {
+            console.error('Both primary and backup APIs failed');
+            throw primaryError; // Throw original error
+          }
+        } else {
+          throw primaryError;
+        }
       }
 
       const data = await response.json();
