@@ -430,16 +430,16 @@ export function TravelBookingWidget({
             }} />
             
             <BookingCard option={{
-              id: 'expedia-flights',
-              name: 'Expedia Flights',
-              description: `Flight deals to ${cityName}`,
-              price: 'Bundle & Save',
-              rating: 4.3,
-              reviews: 89000,
-              features: ['Bundle Discounts', 'Rewards Points', 'Flexible Booking'],
+              id: 'kiwi-flights-2',
+              name: 'Kiwi.com Alternative',
+              description: `Smart flight search to ${cityName}`,
+              price: 'Virtual Interlining',
+              rating: 4.4,
+              reviews: 280000,
+              features: ['Unique Routes', 'Kiwi.com Guarantee', 'Nomad'],
               link: '',
-              image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400&h=200&fit=crop',
-              badge: 'Best Value'
+              image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=200&fit=crop',
+              badge: 'Smart Travel'
             }} />
           </div>
           
