@@ -214,7 +214,10 @@ STATUS: ACTIVE MARKETING - All systems operational
   try {
     await mailService.send({
       to: recipientEmail,
-      from: 'noreply@purvice.com',
+      from: {
+        email: 'support@purvice.com',
+        name: 'Purvice Marketing Team'
+      },
       subject: '🚀 Purvice Marketing Plan - Fully Activated & Operational',
       text: textContent,
       html: htmlContent,
@@ -405,7 +408,10 @@ All data is authentic - no simulated metrics.
   try {
     await mailService.send({
       to: recipientEmail,
-      from: 'reports@purvice.com',
+      from: {
+        email: 'support@purvice.com',
+        name: 'Purvice Progress Reports'
+      },
       subject: `📊 Purvice Daily Progress - ${date}`,
       text: textContent,
       html: htmlContent,
