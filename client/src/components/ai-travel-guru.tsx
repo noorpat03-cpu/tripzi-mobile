@@ -428,6 +428,7 @@ What's on your travel mind today? Where are you headed or what would you like to
         // Load voices and set preferred voice based on user language
         const voices = window.speechSynthesis.getVoices();
         console.log('Available voices:', voices.length);
+        console.log('All available voices:', voices.map(v => `${v.name} (${v.lang})`));
         
         if (voices.length > 0) {
           // Get language prefix (e.g., 'en' from 'en-US')
@@ -485,13 +486,18 @@ What's on your travel mind today? Where are you headed or what would you like to
               voices.find(voice => voice.lang === userLanguage) ||
               voices.find(voice => voice.lang.startsWith('zh'));
           } else if (langPrefix === 'ur') {
-            // Urdu voices with female preference
+            // Urdu voices with female preference - fallback to Hindi or Arabic if Urdu not available
             preferredVoice = 
               voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('ur')) ||
               voices.find(voice => voice.lang === userLanguage) ||
               voices.find(voice => voice.lang.startsWith('ur')) ||
               voices.find(voice => voice.lang === 'ur-PK') ||
-              voices.find(voice => voice.lang === 'ur-IN');
+              voices.find(voice => voice.lang === 'ur-IN') ||
+              // Fallback to Hindi for better pronunciation of similar sounds
+              voices.find(voice => voice.lang.startsWith('hi')) ||
+              voices.find(voice => voice.lang === 'hi-IN') ||
+              // Fallback to Arabic as another related script
+              voices.find(voice => voice.lang.startsWith('ar'));
           } else if (langPrefix === 'ar') {
             // Arabic voices with female preference
             preferredVoice = 
@@ -528,8 +534,19 @@ What's on your travel mind today? Where are you headed or what would you like to
               voices[0];
           }
           
-          utterance.voice = preferredVoice;
+          console.log('Language detected:', userLanguage, 'Language prefix:', langPrefix);
+          console.log('Available Urdu voices:', voices.filter(v => v.lang.startsWith('ur')));
+          console.log('Available Hindi voices:', voices.filter(v => v.lang.startsWith('hi')));
+          console.log('Available Arabic voices:', voices.filter(v => v.lang.startsWith('ar')));
           console.log('Selected voice:', preferredVoice?.name || 'Default', 'Language:', preferredVoice?.lang);
+          
+          utterance.voice = preferredVoice;
+          
+          if (preferredVoice) {
+            console.log('Voice set to:', preferredVoice.name, 'for language:', preferredVoice.lang);
+          } else {
+            console.log('No preferred voice found, using browser default');
+          }
         }
         
         utterance.onstart = () => {
