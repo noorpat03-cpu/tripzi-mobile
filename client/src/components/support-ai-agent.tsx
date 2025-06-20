@@ -30,13 +30,13 @@ const pageContexts = {
     name: 'Home',
     helpTopics: [
       'How do I discover new destinations?',
-      'What can the AI travel companion do?',
+      'What can the AI travel assistant do?',
       'How do I start planning a trip?'
     ],
     quickHelp: 'Welcome to Purvice! I can help you discover destinations, plan trips with AI, or navigate any features.',
     detailedResponses: {
       'How do I discover new destinations?': 'Click on any city card to explore attractions, restaurants, and local insights. Use the weather widget to check current conditions, or scroll down to see trending destinations.',
-      'What can the AI travel companion do?': 'Our AI can create detailed itineraries, provide voice assistance, export plans to PDF, send trips via email, and answer travel questions in real-time.',
+      'What can the AI travel assistant do?': 'Our AI can create detailed itineraries, provide voice assistance, export plans to PDF, send trips via email, and answer travel questions in real-time.',
       'How do I start planning a trip?': 'Visit the AI Assistant page to chat with our travel expert, or go to Destinations to browse cities first. You can also check the Book page for current travel deals.'
     }
   },
@@ -267,7 +267,7 @@ export function SupportAIAgent() {
             </div>
             <div>
               <h3 className="font-bold text-white">Purvice Assistant</h3>
-              <p className="text-xs text-blue-200">Your AI Travel Companion</p>
+              <p className="text-xs text-blue-200">Your AI Travel Assistant</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
