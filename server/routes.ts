@@ -608,6 +608,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const affiliateUrls = {
         booking: 'https://www.booking.com/index.html?aid=7956794',
         expedia: 'https://www.expedia.com/?SEMCID=AFFIL.PURVICE.001',
+        kiwi: 'https://www.kiwi.com',
         skyscanner: 'https://www.skyscanner.com/?associateid=AFF_TRA_00226_00002',
         rentalcars: 'https://www.rentalcars.com/?affiliateCode=purvice_travel',
         viator: 'https://www.viator.com/?pid=P00054063&mcid=42383&medium=link',

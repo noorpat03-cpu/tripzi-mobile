@@ -84,7 +84,7 @@ router.post('/api/affiliate/track-click', (req, res) => {
         
       case 'kiwi':
         // Kiwi.com affiliate link with tracking
-        affiliateUrl = `https://www.kiwi.com/deep?${trackingParams}`;
+        affiliateUrl = `https://www.kiwi.com/?${trackingParams}`;
         break;
         
       case 'rentalcars':

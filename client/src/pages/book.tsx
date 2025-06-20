@@ -196,7 +196,7 @@ export default function Book() {
         'expedia-hotels': 'https://www.expedia.com/Hotels',
         'kiwi-flights': 'https://www.kiwi.com',
         'skyscanner-flights': 'https://www.skyscanner.com',
-        'expedia-flights': 'https://www.expedia.com/Flights',
+        'expedia-flights': 'https://www.expedia.com/?SEMCID=AFFIL.PURVICE.001',
         'rentalcars-cars': 'https://www.rentalcars.com',
         'expedia-cars': 'https://www.expedia.com/Cars',
         'viator-activities': 'https://www.viator.com',
