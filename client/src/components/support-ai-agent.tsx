@@ -267,7 +267,7 @@ export function SupportAIAgent() {
             </div>
             <div>
               <h3 className="font-bold text-white">Purvice Assistant</h3>
-              <p className="text-xs text-blue-200">Powered by DeepSeek AI</p>
+              <p className="text-xs text-blue-200">Your AI Travel Companion</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">

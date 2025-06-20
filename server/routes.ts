@@ -20,6 +20,7 @@ import { registerSubscriptionRoutes } from "./subscription-routes";
 import { marketingAI } from "./marketing-ai-agent";
 import { masterMarketingManager } from "./master-marketing-manager";
 import { dailyMarketingReporter } from "./daily-marketing-report";
+import { systemMonitor } from "./system-monitor";
 
 import express from "express";
 import path from "path";
@@ -1836,6 +1837,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         message: "Failed to send daily report",
         error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // System Health Monitoring Routes
+  app.get("/api/system/health", async (req, res) => {
+    try {
+      const metrics = await systemMonitor.collectMetrics();
+      const health = systemMonitor.getSystemHealth();
+      res.json({ status: health, metrics });
+    } catch (error) {
+      console.error('System health check error:', error);
+      res.status(500).json({ 
+        message: "Failed to check system health",
+        status: "critical"
+      });
+    }
+  });
+
+  app.get("/api/system/metrics", async (req, res) => {
+    try {
+      const hours = req.query.hours ? parseInt(req.query.hours as string) : 24;
+      const metrics = systemMonitor.getMetricsHistory(hours);
+      res.json({ metrics });
+    } catch (error) {
+      console.error('System metrics error:', error);
+      res.status(500).json({ 
+        message: "Failed to retrieve system metrics"
       });
     }
   });

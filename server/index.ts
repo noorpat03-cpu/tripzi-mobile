@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { dailyMarketingReporter } from "./daily-marketing-report";
+import { systemMonitor } from "./system-monitor";
 
 const app = express();
 app.use(express.json());
@@ -21,6 +22,10 @@ app.use((req, res, next) => {
   res.on("finish", () => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
+      // Track performance metrics for system monitoring
+      const isError = res.statusCode >= 400;
+      systemMonitor.recordRequest(duration, isError);
+      
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
       if (capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
