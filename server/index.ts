@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { authenticDailyMarketingReporter } from "./authentic-daily-report";
+import { marketingDailyAutomation } from "./marketing-daily-automation";
 import { systemMonitor } from "./system-monitor";
 
 const app = express();
@@ -72,5 +73,9 @@ app.use((req, res, next) => {
     // Start authentic daily status reporting
     authenticDailyMarketingReporter.startDailyReporting();
     log('Authentic daily status reporting system activated');
+    
+    // Start marketing progress automation
+    marketingDailyAutomation.startDailyReporting();
+    log('Marketing progress automation activated');
   });
 })();
