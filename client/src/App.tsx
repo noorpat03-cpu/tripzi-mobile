@@ -16,6 +16,7 @@ import SharedItinerary from "./pages/shared-itinerary";
 import Monetization from "./pages/monetization";
 import Pricing from "./pages/pricing";
 import MarketingDashboard from "./pages/marketing-basic";
+import MarketingActivation from "./pages/marketing-activation";
 import Profile from "./pages/profile";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/monetization" component={Monetization} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/marketing" component={MarketingDashboard} />
+      <Route path="/marketing-activation" component={MarketingActivation} />
       <Route path="/logos" component={LogoPreview} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/profile" component={Profile} />
