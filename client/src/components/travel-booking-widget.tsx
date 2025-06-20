@@ -144,13 +144,7 @@ export function TravelBookingWidget({
     }
   ];
 
-  // Debug logging
-  console.log('Flight options array:', flightOptions);
-  console.log('Flight options length:', flightOptions.length);
-  flightOptions.forEach((option, index) => {
-    console.log(`Flight ${index}:`, option.name, option.id);
-  });
-  console.log('EXPLICIT RENDER: Should show Kiwi.com, Skyscanner, Kiwi.com Alternative');
+
 
   const carOptions: BookingOption[] = [
     {
