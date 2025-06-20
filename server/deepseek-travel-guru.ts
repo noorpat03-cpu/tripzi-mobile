@@ -232,9 +232,6 @@ Remember: You're their intelligent travel companion AND helpful support expert w
 
   async chat(request: TravelGuruRequest): Promise<TravelGuruResponse> {
     try {
-      console.log('DeepSeek AI Request - Location Context:', JSON.stringify(request.context?.location, null, 2));
-      console.log('DeepSeek AI Request - User Message:', request.message);
-      
       // Use user email or profile ID for personalized conversation tracking
       const sessionId = request.context?.userProfile?.email || 
                        request.context?.userProfile?.id || 
