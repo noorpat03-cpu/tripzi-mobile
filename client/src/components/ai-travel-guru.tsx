@@ -130,12 +130,25 @@ export default function AITravelGuru() {
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       initializeGuru();
-      // Show location prompt after a short delay
-      setTimeout(() => {
-        setShowLocationPrompt(true);
-      }, 1000);
     }
   }, [isOpen]);
+
+  // Show location prompt after welcome message is added
+  useEffect(() => {
+    console.log('Location prompt check:', { 
+      isOpen, 
+      messagesLength: messages.length, 
+      userLocation, 
+      showLocationPrompt 
+    });
+    if (isOpen && messages.length === 1 && !userLocation && !showLocationPrompt) {
+      console.log('Setting location prompt to show in 2 seconds');
+      setTimeout(() => {
+        console.log('Showing location prompt now');
+        setShowLocationPrompt(true);
+      }, 2000);
+    }
+  }, [isOpen, messages.length, userLocation, showLocationPrompt]);
 
   // Auto-scroll to bottom
   useEffect(() => {
