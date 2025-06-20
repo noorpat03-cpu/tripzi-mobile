@@ -270,14 +270,6 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         ...history.map(h => ({ role: h.role, content: h.content }))
       ];
 
-      console.log('🤖 DeepSeek API Request:', {
-        baseURL: this.baseURL,
-        model: this.model,
-        messagesCount: messages.length,
-        apiKeyPresent: !!this.apiKey,
-        apiKeyPrefix: this.apiKey?.substring(0, 8) + '...'
-      });
-
       const response = await fetch(`${this.baseURL}/chat/completions`, {
         method: 'POST',
         headers: {
@@ -297,15 +289,8 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         })
       });
 
-      console.log('📥 DeepSeek API Response:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok
-      });
-
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('❌ DeepSeek API Error Response:', errorText);
         throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
       }
 

@@ -224,38 +224,25 @@ What's on your travel mind today? Where are you headed or what would you like to
 
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
-      console.log('🚀 Sending request to AI Travel Companion:', { message, context });
-      
-      const requestBody = { 
-        message, 
-        context: {
-          ...context,
-          location: userLocation,
-          userProfile: isAuthenticated ? user : null,
-          currentPage: window.location.pathname
-        }
-      };
-      
-      console.log('📤 Request body:', requestBody);
-      
       const response = await fetch("/api/travel-guru/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify({ 
+          message, 
+          context: {
+            ...context,
+            location: userLocation,
+            userProfile: isAuthenticated ? user : null,
+            currentPage: window.location.pathname
+          }
+        })
       });
       
-      console.log('📥 Response status:', response.status);
-      console.log('📥 Response headers:', Object.fromEntries(response.headers.entries()));
-      
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ API Error Response:', errorText);
-        throw new Error(`API Error ${response.status}: ${errorText}`);
+        throw new Error('Failed to get response from travel companion');
       }
       
-      const data = await response.json();
-      console.log('✅ API Success Response:', data);
-      return data;
+      return response.json();
     },
     onMutate: () => {
       setIsTyping(true);
