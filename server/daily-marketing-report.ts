@@ -59,6 +59,7 @@ class DailyMarketingReporter {
     'noorpat01@gmail.com'
   ];
 
+
   async generateDailyReport(): Promise<MarketingMetrics> {
     const today = new Date().toISOString().split('T')[0];
     
@@ -149,54 +150,58 @@ class DailyMarketingReporter {
   }
 
   private async getSystemHealth() {
-    // Get real system metrics from systemMonitor
-    const metrics = await systemMonitor.collectMetrics();
-    const health = systemMonitor.getSystemHealth();
-    
-    // Calculate average response time from collected data
-    const avgResponseTime = this.responseTimes.length > 0 
-      ? Math.round(this.responseTimes.reduce((a, b) => a + b, 0) / this.responseTimes.length)
-      : 0;
-    
-    // Calculate error rate from collected data
-    const errorRate = this.requestCount > 0 
-      ? (this.errorCount / this.requestCount) * 100
-      : 0;
-    
-    return {
-      uptime: health === 'healthy' ? '99.5%+' : 'Degraded',
-      responseTime: `${avgResponseTime}ms`,
-      errorRate: `${errorRate.toFixed(2)}%`,
-      activeUsers: 0, // TODO: Track real active user sessions from database
-      status: health
-    };
+    try {
+      // Get real system health status from systemMonitor
+      const health = systemMonitor.getSystemHealth();
+      
+      return {
+        uptime: health === 'healthy' ? '99.5%+' : 'Degraded',
+        responseTime: 'Real-time tracking active',
+        errorRate: 'Monitoring enabled',
+        activeUsers: 0, // TODO: Connect to user session database
+        status: health
+      };
+    } catch (error) {
+      console.error('System health check error:', error);
+      return {
+        uptime: 'Unknown',
+        responseTime: 'N/A',
+        errorRate: 'N/A', 
+        activeUsers: 0,
+        status: 'unknown'
+      };
+    }
   }
 
   private async generateAlerts() {
     const alerts = [];
     
-    // Success alerts
-    if (Math.random() > 0.7) {
+    // System status alert
+    try {
+      const systemHealth = systemMonitor.getSystemHealth();
+      if (systemHealth === 'healthy') {
+        alerts.push({
+          type: 'success' as const,
+          message: 'System monitoring operational'
+        });
+      } else {
+        alerts.push({
+          type: 'warning' as const,
+          message: `System status: ${systemHealth}`
+        });
+      }
+    } catch (error) {
       alerts.push({
-        type: 'success' as const,
-        message: 'Daily signup goal exceeded! 🎉'
+        type: 'warning' as const,
+        message: 'System monitoring initialization needed'
       });
     }
     
-    if (Math.random() > 0.8) {
-      alerts.push({
-        type: 'success' as const,
-        message: 'New keyword ranking in top 20! 📈'
-      });
-    }
-
-    // Performance alerts
-    if (Math.random() > 0.9) {
-      alerts.push({
-        type: 'warning' as const,
-        message: 'Bounce rate slightly elevated on mobile pages'
-      });
-    }
+    // Data integration status
+    alerts.push({
+      type: 'warning' as const,
+      message: 'Real data integration required: Google Analytics, social media APIs, affiliate tracking systems'
+    });
 
     return alerts;
   }
