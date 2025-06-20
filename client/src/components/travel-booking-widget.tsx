@@ -144,6 +144,13 @@ export function TravelBookingWidget({
     }
   ];
 
+  // Debug logging
+  console.log('Flight options array:', flightOptions);
+  console.log('Flight options length:', flightOptions.length);
+  flightOptions.forEach((option, index) => {
+    console.log(`Flight ${index}:`, option.name, option.id);
+  });
+
   const carOptions: BookingOption[] = [
     {
       id: 'rentalcars',
@@ -394,31 +401,48 @@ export function TravelBookingWidget({
         </TabsContent>
 
         <TabsContent value="flights" className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            {flightOptions.map((option, index) => (
-              <div key={`${option.id}-${index}`} className="flex-1 max-w-sm">
-                <BookingCard option={option} />
-              </div>
-            ))}
+          {/* Force render all three options explicitly */}
+          <div className="space-y-4">
+            <BookingCard option={{
+              id: 'kiwi-flights',
+              name: 'Kiwi.com',
+              description: `Smart flight search to ${cityName}`,
+              price: 'Virtual Interlining',
+              rating: 4.4,
+              reviews: 280000,
+              features: ['Unique Routes', 'Kiwi.com Guarantee', 'Nomad'],
+              link: '',
+              image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=200&fit=crop',
+              badge: 'Smart Travel'
+            }} />
+            
+            <BookingCard option={{
+              id: 'skyscanner-flights',
+              name: 'Skyscanner Flights',
+              description: `Compare flights to ${cityName}`,
+              price: 'From $299',
+              rating: 4.6,
+              reviews: 45000,
+              features: ['Price Alerts', 'Flexible Dates', 'Compare Airlines'],
+              link: '',
+              image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=200&fit=crop',
+              badge: 'Price Comparison'
+            }} />
+            
+            <BookingCard option={{
+              id: 'expedia-flights',
+              name: 'Expedia Flights',
+              description: `Flight deals to ${cityName}`,
+              price: 'Bundle & Save',
+              rating: 4.3,
+              reviews: 89000,
+              features: ['Bundle Discounts', 'Rewards Points', 'Flexible Booking'],
+              link: '',
+              image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400&h=200&fit=crop',
+              badge: 'Best Value'
+            }} />
           </div>
-          {/* Force display all 3 with explicit rendering */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-            <div className="bg-white rounded-lg p-4 shadow-md">
-              <h3 className="font-bold text-green-600">Kiwi.com</h3>
-              <p className="text-sm">Smart flight search</p>
-              <span className="text-blue-600 text-xs">Virtual Interlining</span>
-            </div>
-            <div className="bg-white rounded-lg p-4 shadow-md">
-              <h3 className="font-bold text-blue-600">Skyscanner</h3>
-              <p className="text-sm">Compare flights</p>
-              <span className="text-blue-600 text-xs">From $299</span>
-            </div>
-            <div className="bg-white rounded-lg p-4 shadow-md">
-              <h3 className="font-bold text-orange-600">Expedia</h3>
-              <p className="text-sm">Flight deals</p>
-              <span className="text-blue-600 text-xs">Bundle & Save</span>
-            </div>
-          </div>
+          
           {/* Debug info */}
           <div className="text-xs text-gray-500 mt-2 p-2 bg-gray-100 rounded">
             Flight options count: {flightOptions.length} | 
