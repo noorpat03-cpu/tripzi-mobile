@@ -2201,6 +2201,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/marketing/send-content-package", async (req, res) => {
+    try {
+      const { marketingContentDelivery } = await import("./marketing-content-delivery");
+      await marketingContentDelivery.sendDailyContentPackage();
+      
+      res.json({ success: true, message: "Content package sent to Numa.patel786@gmail.com" });
+    } catch (error) {
+      console.error("Content package delivery error:", error);
+      res.status(500).json({ message: "Failed to send content package" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
