@@ -51,6 +51,7 @@ class DeepSeekTravelGuru {
       apiKey = process.env.DEEPSEEK_API_KEY;
       baseURL = 'https://api.deepseek.com/v1';
       headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+      console.log('Using direct DeepSeek API with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
     } else if (apiOption === 'backup' && process.env.DEEPSEEK_BACKUP_KEY) {
       // Use backup DeepSeek key
       apiKey = process.env.DEEPSEEK_BACKUP_KEY;
@@ -63,11 +64,14 @@ class DeepSeekTravelGuru {
       headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://purvice.com', 'X-Title': 'Purvice Travel Platform' };
     }
 
+    // Use correct model name based on API provider
+    const modelName = (apiOption === 'direct' || apiOption === 'backup') ? 'deepseek-chat' : this.model;
+    
     const response = await fetch(`${baseURL}/chat/completions`, {
       method: 'POST',
       headers,
       body: JSON.stringify({
-        model: this.model,
+        model: modelName,
         messages,
         max_tokens: 1000,
         temperature: 0.7,
