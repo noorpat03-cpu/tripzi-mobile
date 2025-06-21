@@ -377,14 +377,15 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         stack: error.stack,
         apiKey: this.apiKey ? 'Present' : 'Missing',
         baseURL: this.baseURL,
-        model: this.model
+        model: this.model,
+        requestContext: request.context
       });
       
       // Provide helpful fallback response instead of generic error
       const location = request.context?.location;
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
       
-      let fallbackMessage = `Hello ${userName}! I'm your AI Travel Companion and I'm here to help with travel questions, restaurant recommendations, local phrases, and navigating Purvice features. `;
+      let fallbackMessage = `Hey there, ${userName}! I'm your AI Travel Companion, ready to help you explore and discover amazing travel experiences. `;
       
       if (location) {
         fallbackMessage += `I can see you're in ${location.city}, ${location.country}. `;
