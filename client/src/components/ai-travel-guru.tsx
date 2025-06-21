@@ -126,7 +126,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     };
   }, []);
 
-  // Initialize with welcome message and show location prompt when component mounts
+  // Initialize with welcome message and auto-detect location
   useEffect(() => {
     if (messages.length === 0) {
       // Clear any cached data
@@ -135,10 +135,10 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
         localStorage.removeItem('ai-travel-guru-messages');
       }
       initializeGuru();
-      // Show location prompt after welcome message
+      // Automatically attempt location detection
       setTimeout(() => {
-        setShowLocationPrompt(true);
-      }, 3000);
+        getUserLocation();
+      }, 1000);
     }
   }, []);
 
@@ -149,8 +149,27 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
 
   const getUserLocation = () => {
     console.log("🌍 Getting user location...");
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
+    
+    // Check if geolocation is supported
+    if (!navigator.geolocation) {
+      console.log("❌ Geolocation not supported");
+      setShowLocationPrompt(false);
+      return;
+    }
+
+    // Request permission and get location
+    navigator.permissions?.query({name: 'geolocation'}).then((result) => {
+      console.log("📍 Geolocation permission:", result.state);
+      if (result.state === 'denied') {
+        setShowLocationPrompt(false);
+        return;
+      }
+    }).catch(() => {
+      // Permission API not supported, continue anyway
+      console.log("Permission API not supported, proceeding with location request");
+    });
+
+    navigator.geolocation.getCurrentPosition(
         async (position) => {
           const { latitude, longitude } = position.coords;
           console.log("📍 Location coordinates:", { latitude, longitude });
@@ -216,14 +235,8 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
             // Notify guru about location when detected
             sendLocationUpdate(locationData);
             
-            // Add a location confirmation message
-            const locationMessage: Message = {
-              role: 'assistant',
-              content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. Now I can give you personalized recommendations for local restaurants, attractions, and travel tips specific to your area!`,
-              timestamp: new Date(),
-              location: locationData
-            };
-            setMessages(prev => [...prev, locationMessage]);
+            // Send location update to AI for personalized greeting
+            sendMessage(`I'm currently in ${locationData.city}, ${locationData.country}. Please provide local recommendations and insights for this area.`);
           } catch (error) {
             setShowLocationPrompt(false);
             
@@ -237,14 +250,9 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
           }
         },
         (error) => {
+          console.log("❌ Location access denied or failed:", error.message);
           setShowLocationPrompt(false);
-          // Show a friendly message about location access
-          const locationMessage: Message = {
-            role: 'assistant',
-            content: "No worries! I'd love to give you location-specific recommendations. Feel free to tell me where you are or what city you're exploring, and I can help you find the best spots around there.",
-            timestamp: new Date()
-          };
-          setMessages(prev => [...prev, locationMessage]);
+          // Don't add error message - let user interact naturally
         },
         {
           enableHighAccuracy: true,
@@ -255,13 +263,6 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     } else {
       console.log("❌ Geolocation not supported");
       setShowLocationPrompt(false);
-      
-      const locationMessage: Message = {
-        role: 'assistant',
-        content: "Your browser doesn't support location detection, but no problem! Just tell me what city you're in and I can help you explore it.",
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, locationMessage]);
     }
   };
 
@@ -318,8 +319,6 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     });
     
     return; // Skip hardcoded message, use AI response instead
-    
-    setMessages([welcomeMessage]);
   };
 
   const chatMutation = useMutation({
@@ -696,7 +695,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
               voices.find(voice => voice.lang === userLanguage) ||
               voices.find(voice => voice.lang.startsWith(langPrefix)) ||
               voices.find(voice => voice.lang.startsWith('en')) ||
-              voices[0];
+              voices[0] || null;
           }
           
           console.log('Language detected:', userLanguage, 'Language prefix:', langPrefix);
