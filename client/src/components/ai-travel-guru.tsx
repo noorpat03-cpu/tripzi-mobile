@@ -1,11 +1,10 @@
-// Creating a clean working version of AI Travel Companion
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useMutation } from "@tanstack/react-query";
-import { Mic, MicOff, Volume2, VolumeX, MapPin, Send, MessageCircle } from "lucide-react";
+import { Mic, MicOff, Volume2, VolumeX, MapPin, Send, MessageCircle, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Message {
@@ -46,15 +45,9 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
-  // Initialize with AI greeting and attempt location detection
+  // Initialize with AI greeting and show location prompt
   useEffect(() => {
     if (messages.length === 0) {
-      // Clear any cached data first
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('ai-travel-guru-messages');
-        localStorage.removeItem('ai-travel-guru-cache');
-      }
-      
       initializeGuru();
       // Show location prompt after welcome message
       setTimeout(() => {
@@ -63,11 +56,33 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     }
   }, []);
 
+  // Speech recognition setup with multilingual support
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US'; // Default, will be updated based on detected language
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        setIsListening(false);
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+      };
+    }
+  }, []);
+
   const getUserLocation = () => {
     console.log("Getting user location...");
     
     if (!navigator.geolocation) {
       console.log("Geolocation not supported");
+      setShowLocationPrompt(false);
       return;
     }
 
@@ -106,6 +121,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
           }
         } catch (error) {
           console.log("Geocoding failed:", error);
+          setShowLocationPrompt(false);
         }
       },
       (error) => {
@@ -134,6 +150,18 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     setMessages(prev => [...prev, skipMessage]);
   };
 
+  const sendLocationUpdate = async (location: LocationData) => {
+    try {
+      await fetch("/api/travel-guru/location", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ location })
+      });
+    } catch (error) {
+      console.log("Failed to update location:", error);
+    }
+  };
+
   const initializeGuru = () => {
     // Get initial AI greeting
     chatMutation.mutate({
@@ -146,14 +174,10 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
 
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
-      console.log("Making AI request:", { message, context });
-      
       const response = await fetch("/api/travel-guru/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Cache-Control": "no-cache",
-          "Pragma": "no-cache"
         },
         body: JSON.stringify({
           message,
@@ -169,15 +193,11 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
         })
       });
       
-      console.log("AI response status:", response.status);
-      
       if (!response.ok) {
         throw new Error(`${response.status}: ${response.statusText}`);
       }
       
-      const data = await response.json();
-      console.log("AI response data:", data);
-      return data;
+      return response.json();
     },
     onMutate: ({ message, context }) => {
       if (!context?.isInitialGreeting) {
@@ -193,7 +213,6 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       setIsTyping(true);
     },
     onSuccess: (data) => {
-      console.log("AI response received:", data);
       setIsTyping(false);
       
       const assistantMessage: Message = {
@@ -203,10 +222,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
         location: userLocation || undefined
       };
       
-      setMessages(prev => {
-        console.log("Adding message to state:", assistantMessage);
-        return [...prev, assistantMessage];
-      });
+      setMessages(prev => [...prev, assistantMessage]);
       setSuggestions(data.suggestions || []);
       
       if (speechEnabled) {
@@ -243,27 +259,6 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     });
   };
 
-  // Speech recognition setup
-  useEffect(() => {
-    if (typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition;
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US';
-
-      recognitionRef.current.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        setInput(transcript);
-        setIsListening(false);
-      };
-
-      recognitionRef.current.onend = () => {
-        setIsListening(false);
-      };
-    }
-  }, []);
-
   const toggleListening = () => {
     if (!recognitionRef.current) return;
 
@@ -278,23 +273,126 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
     }
   };
 
+  // Enhanced multilingual speech synthesis
+  const detectLanguage = (text: string): string => {
+    // Simple language detection based on text patterns
+    const arabicPattern = /[\u0600-\u06FF]/;
+    const urduPattern = /[\u0600-\u06FF]/; // Overlaps with Arabic
+    const hindiPattern = /[\u0900-\u097F]/;
+    const chinesePattern = /[\u4e00-\u9fff]/;
+    const japanesePattern = /[\u3040-\u309f\u30a0-\u30ff]/;
+    const koreanPattern = /[\uac00-\ud7af]/;
+    const spanishPattern = /[ñáéíóúü]/i;
+    const frenchPattern = /[àâäçéèêëïîôùûüÿ]/i;
+    const germanPattern = /[äöüß]/i;
+    const italianPattern = /[àèéìíîòóù]/i;
+    const portuguesePattern = /[ãâáàçéêíóôõú]/i;
+    
+    if (arabicPattern.test(text)) return 'ar';
+    if (urduPattern.test(text)) return 'ur';
+    if (hindiPattern.test(text)) return 'hi';
+    if (chinesePattern.test(text)) return 'zh';
+    if (japanesePattern.test(text)) return 'ja';
+    if (koreanPattern.test(text)) return 'ko';
+    if (spanishPattern.test(text)) return 'es';
+    if (frenchPattern.test(text)) return 'fr';
+    if (germanPattern.test(text)) return 'de';
+    if (italianPattern.test(text)) return 'it';
+    if (portuguesePattern.test(text)) return 'pt';
+    
+    return 'en'; // Default to English
+  };
+
+  const urduPhoneticMap: { [key: string]: string } = {
+    'میں': 'mein',
+    'آپ': 'aap',
+    'کیا': 'kya',
+    'ہے': 'hai',
+    'ہیں': 'hain',
+    'اچھے': 'achhay',
+    'اچھا': 'achha',
+    'اچھی': 'achhi',
+    'نمسکار': 'namaskaar',
+    'شکریہ': 'shukriya',
+    'خوش آمدید': 'khush aamdeed',
+    'الوداع': 'alvida'
+  };
+
+  const convertUrduToPhonetic = (text: string): string => {
+    let phoneticText = text;
+    Object.entries(urduPhoneticMap).forEach(([urdu, phonetic]) => {
+      phoneticText = phoneticText.replace(new RegExp(urdu, 'g'), phonetic);
+    });
+    return phoneticText;
+  };
+
   const speakText = (text: string) => {
     if (!speechEnabled || !text) return;
 
     setIsSpeaking(true);
     speechSynthesis.cancel();
 
+    const userLanguage = detectLanguage(text);
     const utterance = new SpeechSynthesisUtterance(text);
     
     const voices = speechSynthesis.getVoices();
-    const femaleVoice = voices.find(voice => 
-      voice.name.includes('Female') || 
-      voice.name.includes('Samantha') ||
-      voice.name.includes('Zira')
-    ) || voices[0];
+    let preferredVoice: SpeechSynthesisVoice | null = null;
     
-    if (femaleVoice) {
-      utterance.voice = femaleVoice;
+    // Enhanced multilingual voice selection with female preference
+    if (userLanguage === 'ur') {
+      // For Urdu: try Urdu → Hindi → phonetic English fallback
+      preferredVoice = 
+        voices.find(voice => voice.lang.startsWith('ur') && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang.startsWith('ur')) ||
+        voices.find(voice => voice.lang.startsWith('hi') && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang.startsWith('hi'));
+      
+      if (!preferredVoice) {
+        // Use phonetic conversion for Urdu
+        utterance.text = convertUrduToPhonetic(text);
+        preferredVoice = voices.find(voice => voice.lang.startsWith('en') && voice.name.toLowerCase().includes('female')) ||
+                         voices.find(voice => voice.lang.startsWith('en'));
+      }
+    } else if (userLanguage === 'ar') {
+      // Arabic voice selection with female preference
+      preferredVoice = 
+        voices.find(voice => voice.lang.startsWith('ar') && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang.startsWith('ar'));
+    } else if (userLanguage === 'hi') {
+      // Hindi voice selection with female preference
+      preferredVoice = 
+        voices.find(voice => voice.lang.startsWith('hi') && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang.startsWith('hi'));
+    } else if (userLanguage === 'zh') {
+      // Chinese voice selection with female preference
+      preferredVoice = 
+        voices.find(voice => voice.lang.startsWith('zh') && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang.startsWith('zh'));
+    } else if (userLanguage === 'es') {
+      // Spanish voice selection with female preference
+      preferredVoice = 
+        voices.find(voice => voice.lang.startsWith('es') && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang.startsWith('es'));
+    } else if (userLanguage === 'pt') {
+      // Portuguese voice selection with female preference
+      preferredVoice = 
+        voices.find(voice => voice.name.includes('Female') && voice.lang.startsWith('pt')) ||
+        voices.find(voice => voice.lang === userLanguage) ||
+        voices.find(voice => voice.lang.startsWith('pt'));
+    } else {
+      // Generic language matching with female preference
+      const langPrefix = userLanguage.split('-')[0];
+      preferredVoice = 
+        voices.find(voice => voice.lang === userLanguage && voice.name.toLowerCase().includes('female')) ||
+        voices.find(voice => voice.lang === userLanguage) ||
+        voices.find(voice => voice.lang.startsWith(langPrefix)) ||
+        voices.find(voice => voice.lang.startsWith('en')) ||
+        voices[0] || null;
+    }
+    
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+      console.log(`Using voice: ${preferredVoice.name} (${preferredVoice.lang}) for detected language: ${userLanguage}`);
     }
     
     utterance.rate = 0.9;
@@ -362,6 +460,38 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       </CardHeader>
 
       <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
+        {/* Location Permission Prompt */}
+        {showLocationPrompt && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-blue-500" />
+                <h4 className="font-medium text-blue-900">Enable Location for Better Recommendations</h4>
+              </div>
+              <Button
+                onClick={() => setShowLocationPrompt(false)}
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+            <p className="text-sm text-blue-700 mb-3">
+              Allow location access to get personalized recommendations for restaurants, attractions, and local insights in your area.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={handleLocationRequest} size="sm" className="bg-blue-500 hover:bg-blue-600">
+                <MapPin className="h-3 w-3 mr-1" />
+                Share Location
+              </Button>
+              <Button onClick={handleLocationSkip} variant="outline" size="sm">
+                Skip for Now
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.map((message, index) => (
             <div
@@ -414,28 +544,6 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
           
           <div ref={messagesEndRef} />
         </div>
-
-        {/* Location Permission Prompt */}
-        {showLocationPrompt && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-            <div className="flex items-center gap-2 mb-2">
-              <MapPin className="h-4 w-4 text-blue-500" />
-              <h4 className="font-medium text-blue-900">Enable Location for Better Recommendations</h4>
-            </div>
-            <p className="text-sm text-blue-700 mb-3">
-              Allow location access to get personalized recommendations for restaurants, attractions, and local insights in your area.
-            </p>
-            <div className="flex gap-2">
-              <Button onClick={handleLocationRequest} size="sm" className="bg-blue-500 hover:bg-blue-600">
-                <MapPin className="h-3 w-3 mr-1" />
-                Share Location
-              </Button>
-              <Button onClick={handleLocationSkip} variant="outline" size="sm">
-                Skip for Now
-              </Button>
-            </div>
-          </div>
-        )}
 
         {suggestions.length > 0 && (
           <div className="flex flex-wrap gap-2">
