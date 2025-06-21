@@ -129,6 +129,11 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
   // Initialize with welcome message and show location prompt when component mounts
   useEffect(() => {
     if (messages.length === 0) {
+      // Clear any cached data
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('ai-travel-guru-cache');
+        localStorage.removeItem('ai-travel-guru-messages');
+      }
       initializeGuru();
       // Show location prompt after welcome message
       setTimeout(() => {
@@ -303,9 +308,9 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
 
     const welcomeMessage: Message = {
       role: 'assistant',
-      content: `Hey there! I'm your travel companion and I'm excited to help you explore! ${isAuthenticated && user ? `Great to see you again, ${getFirstName()}!` : ''}
+      content: `Hey there! I'm your AI Travel Companion and I'm ready to help you explore the world! ${isAuthenticated && user ? `Great to see you again, ${getFirstName()}!` : ''}
 
-I'm here to chat about travel, share recommendations, and help you discover amazing places. Whether you're looking for restaurants, attractions, or just want to know what's happening around you - I've got you covered!
+I can help with travel planning, restaurant recommendations, local insights, translations, and navigating all of Purvice's features. Whether you're looking for hidden gems, cultural tips, or just want to chat about your adventures - I've got you covered!
 
 What's on your travel mind today? Where are you headed or what would you like to explore?`,
       timestamp: new Date()
@@ -318,14 +323,19 @@ What's on your travel mind today? Where are you headed or what would you like to
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
       const response = await fetch("/api/travel-guru/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache",
+          "Pragma": "no-cache"
+        },
         body: JSON.stringify({ 
           message, 
           context: {
             ...context,
             location: userLocation,
             userProfile: isAuthenticated ? user : null,
-            currentPage: window.location.pathname
+            currentPage: window.location.pathname,
+            timestamp: Date.now() // Force fresh requests
           }
         })
       });
