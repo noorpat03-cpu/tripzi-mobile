@@ -67,6 +67,9 @@ class DeepSeekTravelGuru {
     // Use correct model name based on API provider
     const modelName = (apiOption === 'direct' || apiOption === 'backup') ? 'deepseek-chat' : this.model;
     
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+    
     const response = await fetch(`${baseURL}/chat/completions`, {
       method: 'POST',
       headers,
@@ -76,8 +79,11 @@ class DeepSeekTravelGuru {
         max_tokens: 1000,
         temperature: 0.7,
         stream: false
-      })
+      }),
+      signal: controller.signal
     });
+    
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -343,8 +349,7 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         }
       }
 
-      const data = await response.json();
-      const assistantMessage = data.choices[0].message.content;
+      const assistantMessage = response.choices[0].message.content;
 
       // Add assistant response to history with metadata
       history.push({ 
