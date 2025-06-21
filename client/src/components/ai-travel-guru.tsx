@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useMutation } from "@tanstack/react-query";
-import { Mic, MicOff, Volume2, VolumeX, MapPin, Send, MessageCircle, X } from "lucide-react";
+import { Mic, MicOff, Volume2, VolumeX, MapPin, Send, MessageCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Message {
@@ -420,7 +420,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
   };
 
   return (
-    <Card className={`h-full flex flex-col ${inModal ? 'border-0 shadow-none' : ''}`}>
+    <Card className={`h-full flex flex-col relative ${inModal ? 'border-0 shadow-none' : ''}`}>
       <CardHeader className="flex-shrink-0 pb-3">
         <CardTitle className="flex items-center gap-2 text-lg">
           <MessageCircle className="h-5 w-5 text-blue-500" />
@@ -460,34 +460,37 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       </CardHeader>
 
       <CardContent className="flex-1 flex flex-col gap-4 p-4 overflow-hidden">
-        {/* Location Permission Prompt */}
+        {/* Location Permission Popup Overlay */}
         {showLocationPrompt && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-blue-500" />
-                <h4 className="font-medium text-blue-900">Enable Location for Better Recommendations</h4>
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <MapPin className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Enable Location for Better Recommendations</h3>
+                </div>
               </div>
-              <Button
-                onClick={() => setShowLocationPrompt(false)}
-                variant="ghost"
-                size="sm"
-                className="h-6 w-6 p-0"
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </div>
-            <p className="text-sm text-blue-700 mb-3">
-              Allow location access to get personalized recommendations for restaurants, attractions, and local insights in your area.
-            </p>
-            <div className="flex gap-2">
-              <Button onClick={handleLocationRequest} size="sm" className="bg-blue-500 hover:bg-blue-600">
-                <MapPin className="h-3 w-3 mr-1" />
-                Share Location
-              </Button>
-              <Button onClick={handleLocationSkip} variant="outline" size="sm">
-                Skip for Now
-              </Button>
+              <p className="text-gray-600 text-sm mb-6 leading-relaxed">
+                Allow location access to get personalized recommendations for restaurants, attractions, and local insights in your area.
+              </p>
+              <div className="flex gap-3">
+                <Button 
+                  onClick={handleLocationRequest} 
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <MapPin className="h-4 w-4 mr-2" />
+                  Share Location
+                </Button>
+                <Button 
+                  onClick={handleLocationSkip} 
+                  variant="outline" 
+                  className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
+                >
+                  Skip for Now
+                </Button>
+              </div>
             </div>
           </div>
         )}
