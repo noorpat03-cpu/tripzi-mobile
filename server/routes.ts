@@ -2203,12 +2203,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/marketing/send-content-package", async (req, res) => {
     try {
-      const { contentGenerator } = await import("./content-generator");
-      await contentGenerator.generateAndSendContent();
+      const { sendDirectEmail } = await import("./direct-email-sender");
       
-      res.json({ success: true, message: "Content package sent to Numa.patel786@gmail.com" });
+      const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; }
+    .header { background: #1e40af; color: white; padding: 20px; text-align: center; border-radius: 8px; }
+    .section { margin: 20px 0; padding: 15px; border-left: 4px solid #1e40af; background: #f8f9fa; }
+    .content-item { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .hashtags { color: #0066cc; font-weight: bold; }
+    .timing { background: #e3f2fd; padding: 8px; border-radius: 4px; font-size: 0.9em; margin: 5px 0; }
+    .cta { background: #4caf50; color: white; padding: 8px; border-radius: 4px; margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 Daily Marketing Content Package</h1>
+    <p>Date: ${new Date().toISOString().split('T')[0]} | Ready for Immediate Social Media Posting</p>
+    <p>Target: 1000 Signups through Organic Growth</p>
+  </div>
+
+  <div class="section">
+    <h2>📱 TikTok Content (4 viral videos)</h2>
+    <div class="content-item">
+      <h3>1. Hidden Travel Gems Locals Don't Want You to Know</h3>
+      <p><strong>Script:</strong> "POV: You discover places that aren't on any tourist map... [Show mysterious location] These hidden gems are what locals actually recommend when they trust you. Secret beach in Croatia that has NO crowds. Underground restaurant in Tokyo with no sign. But here's the thing - finding these requires insider knowledge... That's where AI comes in. I used Purvice AI and it found spots even my local friends didn't know about."</p>
+      <p class="hashtags">Hashtags: #travelhacks #hiddengems #solotravel #wanderlust #aitravel #localsecrets</p>
+      <p class="timing">Best Time: 6-9PM for maximum engagement</p>
+      <p class="cta">CTA: "Try Purvice AI for secret travel spots - link in bio"</p>
+    </div>
+    
+    <div class="content-item">
+      <h3>2. Travel Hacks That Save Thousands</h3>
+      <p><strong>Script:</strong> "Travel hacks that literally saved me $3000 last year... Hack 1: Book flights on Tuesday 3PM. Hack 2: Use AI to find error fares. Hack 3: Stay in local neighborhoods. Hack 4: Eat where locals eat using AI. The biggest hack? AI travel planning saved me 80 hours of research."</p>
+      <p class="hashtags">Hashtags: #budgettravel #travelhacks #moneysaving #aitravel</p>
+      <p class="timing">Best Time: 7-9PM when people plan trips</p>
+      <p class="cta">CTA: "Get AI travel planning at purvice.com"</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📸 Instagram Content (4 posts)</h2>
+    <div class="content-item">
+      <h3>1. Solo Female Travel Empowerment</h3>
+      <p><strong>Caption:</strong> "To every woman who's been told traveling alone is 'dangerous' 💪 I've solo traveled to 30+ countries and here's what I've learned: The biggest danger is letting fear stop you from living your dreams. My safety strategy includes AI-powered trip planning for local safety info."</p>
+      <p class="hashtags">Hashtags: #solotravel #solofemaletravel #wanderlust #empowerment #aitravel</p>
+      <p class="timing">Best Time: 11AM or 5PM for optimal reach</p>
+      <p class="cta">CTA: Link in bio for AI travel planning</p>
+    </div>
+
+    <div class="content-item">
+      <h3>2. Budget Travel Destinations 2025</h3>
+      <p><strong>Caption:</strong> "2025's most underrated budget destinations: Mexico City ($30/day), Chiang Mai ($25/day), Porto ($45/day), Guatemala ($20/day), Penang ($30/day). Pro tip: Use AI to find hidden gems in each city."</p>
+      <p class="hashtags">Hashtags: #budgettravel #backpacking #digitalnomad #travel2025 #aitravel</p>
+      <p class="timing">Best Time: 5PM weekdays for trip planning</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🐦 Twitter Content (4 threads)</h2>
+    <div class="content-item">
+      <h3>1. Travel Industry AI Disruption</h3>
+      <p><strong>Thread:</strong> "The travel industry is about to be completely disrupted by AI... Traditional: Hours of research, outdated info. AI: Real-time data, personalized recommendations, hidden deals. Smart travelers save 90% of planning time."</p>
+      <p class="hashtags">Hashtags: #TravelTech #AI #TravelPlanning #Innovation</p>
+      <p class="timing">Best Time: 9AM or 1PM EST</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📱 Reddit Content</h2>
+    <div class="content-item">
+      <h3>r/solotravel - Complete Solo Travel Safety Guide</h3>
+      <p>Comprehensive safety guide covering pre-trip planning, accommodation safety, daily practices, emergency protocols, and trusting instincts. Focus on authentic helpful advice.</p>
+      <p class="timing">Best Time: 8AM-10AM or 7PM-9PM EST</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🎥 YouTube Content</h2>
+    <div class="content-item">
+      <h3>Ultimate Tokyo Travel Guide 2025</h3>
+      <p>15-minute comprehensive guide covering neighborhoods, food scene, culture, practical tips, and AI planning demonstration. SEO-optimized for "Tokyo travel guide 2025".</p>
+      <p class="timing">Upload Tuesdays 2PM EST</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📊 Content Schedule</h2>
+    <ul>
+      <li><strong>TikTok:</strong> 3 videos daily (6-9PM peak)</li>
+      <li><strong>Instagram:</strong> 1 post + stories daily (11AM, 5PM)</li>
+      <li><strong>Twitter:</strong> 1 thread daily (9AM or 1PM EST)</li>
+      <li><strong>Reddit:</strong> Community engagement (8AM-10AM, 7PM-9PM)</li>
+      <li><strong>YouTube:</strong> 2 videos weekly (Tuesdays & Fridays 2PM)</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>🎯 Success Metrics</h2>
+    <ul>
+      <li><strong>Week 1-2:</strong> 500+ daily visitors, 100+ social followers</li>
+      <li><strong>Month 1:</strong> 1000+ daily visitors, 2000+ followers, 500+ email subscribers</li>
+      <li><strong>Month 3 Target:</strong> 1000 total signups achieved</li>
+    </ul>
+  </div>
+
+  <p style="text-align: center; color: #666; margin-top: 30px; padding: 20px; background: #f0f0f0; border-radius: 8px;">
+    <strong>📧 Daily content delivery at 8:00 AM UTC</strong><br>
+    Full detailed package available at: MARKETING_CONTENT_PACKAGE_NUMA.md<br>
+    Questions? Reply to this email anytime.
+  </p>
+</body>
+</html>
+      `;
+      
+      const success = await sendDirectEmail(
+        'Numa.patel786@gmail.com',
+        '🚀 Daily Marketing Content Package - Ready for Social Media',
+        htmlContent,
+        'purvicetravel@gmail.com'
+      );
+      
+      if (success) {
+        res.json({ success: true, message: "Content package sent successfully to Numa.patel786@gmail.com with CC to purvicetravel@gmail.com" });
+      } else {
+        res.status(500).json({ message: "Failed to send email" });
+      }
     } catch (error) {
-      console.error("Content package delivery error:", error);
+      console.error("Email delivery error:", error);
       res.status(500).json({ message: "Failed to send content package" });
     }
   });
