@@ -43,12 +43,25 @@ class DeepSeekTravelGuru {
     }
   }
 
-  private async makeAPIRequest(messages: any[], useBackup: boolean = false): Promise<any> {
-    const apiKey = useBackup ? process.env.DEEPSEEK_BACKUP_KEY : this.apiKey;
-    const baseURL = useBackup ? 'https://api.deepseek.com/v1' : this.baseURL;
-    const headers = useBackup 
-      ? { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' }
-      : { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://purvice.com', 'X-Title': 'Purvice Travel Platform' };
+  private async makeAPIRequest(messages: any[], apiOption: 'primary' | 'backup' | 'direct' = 'primary'): Promise<any> {
+    let apiKey, baseURL, headers;
+    
+    if (apiOption === 'direct' && process.env.DEEPSEEK_API_KEY) {
+      // Use direct DeepSeek API as priority
+      apiKey = process.env.DEEPSEEK_API_KEY;
+      baseURL = 'https://api.deepseek.com/v1';
+      headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+    } else if (apiOption === 'backup' && process.env.DEEPSEEK_BACKUP_KEY) {
+      // Use backup DeepSeek key
+      apiKey = process.env.DEEPSEEK_BACKUP_KEY;
+      baseURL = 'https://api.deepseek.com/v1';
+      headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+    } else {
+      // Use OpenRouter as fallback
+      apiKey = this.apiKey;
+      baseURL = this.baseURL;
+      headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://purvice.com', 'X-Title': 'Purvice Travel Platform' };
+    }
 
     const response = await fetch(`${baseURL}/chat/completions`, {
       method: 'POST',
@@ -298,23 +311,31 @@ Remember: You're their intelligent travel companion AND helpful support expert w
       ];
 
       let response;
-      let usingBackup = false;
+      let apiUsed = 'none';
       
       try {
-        response = await this.makeAPIRequest(messages);
-      } catch (primaryError) {
-        console.log('Primary API failed, attempting backup:', primaryError.message);
-        if (process.env.DEEPSEEK_BACKUP_KEY) {
+        // Try direct DeepSeek API first
+        response = await this.makeAPIRequest(messages, 'direct');
+        apiUsed = 'direct';
+        console.log('Direct DeepSeek API successful');
+      } catch (directError) {
+        console.log('Direct DeepSeek API failed, attempting backup:', (directError as Error).message);
+        try {
+          // Try backup DeepSeek API
+          response = await this.makeAPIRequest(messages, 'backup');
+          apiUsed = 'backup';
+          console.log('Backup DeepSeek API successful');
+        } catch (backupError) {
+          console.log('Backup failed, trying OpenRouter:', (backupError as Error).message);
           try {
-            response = await this.makeAPIRequest(messages, true);
-            usingBackup = true;
-            console.log('Backup API successful');
-          } catch (backupError) {
-            console.error('Both primary and backup APIs failed');
-            throw primaryError; // Throw original error
+            // Try OpenRouter as final fallback
+            response = await this.makeAPIRequest(messages, 'primary');
+            apiUsed = 'openrouter';
+            console.log('OpenRouter API successful');
+          } catch (openrouterError) {
+            console.error('All APIs failed');
+            throw directError; // Throw original error
           }
-        } else {
-          throw primaryError;
         }
       }
 
