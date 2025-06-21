@@ -391,36 +391,8 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         fallbackMessage += `I can see you're in ${location.city}, ${location.country}. `;
       }
       
-      // Provide intelligent contextual responses based on user query
-      const query = request.message.toLowerCase();
-      
-      if (query.includes('restaurant') || query.includes('food') || query.includes('eat')) {
-        fallbackMessage += `For excellent dining in ${location?.city || 'your area'}, I recommend exploring the downtown area, cultural districts, or areas near major attractions. Check local review platforms, ask your hotel concierge, or look for busy spots where locals eat - that's usually a good sign!`;
-      } else if (query.includes('translate') || query.includes('phrase') || query.includes('language')) {
-        fallbackMessage += `For translations, use Purvice's Live Translation feature on the home page, or try Google Translate for quick phrase lookup. Learning basic greetings like "hello" and "thank you" in the local language always makes a great impression!`;
-      } else if (query.includes('weather') || query.includes('temperature') || query.includes('climate')) {
-        fallbackMessage += `Check Purvice's weather widget on the home page for current conditions in ${location?.city || 'your location'}. This will help you plan what to wear and which activities work best for today's weather.`;
-      } else if (query.includes('attraction') || query.includes('see') || query.includes('visit') || query.includes('sightseeing')) {
-        fallbackMessage += `${location?.city || 'Your destination'} has amazing sights to explore! Check the Top Destinations section on Purvice's home page for popular attractions, or visit local tourism offices for insider recommendations and current opening hours.`;
-      } else if (query.includes('transport') || query.includes('travel') || query.includes('get around')) {
-        fallbackMessage += `Getting around ${location?.city || 'your destination'} is part of the adventure! Look into local public transport, ride-sharing apps, or walking tours. Many cities have day passes for tourists that can save money.`;
-      } else {
-        fallbackMessage += `I'm here to help with travel guidance, restaurant recommendations, local insights, and navigating Purvice's features. Feel free to explore the travel tools on our home page while I get back to full capacity!`;
-      }
-      
-      return {
-        message: fallbackMessage,
-        locationRelevant: !!location,
-        suggestions: location ? [
-          `Explore ${location.city}`,
-          `Weather in ${location.city}`,
-          `Local phrases for ${location.country}`
-        ] : [
-          "Find destinations near me",
-          "Currency converter", 
-          "Translation help"
-        ]
-      };
+      // Remove fallback message - let the error propagate so frontend handles it properly
+      throw error;
     }
   }
 

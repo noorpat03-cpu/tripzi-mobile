@@ -48,6 +48,12 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
   // Initialize with AI greeting and attempt location detection
   useEffect(() => {
     if (messages.length === 0) {
+      // Clear any cached data first
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('ai-travel-guru-messages');
+        localStorage.removeItem('ai-travel-guru-cache');
+      }
+      
       initializeGuru();
       // Attempt location detection after initial greeting
       setTimeout(() => {
@@ -117,6 +123,8 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
 
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
+      console.log("Making AI request:", { message, context });
+      
       const response = await fetch("/api/travel-guru/chat", {
         method: "POST",
         headers: {
@@ -138,11 +146,15 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
         })
       });
       
+      console.log("AI response status:", response.status);
+      
       if (!response.ok) {
         throw new Error(`${response.status}: ${response.statusText}`);
       }
       
-      return response.json();
+      const data = await response.json();
+      console.log("AI response data:", data);
+      return data;
     },
     onMutate: ({ message, context }) => {
       if (!context?.isInitialGreeting) {
@@ -158,6 +170,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       setIsTyping(true);
     },
     onSuccess: (data) => {
+      console.log("AI response received:", data);
       setIsTyping(false);
       
       const assistantMessage: Message = {
@@ -167,7 +180,10 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
         location: userLocation || undefined
       };
       
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages(prev => {
+        console.log("Adding message to state:", assistantMessage);
+        return [...prev, assistantMessage];
+      });
       setSuggestions(data.suggestions || []);
       
       if (speechEnabled) {
