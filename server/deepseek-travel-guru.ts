@@ -27,6 +27,7 @@ interface TravelGuruResponse {
 
 class DeepSeekTravelGuru {
   private apiKey: string;
+  private backupApiKey: string;
   private baseURL = 'https://openrouter.ai/api/v1';
   private model = 'deepseek/deepseek-chat';
   private conversationHistory: Map<string, Array<{ 
@@ -35,12 +36,127 @@ class DeepSeekTravelGuru {
     timestamp?: string;
     location?: any;
   }>> = new Map();
+  private usingBackupKey = false;
 
   constructor() {
     this.apiKey = process.env.OPENROUTER_API_KEY!;
-    if (!this.apiKey) {
-      throw new Error('OPENROUTER_API_KEY is required for DeepSeek Travel Guru');
+    this.backupApiKey = process.env.OPENROUTER_DEEPSEEKBACKUP_KEY!;
+    
+    if (!this.apiKey && !this.backupApiKey) {
+      throw new Error('OPENROUTER_API_KEY or OPENROUTER_DEEPSEEKBACKUP_KEY is required for DeepSeek Travel Guru');
     }
+    
+    // Use backup key if primary is not available
+    if (!this.apiKey && this.backupApiKey) {
+      this.apiKey = this.backupApiKey;
+      this.usingBackupKey = true;
+      console.log('Using backup OpenRouter API key for DeepSeek integration');
+    }
+  }
+
+  private getCurrentApiKey(): string {
+    return this.usingBackupKey ? this.backupApiKey : this.apiKey;
+  }
+
+  private async switchToBackupKey(): Promise<void> {
+    if (!this.usingBackupKey && this.backupApiKey) {
+      console.log('Switching to backup OpenRouter API key');
+      this.usingBackupKey = true;
+    }
+  }
+
+  private async makeApiRequest(messages: any[]): Promise<Response> {
+    const currentKey = this.getCurrentApiKey();
+    
+    return await fetch(`${this.baseURL}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${currentKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://purvice.com',
+        'X-Title': 'Purvice Travel Platform'
+      },
+      body: JSON.stringify({
+        model: this.model,
+        messages,
+        temperature: 0.7,
+        max_tokens: 1000,
+        top_p: 0.9,
+        frequency_penalty: 0.1,
+        presence_penalty: 0.1
+      })
+    });
+  }
+
+  private generateUserInsights(history: any[], context: any): string {
+    if (history.length < 3) return '';
+    
+    const recentMessages = history.filter(m => m.role === 'user').slice(-5);
+    const topics = recentMessages.map(m => m.content).join(' ');
+    
+    // Detect user interests
+    const interests = [];
+    if (topics.includes('restaurant') || topics.includes('food') || topics.includes('eat')) {
+      interests.push('dining');
+    }
+    if (topics.includes('hotel') || topics.includes('stay') || topics.includes('accommodation')) {
+      interests.push('lodging');
+    }
+    if (topics.includes('attraction') || topics.includes('visit') || topics.includes('see')) {
+      interests.push('sightseeing');
+    }
+    if (topics.includes('flight') || topics.includes('transport') || topics.includes('travel')) {
+      interests.push('transportation');
+    }
+    
+    const avgLength = recentMessages.reduce((sum, m) => sum + m.content.length, 0) / recentMessages.length;
+    
+    return `User shows interest in: ${interests.join(', ')}. Communication style: ${avgLength > 50 ? 'detailed' : 'concise'}.`;
+  }
+
+  private detectConversationTone(history: any[]): string {
+    const recentMessages = history.slice(-6).filter(m => m.role === 'user');
+    if (recentMessages.length === 0) return 'neutral';
+    
+    const content = recentMessages.map(m => m.content.toLowerCase()).join(' ');
+    
+    if (content.includes('help') || content.includes('problem') || content.includes('issue')) {
+      return 'supportive';
+    }
+    if (content.includes('excited') || content.includes('amazing') || content.includes('love')) {
+      return 'enthusiastic';
+    }
+    if (content.includes('quick') || content.includes('fast') || content.includes('urgent')) {
+      return 'efficient';
+    }
+    
+    return 'friendly';
+  }
+
+  private generateContextualSuggestions(context: any, response: string): string[] {
+    const suggestions = [];
+    
+    if (context?.location) {
+      suggestions.push(`What's the weather like in ${context.location.city}?`);
+      suggestions.push(`Find restaurants near me in ${context.location.city}`);
+      suggestions.push(`What are the top attractions in ${context.location.city}?`);
+    } else {
+      suggestions.push("What destinations should I explore?");
+      suggestions.push("Help me plan a trip");
+      suggestions.push("Find restaurants in a specific city");
+    }
+    
+    if (response.includes('restaurant') || response.includes('food')) {
+      suggestions.push("What type of cuisine should I try?");
+      suggestions.push("Show me highly rated restaurants");
+    }
+    
+    if (response.includes('hotel') || response.includes('accommodation')) {
+      suggestions.push("What are the best areas to stay?");
+      suggestions.push("Find budget-friendly hotels");
+    }
+    
+    return suggestions.slice(0, 3);
   }
 
   private getSystemPrompt(context?: any): string {
@@ -270,26 +386,35 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         ...history.map(h => ({ role: h.role, content: h.content }))
       ];
 
-      const response = await fetch(`${this.baseURL}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://purvice.com',
-          'X-Title': 'Purvice Travel Platform'
-        },
-        body: JSON.stringify({
-          model: this.model,
-          messages,
-          temperature: 0.7,
-          max_tokens: 1000,
-          top_p: 0.9,
-          frequency_penalty: 0.1,
-          presence_penalty: 0.1
-        })
-      });
-
+      const response = await this.makeApiRequest(messages);
+      
       if (!response.ok) {
+        // Try backup key if primary fails
+        if (!this.usingBackupKey && this.backupApiKey) {
+          await this.switchToBackupKey();
+          const backupResponse = await this.makeApiRequest(messages);
+          if (!backupResponse.ok) {
+            throw new Error(`OpenRouter API error: ${backupResponse.status}`);
+          }
+          const backupData = await backupResponse.json();
+          const assistantMessage = backupData.choices[0].message.content;
+          
+          // Add assistant response to history with metadata
+          history.push({ 
+            role: 'assistant', 
+            content: assistantMessage,
+            timestamp: new Date().toISOString(),
+            location: request.context?.location
+          });
+          
+          this.conversationHistory.set(sessionId, history);
+          
+          return {
+            message: assistantMessage,
+            locationRelevant: !!request.context?.location,
+            suggestions: this.generateContextualSuggestions(request.context, assistantMessage)
+          };
+        }
         throw new Error(`OpenRouter API error: ${response.status}`);
       }
 
