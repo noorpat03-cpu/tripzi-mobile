@@ -58,7 +58,7 @@ class MarketingContentDelivery {
     
     console.log('📦 Generating daily marketing content package');
 
-    const package: MarketingContentPackage = {
+    const contentPackage: MarketingContentPackage = {
       date: today,
       platforms: {
         tiktok: await this.generateTikTokContent(),
@@ -74,7 +74,7 @@ class MarketingContentDelivery {
       leadMagnets: await this.generateLeadMagnets()
     };
 
-    return package;
+    return contentPackage;
   }
 
   private async generateTikTokContent(): Promise<ContentItem[]> {

@@ -2203,8 +2203,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/marketing/send-content-package", async (req, res) => {
     try {
-      const { marketingContentDelivery } = await import("./marketing-content-delivery");
-      await marketingContentDelivery.sendDailyContentPackage();
+      const { contentGenerator } = await import("./content-generator");
+      await contentGenerator.generateAndSendContent();
       
       res.json({ success: true, message: "Content package sent to Numa.patel786@gmail.com" });
     } catch (error) {
