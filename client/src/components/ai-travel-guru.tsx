@@ -139,11 +139,22 @@ export default function AITravelGuru() {
 
   const getUserLocation = () => {
     if (!navigator.geolocation) {
-      console.log("Geolocation not supported");
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: "Location services aren't available in your browser. No worries - just tell me what city you're in or exploring!",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
       return;
     }
 
-    // Set loading state for better UX
+    // Show immediate feedback
+    const requestMessage: Message = {
+      role: 'assistant',
+      content: "Requesting your location... This should only take a few seconds!",
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, requestMessage]);
     setIsTyping(true);
     
     navigator.geolocation.getCurrentPosition(
@@ -195,7 +206,7 @@ export default function AITravelGuru() {
             errorMessage = "Location information is unavailable. No worries - just let me know what city you're interested in!";
             break;
           case error.TIMEOUT:
-            errorMessage = "Location request timed out. Feel free to tell me where you are or what destination you're exploring!";
+            errorMessage = "Location request timed out after 5 seconds. Feel free to tell me where you are or what destination you're exploring!";
             break;
           default:
             errorMessage = "I'd love to give you location-specific recommendations! Feel free to tell me where you are or what city you're exploring.";
@@ -208,13 +219,47 @@ export default function AITravelGuru() {
           timestamp: new Date()
         };
         setMessages(prev => [...prev, locationMessage]);
+        
+        // Try IP-based location as fallback after showing error message
+        setTimeout(() => {
+          tryIPLocation();
+        }, 1000);
       },
       {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 60000
+        enableHighAccuracy: false, // Faster response
+        timeout: 5000, // Reduced to 5 seconds
+        maximumAge: 300000 // 5 minutes cache
       }
     );
+  };
+
+  const tryIPLocation = async () => {
+    try {
+      const response = await fetch('https://ipapi.co/json/');
+      const data = await response.json();
+      
+      if (data.city && data.country_name) {
+        const locationData: LocationData = {
+          city: data.city,
+          country: data.country_name,
+          coordinates: { lat: data.latitude, lng: data.longitude }
+        };
+        
+        setUserLocation(locationData);
+        
+        const ipLocationMessage: Message = {
+          role: 'assistant',
+          content: `Based on your IP location, it looks like you're in ${locationData.city}, ${locationData.country}. I can provide recommendations for this area! Let me know if this is correct or tell me your actual location.`,
+          timestamp: new Date(),
+          location: locationData
+        };
+        setMessages(prev => [...prev, ipLocationMessage]);
+        
+        sendLocationUpdate(locationData);
+      }
+    } catch (error) {
+      console.log("IP location fallback failed");
+    }
   };
 
   const sendLocationUpdate = async (location: LocationData) => {
