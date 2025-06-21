@@ -306,15 +306,18 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       return 'friend';
     };
 
-    const welcomeMessage: Message = {
-      role: 'assistant',
-      content: `Hey there! I'm your AI Travel Companion and I'm ready to help you explore the world! ${isAuthenticated && user ? `Great to see you again, ${getFirstName()}!` : ''}
-
-I can help with travel planning, restaurant recommendations, local insights, translations, and navigating all of Purvice's features. Whether you're looking for hidden gems, cultural tips, or just want to chat about your adventures - I've got you covered!
-
-What's on your travel mind today? Where are you headed or what would you like to explore?`,
-      timestamp: new Date()
-    };
+    // Send initial greeting request to AI for fresh response
+    chatMutation.mutate({ 
+      message: "Hello! I'm ready to help with travel assistance.",
+      context: {
+        location: userLocation,
+        userProfile: isAuthenticated ? user : null,
+        currentPage: window.location.pathname,
+        isInitialGreeting: true
+      }
+    });
+    
+    return; // Skip hardcoded message, use AI response instead
     
     setMessages([welcomeMessage]);
   };
