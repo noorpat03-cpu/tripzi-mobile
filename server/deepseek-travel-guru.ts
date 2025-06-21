@@ -44,28 +44,30 @@ class DeepSeekTravelGuru {
   }
 
   private async makeAPIRequest(messages: any[], apiOption: 'primary' | 'backup' | 'direct' = 'primary'): Promise<any> {
-    let apiKey, baseURL, headers;
+    let apiKey, baseURL, headers, modelToUse;
     
-    if (apiOption === 'direct' && process.env.DEEPSEEK_API_KEY) {
-      // Use direct DeepSeek API as priority
-      apiKey = process.env.DEEPSEEK_API_KEY;
-      baseURL = 'https://api.deepseek.com/v1';
+    if (apiOption === 'backup' && process.env.OPENAI_API_KEY) {
+      // Use OpenAI as backup
+      apiKey = process.env.OPENAI_API_KEY;
+      baseURL = 'https://api.openai.com/v1';
       headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
-      console.log('Using direct DeepSeek API with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
-    } else if (apiOption === 'backup' && process.env.DEEPSEEK_BACKUP_KEY) {
-      // Use backup DeepSeek key
+      modelToUse = 'gpt-4o';
+      console.log('Using OpenAI backup with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
+    } else if (apiOption === 'direct' && process.env.DEEPSEEK_BACKUP_KEY) {
+      // Use direct DeepSeek API
       apiKey = process.env.DEEPSEEK_BACKUP_KEY;
       baseURL = 'https://api.deepseek.com/v1';
       headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+      modelToUse = 'deepseek-chat';
+      console.log('Using direct DeepSeek API with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
     } else {
-      // Use OpenRouter as fallback
+      // Use OpenRouter as primary
       apiKey = this.apiKey;
       baseURL = this.baseURL;
       headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://purvice.com', 'X-Title': 'Purvice Travel Platform' };
+      modelToUse = this.model;
+      console.log('Using OpenRouter primary with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
     }
-
-    // Use correct model name based on API provider
-    const modelName = (apiOption === 'direct' || apiOption === 'backup') ? 'deepseek-chat' : this.model;
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
@@ -74,7 +76,7 @@ class DeepSeekTravelGuru {
       method: 'POST',
       headers,
       body: JSON.stringify({
-        model: modelName,
+        model: modelToUse,
         messages,
         max_tokens: 1000,
         temperature: 0.7,
@@ -324,23 +326,23 @@ Remember: You're their intelligent travel companion AND helpful support expert w
       let apiUsed = 'none';
       
       try {
-        // Try OpenRouter with new key first (since DEEPSEEK_API_KEY is actually an OpenRouter key)
+        // Try OpenRouter as primary
         response = await this.makeAPIRequest(messages, 'primary');
         apiUsed = 'openrouter';
         console.log('OpenRouter API successful');
       } catch (openrouterError) {
-        console.log('OpenRouter failed, attempting backup DeepSeek:', (openrouterError as Error).message);
+        console.log('OpenRouter failed, attempting OpenAI backup:', (openrouterError as Error).message);
         try {
-          // Try backup DeepSeek API
+          // Try OpenAI as backup
           response = await this.makeAPIRequest(messages, 'backup');
-          apiUsed = 'backup';
-          console.log('Backup DeepSeek API successful');
+          apiUsed = 'openai_backup';
+          console.log('OpenAI backup API successful');
         } catch (backupError) {
-          console.log('Backup failed, trying direct DeepSeek:', (backupError as Error).message);
+          console.log('OpenAI backup failed, trying direct DeepSeek:', (backupError as Error).message);
           try {
             // Try direct DeepSeek as final API fallback
             response = await this.makeAPIRequest(messages, 'direct');
-            apiUsed = 'direct';
+            apiUsed = 'deepseek_direct';
             console.log('Direct DeepSeek API successful');
           } catch (directError) {
             console.error('All APIs failed');
