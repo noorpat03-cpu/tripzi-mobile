@@ -37,9 +37,9 @@ class DeepSeekTravelGuru {
   }>> = new Map();
 
   constructor() {
-    this.apiKey = process.env.OPENROUTER_API_KEY!;
+    this.apiKey = process.env.DEEPSEEK_API_KEY || process.env.OPENROUTER_API_KEY!;
     if (!this.apiKey) {
-      throw new Error('OPENROUTER_API_KEY is required for DeepSeek Travel Guru');
+      throw new Error('DEEPSEEK_API_KEY or OPENROUTER_API_KEY is required for DeepSeek Travel Guru');
     }
   }
 
@@ -318,27 +318,27 @@ Remember: You're their intelligent travel companion AND helpful support expert w
       let apiUsed = 'none';
       
       try {
-        // Try direct DeepSeek API first
-        response = await this.makeAPIRequest(messages, 'direct');
-        apiUsed = 'direct';
-        console.log('Direct DeepSeek API successful');
-      } catch (directError) {
-        console.log('Direct DeepSeek API failed, attempting backup:', (directError as Error).message);
+        // Try OpenRouter with new key first (since DEEPSEEK_API_KEY is actually an OpenRouter key)
+        response = await this.makeAPIRequest(messages, 'primary');
+        apiUsed = 'openrouter';
+        console.log('OpenRouter API successful');
+      } catch (openrouterError) {
+        console.log('OpenRouter failed, attempting backup DeepSeek:', (openrouterError as Error).message);
         try {
           // Try backup DeepSeek API
           response = await this.makeAPIRequest(messages, 'backup');
           apiUsed = 'backup';
           console.log('Backup DeepSeek API successful');
         } catch (backupError) {
-          console.log('Backup failed, trying OpenRouter:', (backupError as Error).message);
+          console.log('Backup failed, trying direct DeepSeek:', (backupError as Error).message);
           try {
-            // Try OpenRouter as final fallback
-            response = await this.makeAPIRequest(messages, 'primary');
-            apiUsed = 'openrouter';
-            console.log('OpenRouter API successful');
-          } catch (openrouterError) {
+            // Try direct DeepSeek as final API fallback
+            response = await this.makeAPIRequest(messages, 'direct');
+            apiUsed = 'direct';
+            console.log('Direct DeepSeek API successful');
+          } catch (directError) {
             console.error('All APIs failed');
-            throw directError; // Throw original error
+            throw openrouterError; // Throw original error
           }
         }
       }
