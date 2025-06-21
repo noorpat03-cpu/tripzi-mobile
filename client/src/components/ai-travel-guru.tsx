@@ -34,6 +34,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
   const [isTyping, setIsTyping] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [userLocation, setUserLocation] = useState<LocationData | null>(null);
+  const [showLocationPrompt, setShowLocationPrompt] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechEnabled, setSpeechEnabled] = useState(false);
@@ -55,10 +56,10 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       }
       
       initializeGuru();
-      // Attempt location detection after initial greeting
+      // Show location prompt after welcome message
       setTimeout(() => {
-        getUserLocation();
-      }, 1000);
+        setShowLocationPrompt(true);
+      }, 3000);
     }
   }, []);
 
@@ -92,9 +93,16 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
             
             console.log("Location detected:", locationData);
             setUserLocation(locationData);
+            setShowLocationPrompt(false);
             
-            // Send location update to AI
-            sendMessage(`I'm currently in ${locationData.city}, ${locationData.country}. Please provide local recommendations and insights for this area.`);
+            // Add a location confirmation message
+            const locationMessage: Message = {
+              role: 'assistant',
+              content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. Now I can give you personalized recommendations for local restaurants, attractions, and travel tips specific to your area!`,
+              timestamp: new Date(),
+              location: locationData
+            };
+            setMessages(prev => [...prev, locationMessage]);
           }
         } catch (error) {
           console.log("Geocoding failed:", error);
@@ -102,6 +110,7 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
       },
       (error) => {
         console.log("Location access failed:", error.message);
+        setShowLocationPrompt(false);
       },
       {
         enableHighAccuracy: true,
@@ -109,6 +118,20 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
         maximumAge: 300000
       }
     );
+  };
+
+  const handleLocationRequest = () => {
+    getUserLocation();
+  };
+
+  const handleLocationSkip = () => {
+    setShowLocationPrompt(false);
+    const skipMessage: Message = {
+      role: 'assistant',
+      content: "That's fine! You can always tell me your location later, or I can help with general travel advice. Just let me know what you'd like to explore!",
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, skipMessage]);
   };
 
   const initializeGuru = () => {
@@ -391,6 +414,28 @@ export default function AITravelGuru({ inModal = false }: { inModal?: boolean })
           
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Location Permission Prompt */}
+        {showLocationPrompt && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <MapPin className="h-4 w-4 text-blue-500" />
+              <h4 className="font-medium text-blue-900">Enable Location for Better Recommendations</h4>
+            </div>
+            <p className="text-sm text-blue-700 mb-3">
+              Allow location access to get personalized recommendations for restaurants, attractions, and local insights in your area.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={handleLocationRequest} size="sm" className="bg-blue-500 hover:bg-blue-600">
+                <MapPin className="h-3 w-3 mr-1" />
+                Share Location
+              </Button>
+              <Button onClick={handleLocationSkip} variant="outline" size="sm">
+                Skip for Now
+              </Button>
+            </div>
+          </div>
+        )}
 
         {suggestions.length > 0 && (
           <div className="flex flex-wrap gap-2">
