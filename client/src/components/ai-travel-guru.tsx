@@ -22,7 +22,8 @@ import {
   Mic,
   MicOff,
   Volume2,
-  VolumeX
+  VolumeX,
+  RotateCcw
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -69,6 +70,9 @@ export default function AITravelGuru() {
     }
     return 'en-US';
   });
+  const [locationRetrying, setLocationRetrying] = useState(false);
+  const [locationProgress, setLocationProgress] = useState(0);
+  const [showLocationRetry, setShowLocationRetry] = useState(false);
   const { user, isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -137,10 +141,44 @@ export default function AITravelGuru() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
-  const getUserLocation = () => {
-    console.log("🗺️ Location button clicked!");
+  const getUserLocation = async (isRetry = false) => {
+    console.log("🗺️ Location detection started", isRetry ? "(retry)" : "");
     
+    if (isRetry) {
+      setLocationRetrying(true);
+      setLocationProgress(0);
+      setShowLocationRetry(false);
+    }
+    
+    // Progress indicator simulation
+    const progressInterval = setInterval(() => {
+      setLocationProgress(prev => {
+        if (prev >= 90) return prev;
+        return prev + 10;
+      });
+    }, 200);
+    
+    const clearProgress = () => {
+      clearInterval(progressInterval);
+      setLocationRetrying(false);
+      setLocationProgress(0);
+    };
+    
+    // Check for HTTPS first (required for geolocation in production)
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+      clearProgress();
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: "Location services require a secure connection. Please make sure you're on the HTTPS version of the site, or just tell me what city you're exploring!",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+      setShowLocationRetry(true);
+      return;
+    }
+
     if (!navigator.geolocation) {
+      clearProgress();
       console.log("❌ Geolocation not supported");
       const errorMessage: Message = {
         role: 'assistant',
@@ -148,22 +186,63 @@ export default function AITravelGuru() {
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMessage]);
+      setShowLocationRetry(true);
       return;
     }
 
-    console.log("✅ Requesting location permission...");
+    // Try IP-based location first as it's more reliable in production
+    try {
+      console.log("🌐 Trying IP location detection...");
+      setLocationProgress(20);
+      
+      const response = await fetch('https://ipapi.co/json/');
+      const data = await response.json();
+      setLocationProgress(60);
+      
+      if (data.city && data.country_name) {
+        setLocationProgress(100);
+        
+        const locationData: LocationData = {
+          city: data.city,
+          country: data.country_name,
+          coordinates: { lat: data.latitude, lng: data.longitude }
+        };
+        
+        setUserLocation(locationData);
+        clearProgress();
+        
+        const successMessage: Message = {
+          role: 'assistant',
+          content: `Great! I can see you're in ${locationData.city}, ${locationData.country}. I can now provide personalized recommendations for your area!`,
+          timestamp: new Date(),
+          location: locationData
+        };
+        setMessages(prev => [...prev, successMessage]);
+        
+        await sendLocationUpdate(locationData);
+        return;
+      }
+    } catch (error) {
+      console.log("IP location failed, trying GPS...");
+      setLocationProgress(40);
+    }
+
+    console.log("✅ Requesting GPS permission...");
+    setLocationProgress(50);
     
     // Show immediate feedback that request started
     const requestMessage: Message = {
       role: 'assistant',
-      content: "Requesting location permission...",
+      content: isRetry ? "Retrying location detection..." : "Requesting location permission...",
       timestamp: new Date()
     };
     setMessages(prev => [...prev, requestMessage]);
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        console.log("✅ Location permission granted!", position);
+        console.log("✅ GPS location granted!", position);
+        setLocationProgress(80);
+        
         const { latitude, longitude } = position.coords;
         
         const locationData: LocationData = {
@@ -177,15 +256,17 @@ export default function AITravelGuru() {
             `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
           );
           const data = await response.json();
-          console.log("📍 Location data:", data);
+          console.log("📍 GPS location data:", data);
           
           locationData.city = data.city || data.locality || "Current Location";
           locationData.country = data.countryName || "Unknown Country";
         } catch (error) {
-          console.log("Could not get city name, using coordinates");
+          console.log("Could not get city name from GPS coordinates");
         }
         
+        setLocationProgress(100);
         setUserLocation(locationData);
+        clearProgress();
         
         const locationMessage: Message = {
           role: 'assistant',
@@ -198,17 +279,29 @@ export default function AITravelGuru() {
         await sendLocationUpdate(locationData);
       },
       (error) => {
-        console.log("❌ Location error:", error.code, error.message);
-        const errorMessage: Message = {
+        console.log("❌ GPS location error:", error.code, error.message);
+        clearProgress();
+        
+        let errorMessage = "Location access was denied or failed.";
+        if (error.code === 1) {
+          errorMessage = "Location access was denied. You can enable it in your browser settings, or just tell me what city you're exploring!";
+        } else if (error.code === 2) {
+          errorMessage = "Location information is unavailable. Just tell me what city you're interested in exploring!";
+        } else if (error.code === 3) {
+          errorMessage = "Location request timed out. No worries - just tell me where you are or what destination you're exploring!";
+        }
+        
+        const errorMsg: Message = {
           role: 'assistant',
-          content: "Location access was denied or failed. No worries - just tell me what city you're in or exploring!",
+          content: errorMessage,
           timestamp: new Date()
         };
-        setMessages(prev => [...prev, errorMessage]);
+        setMessages(prev => [...prev, errorMsg]);
+        setShowLocationRetry(true);
       },
       {
         enableHighAccuracy: false,
-        timeout: 8000,
+        timeout: 5000,
         maximumAge: 300000
       }
     );
@@ -837,6 +930,47 @@ What's on your travel mind today? Where are you headed or what would you like to
                 <div ref={messagesEndRef} />
               </div>
             </CardContent>
+
+            {/* Location Progress Indicator */}
+            {locationRetrying && (
+              <div className="px-4 pb-2">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex-shrink-0">
+                      <MapPin className="w-5 h-5 text-blue-600 dark:text-blue-400 animate-pulse" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-blue-900 dark:text-blue-100 mb-1">
+                        Detecting your location...
+                      </div>
+                      <div className="w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
+                        <div 
+                          className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${locationProgress}%` }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                        {locationProgress}% complete
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Location Retry Button */}
+            {showLocationRetry && !locationRetrying && (
+              <div className="px-4 pb-2">
+                <Button
+                  size="sm"
+                  onClick={() => getUserLocation(true)}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Compass className="w-4 h-4 mr-2" />
+                  Try Location Detection Again
+                </Button>
+              </div>
+            )}
 
             {/* Quick Actions */}
             {messages.length <= 1 && (
