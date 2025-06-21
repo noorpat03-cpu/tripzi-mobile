@@ -384,7 +384,7 @@ Remember: You're their intelligent travel companion AND helpful support expert w
       const location = request.context?.location;
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
       
-      let fallbackMessage = `Hello ${userName}! I'm your AI Travel Companion, though I'm currently running in limited mode. `;
+      let fallbackMessage = `Hello ${userName}! I'm your AI Travel Companion and I'm here to help with travel questions, restaurant recommendations, local phrases, and navigating Purvice features. `;
       
       if (location) {
         fallbackMessage += `I can see you're in ${location.city}, ${location.country}. `;
