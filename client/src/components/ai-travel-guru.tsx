@@ -138,8 +138,10 @@ export default function AITravelGuru() {
   }, [messages, isTyping]);
 
   const getUserLocation = () => {
-    // Browser popup request for location permission
+    console.log("🗺️ Location button clicked!");
+    
     if (!navigator.geolocation) {
+      console.log("❌ Geolocation not supported");
       const errorMessage: Message = {
         role: 'assistant',
         content: "Location services aren't available in your browser. Just tell me what city you're exploring!",
@@ -149,58 +151,65 @@ export default function AITravelGuru() {
       return;
     }
 
-    // This will trigger the browser's location permission popup
+    console.log("✅ Requesting location permission...");
+    
+    // Show immediate feedback that request started
+    const requestMessage: Message = {
+      role: 'assistant',
+      content: "Requesting location permission...",
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, requestMessage]);
+
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        console.log("✅ Location permission granted!", position);
         const { latitude, longitude } = position.coords;
         
+        const locationData: LocationData = {
+          city: "Current Location",
+          country: "Unknown",
+          coordinates: { lat: latitude, lng: longitude }
+        };
+
         try {
-          // Get city name from coordinates
           const response = await fetch(
             `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
           );
           const data = await response.json();
+          console.log("📍 Location data:", data);
           
-          const locationData: LocationData = {
-            city: data.city || data.locality || "Your Location",
-            country: data.countryName || "Unknown Country",
-            coordinates: { lat: latitude, lng: longitude }
-          };
-          
-          setUserLocation(locationData);
-          
-          const locationMessage: Message = {
-            role: 'assistant',
-            content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. I can now provide personalized recommendations for your area!`,
-            timestamp: new Date(),
-            location: locationData
-          };
-          setMessages(prev => [...prev, locationMessage]);
-          
-          await sendLocationUpdate(locationData);
+          locationData.city = data.city || data.locality || "Current Location";
+          locationData.country = data.countryName || "Unknown Country";
         } catch (error) {
-          console.error("Error getting location details:", error);
-          const errorMessage: Message = {
-            role: 'assistant',
-            content: "I got your location but couldn't determine the city name. Just tell me where you are!",
-            timestamp: new Date()
-          };
-          setMessages(prev => [...prev, errorMessage]);
+          console.log("Could not get city name, using coordinates");
         }
+        
+        setUserLocation(locationData);
+        
+        const locationMessage: Message = {
+          role: 'assistant',
+          content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. I can now provide personalized recommendations for your area!`,
+          timestamp: new Date(),
+          location: locationData
+        };
+        setMessages(prev => [...prev, locationMessage]);
+        
+        await sendLocationUpdate(locationData);
       },
       (error) => {
-        console.log("Location permission denied:", error);
+        console.log("❌ Location error:", error.code, error.message);
         const errorMessage: Message = {
           role: 'assistant',
-          content: "Location access was denied. No worries - just tell me what city you're in or exploring!",
+          content: "Location access was denied or failed. No worries - just tell me what city you're in or exploring!",
           timestamp: new Date()
         };
         setMessages(prev => [...prev, errorMessage]);
       },
       {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 60000
+        enableHighAccuracy: false,
+        timeout: 8000,
+        maximumAge: 300000
       }
     );
   };
