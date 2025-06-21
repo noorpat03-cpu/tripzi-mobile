@@ -2154,7 +2154,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log("⚠ Stripe configuration error - subscription routes disabled");
   }
 
-  // Organic Marketing Routes
+  // Autonomous Marketing Routes
+  app.post("/api/marketing/launch-autonomous", async (req, res) => {
+    try {
+      const { autonomousMarketingEngine } = await import("./autonomous-marketing-engine");
+      await autonomousMarketingEngine.startAutonomousMarketing();
+      
+      res.json({ 
+        success: true, 
+        message: "Autonomous marketing engine activated",
+        metrics: autonomousMarketingEngine.getMarketingMetrics()
+      });
+    } catch (error) {
+      console.error("Autonomous marketing error:", error);
+      res.status(500).json({ message: "Failed to start autonomous marketing" });
+    }
+  });
+
   app.post("/api/marketing/launch-organic", async (req, res) => {
     try {
       const { organicGrowthEngine } = await import("./organic-growth-engine");
