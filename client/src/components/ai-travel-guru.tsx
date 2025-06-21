@@ -138,97 +138,69 @@ export default function AITravelGuru() {
   }, [messages, isTyping]);
 
   const getUserLocation = () => {
+    // Browser popup request for location permission
     if (!navigator.geolocation) {
       const errorMessage: Message = {
         role: 'assistant',
-        content: "Location services aren't available in your browser. No worries - just tell me what city you're in or exploring!",
+        content: "Location services aren't available in your browser. Just tell me what city you're exploring!",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMessage]);
       return;
     }
 
-    // Show immediate feedback
-    const requestMessage: Message = {
-      role: 'assistant',
-      content: "Requesting your location... This should only take a few seconds!",
-      timestamp: new Date()
-    };
-    setMessages(prev => [...prev, requestMessage]);
-    setIsTyping(true);
-    
+    // This will trigger the browser's location permission popup
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
-        setIsTyping(false);
         
         try {
-          // Reverse geocoding to get city name
+          // Get city name from coordinates
           const response = await fetch(
             `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
           );
           const data = await response.json();
           
           const locationData: LocationData = {
-            city: data.city || data.locality || "Unknown City",
+            city: data.city || data.locality || "Your Location",
             country: data.countryName || "Unknown Country",
             coordinates: { lat: latitude, lng: longitude }
           };
           
           setUserLocation(locationData);
           
-          // Show success message
           const locationMessage: Message = {
             role: 'assistant',
-            content: `Great! I can see you're in ${locationData.city}, ${locationData.country}. I can now give you personalized recommendations for your current location. What would you like to explore?`,
+            content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. I can now provide personalized recommendations for your area!`,
             timestamp: new Date(),
             location: locationData
           };
           setMessages(prev => [...prev, locationMessage]);
           
-          // Notify guru about location
-          sendLocationUpdate(locationData);
+          await sendLocationUpdate(locationData);
         } catch (error) {
-          console.log("Could not get location details");
-          setIsTyping(false);
+          console.error("Error getting location details:", error);
+          const errorMessage: Message = {
+            role: 'assistant',
+            content: "I got your location but couldn't determine the city name. Just tell me where you are!",
+            timestamp: new Date()
+          };
+          setMessages(prev => [...prev, errorMessage]);
         }
       },
       (error) => {
-        setIsTyping(false);
-        console.log("Location access denied:", error.message);
-        
-        let errorMessage = "";
-        switch (error.code) {
-          case error.PERMISSION_DENIED:
-            errorMessage = "Location access was denied. You can still tell me what city you're in or exploring, and I'll provide great recommendations!";
-            break;
-          case error.POSITION_UNAVAILABLE:
-            errorMessage = "Location information is unavailable. No worries - just let me know what city you're interested in!";
-            break;
-          case error.TIMEOUT:
-            errorMessage = "Location request timed out after 5 seconds. Feel free to tell me where you are or what destination you're exploring!";
-            break;
-          default:
-            errorMessage = "I'd love to give you location-specific recommendations! Feel free to tell me where you are or what city you're exploring.";
-            break;
-        }
-        
-        const locationMessage: Message = {
+        console.log("Location permission denied:", error);
+        const errorMessage: Message = {
           role: 'assistant',
-          content: errorMessage,
+          content: "Location access was denied. No worries - just tell me what city you're in or exploring!",
           timestamp: new Date()
         };
-        setMessages(prev => [...prev, locationMessage]);
-        
-        // Try IP-based location as fallback after showing error message
-        setTimeout(() => {
-          tryIPLocation();
-        }, 1000);
+        setMessages(prev => [...prev, errorMessage]);
       },
       {
-        enableHighAccuracy: false, // Faster response
-        timeout: 5000, // Reduced to 5 seconds
-        maximumAge: 300000 // 5 minutes cache
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000
       }
     );
   };
