@@ -125,11 +125,10 @@ export default function AITravelGuru() {
     };
   }, []);
 
-  // Initialize with welcome message and get location
+  // Initialize with welcome message only
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       initializeGuru();
-      getUserLocation();
     }
   }, [isOpen]);
 
@@ -139,47 +138,83 @@ export default function AITravelGuru() {
   }, [messages, isTyping]);
 
   const getUserLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-          try {
-            // Reverse geocoding to get city name
-            const response = await fetch(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
-            );
-            const data = await response.json();
-            
-            const locationData: LocationData = {
-              city: data.city || data.locality || "Unknown City",
-              country: data.countryName || "Unknown Country",
-              coordinates: { lat: latitude, lng: longitude }
-            };
-            
-            setUserLocation(locationData);
-            
-            // Always notify guru about location when detected
-            sendLocationUpdate(locationData);
-          } catch (error) {
-            console.log("Could not get location details");
-          }
-        },
-        (error) => {
-          console.log("Location access denied");
-          // Show a friendly message about location access
-          if (messages.length > 0) {
-            const locationMessage: Message = {
-              role: 'assistant',
-              content: "I'd love to give you location-specific recommendations! Feel free to tell me where you are or what city you're exploring, and I can help you find the best spots around there.",
-              timestamp: new Date()
-            };
-            setMessages(prev => [...prev, locationMessage]);
-          }
-        }
-      );
-    } else {
+    if (!navigator.geolocation) {
       console.log("Geolocation not supported");
+      return;
     }
+
+    // Set loading state for better UX
+    setIsTyping(true);
+    
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setIsTyping(false);
+        
+        try {
+          // Reverse geocoding to get city name
+          const response = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+          );
+          const data = await response.json();
+          
+          const locationData: LocationData = {
+            city: data.city || data.locality || "Unknown City",
+            country: data.countryName || "Unknown Country",
+            coordinates: { lat: latitude, lng: longitude }
+          };
+          
+          setUserLocation(locationData);
+          
+          // Show success message
+          const locationMessage: Message = {
+            role: 'assistant',
+            content: `Great! I can see you're in ${locationData.city}, ${locationData.country}. I can now give you personalized recommendations for your current location. What would you like to explore?`,
+            timestamp: new Date(),
+            location: locationData
+          };
+          setMessages(prev => [...prev, locationMessage]);
+          
+          // Notify guru about location
+          sendLocationUpdate(locationData);
+        } catch (error) {
+          console.log("Could not get location details");
+          setIsTyping(false);
+        }
+      },
+      (error) => {
+        setIsTyping(false);
+        console.log("Location access denied:", error.message);
+        
+        let errorMessage = "";
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = "Location access was denied. You can still tell me what city you're in or exploring, and I'll provide great recommendations!";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "Location information is unavailable. No worries - just let me know what city you're interested in!";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "Location request timed out. Feel free to tell me where you are or what destination you're exploring!";
+            break;
+          default:
+            errorMessage = "I'd love to give you location-specific recommendations! Feel free to tell me where you are or what city you're exploring.";
+            break;
+        }
+        
+        const locationMessage: Message = {
+          role: 'assistant',
+          content: errorMessage,
+          timestamp: new Date()
+        };
+        setMessages(prev => [...prev, locationMessage]);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000
+      }
+    );
   };
 
   const sendLocationUpdate = async (location: LocationData) => {
@@ -322,16 +357,20 @@ What's on your travel mind today? Where are you headed or what would you like to
   };
 
   const quickActions = [
+    { icon: MapPin, label: "Share Location", action: "location" },
     { icon: Utensils, label: "Find Restaurants", query: "Find good restaurants near me" },
     { icon: Compass, label: "Explore Nearby", query: "What interesting places can I visit nearby?" },
     { icon: Globe, label: "Translate", query: "Help me translate common travel phrases" },
     { icon: Camera, label: "Photo Spots", query: "Where are the best photo spots around here?" },
-    { icon: Clock, label: "Plan Itinerary", query: "Help me plan a day itinerary" },
-    { icon: Star, label: "Local Tips", query: "Give me insider tips for this area" }
+    { icon: Clock, label: "Plan Itinerary", query: "Help me plan a day itinerary" }
   ];
 
-  const handleQuickAction = (query: string) => {
-    sendMessage(query);
+  const handleQuickAction = (action: any) => {
+    if (action.action === "location") {
+      getUserLocation();
+    } else if (action.query) {
+      sendMessage(action.query);
+    }
   };
 
   const handleSuggestionClick = (suggestion: string) => {
@@ -784,7 +823,7 @@ What's on your travel mind today? Where are you headed or what would you like to
                       size="sm"
                       variant="outline"
                       className="text-xs p-2 h-auto flex flex-col items-center space-y-1"
-                      onClick={() => handleQuickAction(action.query)}
+                      onClick={() => handleQuickAction(action)}
                     >
                       <action.icon className="w-4 h-4" />
                       <span className="text-[10px]">{action.label}</span>
