@@ -37,62 +37,10 @@ class DeepSeekTravelGuru {
   }>> = new Map();
 
   constructor() {
-    this.apiKey = process.env.DEEPSEEK_API_KEY || process.env.OPENROUTER_API_KEY!;
+    this.apiKey = process.env.OPENROUTER_API_KEY!;
     if (!this.apiKey) {
-      throw new Error('DEEPSEEK_API_KEY or OPENROUTER_API_KEY is required for DeepSeek Travel Guru');
+      throw new Error('OPENROUTER_API_KEY is required for DeepSeek Travel Guru');
     }
-  }
-
-  private async makeAPIRequest(messages: any[], apiOption: 'primary' | 'backup' | 'direct' = 'primary'): Promise<any> {
-    let apiKey, baseURL, headers, modelToUse;
-    
-    if (apiOption === 'backup' && process.env.OPENAI_API_KEY) {
-      // Use OpenAI as backup
-      apiKey = process.env.OPENAI_API_KEY;
-      baseURL = 'https://api.openai.com/v1';
-      headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
-      modelToUse = 'gpt-4o';
-      console.log('Using OpenAI backup with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
-    } else if (apiOption === 'direct' && process.env.DEEPSEEK_BACKUP_KEY) {
-      // Use direct DeepSeek API
-      apiKey = process.env.DEEPSEEK_BACKUP_KEY;
-      baseURL = 'https://api.deepseek.com/v1';
-      headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
-      modelToUse = 'deepseek-chat';
-      console.log('Using direct DeepSeek API with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
-    } else {
-      // Use OpenRouter as primary
-      apiKey = this.apiKey;
-      baseURL = this.baseURL;
-      headers = { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://purvice.com', 'X-Title': 'Purvice Travel Platform' };
-      modelToUse = this.model;
-      console.log('Using OpenRouter primary with key:', apiKey ? `****${apiKey.slice(-4)}` : 'MISSING');
-    }
-    
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
-    
-    const response = await fetch(`${baseURL}/chat/completions`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model: modelToUse,
-        messages,
-        max_tokens: 1000,
-        temperature: 0.7,
-        stream: false
-      }),
-      signal: controller.signal
-    });
-    
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`API Error ${response.status}: ${errorText}`);
-    }
-
-    return await response.json();
   }
 
   private getSystemPrompt(context?: any): string {
@@ -322,36 +270,31 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         ...history.map(h => ({ role: h.role, content: h.content }))
       ];
 
-      let response;
-      let apiUsed = 'none';
-      
-      try {
-        // Try OpenRouter as primary
-        response = await this.makeAPIRequest(messages, 'primary');
-        apiUsed = 'openrouter';
-        console.log('OpenRouter API successful');
-      } catch (openrouterError) {
-        console.log('OpenRouter failed, attempting OpenAI backup:', (openrouterError as Error).message);
-        try {
-          // Try OpenAI as backup
-          response = await this.makeAPIRequest(messages, 'backup');
-          apiUsed = 'openai_backup';
-          console.log('OpenAI backup API successful');
-        } catch (backupError) {
-          console.log('OpenAI backup failed, trying direct DeepSeek:', (backupError as Error).message);
-          try {
-            // Try direct DeepSeek as final API fallback
-            response = await this.makeAPIRequest(messages, 'direct');
-            apiUsed = 'deepseek_direct';
-            console.log('Direct DeepSeek API successful');
-          } catch (directError) {
-            console.error('All APIs failed');
-            throw openrouterError; // Throw original error
-          }
-        }
+      const response = await fetch(`${this.baseURL}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://purvice.com',
+          'X-Title': 'Purvice Travel Platform'
+        },
+        body: JSON.stringify({
+          model: this.model,
+          messages,
+          temperature: 0.7,
+          max_tokens: 1000,
+          top_p: 0.9,
+          frequency_penalty: 0.1,
+          presence_penalty: 0.1
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`OpenRouter API error: ${response.status}`);
       }
 
-      const assistantMessage = response.choices[0].message.content;
+      const data = await response.json();
+      const assistantMessage = data.choices[0].message.content;
 
       // Add assistant response to history with metadata
       history.push({ 
@@ -372,27 +315,11 @@ Remember: You're their intelligent travel companion AND helpful support expert w
 
     } catch (error) {
       console.error('DeepSeek Travel Guru error:', error);
-      console.error('Error details:', {
-        message: error.message,
-        stack: error.stack,
-        apiKey: this.apiKey ? 'Present' : 'Missing',
-        baseURL: this.baseURL,
-        model: this.model,
-        requestContext: request.context
-      });
-      
-      // Provide helpful fallback response instead of generic error
-      const location = request.context?.location;
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
-      
-      let fallbackMessage = `Hey there, ${userName}! I'm your AI Travel Companion, ready to help you explore and discover amazing travel experiences. `;
-      
-      if (location) {
-        fallbackMessage += `I can see you're in ${location.city}, ${location.country}. `;
-      }
-      
-      // Remove fallback message - let the error propagate so frontend handles it properly
-      throw error;
+      return {
+        message: `I apologize ${userName}, but I'm experiencing technical difficulties. Please try again in a moment.`,
+        locationRelevant: false
+      };
     }
   }
 

@@ -11,6 +11,14 @@ interface HeroSectionProps {
 
 export default function HeroSection({ selectedCity }: HeroSectionProps) {
   const [showCityDetails, setShowCityDetails] = useState(false);
+  const [initialTitle, setInitialTitle] = useState<string | null>(null);
+
+  // Set initial title once to prevent flashing
+  useEffect(() => {
+    if (initialTitle === null) {
+      setInitialTitle(selectedCity ? `AI-Powered Travel to ${selectedCity.name}` : "The World's Most Advanced AI Travel Platform");
+    }
+  }, [selectedCity, initialTitle]);
 
   const getHeroImage = (city?: City) => {
     if (city?.imageUrl) {
@@ -22,7 +30,7 @@ export default function HeroSection({ selectedCity }: HeroSectionProps) {
   };
 
   const getHeroTitle = () => {
-    return selectedCity ? `AI-Powered Travel to ${selectedCity.name}` : "The World's Most Advanced AI Travel Platform";
+    return initialTitle || "The World's Most Advanced AI Travel Platform";
   };
 
   const getHeroDescription = (city?: City) => {
