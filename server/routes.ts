@@ -2154,6 +2154,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log("⚠ Stripe configuration error - subscription routes disabled");
   }
 
+  // Organic Marketing Routes
+  app.post("/api/marketing/launch-organic", async (req, res) => {
+    try {
+      const { organicGrowthEngine } = await import("./organic-growth-engine");
+      await organicGrowthEngine.executeOrganicMasterPlan();
+      
+      res.json({ 
+        success: true, 
+        message: "Organic marketing campaign launched",
+        metrics: organicGrowthEngine.getOrganicMetrics()
+      });
+    } catch (error) {
+      console.error("Organic marketing launch error:", error);
+      res.status(500).json({ message: "Failed to launch organic campaign" });
+    }
+  });
+
+  app.post("/api/marketing/viral-content", async (req, res) => {
+    try {
+      const { platform, theme } = req.body;
+      const { organicGrowthEngine } = await import("./organic-growth-engine");
+      
+      const content = await organicGrowthEngine.generateViralContent(platform, theme);
+      
+      res.json({ success: true, content, platform, theme });
+    } catch (error) {
+      console.error("Viral content generation error:", error);
+      res.status(500).json({ message: "Failed to generate content" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
