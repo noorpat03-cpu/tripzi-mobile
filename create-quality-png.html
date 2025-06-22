@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create High Quality PNG Logo</title>
+</head>
+<body>
+    <canvas id="canvas" width="512" height="512"></canvas>
+    <script>
+        function createHighQualityLogo() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set high quality rendering
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            
+            // Scale for drawing (512x512 canvas, 40x40 logical units)
+            const scale = 512 / 40;
+            ctx.scale(scale, scale);
+            
+            // White background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 40, 40);
+            
+            // Main red circle
+            ctx.beginPath();
+            ctx.arc(20, 20, 18, 0, 2 * Math.PI);
+            ctx.fillStyle = '#dc2626';
+            ctx.fill();
+            
+            // Compass rings with better visibility
+            ctx.beginPath();
+            ctx.arc(20, 20, 15, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(20, 20, 12, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 0.4;
+            ctx.stroke();
+            
+            // North arrow (white) - larger and more visible
+            ctx.beginPath();
+            ctx.moveTo(20, 4);
+            ctx.lineTo(23, 16);
+            ctx.lineTo(20, 13);
+            ctx.lineTo(17, 16);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.3)';
+            ctx.lineWidth = 0.2;
+            ctx.stroke();
+            
+            // South arrow (gold) - more prominent
+            ctx.beginPath();
+            ctx.moveTo(20, 36);
+            ctx.lineTo(17, 24);
+            ctx.lineTo(20, 27);
+            ctx.lineTo(23, 24);
+            ctx.closePath();
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 0.2;
+            ctx.stroke();
+            
+            // East arrow
+            ctx.beginPath();
+            ctx.moveTo(36, 20);
+            ctx.lineTo(24, 17);
+            ctx.lineTo(27, 20);
+            ctx.lineTo(24, 23);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.fill();
+            
+            // West arrow
+            ctx.beginPath();
+            ctx.moveTo(4, 20);
+            ctx.lineTo(16, 23);
+            ctx.lineTo(13, 20);
+            ctx.lineTo(16, 17);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.fill();
+            
+            // Diagonal compass lines - more visible
+            ctx.beginPath();
+            ctx.moveTo(30.5, 9.5);
+            ctx.lineTo(19, 18);
+            ctx.lineTo(21, 21);
+            ctx.lineTo(32.5, 11.5);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(9.5, 30.5);
+            ctx.lineTo(21, 19);
+            ctx.lineTo(19, 21);
+            ctx.lineTo(7.5, 32.5);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.fill();
+            
+            // Center compass point - larger and more defined
+            ctx.beginPath();
+            ctx.arc(20, 20, 3, 0, 2 * Math.PI);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 0.3;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(20, 20, 1.5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#dc2626';
+            ctx.fill();
+            
+            // North indicator - larger and more visible
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 3px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 0.1;
+            ctx.strokeText('N', 20, 2.5);
+            ctx.fillText('N', 20, 2.5);
+            
+            // Return canvas as data URL
+            return canvas.toDataURL('image/png', 1.0);
+        }
+        
+        // Generate the logo and output base64
+        const logoDataUrl = createHighQualityLogo();
+        console.log('LOGO_DATA_START');
+        console.log(logoDataUrl);
+        console.log('LOGO_DATA_END');
+    </script>
+</body>
+</html>
