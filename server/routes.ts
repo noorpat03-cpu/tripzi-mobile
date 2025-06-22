@@ -2497,6 +2497,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Serve logo generator tool at the correct URL
+  app.get("/create-logo-package.html", (req, res) => {
+    const fs = require('fs');
+    const path = require('path');
+    
+    try {
+      const filePath = path.join(process.cwd(), 'create-logo-package.html');
+      const htmlContent = fs.readFileSync(filePath, 'utf8');
+      res.setHeader('Content-Type', 'text/html');
+      res.send(htmlContent);
+    } catch (error) {
+      console.error('Error serving logo generator:', error);
+      res.status(404).send('Logo generator not found');
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
