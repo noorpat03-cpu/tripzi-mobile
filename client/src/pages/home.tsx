@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import CitySelector from "@/components/city-selector";
@@ -18,6 +18,7 @@ import { WidgetMenu } from "@/components/widget-menu";
 import { useWidgetPreferences } from "@/hooks/use-widget-preferences";
 import { TravelBookingWidget } from "@/components/travel-booking-widget";
 import CityManagement from "@/components/city-management";
+import DefaultCitySelector from "@/components/default-city-selector";
 import AITravelGuru from "@/components/ai-travel-guru";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { AutoAdSense } from "@/components/conditional-adsense";
@@ -40,6 +41,34 @@ export default function Home() {
   const { data: userPreferences } = useQuery({
     queryKey: ["/api/user/preferences"],
   });
+
+  // Get user's default city for authenticated users
+  const { data: userDefaultCity } = useQuery<{ defaultCity: City | null }>({
+    queryKey: ["/api/user/default-city"],
+    enabled: isAuthenticated,
+    retry: false,
+  });
+
+  // Initialize default city selection based on user preferences or localStorage
+  useEffect(() => {
+    if (isAuthenticated && userDefaultCity?.defaultCity) {
+      setSelectedCityId(userDefaultCity.defaultCity.id);
+    } else if (cities.length > 0) {
+      // For anonymous users, check localStorage
+      const lastSelected = localStorage.getItem("lastSelectedCity");
+      if (lastSelected && cities.find(c => c.id === parseInt(lastSelected))) {
+        setSelectedCityId(parseInt(lastSelected));
+      }
+    }
+  }, [isAuthenticated, userDefaultCity, cities]);
+
+  const handleDefaultCityChange = (cityId: number) => {
+    setSelectedCityId(cityId);
+    if (!isAuthenticated) {
+      // Store in localStorage for anonymous users
+      localStorage.setItem("lastSelectedCity", cityId.toString());
+    }
+  };
 
   const selectedCity = cities.find((c: City) => c.id === selectedCityId);
 
@@ -148,6 +177,14 @@ export default function Home() {
         
         {/* Conditional AdSense - Only for non-subscribed users */}
         <AutoAdSense className="my-8 flex justify-center" />
+        
+        {/* Default City Selector - Available for all users */}
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+          <DefaultCitySelector 
+            cities={cities} 
+            onDefaultCityChange={handleDefaultCityChange}
+          />
+        </div>
         
         {isWidgetEnabled("restaurants") && (
           <div data-widget="restaurants">
