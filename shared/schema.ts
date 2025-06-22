@@ -32,6 +32,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  defaultCityId: integer("default_city_id").references(() => cities.id),
   subscriptionPlan: varchar("subscription_plan").notNull().default("explorer"), // explorer, traveler, pro
   subscriptionStatus: varchar("subscription_status").notNull().default("active"), // active, cancelled, expired
   subscriptionStartDate: timestamp("subscription_start_date").defaultNow(),

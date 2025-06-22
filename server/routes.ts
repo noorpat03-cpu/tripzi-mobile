@@ -205,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/cities/validate", async (req, res) => {
     try {
-      const { cityName, country } = req.body;
+      const { name, country } = req.body;
       
       if (!process.env.GOOGLE_PLACES_API_KEY) {
         return res.status(503).json({ 
@@ -213,9 +213,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Check if city already exists
+      const existingCity = await storage.findCityByNameAndCountry(name, country);
+      if (existingCity) {
+        return res.status(400).json({ 
+          message: `${name}, ${country} already exists in the database` 
+        });
+      }
+
       const { validateCityWithGooglePlaces, getTimezoneFromCoordinates, getCurrencyForCountry, getLanguageForCountry } = await import("./city-validation-api");
       
-      const validation = await validateCityWithGooglePlaces(cityName, country);
+      const validation = await validateCityWithGooglePlaces(name, country);
       
       if (!validation.isValid) {
         return res.status(400).json({ message: validation.error });
@@ -226,13 +234,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currency = getCurrencyForCountry(suggestedData.country);
       const language = getLanguageForCountry(suggestedData.country);
 
-      res.json({
-        ...suggestedData,
+      // Create the city if validation passes
+      const cityData = {
+        name: suggestedData.name,
+        country: suggestedData.country,
+        countryCode: suggestedData.country.substring(0, 2).toUpperCase(),
+        latitude: suggestedData.latitude,
+        longitude: suggestedData.longitude,
         timezone,
         currency,
+        currencySymbol: currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency,
         language,
-        countryCode: suggestedData.country.substring(0, 2).toUpperCase()
-      });
+        imageUrl: `https://images.unsplash.com/800x600/?travel,${encodeURIComponent(suggestedData.name)}`,
+        description: `Discover ${suggestedData.name}, ${suggestedData.country}`,
+        landmarks: ""
+      };
+
+      const newCity = await storage.createCity(cityData);
+      res.status(201).json(newCity);
     } catch (error) {
       console.error("Error validating city:", error);
       res.status(500).json({ message: "Failed to validate city" });

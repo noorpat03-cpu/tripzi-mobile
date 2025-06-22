@@ -61,8 +61,12 @@ export interface IStorage {
   getAllCities(): Promise<City[]>;
   getCityById(id: number): Promise<City | undefined>;
   getCityByName(name: string): Promise<City | undefined>;
+  findCityByNameAndCountry(name: string, country: string): Promise<City | undefined>;
   createCity(city: InsertCity): Promise<City>;
   updateCityVisibility(id: number, isHidden: boolean): Promise<City | undefined>;
+  
+  // User default city
+  updateUserDefaultCity(userId: string, cityId: number): Promise<User | undefined>;
 
   // Destinations
   getDestinationsByCity(cityId: number): Promise<Destination[]>;
