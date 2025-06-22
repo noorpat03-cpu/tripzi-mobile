@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, Plus, MapPin, Users, TrendingUp, Star, Globe } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { City } from "@shared/schema";
 
@@ -20,6 +21,7 @@ export default function CityDiscovery({ onCitySelect, selectedCityId }: CityDisc
   const [newCityName, setNewCityName] = useState("");
   const [newCountryName, setNewCountryName] = useState("");
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   const { data: cities = [], isLoading } = useQuery<City[]>({
     queryKey: ["/api/cities"],
@@ -33,6 +35,17 @@ export default function CityDiscovery({ onCitySelect, selectedCityId }: CityDisc
       setShowAddCity(false);
       setNewCityName("");
       setNewCountryName("");
+      toast({
+        title: "City Added Successfully",
+        description: `${newCityName}, ${newCountryName} has been added to the platform.`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Cannot Add City",
+        description: error.message || "Failed to add city",
+        variant: "destructive",
+      });
     },
   });
 

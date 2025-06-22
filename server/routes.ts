@@ -358,6 +358,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User default city management
+  app.get("/api/user/default-city", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any).claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (user.defaultCityId) {
+        const defaultCity = await storage.getCityById(user.defaultCityId);
+        res.json({ defaultCity });
+      } else {
+        res.json({ defaultCity: null });
+      }
+    } catch (error) {
+      console.error("Error fetching user default city:", error);
+      res.status(500).json({ message: "Failed to fetch default city" });
+    }
+  });
+
+  app.post("/api/user/default-city", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any).claims.sub;
+      const { cityId } = req.body;
+
+      if (!cityId || typeof cityId !== 'number') {
+        return res.status(400).json({ message: "Valid cityId is required" });
+      }
+
+      // Verify city exists
+      const city = await storage.getCityById(cityId);
+      if (!city) {
+        return res.status(404).json({ message: "City not found" });
+      }
+
+      const updatedUser = await storage.updateUserDefaultCity(userId, cityId);
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({ message: "Default city updated successfully", defaultCity: city });
+    } catch (error) {
+      console.error("Error updating user default city:", error);
+      res.status(500).json({ message: "Failed to update default city" });
+    }
+  });
+
   // User Preferences
   app.get("/api/user/preferences", async (req, res) => {
     try {

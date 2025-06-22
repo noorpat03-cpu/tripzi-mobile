@@ -661,6 +661,18 @@ export class DatabaseStorage implements IStorage {
     return city || undefined;
   }
 
+  async findCityByNameAndCountry(name: string, country: string): Promise<City | undefined> {
+    const [city] = await db.select().from(cities).where(
+      and(eq(cities.name, name), eq(cities.country, country))
+    );
+    return city || undefined;
+  }
+
+  async updateUserDefaultCity(userId: string, cityId: number): Promise<User | undefined> {
+    const [user] = await db.update(users).set({ defaultCityId: cityId }).where(eq(users.id, userId)).returning();
+    return user || undefined;
+  }
+
   // Destinations
   async getDestinationsByCity(cityId: number): Promise<Destination[]> {
     return await db.select().from(destinations).where(eq(destinations.cityId, cityId));
