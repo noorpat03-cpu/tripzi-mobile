@@ -1,0 +1,31 @@
+<svg width="512" height="512" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Main red circle background -->
+  <circle cx="20" cy="20" r="18" fill="#dc2626"/>
+  
+  <!-- Compass rings -->
+  <circle cx="20" cy="20" r="15" stroke="white" stroke-width="0.5" fill="none" opacity="0.3"/>
+  <circle cx="20" cy="20" r="12" stroke="white" stroke-width="0.3" fill="none" opacity="0.2"/>
+  
+  <!-- North arrow (white) -->
+  <path d="M20 5 L22 15 L20 13 L18 15 Z" fill="white"/>
+  
+  <!-- South arrow (gold) -->
+  <path d="M20 35 L18 25 L20 27 L22 25 Z" fill="#fbbf24"/>
+  
+  <!-- East arrow -->
+  <path d="M35 20 L25 18 L27 20 L25 22 Z" fill="white" opacity="0.7"/>
+  
+  <!-- West arrow -->
+  <path d="M5 20 L15 22 L13 20 L15 18 Z" fill="white" opacity="0.7"/>
+  
+  <!-- Diagonal compass lines -->
+  <path d="M29.1 10.9 L19.9 19.1 L21.1 20.3 L30.3 11.1 Z" fill="white" opacity="0.5" stroke="white" stroke-width="0.2"/>
+  <path d="M10.9 29.1 L20.1 19.9 L19.9 20.1 L10.7 29.3 Z" fill="white" opacity="0.5" stroke="white" stroke-width="0.2"/>
+  
+  <!-- Center compass point -->
+  <circle cx="20" cy="20" r="2.5" fill="white"/>
+  <circle cx="20" cy="20" r="1.2" fill="#dc2626"/>
+  
+  <!-- North indicator -->
+  <text x="20" y="3" text-anchor="middle" fill="white" font-size="2.5" font-weight="bold">N</text>
+</svg>
