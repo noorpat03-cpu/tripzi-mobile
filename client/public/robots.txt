@@ -1,12 +1,35 @@
 User-agent: *
 Allow: /
+Allow: /destinations
+Allow: /trips
+Allow: /itinerary
+Allow: /ai-travel-agent
+Allow: /book
+Allow: /pricing
+Allow: /profile
 
-# Sitemap location
+Disallow: /admin
+Disallow: /api/
+Disallow: /marketing
+Disallow: /monetization
+Disallow: /shared-itinerary
+
 Sitemap: https://purvice.com/sitemap.xml
 
-# Crawl-delay for better server performance
+# Crawl delay
 Crawl-delay: 1
 
-# Disallow admin or private areas (if any)
-Disallow: /api/
-Disallow: /admin/
+# Specific bot instructions
+User-agent: Googlebot
+Allow: /
+Allow: /destinations
+Allow: /trips
+Allow: /itinerary
+Allow: /ai-travel-agent
+Allow: /book
+Allow: /pricing
+Crawl-delay: 1
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1

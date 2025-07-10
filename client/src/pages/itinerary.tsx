@@ -9,9 +9,99 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
+
+// SEO optimization function
+function updateSEOMetadata(isTripsPage: boolean) {
+  const pageTitle = isTripsPage 
+    ? "My Trips - Manage Your Travel Itineraries | Purvice"
+    : "Travel Itinerary Manager - Organize Your Bookings | Purvice";
+  
+  const pageDescription = isTripsPage
+    ? "Manage and organize all your travel trips in one place. View upcoming trips, past journeys, and import bookings from any travel service. Smart itinerary management powered by AI."
+    : "Create and manage detailed travel itineraries. Import bookings from emails, organize flights, hotels, and activities. Your complete travel planning companion.";
+
+  // Update page title
+  document.title = pageTitle;
+  
+  // Update meta description
+  let metaDescription = document.querySelector('meta[name="description"]');
+  if (!metaDescription) {
+    metaDescription = document.createElement('meta');
+    metaDescription.setAttribute('name', 'description');
+    document.head.appendChild(metaDescription);
+  }
+  metaDescription.setAttribute('content', pageDescription);
+  
+  // Update canonical URL
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute('href', isTripsPage ? 'https://purvice.com/trips' : 'https://purvice.com/itinerary');
+  
+  // Update Open Graph tags
+  let ogTitle = document.querySelector('meta[property="og:title"]');
+  if (!ogTitle) {
+    ogTitle = document.createElement('meta');
+    ogTitle.setAttribute('property', 'og:title');
+    document.head.appendChild(ogTitle);
+  }
+  ogTitle.setAttribute('content', pageTitle);
+  
+  let ogDescription = document.querySelector('meta[property="og:description"]');
+  if (!ogDescription) {
+    ogDescription = document.createElement('meta');
+    ogDescription.setAttribute('property', 'og:description');
+    document.head.appendChild(ogDescription);
+  }
+  ogDescription.setAttribute('content', pageDescription);
+  
+  let ogUrl = document.querySelector('meta[property="og:url"]');
+  if (!ogUrl) {
+    ogUrl = document.createElement('meta');
+    ogUrl.setAttribute('property', 'og:url');
+    document.head.appendChild(ogUrl);
+  }
+  ogUrl.setAttribute('content', isTripsPage ? 'https://purvice.com/trips' : 'https://purvice.com/itinerary');
+  
+  // Add structured data for better SEO
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": isTripsPage ? "Purvice Trips Manager" : "Purvice Itinerary Manager",
+    "description": pageDescription,
+    "url": isTripsPage ? "https://purvice.com/trips" : "https://purvice.com/itinerary",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "Web",
+    "featureList": [
+      "Trip organization and management",
+      "Booking import from emails",
+      "Flight, hotel, and car rental tracking",
+      "Timeline view of travel plans",
+      "PDF export of itineraries",
+      "Share trip details with others"
+    ],
+    "publisher": {
+      "@type": "Organization",
+      "name": "Purvice",
+      "url": "https://purvice.com"
+    }
+  };
+  
+  // Update or create structured data script
+  let structuredDataScript = document.querySelector('script[type="application/ld+json"]');
+  if (!structuredDataScript) {
+    structuredDataScript = document.createElement('script');
+    structuredDataScript.type = 'application/ld+json';
+    document.head.appendChild(structuredDataScript);
+  }
+  structuredDataScript.textContent = JSON.stringify(structuredData);
+}
 
 // Simple booking form component
 function AddBookingForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void; isLoading: boolean }) {
@@ -363,6 +453,13 @@ export default function ItineraryPage() {
   const [selectedView, setSelectedView] = useState('timeline');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [location] = useLocation();
+
+  // Update SEO metadata based on current URL
+  useEffect(() => {
+    const isTripsPage = location.includes('/trips');
+    updateSEOMetadata(isTripsPage);
+  }, [location]);
 
   // Redirect to login if not authenticated
   useEffect(() => {

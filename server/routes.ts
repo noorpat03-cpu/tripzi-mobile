@@ -54,6 +54,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.sendFile(path.resolve(import.meta.dirname, '..', 'client', 'public', 'sitemap.xml'));
   });
 
+  // Critical SEO fix for trips page - ensure proper server-side handling
+  app.get('/trips', (req, res) => {
+    // Return 200 status with proper meta tags for Google crawler
+    res.status(200).send(`
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>My Trips - Travel Itinerary Manager | Purvice</title>
+          <meta name="description" content="Manage your travel bookings, import itineraries, and organize trips with Purvice's comprehensive travel management system. Import from TripIt, track flights, hotels, and activities.">
+          <meta name="keywords" content="travel itinerary, trip management, booking import, travel planner, flight tracker, hotel bookings">
+          <meta name="robots" content="index, follow">
+          <link rel="canonical" href="https://purvice.com/trips">
+          <meta property="og:title" content="My Trips - Travel Itinerary Manager">
+          <meta property="og:description" content="Manage your travel bookings, import itineraries, and organize trips with Purvice's comprehensive travel management system.">
+          <meta property="og:url" content="https://purvice.com/trips">
+          <meta property="og:type" content="website">
+          <meta property="og:image" content="https://purvice.com/og-image.jpg">
+          <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              "name": "Purvice Trips Manager",
+              "description": "Manage your travel bookings, import itineraries, and organize trips with comprehensive travel management tools",
+              "url": "https://purvice.com/trips",
+              "applicationCategory": "TravelApplication",
+              "operatingSystem": "Web",
+              "featureList": [
+                "Trip organization and management",
+                "Booking import from emails",
+                "Flight, hotel, and car rental tracking",
+                "Timeline view of travel plans",
+                "PDF export of itineraries",
+                "Share trip details with others"
+              ],
+              "publisher": {
+                "@type": "Organization",
+                "name": "Purvice",
+                "url": "https://purvice.com"
+              }
+            }
+          </script>
+          <script>
+            // Redirect to client-side app after ensuring proper SEO handling
+            window.location.href = '/';
+          </script>
+        </head>
+        <body>
+          <div id="root">
+            <div style="padding: 20px; text-align: center; color: #666;">
+              <h1>Loading Purvice Trips Manager...</h1>
+              <p>Redirecting to your travel management dashboard...</p>
+            </div>
+          </div>
+        </body>
+      </html>
+    `);
+  });
+
   // Cities
   app.get("/api/cities/all", async (req, res) => {
     try {

@@ -38,6 +38,7 @@ function Router() {
       <Route path="/ai-travel-agent" component={AITravelAgent} />
       <Route path="/ai-travel-guru" component={AITravelAgent} />
       <Route path="/itinerary" component={Itinerary} />
+      <Route path="/trips" component={Itinerary} />
       <Route path="/shared-itinerary" component={SharedItinerary} />
       <Route path="/memories" component={Profile} />
       <Route path="/monetization" component={Monetization} />
