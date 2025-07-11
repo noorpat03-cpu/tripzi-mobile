@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
@@ -13,6 +13,21 @@ import { Home, User, LogOut, Bot, Sparkles, Zap, MapPin, Calendar, Star, Externa
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
+  const aiGuruRef = useRef<any>(null);
+
+  // Handle tab switching with auto-expand for guru
+  const handleTabSwitch = (tab: 'expert' | 'guru') => {
+    setActiveTab(tab);
+    
+    // Auto-expand AI Companion when guru tab is selected
+    if (tab === 'guru') {
+      setTimeout(() => {
+        if (aiGuruRef.current && aiGuruRef.current.expandChat) {
+          aiGuruRef.current.expandChat();
+        }
+      }, 100);
+    }
+  };
 
   // Scroll to top when page loads and ensure it stays there
   useEffect(() => {
@@ -59,7 +74,7 @@ export default function AITravelAgent() {
           <div className="bg-slate-900/50 rounded-lg p-1 border border-slate-700 flex-shrink-0">
             <Button
               variant={activeTab === 'expert' ? 'default' : 'ghost'}
-              onClick={() => setActiveTab('expert')}
+              onClick={() => handleTabSwitch('expert')}
               className={`mr-1 text-xs sm:text-sm ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white'}`}
             >
               <Zap className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
@@ -68,7 +83,7 @@ export default function AITravelAgent() {
             </Button>
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
-              onClick={() => setActiveTab('guru')}
+              onClick={() => handleTabSwitch('guru')}
               className={`text-xs sm:text-sm ${activeTab === 'guru' ? 'bg-green-600 hover:bg-green-700' : 'text-slate-300 hover:text-white'}`}
             >
               <Bot className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
@@ -86,7 +101,7 @@ export default function AITravelAgent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-280px)] sm:h-[calc(100vh-350px)] min-h-[500px] sm:min-h-[600px]">
           {activeTab === 'expert' && <AITravelExpert />}
-          {activeTab === 'guru' && <AITravelGuru />}
+          {activeTab === 'guru' && <AITravelGuru ref={aiGuruRef} />}
         </div>
       </div>
 

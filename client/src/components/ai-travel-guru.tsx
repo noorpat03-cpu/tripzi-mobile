@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,7 +46,11 @@ interface LocationData {
   weather?: string;
 }
 
-export default function AITravelGuru() {
+interface AITravelGuruRef {
+  expandChat: () => void;
+}
+
+const AITravelGuru = forwardRef<AITravelGuruRef>((props, ref) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -77,6 +81,14 @@ export default function AITravelGuru() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
+
+  // Expose expandChat method to parent component
+  useImperativeHandle(ref, () => ({
+    expandChat: () => {
+      setIsOpen(true);
+      setIsMinimized(false);
+    }
+  }));
 
   // Initialize speech recognition
   useEffect(() => {
@@ -1122,7 +1134,7 @@ What's on your travel mind today? Where are you headed or what would you like to
         {isMinimized && (
           <div className="p-4 text-center">
             <div className="text-sm text-gray-600 dark:text-gray-400">
-              AI Travel Guru is ready to help!
+              AI Travel Companion is ready to help!
             </div>
             <Button
               size="sm"
@@ -1136,4 +1148,8 @@ What's on your travel mind today? Where are you headed or what would you like to
       </Card>
     </div>
   );
-}
+});
+
+AITravelGuru.displayName = 'AITravelGuru';
+
+export default AITravelGuru;
