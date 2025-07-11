@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useCity } from "@/contexts/city-context";
 import CitySelector from "@/components/city-selector";
 import CityHero from "@/components/city-hero";
 import HeroSection from "@/components/hero-section";
@@ -26,51 +27,16 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
 import { Menu, User, LogOut, Bot } from "lucide-react";
-import type { City } from "@shared/schema";
 
 export default function Home() {
-  const [selectedCityId, setSelectedCityId] = useState<number>(1); // Default to first city
   const [showAIGuru, setShowAIGuru] = useState(false);
   const { widgets, toggleWidget, isWidgetEnabled } = useWidgetPreferences();
   const { user, isAuthenticated } = useAuth();
-
-  const { data: cities = [] } = useQuery<City[]>({
-    queryKey: ["/api/cities"],
-  });
+  const { selectedCityId, selectedCity, setSelectedCityId, cities } = useCity();
 
   const { data: userPreferences } = useQuery({
     queryKey: ["/api/user/preferences"],
   });
-
-  // Get user's default city for authenticated users
-  const { data: userDefaultCity } = useQuery<{ defaultCity: City | null }>({
-    queryKey: ["/api/user/default-city"],
-    enabled: isAuthenticated,
-    retry: false,
-  });
-
-  // Initialize default city selection based on user preferences or localStorage
-  useEffect(() => {
-    if (isAuthenticated && userDefaultCity?.defaultCity) {
-      setSelectedCityId(userDefaultCity.defaultCity.id);
-    } else if (cities.length > 0) {
-      // For anonymous users, check localStorage
-      const lastSelected = localStorage.getItem("lastSelectedCity");
-      if (lastSelected && cities.find(c => c.id === parseInt(lastSelected))) {
-        setSelectedCityId(parseInt(lastSelected));
-      }
-    }
-  }, [isAuthenticated, userDefaultCity, cities]);
-
-  const handleDefaultCityChange = (cityId: number) => {
-    setSelectedCityId(cityId);
-    if (!isAuthenticated) {
-      // Store in localStorage for anonymous users
-      localStorage.setItem("lastSelectedCity", cityId.toString());
-    }
-  };
-
-  const selectedCity = cities.find((c: City) => c.id === selectedCityId);
 
   // Extract first name from displayName or email
   const getFirstName = () => {
@@ -181,8 +147,8 @@ export default function Home() {
         {/* Default City Selector - Available for all users */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-8">
           <DefaultCitySelector 
-            cities={cities} 
-            onDefaultCityChange={handleDefaultCityChange}
+            cities={cities}
+            onDefaultCityChange={setSelectedCityId}
           />
         </div>
         

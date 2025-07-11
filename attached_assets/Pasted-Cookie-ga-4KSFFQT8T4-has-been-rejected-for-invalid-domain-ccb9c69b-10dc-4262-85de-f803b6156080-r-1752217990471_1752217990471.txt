@@ -1,0 +1,69 @@
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie warnings 7
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. js:751:12
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+=== SETTING UP AUTH LISTENER === 6 index-DmUgDpv-.js:2472:3429
+=== CHECKING REDIRECT RESULT === index-DmUgDpv-.js:2472:664
+Current URL: https://ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run/ index-DmUgDpv-.js:2472:712
+Auth state before getRedirectResult: null index-DmUgDpv-.js:2472:761
+🔥 Auth state changed: User logged out 6 index-DmUgDpv-.js:2472:3495
+Redirect result: null index-DmUgDpv-.js:2472:852
+No redirect result found index-DmUgDpv-.js:2472:1122
+Current auth user after check: null index-DmUgDpv-.js:2472:1162
+Destinations data received: 
+Array [ {…} ]
+index-DmUgDpv-.js:2476:227771
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. gen_204
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+Content-Security-Policy warnings 4
+Partitioned cookie or storage access was provided to “https://www.google.com/recaptcha/api2/aframe” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+aframe:1:501
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+Cleaning up auth listener 4 index-DmUgDpv-.js:2472:3848
+=== SETTING UP AUTH LISTENER === 2 index-DmUgDpv-.js:2472:3429
+🔥 Auth state changed: User logged out 2 index-DmUgDpv-.js:2472:3495
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cleaning up auth listener 2 index-DmUgDpv-.js:2472:3848
+=== SETTING UP AUTH LISTENER === 4 index-DmUgDpv-.js:2472:3429
+🔥 Auth state changed: User logged out 4 index-DmUgDpv-.js:2472:3495
+Destinations data received: 
+Array [ {…} ]
+index-DmUgDpv-.js:2476:227771
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Destinations data received: 
+Array [ {…} ]
+index-DmUgDpv-.js:2476:227771
+Cleaning up auth listener 4 index-DmUgDpv-.js:2472:3848
+=== SETTING UP AUTH LISTENER === 2 index-DmUgDpv-.js:2472:3429
+🔥 Auth state changed: User logged out 2 index-DmUgDpv-.js:2472:3495
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cleaning up auth listener 2 index-DmUgDpv-.js:2472:3848
+=== SETTING UP AUTH LISTENER === 4 index-DmUgDpv-.js:2472:3429
+🔥 Auth state changed: User logged out 4 index-DmUgDpv-.js:2472:3495
+Destinations data received: 
+Array [ {…} ]
+index-DmUgDpv-.js:2476:227771
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. ccb9c69b-10dc-4262-85de-f803b6156080.riker.prod.repl.run
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+Destinations data received: 
+Array [ {…} ]
+index-DmUgDpv-.js:2476:227771
+Destinations data received: 
+Array [ {…} ]
+index-DmUgDpv-.js:2476:227771
+
+​
+
