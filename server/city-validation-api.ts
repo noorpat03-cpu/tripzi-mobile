@@ -1,20 +1,8 @@
-interface GooglePlacesResponse {
-  candidates: Array<{
-    formatted_address: string;
-    geometry: {
-      location: {
-        lat: number;
-        lng: number;
-      };
-    };
-    name: string;
-    place_id: string;
-    types: string[];
-  }>;
-  status: string;
-}
+// Updated to use provider system instead of Google Places API
+import { geocodingManager, type GeocodingResult } from './providers/geocoding';
 
-interface CityValidationResult {
+// Re-export the interface for backward compatibility
+export interface CityValidationResult {
   isValid: boolean;
   suggestedData?: {
     name: string;
@@ -43,69 +31,39 @@ function normalizeCountryName(country: string): string {
   return countryMappings[country] || country;
 }
 
-export async function validateCityWithGooglePlaces(cityName: string, country?: string): Promise<CityValidationResult> {
-  const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+// Updated function name for clarity and provider system usage
+export async function validateCityWithProviders(cityName: string, country?: string): Promise<CityValidationResult> {
+  console.log(`[CityValidation] Validating city: ${cityName}${country ? ', ' + country : ''}`);
   
-  if (!apiKey) {
-    return {
-      isValid: false,
-      error: "Google Places API key not configured"
-    };
-  }
-
   try {
-    const query = country ? `${cityName}, ${country}` : cityName;
-    const url = `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(query)}&inputtype=textquery&fields=formatted_address,geometry,name,place_id,types&language=en&key=${apiKey}`;
+    const result: GeocodingResult = await geocodingManager.validateCity(cityName, country);
     
-    const response = await fetch(url);
-    const data: GooglePlacesResponse = await response.json();
-
-    if (data.status !== 'OK' || !data.candidates || data.candidates.length === 0) {
-      return {
-        isValid: false,
-        error: "City not found in Google Places database"
-      };
-    }
-
-    const candidate = data.candidates[0];
-    
-    // Check if it's actually a city/locality
-    const cityTypes = ['locality', 'administrative_area_level_1', 'administrative_area_level_2', 'political'];
-    const hasValidType = candidate.types.some(type => cityTypes.includes(type));
-    
-    if (!hasValidType) {
-      return {
-        isValid: false,
-        error: "Location is not recognized as a city"
-      };
-    }
-
-    // Extract country from formatted address
-    const addressParts = candidate.formatted_address.split(', ');
-    const extractedCountry = addressParts[addressParts.length - 1];
-    
-    // Normalize country names for consistency
-    const normalizedCountry = normalizeCountryName(extractedCountry);
-
-    return {
-      isValid: true,
-      suggestedData: {
-        name: candidate.name,
-        country: normalizedCountry,
-        latitude: candidate.geometry.location.lat,
-        longitude: candidate.geometry.location.lng,
-        formattedAddress: candidate.formatted_address
-      }
+    // Convert provider result to our expected format
+    const validationResult: CityValidationResult = {
+      isValid: result.isValid,
+      suggestedData: result.suggestedData,
+      error: result.error
     };
+
+    if (validationResult.isValid) {
+      console.log(`[CityValidation] Successfully validated: ${validationResult.suggestedData?.name}, ${validationResult.suggestedData?.country}`);
+    } else {
+      console.log(`[CityValidation] Validation failed: ${validationResult.error}`);
+    }
+
+    return validationResult;
 
   } catch (error) {
-    console.error('Error validating city with Google Places:', error);
+    console.error('[CityValidation] Unexpected error during validation:', error);
     return {
       isValid: false,
-      error: "Failed to validate city"
+      error: "An unexpected error occurred during city validation"
     };
   }
 }
+
+// Backward compatibility alias
+export const validateCityWithGooglePlaces = validateCityWithProviders;
 
 export function getTimezoneFromCoordinates(latitude: number, longitude: number): string {
   // Simple timezone mapping based on longitude

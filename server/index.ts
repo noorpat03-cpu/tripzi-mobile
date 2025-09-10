@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { authenticDailyMarketingReporter } from "./authentic-daily-report";
 import { marketingDailyAutomation } from "./marketing-daily-automation";
 import { systemMonitor } from "./system-monitor";
+import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 
 const app = express();
 app.use(express.json());
@@ -77,5 +78,19 @@ app.use((req, res, next) => {
     // Start marketing progress automation
     marketingDailyAutomation.startDailyReporting();
     log('Marketing progress automation activated');
+    
+    // Initialize and validate provider system
+    setTimeout(() => {
+      log('\n=== Provider System Validation ===');
+      logProviderStatus();
+      
+      const recommendations = getSetupRecommendations();
+      if (recommendations.length > 0) {
+        log('📋 Setup Recommendations:');
+        recommendations.forEach(rec => log(`   • ${rec}`));
+      }
+      
+      log('=== Provider System Ready ===\n');
+    }, 1000); // Delay to ensure clean logging after other startup messages
   });
 })();
