@@ -266,7 +266,7 @@ export default function TravelInsightsDashboard({ selectedCityId }: TravelInsigh
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {destinations
+                  {(Array.isArray(destinations) ? destinations : [])
                     .sort((a, b) => b.rating - a.rating)
                     .slice(0, 5)
                     .map((destination, index) => (

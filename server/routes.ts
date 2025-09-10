@@ -1,5 +1,18 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+
+// Extended user type for authenticated requests
+interface AuthenticatedUser {
+  claims: {
+    sub: string;
+    email: string;
+    exp: number;
+    [key: string]: any;
+  };
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+}
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema } from "@shared/schema";
@@ -349,16 +362,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get city info
       const city = await storage.getCityById(cityId);
       if (!city) {
-        return res.status(404).json({ message: "City not found" });
+        return res.json([]); // Return empty array instead of error object
       }
 
       // Fetch fresh destination data from Google Places API
       const destinations = await fetchDestinationsForCity(city.name, cityId);
       
-      res.json(destinations);
+      // Always ensure we return an array
+      res.json(Array.isArray(destinations) ? destinations : []);
     } catch (error) {
       console.error('Destinations API error:', error);
-      res.status(500).json({ message: "Failed to fetch destinations" });
+      // Return empty array instead of error object to prevent frontend crashes
+      res.json([]);
     }
   });
 
@@ -371,16 +386,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get city info
       const city = await storage.getCityById(cityId);
       if (!city) {
-        return res.status(404).json({ message: "City not found" });
+        return res.json([]); // Return empty array instead of error object
       }
 
       // Fetch real-time restaurant data from Google Places API
-      const restaurants = await fetchRestaurantsForCity(city.name, cityId, cuisine);
+      const restaurants = await fetchRestaurantsForCity(city.name, cityId, { lat: city.latitude, lng: city.longitude }, cuisine);
 
-      res.json(restaurants);
+      // Always ensure we return an array
+      res.json(Array.isArray(restaurants) ? restaurants : []);
     } catch (error) {
       console.error('Restaurants API error:', error);
-      res.status(500).json({ message: "Failed to fetch restaurants" });
+      // Return empty array instead of error object to prevent frontend crashes
+      res.json([]);
     }
   });
 
@@ -520,7 +537,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check authentication for feature gating
       if (req.isAuthenticated && req.isAuthenticated()) {
-        const userId = req.user?.claims?.sub;
+        const userId = (req.user as AuthenticatedUser)?.claims?.sub;
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
         
         if (!canUseAI.allowed) {
@@ -594,7 +611,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/subscription/upgrade", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as AuthenticatedUser)?.claims?.sub;
       const { plan } = req.body;
       
       if (!plan || !['traveler', 'pro'].includes(plan)) {
@@ -616,7 +633,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/auth/subscription/limits", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = (req.user as AuthenticatedUser)?.claims?.sub;
       const limits = await subscriptionService.getUserLimits(userId);
       res.json(limits);
     } catch (error) {
@@ -634,7 +651,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check authentication for feature gating
       if (req.isAuthenticated && req.isAuthenticated()) {
-        const userId = req.user?.claims?.sub;
+        const userId = (req.user as AuthenticatedUser)?.claims?.sub;
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
         
         if (!canUseAI.allowed) {
@@ -763,7 +780,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userAgent,
         referrer,
         timestamp: new Date().toISOString(),
-        userId: req.user?.claims?.sub || 'anonymous'
+        userId: (req.user as AuthenticatedUser)?.claims?.sub || 'anonymous'
       };
       
       res.json({ 
@@ -941,7 +958,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             flightNumber: 'TK 80',
             departure: { airport: 'SFO', time: '6:45 PM PDT' },
             arrival: { airport: 'IST', time: '5:45 PM GMT+3' }
-          },
+          } as Record<string, any>,
           status: 'confirmed'
         });
         savedBookings.push(flight1);
@@ -964,7 +981,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             flightNumber: 'TK 708',
             departure: { airport: 'IST', time: '9:10 PM GMT+3' },
             arrival: { airport: 'KHI', time: '1:30 AM PKT' }
-          },
+          } as Record<string, any>,
           status: 'confirmed'
         });
         savedBookings.push(flight2);
@@ -986,7 +1003,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             address: 'Jewel of the Creek, Port Saeed, P.O. Box 25113 Dubai United Arab Emirates',
             checkInTime: '3:00 PM',
             propertyType: 'Hotel'
-          },
+          } as Record<string, any>,
           status: 'confirmed'
         });
         savedBookings.push(hotel1);
@@ -1008,7 +1025,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             address: "Za'abeel - Al Kifaf - Dubai - United Arab Emirates",
             checkInTime: '3:00 PM',
             propertyType: 'Airbnb'
-          },
+          } as Record<string, any>,
           status: 'confirmed'
         });
         savedBookings.push(hotel2);
@@ -1931,13 +1948,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isAuthenticated: req.isAuthenticated ? req.isAuthenticated() : false,
         userExists: !!req.user,
         userStructure: req.user ? Object.keys(req.user) : null,
-        userEmail: req.user?.email || req.user?.claims?.email || null,
+        userEmail: (req.user as AuthenticatedUser)?.claims?.email || null,
         fullUser: req.user // For debugging - remove in production
       };
       
       res.json(authStatus);
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 

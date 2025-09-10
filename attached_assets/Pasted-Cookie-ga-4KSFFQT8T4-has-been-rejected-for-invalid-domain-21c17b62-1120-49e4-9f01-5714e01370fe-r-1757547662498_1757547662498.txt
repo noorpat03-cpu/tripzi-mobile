@@ -1,0 +1,60 @@
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Cookie warnings 3
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. js:766:12
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+=== SETTING UP AUTH LISTENER === 6 index-DF66b7TI.js:2472:3429
+=== CHECKING REDIRECT RESULT === index-DF66b7TI.js:2472:664
+Current URL: https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/ index-DF66b7TI.js:2472:712
+Auth state before getRedirectResult: null index-DF66b7TI.js:2472:761
+=== SETTING UP AUTH LISTENER === index-DF66b7TI.js:2472:3429
+🔥 Auth state changed: User logged out 7 index-DF66b7TI.js:2472:3495
+Redirect result: null index-DF66b7TI.js:2472:852
+No redirect result found index-DF66b7TI.js:2472:1122
+Current auth user after check: null index-DF66b7TI.js:2472:1162
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. gen_204
+Destinations data received: 
+Object { message: "Failed to fetch destinations" }
+index-DF66b7TI.js:2476:228417
+TypeError: o.slice is not a function
+    zte https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:2476
+    Nb https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:38
+    S2 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    UP https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    FP https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    H9 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    K0 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    M2 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    K4 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    fc https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:38
+    ws https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+index-DF66b7TI.js:40:161
+Uncaught TypeError: o.slice is not a function
+    zte https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:2476
+    Nb https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:38
+    S2 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    UP https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    FP https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    H9 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    K0 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    M2 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    K4 https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+    fc https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:38
+    ws https://21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run/assets/index-DF66b7TI.js:40
+index-DF66b7TI.js:2476:230189
+Cleaning up auth listener 7 index-DF66b7TI.js:2472:3848
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+Content-Security-Policy warnings 4
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Cookie “_ga” has been rejected for invalid domain. 21c17b62-1120-49e4-9f01-5714e01370fe.riker.prod.repl.run
+Partitioned cookie or storage access was provided to “https://www.google.com/recaptcha/api2/aframe” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+aframe:1:501
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+
+​
+

@@ -67,7 +67,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
           <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">
-            {tw('topDestinations')} {showAll && destinations && `(${destinations.length} total)`}
+            {tw('topDestinations')} {showAll && Array.isArray(destinations) && `(${destinations.length} total)`}
           </h3>
           <Button 
             variant="link" 
@@ -79,7 +79,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
         </div>
         
         <div className={`${showAll ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6' : 'flex space-x-4 sm:space-x-6 overflow-x-auto scroll-container pb-4'}`}>
-          {(showAll ? destinations : destinations?.slice(0, 10))?.map((destination: Destination, index: number) => (
+          {(Array.isArray(destinations) ? (showAll ? destinations : destinations.slice(0, 10)) : [])?.map((destination: Destination, index: number) => (
             <Card 
               key={destination.placeId || destination.id || `dest-${index}`} 
               className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group"

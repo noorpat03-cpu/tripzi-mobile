@@ -66,21 +66,44 @@ export default function ComprehensiveTripPlanner({ selectedCityId }: Comprehensi
   const handleCreateItinerary = () => {
     if (!city || !tripTitle.trim()) return;
 
-    const selectedDestinations = destinations.slice(0, Math.min(duration * 2, destinations.length));
-    const selectedRestaurants = restaurants.slice(0, Math.min(duration, restaurants.length));
+    const selectedDestinations = (Array.isArray(destinations) ? destinations : []).slice(0, Math.min(duration * 2, (Array.isArray(destinations) ? destinations.length : 0)));
+    const selectedRestaurants = (Array.isArray(restaurants) ? restaurants : []).slice(0, Math.min(duration, (Array.isArray(restaurants) ? restaurants.length : 0)));
+
+    // Create proper activity objects for the itinerary
+    const activities = [
+      ...selectedDestinations.map((dest, index) => ({
+        day: Math.floor(index / 2) + 1,
+        time: index % 2 === 0 ? "10:00 AM" : "2:00 PM",
+        title: dest.name,
+        description: dest.description,
+        duration: dest.estimatedDuration,
+        cost: dest.cost,
+        type: "destination" as const,
+        itemId: dest.id
+      })),
+      ...selectedRestaurants.map((rest, index) => ({
+        day: index + 1,
+        time: "7:00 PM",
+        title: rest.name,
+        description: rest.description,
+        duration: rest.estimatedTime,
+        cost: rest.priceLevel,
+        type: "restaurant" as const,
+        itemId: rest.id
+      }))
+    ];
+
+    const startDate = new Date().toISOString().split('T')[0];
+    const endDate = new Date(Date.now() + duration * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
     const itinerary: InsertItinerary = {
       userId: "anonymous",
       cityId: selectedCityId,
       title: tripTitle,
-      description: tripDescription || `${duration}-day trip to ${city.name}`,
-      duration,
-      activities: [
-        ...selectedDestinations.map(dest => dest.name),
-        ...selectedRestaurants.map(rest => rest.name)
-      ],
-      estimatedCost: budget,
-      createdAt: new Date(),
+      startDate,
+      endDate,
+      totalCost: `${budget} ${city.currency}`,
+      activities
     };
 
     createItineraryMutation.mutate(itinerary);
@@ -285,7 +308,7 @@ export default function ComprehensiveTripPlanner({ selectedCityId }: Comprehensi
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {restaurants.slice(0, 6).map((restaurant) => (
+                  {(Array.isArray(restaurants) ? restaurants : []).slice(0, 6).map((restaurant) => (
                     <Card key={restaurant.id} className="bg-netflix-gray border-gray-600">
                       <CardContent className="p-4">
                         <img
@@ -344,15 +367,15 @@ export default function ComprehensiveTripPlanner({ selectedCityId }: Comprehensi
                         <div className="flex justify-between items-start">
                           <div className="flex-1">
                             <h4 className="font-semibold text-white mb-2">{itinerary.title}</h4>
-                            <p className="text-sm text-gray-400 mb-3">{itinerary.description}</p>
+                            <p className="text-sm text-gray-400 mb-3">Trip from {itinerary.startDate} to {itinerary.endDate}</p>
                             <div className="flex items-center space-x-4 text-xs text-gray-400">
                               <span className="flex items-center">
                                 <Clock className="h-3 w-3 mr-1" />
-                                {itinerary.duration} days
+                                {Math.ceil((new Date(itinerary.endDate).getTime() - new Date(itinerary.startDate).getTime()) / (1000 * 60 * 60 * 24))} days
                               </span>
                               <span className="flex items-center">
                                 <DollarSign className="h-3 w-3 mr-1" />
-                                {itinerary.estimatedCost} {city.currency}
+                                {itinerary.totalCost}
                               </span>
                               <span className="flex items-center">
                                 <MapPin className="h-3 w-3 mr-1" />
