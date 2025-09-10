@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import AITravelGuru from "@/components/ai-travel-guru";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
 import { AutoAdSense } from "@/components/conditional-adsense";
+import SEOHead from "@/components/seo-head";
 
 import PurviceLogo from "@/components/purvice-logo";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ export default function AITravelAgent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+      <SEOHead />
 
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-blue-900/30 to-green-900/30 border-b border-blue-800/30">

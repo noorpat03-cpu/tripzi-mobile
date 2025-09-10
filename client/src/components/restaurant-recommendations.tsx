@@ -72,12 +72,13 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
             {cuisineTypes.map((type) => (
               <Button
                 key={type}
+                data-testid={`button-cuisine-${type}`}
                 onClick={() => setSelectedCuisine(type)}
                 variant={selectedCuisine === type ? "default" : "outline"}
                 className={
                   selectedCuisine === type 
-                    ? "bg-red-600 hover:bg-red-700 text-xs sm:text-sm" 
-                    : "bg-card hover:bg-gray-600 border-gray-600 text-xs sm:text-sm"
+                    ? "bg-red-600 hover:bg-red-700 text-xs sm:text-sm min-h-[44px] px-3 sm:px-4" 
+                    : "bg-card hover:bg-gray-600 border-gray-600 text-xs sm:text-sm min-h-[44px] px-3 sm:px-4"
                 }
                 size="sm"
               >
@@ -105,14 +106,16 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
             {restaurants?.map((restaurant: Restaurant, index: number) => (
               <Card 
                 key={restaurant.id || `restaurant-${index}`} 
-                className="netflix-card bg-card border-gray-600 cursor-pointer hover:border-red-600 transition-colors group"
+                data-testid={`card-restaurant-${restaurant.id || index}`}
+                className="netflix-card bg-card border-gray-600 cursor-pointer hover:border-red-600 transition-colors group min-h-[280px] sm:min-h-[300px]"
                 onClick={() => setSelectedRestaurant(restaurant)}
               >
                 <div className="relative">
                   <img 
                     src={restaurant.imageUrl} 
                     alt={restaurant.name}
-                    className="w-full h-48 object-cover"
+                    data-testid={`img-restaurant-${restaurant.id || index}`}
+                    className="w-full h-40 sm:h-48 object-cover"
                   />
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
                     <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
@@ -123,11 +126,17 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 </div>
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between mb-2">
-                    <h4 className="text-lg font-semibold flex-1">{restaurant.name}</h4>
+                    <h4 
+                      className="text-base sm:text-lg font-semibold flex-1 min-h-[44px] flex items-center" 
+                      data-testid={`text-restaurant-name-${restaurant.id || index}`}
+                    >
+                      {restaurant.name}
+                    </h4>
                     <Button
+                      data-testid={`button-external-${restaurant.id || index}`}
                       variant="ghost"
                       size="sm"
-                      className="ml-2 p-1 h-auto opacity-70 hover:opacity-100"
+                      className="ml-2 p-2 min-h-[44px] min-w-[44px] opacity-70 hover:opacity-100 flex-shrink-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         const searchQuery = encodeURIComponent(`${restaurant.name} restaurant`);
@@ -172,10 +181,11 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                   {selectedRestaurant?.name}
                 </DialogTitle>
                 <Button
+                  data-testid="button-close-modal"
                   variant="ghost"
                   size="sm"
                   onClick={() => setSelectedRestaurant(null)}
-                  className="text-gray-400 hover:text-white"
+                  className="text-gray-400 hover:text-white min-h-[44px] min-w-[44px] p-2"
                 >
                   <X className="h-5 w-5" />
                 </Button>
@@ -281,22 +291,24 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button 
+                    data-testid="button-view-menu"
                     onClick={() => {
                       const searchQuery = encodeURIComponent(`${selectedRestaurant.name} restaurant menu`);
                       window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
                     }}
-                    className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white min-h-[48px]"
                   >
                     <ExternalLink className="mr-2 h-4 w-4" />
                     View Menu & Hours
                   </Button>
                   <Button 
+                    data-testid="button-read-reviews"
                     variant="outline"
                     onClick={() => {
                       const searchQuery = encodeURIComponent(`${selectedRestaurant.name} restaurant reviews`);
                       window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
                     }}
-                    className="flex-1 border-gray-600 text-white hover:bg-gray-800"
+                    className="flex-1 border-gray-600 text-white hover:bg-gray-800 min-h-[48px]"
                   >
                     Read Reviews
                   </Button>

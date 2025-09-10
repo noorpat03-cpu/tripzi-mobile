@@ -6,6 +6,7 @@ import SmartNavigation from "@/components/smart-navigation";
 import TravelInsightsDashboard from "@/components/travel-insights-dashboard";
 import ComprehensiveTripPlanner from "@/components/comprehensive-trip-planner";
 import { SupportAIAgent } from "@/components/support-ai-agent";
+import SEOHead from "@/components/seo-head";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,7 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-netflix-black text-text-primary">
+      <SEOHead />
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-4">

@@ -90,15 +90,17 @@ export default function CityDiscovery({ onCitySelect, selectedCityId }: CityDisc
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
+            data-testid="input-search-cities"
             placeholder="Search cities or countries..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-card border-gray-600 text-white placeholder-gray-400"
+            className="pl-10 bg-card border-gray-600 text-white placeholder-gray-400 min-h-[48px] text-base"
           />
         </div>
         <Button
+          data-testid="button-add-city"
           onClick={() => setShowAddCity(!showAddCity)}
-          className="bg-red-600 hover:bg-red-700 text-white"
+          className="bg-red-600 hover:bg-red-700 text-white min-h-[48px] px-4"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add City
@@ -112,30 +114,34 @@ export default function CityDiscovery({ onCitySelect, selectedCityId }: CityDisc
             <h3 className="text-lg font-semibold mb-4 text-white">Add New City</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
+                data-testid="input-new-city-name"
                 placeholder="City name"
                 value={newCityName}
                 onChange={(e) => setNewCityName(e.target.value)}
-                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400"
+                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400 min-h-[48px] text-base"
               />
               <Input
+                data-testid="input-new-country-name"
                 placeholder="Country name"
                 value={newCountryName}
                 onChange={(e) => setNewCountryName(e.target.value)}
-                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400"
+                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400 min-h-[48px] text-base"
               />
             </div>
             <div className="flex gap-2 mt-4">
               <Button
+                data-testid="button-submit-city"
                 onClick={handleAddCity}
                 disabled={addCityMutation.isPending || !newCityName.trim() || !newCountryName.trim()}
-                className="bg-green-600 hover:bg-green-700 text-white"
+                className="bg-green-600 hover:bg-green-700 text-white min-h-[48px] px-4"
               >
                 {addCityMutation.isPending ? "Adding..." : "Add City"}
               </Button>
               <Button
+                data-testid="button-cancel-add-city"
                 onClick={() => setShowAddCity(false)}
                 variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                className="border-gray-600 text-gray-300 hover:bg-gray-700 min-h-[48px] px-4"
               >
                 Cancel
               </Button>
@@ -209,7 +215,8 @@ interface CityCardProps {
 function CityCard({ city, isSelected, onClick }: CityCardProps) {
   return (
     <Card
-      className={`netflix-card cursor-pointer transition-all duration-200 ${
+      data-testid={`card-city-${city.id}`}
+      className={`netflix-card cursor-pointer transition-all duration-200 min-h-[120px] ${
         isSelected 
           ? "border-red-500 bg-red-900/20" 
           : "bg-card border-gray-600 hover:border-red-600"
@@ -219,8 +226,16 @@ function CityCard({ city, isSelected, onClick }: CityCardProps) {
       <CardContent className="p-4">
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-white mb-1">{city.name}</h3>
-            <p className="text-gray-400 text-sm flex items-center">
+            <h3 
+              className="text-base sm:text-lg font-semibold text-white mb-1" 
+              data-testid={`text-city-name-${city.id}`}
+            >
+              {city.name}
+            </h3>
+            <p 
+              className="text-gray-400 text-sm flex items-center" 
+              data-testid={`text-city-country-${city.id}`}
+            >
               <MapPin className="h-3 w-3 mr-1" />
               {city.country}
             </p>

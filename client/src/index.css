@@ -150,6 +150,86 @@
     @apply text-3xl font-bold mb-8 text-foreground;
   }
 
+  /* CLS Prevention - Reserve space for dynamic content */
+  .skeleton-container {
+    min-height: 120px;
+  }
+  
+  .restaurant-card-container {
+    min-height: 280px;
+    @apply sm:min-h-[300px];
+  }
+  
+  .city-card-container {
+    min-height: 120px;
+  }
+  
+  .info-card-container {
+    min-height: 72px;
+  }
+  
+  /* Enhanced touch interactions for mobile */
+  @media (hover: none) and (pointer: coarse) {
+    .touch-target {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 12px;
+    }
+    
+    .button-touch-target {
+      min-height: 48px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    
+    .input-touch-target {
+      min-height: 48px;
+      font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    /* Improve tap highlighting */
+    * {
+      -webkit-tap-highlight-color: rgba(229, 9, 20, 0.2);
+      -webkit-touch-callout: none;
+    }
+    
+    /* Allow text selection where needed */
+    input, textarea, [contenteditable] {
+      -webkit-user-select: text;
+      -khtml-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  /* Focus indicators for accessibility */
+  .focus-visible {
+    outline: 2px solid hsl(var(--netflix-red));
+    outline-offset: 2px;
+  }
+  
+  /* Loading shimmer effect */
+  .shimmer {
+    background: linear-gradient(90deg, 
+      hsl(var(--muted)) 25%, 
+      hsl(var(--muted-foreground)) 50%, 
+      hsl(var(--muted)) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+  
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
   /* Mobile-first responsive utilities */
   .mobile-grid {
     @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6;
