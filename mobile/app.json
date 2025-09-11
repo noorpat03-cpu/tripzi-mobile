@@ -3,6 +3,8 @@
     "name": "Purvice - AI Travel Companion",
     "slug": "purvice-travel",
     "version": "1.0.0",
+    "description": "Your intelligent AI travel companion for discovering destinations, planning trips, and getting personalized travel recommendations worldwide.",
+    "keywords": ["travel", "ai", "destinations", "trip planning", "weather", "restaurants", "tourism"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -16,8 +18,12 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.purvice.travel",
-      "buildNumber": "1.0.0",
+      "bundleIdentifier": "com.purvice.app",
+      "buildNumber": "1",
+      "appStoreUrl": "https://apps.apple.com/app/purvice-ai-travel-companion/id123456789",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Purvice uses your location to provide personalized travel recommendations and local insights.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Purvice uses your location to provide personalized travel recommendations and local insights.",
@@ -32,8 +38,10 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1e40af"
       },
-      "package": "com.purvice.travel",
+      "package": "com.purvice.app",
       "versionCode": 1,
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.purvice.app",
+      "allowBackup": false,
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -75,7 +83,9 @@
       },
       "eas": {
         "projectId": "purvice-travel-app"
-      }
+      },
+      "API_BASE_URL": "https://purvice.com",
+      "ENVIRONMENT": "production"
     }
   }
 }
