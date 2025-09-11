@@ -78,7 +78,7 @@ export default function Explore() {
             {/* Smart Navigation */}
             <SmartNavigation 
               selectedCityId={selectedCityId} 
-              onCityChange={setSelectedCityId} 
+              onCityChange={setSelectedCityId}
             />
 
             {/* View Selector */}
