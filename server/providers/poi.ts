@@ -96,7 +96,7 @@ let mapboxPOIInstance: MapboxPOIProvider | null = null;
 // Mapbox POI Provider (Primary)
 export class MapboxPOIProvider implements POIProvider {
   private apiKey: string;
-  private baseUrl = 'https://api.mapbox.com/geocoding/v5/mapbox.places';
+  private baseUrl = 'https://api.mapbox.com/search/searchbox/v1';
   private unsplashApiKey: string;
   // In-memory cache for Unsplash images with 24h TTL
   private unsplashImageCache = new Map<string, {
@@ -250,50 +250,95 @@ export class MapboxPOIProvider implements POIProvider {
         console.log(`[${this.getName()}] Found coordinates for ${cityName}:`, searchCoords);
       }
 
-      // Multiple search strategies for better coverage
+      // Search Box API strategies for POI discovery
       const searchStrategies = [
-        // Strategy 1: Proximity search around city center
-        ...(searchCoords ? [`${searchCoords.lng},${searchCoords.lat}`] : []),
-        // Strategy 2: Text-based search
-        `${cityName} attractions`,
-        `${cityName} landmarks`,
-        `${cityName} museums`,
-        `${cityName} parks`
+        // Strategy 1: Category search for tourist attractions
+        'tourist_attraction',
+        'museum',
+        'amusement_park',
+        'park',
+        'landmark'
       ];
-
-      const attractionTypes = ['poi']; // Only 'poi' is valid for Mapbox Geocoding API
       
-      for (const strategy of searchStrategies) {
-        for (const category of attractionTypes) {
-          // Add proximity parameter when using coordinates for better local results
-          const proximityParam = searchCoords && !strategy.includes(',') ? `&proximity=${searchCoords.lng},${searchCoords.lat}` : '';
-          const url = `${this.baseUrl}/${encodeURIComponent(strategy)}.json?access_token=${this.apiKey}&types=${category}&limit=25&language=en${proximityParam}`;
-          console.log(`[${this.getName()}] Searching with strategy "${strategy}" and category "${category}"`);
+      // Use Suggest + Retrieve flow instead of category endpoint
+      const queries = [
+        'tourist attractions',
+        'museums', 
+        'parks',
+        'landmarks',
+        'temples',
+        'monuments'
+      ];
+      
+      for (const query of queries) {
+        // Generate session token for this search group
+        const sessionToken = this.generateSessionToken();
+        
+        // Use correct Search Box API suggest endpoint with strict location filtering
+        if (!searchCoords) {
+          console.warn(`[${this.getName()}] No coordinates for ${cityName}, skipping ${query} search`);
+          continue;
+        }
+        
+        const proximity = `${searchCoords.lng},${searchCoords.lat}`;
+        
+        // Create bounding box for hard spatial constraint (≈100km radius - increased for large metro areas)
+        const kmRadius = 100;
+        const latDelta = kmRadius / 110.574; // degrees per km latitude
+        const lonDelta = kmRadius / (111.32 * Math.cos(searchCoords.lat * Math.PI / 180)); // longitude varies by latitude
+        
+        const bbox = `${(searchCoords.lng - lonDelta).toFixed(6)},${(searchCoords.lat - latDelta).toFixed(6)},${(searchCoords.lng + lonDelta).toFixed(6)},${(searchCoords.lat + latDelta).toFixed(6)}`;
+        
+        const url = `${this.baseUrl}/suggest?q=${encodeURIComponent(query)}&types=poi&proximity=${proximity}&bbox=${bbox}&limit=10&session_token=${sessionToken}&language=en&access_token=${this.apiKey}`;
+        console.log(`[${this.getName()}] Searching "${query}" near ${cityName} (bbox: ${bbox})`);
+        
+        try {
+          const response = await fetch(url);
           
-          try {
-            const response = await fetch(url);
-            const data = await response.json();
-            console.log(`[${this.getName()}] API response for ${strategy}/${category}:`, data.features?.length || 0, 'features');
+          // Add proper error handling
+          if (!response.ok) {
+            const errorBody = await response.text();
+            console.error(`[${this.getName()}] API error ${response.status}: ${errorBody}`);
+            continue;
+          }
+          
+          const data = await response.json();
+          console.log(`[${this.getName()}] API response for "${query}":`, data.suggestions?.length || 0, 'results');
 
-            if (data.features && data.features.length > 0) {
-              for (const feature of data.features) {
+          if (data.suggestions && data.suggestions.length > 0) {
+            // Get full place details using retrieve endpoint
+            const mapboxIds = data.suggestions.slice(0, 10).map((s: any) => s.mapbox_id).filter(Boolean);
+            console.log(`[${this.getName()}] Got mapbox_ids:`, mapboxIds.slice(0, 3)); // Log first 3 IDs for debugging
+            if (mapboxIds.length > 0) {
+              const fullDetails = await this.retrievePlaceDetails(mapboxIds, sessionToken);
+              
+              for (const feature of fullDetails) {
+                console.log(`[${this.getName()}] Processing feature:`, feature.properties?.name || 'Unknown');
+                
                 // Check relevance to city
                 const isRelevant = this.isFeatureRelevantToCity(feature, cityName, searchCoords);
+                console.log(`[${this.getName()}] Feature "${feature.properties?.name}" relevant to ${cityName}:`, isRelevant);
                 
                 if (isRelevant) {
                   const destination = await this.createDestinationFromFeature(feature, cityName, cityId);
+                  console.log(`[${this.getName()}] Created destination for "${feature.properties?.name}":`, !!destination);
                   if (destination) {
                     destinations.push(destination);
                     console.log(`[${this.getName()}] Added destination: ${destination.name}`);
                   }
+                } else {
+                  console.log(`[${this.getName()}] Skipping irrelevant feature: ${feature.properties?.name}`);
                 }
               }
             }
-          } catch (searchError) {
-            console.warn(`[${this.getName()}] Search failed for ${strategy}/${category}:`, searchError);
-            continue;
           }
+        } catch (searchError) {
+          console.warn(`[${this.getName()}] Search failed for "${query}":`, searchError);
+          continue;
         }
+        
+        // Add small delay to prevent rate limiting
+        await new Promise(resolve => setTimeout(resolve, 200));
         
         // If we have good results, no need to try all strategies
         if (destinations.length >= 8) break;
@@ -359,33 +404,66 @@ export class MapboxPOIProvider implements POIProvider {
         console.log(`[${this.getName()}] Found coordinates for ${cityName}:`, searchCoords);
       }
 
-      // Multiple search strategies for restaurants
-      const searchStrategies = [
-        // Strategy 1: Proximity search around city center
-        ...(searchCoords ? [`${searchCoords.lng},${searchCoords.lat}`] : []),
-        // Strategy 2: Text-based searches for different cuisine types
-        `${cityName} restaurants`,
-        `${cityName} local food`,
-        `${cityName} dining`,
-        `${cityName} cafes`
+      // Search Box API strategies for restaurant discovery
+      const restaurantCategories = [
+        'restaurant',
+        'food',
+        'cafe',
+        'bar'
       ];
-
-      const restaurantTypes = ['poi']; // Only 'poi' is valid for Mapbox Geocoding API
       
-      for (const strategy of searchStrategies) {
-        for (const category of restaurantTypes) {
-          // Add proximity parameter when using coordinates for better local results  
-          const proximityParam = searchCoords && !strategy.includes(',') ? `&proximity=${searchCoords.lng},${searchCoords.lat}` : '';
-          const url = `${this.baseUrl}/${encodeURIComponent(strategy)}.json?access_token=${this.apiKey}&types=${category}&limit=25&language=en${proximityParam}`;
-          console.log(`[${this.getName()}] Searching restaurants with strategy "${strategy}" and category "${category}"`);
+      // Use Suggest + Retrieve flow for restaurants
+      const queries = [
+        'restaurants',
+        'cafes', 
+        'bars',
+        'local food',
+        'dining'
+      ];
+      
+      for (const query of queries) {
+        // Generate session token for this search group
+        const sessionToken = this.generateSessionToken();
+        
+        // Use correct Search Box API suggest endpoint with strict location filtering
+        if (!searchCoords) {
+          console.warn(`[${this.getName()}] No coordinates for ${cityName}, skipping ${query} restaurant search`);
+          continue;
+        }
+        
+        const proximity = `${searchCoords.lng},${searchCoords.lat}`;
+        
+        // Create bounding box for hard spatial constraint (≈100km radius - increased for large metro areas)
+        const kmRadius = 100;
+        const latDelta = kmRadius / 110.574; // degrees per km latitude
+        const lonDelta = kmRadius / (111.32 * Math.cos(searchCoords.lat * Math.PI / 180)); // longitude varies by latitude
+        
+        const bbox = `${(searchCoords.lng - lonDelta).toFixed(6)},${(searchCoords.lat - latDelta).toFixed(6)},${(searchCoords.lng + lonDelta).toFixed(6)},${(searchCoords.lat + latDelta).toFixed(6)}`;
+        
+        const url = `${this.baseUrl}/suggest?q=${encodeURIComponent(query)}&types=poi&proximity=${proximity}&bbox=${bbox}&limit=10&session_token=${sessionToken}&language=en&access_token=${this.apiKey}`;
+        console.log(`[${this.getName()}] Searching "${query}" for restaurants (bbox: ${bbox})`);
+        
+        try {
+          const response = await fetch(url);
           
-          try {
-            const response = await fetch(url);
-            const data = await response.json();
-            console.log(`[${this.getName()}] Restaurant API response for ${strategy}/${category}:`, data.features?.length || 0, 'features');
+          // Add proper error handling
+          if (!response.ok) {
+            const errorBody = await response.text();
+            console.error(`[${this.getName()}] API error ${response.status}: ${errorBody}`);
+            continue;
+          }
+          
+          const data = await response.json();
+          console.log(`[${this.getName()}] Restaurant API response for "${query}":`, data.suggestions?.length || 0, 'results');
 
-            if (data.features && data.features.length > 0) {
-              for (const feature of data.features) {
+          if (data.suggestions && data.suggestions.length > 0) {
+            // Get full place details using retrieve endpoint
+            const mapboxIds = data.suggestions.slice(0, 10).map((s: any) => s.mapbox_id).filter(Boolean);
+            console.log(`[${this.getName()}] Got mapbox_ids:`, mapboxIds.slice(0, 3)); // Log first 3 IDs for debugging
+            if (mapboxIds.length > 0) {
+              const fullDetails = await this.retrievePlaceDetails(mapboxIds, sessionToken);
+              
+              for (const feature of fullDetails) {
                 // Check relevance to city
                 const isRelevant = this.isFeatureRelevantToCity(feature, cityName, searchCoords);
                 
@@ -398,11 +476,14 @@ export class MapboxPOIProvider implements POIProvider {
                 }
               }
             }
-          } catch (searchError) {
-            console.warn(`[${this.getName()}] Restaurant search failed for ${strategy}/${category}:`, searchError);
-            continue;
           }
+        } catch (searchError) {
+          console.warn(`[${this.getName()}] Restaurant search failed for "${query}":`, searchError);
+          continue;
         }
+        
+        // Add small delay to prevent rate limiting
+        await new Promise(resolve => setTimeout(resolve, 200));
         
         // If we have good results, no need to try all strategies
         if (restaurants.length >= 10) break;
@@ -696,15 +777,66 @@ export class MapboxPOIProvider implements POIProvider {
     return times[Math.floor(Math.random() * times.length)];
   }
 
-  // Helper method to get city coordinates using Mapbox geocoding
+  private generateSessionToken(): string {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c == 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+
+  private async retrievePlaceDetails(mapboxIds: string[], sessionToken: string): Promise<any[]> {
+    const features: any[] = [];
+    
+    try {
+      console.log(`[${this.getName()}] Retrieving place details for ${mapboxIds.length} places individually`);
+      
+      // Make individual retrieve calls (API requires single ID per call)
+      for (const mapboxId of mapboxIds) {
+        try {
+          const url = `${this.baseUrl}/retrieve/${encodeURIComponent(mapboxId)}?session_token=${sessionToken}&access_token=${this.apiKey}`;
+          
+          const response = await fetch(url);
+          
+          if (!response.ok) {
+            const errorBody = await response.text();
+            console.warn(`[${this.getName()}] Retrieve failed for ${mapboxId}: ${response.status} ${errorBody}`);
+            continue;
+          }
+          
+          const data = await response.json();
+          if (data.features && data.features.length > 0) {
+            features.push(...data.features);
+          }
+          
+          // Small delay to respect rate limits
+          await new Promise(resolve => setTimeout(resolve, 100));
+          
+        } catch (singleError) {
+          console.warn(`[${this.getName()}] Error retrieving ${mapboxId}:`, singleError);
+          continue;
+        }
+      }
+      
+      console.log(`[${this.getName()}] Successfully retrieved ${features.length} place details`);
+      return features;
+      
+    } catch (error) {
+      console.error(`[${this.getName()}] Error in retrievePlaceDetails:`, error);
+      return features; // Return any successful retrieves
+    }
+  }
+
+  // Helper method to get city coordinates using Mapbox Search Box geocoding
   private async getCityCoordinates(cityName: string): Promise<{ lat: number; lng: number } | null> {
     try {
-      const url = `${this.baseUrl}/${encodeURIComponent(cityName)}.json?access_token=${this.apiKey}&types=place&limit=1&language=en`;
+      const url = `${this.baseUrl}/forward?q=${encodeURIComponent(cityName)}&types=place&limit=1&access_token=${this.apiKey}`;
       const response = await fetch(url);
       const data = await response.json();
       
       if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].center;
+        const coordinates = data.features[0].geometry.coordinates;
+        const [lng, lat] = coordinates;
         return { lat, lng };
       }
     } catch (error) {
@@ -713,81 +845,180 @@ export class MapboxPOIProvider implements POIProvider {
     return null;
   }
 
+  // New method for Search Box API suggestions
+  private isSuggestionRelevantToCity(suggestion: any, cityName: string, cityCoords?: { lat: number; lng: number }): boolean {
+    if (!suggestion?.place_formatted || !suggestion.geometry?.coordinates) return false;
+    
+    const suggestionText = suggestion.place_formatted.toLowerCase();
+    const cityLower = cityName.toLowerCase();
+    
+    // Check if city name is mentioned in the suggestion
+    if (suggestionText.includes(cityLower)) return true;
+    
+    // Check proximity if coordinates are available
+    if (cityCoords && suggestion.geometry.coordinates) {
+      const [lng, lat] = suggestion.geometry.coordinates;
+      const distance = Math.sqrt(
+        Math.pow(lat - cityCoords.lat, 2) + 
+        Math.pow(lng - cityCoords.lng, 2)
+      );
+      return distance <= 0.5; // Within 50km of city center (approximately)
+    }
+    
+    return false;
+  }
+
   // Check if a Mapbox feature is relevant to the target city
   private isFeatureRelevantToCity(feature: any, cityName: string, coordinates?: { lat: number; lng: number } | null): boolean {
-    // Check if city name appears in place name
-    if (feature.place_name?.toLowerCase().includes(cityName.toLowerCase())) {
+    // Search Box API format - check properties fields
+    if (feature.properties?.name?.toLowerCase().includes(cityName.toLowerCase())) {
+      return true;
+    }
+    
+    if (feature.properties?.full_address?.toLowerCase().includes(cityName.toLowerCase())) {
       return true;
     }
 
-    // Check if city name appears in context
-    if (feature.context?.some((ctx: any) => ctx.text.toLowerCase().includes(cityName.toLowerCase()))) {
+    // Check Search Box API context structure
+    if (feature.properties?.context?.place?.name?.toLowerCase().includes(cityName.toLowerCase())) {
       return true;
     }
 
-    // If we have coordinates, check distance
-    if (coordinates && feature.center) {
+    // If we have coordinates, check distance (Search Box API uses geometry.coordinates)
+    if (coordinates && feature.geometry?.coordinates) {
+      const [lng, lat] = feature.geometry.coordinates;
       const distance = Math.sqrt(
-        Math.pow(feature.center[1] - coordinates.lat, 2) + 
-        Math.pow(feature.center[0] - coordinates.lng, 2)
+        Math.pow(lat - coordinates.lat, 2) + 
+        Math.pow(lng - coordinates.lng, 2)
       );
       // For destinations, allow wider radius than restaurants
       return distance <= 0.2; // ~20km radius
     }
 
-    return false;
+    // Be more permissive for valid POI data - accept if we have valid properties
+    return !!(feature.properties?.name && feature.geometry?.coordinates);
   }
 
-  // Create a destination object from a Mapbox feature
-  private async createDestinationFromFeature(feature: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
-    if (!feature.text || !feature.place_name) return null;
+  // Create a destination object from Search Box API suggestion
+  private async createDestinationFromSuggestion(suggestion: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
+    if (!suggestion?.name || !suggestion.place_formatted) return null;
 
     return {
       cityId,
-      name: feature.text,
-      description: `${feature.properties?.category || 'Popular attraction'} in ${cityName}. ${feature.place_name}`,
-      category: this.mapCategory(feature.properties?.category || feature.properties?.maki || 'attraction'),
+      name: suggestion.name,
+      description: `${suggestion.poi_category?.[0] || 'Popular attraction'} in ${cityName}. ${suggestion.place_formatted}`,
+      category: this.mapCategory(suggestion.poi_category?.[0] || 'attraction'),
       rating: 4.0 + Math.random() * 1.0, // 4.0-5.0 rating
       imageUrl: await bulletproofImageManager.getBulletproofImage(
         'destination',
         cityId * 1000 + Math.floor(Math.random() * 1000), // Temp ID for dynamic destinations
-        feature.text,
+        suggestion.name,
         cityName,
-        feature.properties?.category || 'attraction',
-        `${feature.text} ${cityName} attraction`
+        suggestion.poi_category?.[0] || 'attraction',
+        `${suggestion.name} ${cityName} attraction`
       ),
-      estimatedDuration: this.getEstimatedDuration(feature.properties?.category),
-      cost: this.getEstimatedCost(feature.properties?.category),
+      estimatedDuration: this.getEstimatedDuration(suggestion.poi_category?.[0]),
+      cost: this.getEstimatedCost(suggestion.poi_category?.[0]),
+      website: null,
+      placeId: suggestion.mapbox_id
+    };
+  }
+
+  // Create a destination object from a Mapbox feature
+  private async createDestinationFromFeature(feature: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
+    // Updated for Search Box API - use properties.name instead of text
+    const name = feature.properties?.name || feature.properties?.feature_name;
+    if (!name) {
+      console.warn(`[${this.getName()}] No name found for feature:`, Object.keys(feature.properties || {}));
+      return null;
+    }
+
+    // Get coordinates from Search Box API format
+    const coords = feature.properties?.coordinates || feature.geometry?.coordinates;
+    if (!coords || coords.length < 2) {
+      console.warn(`[${this.getName()}] No valid coordinates for feature: ${name}`);
+      return null;
+    }
+
+    // Build description from available Search Box data
+    const address = feature.properties?.full_address || feature.properties?.place_formatted || '';
+    const category = feature.properties?.category || feature.properties?.maki || 'attraction';
+    
+    return {
+      cityId,
+      name,
+      description: `${this.mapCategory(category)} in ${cityName}${address ? `. Located at ${address}` : ''}`,
+      category: this.mapCategory(category),
+      rating: 4.0 + Math.random() * 1.0, // 4.0-5.0 rating
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'destination',
+        cityId * 1000 + Math.floor(Math.random() * 1000), // Temp ID for dynamic destinations
+        name,
+        cityName,
+        category,
+        `${name} ${cityName} attraction`
+      ),
+      estimatedDuration: this.getEstimatedDuration(category),
+      cost: this.getEstimatedCost(category),
       website: feature.properties?.website || null,
       placeId: feature.id
     };
   }
 
-  // Create a restaurant object from a Mapbox feature
-  private async createRestaurantFromFeature(feature: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
-    if (!feature.text || !feature.place_name) return null;
-
-    const locationContext = feature.context?.find((ctx: any) => 
-      ctx.id?.includes('neighborhood') || ctx.id?.includes('locality')
-    );
+  // Create a restaurant object from Search Box API suggestion
+  private async createRestaurantFromSuggestion(suggestion: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
+    if (!suggestion?.name || !suggestion.place_formatted) return null;
 
     return {
       cityId,
-      name: feature.text,
-      description: `Restaurant in ${cityName}. ${feature.place_name}`,
-      cuisine: this.mapCuisine(feature.properties?.category || 'restaurant'),
+      name: suggestion.name,
+      description: `Restaurant in ${cityName}. ${suggestion.place_formatted}`,
+      cuisine: this.mapCuisine(suggestion.poi_category?.[0] || 'restaurant'),
       rating: 3.5 + Math.random() * 1.5, // 3.5-5.0 rating
       reviewCount: Math.floor(Math.random() * 500) + 50, // 50-550 reviews
       priceLevel: this.getPriceLevel(),
       estimatedTime: this.getEstimatedWaitTime(),
-      location: locationContext?.text || cityName,
+      location: suggestion.context?.neighborhood?.name || cityName,
       imageUrl: await bulletproofImageManager.getBulletproofImage(
         'restaurant',
         cityId * 1000 + Math.floor(Math.random() * 1000), // Temp ID for dynamic restaurants
-        feature.text,
+        suggestion.name,
         cityName,
-        this.mapCuisine(feature.properties?.category || 'restaurant'),
-        `${feature.text} ${cityName} restaurant`
+        this.mapCuisine(suggestion.poi_category?.[0] || 'restaurant'),
+        `${suggestion.name} ${cityName} restaurant`
+      )
+    };
+  }
+
+  // Create a restaurant object from a Mapbox feature
+  private async createRestaurantFromFeature(feature: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
+    // Updated for Search Box API - use properties.name instead of text
+    const name = feature.properties?.name || feature.properties?.feature_name;
+    if (!name) {
+      console.warn(`[${this.getName()}] No name found for restaurant feature:`, Object.keys(feature.properties || {}));
+      return null;
+    }
+
+    const address = feature.properties?.full_address || feature.properties?.place_formatted || '';
+    const category = feature.properties?.category || 'restaurant';
+
+    return {
+      cityId,
+      name,
+      description: `${this.mapCuisine(category)} in ${cityName}${address ? `. Located at ${address}` : ''}`,
+      cuisine: this.mapCuisine(category),
+      rating: 3.5 + Math.random() * 1.5, // 3.5-5.0 rating
+      reviewCount: Math.floor(Math.random() * 500) + 50, // 50-550 reviews
+      priceLevel: this.getPriceLevel(),
+      estimatedTime: this.getEstimatedWaitTime(),
+      location: cityName,
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'restaurant',
+        cityId * 1000 + Math.floor(Math.random() * 1000), // Temp ID for dynamic restaurants
+        name,
+        cityName,
+        this.mapCuisine(category),
+        `${name} ${cityName} restaurant`
       )
     };
   }

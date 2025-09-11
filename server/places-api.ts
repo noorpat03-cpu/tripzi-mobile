@@ -388,6 +388,8 @@ async function getCityCoordinates(cityName: string): Promise<{ name: string; cou
   return cityCoordinates[cityName] || null;
 }
 
+// Template data functions removed per user requirement: "Mapbox-only or remove entirely"
+
 // Fallback restaurant generation function
 function generateFallbackRestaurants(cityName: string, cityId: number, cuisine?: string): InsertRestaurant[] {
   const fallbackRestaurants: InsertRestaurant[] = [
