@@ -78,13 +78,120 @@ console.log('[POI System] Cache cleared on startup - fresh images will load');
 export class MapboxPOIProvider implements POIProvider {
   private apiKey: string;
   private baseUrl = 'https://api.mapbox.com/geocoding/v5/mapbox.places';
+  private unsplashApiKey: string;
+  // In-memory cache for Unsplash images with 24h TTL
+  private unsplashImageCache = new Map<string, {
+    imageUrl: string;
+    timestamp: number;
+  }>();
 
   constructor(apiKey: string) {
     this.apiKey = apiKey;
+    this.unsplashApiKey = process.env.UNSPLASH_ACCESS_KEY || process.env.UNSPLASH_API_KEY || '';
+    console.log(`[Mapbox POI] Unsplash API key configured: ${this.unsplashApiKey ? 'Yes' : 'No'}`);
   }
 
   getName(): string {
     return 'Mapbox POI';
+  }
+
+  // Public method for dynamic image search - used by Static Fallback provider
+  async getDynamicImage(itemName: string, cityName: string, category: string, type: 'destination' | 'restaurant'): Promise<string> {
+    return await this.getCitySpecificImage(itemName, cityName, category, type);
+  }
+
+  // Check Unsplash cache (24h TTL)
+  private getCachedUnsplashImage(cacheKey: string): string | null {
+    const cached = this.unsplashImageCache.get(cacheKey);
+    if (cached) {
+      const now = Date.now();
+      if (now - cached.timestamp < 24 * 60 * 60 * 1000) { // 24 hours
+        return cached.imageUrl;
+      } else {
+        this.unsplashImageCache.delete(cacheKey);
+      }
+    }
+    return null;
+  }
+
+  // Cache Unsplash image result
+  private setCachedUnsplashImage(cacheKey: string, imageUrl: string): void {
+    this.unsplashImageCache.set(cacheKey, {
+      imageUrl,
+      timestamp: Date.now()
+    });
+  }
+
+  // Synchronous dynamic search with timeout for real-time responses
+  private async searchUnsplashImageWithTimeout(searchQuery: string, timeoutMs: number = 800): Promise<string | null> {
+    const cacheKey = `unsplash:${searchQuery.toLowerCase()}`;
+    
+    // Check cache first
+    const cached = this.getCachedUnsplashImage(cacheKey);
+    if (cached) {
+      console.log(`[Unsplash] Cache hit for: "${searchQuery}"`);
+      return cached;
+    }
+
+    if (!this.unsplashApiKey) {
+      console.warn(`[Unsplash] API key not configured - cannot perform dynamic search`);
+      return null;
+    }
+
+    try {
+      // Race the API call against timeout
+      const searchPromise = this.searchUnsplashImage(searchQuery);
+      const timeoutPromise = new Promise<string | null>((resolve) => {
+        setTimeout(() => resolve(null), timeoutMs);
+      });
+
+      const result = await Promise.race([searchPromise, timeoutPromise]);
+      
+      if (result) {
+        this.setCachedUnsplashImage(cacheKey, result);
+        console.log(`[Unsplash] Dynamic image found and cached for: "${searchQuery}"`);
+      }
+      
+      return result;
+    } catch (error) {
+      console.warn(`[Unsplash] Timeout or error for: "${searchQuery}"`, error);
+      return null;
+    }
+  }
+
+  // Dynamic Unsplash image search for new cities
+  private async searchUnsplashImage(searchQuery: string): Promise<string | null> {
+    if (!this.unsplashApiKey) {
+      console.warn('[Unsplash] API key not configured - falling back to static images');
+      return null;
+    }
+
+    try {
+      const encodedQuery = encodeURIComponent(searchQuery);
+      const url = `https://api.unsplash.com/search/photos?query=${encodedQuery}&per_page=1&orientation=landscape&content_filter=high&client_id=${this.unsplashApiKey}`;
+      
+      console.log(`[Unsplash] Searching for: "${searchQuery}"`);
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        console.warn(`[Unsplash] API error: ${response.status} ${response.statusText}`);
+        return null;
+      }
+
+      const data = await response.json();
+      
+      if (data.results && data.results.length > 0) {
+        const imageUrl = data.results[0].urls.regular + '&w=600&h=400&fit=crop';
+        console.log(`[Unsplash] Found image: ${imageUrl}`);
+        return imageUrl;
+      } else {
+        console.log(`[Unsplash] No images found for: "${searchQuery}"`);
+        return null;
+      }
+    } catch (error) {
+      console.error(`[Unsplash] Search error for "${searchQuery}":`, error);
+      return null;
+    }
   }
 
   async fetchDestinations(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertDestination>> {
@@ -145,7 +252,7 @@ export class MapboxPOIProvider implements POIProvider {
                 const isRelevant = this.isFeatureRelevantToCity(feature, cityName, searchCoords);
                 
                 if (isRelevant) {
-                  const destination = this.createDestinationFromFeature(feature, cityName, cityId);
+                  const destination = await this.createDestinationFromFeature(feature, cityName, cityId);
                   if (destination) {
                     destinations.push(destination);
                     console.log(`[${this.getName()}] Added destination: ${destination.name}`);
@@ -254,7 +361,7 @@ export class MapboxPOIProvider implements POIProvider {
                 const isRelevant = this.isFeatureRelevantToCity(feature, cityName, searchCoords);
                 
                 if (isRelevant) {
-                  const restaurant = this.createRestaurantFromFeature(feature, cityName, cityId);
+                  const restaurant = await this.createRestaurantFromFeature(feature, cityName, cityId);
                   if (restaurant) {
                     restaurants.push(restaurant);
                     console.log(`[${this.getName()}] Added restaurant: ${restaurant.name}`);
@@ -335,8 +442,8 @@ export class MapboxPOIProvider implements POIProvider {
     return cuisineMap[category?.toLowerCase()] || 'International';
   }
 
-  // Intelligent image mapping for destinations based on city and destination name
-  private getDestinationImage(destinationName: string, cityName: string, category: string): string {
+  // Hybrid image system: static images for known destinations, category fallback for new cities
+  private async getDestinationImage(destinationName: string, cityName: string, category: string): Promise<string> {
     // Create specific search terms for known landmarks
     const specificImages: { [key: string]: string } = {
       // Tokyo landmarks
@@ -385,11 +492,11 @@ export class MapboxPOIProvider implements POIProvider {
     }
     
     // Generate city-specific search URL for Unsplash
-    return this.getCitySpecificImage(destinationName, cityName, category, 'destination');
+    return await this.getCitySpecificImage(destinationName, cityName, category, 'destination');
   }
 
   // Intelligent image mapping for restaurants based on cuisine and city
-  private getRestaurantImage(restaurantName: string, cityName: string, cuisine: string): string {
+  private async getRestaurantImage(restaurantName: string, cityName: string, cuisine: string): Promise<string> {
     // Specific restaurant images for known establishments
     const specificRestaurants: { [key: string]: string } = {
       // Tokyo restaurants
@@ -414,11 +521,11 @@ export class MapboxPOIProvider implements POIProvider {
     }
     
     // Generate cuisine and city-specific search URL
-    return this.getCitySpecificImage(restaurantName, cityName, cuisine, 'restaurant');
+    return await this.getCitySpecificImage(restaurantName, cityName, cuisine, 'restaurant');
   }
 
   // Generate contextual Unsplash images based on city, name, and type
-  private getCitySpecificImage(itemName: string, cityName: string, category: string, type: 'destination' | 'restaurant'): string {
+  private async getCitySpecificImage(itemName: string, cityName: string, category: string, type: 'destination' | 'restaurant'): Promise<string> {
     // Cuisine-specific images for restaurants
     const cuisineImages: { [key: string]: string } = {
       'japanese': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
@@ -451,37 +558,75 @@ export class MapboxPOIProvider implements POIProvider {
       'attraction': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop'
     };
     
-    // City-specific fallback images
+    // City-specific fallback images - expanded for global coverage
     const cityImages: { [key: string]: string } = {
+      // Current cities
       'tokyo': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop',
       'paris': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400&fit=crop',
       'london': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
-      'cairo': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=600&h=400&fit=crop',
+      'cairo': 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400&fit=crop',
       'new york': 'https://images.unsplash.com/photo-1529265186451-6c65d473ad2d?w=600&h=400&fit=crop',
-      'rome': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=400&fit=crop'
+      'rome': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=400&fit=crop',
+      // Additional major cities for future expansion
+      'barcelona': 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600&h=400&fit=crop',
+      'amsterdam': 'https://images.unsplash.com/photo-1508935620299-047e0e35c5c5?w=600&h=400&fit=crop',
+      'berlin': 'https://images.unsplash.com/photo-1536431311719-398b6704d4cc?w=600&h=400&fit=crop',
+      'istanbul': 'https://images.unsplash.com/photo-1541432901042-2d8bd64b5667?w=600&h=400&fit=crop',
+      'dubai': 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=400&fit=crop',
+      'sydney': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop',
+      'singapore': 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=600&h=400&fit=crop',
+      'hong kong': 'https://images.unsplash.com/photo-1536431311719-398b6704d4cc?w=600&h=400&fit=crop',
+      'mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400&fit=crop',
+      'bangkok': 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&h=400&fit=crop',
+      'seoul': 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=600&h=400&fit=crop',
+      'mexico city': 'https://images.unsplash.com/photo-1585464231875-d9ef1f5ad396?w=600&h=400&fit=crop',
+      'sao paulo': 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop',
+      'buenos aires': 'https://images.unsplash.com/photo-1589909202802-8f4aadce1849?w=600&h=400&fit=crop'
     };
     
-    if (type === 'restaurant') {
-      // Try cuisine-specific image first
-      const cuisineKey = category.toLowerCase();
-      if (cuisineImages[cuisineKey]) {
-        return cuisineImages[cuisineKey];
-      }
-    } else {
-      // Try category-specific image first for destinations
-      const categoryKey = category.toLowerCase();
-      if (categoryImages[categoryKey]) {
-        return categoryImages[categoryKey];
-      }
-    }
-    
-    // Fall back to city-specific image
+    // Fall back to city-specific image first
     const cityKey = cityName.toLowerCase();
     if (cityImages[cityKey]) {
       return cityImages[cityKey];
     }
     
-    // Ultimate fallback
+    // For new cities, try dynamic Unsplash search with timeout BEFORE category fallback
+    console.log(`[${this.getName()}] New city detected: ${cityName}. Searching for dynamic image...`);
+    
+    if (this.unsplashApiKey) {
+      const searchQuery = type === 'restaurant' 
+        ? `${cityName} ${category} restaurant food` 
+        : `${cityName} landmarks architecture`;
+      
+      // This is synchronous with timeout to not block the response
+      const dynamicImage = await this.searchUnsplashImageWithTimeout(searchQuery, 1500);
+      
+      if (dynamicImage) {
+        console.log(`[${this.getName()}] Using dynamic Unsplash image for ${itemName} in ${cityName}`);
+        return dynamicImage;
+      }
+    } else {
+      console.warn(`[${this.getName()}] Unsplash API key not configured; skipping dynamic search for ${cityName}`);
+    }
+    
+    // Category-specific images as backup if dynamic search fails
+    if (type === 'restaurant') {
+      // Try cuisine-specific image
+      const cuisineKey = category.toLowerCase();
+      if (cuisineImages[cuisineKey]) {
+        console.log(`[${this.getName()}] Using cuisine fallback image for ${itemName}: ${category}`);
+        return cuisineImages[cuisineKey];
+      }
+    } else {
+      // Try category-specific image for destinations
+      const categoryKey = category.toLowerCase();
+      if (categoryImages[categoryKey]) {
+        console.log(`[${this.getName()}] Using category fallback image for ${itemName}: ${category}`);
+        return categoryImages[categoryKey];
+      }
+    }
+    
+    // Ultimate fallback - generic images
     return type === 'restaurant' 
       ? 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop'
       : 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop';
@@ -564,7 +709,7 @@ export class MapboxPOIProvider implements POIProvider {
   }
 
   // Create a destination object from a Mapbox feature
-  private createDestinationFromFeature(feature: any, cityName: string, cityId: number): InsertDestination | null {
+  private async createDestinationFromFeature(feature: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
     if (!feature.text || !feature.place_name) return null;
 
     return {
@@ -573,7 +718,7 @@ export class MapboxPOIProvider implements POIProvider {
       description: `${feature.properties?.category || 'Popular attraction'} in ${cityName}. ${feature.place_name}`,
       category: this.mapCategory(feature.properties?.category || feature.properties?.maki || 'attraction'),
       rating: 4.0 + Math.random() * 1.0, // 4.0-5.0 rating
-      imageUrl: this.getDestinationImage(feature.text, cityName, feature.properties?.category || 'attraction'),
+      imageUrl: await this.getDestinationImage(feature.text, cityName, feature.properties?.category || 'attraction'),
       estimatedDuration: this.getEstimatedDuration(feature.properties?.category),
       cost: this.getEstimatedCost(feature.properties?.category),
       website: feature.properties?.website || null,
@@ -582,7 +727,7 @@ export class MapboxPOIProvider implements POIProvider {
   }
 
   // Create a restaurant object from a Mapbox feature
-  private createRestaurantFromFeature(feature: any, cityName: string, cityId: number): InsertRestaurant | null {
+  private async createRestaurantFromFeature(feature: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
     if (!feature.text || !feature.place_name) return null;
 
     const locationContext = feature.context?.find((ctx: any) => 
@@ -599,7 +744,7 @@ export class MapboxPOIProvider implements POIProvider {
       priceLevel: this.getPriceLevel(),
       estimatedTime: this.getEstimatedWaitTime(),
       location: locationContext?.text || cityName,
-      imageUrl: this.getRestaurantImage(feature.text, cityName, this.mapCuisine(feature.properties?.category || 'restaurant'))
+      imageUrl: await this.getRestaurantImage(feature.text, cityName, this.mapCuisine(feature.properties?.category || 'restaurant'))
     };
   }
 
@@ -887,15 +1032,28 @@ export class MapboxPOIProvider implements POIProvider {
   }
 }
 
-// Static data fallback provider
+// Static data fallback provider with dynamic image support
 export class StaticPOIProvider implements POIProvider {
+  private mapboxPOIProvider?: MapboxPOIProvider;
+
+  constructor(mapboxPOIProvider?: MapboxPOIProvider) {
+    this.mapboxPOIProvider = mapboxPOIProvider;
+  }
+
   getName(): string {
     return 'Static Fallback Data';
   }
 
   async fetchDestinations(cityName: string, cityId: number): Promise<POIResult<InsertDestination>> {
-    // This would contain the comprehensive destination database from places-api.ts
-    // For now, return basic placeholder data
+    // Use dynamic images if Mapbox POI provider available, otherwise fallback to category images
+    const historicImage = this.mapboxPOIProvider ? 
+      await this.mapboxPOIProvider.getDynamicImage(`${cityName} Central District`, cityName, 'Historic', 'destination') :
+      "https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop";
+      
+    const culturalImage = this.mapboxPOIProvider ?
+      await this.mapboxPOIProvider.getDynamicImage(`${cityName} Main Square`, cityName, 'Cultural', 'destination') :
+      "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop";
+
     const staticDestinations: InsertDestination[] = [
       {
         cityId,
@@ -903,7 +1061,7 @@ export class StaticPOIProvider implements POIProvider {
         description: `Historic central area of ${cityName} with shops, cafes, and cultural sites`,
         category: "Historic",
         rating: 4.2,
-        imageUrl: "https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop",
+        imageUrl: historicImage,
         estimatedDuration: "2 hours",
         cost: "Free",
         website: null
@@ -914,14 +1072,14 @@ export class StaticPOIProvider implements POIProvider {
         description: `Central square and gathering place in ${cityName}`,
         category: "Cultural",
         rating: 4.0,
-        imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+        imageUrl: culturalImage,
         estimatedDuration: "1 hour",
         cost: "Free",
         website: null
       }
     ];
 
-    console.log(`[${this.getName()}] Returning static destinations for ${cityName}`);
+    console.log(`[${this.getName()}] Returning static destinations with dynamic images for ${cityName}`);
     return {
       success: true,
       data: staticDestinations,
@@ -973,14 +1131,17 @@ export class POIProviderManager {
   constructor() {
     // Add Mapbox as primary provider if available
     const mapboxToken = process.env.MAPBOX_ACCESS_TOKEN;
+    let mapboxProvider: MapboxPOIProvider | undefined;
+    
     if (mapboxToken) {
-      this.providers.push(new MapboxPOIProvider(mapboxToken));
+      mapboxProvider = new MapboxPOIProvider(mapboxToken);
+      this.providers.push(mapboxProvider);
       console.log('[POIProviderManager] Added Mapbox as primary POI provider');
     }
 
-    // Always add static fallback
-    this.providers.push(new StaticPOIProvider());
-    console.log('[POIProviderManager] Added static fallback provider');
+    // Always add static fallback with Mapbox provider for dynamic images
+    this.providers.push(new StaticPOIProvider(mapboxProvider));
+    console.log('[POIProviderManager] Added static fallback provider with dynamic images');
   }
 
   async fetchDestinations(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertDestination>> {
