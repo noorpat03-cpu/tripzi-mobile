@@ -569,20 +569,20 @@ export class MapboxPOIProvider implements POIProvider {
       'local': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop'
     };
     
-    // Category-specific images for destinations
-    const categoryImages: { [key: string]: string } = {
-      'historic': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop',
-      'museum': 'https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop', 
-      'cultural': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
-      'park': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop',
-      'tower': 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&h=400&fit=crop',
-      'castle': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
-      'monument': 'https://images.unsplash.com/photo-1514349552-8c70e2beb19d?w=600&h=400&fit=crop',
-      'temple': 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop',
-      'mosque': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
-      'bazaar': 'https://images.unsplash.com/photo-1588020608750-25ef0b2c3e7b?w=600&h=400&fit=crop',
-      'bridge': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
-      'attraction': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop'
+    // Category-specific search terms for bulletproof image manager fallback
+    const categorySearchTerms: { [key: string]: string } = {
+      'historic': 'historic architecture landmark',
+      'museum': 'art museum gallery', 
+      'cultural': 'cultural site traditional',
+      'park': 'beautiful park gardens',
+      'tower': 'tower observation deck',
+      'castle': 'castle fortress historic',
+      'monument': 'ancient monument landmark',
+      'temple': 'temple architecture spiritual',
+      'mosque': 'mosque islamic architecture',
+      'bazaar': 'traditional market bazaar',
+      'bridge': 'bridge architecture landmark',
+      'attraction': 'tourist attraction landmark'
     };
     
     // City-specific fallback images - expanded for global coverage
@@ -645,18 +645,21 @@ export class MapboxPOIProvider implements POIProvider {
         return cuisineImages[cuisineKey];
       }
     } else {
-      // Try category-specific image for destinations
+      // Try category-specific search with bulletproof image manager for destinations
       const categoryKey = category.toLowerCase();
-      if (categoryImages[categoryKey]) {
-        console.log(`[${this.getName()}] Using category fallback image for ${itemName}: ${category}`);
-        return categoryImages[categoryKey];
+      if (categorySearchTerms[categoryKey]) {
+        console.log(`[${this.getName()}] Using bulletproof image manager for ${itemName}: ${category}`);
+        return await bulletproofImageManager.getBulletproofImage(
+          'destination', 9990, itemName, cityName, categoryKey, `${cityName} ${categorySearchTerms[categoryKey]}`
+        );
       }
     }
     
-    // Ultimate fallback - generic images
-    return type === 'restaurant' 
-      ? 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop'
-      : 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop';
+    // Ultimate fallback - use bulletproof image manager for generic search
+    return await bulletproofImageManager.getBulletproofImage(
+      type, 9989, itemName, cityName, type === 'restaurant' ? 'restaurant' : 'landmark', 
+      type === 'restaurant' ? `${cityName} restaurant dining` : `${cityName} landmark attraction`
+    );
   }
 
   private getEstimatedDuration(category?: string): string {

@@ -469,7 +469,7 @@ async function generateFallbackDestinations(cityName: string, cityId: number): P
       category: "Historic",
       rating: 4.2,
       imageUrl: await bulletproofImageManager.getBulletproofImage(
-        'destination', 9995, 'Tokyo Central District', 'Tokyo', 'historic', 'Tokyo historic central district area'
+        'destination', 9995, `${cityName} Central District`, cityName, 'historic', `${cityName} historic central district area`
       ),
       estimatedDuration: "2 hours",
       cost: "Free",
