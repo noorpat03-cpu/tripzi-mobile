@@ -358,9 +358,9 @@ export class MapboxPOIProvider implements POIProvider {
       'buckingham palace': 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&h=400&fit=crop',
       
       // Cairo landmarks
-      'great pyramid of giza': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=600&h=400&fit=crop',
-      'great sphinx of giza': 'https://images.unsplash.com/photo-1514349552-8c70e2beb19d?w=600&h=400&fit=crop',
-      'khan el-khalili bazaar': 'https://images.unsplash.com/photo-1588020608750-25ef0b2c3e7b?w=600&h=400&fit=crop',
+      'great pyramid of giza': 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400&fit=crop',
+      'great sphinx of giza': 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400&fit=crop',
+      'khan el-khalili bazaar': 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400&fit=crop',
       'egyptian museum': 'https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=600&h=400&fit=crop',
       'citadel of saladin': 'https://images.unsplash.com/photo-1582718471003-0b6df728050a?w=600&h=400&fit=crop',
       'al-azhar mosque': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
@@ -674,7 +674,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Ancient wonder of the world and last surviving member of the Seven Wonders',
           category: 'Historic',
           rating: 4.8,
-          imageUrl: 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400&fit=crop',
           estimatedDuration: '3-4 hours',
           cost: '$12-15',
           website: null
@@ -685,7 +685,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Monumental limestone statue with a human head and lion\'s body',
           category: 'Monument',
           rating: 4.7,
-          imageUrl: 'https://images.unsplash.com/photo-1514349552-8c70e2beb19d?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400&fit=crop',
           estimatedDuration: '1-2 hours',
           cost: 'Included with Pyramid ticket',
           website: null
@@ -696,7 +696,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Historic marketplace with traditional crafts, spices, and authentic Egyptian goods',
           category: 'Cultural',
           rating: 4.5,
-          imageUrl: 'https://images.unsplash.com/photo-1588020608750-25ef0b2c3e7b?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400&fit=crop',
           estimatedDuration: '2-3 hours',
           cost: 'Free to browse',
           website: null
