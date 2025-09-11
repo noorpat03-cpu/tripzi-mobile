@@ -1785,10 +1785,32 @@ export class POIProviderManager {
     let combinedData: InsertDestination[] = [];
     let lastError: string = "No POI providers available";
     
+    // CRITICAL FIX: Ensure we have coordinates before trying any provider
+    let sharedCoordinates = coordinates;
+    if (!sharedCoordinates) {
+      try {
+        // Import geocoding provider to get coordinates
+        const { geocodingManager } = await import('./geocoding.js');
+        const geocodingResult = await geocodingManager.validateCity(cityName);
+        
+        if (geocodingResult.isValid && geocodingResult.suggestedData) {
+          sharedCoordinates = { 
+            lat: geocodingResult.suggestedData.latitude, 
+            lng: geocodingResult.suggestedData.longitude 
+          };
+          console.log(`[POIProviderManager] Found coordinates for ${cityName} via geocoding: ${JSON.stringify(sharedCoordinates)}`);
+        } else {
+          console.warn(`[POIProviderManager] No coordinates found for ${cityName} - providers may fail`);
+        }
+      } catch (err) {
+        console.warn(`[POIProviderManager] Failed to get coordinates for ${cityName}:`, err);
+      }
+    }
+    
     for (const provider of this.providers) {
       try {
-        console.log(`[POIProviderManager] Trying ${provider.getName()} for destinations in ${cityName}`);
-        const result = await provider.fetchDestinations(cityName, cityId, coordinates);
+        console.log(`[POIProviderManager] Trying ${provider.getName()} for destinations in ${cityName} with coordinates: ${JSON.stringify(sharedCoordinates)}`);
+        const result = await provider.fetchDestinations(cityName, cityId, sharedCoordinates);
         
         if (result.success && result.data.length > 0) {
           console.log(`[POIProviderManager] ${provider.getName()} returned ${result.data.length} destinations`);
@@ -1806,7 +1828,7 @@ export class POIProviderManager {
             break;
           }
         } else if (provider.getName() === 'Mapbox POI') {
-          // If Mapbox returns 0 results, continue to OpenStreetMap (do NOT return immediately)
+          // If Mapbox returns 0 results, continue to OpenStreetMap with shared coordinates
           console.log(`[POIProviderManager] Mapbox POI found 0 destinations for ${cityName} - trying OpenStreetMap fallback`);
           lastError = result.error || "Mapbox found no destinations";
         } else if (provider.getName() === 'OpenStreetMap POI') {
@@ -1816,7 +1838,7 @@ export class POIProviderManager {
             success: false,
             data: [],
             error: `No destinations found in ${cityName} via Mapbox or OpenStreetMap`,
-            source: 'Mapbox POI'
+            source: 'OpenStreetMap POI'
           };
         }
         
@@ -1853,10 +1875,32 @@ export class POIProviderManager {
     let combinedData: InsertRestaurant[] = [];
     let lastError: string = "No POI providers available";
     
+    // CRITICAL FIX: Ensure we have coordinates before trying any provider
+    let sharedCoordinates = coordinates;
+    if (!sharedCoordinates) {
+      try {
+        // Import geocoding provider to get coordinates
+        const { geocodingManager } = await import('./geocoding.js');
+        const geocodingResult = await geocodingManager.validateCity(cityName);
+        
+        if (geocodingResult.isValid && geocodingResult.suggestedData) {
+          sharedCoordinates = { 
+            lat: geocodingResult.suggestedData.latitude, 
+            lng: geocodingResult.suggestedData.longitude 
+          };
+          console.log(`[POIProviderManager] Found coordinates for ${cityName} via geocoding: ${JSON.stringify(sharedCoordinates)}`);
+        } else {
+          console.warn(`[POIProviderManager] No coordinates found for ${cityName} - providers may fail`);
+        }
+      } catch (err) {
+        console.warn(`[POIProviderManager] Failed to get coordinates for ${cityName}:`, err);
+      }
+    }
+    
     for (const provider of this.providers) {
       try {
-        console.log(`[POIProviderManager] Trying ${provider.getName()} for restaurants in ${cityName}`);
-        const result = await provider.fetchRestaurants(cityName, cityId, coordinates);
+        console.log(`[POIProviderManager] Trying ${provider.getName()} for restaurants in ${cityName} with coordinates: ${JSON.stringify(sharedCoordinates)}`);
+        const result = await provider.fetchRestaurants(cityName, cityId, sharedCoordinates);
         
         if (result.success && result.data.length > 0) {
           console.log(`[POIProviderManager] ${provider.getName()} returned ${result.data.length} restaurants`);
