@@ -261,11 +261,13 @@ export class MapboxPOIProvider implements POIProvider {
         `${cityName} parks`
       ];
 
-      const attractionTypes = ['poi', 'poi.landmark', 'poi.museum', 'poi.park', 'poi.monument'];
+      const attractionTypes = ['poi']; // Only 'poi' is valid for Mapbox Geocoding API
       
       for (const strategy of searchStrategies) {
         for (const category of attractionTypes) {
-          const url = `${this.baseUrl}/${encodeURIComponent(strategy)}.json?access_token=${this.apiKey}&types=${category}&limit=15&language=en`;
+          // Add proximity parameter when using coordinates for better local results
+          const proximityParam = searchCoords && !strategy.includes(',') ? `&proximity=${searchCoords.lng},${searchCoords.lat}` : '';
+          const url = `${this.baseUrl}/${encodeURIComponent(strategy)}.json?access_token=${this.apiKey}&types=${category}&limit=25&language=en${proximityParam}`;
           console.log(`[${this.getName()}] Searching with strategy "${strategy}" and category "${category}"`);
           
           try {
@@ -370,11 +372,13 @@ export class MapboxPOIProvider implements POIProvider {
         `${cityName} cafes`
       ];
 
-      const restaurantTypes = ['poi.restaurant', 'poi.cafe', 'poi.bar'];
+      const restaurantTypes = ['poi']; // Only 'poi' is valid for Mapbox Geocoding API
       
       for (const strategy of searchStrategies) {
         for (const category of restaurantTypes) {
-          const url = `${this.baseUrl}/${encodeURIComponent(strategy)}.json?access_token=${this.apiKey}&types=${category}&limit=20&language=en`;
+          // Add proximity parameter when using coordinates for better local results  
+          const proximityParam = searchCoords && !strategy.includes(',') ? `&proximity=${searchCoords.lng},${searchCoords.lat}` : '';
+          const url = `${this.baseUrl}/${encodeURIComponent(strategy)}.json?access_token=${this.apiKey}&types=${category}&limit=25&language=en${proximityParam}`;
           console.log(`[${this.getName()}] Searching restaurants with strategy "${strategy}" and category "${category}"`);
           
           try {
