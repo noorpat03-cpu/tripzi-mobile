@@ -322,28 +322,156 @@ export class MapboxPOIProvider implements POIProvider {
     return cuisineMap[category?.toLowerCase()] || 'International';
   }
 
-  private getImageForCategory(category: string): string {
-    const imageMap: { [key: string]: string } = {
-      'landmark': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop',
-      'museum': 'https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop',
-      'park': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop',
-      'cultural': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
-      'castle': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
-      'tower': 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&h=400&fit=crop'
+  // Intelligent image mapping for destinations based on city and destination name
+  private getDestinationImage(destinationName: string, cityName: string, category: string): string {
+    // Create specific search terms for known landmarks
+    const specificImages: { [key: string]: string } = {
+      // Tokyo landmarks
+      'senso-ji temple': 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop',
+      'tokyo skytree': 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&h=400&fit=crop',
+      'meiji shrine': 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400&fit=crop',
+      'tokyo tower': 'https://images.unsplash.com/photo-1542640244-7e672d6cef4e?w=600&h=400&fit=crop',
+      
+      // Paris landmarks  
+      'eiffel tower': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400&fit=crop',
+      'louvre museum': 'https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop',
+      'notre dame': 'https://images.unsplash.com/photo-1502602898536-47ad22581b52?w=600&h=400&fit=crop',
+      'arc de triomphe': 'https://images.unsplash.com/photo-1508624217470-5ef0f947d8be?w=600&h=400&fit=crop',
+      
+      // London landmarks
+      'tower bridge': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
+      'big ben': 'https://images.unsplash.com/photo-1526129318478-62ed807ebdf9?w=600&h=400&fit=crop',
+      'london eye': 'https://images.unsplash.com/photo-1529655683826-f52803f3e7eb?w=600&h=400&fit=crop',
+      'buckingham palace': 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&h=400&fit=crop',
+      
+      // Cairo landmarks
+      'great pyramid of giza': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=600&h=400&fit=crop',
+      'great sphinx of giza': 'https://images.unsplash.com/photo-1514349552-8c70e2beb19d?w=600&h=400&fit=crop',
+      'khan el-khalili bazaar': 'https://images.unsplash.com/photo-1588020608750-25ef0b2c3e7b?w=600&h=400&fit=crop',
+      'egyptian museum': 'https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=600&h=400&fit=crop',
+      'citadel of saladin': 'https://images.unsplash.com/photo-1582718471003-0b6df728050a?w=600&h=400&fit=crop',
+      'al-azhar mosque': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
+      
+      // New York landmarks
+      'statue of liberty': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&h=400&fit=crop',
+      'empire state building': 'https://images.unsplash.com/photo-1529265186451-6c65d473ad2d?w=600&h=400&fit=crop',
+      'central park': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop',
+      'times square': 'https://images.unsplash.com/photo-1500219850989-69e1a4160e18?w=600&h=400&fit=crop',
+      
+      // Rome landmarks
+      'colosseum': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=400&fit=crop',
+      'trevi fountain': 'https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=600&h=400&fit=crop',
+      'pantheon': 'https://images.unsplash.com/photo-1555992336-fb0d29498b13?w=600&h=400&fit=crop',
+      'vatican': 'https://images.unsplash.com/photo-1531838019750-5d5f3b6c95ab?w=600&h=400&fit=crop',
     };
     
-    return imageMap[category?.toLowerCase()] || 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop';
+    // Check for specific landmark first
+    const nameKey = destinationName.toLowerCase();
+    if (specificImages[nameKey]) {
+      return specificImages[nameKey];
+    }
+    
+    // Generate city-specific search URL for Unsplash
+    return this.getCitySpecificImage(destinationName, cityName, category, 'destination');
   }
 
-  private getRestaurantImage(category: string): string {
-    const restaurantImages = [
-      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1552566558-dfc5799eef9a?w=600&h=400&fit=crop'
-    ];
+  // Intelligent image mapping for restaurants based on cuisine and city
+  private getRestaurantImage(restaurantName: string, cityName: string, cuisine: string): string {
+    // Specific restaurant images for known establishments
+    const specificRestaurants: { [key: string]: string } = {
+      // Tokyo restaurants
+      'tsukiji honganji sushi': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
+      'shibuya ramen house': 'https://images.unsplash.com/photo-1552566558-dfc5799eef9a?w=600&h=400&fit=crop',
+      
+      // Paris restaurants
+      'le petit bistro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop',
+      
+      // Cairo restaurants
+      'abou el sid': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
+      'zitouni restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop',
+      'felfela restaurant': 'https://images.unsplash.com/photo-1552566558-dfc5799eef9a?w=600&h=400&fit=crop',
+      'al-omda restaurant': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
+      'groppi cafe': 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop'
+    };
     
-    return restaurantImages[Math.floor(Math.random() * restaurantImages.length)];
+    // Check for specific restaurant first
+    const nameKey = restaurantName.toLowerCase();
+    if (specificRestaurants[nameKey]) {
+      return specificRestaurants[nameKey];
+    }
+    
+    // Generate cuisine and city-specific search URL
+    return this.getCitySpecificImage(restaurantName, cityName, cuisine, 'restaurant');
+  }
+
+  // Generate contextual Unsplash images based on city, name, and type
+  private getCitySpecificImage(itemName: string, cityName: string, category: string, type: 'destination' | 'restaurant'): string {
+    // Cuisine-specific images for restaurants
+    const cuisineImages: { [key: string]: string } = {
+      'japanese': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
+      'sushi': 'https://images.unsplash.com/photo-1554520735-0a6b8b6ce8b7?w=600&h=400&fit=crop',
+      'ramen': 'https://images.unsplash.com/photo-1552566558-dfc5799eef9a?w=600&h=400&fit=crop',
+      'french': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop',
+      'egyptian': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop',
+      'middle eastern': 'https://images.unsplash.com/photo-1571197119184-c370f9681fdf?w=600&h=400&fit=crop',
+      'british': 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop',
+      'cafe': 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop',
+      'italian': 'https://images.unsplash.com/photo-1571997478779-2adcbbe9ab2f?w=600&h=400&fit=crop',
+      'chinese': 'https://images.unsplash.com/photo-1563244043-22cb4729b1b8?w=600&h=400&fit=crop',
+      'indian': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400&fit=crop',
+      'local': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop'
+    };
+    
+    // Category-specific images for destinations
+    const categoryImages: { [key: string]: string } = {
+      'historic': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop',
+      'museum': 'https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop', 
+      'cultural': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
+      'park': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop',
+      'tower': 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&h=400&fit=crop',
+      'castle': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
+      'monument': 'https://images.unsplash.com/photo-1514349552-8c70e2beb19d?w=600&h=400&fit=crop',
+      'temple': 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop',
+      'mosque': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
+      'bazaar': 'https://images.unsplash.com/photo-1588020608750-25ef0b2c3e7b?w=600&h=400&fit=crop',
+      'bridge': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
+      'attraction': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop'
+    };
+    
+    // City-specific fallback images
+    const cityImages: { [key: string]: string } = {
+      'tokyo': 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop',
+      'paris': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400&fit=crop',
+      'london': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
+      'cairo': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73bdd?w=600&h=400&fit=crop',
+      'new york': 'https://images.unsplash.com/photo-1529265186451-6c65d473ad2d?w=600&h=400&fit=crop',
+      'rome': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=400&fit=crop'
+    };
+    
+    if (type === 'restaurant') {
+      // Try cuisine-specific image first
+      const cuisineKey = category.toLowerCase();
+      if (cuisineImages[cuisineKey]) {
+        return cuisineImages[cuisineKey];
+      }
+    } else {
+      // Try category-specific image first for destinations
+      const categoryKey = category.toLowerCase();
+      if (categoryImages[categoryKey]) {
+        return categoryImages[categoryKey];
+      }
+    }
+    
+    // Fall back to city-specific image
+    const cityKey = cityName.toLowerCase();
+    if (cityImages[cityKey]) {
+      return cityImages[cityKey];
+    }
+    
+    // Ultimate fallback
+    return type === 'restaurant' 
+      ? 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop'
+      : 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop';
   }
 
   private getEstimatedDuration(category?: string): string {
@@ -432,7 +560,7 @@ export class MapboxPOIProvider implements POIProvider {
       description: `${feature.properties?.category || 'Popular attraction'} in ${cityName}. ${feature.place_name}`,
       category: this.mapCategory(feature.properties?.category || feature.properties?.maki || 'attraction'),
       rating: 4.0 + Math.random() * 1.0, // 4.0-5.0 rating
-      imageUrl: this.getImageForCategory(feature.properties?.category || 'attraction'),
+      imageUrl: this.getDestinationImage(feature.text, cityName, feature.properties?.category || 'attraction'),
       estimatedDuration: this.getEstimatedDuration(feature.properties?.category),
       cost: this.getEstimatedCost(feature.properties?.category),
       website: feature.properties?.website || null,
@@ -458,7 +586,7 @@ export class MapboxPOIProvider implements POIProvider {
       priceLevel: this.getPriceLevel(),
       estimatedTime: this.getEstimatedWaitTime(),
       location: locationContext?.text || cityName,
-      imageUrl: this.getRestaurantImage(feature.properties?.category || 'restaurant')
+      imageUrl: this.getRestaurantImage(feature.text, cityName, this.mapCuisine(feature.properties?.category || 'restaurant'))
     };
   }
 
@@ -566,7 +694,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'World\'s most extensive collection of ancient Egyptian artifacts including Tutankhamun treasures',
           category: 'Museum',
           rating: 4.6,
-          imageUrl: 'https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=600&h=400&fit=crop',
           estimatedDuration: '3-4 hours',
           cost: '$8-12',
           website: null
@@ -577,7 +705,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Medieval Islamic fortification with panoramic views of Cairo and historic mosques',
           category: 'Castle',
           rating: 4.4,
-          imageUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1582718471003-0b6df728050a?w=600&h=400&fit=crop',
           estimatedDuration: '2-3 hours',
           cost: '$6-8',
           website: null
