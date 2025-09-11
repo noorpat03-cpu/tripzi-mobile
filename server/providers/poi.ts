@@ -1386,6 +1386,271 @@ export class MapboxPOIProvider implements POIProvider {
   }
 }
 
+// OpenStreetMap POI Provider - free alternative for international cities
+class OpenStreetMapPOIProvider implements POIProvider {
+  private baseUrl = 'https://overpass-api.de/api/interpreter';
+  
+  getName(): string {
+    return 'OpenStreetMap POI';
+  }
+
+  async fetchDestinations(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertDestination>> {
+    try {
+      if (!coordinates) {
+        console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
+        return { success: false, data: [], error: "No coordinates", source: this.getName() };
+      }
+
+      // Search radius in degrees (approximately 10km)
+      const radius = 0.1;
+      const bbox = `${coordinates.lat - radius},${coordinates.lng - radius},${coordinates.lat + radius},${coordinates.lng + radius}`;
+
+      // Overpass QL query for tourist attractions, museums, temples, parks
+      const query = `
+        [out:json][timeout:25];
+        (
+          node["tourism"~"^(attraction|museum|monument|castle|viewpoint)$"](${bbox});
+          node["amenity"~"^(place_of_worship|theatre|arts_centre)$"](${bbox});
+          node["historic"~"^(monument|castle|archaeological_site)$"](${bbox});
+          way["leisure"="park"](${bbox});
+          relation["leisure"="park"](${bbox});
+        );
+        out center meta;
+      `;
+
+      const response = await fetch(this.baseUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `data=${encodeURIComponent(query)}`
+      });
+
+      if (!response.ok) {
+        throw new Error(`OpenStreetMap API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const destinations: InsertDestination[] = [];
+
+      for (const element of data.elements.slice(0, 15)) {
+        const destination = await this.createDestinationFromOSMElement(element, cityName, cityId);
+        if (destination) {
+          destinations.push(destination);
+        }
+      }
+
+      console.log(`[${this.getName()}] Found ${destinations.length} destinations for ${cityName}`);
+      
+      return {
+        success: destinations.length > 0,
+        data: destinations,
+        source: this.getName()
+      };
+
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching destinations:`, error);
+      return {
+        success: false,
+        data: [],
+        error: `OpenStreetMap error: ${error}`,
+        source: this.getName()
+      };
+    }
+  }
+
+  async fetchRestaurants(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertRestaurant>> {
+    try {
+      if (!coordinates) {
+        console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
+        return { success: false, data: [], error: "No coordinates", source: this.getName() };
+      }
+
+      // Search radius for restaurants (smaller area)
+      const radius = 0.05;
+      const bbox = `${coordinates.lat - radius},${coordinates.lng - radius},${coordinates.lat + radius},${coordinates.lng + radius}`;
+
+      // Overpass QL query for restaurants, cafes, bars
+      const query = `
+        [out:json][timeout:25];
+        (
+          node["amenity"~"^(restaurant|cafe|bar|pub|fast_food|food_court)$"](${bbox});
+        );
+        out center meta;
+      `;
+
+      const response = await fetch(this.baseUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `data=${encodeURIComponent(query)}`
+      });
+
+      if (!response.ok) {
+        throw new Error(`OpenStreetMap API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const restaurants: InsertRestaurant[] = [];
+
+      for (const element of data.elements.slice(0, 15)) {
+        const restaurant = await this.createRestaurantFromOSMElement(element, cityName, cityId);
+        if (restaurant) {
+          restaurants.push(restaurant);
+        }
+      }
+
+      console.log(`[${this.getName()}] Found ${restaurants.length} restaurants for ${cityName}`);
+      
+      return {
+        success: restaurants.length > 0,
+        data: restaurants,
+        source: this.getName()
+      };
+
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching restaurants:`, error);
+      return {
+        success: false,
+        data: [],
+        error: `OpenStreetMap error: ${error}`,
+        source: this.getName()
+      };
+    }
+  }
+
+  private async createDestinationFromOSMElement(element: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
+    const name = element.tags?.name || element.tags?.['name:en'] || 'Unnamed Attraction';
+    if (!name || name === 'Unnamed Attraction') return null;
+
+    // Get coordinates (handle nodes vs ways/relations)
+    const lat = element.lat || element.center?.lat;
+    const lon = element.lon || element.center?.lon;
+    if (!lat || !lon) return null;
+
+    // Map OSM tags to our categories
+    const category = this.mapOSMToCategory(element.tags);
+    const description = this.buildDescription(element.tags, cityName);
+
+    return {
+      cityId,
+      name,
+      description,
+      category,
+      rating: 4.0 + Math.random() * 1.0,
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'destination',
+        cityId * 1000 + Math.floor(Math.random() * 1000),
+        name,
+        cityName,
+        category.toLowerCase(),
+        `${name} ${cityName} ${category.toLowerCase()}`
+      ),
+      estimatedDuration: this.getEstimatedDuration(category),
+      cost: this.getEstimatedCost(category),
+      website: element.tags?.website || null,
+      placeId: `osm_${element.type}_${element.id}`
+    };
+  }
+
+  private async createRestaurantFromOSMElement(element: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
+    const name = element.tags?.name || element.tags?.['name:en'] || 'Unnamed Restaurant';
+    if (!name || name === 'Unnamed Restaurant') return null;
+
+    const cuisine = element.tags?.cuisine || element.tags?.amenity || 'International';
+    const description = `${this.mapOSMCuisine(cuisine)} in ${cityName}`;
+
+    return {
+      cityId,
+      name,
+      description,
+      cuisine: this.mapOSMCuisine(cuisine),
+      rating: 3.5 + Math.random() * 1.5,
+      reviewCount: Math.floor(Math.random() * 300) + 50,
+      priceLevel: this.getPriceLevel(),
+      estimatedTime: this.getEstimatedWaitTime(),
+      location: cityName,
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'restaurant',
+        cityId * 1000 + Math.floor(Math.random() * 1000),
+        name,
+        cityName,
+        cuisine,
+        `${name} ${cityName} restaurant`
+      )
+    };
+  }
+
+  private mapOSMToCategory(tags: any): string {
+    if (tags.tourism === 'museum') return 'Museum';
+    if (tags.tourism === 'attraction') return 'Attraction';
+    if (tags.tourism === 'monument') return 'Monument';
+    if (tags.tourism === 'castle') return 'Castle';
+    if (tags.tourism === 'viewpoint') return 'Viewpoint';
+    if (tags.historic) return 'Historic';
+    if (tags.amenity === 'place_of_worship') return 'Religious';
+    if (tags.leisure === 'park') return 'Park';
+    return 'Attraction';
+  }
+
+  private mapOSMCuisine(cuisine: string): string {
+    const cuisineMap: { [key: string]: string } = {
+      'japanese': 'Japanese',
+      'italian': 'Italian',
+      'chinese': 'Chinese',
+      'french': 'French',
+      'thai': 'Thai',
+      'indian': 'Indian',
+      'mexican': 'Mexican',
+      'korean': 'Korean',
+      'restaurant': 'International',
+      'cafe': 'Cafe',
+      'fast_food': 'Fast Food',
+      'pub': 'Pub',
+      'bar': 'Bar'
+    };
+    return cuisineMap[cuisine?.toLowerCase()] || 'International';
+  }
+
+  private buildDescription(tags: any, cityName: string): string {
+    const type = this.mapOSMToCategory(tags);
+    let desc = `${type} in ${cityName}`;
+    
+    if (tags.description) desc += `. ${tags.description}`;
+    if (tags.historic) desc += `. Historic ${tags.historic}`;
+    if (tags.religion) desc += `. ${tags.religion} place of worship`;
+    
+    return desc;
+  }
+
+  private getEstimatedDuration(category: string): string {
+    const durations: { [key: string]: string } = {
+      'Museum': '2-3 hours',
+      'Park': '1-2 hours',
+      'Monument': '30-60 min',
+      'Castle': '2-4 hours',
+      'Religious': '30-45 min'
+    };
+    return durations[category] || '1-2 hours';
+  }
+
+  private getEstimatedCost(category: string): string {
+    const costs: { [key: string]: string } = {
+      'Museum': '$10-20',
+      'Park': 'Free',
+      'Monument': 'Free',
+      'Castle': '$15-30',
+      'Religious': 'Free'
+    };
+    return costs[category] || '$5-15';
+  }
+
+  private getPriceLevel(): string {
+    return ['$', '$$', '$$$'][Math.floor(Math.random() * 3)];
+  }
+
+  private getEstimatedWaitTime(): string {
+    return ['10-15 min', '15-25 min', '20-30 min'][Math.floor(Math.random() * 3)];
+  }
+}
+
 // Static data fallback provider with dynamic image support
 export class StaticPOIProvider implements POIProvider {
   private mapboxPOIProvider?: MapboxPOIProvider;
@@ -1501,6 +1766,10 @@ export class POIProviderManager {
       console.log('[POIProviderManager] Added Mapbox as primary POI provider');
     }
 
+    // Add OpenStreetMap as secondary provider for international coverage (free)
+    this.providers.push(new OpenStreetMapPOIProvider());
+    console.log('[POIProviderManager] Added OpenStreetMap for international coverage');
+
     // Always add static fallback with Mapbox provider for dynamic images
     this.providers.push(new StaticPOIProvider(mapboxProvider));
     console.log('[POIProviderManager] Added static fallback provider with dynamic images');
@@ -1525,18 +1794,28 @@ export class POIProviderManager {
           console.log(`[POIProviderManager] ${provider.getName()} returned ${result.data.length} destinations`);
           combinedData.push(...result.data);
           
-          // If Mapbox returns ANY data, stop here - don't use static fallback
+          // If Mapbox returns ANY data, stop here and skip other providers
           if (provider.getName() === 'Mapbox POI') {
-            console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} destinations - skipping static fallback`);
+            console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} destinations - skipping fallbacks`);
+            break;
+          }
+          
+          // If OpenStreetMap returns data, stop here - don't use static fallback
+          if (provider.getName() === 'OpenStreetMap POI') {
+            console.log(`[POIProviderManager] OpenStreetMap succeeded with ${result.data.length} destinations - skipping static fallback`);
             break;
           }
         } else if (provider.getName() === 'Mapbox POI') {
-          // CRITICAL: If Mapbox returns 0 results, return empty array - don't try static fallback
-          console.log(`[POIProviderManager] Mapbox POI found 0 destinations for ${cityName} - returning empty results as per user requirement`);
+          // If Mapbox returns 0 results, continue to OpenStreetMap (do NOT return immediately)
+          console.log(`[POIProviderManager] Mapbox POI found 0 destinations for ${cityName} - trying OpenStreetMap fallback`);
+          lastError = result.error || "Mapbox found no destinations";
+        } else if (provider.getName() === 'OpenStreetMap POI') {
+          // If OpenStreetMap also fails, block static fallback and return empty
+          console.log(`[POIProviderManager] OpenStreetMap POI also found 0 destinations for ${cityName} - no static fallback allowed`);
           return {
             success: false,
             data: [],
-            error: `No destinations found in ${cityName} via Mapbox`,
+            error: `No destinations found in ${cityName} via Mapbox or OpenStreetMap`,
             source: 'Mapbox POI'
           };
         }
@@ -1583,18 +1862,28 @@ export class POIProviderManager {
           console.log(`[POIProviderManager] ${provider.getName()} returned ${result.data.length} restaurants`);
           combinedData.push(...result.data);
           
-          // If Mapbox returns ANY data, stop here - don't use static fallback
+          // If Mapbox returns ANY data, stop here and skip other providers
           if (provider.getName() === 'Mapbox POI') {
-            console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} restaurants - skipping static fallback`);
+            console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} restaurants - skipping fallbacks`);
+            break;
+          }
+          
+          // If OpenStreetMap returns data, stop here - don't use static fallback
+          if (provider.getName() === 'OpenStreetMap POI') {
+            console.log(`[POIProviderManager] OpenStreetMap succeeded with ${result.data.length} restaurants - skipping static fallback`);
             break;
           }
         } else if (provider.getName() === 'Mapbox POI') {
-          // CRITICAL: If Mapbox returns 0 results, return empty array - don't try static fallback
-          console.log(`[POIProviderManager] Mapbox POI found 0 restaurants for ${cityName} - returning empty results as per user requirement`);
+          // If Mapbox returns 0 results, continue to OpenStreetMap (do NOT return immediately)
+          console.log(`[POIProviderManager] Mapbox POI found 0 restaurants for ${cityName} - trying OpenStreetMap fallback`);
+          lastError = result.error || "Mapbox found no restaurants";
+        } else if (provider.getName() === 'OpenStreetMap POI') {
+          // If OpenStreetMap also fails, block static fallback and return empty
+          console.log(`[POIProviderManager] OpenStreetMap POI also found 0 restaurants for ${cityName} - no static fallback allowed`);
           return {
             success: false,
             data: [],
-            error: `No restaurants found in ${cityName} via Mapbox`,
+            error: `No restaurants found in ${cityName} via Mapbox or OpenStreetMap`,
             source: 'Mapbox POI'
           };
         }
