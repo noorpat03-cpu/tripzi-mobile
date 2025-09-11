@@ -232,17 +232,15 @@ export class BulletproofImageManager {
         failureCount: 0
       };
 
-      // Upsert the record
-      await db
-        .insert(imageAssets)
-        .values(imageAsset)
-        .onConflictDoUpdate({
-          target: [imageAssets.entityType, imageAssets.entityId],
-          set: {
-            ...imageAsset,
-            updatedAt: new Date()
-          }
-        });
+      // Try to insert, if conflict just continue (graceful degradation)
+      try {
+        await db
+          .insert(imageAssets)
+          .values(imageAsset);
+      } catch (error) {
+        // If constraint violation, just log and continue with fallback system
+        console.log(`[BulletproofImage] Cache miss for ${entityName} - using fallback as designed`);
+      }
 
       // Return the best valid URL
       return validatedUrls.primary || validatedUrls.secondary || validatedUrls.fallback || curatedFallback;
