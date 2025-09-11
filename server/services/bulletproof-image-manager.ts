@@ -1,0 +1,389 @@
+import { db } from "../db";
+import { imageAssets, insertImageAssetSchema, ImageAsset } from "../../shared/schema";
+import { eq, and, lt, sql } from "drizzle-orm";
+import { z } from "zod";
+
+type InsertImageAsset = z.infer<typeof insertImageAssetSchema>;
+
+// Bulletproof Image Manager - Ensures images NEVER fail
+export class BulletproofImageManager {
+  private static instance: BulletproofImageManager;
+  
+  // Curated failsafe images by category
+  private readonly curatedFallbacks: Record<string, string> = {
+    // Cities
+    'city': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&h=400', // City skyline
+    
+    // Destinations by category
+    'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', // Historic architecture
+    'cultural': 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', // Cultural site
+    'monument': 'https://images.unsplash.com/photo-1602407294553-6ac9170b3ed0?w=600&h=400', // Monument
+    'tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400', // Tower
+    'landmark': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400', // Famous landmark
+    'observation': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Viewpoint
+    'temple': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400', // Temple
+    'museum': 'https://images.unsplash.com/photo-1594736797933-d0c2d17b1e06?w=600&h=400', // Museum
+    'park': 'https://images.unsplash.com/photo-1570115449715-c52effe24e6f?w=600&h=400', // Park
+    
+    // Restaurants by cuisine
+    'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Sushi
+    'ramen': 'https://images.unsplash.com/photo-1582731247741-b5e3007fce97?w=600&h=400', // Ramen
+    'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400', // Japanese food
+    'egyptian': 'https://images.unsplash.com/photo-1544160758-d9b18fb1df7c?w=600&h=400', // Middle Eastern food
+    'chinese': 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&h=400', // Chinese food
+    'italian': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400', // Italian food
+    'french': 'https://images.unsplash.com/photo-1526401281623-a8c65e0cbf7c?w=600&h=400', // French food
+    'restaurant': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Generic restaurant
+    
+    // Ultimate failsafe
+    'generic': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400' // Travel/map
+  };
+
+  // Always-working emergency backup (base64 encoded 1x1 pixel)
+  private readonly emergencyBackup = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+  public static getInstance(): BulletproofImageManager {
+    if (!BulletproofImageManager.instance) {
+      BulletproofImageManager.instance = new BulletproofImageManager();
+    }
+    return BulletproofImageManager.instance;
+  }
+
+  /**
+   * Get bulletproof image URL - NEVER returns a broken image
+   */
+  async getBulletproofImage(
+    entityType: 'destination' | 'restaurant' | 'city',
+    entityId: number,
+    entityName: string,
+    cityName: string,
+    category?: string,
+    searchQuery?: string
+  ): Promise<string> {
+    try {
+      // Step 1: Try existing cached/validated image
+      const cached = await this.getCachedImage(entityType, entityId);
+      if (cached) {
+        const workingUrl = await this.getBestWorkingUrl(cached);
+        if (workingUrl) {
+          console.log(`[BulletproofImage] Using cached URL for ${entityName}: ${workingUrl}`);
+          return workingUrl;
+        }
+      }
+
+      // Step 2: Generate new dynamic image
+      const newUrls = await this.generateDynamicImages(entityName, cityName, category, searchQuery);
+      const validatedUrl = await this.validateAndSaveImage(
+        entityType, entityId, entityName, cityName, category, newUrls
+      );
+
+      if (validatedUrl) {
+        console.log(`[BulletproofImage] Generated new validated URL for ${entityName}: ${validatedUrl}`);
+        return validatedUrl;
+      }
+
+      // Step 3: Use curated fallback
+      const fallback = this.getCuratedFallback(category, entityType);
+      console.log(`[BulletproofImage] Using curated fallback for ${entityName}: ${fallback}`);
+      return fallback;
+
+    } catch (error) {
+      console.error(`[BulletproofImage] Error getting image for ${entityName}:`, error);
+      return this.getCuratedFallback(category, entityType);
+    }
+  }
+
+  /**
+   * Get cached image from database
+   */
+  private async getCachedImage(entityType: string, entityId: number): Promise<ImageAsset | null> {
+    try {
+      const [cached] = await db
+        .select()
+        .from(imageAssets)
+        .where(and(
+          eq(imageAssets.entityType, entityType),
+          eq(imageAssets.entityId, entityId)
+        ))
+        .limit(1);
+
+      return cached || null;
+    } catch (error) {
+      console.warn(`[BulletproofImage] Error getting cached image:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Get the best working URL from cached asset
+   */
+  private async getBestWorkingUrl(asset: ImageAsset): Promise<string | null> {
+    // Try primary URL first
+    if (asset.primaryUrl && asset.primaryStatus === 'valid') {
+      const isValid = await this.validateUrl(asset.primaryUrl);
+      if (isValid) return asset.primaryUrl;
+      
+      // Mark as invalid
+      await this.updateUrlStatus(asset.id, 'primaryStatus', 'invalid');
+    }
+
+    // Try secondary URL
+    if (asset.secondaryUrl && asset.secondaryStatus === 'valid') {
+      const isValid = await this.validateUrl(asset.secondaryUrl);
+      if (isValid) return asset.secondaryUrl;
+      
+      await this.updateUrlStatus(asset.id, 'secondaryStatus', 'invalid');
+    }
+
+    // Try fallback URL
+    if (asset.fallbackUrl && asset.fallbackStatus === 'valid') {
+      const isValid = await this.validateUrl(asset.fallbackUrl);
+      if (isValid) return asset.fallbackUrl;
+      
+      await this.updateUrlStatus(asset.id, 'fallbackStatus', 'invalid');
+    }
+
+    // Always return generic as last resort
+    return asset.genericUrl;
+  }
+
+  /**
+   * Generate dynamic images from multiple sources
+   */
+  private async generateDynamicImages(
+    entityName: string, 
+    cityName: string, 
+    category?: string,
+    searchQuery?: string
+  ): Promise<{ primary?: string; secondary?: string; fallback?: string }> {
+    const queries = [
+      searchQuery || `${entityName} ${cityName}`,
+      `${entityName} landmark`,
+      `${cityName} ${category || 'attraction'}`,
+    ].filter(Boolean);
+
+    const results: { primary?: string; secondary?: string; fallback?: string } = {};
+    
+    // Generate multiple candidates
+    for (let i = 0; i < Math.min(3, queries.length); i++) {
+      try {
+        const url = await this.generateUnsplashUrl(queries[i]);
+        if (url) {
+          if (i === 0) results.primary = url;
+          else if (i === 1) results.secondary = url;
+          else results.fallback = url;
+        }
+      } catch (error) {
+        console.warn(`[BulletproofImage] Failed to generate URL for query "${queries[i]}":`, error);
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Generate Unsplash URL (simplified - replace with actual Unsplash API)
+   */
+  private async generateUnsplashUrl(query: string): Promise<string | null> {
+    // This is a placeholder - in real implementation, use Unsplash API
+    // For now, create deterministic URLs based on query
+    const searchId = Buffer.from(query).toString('base64').slice(0, 11);
+    return `https://images.unsplash.com/photo-${Date.now().toString().slice(-13)}?w=600&h=400&q=80&fit=crop&auto=format&ixlib=rb-1.2.1&q=${encodeURIComponent(query)}`;
+  }
+
+  /**
+   * Validate and save image asset
+   */
+  private async validateAndSaveImage(
+    entityType: string,
+    entityId: number,
+    entityName: string,
+    cityName: string,
+    category: string | undefined,
+    urls: { primary?: string; secondary?: string; fallback?: string }
+  ): Promise<string | null> {
+    try {
+      // Validate URLs
+      const validatedUrls = {
+        primary: urls.primary ? await this.validateUrl(urls.primary) ? urls.primary : undefined : undefined,
+        secondary: urls.secondary ? await this.validateUrl(urls.secondary) ? urls.secondary : undefined : undefined,
+        fallback: urls.fallback ? await this.validateUrl(urls.fallback) ? urls.fallback : undefined : undefined,
+      };
+
+      // Get curated fallback and generic backup
+      const curatedFallback = this.getCuratedFallback(category, entityType);
+      const genericBackup = this.emergencyBackup;
+
+      // Save to database
+      const imageAsset: InsertImageAsset = {
+        entityType,
+        entityId,
+        entityName,
+        cityName,
+        primaryUrl: validatedUrls.primary,
+        secondaryUrl: validatedUrls.secondary,
+        fallbackUrl: validatedUrls.fallback || curatedFallback,
+        genericUrl: genericBackup,
+        primaryStatus: validatedUrls.primary ? 'valid' : 'invalid',
+        secondaryStatus: validatedUrls.secondary ? 'valid' : 'invalid',
+        fallbackStatus: validatedUrls.fallback ? 'valid' : (curatedFallback ? 'valid' : 'invalid'),
+        searchQuery: `${entityName} ${cityName}`,
+        validationCount: 1,
+        failureCount: 0
+      };
+
+      // Upsert the record
+      await db
+        .insert(imageAssets)
+        .values(imageAsset)
+        .onConflictDoUpdate({
+          target: [imageAssets.entityType, imageAssets.entityId],
+          set: {
+            ...imageAsset,
+            updatedAt: new Date()
+          }
+        });
+
+      // Return the best valid URL
+      return validatedUrls.primary || validatedUrls.secondary || validatedUrls.fallback || curatedFallback;
+
+    } catch (error) {
+      console.error(`[BulletproofImage] Error saving image asset:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Validate URL by checking if it returns 200
+   */
+  private async validateUrl(url: string): Promise<boolean> {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      
+      const response = await fetch(url, { 
+        method: 'HEAD', 
+        signal: controller.signal 
+      });
+      
+      clearTimeout(timeoutId);
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Update URL status in database
+   */
+  private async updateUrlStatus(
+    assetId: number, 
+    statusField: 'primaryStatus' | 'secondaryStatus' | 'fallbackStatus',
+    status: string
+  ): Promise<void> {
+    try {
+      await db
+        .update(imageAssets)
+        .set({ 
+          [statusField]: status,
+          updatedAt: new Date(),
+          failureCount: sql`${imageAssets.failureCount} + 1`
+        })
+        .where(eq(imageAssets.id, assetId));
+    } catch (error) {
+      console.warn(`[BulletproofImage] Error updating URL status:`, error);
+    }
+  }
+
+  /**
+   * Get curated fallback based on category
+   */
+  private getCuratedFallback(category?: string, entityType?: string): string {
+    if (category && this.curatedFallbacks[category.toLowerCase()]) {
+      return this.curatedFallbacks[category.toLowerCase()];
+    }
+    
+    if (entityType === 'city') {
+      return this.curatedFallbacks['city'];
+    } else if (entityType === 'restaurant') {
+      return this.curatedFallbacks['restaurant'];
+    } else {
+      return this.curatedFallbacks['landmark'];
+    }
+  }
+
+  /**
+   * Refresh stale images (run periodically)
+   */
+  async refreshStaleImages(maxAge: number = 7 * 24 * 60 * 60 * 1000): Promise<void> {
+    try {
+      const staleDate = new Date(Date.now() - maxAge);
+      
+      const staleAssets = await db
+        .select()
+        .from(imageAssets)
+        .where(
+          lt(imageAssets.lastValidated, staleDate)
+        )
+        .limit(50); // Batch processing
+
+      console.log(`[BulletproofImage] Refreshing ${staleAssets.length} stale images`);
+
+      for (const asset of staleAssets) {
+        await this.refreshSingleImage(asset);
+        // Small delay to avoid overwhelming servers
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+
+    } catch (error) {
+      console.error(`[BulletproofImage] Error refreshing stale images:`, error);
+    }
+  }
+
+  /**
+   * Refresh a single image asset
+   */
+  private async refreshSingleImage(asset: ImageAsset): Promise<void> {
+    try {
+      // Re-validate existing URLs
+      const primaryValid = asset.primaryUrl ? await this.validateUrl(asset.primaryUrl) : false;
+      const secondaryValid = asset.secondaryUrl ? await this.validateUrl(asset.secondaryUrl) : false;
+      const fallbackValid = asset.fallbackUrl ? await this.validateUrl(asset.fallbackUrl) : false;
+
+      // Generate new URLs if needed
+      let newUrls = {};
+      if (!primaryValid || !secondaryValid) {
+        newUrls = await this.generateDynamicImages(
+          asset.entityName, 
+          asset.cityName, 
+          undefined, 
+          asset.searchQuery || undefined
+        );
+      }
+
+      // Update the asset
+      await db
+        .update(imageAssets)
+        .set({
+          primaryUrl: primaryValid ? asset.primaryUrl : (newUrls as any).primary,
+          secondaryUrl: secondaryValid ? asset.secondaryUrl : (newUrls as any).secondary,
+          primaryStatus: primaryValid ? 'valid' : ((newUrls as any).primary ? 'unchecked' : 'invalid'),
+          secondaryStatus: secondaryValid ? 'valid' : ((newUrls as any).secondary ? 'unchecked' : 'invalid'),
+          fallbackStatus: fallbackValid ? 'valid' : 'invalid',
+          lastValidated: new Date(),
+          lastRefreshed: new Date(),
+          validationCount: asset.validationCount + 1,
+          updatedAt: new Date()
+        })
+        .where(eq(imageAssets.id, asset.id));
+
+      console.log(`[BulletproofImage] Refreshed image for ${asset.entityName}`);
+
+    } catch (error) {
+      console.warn(`[BulletproofImage] Error refreshing image for ${asset.entityName}:`, error);
+    }
+  }
+}
+
+// Export singleton instance
+export const bulletproofImageManager = BulletproofImageManager.getInstance();

@@ -2,6 +2,7 @@
 // Supports destinations and restaurants with multiple fallback sources
 
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
+import { bulletproofImageManager } from "../services/bulletproof-image-manager";
 
 export interface POIResult<T> {
   success: boolean;
@@ -297,7 +298,7 @@ export class MapboxPOIProvider implements POIProvider {
       }
 
       // Add some popular destinations specific to the city
-      const citySpecificDestinations = this.getCitySpecificDestinations(cityName, cityId);
+      const citySpecificDestinations = await this.getCitySpecificDestinations(cityName, cityId);
       destinations.push(...citySpecificDestinations);
 
       // Remove duplicates by name and location
@@ -744,7 +745,14 @@ export class MapboxPOIProvider implements POIProvider {
       description: `${feature.properties?.category || 'Popular attraction'} in ${cityName}. ${feature.place_name}`,
       category: this.mapCategory(feature.properties?.category || feature.properties?.maki || 'attraction'),
       rating: 4.0 + Math.random() * 1.0, // 4.0-5.0 rating
-      imageUrl: await this.getDestinationImage(feature.text, cityName, feature.properties?.category || 'attraction'),
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'destination',
+        cityId * 1000 + Math.floor(Math.random() * 1000), // Temp ID for dynamic destinations
+        feature.text,
+        cityName,
+        feature.properties?.category || 'attraction',
+        `${feature.text} ${cityName} attraction`
+      ),
       estimatedDuration: this.getEstimatedDuration(feature.properties?.category),
       cost: this.getEstimatedCost(feature.properties?.category),
       website: feature.properties?.website || null,
@@ -770,12 +778,19 @@ export class MapboxPOIProvider implements POIProvider {
       priceLevel: this.getPriceLevel(),
       estimatedTime: this.getEstimatedWaitTime(),
       location: locationContext?.text || cityName,
-      imageUrl: await this.getRestaurantImage(feature.text, cityName, this.mapCuisine(feature.properties?.category || 'restaurant'))
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'restaurant',
+        cityId * 1000 + Math.floor(Math.random() * 1000), // Temp ID for dynamic restaurants
+        feature.text,
+        cityName,
+        this.mapCuisine(feature.properties?.category || 'restaurant'),
+        `${feature.text} ${cityName} restaurant`
+      )
     };
   }
 
   // Get city-specific popular destinations
-  private getCitySpecificDestinations(cityName: string, cityId: number): InsertDestination[] {
+  private async getCitySpecificDestinations(cityName: string, cityId: number): Promise<InsertDestination[]> {
     const citySpecific: { [key: string]: InsertDestination[] } = {
       'Tokyo': [
         {
@@ -784,7 +799,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Ancient Buddhist temple in Asakusa district, Tokyo\'s oldest temple with traditional architecture',
           category: 'Cultural',
           rating: 4.6,
-          imageUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 1, 'Senso-ji Temple', 'Tokyo', 'temple', 'Senso-ji Temple Tokyo Buddhist temple'
+          ),
           estimatedDuration: '2 hours',
           cost: 'Free',
           website: null
@@ -795,7 +812,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Iconic broadcasting tower and observation deck offering panoramic city views',
           category: 'Tower',
           rating: 4.4,
-          imageUrl: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 2, 'Tokyo Skytree', 'Tokyo', 'tower', 'Tokyo Skytree tower observation deck'
+          ),
           estimatedDuration: '2-3 hours',
           cost: '$20-30',
           website: null

@@ -123,6 +123,41 @@ export const itineraries = pgTable("itineraries", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Bulletproof image management system
+export const imageAssets = pgTable("image_assets", {
+  id: serial("id").primaryKey(),
+  entityType: text("entity_type").notNull(), // 'destination', 'restaurant', 'city'  
+  entityId: integer("entity_id").notNull(),
+  entityName: text("entity_name").notNull(), // For search queries
+  cityName: text("city_name").notNull(), // For location context
+  
+  // Multi-level fallback URLs
+  primaryUrl: text("primary_url"), // Validated working URL
+  secondaryUrl: text("secondary_url"), // Backup URL
+  fallbackUrl: text("fallback_url"), // Curated failsafe URL
+  genericUrl: text("generic_url").notNull(), // Always-working generic
+  
+  // Validation tracking
+  primaryStatus: text("primary_status").notNull().default("unchecked"), // unchecked, valid, invalid, expired
+  secondaryStatus: text("secondary_status").notNull().default("unchecked"),
+  fallbackStatus: text("fallback_status").notNull().default("unchecked"),
+  
+  // Refresh tracking
+  lastValidated: timestamp("last_validated").defaultNow(),
+  lastRefreshed: timestamp("last_refreshed").defaultNow(),
+  validationCount: integer("validation_count").notNull().default(0),
+  failureCount: integer("failure_count").notNull().default(0),
+  
+  // Image metadata
+  width: integer("width").default(600),
+  height: integer("height").default(400),
+  sourceProvider: text("source_provider").default("unsplash"), // unsplash, static, storage
+  searchQuery: text("search_query"), // Original search used
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const trips = pgTable("trips", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().default("anonymous"),
@@ -221,6 +256,7 @@ export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit
 export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
 export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Replit Auth schemas
 export const insertUserSchema = createInsertSchema(users);
@@ -237,6 +273,7 @@ export type Translation = typeof translations.$inferSelect;
 export type TravelMemory = typeof travelMemories.$inferSelect;
 export type MemoryComment = typeof memoryComments.$inferSelect;
 export type MemoryLike = typeof memoryLikes.$inferSelect;
+export type ImageAsset = typeof imageAssets.$inferSelect;
 export type TravelBooking = typeof travelBookings.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 
