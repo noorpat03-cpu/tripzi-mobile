@@ -72,7 +72,25 @@ const poiCache = new POICache();
 
 // Clear all cache on startup to ensure fresh images
 poiCache.clear();
+
+// Clear Unsplash image cache for all provider instances
+export const clearAllUnsplashCaches = () => {
+  if (mapboxPOIInstance) {
+    mapboxPOIInstance.clearUnsplashCache();
+    console.log('[POI System] Unsplash image cache cleared');
+  }
+};
+
+// Clear POI cache for specific city
+export const clearCityPOICache = (cityName: string, cityId: number) => {
+  poiCache.clearCity(cityName, cityId);
+  console.log(`[POI System] Cleared cache for ${cityName} (ID: ${cityId})`);
+};
+
 console.log('[POI System] Cache cleared on startup - fresh images will load');
+
+// Global instance for cache management
+let mapboxPOIInstance: MapboxPOIProvider | null = null;
 
 // Mapbox POI Provider (Primary)
 export class MapboxPOIProvider implements POIProvider {
@@ -89,6 +107,7 @@ export class MapboxPOIProvider implements POIProvider {
     this.apiKey = apiKey;
     this.unsplashApiKey = process.env.UNSPLASH_ACCESS_KEY || process.env.UNSPLASH_API_KEY || '';
     console.log(`[Mapbox POI] Unsplash API key configured: ${this.unsplashApiKey ? 'Yes' : 'No'}`);
+    mapboxPOIInstance = this; // Store instance for cache management
   }
 
   getName(): string {
@@ -120,6 +139,12 @@ export class MapboxPOIProvider implements POIProvider {
       imageUrl,
       timestamp: Date.now()
     });
+  }
+
+  // Public method to clear Unsplash cache
+  clearUnsplashCache(): void {
+    this.unsplashImageCache.clear();
+    console.log('[Unsplash] Cache cleared manually');
   }
 
   // Synchronous dynamic search with timeout for real-time responses
@@ -181,7 +206,8 @@ export class MapboxPOIProvider implements POIProvider {
       const data = await response.json();
       
       if (data.results && data.results.length > 0) {
-        const imageUrl = data.results[0].urls.regular + '&w=600&h=400&fit=crop';
+        const baseUrl = data.results[0].urls.regular;
+        const imageUrl = `${baseUrl}&w=600&h=400`;
         console.log(`[Unsplash] Found image: ${imageUrl}`);
         return imageUrl;
       } else {
@@ -465,12 +491,12 @@ export class MapboxPOIProvider implements POIProvider {
       'buckingham palace': 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&h=400&fit=crop',
       
       // Cairo landmarks
-      'great pyramid of giza': 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400&fit=crop',
-      'great sphinx of giza': 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400&fit=crop',
-      'khan el-khalili bazaar': 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400&fit=crop',
-      'egyptian museum': 'https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=600&h=400&fit=crop',
-      'citadel of saladin': 'https://images.unsplash.com/photo-1582718471003-0b6df728050a?w=600&h=400&fit=crop',
-      'al-azhar mosque': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
+      'great pyramid of giza': 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400',
+      'great sphinx of giza': 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400',
+      'khan el-khalili bazaar': 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400',
+      'egyptian museum': 'https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=600&h=400',
+      'citadel of saladin': 'https://images.unsplash.com/photo-1582718471003-0b6df728050a?w=600&h=400',
+      'al-azhar mosque': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400',
       
       // New York landmarks
       'statue of liberty': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&h=400&fit=crop',
@@ -819,7 +845,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Ancient wonder of the world and last surviving member of the Seven Wonders',
           category: 'Historic',
           rating: 4.8,
-          imageUrl: 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400',
           estimatedDuration: '3-4 hours',
           cost: '$12-15',
           website: null
@@ -830,7 +856,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Monumental limestone statue with a human head and lion\'s body',
           category: 'Monument',
           rating: 4.7,
-          imageUrl: 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400',
           estimatedDuration: '1-2 hours',
           cost: 'Included with Pyramid ticket',
           website: null
@@ -841,7 +867,7 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Historic marketplace with traditional crafts, spices, and authentic Egyptian goods',
           category: 'Cultural',
           rating: 4.5,
-          imageUrl: 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400&fit=crop',
+          imageUrl: 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400',
           estimatedDuration: '2-3 hours',
           cost: 'Free to browse',
           website: null
@@ -1142,6 +1168,12 @@ export class POIProviderManager {
     // Always add static fallback with Mapbox provider for dynamic images
     this.providers.push(new StaticPOIProvider(mapboxProvider));
     console.log('[POIProviderManager] Added static fallback provider with dynamic images');
+    
+    // Clear Cairo cache to force fresh URLs after bug fix
+    setTimeout(() => {
+      clearCityPOICache('Cairo', 17);
+      console.log('[POI System] 🎯 Cleared Cairo cache - fixed URLs will load');
+    }, 1000);
   }
 
   async fetchDestinations(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertDestination>> {
