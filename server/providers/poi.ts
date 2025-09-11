@@ -57,9 +57,22 @@ class POICache {
   clear(): void {
     this.cache.clear();
   }
+
+  // Clear specific city cache
+  clearCity(cityName: string, cityId: number): void {
+    const destinationsKey = this.getCacheKey('destinations', cityName, cityId);
+    const restaurantsKey = this.getCacheKey('restaurants', cityName, cityId);
+    this.cache.delete(destinationsKey);
+    this.cache.delete(restaurantsKey);
+    console.log(`[POICache] Cleared cache for ${cityName}`);
+  }
 }
 
 const poiCache = new POICache();
+
+// Clear all cache on startup to ensure fresh images
+poiCache.clear();
+console.log('[POI System] Cache cleared on startup - fresh images will load');
 
 // Mapbox POI Provider (Primary)
 export class MapboxPOIProvider implements POIProvider {
