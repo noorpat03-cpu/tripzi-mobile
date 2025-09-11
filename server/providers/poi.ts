@@ -1251,8 +1251,9 @@ export class POIProviderManager {
           console.log(`[POIProviderManager] ${provider.getName()} returned ${result.data.length} destinations`);
           combinedData.push(...result.data);
           
-          // If we have enough data from API sources, stop here
-          if (combinedData.length >= 5 && provider.getName() !== 'Static Fallback Data') {
+          // If Mapbox returns ANY data, stop here - don't use static fallback
+          if (provider.getName() === 'Mapbox POI') {
+            console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} destinations - skipping static fallback`);
             break;
           }
         }
@@ -1299,8 +1300,9 @@ export class POIProviderManager {
           console.log(`[POIProviderManager] ${provider.getName()} returned ${result.data.length} restaurants`);
           combinedData.push(...result.data);
           
-          // If we have enough data from API sources, stop here
-          if (combinedData.length >= 8 && provider.getName() !== 'Static Fallback Data') {
+          // If Mapbox returns ANY data, stop here - don't use static fallback
+          if (provider.getName() === 'Mapbox POI') {
+            console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} restaurants - skipping static fallback`);
             break;
           }
         }

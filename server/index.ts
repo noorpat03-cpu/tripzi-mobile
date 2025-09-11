@@ -5,6 +5,7 @@ import { authenticDailyMarketingReporter } from "./authentic-daily-report";
 import { marketingDailyAutomation } from "./marketing-daily-automation";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
+import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
 
 const app = express();
 app.use(express.json());
@@ -46,6 +47,26 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+
+  // Admin endpoint to clear POI cache for testing
+  app.post('/admin/clear-poi-cache', (req, res) => {
+    try {
+      const { cityName, cityId } = req.body;
+      
+      if (cityName && cityId) {
+        // Clear specific city cache
+        clearCityPOICache(cityName, parseInt(cityId));
+        res.json({ success: true, message: `Cleared POI cache for ${cityName} (ID: ${cityId})` });
+      } else {
+        // Clear all POI cache
+        clearAllUnsplashCaches();
+        res.json({ success: true, message: 'Cleared all POI and image caches' });
+      }
+    } catch (error) {
+      console.error('[Admin] Error clearing POI cache:', error);
+      res.status(500).json({ success: false, error: 'Failed to clear cache' });
+    }
+  });
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
