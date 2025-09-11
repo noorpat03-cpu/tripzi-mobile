@@ -1,5 +1,6 @@
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 import { poiManager } from './providers/poi';
+import { bulletproofImageManager } from './services/bulletproof-image-manager';
 
 // Comprehensive destination database with authentic data (fallback data)
 const destinationDatabase: Record<string, InsertDestination[]> = {
@@ -446,19 +447,14 @@ function estimateRestaurantTime(types: string[]): string {
   return "30 min";
 }
 
-function getDefaultRestaurantImage(): string {
-  const images = [
-    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1552566558-dfc5799eef9a?w=600&h=400&fit=crop"
-  ];
-  
-  return images[Math.floor(Math.random() * images.length)];
+async function getDefaultRestaurantImage(): Promise<string> {
+  return await bulletproofImageManager.getBulletproofImage(
+    'restaurant', 9993, 'Local Restaurant', 'Unknown', 'restaurant', 'generic restaurant dining'
+  );
 }
 
 // Legacy fallback function - now uses static data instead of generating from API types
-function generateFallbackDestinations(cityName: string, cityId: number): InsertDestination[] {
+async function generateFallbackDestinations(cityName: string, cityId: number): Promise<InsertDestination[]> {
   // Try to use static data first
   if (destinationDatabase[cityName]) {
     return destinationDatabase[cityName];
@@ -472,7 +468,9 @@ function generateFallbackDestinations(cityName: string, cityId: number): InsertD
       description: `Historic city center of ${cityName} with shops, cafes, and cultural attractions`,
       category: "Historic",
       rating: 4.2,
-      imageUrl: "https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop",
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'destination', 9995, 'Tokyo Central District', 'Tokyo', 'historic', 'Tokyo historic central district area'
+      ),
       estimatedDuration: "2 hours",
       cost: "Free",
       website: null
@@ -481,9 +479,11 @@ function generateFallbackDestinations(cityName: string, cityId: number): InsertD
       cityId,
       name: `${cityName} Main Square`,
       description: `Central square and meeting point in ${cityName}`,
-      category: "Cultural",
+      category: "Cultural", 
       rating: 4.0,
-      imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+      imageUrl: await bulletproofImageManager.getBulletproofImage(
+        'destination', 9994, `${cityName} Main Square`, cityName, 'cultural', `${cityName} main square central area`
+      ),
       estimatedDuration: "1 hour",
       cost: "Free",
       website: null

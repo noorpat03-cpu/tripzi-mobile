@@ -17,7 +17,7 @@ export class BulletproofImageManager {
     // Destinations by category
     'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', // Historic architecture
     'cultural': 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', // Cultural site
-    'monument': 'https://images.unsplash.com/photo-1602407294553-6ac9170b3ed0?w=600&h=400', // Monument
+    'monument': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400', // Ancient monument
     'tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400', // Tower
     'landmark': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400', // Famous landmark
     'observation': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Viewpoint
@@ -182,13 +182,39 @@ export class BulletproofImageManager {
   }
 
   /**
-   * Generate Unsplash URL (simplified - replace with actual Unsplash API)
+   * Generate Unsplash URL using actual Unsplash API search
    */
   private async generateUnsplashUrl(query: string): Promise<string | null> {
-    // This is a placeholder - in real implementation, use Unsplash API
-    // For now, create deterministic URLs based on query
-    const searchId = Buffer.from(query).toString('base64').slice(0, 11);
-    return `https://images.unsplash.com/photo-${Date.now().toString().slice(-13)}?w=600&h=400&q=80&fit=crop&auto=format&ixlib=rb-1.2.1&q=${encodeURIComponent(query)}`;
+    try {
+      const unsplashKey = process.env.UNSPLASH_ACCESS_KEY;
+      if (!unsplashKey) {
+        console.warn('[BulletproofImage] No Unsplash API key - using curated fallback');
+        return null;
+      }
+
+      const response = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=1&orientation=landscape`, {
+        headers: {
+          'Authorization': `Client-ID ${unsplashKey}`
+        }
+      });
+
+      if (!response.ok) {
+        console.warn(`[BulletproofImage] Unsplash API error: ${response.status}`);
+        return null;
+      }
+
+      const data = await response.json();
+      if (data.results && data.results.length > 0) {
+        const photo = data.results[0];
+        return `${photo.urls.regular}?w=600&h=400`;
+      }
+
+      console.warn(`[BulletproofImage] No Unsplash results for query: ${query}`);
+      return null;
+    } catch (error) {
+      console.warn(`[BulletproofImage] Unsplash search failed for "${query}":`, error);
+      return null;
+    }
   }
 
   /**
