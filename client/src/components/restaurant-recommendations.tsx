@@ -19,8 +19,8 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
     queryKey: ["/api/restaurants", cityId, selectedCuisine],
     queryFn: () => {
       const url = selectedCuisine === "all" 
-        ? `/api/restaurants/${cityId}` 
-        : `/api/restaurants/${cityId}?cuisine=${selectedCuisine}`;
+        ? `/api/restaurants/${cityId}?t=${Date.now()}` 
+        : `/api/restaurants/${cityId}?cuisine=${selectedCuisine}&t=${Date.now()}`;
       return fetch(url).then(res => res.json());
     },
     staleTime: 0,
@@ -112,7 +112,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
               >
                 <div className="relative">
                   <img 
-                    src={restaurant.imageUrl} 
+                    src={`${restaurant.imageUrl}&cache=${Date.now()}`} 
                     alt={restaurant.name}
                     data-testid={`img-restaurant-${restaurant.id || index}`}
                     className="w-full h-40 sm:h-48 object-cover"

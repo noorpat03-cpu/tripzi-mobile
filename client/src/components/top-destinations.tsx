@@ -87,7 +87,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
             >
               <div className="relative">
                 <img 
-                  src={destination.imageUrl} 
+                  src={`${destination.imageUrl}&cache=${Date.now()}`} 
                   alt={destination.name}
                   className="w-full h-48 object-cover"
                   onError={(e) => {
