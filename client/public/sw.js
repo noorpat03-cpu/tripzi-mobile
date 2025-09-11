@@ -1,43 +1,47 @@
-const CACHE_NAME = 'purvice-v1';
-const urlsToCache = [
-  '/',
-  '/ai-travel-agent',
-  '/explore',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
-  '/manifest.json'
-];
+const CACHE_NAME = 'purvice-v3';
 
 self.addEventListener('install', function(event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(function(cache) {
-        return cache.addAll(urlsToCache);
-      })
-  );
-});
-
-self.addEventListener('fetch', function(event) {
-  event.respondWith(
-    caches.match(event.request)
-      .then(function(response) {
-        // Return cached version or fetch from network
-        return response || fetch(event.request);
-      }
-    )
-  );
+  console.log('[SW] Service worker installing...');
+  // Skip waiting to immediately take control
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', function(event) {
+  console.log('[SW] Service worker activating...');
   event.waitUntil(
     caches.keys().then(function(cacheNames) {
       return Promise.all(
         cacheNames.map(function(cacheName) {
           if (cacheName !== CACHE_NAME) {
+            console.log('[SW] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
+    }).then(() => {
+      // Take control of all pages immediately
+      return clients.claim();
     })
+  );
+});
+
+self.addEventListener('fetch', function(event) {
+  // Network-first strategy for better reliability
+  event.respondWith(
+    fetch(event.request)
+      .then(function(response) {
+        // Cache successful responses for future use
+        if (response.status === 200) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return response;
+      })
+      .catch(function() {
+        // Fallback to cache if network fails
+        return caches.match(event.request);
+      })
   );
 });
