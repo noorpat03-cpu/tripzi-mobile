@@ -299,9 +299,7 @@ export class MapboxPOIProvider implements POIProvider {
         if (destinations.length >= 8) break;
       }
 
-      // Add some popular destinations specific to the city
-      const citySpecificDestinations = await this.getCitySpecificDestinations(cityName, cityId);
-      destinations.push(...citySpecificDestinations);
+      // REMOVED: No more template data - honor user requirement for Mapbox-only or empty results
 
       // Remove duplicates by name and location
       const uniqueDestinations = this.removeDuplicateDestinations(destinations);
@@ -410,9 +408,7 @@ export class MapboxPOIProvider implements POIProvider {
         if (restaurants.length >= 10) break;
       }
 
-      // Add some popular restaurants specific to the city
-      const citySpecificRestaurants = await this.getCitySpecificRestaurants(cityName, cityId);
-      restaurants.push(...citySpecificRestaurants);
+      // REMOVED: No more template data - honor user requirement for Mapbox-only or empty results
 
       // Remove duplicates by name and location
       const uniqueRestaurants = this.removeDuplicateRestaurants(restaurants);
@@ -1256,6 +1252,15 @@ export class POIProviderManager {
             console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} destinations - skipping static fallback`);
             break;
           }
+        } else if (provider.getName() === 'Mapbox POI') {
+          // CRITICAL: If Mapbox returns 0 results, return empty array - don't try static fallback
+          console.log(`[POIProviderManager] Mapbox POI found 0 destinations for ${cityName} - returning empty results as per user requirement`);
+          return {
+            success: false,
+            data: [],
+            error: `No destinations found in ${cityName} via Mapbox`,
+            source: 'Mapbox POI'
+          };
         }
         
         lastError = result.error || "No data returned";
@@ -1305,6 +1310,15 @@ export class POIProviderManager {
             console.log(`[POIProviderManager] Mapbox POI succeeded with ${result.data.length} restaurants - skipping static fallback`);
             break;
           }
+        } else if (provider.getName() === 'Mapbox POI') {
+          // CRITICAL: If Mapbox returns 0 results, return empty array - don't try static fallback
+          console.log(`[POIProviderManager] Mapbox POI found 0 restaurants for ${cityName} - returning empty results as per user requirement`);
+          return {
+            success: false,
+            data: [],
+            error: `No restaurants found in ${cityName} via Mapbox`,
+            source: 'Mapbox POI'
+          };
         }
         
         lastError = result.error || "No data returned";

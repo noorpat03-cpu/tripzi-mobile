@@ -48,9 +48,17 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
-  // Admin endpoint to clear POI cache for testing
+  // Admin endpoint to clear POI cache for testing (secured)
   app.post('/admin/clear-poi-cache', (req, res) => {
     try {
+      // Security: Require admin key
+      const adminKey = req.headers['x-admin-key'] || req.body.adminKey;
+      const expectedKey = process.env.ADMIN_SECRET || 'dev-admin-secret-change-me';
+      
+      if (adminKey !== expectedKey) {
+        return res.status(401).json({ success: false, error: 'Unauthorized: Invalid admin key' });
+      }
+      
       const { cityName, cityId } = req.body;
       
       if (cityName && cityId) {
