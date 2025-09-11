@@ -112,7 +112,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
               >
                 <div className="relative">
                   <img 
-                    src={`${restaurant.imageUrl}&cache=${Date.now()}`} 
+                    src={restaurant.imageUrl} 
                     alt={restaurant.name}
                     data-testid={`img-restaurant-${restaurant.id || index}`}
                     className="w-full h-40 sm:h-48 object-cover"
