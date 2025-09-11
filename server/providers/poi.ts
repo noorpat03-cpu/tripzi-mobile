@@ -260,15 +260,9 @@ export class MapboxPOIProvider implements POIProvider {
         'landmark'
       ];
       
-      // Use Suggest + Retrieve flow instead of category endpoint
-      const queries = [
-        'tourist attractions',
-        'museums', 
-        'parks',
-        'landmarks',
-        'temples',
-        'monuments'
-      ];
+      // Use Suggest + Retrieve flow with city-specific terms
+      const queries = this.getCitySpecificQueries(cityName, 'destinations');
+      console.log(`[${this.getName()}] Using city-specific queries for ${cityName}:`, queries.slice(0, 3));
       
       for (const query of queries) {
         // Generate session token for this search group
@@ -412,14 +406,8 @@ export class MapboxPOIProvider implements POIProvider {
         'bar'
       ];
       
-      // Use Suggest + Retrieve flow for restaurants
-      const queries = [
-        'restaurants',
-        'cafes', 
-        'bars',
-        'local food',
-        'dining'
-      ];
+      // Use Suggest + Retrieve flow with city-specific restaurant terms
+      const queries = this.getCitySpecificQueries(cityName, 'restaurants');
       
       for (const query of queries) {
         // Generate session token for this search group
@@ -828,6 +816,65 @@ export class MapboxPOIProvider implements POIProvider {
   }
 
   // Helper method to get city coordinates using Mapbox Search Box geocoding
+  // Get city-specific search queries for better international coverage
+  private getCitySpecificQueries(cityName: string, type: 'destinations' | 'restaurants'): string[] {
+    const cityKey = cityName.toLowerCase();
+    
+    if (type === 'destinations') {
+      // City-specific destination queries
+      const cityQueries: { [key: string]: string[] } = {
+        'tokyo': [
+          'museum', 'temple', 'shrine', 'park', 'attraction',
+          '博物館', '寺', '神社', '公園', '観光地',
+          'senso-ji', 'meiji shrine', 'tokyo tower', 'skytree',
+          'ueno park', 'imperial palace', 'shibuya crossing'
+        ],
+        'paris': [
+          'museum', 'monument', 'park', 'landmark', 'attraction',
+          'musée', 'monument', 'parc', 'attraction',
+          'louvre', 'eiffel tower', 'arc de triomphe', 'notre dame',
+          'champs elysees', 'montmartre', 'sacre coeur'
+        ],
+        'london': [
+          'museum', 'palace', 'park', 'landmark', 'attraction',
+          'tower of london', 'buckingham palace', 'big ben',
+          'london eye', 'tate modern', 'british museum'
+        ],
+        'cairo': [
+          'museum', 'pyramid', 'mosque', 'park', 'landmark',
+          'متحف', 'هرم', 'مسجد', 'حديقة',
+          'giza pyramids', 'sphinx', 'egyptian museum',
+          'khan el khalili', 'citadel', 'mosque'
+        ]
+      };
+
+      return cityQueries[cityKey] || [
+        'tourist attractions', 'museums', 'parks', 'landmarks', 'temples', 'monuments'
+      ];
+    } else {
+      // Restaurant queries
+      const restaurantQueries: { [key: string]: string[] } = {
+        'tokyo': [
+          'restaurant', 'ramen', 'sushi', 'izakaya', 'cafe',
+          'レストラン', 'ラーメン', '寿司', '居酒屋', 'カフェ'
+        ],
+        'paris': [
+          'restaurant', 'cafe', 'bistro', 'brasserie', 'bar'
+        ],
+        'london': [
+          'restaurant', 'pub', 'cafe', 'bar', 'dining'
+        ],
+        'cairo': [
+          'restaurant', 'cafe', 'مطعم', 'مقهى', 'كافيه'
+        ]
+      };
+
+      return restaurantQueries[cityKey] || [
+        'restaurants', 'cafes', 'bars', 'local food', 'dining'
+      ];
+    }
+  }
+
   private async getCityCoordinates(cityName: string): Promise<{ lat: number; lng: number } | null> {
     try {
       const url = `${this.baseUrl}/forward?q=${encodeURIComponent(cityName)}&types=place&limit=1&access_token=${this.apiKey}`;
