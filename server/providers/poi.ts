@@ -407,7 +407,7 @@ export class MapboxPOIProvider implements POIProvider {
       }
 
       // Add some popular restaurants specific to the city
-      const citySpecificRestaurants = this.getCitySpecificRestaurants(cityName, cityId);
+      const citySpecificRestaurants = await this.getCitySpecificRestaurants(cityName, cityId);
       restaurants.push(...citySpecificRestaurants);
 
       // Remove duplicates by name and location
@@ -827,7 +827,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Iconic iron lattice tower and symbol of Paris with breathtaking city views',
           category: 'Tower',
           rating: 4.5,
-          imageUrl: 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 3, 'Eiffel Tower', 'Paris', 'tower', 'Eiffel Tower Paris landmark'
+          ),
           estimatedDuration: '2-3 hours',
           cost: '$25-35',
           website: null
@@ -838,7 +840,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'World\'s largest art museum featuring the Mona Lisa and countless masterpieces',
           category: 'Museum',
           rating: 4.7,
-          imageUrl: 'https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 4, 'Louvre Museum', 'Paris', 'museum', 'Louvre Museum Paris art gallery'
+          ),
           estimatedDuration: '4-6 hours',
           cost: '$20-25',
           website: null
@@ -851,7 +855,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Victorian Gothic bascule bridge with glass floor walkways and exhibition',
           category: 'Historic',
           rating: 4.5,
-          imageUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 5, 'Big Ben', 'London', 'landmark', 'Big Ben London clock tower'
+          ),
           estimatedDuration: '1-2 hours',
           cost: '$15-20',
           website: null
@@ -864,7 +870,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Ancient wonder of the world and last surviving member of the Seven Wonders',
           category: 'Historic',
           rating: 4.8,
-          imageUrl: 'https://images.unsplash.com/photo-1608493210761-66e2e0a6e2db?w=600&h=400',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 6, 'Great Pyramid of Giza', 'Cairo', 'historic', 'Great Pyramid Giza ancient wonder'
+          ),
           estimatedDuration: '3-4 hours',
           cost: '$12-15',
           website: null
@@ -875,7 +883,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Monumental limestone statue with a human head and lion\'s body',
           category: 'Monument',
           rating: 4.7,
-          imageUrl: 'https://images.unsplash.com/photo-1578912996078-305d0d3bbb52?w=600&h=400',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 7, 'Great Sphinx of Giza', 'Cairo', 'monument', 'Great Sphinx Giza ancient monument'
+          ),
           estimatedDuration: '1-2 hours',
           cost: 'Included with Pyramid ticket',
           website: null
@@ -886,7 +896,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Historic marketplace with traditional crafts, spices, and authentic Egyptian goods',
           category: 'Cultural',
           rating: 4.5,
-          imageUrl: 'https://images.unsplash.com/photo-1546913004-141783a3b0db?w=600&h=400',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 8, 'Khan el-Khalili Bazaar', 'Cairo', 'cultural', 'Khan el-Khalili Bazaar Cairo market'
+          ),
           estimatedDuration: '2-3 hours',
           cost: 'Free to browse',
           website: null
@@ -897,7 +909,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'World\'s most extensive collection of ancient Egyptian artifacts including Tutankhamun treasures',
           category: 'Museum',
           rating: 4.6,
-          imageUrl: 'https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 9, 'Egyptian Museum', 'Cairo', 'museum', 'Egyptian Museum Cairo antiquities'
+          ),
           estimatedDuration: '3-4 hours',
           cost: '$8-12',
           website: null
@@ -908,7 +922,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Medieval Islamic fortification with panoramic views of Cairo and historic mosques',
           category: 'Castle',
           rating: 4.4,
-          imageUrl: 'https://images.unsplash.com/photo-1582718471003-0b6df728050a?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 10, 'Citadel of Saladin', 'Cairo', 'castle', 'Citadel Saladin Cairo fortress'
+          ),
           estimatedDuration: '2-3 hours',
           cost: '$6-8',
           website: null
@@ -919,7 +935,9 @@ export class MapboxPOIProvider implements POIProvider {
           description: 'Historic mosque and university, one of the most important centers of Islamic learning',
           category: 'Cultural',
           rating: 4.5,
-          imageUrl: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'destination', 11, 'Al-Azhar Mosque', 'Cairo', 'cultural', 'Al-Azhar Mosque Cairo Islamic architecture'
+          ),
           estimatedDuration: '1-2 hours',
           cost: 'Free',
           website: null
@@ -931,7 +949,7 @@ export class MapboxPOIProvider implements POIProvider {
   }
 
   // Get city-specific popular restaurants
-  private getCitySpecificRestaurants(cityName: string, cityId: number): InsertRestaurant[] {
+  private async getCitySpecificRestaurants(cityName: string, cityId: number): Promise<InsertRestaurant[]> {
     const citySpecific: { [key: string]: InsertRestaurant[] } = {
       'Tokyo': [
         {
@@ -998,7 +1016,9 @@ export class MapboxPOIProvider implements POIProvider {
           priceLevel: '$$',
           estimatedTime: '45 min',
           location: 'Zamalek',
-          imageUrl: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop'
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'restaurant', 201, 'Abou El Sid', 'Cairo', 'egyptian', 'Abou El Sid Cairo Egyptian restaurant'
+          )
         },
         {
           cityId,
@@ -1010,7 +1030,9 @@ export class MapboxPOIProvider implements POIProvider {
           priceLevel: '$$$',
           estimatedTime: '60 min',
           location: 'Garden City',
-          imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop'
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'restaurant', 202, 'Zitouni Restaurant', 'Cairo', 'egyptian', 'Zitouni Restaurant Cairo fine dining'
+          )
         },
         {
           cityId,
@@ -1022,7 +1044,9 @@ export class MapboxPOIProvider implements POIProvider {
           priceLevel: '$',
           estimatedTime: '30 min',
           location: 'Downtown Cairo',
-          imageUrl: 'https://images.unsplash.com/photo-1552566558-dfc5799eef9a?w=600&h=400&fit=crop'
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'restaurant', 203, 'Felfela Restaurant', 'Cairo', 'egyptian', 'Felfela Restaurant Cairo traditional food'
+          )
         },
         {
           cityId,
@@ -1034,7 +1058,9 @@ export class MapboxPOIProvider implements POIProvider {
           priceLevel: '$$',
           estimatedTime: '45 min',
           location: 'Heliopolis',
-          imageUrl: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop'
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'restaurant', 204, 'Al-Omda Restaurant', 'Cairo', 'egyptian', 'Al-Omda Restaurant Cairo authentic cuisine'
+          )
         },
         {
           cityId,
@@ -1046,7 +1072,9 @@ export class MapboxPOIProvider implements POIProvider {
           priceLevel: '$',
           estimatedTime: '30 min',
           location: 'Downtown Cairo',
-          imageUrl: 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop'
+          imageUrl: await bulletproofImageManager.getBulletproofImage(
+            'restaurant', 205, 'Groppi Cafe', 'Cairo', 'cafe', 'Groppi Cafe Cairo historic coffee shop'
+          )
         }
       ]
     };
@@ -1090,14 +1118,18 @@ export class StaticPOIProvider implements POIProvider {
   }
 
   async fetchDestinations(cityName: string, cityId: number): Promise<POIResult<InsertDestination>> {
-    // Use dynamic images if Mapbox POI provider available, otherwise fallback to category images
+    // Use dynamic images if Mapbox POI provider available, otherwise fallback to bulletproof manager
     const historicImage = this.mapboxPOIProvider ? 
       await this.mapboxPOIProvider.getDynamicImage(`${cityName} Central District`, cityName, 'Historic', 'destination') :
-      "https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&h=400&fit=crop";
+      await bulletproofImageManager.getBulletproofImage(
+        'destination', 9999, `${cityName} Central District`, cityName, 'historic', `${cityName} historic central district`
+      );
       
     const culturalImage = this.mapboxPOIProvider ?
       await this.mapboxPOIProvider.getDynamicImage(`${cityName} Main Square`, cityName, 'Cultural', 'destination') :
-      "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop";
+      await bulletproofImageManager.getBulletproofImage(
+        'destination', 9998, `${cityName} Main Square`, cityName, 'cultural', `${cityName} cultural main square`
+      );
 
     const staticDestinations: InsertDestination[] = [
       {
@@ -1144,7 +1176,9 @@ export class StaticPOIProvider implements POIProvider {
         priceLevel: "$$",
         estimatedTime: "30 min",
         location: "City Center",
-        imageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop"
+        imageUrl: await bulletproofImageManager.getBulletproofImage(
+          'restaurant', 9997, 'Local Restaurant', cityName, 'restaurant', `${cityName} local restaurant`
+        )
       },
       {
         cityId,
@@ -1156,7 +1190,9 @@ export class StaticPOIProvider implements POIProvider {
         priceLevel: "$",
         estimatedTime: "15 min",
         location: "Downtown",
-        imageUrl: "https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400&fit=crop"
+        imageUrl: await bulletproofImageManager.getBulletproofImage(
+          'restaurant', 9996, 'Coffee Shop', cityName, 'cafe', `${cityName} local coffee shop`
+        )
       }
     ];
 
