@@ -322,22 +322,15 @@ export async function fetchDestinationsForCity(cityName: string, cityId: number,
       return result.data;
     } else {
       console.warn(`[DestinationsAPI] Failed to fetch destinations: ${result.error}`);
-      // Return static fallback data from the destination database if available
-      if (destinationDatabase[cityName]) {
-        console.log(`[DestinationsAPI] Using static fallback data for ${cityName}`);
-        return destinationDatabase[cityName];
-      }
+      // CRITICAL: Honor user requirement - return empty array instead of template data
+      console.log(`[DestinationsAPI] Returning empty results as per user requirement (Mapbox-only or remove entirely)`);
       return [];
     }
   } catch (error) {
     console.error(`[DestinationsAPI] Error fetching destinations for ${cityName}:`, error);
     
-    // Fallback to static data
-    if (destinationDatabase[cityName]) {
-      console.log(`[DestinationsAPI] Using static fallback data for ${cityName} after error`);
-      return destinationDatabase[cityName];
-    }
-    
+    // CRITICAL: Honor user requirement - return empty array instead of template data
+    console.log(`[DestinationsAPI] Returning empty results after error as per user requirement (Mapbox-only or remove entirely)`);
     return [];
   }
 }
@@ -365,12 +358,15 @@ export async function fetchRestaurantsForCity(cityName: string, cityId: number, 
       return restaurants;
     } else {
       console.warn(`[RestaurantsAPI] Failed to fetch restaurants: ${result.error}`);
-      // Return static fallback data if available
-      return generateFallbackRestaurants(cityName, cityId, cuisine);
+      // CRITICAL: Honor user requirement - return empty array instead of template data
+      console.log(`[RestaurantsAPI] Returning empty results as per user requirement (Mapbox-only or remove entirely)`);
+      return [];
     }
   } catch (error) {
     console.error(`[RestaurantsAPI] Error fetching restaurants for ${cityName}:`, error);
-    return generateFallbackRestaurants(cityName, cityId, cuisine);
+    // CRITICAL: Honor user requirement - return empty array instead of template data
+    console.log(`[RestaurantsAPI] Returning empty results after error as per user requirement (Mapbox-only or remove entirely)`);
+    return [];
   }
 }
 
