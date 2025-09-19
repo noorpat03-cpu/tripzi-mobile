@@ -5,6 +5,7 @@ import CityDiscovery from "@/components/city-discovery";
 import SmartNavigation from "@/components/smart-navigation";
 import TravelInsightsDashboard from "@/components/travel-insights-dashboard";
 import ComprehensiveTripPlanner from "@/components/comprehensive-trip-planner";
+import TopDestinations from "@/components/top-destinations";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import SEOHead from "@/components/seo-head";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -147,6 +148,9 @@ export default function Explore() {
                   onCitySelect={setSelectedCityId}
                   selectedCityId={selectedCityId}
                 />
+                {selectedCityId && selectedCity && (
+                  <TopDestinations cityId={selectedCityId} />
+                )}
               </div>
             )}
 
