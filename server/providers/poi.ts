@@ -1534,7 +1534,7 @@ class OpenStreetMapPOIProvider implements POIProvider {
       name,
       description,
       category,
-      rating: 4.0 + Math.random() * 1.0,
+      rating: this.generateRealisticDestinationRating(),
       imageUrl: await bulletproofImageManager.getBulletproofImage(
         'destination',
         cityId * 1000 + Math.floor(Math.random() * 1000),
@@ -1555,14 +1555,14 @@ class OpenStreetMapPOIProvider implements POIProvider {
     if (!name || name === 'Unnamed Restaurant') return null;
 
     const cuisine = element.tags?.cuisine || element.tags?.amenity || 'International';
-    const description = `${this.mapOSMCuisine(cuisine)} in ${cityName}`;
+    const description = this.buildRestaurantDescription(element.tags, cityName, cuisine);
 
     return {
       cityId,
       name,
       description,
       cuisine: this.mapOSMCuisine(cuisine),
-      rating: 3.5 + Math.random() * 1.5,
+      rating: this.generateRealisticRating(),
       reviewCount: Math.floor(Math.random() * 300) + 50,
       priceLevel: this.getPriceLevel(),
       estimatedTime: this.getEstimatedWaitTime(),
@@ -1611,13 +1611,45 @@ class OpenStreetMapPOIProvider implements POIProvider {
 
   private buildDescription(tags: any, cityName: string): string {
     const type = this.mapOSMToCategory(tags);
-    let desc = `${type} in ${cityName}`;
+    let descriptions: string[] = [];
     
-    if (tags.description) desc += `. ${tags.description}`;
-    if (tags.historic) desc += `. Historic ${tags.historic}`;
-    if (tags.religion) desc += `. ${tags.religion} place of worship`;
+    // Build rich, specific descriptions based on OSM tags
+    if (tags.tourism === 'museum') {
+      descriptions.push(`A fascinating museum showcasing art, culture, and history`);
+      if (tags.museum) descriptions.push(`specializing in ${tags.museum}`);
+    } else if (tags.tourism === 'attraction') {
+      descriptions.push(`A popular tourist attraction offering unique experiences`);
+    } else if (tags.tourism === 'monument' || tags.historic) {
+      descriptions.push(`A historic landmark with significant cultural importance`);
+      if (tags.historic) descriptions.push(`dating from the ${tags.historic} period`);
+    } else if (tags.amenity === 'place_of_worship') {
+      descriptions.push(`A beautiful place of worship and spiritual reflection`);
+      if (tags.religion) descriptions.push(`serving the ${tags.religion} community`);
+      if (tags.denomination) descriptions.push(`of the ${tags.denomination} tradition`);
+    } else if (tags.leisure === 'park') {
+      descriptions.push(`A peaceful green space perfect for relaxation and recreation`);
+    } else if (tags.tourism === 'castle') {
+      descriptions.push(`A majestic castle with stunning architecture and rich history`);
+    } else if (tags.amenity === 'theatre' || tags.amenity === 'arts_centre') {
+      descriptions.push(`A vibrant cultural venue showcasing performing arts and entertainment`);
+    } else {
+      descriptions.push(`An interesting ${type.toLowerCase()} worth visiting`);
+    }
     
-    return desc;
+    // Add location context
+    descriptions.push(`Located in ${cityName}`);
+    
+    // Add specific details if available
+    if (tags.architect) descriptions.push(`designed by ${tags.architect}`);
+    if (tags.start_date) descriptions.push(`built in ${tags.start_date}`);
+    if (tags.opening_hours) descriptions.push(`Open ${tags.opening_hours}`);
+    if (tags.fee === 'no') descriptions.push(`with free admission`);
+    else if (tags.fee === 'yes') descriptions.push(`(admission fee applies)`);
+    
+    // Add accessibility info
+    if (tags.wheelchair === 'yes') descriptions.push(`Wheelchair accessible`);
+    
+    return descriptions.join('. ') + '.';
   }
 
   private getEstimatedDuration(category: string): string {
@@ -1648,6 +1680,67 @@ class OpenStreetMapPOIProvider implements POIProvider {
 
   private getEstimatedWaitTime(): string {
     return ['10-15 min', '15-25 min', '20-30 min'][Math.floor(Math.random() * 3)];
+  }
+
+  private buildRestaurantDescription(tags: any, cityName: string, cuisine: string): string {
+    const descriptions: string[] = [];
+    
+    // Build specific descriptions based on restaurant type and tags
+    if (tags.amenity === 'cafe') {
+      descriptions.push('A cozy cafe perfect for coffee, light meals, and casual meetings');
+    } else if (tags.amenity === 'fast_food') {
+      descriptions.push('Quick and convenient fast food for busy travelers and locals');
+    } else if (tags.amenity === 'bar' || tags.amenity === 'pub') {
+      descriptions.push('A lively social spot offering drinks and a relaxed atmosphere');
+    } else if (cuisine === 'japanese') {
+      descriptions.push('Authentic Japanese cuisine featuring fresh ingredients and traditional flavors');
+    } else if (cuisine === 'italian') {
+      descriptions.push('Delicious Italian dishes with fresh pasta, pizza, and Mediterranean flavors');
+    } else if (cuisine === 'chinese') {
+      descriptions.push('Traditional Chinese cuisine with bold flavors and expertly prepared dishes');
+    } else if (cuisine === 'thai') {
+      descriptions.push('Spicy and aromatic Thai dishes bursting with authentic Southeast Asian flavors');
+    } else if (cuisine === 'korean') {
+      descriptions.push('Korean BBQ and traditional dishes featuring kimchi, rice, and grilled meats');
+    } else if (cuisine === 'indian') {
+      descriptions.push('Rich and flavorful Indian cuisine with aromatic spices and curries');
+    } else {
+      descriptions.push('Popular local restaurant serving quality food and great service');
+    }
+    
+    // Add location context
+    descriptions.push(`Located in ${cityName}`);
+    
+    // Add specific details if available from OSM tags
+    if (tags.outdoor_seating === 'yes') descriptions.push('Features outdoor seating');
+    if (tags.takeaway === 'yes') descriptions.push('Takeaway available');
+    if (tags.delivery === 'yes') descriptions.push('Offers delivery service');
+    if (tags.reservation === 'yes') descriptions.push('Reservations recommended');
+    if (tags.wheelchair === 'yes') descriptions.push('Wheelchair accessible');
+    if (tags.wifi === 'yes') descriptions.push('Free Wi-Fi available');
+    if (tags.smoking === 'no') descriptions.push('Non-smoking establishment');
+    
+    return descriptions.join('. ') + '.';
+  }
+
+  private generateRealisticRating(): number {
+    // Generate more realistic ratings (most restaurants are between 3.8-4.8)
+    const baseRating = 3.8;
+    const variation = Math.random() * 1.0; // 0 to 1.0
+    const rating = baseRating + variation;
+    
+    // Round to 1 decimal place for realistic appearance
+    return Math.round(rating * 10) / 10;
+  }
+
+  private generateRealisticDestinationRating(): number {
+    // Generate realistic destination ratings (most attractions are between 4.0-4.9)
+    const baseRating = 4.0;
+    const variation = Math.random() * 0.9; // 0 to 0.9
+    const rating = baseRating + variation;
+    
+    // Round to 1 decimal place for realistic appearance
+    return Math.round(rating * 10) / 10;
   }
 }
 
