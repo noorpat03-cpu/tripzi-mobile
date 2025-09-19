@@ -1799,7 +1799,7 @@ class CuratedGooglePOIProvider implements POIProvider {
         imageUrl,
         estimatedDuration: dest.duration,
         cost: dest.cost,
-        website: `https://www.google.com/search?q=${encodeURIComponent(dest.name + ' ' + cityName)}`
+        website: dest.website || `https://www.google.com/search?q=${encodeURIComponent(dest.name + ' ' + cityName)}`
       };
     }));
 
@@ -1830,7 +1830,8 @@ class CuratedGooglePOIProvider implements POIProvider {
         priceLevel: rest.priceLevel,
         estimatedTime: rest.waitTime,
         location: cityName,
-        imageUrl
+        imageUrl,
+        website: rest.website || `https://www.google.com/search?q=${encodeURIComponent(rest.name + ' ' + cityName)}`
       };
     }));
 
@@ -1841,38 +1842,38 @@ class CuratedGooglePOIProvider implements POIProvider {
     const cityDatabase: { [key: string]: any } = {
       'tokyo': {
         destinations: [
-          { name: 'Tokyo Skytree', description: 'Iconic broadcasting tower with panoramic city views from observation decks', category: 'Landmark', rating: 4.3, duration: '2-3 hours', cost: '$20-25' },
-          { name: 'Senso-ji Temple', description: 'Ancient Buddhist temple in Asakusa with traditional shopping street', category: 'Religious', rating: 4.4, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Tokyo Skytree', description: 'Iconic broadcasting tower with panoramic city views from observation decks', category: 'Landmark', rating: 4.3, duration: '2-3 hours', cost: '$20-25', website: 'https://www.tokyo-skytree.jp/en/' },
+          { name: 'Senso-ji Temple', description: 'Ancient Buddhist temple in Asakusa with traditional shopping street', category: 'Religious', rating: 4.4, duration: '1-2 hours', cost: 'Free', website: 'https://www.senso-ji.jp/english/' },
           { name: 'Meiji Shrine', description: 'Sacred Shinto shrine surrounded by peaceful forest in Shibuya', category: 'Religious', rating: 4.5, duration: '1-2 hours', cost: 'Free' },
           { name: 'Shibuya Crossing', description: 'World\'s busiest pedestrian crossing and vibrant shopping district', category: 'Landmark', rating: 4.2, duration: '1 hour', cost: 'Free' },
-          { name: 'Tokyo Imperial Palace', description: 'Historic palace grounds with beautiful gardens and traditional architecture', category: 'Historic', rating: 4.3, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Tokyo Imperial Palace', description: 'Historic palace grounds with beautiful gardens and traditional architecture', category: 'Historic', rating: 4.3, duration: '2-3 hours', cost: 'Free', website: 'https://www.kunaicho.go.jp/english/event/index.html' },
           { name: 'Ueno Park', description: 'Large public park famous for cherry blossoms and cultural museums', category: 'Park', rating: 4.4, duration: '2-4 hours', cost: 'Free' },
-          { name: 'Tokyo National Museum', description: 'Premier museum showcasing Japanese art and cultural artifacts', category: 'Museum', rating: 4.3, duration: '2-3 hours', cost: '$10-15' },
+          { name: 'Tokyo National Museum', description: 'Premier museum showcasing Japanese art and cultural artifacts', category: 'Museum', rating: 4.3, duration: '2-3 hours', cost: '$10-15', website: 'https://www.tnm.jp/?lang=en' },
           { name: 'Harajuku District', description: 'Trendy neighborhood known for youth fashion and pop culture', category: 'Cultural', rating: 4.1, duration: '2-3 hours', cost: 'Free' },
           { name: 'Tsukiji Outer Market', description: 'Famous fish market with fresh seafood and street food', category: 'Market', rating: 4.2, duration: '2-3 hours', cost: '$20-40' },
-          { name: 'Tokyo Tower', description: 'Red steel tower inspired by Eiffel Tower with city observation decks', category: 'Landmark', rating: 4.1, duration: '1-2 hours', cost: '$15-20' }
+          { name: 'Tokyo Tower', description: 'Red steel tower inspired by Eiffel Tower with city observation decks', category: 'Landmark', rating: 4.1, duration: '1-2 hours', cost: '$15-20', website: 'https://www.tokyotower.co.jp/en/' }
         ],
         restaurants: [
-          { name: 'Sukiyabashi Jiro', description: 'World-famous sushi restaurant with Michelin three stars', cuisine: 'Japanese', rating: 4.8, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Sukiyabashi Jiro', description: 'World-famous sushi restaurant with Michelin three stars', cuisine: 'Japanese', rating: 4.8, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required', website: 'https://www.sushi-jiro.jp' },
           { name: 'Ramen Yashichi', description: 'Authentic tonkotsu ramen shop beloved by locals and tourists', cuisine: 'Japanese', rating: 4.6, reviewCount: 1923, priceLevel: '$', waitTime: '20-30 min' },
           { name: 'Nabezo Shibuya', description: 'All-you-can-eat shabu-shabu and sushi buffet restaurant', cuisine: 'Japanese', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '15-25 min' },
           { name: 'Bills Omotesando', description: 'Australian-style cafe famous for ricotta hotcakes and brunch', cuisine: 'International', rating: 4.2, reviewCount: 2156, priceLevel: '$$', waitTime: '30-45 min' },
           { name: 'Kozasa', description: 'Traditional yakitori restaurant serving premium grilled chicken', cuisine: 'Japanese', rating: 4.5, reviewCount: 1654, priceLevel: '$$', waitTime: '25-35 min' },
-          { name: 'Starbucks Reserve Roastery', description: 'Premium coffee experience with unique Tokyo-exclusive beverages', cuisine: 'Cafe', rating: 4.4, reviewCount: 4521, priceLevel: '$$', waitTime: '10-15 min' },
+          { name: 'Starbucks Reserve Roastery', description: 'Premium coffee experience with unique Tokyo-exclusive beverages', cuisine: 'Cafe', rating: 4.4, reviewCount: 4521, priceLevel: '$$', waitTime: '10-15 min', website: 'https://www.starbucksreserve.com/en-us/locations/tokyo' },
           { name: 'Gonpachi Shibuya', description: 'Traditional Japanese izakaya with Kill Bill movie inspiration', cuisine: 'Japanese', rating: 4.1, reviewCount: 2876, priceLevel: '$$', waitTime: '20-30 min' },
-          { name: 'Sushi Zanmai', description: 'Popular sushi chain known for quality and reasonable prices', cuisine: 'Japanese', rating: 4.2, reviewCount: 1834, priceLevel: '$$', waitTime: '15-20 min' },
-          { name: 'Ichiran Ramen', description: 'Famous ramen chain with individual booth seating system', cuisine: 'Japanese', rating: 4.0, reviewCount: 3654, priceLevel: '$', waitTime: '10-20 min' },
+          { name: 'Sushi Zanmai', description: 'Popular sushi chain known for quality and reasonable prices', cuisine: 'Japanese', rating: 4.2, reviewCount: 1834, priceLevel: '$$', waitTime: '15-20 min', website: 'https://www.kiyomura.co.jp/shops/sushizanmai/' },
+          { name: 'Ichiran Ramen', description: 'Famous ramen chain with individual booth seating system', cuisine: 'Japanese', rating: 4.0, reviewCount: 3654, priceLevel: '$', waitTime: '10-20 min', website: 'https://en.ichiran.com/' },
           { name: 'Robot Restaurant', description: 'Unique dining experience with robot shows and entertainment', cuisine: 'International', rating: 3.9, reviewCount: 5432, priceLevel: '$$$', waitTime: 'Booking required' }
         ]
       },
       'new york': {
         destinations: [
-          { name: 'Statue of Liberty', description: 'Iconic symbol of freedom on Liberty Island with ferry tours', category: 'Landmark', rating: 4.5, duration: '3-4 hours', cost: '$25-30' },
+          { name: 'Statue of Liberty', description: 'Iconic symbol of freedom on Liberty Island with ferry tours', category: 'Landmark', rating: 4.5, duration: '3-4 hours', cost: '$25-30', website: 'https://www.nps.gov/stli/index.htm' },
           { name: 'Central Park', description: 'Massive urban park perfect for walking, picnics, and outdoor activities', category: 'Park', rating: 4.7, duration: '2-6 hours', cost: 'Free' },
-          { name: 'Empire State Building', description: 'Art Deco skyscraper with famous observation decks and city views', category: 'Landmark', rating: 4.4, duration: '1-2 hours', cost: '$40-70' },
+          { name: 'Empire State Building', description: 'Art Deco skyscraper with famous observation decks and city views', category: 'Landmark', rating: 4.4, duration: '1-2 hours', cost: '$40-70', website: 'https://www.esbnyc.com' },
           { name: 'Times Square', description: 'Vibrant commercial intersection known as "The Crossroads of the World"', category: 'Landmark', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
           { name: 'Brooklyn Bridge', description: 'Historic suspension bridge connecting Manhattan and Brooklyn', category: 'Landmark', rating: 4.6, duration: '1-2 hours', cost: 'Free' },
-          { name: 'Metropolitan Museum of Art', description: 'World-renowned art museum with extensive collections', category: 'Museum', rating: 4.7, duration: '3-5 hours', cost: '$30' },
+          { name: 'Metropolitan Museum of Art', description: 'World-renowned art museum with extensive collections', category: 'Museum', rating: 4.7, duration: '3-5 hours', cost: '$30', website: 'https://www.metmuseum.org' },
           { name: 'High Line', description: 'Elevated linear park built on former railway tracks', category: 'Park', rating: 4.6, duration: '1-2 hours', cost: 'Free' },
           { name: '9/11 Memorial & Museum', description: 'Moving tribute to September 11th victims with artifacts and stories', category: 'Museum', rating: 4.8, duration: '2-3 hours', cost: '$30-40' },
           { name: 'One World Observatory', description: 'Observation deck atop One World Trade Center with panoramic views', category: 'Landmark', rating: 4.4, duration: '1-2 hours', cost: '$45-65' },
@@ -1893,10 +1894,10 @@ class CuratedGooglePOIProvider implements POIProvider {
       },
       'london': {
         destinations: [
-          { name: 'Tower of London', description: 'Historic fortress housing the Crown Jewels and rich royal history', category: 'Historic', rating: 4.6, duration: '2-3 hours', cost: '$35-40' },
-          { name: 'British Museum', description: 'World-class museum with artifacts from global civilizations', category: 'Museum', rating: 4.7, duration: '3-5 hours', cost: 'Free' },
+          { name: 'Tower of London', description: 'Historic fortress housing the Crown Jewels and rich royal history', category: 'Historic', rating: 4.6, duration: '2-3 hours', cost: '$35-40', website: 'https://www.hrp.org.uk/tower-of-london/' },
+          { name: 'British Museum', description: 'World-class museum with artifacts from global civilizations', category: 'Museum', rating: 4.7, duration: '3-5 hours', cost: 'Free', website: 'https://www.britishmuseum.org' },
           { name: 'Big Ben & Westminster', description: 'Iconic clock tower and Houses of Parliament by the Thames', category: 'Landmark', rating: 4.5, duration: '1-2 hours', cost: 'Free' },
-          { name: 'London Eye', description: 'Giant Ferris wheel offering panoramic views of the city', category: 'Landmark', rating: 4.3, duration: '1 hour', cost: '$35-45' },
+          { name: 'London Eye', description: 'Giant Ferris wheel offering panoramic views of the city', category: 'Landmark', rating: 4.3, duration: '1 hour', cost: '$35-45', website: 'https://www.londoneye.com' },
           { name: 'Buckingham Palace', description: 'Official royal residence with famous Changing of the Guard ceremony', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: 'Free' },
           { name: 'Tate Modern', description: 'Contemporary art gallery in former power station building', category: 'Museum', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
           { name: 'Hyde Park', description: 'Large royal park perfect for walks, Speaker\'s Corner, and events', category: 'Park', rating: 4.6, duration: '1-3 hours', cost: 'Free' },
@@ -1919,8 +1920,8 @@ class CuratedGooglePOIProvider implements POIProvider {
       },
       'paris': {
         destinations: [
-          { name: 'Eiffel Tower', description: 'Iconic iron lattice tower and symbol of Paris with observation decks', category: 'Landmark', rating: 4.6, duration: '2-3 hours', cost: '$30-45' },
-          { name: 'Louvre Museum', description: 'World\'s largest art museum home to Mona Lisa and Venus de Milo', category: 'Museum', rating: 4.7, duration: '4-6 hours', cost: '$20-25' },
+          { name: 'Eiffel Tower', description: 'Iconic iron lattice tower and symbol of Paris with observation decks', category: 'Landmark', rating: 4.6, duration: '2-3 hours', cost: '$30-45', website: 'https://www.toureiffel.paris/en' },
+          { name: 'Louvre Museum', description: 'World\'s largest art museum home to Mona Lisa and Venus de Milo', category: 'Museum', rating: 4.7, duration: '4-6 hours', cost: '$20-25', website: 'https://www.louvre.fr/en' },
           { name: 'Notre-Dame Cathedral', description: 'Gothic masterpiece on Île de la Cité with stunning architecture', category: 'Religious', rating: 4.5, duration: '1-2 hours', cost: 'Free' },
           { name: 'Arc de Triomphe', description: 'Triumphal arch honoring French military with Champs-Élysées views', category: 'Landmark', rating: 4.5, duration: '1 hour', cost: '$15-20' },
           { name: 'Sacré-Cœur Basilica', description: 'Beautiful white basilica atop Montmartre hill with panoramic views', category: 'Religious', rating: 4.6, duration: '1-2 hours', cost: 'Free' },
