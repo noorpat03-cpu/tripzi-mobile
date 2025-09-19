@@ -83,7 +83,15 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
             <Card 
               key={destination.placeId || destination.id || `dest-${index}`} 
               className="min-w-72 sm:min-w-80 netflix-card bg-card border-gray-600 flex-shrink-0 hover:border-red-600 transition-colors cursor-pointer group"
-              onClick={() => setSelectedDestination(destination)}
+              onClick={() => {
+                if (destination.website) {
+                  window.open(destination.website, '_blank');
+                } else {
+                  const searchQuery = encodeURIComponent(`${destination.name} ${destination.category}`);
+                  window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                }
+              }}
+              data-testid={`card-destination-${destination.cityId}-${index}`}
             >
               <div className="relative">
                 <img 
@@ -98,41 +106,41 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
                   <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
-                    <MapPin className="h-8 w-8 mx-auto mb-2" />
-                    <span className="text-sm font-medium">View Details</span>
+                    <ExternalLink className="h-8 w-8 mx-auto mb-2" />
+                    <span className="text-sm font-medium">Visit Website</span>
                   </div>
                 </div>
               </div>
               <CardContent className="p-4">
-                <div className="flex items-start justify-between mb-2">
-                  <h4 className="text-lg font-semibold flex-1">{destination.name}</h4>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="ml-2 p-1 h-auto opacity-70 hover:opacity-100"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (destination.website) {
-                        window.open(destination.website, '_blank');
-                      } else {
-                        const searchQuery = encodeURIComponent(`${destination.name} ${destination.category}`);
-                        window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
-                      }
-                    }}
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
+                <div className="mb-3">
+                  <h4 className="text-lg font-semibold text-white mb-2">{destination.name}</h4>
+                  <p className="text-text-secondary text-sm line-clamp-2 mb-3">{destination.description}</p>
                 </div>
-                <p className="text-text-secondary text-sm mb-3 line-clamp-2">{destination.description}</p>
+                
+                {/* Key Information Grid */}
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <div className="bg-gray-800/50 p-2 rounded-lg">
+                    <div className="flex items-center text-yellow-500 mb-1">
+                      <Clock className="h-3 w-3 mr-1" />
+                      <span className="text-xs font-medium">Duration</span>
+                    </div>
+                    <p className="text-white text-sm font-medium">{destination.estimatedDuration}</p>
+                  </div>
+                  <div className="bg-gray-800/50 p-2 rounded-lg">
+                    <div className="flex items-center text-yellow-500 mb-1">
+                      <DollarSign className="h-3 w-3 mr-1" />
+                      <span className="text-xs font-medium">Cost</span>
+                    </div>
+                    <p className="text-white text-sm font-medium">{destination.cost}</p>
+                  </div>
+                </div>
+                
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
-                    <span className="text-sm">{destination.rating}</span>
+                    <span className="text-sm font-medium">{destination.rating}</span>
                   </div>
-                  <span className="text-yellow-500 text-sm">{destination.category}</span>
-                </div>
-                <div className="mt-2 text-xs text-text-secondary">
-                  <span>{destination.estimatedDuration} • {destination.cost}</span>
+                  <span className="text-yellow-500 text-sm font-medium bg-yellow-500/10 px-2 py-1 rounded-full">{destination.category}</span>
                 </div>
               </CardContent>
             </Card>
