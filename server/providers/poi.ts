@@ -1517,7 +1517,8 @@ class OpenStreetMapPOIProvider implements POIProvider {
   }
 
   private async createDestinationFromOSMElement(element: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
-    const name = element.tags?.name || element.tags?.['name:en'] || 'Unnamed Attraction';
+    // Prioritize English name over native language name for better readability
+    const name = element.tags?.['name:en'] || element.tags?.name || 'Unnamed Attraction';
     if (!name || name === 'Unnamed Attraction') return null;
 
     // Get coordinates (handle nodes vs ways/relations)
@@ -1551,7 +1552,8 @@ class OpenStreetMapPOIProvider implements POIProvider {
   }
 
   private async createRestaurantFromOSMElement(element: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
-    const name = element.tags?.name || element.tags?.['name:en'] || 'Unnamed Restaurant';
+    // Prioritize English name over native language name for better readability
+    const name = element.tags?.['name:en'] || element.tags?.name || 'Unnamed Restaurant';
     if (!name || name === 'Unnamed Restaurant') return null;
 
     const cuisine = element.tags?.cuisine || element.tags?.amenity || 'International';
