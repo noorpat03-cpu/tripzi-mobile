@@ -1937,8 +1937,17 @@ class GooglePlacesPOIProvider implements POIProvider {
           const response = await fetch(url);
           const data = await response.json();
           
+          // Debug logging for API responses
+          console.log(`[${this.getName()}] API Response for "${query}":`, {
+            status: data.status,
+            error_message: data.error_message,
+            results_count: data.results?.length || 0
+          });
+          
           if (data.status === 'OK' && data.results) {
             return data.results.slice(0, 3); // Top 3 per query
+          } else {
+            console.warn(`[${this.getName()}] Text search failed for "${query}": Status=${data.status}, Error=${data.error_message}`);
           }
         } catch (error) {
           console.warn(`[${this.getName()}] Text search failed for "${query}":`, error);
@@ -2545,6 +2554,16 @@ class NominatimOSMPOIProvider implements POIProvider {
       seen.add(key);
       return true;
     });
+  }
+
+  private simpleHash(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash);
   }
 }
 
