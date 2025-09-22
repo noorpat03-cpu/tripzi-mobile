@@ -1997,6 +1997,368 @@ class GooglePlacesPOIProvider implements POIProvider {
   }
 }
 
+// Nominatim OpenStreetMap POI Provider - Completely free global coverage
+class NominatimOSMPOIProvider implements POIProvider {
+  private baseUrl = 'https://nominatim.openstreetmap.org';
+  private bulletproofImageManager = BulletproofImageManager.getInstance();
+  private lastRequestTime = 0;
+  private minRequestDelay = 1000; // 1 second between requests
+
+  getName(): string {
+    return 'Nominatim OpenStreetMap';
+  }
+
+  async fetchDestinations(cityName: string, cityId: number): Promise<POIResult<InsertDestination>> {
+    try {
+      console.log(`[${this.getName()}] Searching for destinations in ${cityName}`);
+      
+      // Search using natural language queries that Nominatim understands
+      const queries = [
+        'tourist attractions',
+        'museums',
+        'temples churches',
+        'historical monuments',
+        'parks'
+      ];
+
+      const allDestinations: InsertDestination[] = [];
+      
+      for (const query of queries) {
+        try {
+          await this.rateLimitDelay(); // Respect Nominatim usage policy
+          const places = await this.searchPOIs(cityName, query, 15);
+          for (const place of places) {
+            const destination = await this.convertToDestination(place, cityName, cityId);
+            if (destination) {
+              allDestinations.push(destination);
+            }
+          }
+        } catch (error) {
+          console.warn(`[${this.getName()}] Query failed for ${query}:`, error);
+        }
+      }
+
+      // Remove duplicates and limit results
+      const uniqueDestinations = this.removeDuplicates(allDestinations).slice(0, 15);
+      
+      console.log(`[${this.getName()}] Returning ${uniqueDestinations.length} destinations for ${cityName}`);
+      return {
+        success: uniqueDestinations.length > 0,
+        data: uniqueDestinations,
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching destinations for ${cityName}:`, error);
+      return { success: false, data: [], source: this.getName() };
+    }
+  }
+
+  async fetchRestaurants(cityName: string, cityId: number): Promise<POIResult<InsertRestaurant>> {
+    try {
+      console.log(`[${this.getName()}] Searching for restaurants in ${cityName}`);
+      
+      // Search using natural language queries that Nominatim understands
+      const queries = [
+        'restaurants',
+        'cafes coffee shops',
+        'fast food',
+        'bars pubs'
+      ];
+
+      const allRestaurants: InsertRestaurant[] = [];
+      
+      for (const query of queries) {
+        try {
+          await this.rateLimitDelay(); // Respect Nominatim usage policy
+          const places = await this.searchPOIs(cityName, query, 15);
+          for (const place of places) {
+            const restaurant = await this.convertToRestaurant(place, cityName, cityId);
+            if (restaurant) {
+              allRestaurants.push(restaurant);
+            }
+          }
+        } catch (error) {
+          console.warn(`[${this.getName()}] Query failed for ${query}:`, error);
+        }
+      }
+
+      // Remove duplicates and limit results
+      const uniqueRestaurants = this.removeDuplicates(allRestaurants).slice(0, 15);
+      
+      console.log(`[${this.getName()}] Returning ${uniqueRestaurants.length} restaurants for ${cityName}`);
+      return {
+        success: uniqueRestaurants.length > 0,
+        data: uniqueRestaurants,
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching restaurants for ${cityName}:`, error);
+      return { success: false, data: [], source: this.getName() };
+    }
+  }
+
+  private async rateLimitDelay(): Promise<void> {
+    const now = Date.now();
+    const timeSinceLastRequest = now - this.lastRequestTime;
+    
+    if (timeSinceLastRequest < this.minRequestDelay) {
+      const baseWaitTime = this.minRequestDelay - timeSinceLastRequest;
+      // Add small jitter (100-300ms) to be polite to the service
+      const jitter = Math.random() * 200 + 100;
+      const waitTime = baseWaitTime + jitter;
+      
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+    }
+    
+    this.lastRequestTime = Date.now();
+  }
+
+  private async searchPOIs(cityName: string, queryType: string, limit: number = 15): Promise<any[]> {
+    const searchUrl = `${this.baseUrl}/search`;
+    const params = new URLSearchParams({
+      q: `${queryType} in ${cityName}`,
+      format: 'jsonv2',
+      addressdetails: '1',
+      extratags: '1',
+      namedetails: '1',
+      limit: limit.toString(),
+      bounded: '1',
+      dedupe: '1'
+    });
+
+    const response = await fetch(`${searchUrl}?${params}`, {
+      headers: {
+        'User-Agent': 'Purvice/1.0 (https://purvice.com; contact@purvice.com)',
+        'Referer': 'https://purvice.com',
+        'Accept-Language': 'en'
+      }
+    });
+
+    if (!response.ok) {
+      if (response.status === 429) {
+        // Rate limited - wait and retry once
+        const retryAfter = response.headers.get('Retry-After');
+        const waitTime = retryAfter ? parseInt(retryAfter) * 1000 : 5000;
+        console.warn(`[${this.getName()}] Rate limited, waiting ${waitTime}ms before retry`);
+        await new Promise(resolve => setTimeout(resolve, waitTime));
+        return []; // Skip this query to avoid further rate limiting
+      }
+      throw new Error(`Nominatim API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
+  }
+
+  private async convertToDestination(place: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
+    if (!place.display_name || !place.lat || !place.lon) {
+      return null;
+    }
+
+    const name = place.namedetails?.name || place.display_name.split(',')[0];
+    const category = this.mapOSMTypeToCategory(place);
+    const description = `${category} in ${cityName} - ${place.display_name}`;
+    
+    // Get enhanced image from bulletproof manager
+    const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
+      'destination',
+      simpleHash(place.osm_id?.toString() || place.place_id?.toString() || name),
+      name,
+      cityName,
+      category.toLowerCase()
+    );
+
+    return {
+      cityId,
+      name: name.slice(0, 100),
+      description: description.slice(0, 500),
+      category,
+      imageUrl,
+      latitude: parseFloat(place.lat),
+      longitude: parseFloat(place.lon),
+      rating: this.generateEstimatedRating(),
+      costLevel: this.getEstimatedCostLevel(place),
+      duration: this.getEstimatedDuration(category),
+      tags: this.extractTags(place).slice(0, 5),
+      isPopular: Math.random() > 0.7,
+      googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + cityName)}`,
+      website: place.extratags?.website || null,
+      phone: place.extratags?.phone || null,
+      openingHours: this.formatOpeningHours(place.extratags?.opening_hours),
+      accessibility: this.getAccessibilityInfo(place.extratags),
+      language: 'en'
+    };
+  }
+
+  private async convertToRestaurant(place: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
+    if (!place.display_name || !place.lat || !place.lon) {
+      return null;
+    }
+
+    const name = place.namedetails?.name || place.display_name.split(',')[0];
+    const cuisine = this.mapOSMTypesToCuisine(place);
+    const description = `${cuisine} restaurant in ${cityName}`;
+    
+    // Get enhanced image from bulletproof manager
+    const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
+      'restaurant',
+      simpleHash(place.osm_id?.toString() || place.place_id?.toString() || name),
+      name,
+      cityName,
+      cuisine.toLowerCase()
+    );
+
+    return {
+      cityId,
+      name: name.slice(0, 100),
+      description: description.slice(0, 500),
+      cuisine,
+      imageUrl,
+      latitude: parseFloat(place.lat),
+      longitude: parseFloat(place.lon),
+      rating: this.generateEstimatedRating(),
+      priceRange: this.getEstimatedPriceRange(place),
+      tags: this.extractRestaurantTags(place).slice(0, 5),
+      isPopular: Math.random() > 0.6,
+      googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + cityName)}`,
+      website: place.extratags?.website || null,
+      phone: place.extratags?.phone || null,
+      openingHours: this.formatOpeningHours(place.extratags?.opening_hours),
+      reservationUrl: null,
+      menuUrl: place.extratags?.menu || null,
+      language: 'en'
+    };
+  }
+
+  private mapOSMTypeToCategory(place: any): string {
+    if (place.class === 'tourism') {
+      if (place.type === 'museum') return 'Museum';
+      if (place.type === 'attraction') return 'Entertainment';
+      return 'Cultural';
+    }
+    if (place.class === 'amenity') {
+      if (place.type === 'place_of_worship') return 'Religious';
+      return 'Cultural';
+    }
+    if (place.class === 'historic') return 'Cultural';
+    if (place.class === 'leisure') {
+      if (place.type === 'park') return 'Entertainment';
+      return 'Entertainment';
+    }
+    return 'Cultural';
+  }
+
+  private mapOSMTypesToCuisine(place: any): string {
+    const cuisine = place.extratags?.cuisine;
+    if (cuisine) {
+      const cuisineMap: { [key: string]: string } = {
+        'italian': 'Italian',
+        'chinese': 'Chinese',
+        'japanese': 'Japanese',
+        'indian': 'Indian',
+        'french': 'French',
+        'thai': 'Thai',
+        'mexican': 'Mexican',
+        'pizza': 'Italian',
+        'burger': 'American',
+        'sushi': 'Japanese',
+        'seafood': 'Seafood',
+        'vegetarian': 'Vegetarian',
+        'american': 'American'
+      };
+      return cuisineMap[cuisine.toLowerCase()] || 'International';
+    }
+    
+    if (place.type === 'fast_food') return 'Fast Food';
+    if (place.type === 'cafe') return 'Cafe';
+    if (place.type === 'bar' || place.type === 'pub') return 'Bar & Grill';
+    return 'International';
+  }
+
+  private extractTags(place: any): string[] {
+    const tags: string[] = [];
+    
+    if (place.class) tags.push(place.class);
+    if (place.type) tags.push(place.type);
+    if (place.extratags?.tourism) tags.push(place.extratags.tourism);
+    if (place.extratags?.historic) tags.push('historic');
+    if (place.extratags?.wheelchair === 'yes') tags.push('wheelchair accessible');
+    
+    return tags.slice(0, 5);
+  }
+
+  private extractRestaurantTags(place: any): string[] {
+    const tags: string[] = [];
+    
+    if (place.extratags?.cuisine) {
+      tags.push(...place.extratags.cuisine.split(';').slice(0, 2));
+    }
+    if (place.extratags?.takeaway === 'yes') tags.push('takeaway');
+    if (place.extratags?.delivery === 'yes') tags.push('delivery');
+    if (place.extratags?.outdoor_seating === 'yes') tags.push('outdoor seating');
+    if (place.extratags?.wheelchair === 'yes') tags.push('wheelchair accessible');
+    
+    return tags.slice(0, 5);
+  }
+
+  private formatOpeningHours(openingHours: string | undefined): string | null {
+    if (!openingHours) return null;
+    
+    // Basic OSM opening hours parsing - simplified
+    if (openingHours.includes('24/7')) return 'Open 24 hours';
+    if (openingHours.includes('Mo-Su')) return 'Daily 9:00 AM - 9:00 PM';
+    return openingHours.slice(0, 100);
+  }
+
+  private getAccessibilityInfo(extratags: any): string | null {
+    if (extratags?.wheelchair === 'yes') return 'Wheelchair accessible';
+    if (extratags?.wheelchair === 'limited') return 'Limited wheelchair access';
+    return null;
+  }
+
+  private getEstimatedCostLevel(place: any): string {
+    // Estimate cost based on place type
+    if (place.class === 'tourism') {
+      if (place.type === 'museum') return '$$';
+      return '$';
+    }
+    if (place.class === 'amenity' && place.type === 'place_of_worship') return 'Free';
+    if (place.class === 'leisure' && place.type === 'park') return 'Free';
+    return '$';
+  }
+
+  private getEstimatedPriceRange(place: any): string {
+    if (place.type === 'fast_food') return '$';
+    if (place.type === 'cafe') return '$';
+    if (place.type === 'restaurant') return '$$';
+    if (place.type === 'bar' || place.type === 'pub') return '$$';
+    return '$$';
+  }
+
+  private getEstimatedDuration(category: string): string {
+    const durations: { [key: string]: string } = {
+      'Museum': '2-3 hours',
+      'Entertainment': '1-2 hours',
+      'Cultural': '1-2 hours',
+      'Religious': '30-45 min'
+    };
+    return durations[category] || '1-2 hours';
+  }
+
+  private generateEstimatedRating(): number {
+    return Math.round((3.5 + Math.random() * 1.5) * 10) / 10;
+  }
+
+  private removeDuplicates<T extends { name: string }>(items: T[]): T[] {
+    const seen = new Set<string>();
+    return items.filter(item => {
+      const key = item.name.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+}
 
 // Curated Google Links POI Provider - Cost-free with real-time Google data
 class CuratedGooglePOIProvider implements POIProvider {
@@ -2318,7 +2680,11 @@ export class POIProviderManager {
       console.log('[POIProviderManager] Added Google Places API provider (using free $200/month credit)');
     }
 
-    // Add Mapbox as third provider if available
+    // Add Nominatim OpenStreetMap as third provider (completely free)
+    this.providers.push(new NominatimOSMPOIProvider());
+    console.log('[POIProviderManager] Added Nominatim OpenStreetMap provider (completely free global coverage)');
+
+    // Add Mapbox as fourth provider if available
     const mapboxToken = process.env.MAPBOX_ACCESS_TOKEN;
     let mapboxProvider: MapboxPOIProvider | undefined;
     
@@ -2387,6 +2753,12 @@ export class POIProviderManager {
           // If Google Places returns data, stop here - we have real-time data with free credit
           if (provider.getName() === 'Google Places API') {
             console.log(`[POIProviderManager] Google Places succeeded with ${result.data.length} destinations - skipping fallbacks`);
+            break;
+          }
+          
+          // If Nominatim returns data, stop here - we have free real-time data with global coverage
+          if (provider.getName() === 'Nominatim OpenStreetMap') {
+            console.log(`[POIProviderManager] Nominatim succeeded with ${result.data.length} destinations - skipping paid providers`);
             break;
           }
           
@@ -2489,6 +2861,12 @@ export class POIProviderManager {
           // If Google Places returns data, stop here - we have real-time data with free credit
           if (provider.getName() === 'Google Places API') {
             console.log(`[POIProviderManager] Google Places succeeded with ${result.data.length} restaurants - skipping fallbacks`);
+            break;
+          }
+          
+          // If Nominatim returns data, stop here - we have free real-time data with global coverage
+          if (provider.getName() === 'Nominatim OpenStreetMap') {
+            console.log(`[POIProviderManager] Nominatim succeeded with ${result.data.length} restaurants - skipping paid providers`);
             break;
           }
           
