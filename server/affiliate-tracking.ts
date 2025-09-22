@@ -5,12 +5,12 @@ const router = express.Router();
 
 // Affiliate click tracking schema
 const affiliateClickSchema = z.object({
-  program: z.enum(['booking', 'expedia', 'skyscanner', 'kiwi', 'rentalcars', 'worldnomads', 'wise', 'saily']),
+  program: z.enum(['booking', 'expedia', 'skyscanner', 'kiwi', 'rentalcars', 'worldnomads', 'wise', 'saily', 'tripadvisor', 'opentable']),
   cityName: z.string(),
   countryCode: z.string(),
   userId: z.string().optional(),
   sessionId: z.string(),
-  clickType: z.enum(['hotel', 'flight', 'car', 'insurance', 'currency', 'data']),
+  clickType: z.enum(['hotel', 'flight', 'car', 'insurance', 'currency', 'data', 'restaurant', 'attraction', 'experience']),
   clickedAt: z.string().datetime()
 });
 
@@ -103,6 +103,35 @@ router.post('/api/affiliate/track-click', (req, res) => {
         
       case 'saily':
         affiliateUrl = `https://saily.com/?${trackingParams}`;
+        break;
+        
+      case 'tripadvisor':
+        // TripAdvisor affiliate link for attractions and experiences (50-80% commission)
+        if (clickData.clickType === 'attraction' || clickData.clickType === 'experience') {
+          affiliateUrl = `https://www.tripadvisor.com/Attractions-g1-${encodeURIComponent(clickData.cityName)}-Activities.html?${trackingParams}`;
+        } else if (clickData.clickType === 'restaurant') {
+          affiliateUrl = `https://www.tripadvisor.com/Restaurants-g1-${encodeURIComponent(clickData.cityName)}.html?${trackingParams}`;
+        } else if (clickData.clickType === 'hotel') {
+          affiliateUrl = `https://www.tripadvisor.com/Hotels-g1-${encodeURIComponent(clickData.cityName)}-Hotels.html?${trackingParams}`;
+        } else {
+          // General TripAdvisor search for the city
+          affiliateUrl = `https://www.tripadvisor.com/Tourism-g1-${encodeURIComponent(clickData.cityName)}-Vacations.html?${trackingParams}`;
+        }
+        break;
+        
+      case 'opentable':
+        // OpenTable affiliate link for restaurant reservations (revenue-based commission)
+        const openTableAffiliateId = process.env.OPENTABLE_AFFILIATE_ID;
+        if (clickData.clickType === 'restaurant') {
+          affiliateUrl = openTableAffiliateId 
+            ? `https://www.opentable.com/s/${encodeURIComponent(clickData.cityName)}?corrid=${openTableAffiliateId}&${trackingParams}`
+            : `https://www.opentable.com/s/${encodeURIComponent(clickData.cityName)}?${trackingParams}`;
+        } else {
+          // OpenTable city search fallback
+          affiliateUrl = openTableAffiliateId 
+            ? `https://www.opentable.com/s/${encodeURIComponent(clickData.cityName)}?corrid=${openTableAffiliateId}&${trackingParams}`
+            : `https://www.opentable.com/s/${encodeURIComponent(clickData.cityName)}?${trackingParams}`;
+        }
         break;
         
       default:
