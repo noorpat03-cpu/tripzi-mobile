@@ -3,6 +3,7 @@
 
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 import { bulletproofImageManager, BulletproofImageManager } from "../services/bulletproof-image-manager";
+import { storage } from "../storage";
 
 export interface POIResult<T> {
   success: boolean;
@@ -73,6 +74,176 @@ const poiCache = new POICache();
 
 // Clear all cache on startup to ensure fresh images
 poiCache.clear();
+
+// Database-first POI Provider - checks database first for stored data
+class DatabasePOIProvider implements POIProvider {
+  getName(): string {
+    return "Database Storage";
+  }
+
+  async fetchDestinations(cityName: string, cityId: number): Promise<POIResult<InsertDestination>> {
+    try {
+      console.log(`[Database Storage] Checking database for destinations in ${cityName}`);
+      
+      const destinations = await storage.getDestinationsByCity(cityId);
+      
+      if (destinations.length > 0) {
+        console.log(`[Database Storage] Found ${destinations.length} destinations in database for ${cityName}`);
+        
+        // Convert to InsertDestination format and generate images
+        const convertedDestinations: InsertDestination[] = await Promise.all(
+          destinations.map(async (dest): Promise<InsertDestination> => {
+            const imageUrl = await bulletproofImageManager.getBulletproofImage(
+              'destination',
+              dest.id!,
+              dest.name,
+              cityName,
+              dest.category
+            );
+            
+            return {
+              cityId: dest.cityId,
+              name: dest.name,
+              description: dest.description,
+              category: dest.category,
+              rating: dest.rating,
+              imageUrl,
+              estimatedDuration: dest.estimatedDuration,
+              cost: dest.cost,
+              website: dest.website || undefined,
+              placeId: dest.placeId || undefined
+            };
+          })
+        );
+
+        return {
+          success: true,
+          data: convertedDestinations,
+          source: this.getName()
+        };
+      }
+
+      console.log(`[Database Storage] No destinations found in database for ${cityName}`);
+      return {
+        success: false,
+        data: [],
+        error: "No destinations found in database",
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[Database Storage] Error fetching destinations for ${cityName}:`, error);
+      return {
+        success: false,
+        data: [],
+        error: `Database error: ${error instanceof Error ? error.message : String(error)}`,
+        source: this.getName()
+      };
+    }
+  }
+
+  async fetchRestaurants(cityName: string, cityId: number): Promise<POIResult<InsertRestaurant>> {
+    try {
+      console.log(`[Database Storage] Checking database for restaurants in ${cityName}`);
+      
+      const restaurants = await storage.getRestaurantsByCity(cityId);
+      
+      if (restaurants.length > 0) {
+        console.log(`[Database Storage] Found ${restaurants.length} restaurants in database for ${cityName}`);
+        
+        // Convert to InsertRestaurant format and generate images
+        const convertedRestaurants: InsertRestaurant[] = await Promise.all(
+          restaurants.map(async (rest): Promise<InsertRestaurant> => {
+            const imageUrl = await bulletproofImageManager.getBulletproofImage(
+              'restaurant',
+              rest.id!,
+              rest.name,
+              cityName,
+              rest.cuisine
+            );
+            
+            return {
+              cityId: rest.cityId,
+              name: rest.name,
+              description: rest.description,
+              cuisine: rest.cuisine,
+              rating: rest.rating,
+              reviewCount: rest.reviewCount,
+              priceLevel: rest.priceLevel,
+              estimatedTime: rest.estimatedTime,
+              location: rest.location,
+              imageUrl
+            };
+          })
+        );
+
+        return {
+          success: true,
+          data: convertedRestaurants,
+          source: this.getName()
+        };
+      }
+
+      console.log(`[Database Storage] No restaurants found in database for ${cityName}`);
+      return {
+        success: false,
+        data: [],
+        error: "No restaurants found in database",
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[Database Storage] Error fetching restaurants for ${cityName}:`, error);
+      return {
+        success: false,
+        data: [],
+        error: `Database error: ${error instanceof Error ? error.message : String(error)}`,
+        source: this.getName()
+      };
+    }
+  }
+
+  // Method to store curated data to database
+  async storeCuratedData(cityId: number, cityName: string, curatedData: { destinations: any[], restaurants: any[] }): Promise<void> {
+    try {
+      console.log(`[Database Storage] Storing curated data for ${cityName} to database`);
+      
+      // Store destinations
+      for (const dest of curatedData.destinations) {
+        await storage.createDestination({
+          cityId,
+          name: dest.name,
+          description: dest.description,
+          category: dest.category,
+          rating: dest.rating,
+          imageUrl: '', // Will be generated when fetched
+          estimatedDuration: dest.duration,
+          cost: dest.cost,
+          website: dest.website,
+          placeId: undefined
+        });
+      }
+      
+      // Store restaurants
+      for (const rest of curatedData.restaurants) {
+        await storage.createRestaurant({
+          cityId,
+          name: rest.name,
+          description: rest.description,
+          cuisine: rest.cuisine,
+          rating: rest.rating,
+          reviewCount: rest.reviewCount,
+          priceLevel: rest.priceLevel,
+          estimatedTime: rest.waitTime,
+          location: cityName,
+          imageUrl: '' // Will be generated when fetched
+        });
+      }
+      
+      console.log(`[Database Storage] Successfully stored curated data for ${cityName}`);
+    } catch (error) {
+      console.error(`[Database Storage] Error storing curated data for ${cityName}:`, error);
+    }
+  }
+}
 
 // Clear Unsplash image cache for all provider instances
 export const clearAllUnsplashCaches = () => {
@@ -3067,6 +3238,422 @@ class CuratedGooglePOIProvider implements POIProvider {
           { name: 'Azul Histórico', description: 'Restaurant in historic center serving traditional Mexican cuisine in beautiful colonial courtyard', cuisine: 'Mexican', rating: 4.3, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
           { name: 'Biko', description: 'Basque-Mexican fusion restaurant offering innovative tasting menus', cuisine: 'Fusion', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' }
         ]
+      },
+      'casablanca': {
+        destinations: [
+          { name: 'Hassan II Mosque', description: 'One of the largest mosques in the world with stunning oceanfront architecture', category: 'Religious', rating: 4.6, duration: '1-2 hours', cost: '$15-20', website: 'https://www.mosqueehassan2.com' },
+          { name: 'Casablanca Cathedral', description: 'Neo-Gothic cathedral, now a cultural center showcasing Moroccan art', category: 'Historic', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Royal Palace of Casablanca', description: 'Official residence of the King with beautiful Moroccan architecture', category: 'Historic', rating: 4.1, duration: '30 minutes viewing', cost: 'Free viewing' },
+          { name: 'Old Medina of Casablanca', description: 'Traditional walled city with narrow alleys, shops, and local life', category: 'Cultural', rating: 4.0, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Corniche Ain Diab', description: 'Seaside promenade with beaches, cafes, and Atlantic Ocean views', category: 'Cultural', rating: 4.3, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Villa des Arts', description: 'Contemporary art gallery showcasing Moroccan and international artists', category: 'Museum', rating: 4.2, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Central Market', description: 'Vibrant market with fresh produce, spices, and local crafts', category: 'Market', rating: 4.1, duration: '1-2 hours', cost: 'Free entry' },
+          { name: 'Morocco Mall', description: 'Modern shopping center with luxury brands and entertainment', category: 'Shopping', rating: 4.2, duration: '2-4 hours', cost: 'Free entry' },
+          { name: 'Parc de la Ligue Arabe', description: 'Large green park perfect for relaxation and outdoor activities', category: 'Park', rating: 4.0, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Port of Casablanca', description: 'One of Africa\'s largest ports with maritime history and harbor views', category: 'Landmark', rating: 3.9, duration: '1 hour', cost: 'Free viewing' }
+        ],
+        restaurants: [
+          { name: 'Le Sqala', description: 'Traditional Moroccan restaurant in historic fortress setting with tagines and couscous', cuisine: 'Moroccan', rating: 4.4, reviewCount: 3421, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Rick\'s Café', description: 'Casablanca-themed restaurant inspired by the famous movie', cuisine: 'International', rating: 4.2, reviewCount: 5643, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'La Maison Bleue', description: 'Elegant Moroccan cuisine in beautiful riad setting', cuisine: 'Moroccan', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Chez Ali', description: 'Authentic Moroccan grills and tagines popular with locals', cuisine: 'Moroccan', rating: 4.1, reviewCount: 4321, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'La Taverne du Dauphin', description: 'French seafood restaurant with fresh Atlantic catches', cuisine: 'French', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Al Mounia', description: 'Historic restaurant serving traditional Moroccan palace cuisine since 1946', cuisine: 'Moroccan', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurant du Port', description: 'Waterfront seafood restaurant with harbor views and fresh fish', cuisine: 'Seafood', rating: 4.0, reviewCount: 2976, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Café Hafa', description: 'Traditional Moroccan cafe serving mint tea and pastries', cuisine: 'Cafe', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Villa Josephine', description: 'Upscale dining with Moroccan and French fusion cuisine', cuisine: 'Fusion', rating: 4.4, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Snack Amine', description: 'Local favorite for Moroccan street food and grilled meats', cuisine: 'Moroccan', rating: 4.0, reviewCount: 6789, priceLevel: '$', waitTime: '15-25 min' }
+        ]
+      },
+      'fez': {
+        destinations: [
+          { name: 'Fez Medina', description: 'UNESCO World Heritage medieval city, largest car-free urban area in the world', category: 'Historic', rating: 4.7, duration: '4-6 hours', cost: 'Free' },
+          { name: 'University of Al Quaraouiyine', description: 'World\'s oldest continuously operating university, founded in 859 AD', category: 'Historic', rating: 4.5, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Bou Inania Madrasa', description: 'Stunning 14th-century Islamic school with intricate tile work and architecture', category: 'Religious', rating: 4.6, duration: '1 hour', cost: '$3-5' },
+          { name: 'Al-Attarine Madrasa', description: 'Beautiful religious school showcasing exquisite Moroccan craftsmanship', category: 'Religious', rating: 4.4, duration: '45 minutes', cost: '$3-5' },
+          { name: 'Chouara Tannery', description: 'Ancient leather tannery with traditional dyeing process, iconic Fez sight', category: 'Cultural', rating: 4.2, duration: '30-45 minutes', cost: 'Free viewing' },
+          { name: 'Dar Batha Museum', description: 'Museum of Moroccan arts and crafts in former royal palace', category: 'Museum', rating: 4.3, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Nejjarine Museum of Wood Arts', description: 'Historic fondouk showcasing traditional Moroccan woodworking', category: 'Museum', rating: 4.2, duration: '1 hour', cost: '$3-5' },
+          { name: 'Royal Palace of Fez', description: 'Impressive palace with golden doors and beautiful Islamic architecture', category: 'Historic', rating: 4.1, duration: '30 minutes viewing', cost: 'Free viewing' },
+          { name: 'Jardin Jnan Sbil', description: 'Peaceful botanical garden with exotic plants and fountains', category: 'Park', rating: 4.0, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Borj Nord', description: 'Historic fort offering panoramic views over Fez medina', category: 'Historic', rating: 4.2, duration: '1 hour', cost: '$2-3' }
+        ],
+        restaurants: [
+          { name: 'Riad Rcif', description: 'Traditional Moroccan dining in beautiful riad with rooftop terrace', cuisine: 'Moroccan', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Restaurant Fes el Bali', description: 'Authentic Fassi cuisine in the heart of the old medina', cuisine: 'Moroccan', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Cafe Clock', description: 'Cultural cafe serving fusion of Moroccan and international dishes', cuisine: 'Fusion', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Palais Amani Restaurant', description: 'Luxury dining with refined Moroccan cuisine in palace setting', cuisine: 'Moroccan', rating: 4.6, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Chez Rachid', description: 'Local favorite serving traditional tagines and couscous', cuisine: 'Moroccan', rating: 4.1, reviewCount: 5432, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Restaurant Numero 7', description: 'Modern Moroccan cuisine with creative presentation', cuisine: 'Moroccan', rating: 4.4, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Dar Hatim', description: 'Traditional family-run restaurant serving authentic Fassi specialties', cuisine: 'Moroccan', rating: 4.2, reviewCount: 3654, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'La Maison Bleue Restaurant', description: 'Elegant dining in historic blue mansion with Moroccan gastronomy', cuisine: 'Moroccan', rating: 4.3, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Restaurant Medina', description: 'Rooftop dining with medina views and traditional Moroccan dishes', cuisine: 'Moroccan', rating: 4.0, reviewCount: 4987, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Café des Épices', description: 'Charming spice-themed cafe with Moroccan teas and light meals', cuisine: 'Cafe', rating: 4.1, reviewCount: 6789, priceLevel: '$', waitTime: '10-15 min' }
+        ]
+      },
+      'tangier': {
+        destinations: [
+          { name: 'Cape Spartel', description: 'Northwestern tip of Africa where Atlantic Ocean meets Mediterranean Sea', category: 'Landmark', rating: 4.5, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Caves of Hercules', description: 'Legendary caves with opening shaped like Africa, mythological significance', category: 'Historic', rating: 4.3, duration: '1 hour', cost: '$3-5' },
+          { name: 'Kasbah Museum', description: 'Former sultan\'s palace housing Moroccan art and archaeological artifacts', category: 'Museum', rating: 4.4, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Grand Socco', description: 'Main square and gateway to the medina with bustling local life', category: 'Cultural', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Petit Socco', description: 'Historic small square in medina, heart of old Tangier', category: 'Cultural', rating: 4.1, duration: '1 hour', cost: 'Free' },
+          { name: 'American Legation Museum', description: 'First American diplomatic property abroad, now museum of US-Morocco relations', category: 'Museum', rating: 4.3, duration: '1 hour', cost: '$5-8' },
+          { name: 'Mendoubia Gardens', description: 'Beautiful public gardens with ancient trees and peaceful atmosphere', category: 'Park', rating: 4.0, duration: '1 hour', cost: 'Free' },
+          { name: 'Tangier Beach', description: 'Sandy beach along the Strait of Gibraltar with cafes and activities', category: 'Beach', rating: 3.9, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Perdicaris Park', description: 'Hilltop park with panoramic views over Tangier and the sea', category: 'Park', rating: 4.2, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Ibn Battuta Tomb', description: 'Burial place of the famous 14th-century Moroccan explorer', category: 'Historic', rating: 4.0, duration: '30 minutes', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'El Morocco Club', description: 'Upscale restaurant serving refined Moroccan and international cuisine', cuisine: 'Moroccan', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café Hafa', description: 'Historic clifftop cafe with stunning sea views and mint tea', cuisine: 'Cafe', rating: 4.4, reviewCount: 4321, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Restaurant Saveur de Poisson', description: 'Fresh seafood restaurant with catch of the day and harbor views', cuisine: 'Seafood', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Dar Nour', description: 'Traditional Moroccan restaurant in beautiful riad setting', cuisine: 'Moroccan', rating: 4.2, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Le Nabab', description: 'Elegant dining with Moroccan specialties and palace atmosphere', cuisine: 'Moroccan', rating: 4.1, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurant Tingis', description: 'Local favorite serving authentic Tangier-style tagines and couscous', cuisine: 'Moroccan', rating: 4.0, reviewCount: 5432, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Café Central', description: 'Historic cafe in Petit Socco, famous meeting place of writers and artists', cuisine: 'Cafe', rating: 3.9, reviewCount: 6789, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Restaurant Alhambra', description: 'Rooftop dining with medina views and traditional Moroccan cuisine', cuisine: 'Moroccan', rating: 4.2, reviewCount: 2976, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'La Maison Blanche', description: 'French-Moroccan fusion restaurant in colonial building', cuisine: 'Fusion', rating: 4.3, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Restaurant populaire', description: 'Authentic local eatery serving traditional Moroccan home cooking', cuisine: 'Moroccan', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '15-25 min' }
+        ]
+      },
+      'seville': {
+        destinations: [
+          { name: 'Seville Cathedral', description: 'Largest Gothic cathedral in the world with stunning architecture and Giralda tower', category: 'Religious', rating: 4.7, duration: '2-3 hours', cost: '$12-15', website: 'https://www.catedraldesevilla.es/en/' },
+          { name: 'Alcázar of Seville', description: 'Royal palace complex with exquisite Mudéjar architecture and beautiful gardens', category: 'Historic', rating: 4.8, duration: '2-3 hours', cost: '$15-20', website: 'https://www.alcazarsevilla.org/en/' },
+          { name: 'Plaza de España', description: 'Magnificent semicircular plaza with ceramic tiles representing Spanish provinces', category: 'Landmark', rating: 4.6, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Barrio Santa Cruz', description: 'Charming Jewish quarter with narrow cobblestone streets and white houses', category: 'Cultural', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Metropol Parasol', description: 'Modern wooden structure offering panoramic city views from walkways', category: 'Landmark', rating: 4.2, duration: '1 hour', cost: '$3-5' },
+          { name: 'Triana District', description: 'Traditional neighborhood famous for flamenco, ceramics, and local culture', category: 'Cultural', rating: 4.4, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Maria Luisa Park', description: 'Beautiful park with gardens, fountains, and peaceful walking paths', category: 'Park', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Casa de Pilatos', description: 'Stunning palace combining Mudéjar, Gothic, and Renaissance architecture', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Flamenco Museum', description: 'Interactive museum dedicated to the art of flamenco dancing', category: 'Museum', rating: 4.2, duration: '1-2 hours', cost: '$10-15' },
+          { name: 'Torre del Oro', description: 'Historic watchtower on the Guadalquivir River with maritime museum', category: 'Historic', rating: 4.1, duration: '1 hour', cost: '$3-5' }
+        ],
+        restaurants: [
+          { name: 'Abantal', description: 'Michelin-starred modern Andalusian cuisine with innovative techniques', cuisine: 'Spanish', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'El Rinconcillo', description: 'Historic tavern serving traditional tapas since 1670, Seville\'s oldest bar', cuisine: 'Spanish', rating: 4.3, reviewCount: 5432, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Taberna Coloniales', description: 'Popular local tapas bar known for excellent jamón ibérico and montaditos', cuisine: 'Spanish', rating: 4.2, reviewCount: 6789, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Casa Robles', description: 'Traditional Sevillian restaurant serving authentic Andalusian specialties', cuisine: 'Spanish', rating: 4.4, reviewCount: 3421, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Eslava', description: 'Creative tapas bar with modern interpretations of classic Spanish dishes', cuisine: 'Spanish', rating: 4.5, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'La Azotea', description: 'Rooftop restaurant with cathedral views serving gourmet tapas', cuisine: 'Spanish', rating: 4.3, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Bar Europa', description: 'Classic Sevillian bar famous for its tortilla española and local atmosphere', cuisine: 'Spanish', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Cañabota', description: 'Seafood specialist serving fresh fish from Cádiz with modern presentation', cuisine: 'Seafood', rating: 4.4, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Becerrita', description: 'Traditional tavern serving excellent Iberian pork and local wines', cuisine: 'Spanish', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Duo Tapas', description: 'Modern tapas restaurant with creative fusion of Andalusian flavors', cuisine: 'Spanish', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '25-35 min' }
+        ]
+      },
+      'valencia': {
+        destinations: [
+          { name: 'City of Arts and Sciences', description: 'Futuristic architectural complex with museum, planetarium, aquarium, and opera house', category: 'Landmark', rating: 4.6, duration: '4-6 hours', cost: '$25-40', website: 'https://www.cac.es/en/' },
+          { name: 'Oceanografic', description: 'Largest aquarium in Europe with marine life from around the world', category: 'Entertainment', rating: 4.5, duration: '3-4 hours', cost: '$35-45', website: 'https://www.oceanografic.org/en/' },
+          { name: 'Central Market', description: 'Beautiful modernist market building with fresh produce, tapas, and local specialties', category: 'Market', rating: 4.4, duration: '1-2 hours', cost: 'Free entry' },
+          { name: 'Valencia Cathedral', description: 'Gothic cathedral claiming to house the Holy Grail with panoramic tower views', category: 'Religious', rating: 4.3, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Malvarosa Beach', description: 'Popular urban beach with golden sand, promenade restaurants, and water sports', category: 'Beach', rating: 4.2, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Turia Gardens', description: 'Linear park built in former riverbed, perfect for walking and cycling', category: 'Park', rating: 4.3, duration: '1-3 hours', cost: 'Free' },
+          { name: 'Silk Exchange', description: 'UNESCO World Heritage Gothic building showcasing Valencia\'s medieval trading power', category: 'Historic', rating: 4.2, duration: '1 hour', cost: '$2-5' },
+          { name: 'Bioparc Valencia', description: 'Innovative zoo with African wildlife in naturalistic habitats', category: 'Entertainment', rating: 4.4, duration: '3-4 hours', cost: '$25-30', website: 'https://www.bioparcvalencia.es/en/' },
+          { name: 'Valencia Old Town', description: 'Historic center with medieval streets, plazas, and architectural gems', category: 'Cultural', rating: 4.1, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Torres de Serranos', description: 'Medieval towers offering city views and showcasing Valencia\'s ancient walls', category: 'Historic', rating: 4.0, duration: '1 hour', cost: '$2-5' }
+        ],
+        restaurants: [
+          { name: 'La Pepica', description: 'Historic beachfront restaurant where paella was invented, family-run since 1898', cuisine: 'Spanish', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Casa Roberto', description: 'Traditional Valencian restaurant famous for authentic paella and rice dishes', cuisine: 'Spanish', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Ricard Camarena Restaurant', description: 'Michelin-starred restaurant showcasing modern Mediterranean cuisine', cuisine: 'Mediterranean', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Central Bar', description: 'Located in Central Market, serving fresh tapas and local specialties', cuisine: 'Spanish', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Saiti', description: 'Award-winning tapas bar with creative interpretations of Valencian cuisine', cuisine: 'Spanish', rating: 4.5, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Horchatería Santa Catalina', description: 'Traditional venue serving horchata and fartons, Valencia\'s signature drink and pastry', cuisine: 'Cafe', rating: 4.1, reviewCount: 6789, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'El Poblet', description: 'Michelin-starred restaurant by Quique Dacosta with innovative Spanish cuisine', cuisine: 'Spanish', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Bar Pilar', description: 'Iconic neighborhood bar famous for mussels and local wines since 1982', cuisine: 'Spanish', rating: 4.0, reviewCount: 4987, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Canalla Bistro', description: 'Trendy restaurant with fusion of Spanish and international flavors', cuisine: 'Fusion', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Restaurante Navarro', description: 'Family restaurant serving traditional Valencian paella and seafood since 1951', cuisine: 'Spanish', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' }
+        ]
+      },
+      'lisbon': {
+        destinations: [
+          { name: 'Belém Tower', description: 'Iconic 16th-century fortress and UNESCO World Heritage symbol of Portuguese maritime exploration', category: 'Historic', rating: 4.4, duration: '1 hour', cost: '$6-10', website: 'https://www.torrebelem.gov.pt/en/' },
+          { name: 'Jerónimos Monastery', description: 'Magnificent Manueline monastery where Vasco da Gama is buried', category: 'Religious', rating: 4.6, duration: '1-2 hours', cost: '$10-15', website: 'https://www.mosteirojeronimos.gov.pt/en/' },
+          { name: 'São Jorge Castle', description: 'Hilltop medieval castle with panoramic views over Lisbon and the Tagus River', category: 'Historic', rating: 4.3, duration: '2-3 hours', cost: '$10-15' },
+          { name: 'Alfama District', description: 'Historic neighborhood with narrow cobblestone streets, fado music, and authentic charm', category: 'Cultural', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Tram 28', description: 'Historic yellow tram offering scenic tour through Lisbon\'s hills and neighborhoods', category: 'Tour', rating: 4.2, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Rossio Square', description: 'Central square with beautiful wave-pattern pavement and historic buildings', category: 'Landmark', rating: 4.1, duration: '30 minutes', cost: 'Free' },
+          { name: 'LX Factory', description: 'Creative hub in former industrial complex with shops, restaurants, and street art', category: 'Cultural', rating: 4.3, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Pastéis de Belém', description: 'Original bakery creating the famous Portuguese custard tarts since 1837', category: 'Cultural', rating: 4.4, duration: '30 minutes', cost: '$3-5' },
+          { name: 'Miradouro da Senhora do Monte', description: 'Highest viewpoint in Lisbon offering stunning panoramic city views', category: 'Landmark', rating: 4.5, duration: '1 hour', cost: 'Free' },
+          { name: 'National Tile Museum', description: 'Beautiful museum showcasing Portugal\'s rich azulejo tile tradition', category: 'Museum', rating: 4.2, duration: '1-2 hours', cost: '$5-8' }
+        ],
+        restaurants: [
+          { name: 'Ramiro', description: 'Legendary seafood restaurant famous for prawns, goose barnacles, and bifana sandwiches', cuisine: 'Seafood', rating: 4.5, reviewCount: 6789, priceLevel: '$$', waitTime: '45-75 min' },
+          { name: 'Taberna do Real Fado', description: 'Traditional fado restaurant with authentic Portuguese cuisine and live music', cuisine: 'Portuguese', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Alma', description: 'Two Michelin-starred restaurant by chef Henrique Sá Pessoa with contemporary Portuguese cuisine', cuisine: 'Portuguese', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Time Out Market', description: 'Food hall with stalls from Lisbon\'s best chefs and restaurants under one roof', cuisine: 'Market', rating: 4.2, reviewCount: 8934, priceLevel: '$$', waitTime: '15-30 min' },
+          { name: 'Carmo', description: 'Vegetarian and vegan restaurant with creative plant-based Portuguese dishes', cuisine: 'Vegetarian', rating: 4.4, reviewCount: 2156, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Tasca do Chico', description: 'Authentic tasca serving traditional Portuguese petiscos and local wines', cuisine: 'Portuguese', rating: 4.1, reviewCount: 5432, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Pharmacia', description: 'Creative restaurant in former pharmacy serving innovative Portuguese cuisine', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Pastéis de Belém Café', description: 'Historic cafe serving the original pastéis de nata recipe since 1837', cuisine: 'Cafe', rating: 4.2, reviewCount: 12456, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Mini Bar Teatro', description: 'Two Michelin-starred tasting menu restaurant with theatrical dining experience', cuisine: 'Portuguese', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Bairro do Avillez', description: 'Popular restaurant by celebrity chef José Avillez with modern Portuguese cuisine', cuisine: 'Portuguese', rating: 4.4, reviewCount: 3654, priceLevel: '$$', waitTime: '35-50 min' }
+        ]
+      },
+      'porto': {
+        destinations: [
+          { name: 'Livraria Lello', description: 'One of the world\'s most beautiful bookstores with stunning neo-Gothic architecture', category: 'Cultural', rating: 4.4, duration: '30-45 minutes', cost: '$5-8', website: 'https://www.livrarialello.pt/en/' },
+          { name: 'Dom Luís I Bridge', description: 'Iconic double-deck iron bridge with spectacular views over Porto and Vila Nova de Gaia', category: 'Landmark', rating: 4.6, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Ribeira District', description: 'UNESCO World Heritage waterfront neighborhood with colorful houses and riverside cafes', category: 'Cultural', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Porto Cathedral', description: 'Romanesque cathedral with beautiful azulejo tiles and panoramic city views', category: 'Religious', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Port Wine Cellars', description: 'Historic wine cellars in Vila Nova de Gaia offering port wine tastings and tours', category: 'Tour', rating: 4.5, duration: '1-2 hours', cost: '$15-25' },
+          { name: 'São Bento Station', description: 'Historic railway station famous for stunning azulejo tile panels depicting Portuguese history', category: 'Historic', rating: 4.3, duration: '30 minutes', cost: 'Free' },
+          { name: 'Clérigos Tower', description: 'Baroque church tower offering the best panoramic views of Porto', category: 'Religious', rating: 4.4, duration: '1 hour', cost: '$5-8' },
+          { name: 'Serralves Museum', description: 'Contemporary art museum with beautiful gardens and Art Deco villa', category: 'Museum', rating: 4.3, duration: '2-3 hours', cost: '$8-12', website: 'https://www.serralves.pt/en/' },
+          { name: 'Majestic Café', description: 'Historic Belle Époque cafe, one of the most beautiful cafes in the world', category: 'Cultural', rating: 4.2, duration: '1 hour', cost: '$5-10' },
+          { name: 'Foz do Douro', description: 'Coastal district where Douro River meets Atlantic Ocean with beaches and promenade', category: 'Beach', rating: 4.1, duration: '2-3 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'The Yeatman', description: 'Two Michelin-starred restaurant with exceptional Portuguese cuisine and wine pairing', cuisine: 'Portuguese', rating: 4.8, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Pedro Lemos', description: 'Michelin-starred restaurant showcasing modern Portuguese gastronomy', cuisine: 'Portuguese', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café Majestic', description: 'Historic Belle Époque cafe serving traditional Portuguese pastries and coffee', cuisine: 'Cafe', rating: 4.2, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Taberna do Barqueiro', description: 'Traditional tavern serving authentic northern Portuguese dishes and local wines', cuisine: 'Portuguese', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Cantinho do Avillez', description: 'Casual restaurant by celebrity chef José Avillez with modern Portuguese comfort food', cuisine: 'Portuguese', rating: 4.4, reviewCount: 4321, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Fish Fixe Marisqueira', description: 'Popular seafood restaurant with fresh fish and traditional Portuguese preparations', cuisine: 'Seafood', rating: 4.1, reviewCount: 6789, priceLevel: '$$', waitTime: '35-50 min' },
+          { name: 'Casa do Livro', description: 'Cozy restaurant near Livraria Lello serving homestyle Portuguese cuisine', cuisine: 'Portuguese', rating: 4.0, reviewCount: 2976, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Dama Pé de Cabra', description: 'Trendy wine bar with excellent Portuguese wines and creative tapas', cuisine: 'Portuguese', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Antunes', description: 'Traditional restaurant serving francesinha, Porto\'s famous sandwich since 1962', cuisine: 'Portuguese', rating: 4.3, reviewCount: 4987, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'ODE Porto Wine House', description: 'Sophisticated restaurant with excellent wine selection and contemporary Portuguese cuisine', cuisine: 'Portuguese', rating: 4.5, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'bilbao': {
+        destinations: [
+          { name: 'Guggenheim Museum Bilbao', description: 'Iconic titanium-clad contemporary art museum designed by Frank Gehry', category: 'Museum', rating: 4.6, duration: '2-3 hours', cost: '$15-20', website: 'https://www.guggenheim-bilbao.eus/en/' },
+          { name: 'Casco Viejo', description: 'Historic old quarter with medieval streets, pintxo bars, and traditional Basque architecture', category: 'Cultural', rating: 4.4, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Bilbao Fine Arts Museum', description: 'Excellent collection of Spanish and Basque art from medieval to contemporary', category: 'Museum', rating: 4.3, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Mercado de la Ribera', description: 'Historic covered market, one of Europe\'s largest, with fresh produce and pintxos', category: 'Market', rating: 4.2, duration: '1 hour', cost: 'Free entry' },
+          { name: 'Zubizuri Bridge', description: 'Modern pedestrian bridge designed by Santiago Calatrava spanning the Nervión River', category: 'Landmark', rating: 4.1, duration: '30 minutes', cost: 'Free' },
+          { name: 'Puppy', description: 'Giant floral sculpture by Jeff Koons outside the Guggenheim Museum', category: 'Landmark', rating: 4.0, duration: '15 minutes', cost: 'Free' },
+          { name: 'Arriaga Theatre', description: 'Beautiful 19th-century opera house with neo-baroque architecture', category: 'Cultural', rating: 4.2, duration: '1 hour', cost: '$5-15' },
+          { name: 'Mount Artxanda', description: 'Hill offering panoramic views of Bilbao and the surrounding Basque countryside', category: 'Landmark', rating: 4.3, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Euskalduna Palace', description: 'Modern conference center and concert hall with striking contemporary architecture', category: 'Cultural', rating: 4.0, duration: '1 hour', cost: '$10-20' },
+          { name: 'Doña Casilda Iturrizar Park', description: 'Beautiful city park with gardens, pond, and peaceful walking paths', category: 'Park', rating: 4.1, duration: '1-2 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Nerua Guggenheim Bilbao', description: 'Michelin-starred restaurant in the Guggenheim offering innovative Basque cuisine', cuisine: 'Basque', rating: 4.5, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café Iruña', description: 'Historic cafe with beautiful Moorish architecture serving traditional Basque dishes', cuisine: 'Basque', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'La Viña del Ensanche', description: 'Popular pintxo bar known for excellent Basque tapas and local wines', cuisine: 'Basque', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Gure Toki', description: 'Traditional Basque restaurant serving authentic local specialties and seafood', cuisine: 'Basque', rating: 4.2, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Yandiola', description: 'Contemporary restaurant with creative Basque cuisine and stunning city views', cuisine: 'Basque', rating: 4.1, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'El Globo', description: 'Famous pintxo bar in Casco Viejo with innovative tapas and friendly atmosphere', cuisine: 'Basque', rating: 4.0, reviewCount: 6789, priceLevel: '$$', waitTime: '15-25 min' },
+          { name: 'Restaurante Zortziko', description: 'Michelin-starred fine dining showcasing modern Basque gastronomy', cuisine: 'Basque', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Casa Rufo', description: 'Traditional family restaurant serving hearty Basque dishes since 1942', cuisine: 'Basque', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Bascook', description: 'Modern gastro-bar offering creative interpretations of classic Basque flavors', cuisine: 'Basque', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Txirimiri', description: 'Cozy pintxo bar with excellent local atmosphere and traditional Basque bites', cuisine: 'Basque', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '15-25 min' }
+        ]
+      },
+      'granada': {
+        destinations: [
+          { name: 'Alhambra', description: 'UNESCO World Heritage Moorish palace complex with stunning Islamic architecture and gardens', category: 'Historic', rating: 4.8, duration: '3-4 hours', cost: '$15-25', website: 'https://www.alhambra-patronato.es/en/' },
+          { name: 'Generalife Gardens', description: 'Beautiful Moorish gardens of the Alhambra with fountains, courtyards, and views', category: 'Park', rating: 4.7, duration: '1-2 hours', cost: 'Included with Alhambra' },
+          { name: 'Albaicín', description: 'Historic Moorish quarter with narrow cobblestone streets and whitewashed houses', category: 'Cultural', rating: 4.6, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Granada Cathedral', description: 'Renaissance cathedral with impressive facade and ornate interior decorations', category: 'Religious', rating: 4.3, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Royal Chapel of Granada', description: 'Gothic chapel where Catholic Monarchs Ferdinand and Isabella are buried', category: 'Religious', rating: 4.4, duration: '1 hour', cost: '$5-8' },
+          { name: 'Mirador de San Nicolás', description: 'Famous viewpoint offering stunning sunset views of the Alhambra', category: 'Landmark', rating: 4.5, duration: '1 hour', cost: 'Free' },
+          { name: 'Sacromonte', description: 'Gypsy quarter famous for cave houses, flamenco shows, and traditional culture', category: 'Cultural', rating: 4.2, duration: '2-3 hours', cost: 'Free walking' },
+          { name: 'Alcaicería', description: 'Historic Arab souk market with narrow alleys selling crafts and souvenirs', category: 'Market', rating: 4.0, duration: '1 hour', cost: 'Free entry' },
+          { name: 'Monastery of La Cartuja', description: 'Baroque monastery with elaborate interior decoration and peaceful gardens', category: 'Religious', rating: 4.2, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Hammam Al Ándalus', description: 'Traditional Arab baths offering relaxing spa experience in historic setting', category: 'Entertainment', rating: 4.4, duration: '1-2 hours', cost: '$35-50' }
+        ],
+        restaurants: [
+          { name: 'Ruta del Azafrán', description: 'Upscale restaurant with Alhambra views serving creative Andalusian cuisine', cuisine: 'Spanish', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Los Diamantes', description: 'Famous tapas bar known for excellent fried fish and free tapas with drinks', cuisine: 'Spanish', rating: 4.3, reviewCount: 6789, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Carmen Aben Humeya', description: 'Traditional restaurant in Albaicín with Alhambra views and Moorish atmosphere', cuisine: 'Spanish', rating: 4.2, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Bar Los Manueles', description: 'Historic tavern with beautiful tile work serving classic Granadan dishes', cuisine: 'Spanish', rating: 4.1, reviewCount: 4321, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurante Chikito', description: 'Traditional restaurant where Federico García Lorca used to dine, serving local specialties', cuisine: 'Spanish', rating: 4.0, reviewCount: 2847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'El Trillo Restaurante', description: 'Cave restaurant in Sacromonte offering flamenco shows with dinner', cuisine: 'Spanish', rating: 4.2, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Show reservation required' },
+          { name: 'Bodegas Castañeda', description: 'Atmospheric wine bar with hams hanging from ceiling and excellent tapas', cuisine: 'Spanish', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Arrayanes', description: 'Moroccan restaurant offering authentic North African cuisine in historic setting', cuisine: 'Moroccan', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'La Oliva', description: 'Modern tapas bar with creative small plates and excellent wine selection', cuisine: 'Spanish', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Mirador de Morayma', description: 'Restaurant with stunning Alhambra views serving traditional Andalusian cuisine', cuisine: 'Spanish', rating: 4.4, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'sintra': {
+        destinations: [
+          { name: 'Pena Palace', description: 'Romantic 19th-century palace with colorful facades and stunning mountain views', category: 'Historic', rating: 4.6, duration: '2-3 hours', cost: '$15-20', website: 'https://www.parquesdesintra.pt/en/' },
+          { name: 'Quinta da Regaleira', description: 'Mystical estate with elaborate gardens, grottoes, and initiation wells', category: 'Historic', rating: 4.7, duration: '2-3 hours', cost: '$12-18', website: 'https://www.regaleira.pt/en/' },
+          { name: 'Sintra National Palace', description: 'Medieval royal palace with distinctive twin chimneys and beautiful azulejo tiles', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: '$10-15' },
+          { name: 'Castle of the Moors', description: 'Moorish castle ruins offering panoramic views over Sintra and surrounding landscape', category: 'Historic', rating: 4.3, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Monserrate Palace', description: 'Exotic 19th-century palace with Indo-Islamic architecture and botanical gardens', category: 'Historic', rating: 4.5, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Cabo da Roca', description: 'Westernmost point of continental Europe with dramatic cliffs and lighthouse', category: 'Landmark', rating: 4.4, duration: '1 hour', cost: 'Free' },
+          { name: 'Sintra-Cascais Natural Park', description: 'Protected natural area with diverse landscapes, hiking trails, and coastal views', category: 'Park', rating: 4.2, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Convento dos Capuchos', description: 'Cork convent with cells carved into rock, offering peaceful retreat in nature', category: 'Religious', rating: 4.1, duration: '1 hour', cost: '$5-8' },
+          { name: 'Azenhas do Mar', description: 'Picturesque cliffside village with white houses overlooking the Atlantic Ocean', category: 'Cultural', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Sintra Mountains', description: 'Mountain range with lush forests, walking trails, and cooler climate', category: 'Park', rating: 4.2, duration: '2-4 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Tulhas', description: 'Historic restaurant in old grain warehouse serving traditional Portuguese cuisine', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2156, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Restaurante Metamorphosis', description: 'Fine dining restaurant offering creative Portuguese cuisine with modern presentation', cuisine: 'Portuguese', rating: 4.5, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café Saudade', description: 'Charming cafe in historic center serving traditional pastries and coffee', cuisine: 'Cafe', rating: 4.2, reviewCount: 3421, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Restaurante Regional de Sintra', description: 'Family-run restaurant serving authentic regional dishes and local wines', cuisine: 'Portuguese', rating: 4.1, reviewCount: 2847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Incomum by Luis Santos', description: 'Michelin-starred restaurant with innovative Portuguese gastronomy', cuisine: 'Portuguese', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Pastelaria Gregório', description: 'Historic pastry shop famous for travesseiros and queijadas de Sintra', cuisine: 'Cafe', rating: 4.4, reviewCount: 5432, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Nau Palatina', description: 'Restaurant in historic building serving Portuguese dishes with mountain views', cuisine: 'Portuguese', rating: 4.0, reviewCount: 2976, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurante Adega das Caves', description: 'Traditional tavern with wine cellar atmosphere serving grilled meats and fish', cuisine: 'Portuguese', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Lawrence\'s Hotel Restaurant', description: 'Historic hotel restaurant offering refined Portuguese cuisine since 1764', cuisine: 'Portuguese', rating: 4.3, reviewCount: 1456, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Villa Saldanha', description: 'Elegant restaurant in restored villa serving contemporary Portuguese cuisine', cuisine: 'Portuguese', rating: 4.4, reviewCount: 1234, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'toledo': {
+        destinations: [
+          { name: 'Toledo Cathedral', description: 'Magnificent Gothic cathedral with stunning stained glass and elaborate choir stalls', category: 'Religious', rating: 4.6, duration: '1-2 hours', cost: '$12-15' },
+          { name: 'Alcázar of Toledo', description: 'Fortress turned military museum with panoramic views over the historic city', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Jewish Quarter', description: 'Historic neighborhood with narrow medieval streets and ancient synagogues', category: 'Cultural', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Monastery of San Juan de los Reyes', description: 'Gothic monastery with beautiful cloisters and ornate facades', category: 'Religious', rating: 4.3, duration: '1 hour', cost: '$3-5' },
+          { name: 'El Greco Museum', description: 'Museum dedicated to the famous painter with collection of his masterworks', category: 'Museum', rating: 4.2, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Puente de San Martín', description: 'Medieval bridge offering beautiful views of the Tagus River and city', category: 'Landmark', rating: 4.1, duration: '30 minutes', cost: 'Free' },
+          { name: 'Santa María la Blanca', description: 'Former synagogue with distinctive Mudéjar architecture and white columns', category: 'Religious', rating: 4.2, duration: '45 minutes', cost: '$3-5' },
+          { name: 'Church of Santo Tomé', description: 'Church housing El Greco\'s famous painting "The Burial of Count Orgaz"', category: 'Religious', rating: 4.3, duration: '30 minutes', cost: '$3-5' },
+          { name: 'Mirador del Valle', description: 'Viewpoint offering panoramic views of Toledo\'s skyline and medieval walls', category: 'Landmark', rating: 4.4, duration: '1 hour', cost: 'Free' },
+          { name: 'Toledo City Walls', description: 'Ancient defensive walls surrounding the historic city center', category: 'Historic', rating: 4.0, duration: '1-2 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Restaurante Adolfo', description: 'Upscale restaurant serving creative Castilian cuisine with panoramic city views', cuisine: 'Spanish', rating: 4.5, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'La Orza', description: 'Traditional restaurant known for excellent game dishes and local specialties', cuisine: 'Spanish', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Taberna El Botero', description: 'Cozy tavern serving traditional Castilian dishes and local wines', cuisine: 'Spanish', rating: 4.2, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Restaurante Hierba Buena', description: 'Modern restaurant offering contemporary interpretations of regional cuisine', cuisine: 'Spanish', rating: 4.1, reviewCount: 2156, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Casa Aurelio', description: 'Historic restaurant serving traditional Toledan cuisine since 1941', cuisine: 'Spanish', rating: 4.0, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Restaurante Locum', description: 'Fine dining establishment with innovative Spanish cuisine and extensive wine list', cuisine: 'Spanish', rating: 4.4, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Alfileritos 24', description: 'Traditional tapas bar with excellent local atmosphere and authentic dishes', cuisine: 'Spanish', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Madre Tierra', description: 'Organic restaurant focusing on local, seasonal ingredients and healthy cuisine', cuisine: 'Spanish', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'El Trébol', description: 'Family-run restaurant serving homestyle Castilian cooking and grilled meats', cuisine: 'Spanish', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Restaurante Venta de Aires', description: 'Traditional restaurant on city outskirts known for roasted lamb and views', cuisine: 'Spanish', rating: 4.2, reviewCount: 2543, priceLevel: '$$', waitTime: '30-45 min' }
+        ]
+      },
+      'san sebastian': {
+        destinations: [
+          { name: 'La Concha Beach', description: 'Stunning crescent-shaped beach with golden sand and crystal-clear waters', category: 'Beach', rating: 4.7, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Old Town (Parte Vieja)', description: 'Historic quarter packed with pintxo bars, shops, and traditional Basque architecture', category: 'Cultural', rating: 4.6, duration: '3-4 hours', cost: 'Free' },
+          { name: 'Monte Igueldo', description: 'Hill with amusement park and panoramic views over San Sebastián and the bay', category: 'Landmark', rating: 4.4, duration: '2-3 hours', cost: '$5-10' },
+          { name: 'Kursaal Congress Centre', description: 'Modern architectural landmark designed by Rafael Moneo hosting events and exhibitions', category: 'Cultural', rating: 4.1, duration: '1 hour', cost: 'Free viewing' },
+          { name: 'San Telmo Museum', description: 'Museum showcasing Basque culture, history, and art in renovated historic building', category: 'Museum', rating: 4.3, duration: '1-2 hours', cost: '$6-10' },
+          { name: 'Cathedral of the Good Shepherd', description: 'Neo-Gothic cathedral with impressive spires and beautiful stained glass', category: 'Religious', rating: 4.2, duration: '45 minutes', cost: 'Free' },
+          { name: 'Zurriola Beach', description: 'Popular surfing beach with vibrant atmosphere and beachside bars', category: 'Beach', rating: 4.3, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Miramar Palace', description: 'Former royal palace with beautiful gardens and sea views', category: 'Historic', rating: 4.0, duration: '1 hour', cost: 'Free gardens' },
+          { name: 'Monte Urgull', description: 'Historic hill with castle ruins, walking paths, and panoramic city views', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Aquarium San Sebastián', description: 'Modern aquarium with diverse marine life and underwater tunnel', category: 'Entertainment', rating: 4.2, duration: '1-2 hours', cost: '$13-18' }
+        ],
+        restaurants: [
+          { name: 'Arzak', description: 'Three Michelin-starred restaurant offering innovative Basque cuisine by Juan Mari Arzak', cuisine: 'Basque', rating: 4.8, reviewCount: 1234, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Mugaritz', description: 'Two Michelin-starred restaurant with avant-garde cuisine and creative presentations', cuisine: 'Basque', rating: 4.7, reviewCount: 987, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Bar Nestor', description: 'Legendary pintxo bar famous for its tortilla and simple, perfect tomatoes', cuisine: 'Basque', rating: 4.5, reviewCount: 6789, priceLevel: '$$', waitTime: '45-60 min' },
+          { name: 'La Viña', description: 'Famous for the best cheesecake in San Sebastián and excellent pintxos', cuisine: 'Basque', rating: 4.4, reviewCount: 8765, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Gandarias', description: 'Traditional pintxo bar in Old Town with excellent Basque specialties', cuisine: 'Basque', rating: 4.3, reviewCount: 5432, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Kokotxa', description: 'Michelin-starred restaurant offering modern Basque cuisine with sea views', cuisine: 'Basque', rating: 4.6, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Bar Gorriti', description: 'Authentic pintxo bar beloved by locals for traditional Basque tapas', cuisine: 'Basque', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Atari Gastroteka', description: 'Modern gastro-bar with creative pintxos and excellent wine selection', cuisine: 'Basque', rating: 4.4, reviewCount: 3456, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Casa Urola', description: 'Traditional restaurant serving excellent seafood and Basque classics', cuisine: 'Basque', rating: 4.1, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Txepetxa', description: 'Specialty bar famous for anchovies prepared in dozens of different ways', cuisine: 'Basque', rating: 4.3, reviewCount: 4987, priceLevel: '$$', waitTime: '20-30 min' }
+        ]
+      },
+      'braga': {
+        destinations: [
+          { name: 'Bom Jesus do Monte', description: 'UNESCO World Heritage sanctuary with baroque stairway and panoramic views', category: 'Religious', rating: 4.6, duration: '2-3 hours', cost: '$3-5', website: 'https://www.bomjesus.pt/' },
+          { name: 'Braga Cathedral', description: 'One of Portugal\'s oldest cathedrals with beautiful architecture and treasury museum', category: 'Religious', rating: 4.4, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Sameiro Sanctuary', description: 'Important Marian sanctuary with neo-classical church and gardens', category: 'Religious', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Santa Barbara Garden', description: 'Beautiful baroque garden with colorful flower beds and historic palace', category: 'Park', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Raio Palace', description: 'Baroque palace with distinctive blue and white azulejo tile facade', category: 'Historic', rating: 4.1, duration: '45 minutes', cost: '$3-5' },
+          { name: 'Braga Municipal Stadium', description: 'Unique stadium built into quarry cliff designed by Eduardo Souto de Moura', category: 'Landmark', rating: 4.0, duration: '1 hour', cost: 'Tour $5-8' },
+          { name: 'Theatro Circo', description: 'Historic theater with beautiful architecture hosting performances and cultural events', category: 'Cultural', rating: 4.2, duration: '1 hour', cost: '$10-20' },
+          { name: 'Citânia de Briteiros', description: 'Ancient Celtic settlement ruins showcasing pre-Roman Portuguese history', category: 'Historic', rating: 4.1, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Peneda-Gerês National Park', description: 'Portugal\'s only national park with waterfalls, hiking trails, and wildlife', category: 'Park', rating: 4.5, duration: '4-8 hours', cost: 'Free' },
+          { name: 'Casa dos Biscaínhos', description: 'Historic house museum showcasing 18th-century Portuguese aristocratic life', category: 'Museum', rating: 4.0, duration: '1 hour', cost: '$3-5' }
+        ],
+        restaurants: [
+          { name: 'Taberna Real', description: 'Upscale restaurant serving modern Portuguese cuisine with regional influences', cuisine: 'Portuguese', rating: 4.4, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'O Inácio', description: 'Traditional restaurant known for excellent regional dishes and grilled meats', cuisine: 'Portuguese', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Cozinha da Sé', description: 'Restaurant near cathedral serving authentic Minho cuisine and local wines', cuisine: 'Portuguese', rating: 4.2, reviewCount: 2847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Frigideiras do Cantinho', description: 'Family restaurant famous for traditional Portuguese stews and hearty dishes', cuisine: 'Portuguese', rating: 4.1, reviewCount: 4321, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Restaurante Centurium', description: 'Historic restaurant in beautiful setting serving refined Portuguese cuisine', cuisine: 'Portuguese', rating: 4.0, reviewCount: 2156, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Casa do Bacalhau', description: 'Specialist restaurant serving codfish prepared in traditional Portuguese ways', cuisine: 'Portuguese', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'O Abocanhado', description: 'Cozy restaurant with excellent value traditional Portuguese home cooking', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2976, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Café A Brasileira', description: 'Historic cafe serving traditional pastries, coffee, and light meals', cuisine: 'Cafe', rating: 4.1, reviewCount: 5432, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Restaurante Bem-me-Quer', description: 'Traditional restaurant with rustic atmosphere serving regional Minho specialties', cuisine: 'Portuguese', rating: 4.2, reviewCount: 1847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Tia Isabel', description: 'Family-run restaurant serving authentic northern Portuguese cuisine since 1950', cuisine: 'Portuguese', rating: 4.0, reviewCount: 4987, priceLevel: '$', waitTime: '20-30 min' }
+        ]
+      },
+      'cordoba': {
+        destinations: [
+          { name: 'Mezquita-Catedral', description: 'UNESCO World Heritage mosque-cathedral with stunning horseshoe arches and forest of columns', category: 'Religious', rating: 4.8, duration: '2-3 hours', cost: '$12-15', website: 'https://mezquita-catedraldecordoba.es/en/' },
+          { name: 'Jewish Quarter', description: 'Historic neighborhood with narrow streets, patios, and ancient synagogue', category: 'Cultural', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Alcázar de los Reyes Cristianos', description: 'Fortress-palace with beautiful gardens and Roman mosaics', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Roman Bridge', description: 'Ancient Roman bridge over Guadalquivir River with stunning city views', category: 'Historic', rating: 4.3, duration: '30 minutes', cost: 'Free' },
+          { name: 'Patios of Córdoba', description: 'UNESCO-recognized traditional courtyards with flowers and fountains', category: 'Cultural', rating: 4.6, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Synagogue of Córdoba', description: 'One of only three medieval synagogues preserved in Spain', category: 'Religious', rating: 4.2, duration: '30 minutes', cost: '$1-3' },
+          { name: 'Palace of Viana', description: 'Renaissance palace with 12 beautiful patios and gardens', category: 'Historic', rating: 4.3, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Calleja de las Flores', description: 'Picturesque narrow street with flower-decorated balconies and Mezquita views', category: 'Cultural', rating: 4.1, duration: '15 minutes', cost: 'Free' },
+          { name: 'Medina Azahara', description: 'Ruins of medieval Islamic palace-city, UNESCO World Heritage site', category: 'Historic', rating: 4.4, duration: '2-3 hours', cost: '$3-5' },
+          { name: 'Templo Romano', description: 'Reconstructed Roman temple showcasing Córdoba\'s ancient history', category: 'Historic', rating: 4.0, duration: '30 minutes', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Noor', description: 'Michelin-starred restaurant offering contemporary Andalusian cuisine with Moorish influences', cuisine: 'Spanish', rating: 4.7, reviewCount: 1234, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Casa Pepe de la Judería', description: 'Traditional restaurant in Jewish Quarter serving authentic Cordoban cuisine', cuisine: 'Spanish', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Bodegas Mezquita', description: 'Historic tavern near the Mezquita serving traditional Andalusian dishes', cuisine: 'Spanish', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'El Churrasco', description: 'Famous restaurant known for excellent grilled meats and traditional atmosphere', cuisine: 'Spanish', rating: 4.4, reviewCount: 2847, priceLevel: '$$', waitTime: '35-50 min' },
+          { name: 'Taberna Salinas', description: 'Historic tavern with traditional Cordoban recipes and authentic ambiance', cuisine: 'Spanish', rating: 4.1, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurante Choco', description: 'Creative restaurant offering innovative interpretations of Andalusian cuisine', cuisine: 'Spanish', rating: 4.5, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Casa Rubio', description: 'Family restaurant serving homestyle Cordoban dishes since 1857', cuisine: 'Spanish', rating: 4.0, reviewCount: 4987, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Taberna La Montillana', description: 'Traditional tapas bar with excellent local wines and regional specialties', cuisine: 'Spanish', rating: 4.2, reviewCount: 2976, priceLevel: '$$', waitTime: '15-25 min' },
+          { name: 'Regadera', description: 'Modern gastro-bar with creative tapas and contemporary Andalusian cuisine', cuisine: 'Spanish', rating: 4.3, reviewCount: 2156, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Casa Mazal', description: 'Restaurant in Jewish Quarter serving traditional Sephardic and Andalusian dishes', cuisine: 'Spanish', rating: 4.1, reviewCount: 1847, priceLevel: '$$', waitTime: '30-45 min' }
+        ]
+      },
+      'salamanca': {
+        destinations: [
+          { name: 'Plaza Mayor', description: 'One of Spain\'s most beautiful baroque squares, perfect for evening strolls', category: 'Landmark', rating: 4.7, duration: '1-2 hours', cost: 'Free' },
+          { name: 'University of Salamanca', description: 'Historic university founded in 1218, famous for its plateresque facade', category: 'Historic', rating: 4.5, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Old Cathedral', description: 'Romanesque cathedral with beautiful dome and stunning interior artwork', category: 'Religious', rating: 4.4, duration: '1 hour', cost: '$5-8' },
+          { name: 'New Cathedral', description: 'Gothic cathedral with impressive facade and panoramic tower views', category: 'Religious', rating: 4.4, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Casa de las Conchas', description: 'Gothic palace decorated with over 300 carved shells on its facade', category: 'Historic', rating: 4.3, duration: '30 minutes', cost: 'Free exterior' },
+          { name: 'Roman Bridge', description: 'Ancient Roman bridge with 26 arches spanning the Tormes River', category: 'Historic', rating: 4.2, duration: '30 minutes', cost: 'Free' },
+          { name: 'Art Nouveau and Art Deco Museum', description: 'Museum showcasing decorative arts in beautiful historic building', category: 'Museum', rating: 4.1, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Convento de San Esteban', description: 'Impressive Dominican monastery with elaborate plateresque facade', category: 'Religious', rating: 4.2, duration: '1 hour', cost: '$3-5' },
+          { name: 'Garden of Calisto and Melibea', description: 'Peaceful garden with views over the river and surrounding countryside', category: 'Park', rating: 4.0, duration: '45 minutes', cost: 'Free' },
+          { name: 'Salamanca Museum', description: 'Museum of fine arts and archaeology in historic palace setting', category: 'Museum', rating: 4.0, duration: '1 hour', cost: '$3-5' }
+        ],
+        restaurants: [
+          { name: 'Víctor Gutiérrez', description: 'Michelin-starred restaurant offering innovative contemporary Spanish cuisine', cuisine: 'Spanish', rating: 4.6, reviewCount: 1234, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Zazu Bistro', description: 'Creative restaurant with modern interpretations of traditional Castilian cuisine', cuisine: 'Spanish', rating: 4.4, reviewCount: 2156, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Restaurante Isidro', description: 'Traditional family restaurant serving authentic Salamancan dishes since 1935', cuisine: 'Spanish', rating: 4.2, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Café Novelty', description: 'Historic cafe in Plaza Mayor serving traditional pastries and coffee since 1905', cuisine: 'Cafe', rating: 4.3, reviewCount: 4321, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'El Pecado', description: 'Modern tapas bar with creative small plates and excellent wine selection', cuisine: 'Spanish', rating: 4.1, reviewCount: 2847, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Casa Paca', description: 'Traditional restaurant near the cathedral serving hearty Castilian cuisine', cuisine: 'Spanish', rating: 4.0, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Bambú', description: 'Contemporary restaurant offering fusion of Spanish and international flavors', cuisine: 'Fusion', rating: 4.2, reviewCount: 1847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Mesón Cervantes', description: 'Atmospheric tavern with traditional decor serving regional specialties', cuisine: 'Spanish', rating: 4.1, reviewCount: 2976, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'La Cocina de Toño', description: 'Family-run restaurant offering home-style Salamancan cooking', cuisine: 'Spanish', rating: 4.0, reviewCount: 4987, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Delicatessen', description: 'Gourmet deli and restaurant with high-quality local products and wines', cuisine: 'Spanish', rating: 4.3, reviewCount: 1654, priceLevel: '$$', waitTime: '20-30 min' }
+        ]
+      },
+      'coimbra': {
+        destinations: [
+          { name: 'University of Coimbra', description: 'UNESCO World Heritage university founded in 1290 with stunning baroque library', category: 'Historic', rating: 4.6, duration: '2-3 hours', cost: '$12-18', website: 'https://www.uc.pt/en/' },
+          { name: 'Joanina Library', description: 'One of the world\'s most beautiful libraries with ornate baroque decoration', category: 'Historic', rating: 4.7, duration: '1 hour', cost: 'Included with university' },
+          { name: 'Monastery of Santa Clara-a-Velha', description: 'Gothic monastery ruins with multimedia exhibition about its history', category: 'Historic', rating: 4.3, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Old Cathedral of Coimbra', description: 'Romanesque cathedral and one of Portugal\'s most important religious buildings', category: 'Religious', rating: 4.4, duration: '1 hour', cost: '$3-5' },
+          { name: 'Botanical Garden', description: 'Historic 18th-century botanical garden with diverse plant collections', category: 'Park', rating: 4.2, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Quinta das Lágrimas', description: 'Historic estate and gardens associated with the tragic love story of Pedro and Inês', category: 'Park', rating: 4.1, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Coimbra Fado Museum', description: 'Museum dedicated to Coimbra\'s unique style of fado music', category: 'Museum', rating: 4.0, duration: '1 hour', cost: '$3-5' },
+          { name: 'Portugal dos Pequenitos', description: 'Miniature park showcasing Portuguese architecture and monuments', category: 'Entertainment', rating: 4.1, duration: '1-2 hours', cost: '$8-12' },
+          { name: 'Machado de Castro Museum', description: 'National museum with important collection of Portuguese art and sculpture', category: 'Museum', rating: 4.2, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Santa Cruz Monastery', description: 'Historic monastery with beautiful azulejo tiles and royal tombs', category: 'Religious', rating: 4.3, duration: '1 hour', cost: '$3-5' }
+        ],
+        restaurants: [
+          { name: 'Arcadas da Capela', description: 'Upscale restaurant in historic setting serving refined Portuguese cuisine', cuisine: 'Portuguese', rating: 4.4, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Zé Manel dos Ossos', description: 'Iconic student tavern with traditional atmosphere and hearty Portuguese dishes', cuisine: 'Portuguese', rating: 4.2, reviewCount: 4321, priceLevel: '$', waitTime: '30-45 min' },
+          { name: 'Tapas nas Costas', description: 'Creative tapas bar with modern interpretations of Portuguese flavors', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Restaurante D. Pedro', description: 'Traditional restaurant serving authentic regional dishes and local wines', cuisine: 'Portuguese', rating: 4.1, reviewCount: 3421, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Loggia', description: 'Contemporary restaurant with terrace views serving modern Portuguese cuisine', cuisine: 'Portuguese', rating: 4.0, reviewCount: 2156, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'A Tabacaria', description: 'Cozy restaurant in former tobacco shop serving traditional Coimbra specialties', cuisine: 'Portuguese', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Café Santa Cruz', description: 'Historic cafe in former church serving coffee, pastries, and light meals', cuisine: 'Cafe', rating: 4.1, reviewCount: 5432, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Fangas Mercearia Bar', description: 'Wine bar and gourmet shop with excellent selection of Portuguese products', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '15-25 min' },
+          { name: 'Restaurante Italia', description: 'Family-run Italian restaurant popular with students and locals', cuisine: 'Italian', rating: 4.0, reviewCount: 4987, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Adega Paço do Conde', description: 'Traditional wine cellar restaurant with regional cuisine and local wines', cuisine: 'Portuguese', rating: 4.2, reviewCount: 1847, priceLevel: '$$', waitTime: '25-35 min' }
+        ]
       }
     };
 
@@ -3495,9 +4082,13 @@ export class POIProviderManager {
   private providers: POIProvider[] = [];
 
   constructor() {
-    // Add Curated Google Links as primary provider (cost-free, high-quality data)
+    // Add Database Storage as first priority provider (fastest, stored data)
+    this.providers.push(new DatabasePOIProvider());
+    console.log('[POIProviderManager] Added Database Storage as primary POI provider (fastest rendering)');
+
+    // Add Curated Google Links as fallback provider (cost-free, high-quality data)
     this.providers.push(new CuratedGooglePOIProvider());
-    console.log('[POIProviderManager] Added Curated Google Links as primary POI provider (cost-free)');
+    console.log('[POIProviderManager] Added Curated Google Links as secondary POI provider (cost-free)');
 
     // Google Places API removed (requires billing) - using cost-free alternatives
 
