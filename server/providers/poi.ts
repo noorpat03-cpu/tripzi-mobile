@@ -3,6 +3,7 @@
 
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 import { bulletproofImageManager, BulletproofImageManager } from "../services/bulletproof-image-manager";
+import { simpleHash } from "../utils/hash";
 
 export interface POIResult<T> {
   success: boolean;
@@ -2664,6 +2665,324 @@ export class StaticPOIProvider implements POIProvider {
   }
 }
 
+// Foursquare Places API Provider (Free $200/month credits)
+export class FoursquarePOIProvider implements POIProvider {
+  private apiKey: string;
+  private baseUrl = 'https://api.foursquare.com/v3/places/search';
+  private rateLimit = 50; // 50 QPS limit
+  private lastRequestTime = 0;
+  private minRequestDelay = 20; // 20ms between requests (below 50 QPS limit)
+
+  constructor(apiKey: string) {
+    this.apiKey = apiKey;
+  }
+
+  getName(): string {
+    return 'Foursquare Places API';
+  }
+
+  private async rateLimitDelay(): Promise<void> {
+    const now = Date.now();
+    const timeSinceLastRequest = now - this.lastRequestTime;
+    
+    if (timeSinceLastRequest < this.minRequestDelay) {
+      await new Promise(resolve => setTimeout(resolve, this.minRequestDelay - timeSinceLastRequest));
+    }
+    
+    this.lastRequestTime = Date.now();
+  }
+
+  async fetchDestinations(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertDestination>> {
+    try {
+      console.log(`[${this.getName()}] Fetching destinations for ${cityName}`);
+      
+      if (!coordinates) {
+        console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
+        return { success: false, data: [], error: 'No coordinates available', source: this.getName() };
+      }
+
+      await this.rateLimitDelay();
+
+      // Foursquare API call for attractions/destinations
+      const params = new URLSearchParams({
+        ll: `${coordinates.lat},${coordinates.lng}`,
+        radius: '10000', // 10km radius
+        categories: '10000,10001,10002,10003,10004,10005,10006,10007,10008,10009,10010,10011,10012,10013,10014,10015,10016,10017,10018,10019,10020,10021,10022,10023,10024,10025,10026,10027,10028,10029,10030,10031,10032,10033,10034,10035,10036,10037,10038,10039', // Tourist attractions, museums, landmarks, etc.
+        limit: '15',
+        sort: 'RELEVANCE'
+      });
+
+      const response = await fetch(`${this.baseUrl}?${params}`, {
+        headers: {
+          'Authorization': this.apiKey,
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          console.warn(`[${this.getName()}] Rate limited - backing off`);
+          return { success: false, data: [], error: 'Rate limited', source: this.getName() };
+        }
+        throw new Error(`Foursquare API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const places = data.results || [];
+
+      const destinations: InsertDestination[] = [];
+      
+      for (const place of places) {
+        const destination = await this.convertToDestination(place, cityName, cityId);
+        if (destination) {
+          destinations.push(destination);
+        }
+      }
+
+      console.log(`[${this.getName()}] Returning ${destinations.length} destinations for ${cityName}`);
+      return {
+        success: destinations.length > 0,
+        data: destinations,
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching destinations for ${cityName}:`, error);
+      return { success: false, data: [], error: error instanceof Error ? error.message : 'Unknown error', source: this.getName() };
+    }
+  }
+
+  async fetchRestaurants(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertRestaurant>> {
+    try {
+      console.log(`[${this.getName()}] Fetching restaurants for ${cityName}`);
+      
+      if (!coordinates) {
+        console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
+        return { success: false, data: [], error: 'No coordinates available', source: this.getName() };
+      }
+
+      await this.rateLimitDelay();
+
+      // Foursquare API call for restaurants
+      const params = new URLSearchParams({
+        ll: `${coordinates.lat},${coordinates.lng}`,
+        radius: '5000', // 5km radius for restaurants
+        categories: '13000,13001,13002,13003,13004,13005,13006,13007,13008,13009,13010,13011,13012,13013,13014,13015,13016,13017,13018,13019,13020,13021,13022,13023,13024,13025,13026,13027,13028,13029,13030,13031,13032,13033,13034,13035,13036,13037,13038,13039,13040,13041,13042,13043,13044,13045,13046,13047,13048,13049,13050,13051,13052,13053,13054,13055,13056,13057,13058,13059,13060,13061,13062,13063,13064,13065,13066,13067,13068,13069,13070,13071,13072,13073,13074,13075,13076,13077,13078,13079,13080,13081,13082,13083,13084,13085,13086,13087,13088,13089,13090,13091,13092,13093,13094,13095,13096,13097,13098,13099', // Food & Dining categories
+        limit: '15',
+        sort: 'RATING'
+      });
+
+      const response = await fetch(`${this.baseUrl}?${params}`, {
+        headers: {
+          'Authorization': this.apiKey,
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          console.warn(`[${this.getName()}] Rate limited - backing off`);
+          return { success: false, data: [], error: 'Rate limited', source: this.getName() };
+        }
+        throw new Error(`Foursquare API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const places = data.results || [];
+
+      const restaurants: InsertRestaurant[] = [];
+      
+      for (const place of places) {
+        const restaurant = await this.convertToRestaurant(place, cityName, cityId);
+        if (restaurant) {
+          restaurants.push(restaurant);
+        }
+      }
+
+      console.log(`[${this.getName()}] Returning ${restaurants.length} restaurants for ${cityName}`);
+      return {
+        success: restaurants.length > 0,
+        data: restaurants,
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching restaurants for ${cityName}:`, error);
+      return { success: false, data: [], error: error instanceof Error ? error.message : 'Unknown error', source: this.getName() };
+    }
+  }
+
+  private async convertToDestination(place: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
+    if (!place.name || !place.geocodes?.main) {
+      return null;
+    }
+
+    const category = this.mapFoursquareCategoryToDestination(place.categories?.[0]);
+    const rating = place.rating ? place.rating / 2 : this.generateEstimatedRating(); // Convert 10-scale to 5-scale
+    
+    // Get enhanced image from bulletproof manager
+    const imageUrl = await bulletproofImageManager.getBulletproofImage(
+      'destination',
+      simpleHash(place.fsq_id || place.name),
+      place.name,
+      cityName,
+      category.toLowerCase()
+    );
+
+    return {
+      cityId,
+      name: place.name.slice(0, 100),
+      description: place.description || `Popular ${category.toLowerCase()} in ${cityName}`,
+      category,
+      imageUrl,
+      latitude: place.geocodes.main.latitude,
+      longitude: place.geocodes.main.longitude,
+      rating,
+      costLevel: this.mapFoursquarePriceLevel(place.price),
+      duration: this.getEstimatedDuration(category),
+      tags: this.extractFoursquareTags(place).slice(0, 5),
+      isPopular: place.popularity > 0.7 || rating >= 4.2,
+      googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' ' + cityName)}`,
+      website: place.website || null
+    };
+  }
+
+  private async convertToRestaurant(place: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
+    if (!place.name || !place.geocodes?.main) {
+      return null;
+    }
+
+    const cuisine = this.mapFoursquareCuisine(place.categories?.[0]);
+    const rating = place.rating ? place.rating / 2 : this.generateEstimatedRating(); // Convert 10-scale to 5-scale
+    
+    // Get enhanced image from bulletproof manager
+    const imageUrl = await bulletproofImageManager.getBulletproofImage(
+      'restaurant',
+      simpleHash(place.fsq_id || place.name),
+      place.name,
+      cityName,
+      cuisine.toLowerCase()
+    );
+
+    return {
+      cityId,
+      name: place.name.slice(0, 100),
+      description: place.description || `${cuisine} restaurant in ${cityName}`,
+      cuisine,
+      rating,
+      reviewCount: place.stats?.check_ins || Math.floor(Math.random() * 500) + 50,
+      priceLevel: this.mapFoursquarePriceLevel(place.price),
+      estimatedTime: this.getEstimatedWaitTime(place.price),
+      location: place.location?.formatted_address || `${cityName} area`,
+      imageUrl
+    };
+  }
+
+  private mapFoursquareCategoryToDestination(category: any): string {
+    if (!category) return 'Attraction';
+    
+    const categoryName = category.name.toLowerCase();
+    
+    if (categoryName.includes('museum')) return 'Museum';
+    if (categoryName.includes('park') || categoryName.includes('garden')) return 'Park';
+    if (categoryName.includes('church') || categoryName.includes('temple') || categoryName.includes('mosque')) return 'Religious';
+    if (categoryName.includes('tower') || categoryName.includes('building')) return 'Landmark';
+    if (categoryName.includes('beach')) return 'Beach';
+    if (categoryName.includes('zoo') || categoryName.includes('aquarium')) return 'Entertainment';
+    if (categoryName.includes('theater') || categoryName.includes('cinema')) return 'Entertainment';
+    if (categoryName.includes('market') || categoryName.includes('shopping')) return 'Shopping';
+    if (categoryName.includes('historic')) return 'Historic';
+    
+    return 'Attraction';
+  }
+
+  private mapFoursquareCuisine(category: any): string {
+    if (!category) return 'International';
+    
+    const categoryName = category.name.toLowerCase();
+    
+    if (categoryName.includes('italian')) return 'Italian';
+    if (categoryName.includes('chinese')) return 'Chinese';
+    if (categoryName.includes('japanese') || categoryName.includes('sushi')) return 'Japanese';
+    if (categoryName.includes('indian')) return 'Indian';
+    if (categoryName.includes('mexican')) return 'Mexican';
+    if (categoryName.includes('french')) return 'French';
+    if (categoryName.includes('thai')) return 'Thai';
+    if (categoryName.includes('american')) return 'American';
+    if (categoryName.includes('cafe') || categoryName.includes('coffee')) return 'Cafe';
+    if (categoryName.includes('pizza')) return 'Pizza';
+    if (categoryName.includes('burger')) return 'Burger';
+    if (categoryName.includes('seafood')) return 'Seafood';
+    if (categoryName.includes('vegetarian') || categoryName.includes('vegan')) return 'Vegetarian';
+    
+    return 'International';
+  }
+
+  private mapFoursquarePriceLevel(price?: number): string {
+    if (!price) return '$$';
+    
+    switch (price) {
+      case 1: return '$';
+      case 2: return '$$';
+      case 3: return '$$$';
+      case 4: return '$$$$';
+      default: return '$$';
+    }
+  }
+
+  private extractFoursquareTags(place: any): string[] {
+    const tags: string[] = [];
+    
+    if (place.categories) {
+      place.categories.forEach((cat: any) => {
+        if (cat.name) tags.push(cat.name);
+      });
+    }
+    
+    if (place.tastes) {
+      tags.push(...place.tastes);
+    }
+    
+    if (place.features?.payment) {
+      if (place.features.payment.credit_cards) tags.push('Credit Cards');
+    }
+    
+    if (place.hours?.popular?.length > 0) {
+      tags.push('Popular Hours');
+    }
+    
+    return tags;
+  }
+
+  private generateEstimatedRating(): number {
+    return Math.round((Math.random() * 1.5 + 3.5) * 10) / 10; // 3.5-5.0 range
+  }
+
+  private getEstimatedDuration(category: string): string {
+    switch (category.toLowerCase()) {
+      case 'museum': return '2-3 hours';
+      case 'park': return '1-2 hours';
+      case 'religious': return '30-60 minutes';
+      case 'landmark': return '30-90 minutes';
+      case 'beach': return '2-4 hours';
+      case 'entertainment': return '2-3 hours';
+      case 'shopping': return '1-3 hours';
+      case 'historic': return '1-2 hours';
+      default: return '1-2 hours';
+    }
+  }
+
+  private getEstimatedWaitTime(price?: number): string {
+    if (!price) return '20-30 min';
+    
+    switch (price) {
+      case 1: return '10-15 min'; // Fast food
+      case 2: return '20-30 min'; // Casual dining
+      case 3: return '30-45 min'; // Upscale
+      case 4: return '45-60 min'; // Fine dining
+      default: return '20-30 min';
+    }
+  }
+}
+
 // POI Provider Manager with fallback chain
 export class POIProviderManager {
   private providers: POIProvider[] = [];
@@ -2680,7 +2999,14 @@ export class POIProviderManager {
       console.log('[POIProviderManager] Added Google Places API provider (using free $200/month credit)');
     }
 
-    // Add Nominatim OpenStreetMap as third provider (completely free)
+    // Add Foursquare Places API as third provider (free $200/month credit)
+    const foursquareKey = process.env.FOURSQUARE_API_KEY;
+    if (foursquareKey) {
+      this.providers.push(new FoursquarePOIProvider(foursquareKey));
+      console.log('[POIProviderManager] Added Foursquare Places API provider (free $200/month credit)');
+    }
+
+    // Add Nominatim OpenStreetMap as fallback provider (completely free)
     this.providers.push(new NominatimOSMPOIProvider());
     console.log('[POIProviderManager] Added Nominatim OpenStreetMap provider (completely free global coverage)');
 
