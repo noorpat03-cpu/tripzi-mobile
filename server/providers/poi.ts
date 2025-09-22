@@ -2911,6 +2911,110 @@ class CuratedGooglePOIProvider implements POIProvider {
           { name: 'Pai Thai', description: 'Authentic Thai restaurant in overwater setting at Madinat Jumeirah', cuisine: 'Thai', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' },
           { name: 'Al Mallah', description: 'Popular 24/7 Lebanese street food joint famous for shawarma and manakish', cuisine: 'Lebanese', rating: 4.2, reviewCount: 5432, priceLevel: '$', waitTime: '10-15 min' }
         ]
+      },
+      'bangkok': {
+        destinations: [
+          { name: 'Grand Palace', description: 'Magnificent royal complex with golden spires, temples, and traditional Thai architecture', category: 'Historic', rating: 4.5, duration: '2-3 hours', cost: '$15-20', website: 'https://www.royalgrandpalace.th/en' },
+          { name: 'Wat Pho Temple', description: 'Famous temple housing giant reclining Buddha and traditional Thai massage school', category: 'Religious', rating: 4.6, duration: '1-2 hours', cost: '$5-8' },
+          { name: 'Wat Arun Temple', description: 'Iconic temple of dawn with stunning riverside spire and intricate porcelain decorations', category: 'Religious', rating: 4.4, duration: '1-2 hours', cost: '$3-5' },
+          { name: 'Chatuchak Weekend Market', description: 'Massive weekend market with 15,000 stalls selling everything from food to antiques', category: 'Market', rating: 4.3, duration: '3-5 hours', cost: 'Free entry' },
+          { name: 'Khao San Road', description: 'Vibrant backpacker street with bars, street food, and lively nightlife scene', category: 'Cultural', rating: 4.1, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Chao Phraya River Cruise', description: 'Scenic boat ride along Bangkok\'s main river passing temples and palaces', category: 'Tour', rating: 4.2, duration: '1-2 hours', cost: '$5-15' },
+          { name: 'Jim Thompson House', description: 'Beautiful traditional Thai house museum showcasing silk entrepreneur\'s art collection', category: 'Museum', rating: 4.3, duration: '1-2 hours', cost: '$8-12', website: 'https://www.jimthompsonhouse.com' },
+          { name: 'Floating Markets', description: 'Traditional markets on boats selling fresh produce, food, and local crafts', category: 'Market', rating: 4.0, duration: '2-3 hours', cost: '$10-20' },
+          { name: 'Golden Buddha Temple', description: 'Temple housing the world\'s largest solid gold Buddha statue weighing 5.5 tons', category: 'Religious', rating: 4.2, duration: '1 hour', cost: '$3-5' },
+          { name: 'Lumpini Park', description: 'Large green oasis in city center perfect for jogging, tai chi, and paddle boating', category: 'Park', rating: 4.1, duration: '1-2 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Gaggan', description: 'Progressive Indian cuisine with molecular gastronomy techniques', cuisine: 'Indian', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Jay Fai', description: 'Michelin-starred street food stall famous for crab omelette and wok hei', cuisine: 'Thai', rating: 4.5, reviewCount: 3847, priceLevel: '$$', waitTime: '60-90 min' },
+          { name: 'Thip Samai', description: 'Bangkok\'s most famous pad thai restaurant serving since 1966', cuisine: 'Thai', rating: 4.3, reviewCount: 6789, priceLevel: '$', waitTime: '30-45 min' },
+          { name: 'Sala Rattanakosin', description: 'Rooftop restaurant with views of Wat Arun serving refined Thai cuisine', cuisine: 'Thai', rating: 4.4, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Or Tor Kor Market', description: 'Premium fresh market with high-quality ingredients and food court', cuisine: 'Market', rating: 4.5, reviewCount: 4321, priceLevel: '$$', waitTime: '15-30 min' },
+          { name: 'Somtum Der', description: 'Authentic Isan restaurant specializing in som tam (papaya salad)', cuisine: 'Thai', rating: 4.2, reviewCount: 3654, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Nahm', description: 'Michelin-starred traditional Thai cuisine in elegant hotel setting', cuisine: 'Thai', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Raan Jay Fai', description: 'Legendary street food vendor famous for seafood and wok cooking', cuisine: 'Thai', rating: 4.4, reviewCount: 2976, priceLevel: '$$', waitTime: '45-75 min' },
+          { name: 'Issaya Siamese Club', description: 'Modern Thai cuisine in beautiful garden villa setting', cuisine: 'Thai', rating: 4.3, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Prachak Pet Yang', description: 'Famous roast duck restaurant serving crispy duck since 1909', cuisine: 'Thai', rating: 4.1, reviewCount: 5432, priceLevel: '$', waitTime: '15-25 min' }
+        ]
+      },
+      'hong kong': {
+        destinations: [
+          { name: 'Victoria Peak', description: 'Iconic mountaintop offering breathtaking panoramic views of Hong Kong skyline', category: 'Landmark', rating: 4.5, duration: '2-3 hours', cost: '$8-15', website: 'https://www.thepeak.com.hk/en' },
+          { name: 'Star Ferry', description: 'Historic ferry service across Victoria Harbour, operating since 1888', category: 'Tour', rating: 4.4, duration: '30 minutes', cost: '$1-2' },
+          { name: 'Tsim Sha Tsui Promenade', description: 'Waterfront walkway with stunning harbor views and Symphony of Lights show', category: 'Cultural', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Temple Street Night Market', description: 'Bustling night market with street food, fortune tellers, and local goods', category: 'Market', rating: 4.2, duration: '2-3 hours', cost: 'Free entry' },
+          { name: 'Big Buddha & Po Lin Monastery', description: 'Giant bronze Buddha statue and peaceful monastery on Lantau Island', category: 'Religious', rating: 4.4, duration: '3-4 hours', cost: '$25-35' },
+          { name: 'Central District Skyscrapers', description: 'Forest of towering skyscrapers creating Hong Kong\'s iconic urban skyline', category: 'Landmark', rating: 4.2, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Wong Tai Sin Temple', description: 'Colorful Taoist temple famous for fortune-telling and wish-granting', category: 'Religious', rating: 4.1, duration: '1 hour', cost: 'Free' },
+          { name: 'Ocean Park', description: 'Marine theme park with roller coasters, aquarium, and animal exhibits', category: 'Entertainment', rating: 4.0, duration: '6-8 hours', cost: '$50-70', website: 'https://www.oceanpark.com.hk/en' },
+          { name: 'Hong Kong Disneyland', description: 'Magical Disney theme park with rides, shows, and character meet-and-greets', category: 'Entertainment', rating: 4.3, duration: '8-10 hours', cost: '$80-110', website: 'https://www.hongkongdisneyland.com' },
+          { name: 'Ladies Market', description: 'Popular street market in Mong Kok selling fashion, accessories, and souvenirs', category: 'Market', rating: 3.9, duration: '1-2 hours', cost: 'Free entry' }
+        ],
+        restaurants: [
+          { name: 'Tim Ho Wan', description: 'World\'s cheapest Michelin-starred restaurant famous for BBQ pork buns', cuisine: 'Cantonese', rating: 4.3, reviewCount: 8934, priceLevel: '$', waitTime: '45-60 min' },
+          { name: 'Kam Wah Cafe', description: 'Local institution serving traditional pineapple buns and milk tea', cuisine: 'Hong Kong', rating: 4.2, reviewCount: 5643, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Lung King Heen', description: 'Three Michelin-starred Cantonese restaurant with harbor views', cuisine: 'Cantonese', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Mak\'s Noodles', description: 'Famous for delicate wonton noodles served in superior broth', cuisine: 'Cantonese', rating: 4.1, reviewCount: 6789, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Yum Cha', description: 'Modern dim sum restaurant with Instagram-worthy colorful dumplings', cuisine: 'Cantonese', rating: 4.4, reviewCount: 3421, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Tsui Wah Restaurant', description: 'Cha chaan teng serving Hong Kong-style tea restaurant classics', cuisine: 'Hong Kong', rating: 4.0, reviewCount: 7654, priceLevel: '$', waitTime: '15-20 min' },
+          { name: 'Amber', description: 'Two Michelin-starred French fine dining with innovative cuisine', cuisine: 'French', rating: 4.6, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Sing Heung Yuen', description: 'Historic stall famous for tomato noodles and milk tea since 1951', cuisine: 'Hong Kong', rating: 4.2, reviewCount: 4321, priceLevel: '$', waitTime: '25-35 min' },
+          { name: 'Australian Dairy Company', description: 'No-frills local favorite for scrambled eggs and steamed milk pudding', cuisine: 'Hong Kong', rating: 4.1, reviewCount: 5432, priceLevel: '$', waitTime: '30-45 min' },
+          { name: 'Caprice', description: 'Three Michelin-starred French restaurant with sophisticated cuisine', cuisine: 'French', rating: 4.8, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'istanbul': {
+        destinations: [
+          { name: 'Hagia Sophia', description: 'Magnificent Byzantine cathedral turned mosque, architectural marvel spanning empires', category: 'Religious', rating: 4.7, duration: '1-2 hours', cost: 'Free', website: 'https://muze.gov.tr/hagia-sophia-museum' },
+          { name: 'Blue Mosque', description: 'Stunning Ottoman mosque with six minarets and beautiful blue Iznik tiles', category: 'Religious', rating: 4.6, duration: '1 hour', cost: 'Free' },
+          { name: 'Topkapi Palace', description: 'Opulent Ottoman imperial palace with treasury, harem, and Bosphorus views', category: 'Historic', rating: 4.5, duration: '2-3 hours', cost: '$15-20', website: 'https://muze.gov.tr/topkapi-palace-museum' },
+          { name: 'Grand Bazaar', description: 'Historic covered market with 4,000 shops selling carpets, jewelry, and spices', category: 'Market', rating: 4.3, duration: '2-3 hours', cost: 'Free entry' },
+          { name: 'Basilica Cistern', description: 'Underground Byzantine cistern with atmospheric columns and medusa heads', category: 'Historic', rating: 4.4, duration: '1 hour', cost: '$10-15' },
+          { name: 'Galata Tower', description: 'Medieval tower offering panoramic views of Istanbul and the Golden Horn', category: 'Landmark', rating: 4.2, duration: '1 hour', cost: '$8-12' },
+          { name: 'Bosphorus Cruise', description: 'Scenic boat trip between Europe and Asia with views of palaces and bridges', category: 'Tour', rating: 4.5, duration: '1-2 hours', cost: '$15-25' },
+          { name: 'Spice Bazaar', description: 'Aromatic market selling Turkish spices, tea, coffee, and Turkish delight', category: 'Market', rating: 4.1, duration: '1 hour', cost: 'Free entry' },
+          { name: 'Dolmabahce Palace', description: 'Lavish 19th-century Ottoman palace with European-influenced architecture', category: 'Historic', rating: 4.3, duration: '1-2 hours', cost: '$12-18' },
+          { name: 'Taksim Square & Istiklal Street', description: 'Modern city center with pedestrian street, shops, cafes, and nightlife', category: 'Cultural', rating: 4.0, duration: '2-3 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Pandeli', description: 'Historic Ottoman restaurant near Spice Bazaar serving traditional Turkish cuisine since 1901', cuisine: 'Turkish', rating: 4.4, reviewCount: 3421, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Çiya Sofrası', description: 'Authentic Anatolian restaurant preserving traditional regional recipes', cuisine: 'Turkish', rating: 4.5, reviewCount: 2847, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Karakoy Lokantasi', description: 'Elegant restaurant serving refined Ottoman and Turkish cuisine', cuisine: 'Turkish', rating: 4.6, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Dürümzade', description: 'Famous for the best döner kebab in Istanbul, beloved by locals', cuisine: 'Turkish', rating: 4.3, reviewCount: 6789, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Hamdi Restaurant', description: 'Renowned for lamb tandoor and traditional Turkish kebabs since 1960', cuisine: 'Turkish', rating: 4.2, reviewCount: 5432, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Maiden\'s Tower Restaurant', description: 'Unique dining experience on historic tower in the Bosphorus', cuisine: 'Turkish', rating: 4.1, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Kanaat Lokantası', description: 'Traditional Turkish home-style cooking in family-run restaurant since 1933', cuisine: 'Turkish', rating: 4.0, reviewCount: 4321, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Sunset Grill & Bar', description: 'Upscale restaurant with Bosphorus views serving international and Turkish cuisine', cuisine: 'International', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Balıkçı Sabahattin', description: 'Historic seafood restaurant in old Ottoman house serving fresh fish', cuisine: 'Seafood', rating: 4.3, reviewCount: 3654, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Esnaf Lokantası', description: 'Authentic workers\' restaurant serving hearty Turkish stews and grills', cuisine: 'Turkish', rating: 4.2, reviewCount: 4987, priceLevel: '$', waitTime: '15-20 min' }
+        ]
+      },
+      'berlin': {
+        destinations: [
+          { name: 'Brandenburg Gate', description: 'Iconic 18th-century neoclassical monument and symbol of German reunification', category: 'Landmark', rating: 4.5, duration: '30 minutes', cost: 'Free' },
+          { name: 'Berlin Wall Memorial', description: 'Preserved section of Berlin Wall with documentation center and watchtower', category: 'Historic', rating: 4.6, duration: '1-2 hours', cost: 'Free', website: 'https://www.berliner-mauer-gedenkstaette.de/en/' },
+          { name: 'Museum Island', description: 'UNESCO World Heritage complex with five world-renowned museums', category: 'Museum', rating: 4.7, duration: '4-6 hours', cost: '$20-30', website: 'https://www.museumsinsel-berlin.de/en/' },
+          { name: 'Reichstag Building', description: 'Historic parliament building with modern glass dome offering city views', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: 'Free reservation required', website: 'https://www.bundestag.de/en/visitthebundestag' },
+          { name: 'Checkpoint Charlie', description: 'Famous Cold War crossing point between East and West Berlin', category: 'Historic', rating: 4.0, duration: '30 minutes', cost: 'Free' },
+          { name: 'East Side Gallery', description: 'Longest remaining section of Berlin Wall covered in murals by international artists', category: 'Cultural', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Tiergarten Park', description: 'Large central park perfect for walking, with Victory Column at its heart', category: 'Park', rating: 4.2, duration: '1-3 hours', cost: 'Free' },
+          { name: 'Holocaust Memorial', description: 'Moving memorial with 2,711 concrete slabs commemorating murdered Jews', category: 'Memorial', rating: 4.5, duration: '1 hour', cost: 'Free' },
+          { name: 'Berlin Cathedral', description: 'Magnificent Protestant cathedral with baroque architecture and dome views', category: 'Religious', rating: 4.3, duration: '1-2 hours', cost: '$8-12', website: 'https://www.berlinerdom.de/en/' },
+          { name: 'Alexanderplatz & TV Tower', description: 'Central square with iconic television tower offering panoramic city views', category: 'Landmark', rating: 4.1, duration: '1-2 hours', cost: '$25-30' }
+        ],
+        restaurants: [
+          { name: 'Restaurant Tim Raue', description: 'Two Michelin-starred Asian cuisine with German influences', cuisine: 'Asian Fusion', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Zur Letzten Instanz', description: 'Berlin\'s oldest restaurant (1621) serving traditional German cuisine', cuisine: 'German', rating: 4.3, reviewCount: 4321, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Currywurst 36', description: 'Berlin institution serving the city\'s famous currywurst since 1981', cuisine: 'German', rating: 4.1, reviewCount: 7654, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Lokal Modern', description: 'Modern German cuisine using local and seasonal ingredients', cuisine: 'German', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Prater Garten', description: 'Historic beer garden serving traditional German food and local beers since 1837', cuisine: 'German', rating: 4.2, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Mustafas Gemüse Kebap', description: 'Famous döner kebab stand with long queues for unique vegetable kebab', cuisine: 'Turkish', rating: 4.0, reviewCount: 9876, priceLevel: '$', waitTime: '30-60 min' },
+          { name: 'Restaurant Maximilians', description: 'Traditional Bavarian cuisine and beer hall atmosphere in central Berlin', cuisine: 'German', rating: 4.2, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Hackescher Hof', description: 'Historic restaurant in courtyard serving German classics and regional specialties', cuisine: 'German', rating: 4.1, reviewCount: 4987, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Nobel Restaurant & Bar', description: 'Fine dining German cuisine in elegant setting near Brandenburg Gate', cuisine: 'German', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Katz Orange', description: 'Trendy restaurant in former church serving modern German cuisine', cuisine: 'German', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
       }
     };
 
