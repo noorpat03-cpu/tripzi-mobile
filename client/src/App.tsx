@@ -35,6 +35,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/destinations" component={Explore} />
+      <Route path="/explore" component={Explore} />
       <Route path="/book" component={Book} />
       <Route path="/ai-travel-agent" component={AITravelAgent} />
       <Route path="/ai-travel-guru" component={AITravelAgent} />

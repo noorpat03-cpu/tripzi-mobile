@@ -3,7 +3,16 @@
 
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 import { bulletproofImageManager, BulletproofImageManager } from "../services/bulletproof-image-manager";
-import { simpleHash } from "../utils/hash";
+// Simple hash function for generating unique IDs
+function simpleHash(str: string): string {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return Math.abs(hash).toString(36);
+}
 
 export interface POIResult<T> {
   success: boolean;
@@ -2175,10 +2184,9 @@ class NominatimOSMPOIProvider implements POIProvider {
       description: description.slice(0, 500),
       category,
       imageUrl,
-      latitude: parseFloat(place.lat),
-      longitude: parseFloat(place.lon),
+
       rating: this.generateEstimatedRating(),
-      costLevel: this.getEstimatedCostLevel(place),
+      cost: this.getEstimatedCostLevel(place),
       duration: this.getEstimatedDuration(category),
       tags: this.extractTags(place).slice(0, 5),
       isPopular: Math.random() > 0.7,
@@ -2215,10 +2223,8 @@ class NominatimOSMPOIProvider implements POIProvider {
       description: description.slice(0, 500),
       cuisine,
       imageUrl,
-      latitude: parseFloat(place.lat),
-      longitude: parseFloat(place.lon),
+
       rating: this.generateEstimatedRating(),
-      priceRange: this.getEstimatedPriceRange(place),
       tags: this.extractRestaurantTags(place).slice(0, 5),
       isPopular: Math.random() > 0.6,
       googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + cityName)}`,
@@ -2714,7 +2720,7 @@ export class FoursquarePOIProvider implements POIProvider {
 
       const response = await fetch(`${this.baseUrl}?${params}`, {
         headers: {
-          'Authorization': this.apiKey,
+          'Authorization': `Bearer ${this.apiKey}`,
           'Accept': 'application/json'
         }
       });
@@ -2773,7 +2779,7 @@ export class FoursquarePOIProvider implements POIProvider {
 
       const response = await fetch(`${this.baseUrl}?${params}`, {
         headers: {
-          'Authorization': this.apiKey,
+          'Authorization': `Bearer ${this.apiKey}`,
           'Accept': 'application/json'
         }
       });
@@ -2833,10 +2839,8 @@ export class FoursquarePOIProvider implements POIProvider {
       description: place.description || `Popular ${category.toLowerCase()} in ${cityName}`,
       category,
       imageUrl,
-      latitude: place.geocodes.main.latitude,
-      longitude: place.geocodes.main.longitude,
       rating,
-      costLevel: this.mapFoursquarePriceLevel(place.price),
+      cost: this.mapFoursquarePriceLevel(place.price),
       duration: this.getEstimatedDuration(category),
       tags: this.extractFoursquareTags(place).slice(0, 5),
       isPopular: place.popularity > 0.7 || rating >= 4.2,
