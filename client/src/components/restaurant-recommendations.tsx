@@ -29,7 +29,9 @@ const RESTAURANT_FALLBACKS = {
 // Check if an image URL is a known generic placeholder
 function isGenericUrl(url: string): boolean {
   return url.includes('photo-1488646953014-85cb44e25828') || 
-         url.includes('unsplash.com/photo-1488646953014-85cb44e25828');
+         url.includes('unsplash.com/photo-1488646953014-85cb44e25828') ||
+         url.includes('photo-1566073771259-6a8506099945') || 
+         url.includes('unsplash.com/photo-1566073771259-6a8506099945');
 }
 
 // Generate deterministic fallback image based on restaurant cuisine and name
