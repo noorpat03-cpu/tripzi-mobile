@@ -1746,6 +1746,258 @@ class OpenStreetMapPOIProvider implements POIProvider {
   }
 }
 
+// Simple hash function for consistent IDs
+function simpleHash(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return Math.abs(hash);
+}
+
+// Google Places API Provider - Free $200/month credit for real-time data
+class GooglePlacesPOIProvider implements POIProvider {
+  private apiKey: string;
+  private baseUrl = 'https://maps.googleapis.com/maps/api/place';
+  private bulletproofImageManager = BulletproofImageManager.getInstance();
+
+  constructor(apiKey: string) {
+    this.apiKey = apiKey;
+  }
+
+  getName(): string {
+    return 'Google Places API';
+  }
+
+  async fetchDestinations(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertDestination>> {
+    if (!coordinates) {
+      console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
+      return { success: false, data: [], error: 'No coordinates available', source: this.getName() };
+    }
+
+    try {
+      const destinations: InsertDestination[] = [];
+      const location = `${coordinates.lat},${coordinates.lng}`;
+      
+      // Search for tourist attractions using nearby search
+      const attractionTypes = ['tourist_attraction', 'museum', 'park', 'amusement_park', 'art_gallery'];
+      
+      for (const type of attractionTypes) {
+        const url = `${this.baseUrl}/nearbysearch/json?location=${location}&radius=25000&type=${type}&key=${this.apiKey}`;
+        
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+          
+          if (data.status === 'OK' && data.results) {
+            for (const place of data.results.slice(0, 5)) { // Limit to 5 per type
+              if (place.rating >= 4.0) { // Only high-rated attractions
+                const destination = await this.createDestinationFromPlace(place, cityName, cityId);
+                if (destination) {
+                  destinations.push(destination);
+                }
+              }
+            }
+          }
+        } catch (error) {
+          console.warn(`[${this.getName()}] Failed to fetch ${type}:`, error);
+          continue;
+        }
+        
+        // Small delay to respect rate limits
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        if (destinations.length >= 10) break;
+      }
+      
+      // Remove duplicates
+      const uniqueDestinations = destinations.filter((dest, index, arr) => 
+        arr.findIndex(d => d.name.toLowerCase() === dest.name.toLowerCase()) === index
+      ).slice(0, 10);
+
+      console.log(`[${this.getName()}] Found ${uniqueDestinations.length} destinations for ${cityName}`);
+      return {
+        success: uniqueDestinations.length > 0,
+        data: uniqueDestinations,
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching destinations:`, error);
+      return {
+        success: false,
+        data: [],
+        error: `Google Places API error: ${error}`,
+        source: this.getName()
+      };
+    }
+  }
+
+  async fetchRestaurants(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertRestaurant>> {
+    if (!coordinates) {
+      console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
+      return { success: false, data: [], error: 'No coordinates available', source: this.getName() };
+    }
+
+    try {
+      const restaurants: InsertRestaurant[] = [];
+      const location = `${coordinates.lat},${coordinates.lng}`;
+      
+      // Search for restaurants using nearby search
+      const url = `${this.baseUrl}/nearbysearch/json?location=${location}&radius=15000&type=restaurant&key=${this.apiKey}`;
+      
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      if (data.status === 'OK' && data.results) {
+        for (const place of data.results.slice(0, 15)) {
+          if (place.rating >= 4.0) { // Only high-rated restaurants
+            const restaurant = await this.createRestaurantFromPlace(place, cityName, cityId);
+            if (restaurant) {
+              restaurants.push(restaurant);
+            }
+          }
+        }
+      }
+      
+      // Remove duplicates
+      const uniqueRestaurants = restaurants.filter((rest, index, arr) => 
+        arr.findIndex(r => r.name.toLowerCase() === rest.name.toLowerCase()) === index
+      ).slice(0, 12);
+
+      console.log(`[${this.getName()}] Found ${uniqueRestaurants.length} restaurants for ${cityName}`);
+      return {
+        success: uniqueRestaurants.length > 0,
+        data: uniqueRestaurants,
+        source: this.getName()
+      };
+    } catch (error) {
+      console.error(`[${this.getName()}] Error fetching restaurants:`, error);
+      return {
+        success: false,
+        data: [],
+        error: `Google Places API error: ${error}`,
+        source: this.getName()
+      };
+    }
+  }
+
+  private async createDestinationFromPlace(place: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
+    if (!place.name) return null;
+
+    const category = this.mapGoogleTypeToCategory(place.types || []);
+    const description = `Popular ${category.toLowerCase()} in ${cityName} with a ${place.rating || 4.0} star rating`;
+    
+    // Get enhanced image from bulletproof manager
+    const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
+      'destination',
+      place.place_id ? simpleHash(place.place_id) : Math.random() * 10000,
+      place.name,
+      cityName,
+      category.toLowerCase()
+    );
+
+    return {
+      cityId,
+      name: place.name,
+      description,
+      category,
+      rating: place.rating || 4.0,
+      imageUrl,
+      estimatedDuration: this.getEstimatedDuration(category),
+      cost: this.getEstimatedCost(place),
+      website: place.website || `https://www.google.com/search?q=${encodeURIComponent(place.name + ' ' + cityName)}`,
+      placeId: place.place_id
+    };
+  }
+
+  private async createRestaurantFromPlace(place: any, cityName: string, cityId: number): Promise<InsertRestaurant | null> {
+    if (!place.name) return null;
+
+    const cuisine = this.mapGoogleTypesToCuisine(place.types || []);
+    const description = `Highly rated ${cuisine} restaurant in ${cityName}`;
+    
+    // Get enhanced image from bulletproof manager
+    const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
+      'restaurant',
+      place.place_id ? simpleHash(place.place_id) : Math.random() * 10000,
+      place.name,
+      cityName,
+      cuisine.toLowerCase()
+    );
+
+    return {
+      cityId,
+      name: place.name,
+      description,
+      cuisine,
+      rating: place.rating || 4.0,
+      reviewCount: place.user_ratings_total || Math.floor(Math.random() * 500) + 100,
+      priceLevel: this.mapPriceLevel(place.price_level),
+      estimatedTime: this.getEstimatedWaitTime(),
+      location: place.vicinity || cityName,
+      imageUrl
+      // Note: restaurant schema doesn't have website field - links handled in UI
+    };
+  }
+
+  private mapGoogleTypeToCategory(types: string[]): string {
+    if (types.includes('museum')) return 'Museum';
+    if (types.includes('park')) return 'Park';
+    if (types.includes('amusement_park')) return 'Entertainment';
+    if (types.includes('art_gallery')) return 'Cultural';
+    if (types.includes('church') || types.includes('hindu_temple') || types.includes('mosque') || types.includes('synagogue')) return 'Religious';
+    if (types.includes('shopping_mall')) return 'Shopping';
+    if (types.includes('zoo')) return 'Entertainment';
+    return 'Attraction';
+  }
+
+  private mapGoogleTypesToCuisine(types: string[]): string {
+    if (types.includes('meal_takeaway')) return 'Fast Food';
+    if (types.includes('cafe')) return 'Cafe';
+    if (types.includes('bar')) return 'Bar';
+    if (types.includes('bakery')) return 'Bakery';
+    return 'International';
+  }
+
+  private mapPriceLevel(priceLevel?: number): string {
+    switch (priceLevel) {
+      case 1: return '$';
+      case 2: return '$$';
+      case 3: return '$$$';
+      case 4: return '$$$$';
+      default: return '$$';
+    }
+  }
+
+  private getEstimatedDuration(category: string): string {
+    const durations: { [key: string]: string } = {
+      'Museum': '2-3 hours',
+      'Park': '1-2 hours',
+      'Entertainment': '2-4 hours',
+      'Cultural': '1-2 hours',
+      'Religious': '30-45 min',
+      'Shopping': '1-3 hours'
+    };
+    return durations[category] || '1-2 hours';
+  }
+
+  private getEstimatedCost(place: any): string {
+    const priceLevel = place.price_level;
+    if (priceLevel === 1) return '$5-15';
+    if (priceLevel === 2) return '$15-30';
+    if (priceLevel === 3) return '$30-60';
+    if (priceLevel === 4) return '$60+';
+    return 'Free';
+  }
+
+  private getEstimatedWaitTime(): string {
+    return ['10-15 min', '15-25 min', '20-30 min'][Math.floor(Math.random() * 3)];
+  }
+}
+
+
 // Curated Google Links POI Provider - Cost-free with real-time Google data
 class CuratedGooglePOIProvider implements POIProvider {
   private bulletproofImageManager = BulletproofImageManager.getInstance();
@@ -2059,14 +2311,21 @@ export class POIProviderManager {
     this.providers.push(new CuratedGooglePOIProvider());
     console.log('[POIProviderManager] Added Curated Google Links as primary POI provider (cost-free)');
 
-    // Add Mapbox as secondary provider if available
+    // Add Google Places API as secondary provider (free $200/month credit)
+    const googlePlacesKey = process.env.GOOGLE_PLACES_API_KEY;
+    if (googlePlacesKey) {
+      this.providers.push(new GooglePlacesPOIProvider(googlePlacesKey));
+      console.log('[POIProviderManager] Added Google Places API provider (using free $200/month credit)');
+    }
+
+    // Add Mapbox as third provider if available
     const mapboxToken = process.env.MAPBOX_ACCESS_TOKEN;
     let mapboxProvider: MapboxPOIProvider | undefined;
     
     if (mapboxToken) {
       mapboxProvider = new MapboxPOIProvider(mapboxToken);
       this.providers.push(mapboxProvider);
-      console.log('[POIProviderManager] Added Mapbox as secondary POI provider');
+      console.log('[POIProviderManager] Added Mapbox as third POI provider');
     }
 
     // Add OpenStreetMap as tertiary provider for international coverage (free)
@@ -2122,6 +2381,12 @@ export class POIProviderManager {
           // If Curated Google provider returns sufficient data, stop here - no need for expensive APIs
           if (provider.getName() === 'Curated Google Links' && result.data.length >= 8) {
             console.log(`[POIProviderManager] Curated Google succeeded with ${result.data.length} destinations - skipping expensive APIs`);
+            break;
+          }
+          
+          // If Google Places returns data, stop here - we have real-time data with free credit
+          if (provider.getName() === 'Google Places API') {
+            console.log(`[POIProviderManager] Google Places succeeded with ${result.data.length} destinations - skipping fallbacks`);
             break;
           }
           
@@ -2218,6 +2483,12 @@ export class POIProviderManager {
           // If Curated Google provider returns sufficient data, stop here - no need for expensive APIs
           if (provider.getName() === 'Curated Google Links' && result.data.length >= 8) {
             console.log(`[POIProviderManager] Curated Google succeeded with ${result.data.length} restaurants - skipping expensive APIs`);
+            break;
+          }
+          
+          // If Google Places returns data, stop here - we have real-time data with free credit
+          if (provider.getName() === 'Google Places API') {
+            console.log(`[POIProviderManager] Google Places succeeded with ${result.data.length} restaurants - skipping fallbacks`);
             break;
           }
           
