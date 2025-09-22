@@ -1756,16 +1756,6 @@ class OpenStreetMapPOIProvider implements POIProvider {
   }
 }
 
-// Simple hash function for consistent IDs
-function simpleHash(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // Convert to 32-bit integer
-  }
-  return Math.abs(hash);
-}
 
 // Google Places API Provider - Free $200/month credit for real-time data
 class GooglePlacesPOIProvider implements POIProvider {

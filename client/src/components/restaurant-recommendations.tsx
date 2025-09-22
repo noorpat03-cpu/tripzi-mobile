@@ -153,7 +153,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                       <Star className="text-yellow-500 mr-1 h-4 w-4 fill-current" />
                       <span className="text-sm">{restaurant.rating}</span>
                       <span className="text-text-secondary text-xs ml-2">
-                        ({restaurant.reviewCount.toLocaleString()})
+                        ({(restaurant.reviewCount || 0).toLocaleString()})
                       </span>
                     </div>
                     <span className="text-yellow-500 text-sm">{restaurant.priceLevel}</span>
@@ -222,7 +222,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                       <span className="font-medium">Rating</span>
                     </div>
                     <p className="text-white">{selectedRestaurant.rating}/5</p>
-                    <p className="text-xs text-gray-400">({selectedRestaurant.reviewCount.toLocaleString()} reviews)</p>
+                    <p className="text-xs text-gray-400">({(selectedRestaurant.reviewCount || 0).toLocaleString()} reviews)</p>
                   </div>
                   <div className="bg-card p-4 rounded-lg border border-gray-600">
                     <div className="flex items-center text-yellow-500 mb-2">
