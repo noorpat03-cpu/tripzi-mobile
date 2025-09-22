@@ -83,8 +83,21 @@ export class BulletproofImageManager {
         }
       }
 
-      // Step 2: Generate new dynamic image
+      // Step 2: Try to generate new dynamic image, but fallback to curated if API fails
       const newUrls = await this.generateDynamicImages(entityName, cityName, category, searchQuery);
+      
+      // If API failed (no URLs generated), immediately use curated fallback
+      if (!newUrls.primary && !newUrls.secondary && !newUrls.fallback) {
+        const fallback = this.getCuratedFallback(category, entityType);
+        console.log(`[BulletproofImage] API failed, using curated fallback for ${entityName}: ${fallback}`);
+        
+        // Still save to cache for next time, but with curated fallback
+        await this.validateAndSaveImage(
+          entityType, entityId, entityName, cityName, category, { fallback }
+        );
+        return fallback;
+      }
+      
       const validatedUrl = await this.validateAndSaveImage(
         entityType, entityId, entityName, cityName, category, newUrls
       );
@@ -155,8 +168,8 @@ export class BulletproofImageManager {
       await this.updateUrlStatus(asset.id, 'fallbackStatus', 'invalid');
     }
 
-    // Always return generic as last resort
-    return asset.genericUrl;
+    // Return curated fallback instead of emergency backup
+    return asset.fallbackUrl || this.emergencyBackup;
   }
 
   /**
@@ -248,9 +261,8 @@ export class BulletproofImageManager {
         fallback: urls.fallback ? await this.validateUrl(urls.fallback) ? urls.fallback : undefined : undefined,
       };
 
-      // Get curated fallback and generic backup
+      // Get curated fallback - this is our preferred fallback, not emergency backup
       const curatedFallback = this.getCuratedFallback(category, entityType);
-      const genericBackup = this.emergencyBackup;
 
       // Save to database
       const imageAsset: InsertImageAsset = {
@@ -260,11 +272,11 @@ export class BulletproofImageManager {
         cityName,
         primaryUrl: validatedUrls.primary,
         secondaryUrl: validatedUrls.secondary,
-        fallbackUrl: validatedUrls.fallback || curatedFallback,
-        genericUrl: genericBackup,
+        fallbackUrl: validatedUrls.fallback || curatedFallback, // Always ensure we have a curated fallback
+        genericUrl: curatedFallback, // Use curated fallback instead of emergency backup
         primaryStatus: validatedUrls.primary ? 'valid' : 'invalid',
         secondaryStatus: validatedUrls.secondary ? 'valid' : 'invalid',
-        fallbackStatus: validatedUrls.fallback ? 'valid' : (curatedFallback ? 'valid' : 'invalid'),
+        fallbackStatus: 'valid', // Curated fallback is always valid
         searchQuery: `${entityName} ${cityName}`,
         validationCount: 1,
         failureCount: 0
