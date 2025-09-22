@@ -57,8 +57,60 @@ const newCitiesData = {
       { name: 'Mini Bar Teatro', description: 'Two Michelin-starred tasting menu restaurant with theatrical dining experience', cuisine: 'Portuguese', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
       { name: 'Bairro do Avillez', description: 'Popular restaurant by celebrity chef José Avillez with modern Portuguese cuisine', cuisine: 'Portuguese', rating: 4.4, reviewCount: 3654, priceLevel: '$$', estimatedTime: '35-50 min' }
     ]
+  },
+  45: { // Fez
+    destinations: [
+      { name: 'Fez el-Bali Medina', description: 'UNESCO World Heritage medieval city with the world\'s largest car-free urban area', category: 'Historic', rating: 4.5, estimatedDuration: '3-4 hours', cost: 'Free', website: 'https://whc.unesco.org/en/list/170/' },
+      { name: 'Al-Karaouine Mosque', description: 'One of the oldest universities in the world, founded in 859 AD', category: 'Religious', rating: 4.6, estimatedDuration: '1 hour', cost: 'Free viewing' },
+      { name: 'Bou Inania Madrasa', description: 'Masterpiece of Marinid architecture with intricate tilework and carvings', category: 'Historic', rating: 4.4, estimatedDuration: '1 hour', cost: '$3-5' },
+      { name: 'Chouara Tannery', description: 'Traditional leather tannery with colorful dye pits dating back to 11th century', category: 'Cultural', rating: 4.2, estimatedDuration: '30 minutes', cost: '$5-10 guide tip' },
+      { name: 'Royal Palace of Fez', description: 'Magnificent palace with golden doors and beautiful Moroccan architecture', category: 'Historic', rating: 4.1, estimatedDuration: '30 minutes viewing', cost: 'Free viewing' },
+      { name: 'Mellah (Jewish Quarter)', description: 'Historic Jewish quarter with synagogues and traditional architecture', category: 'Historic', rating: 4.0, estimatedDuration: '1-2 hours', cost: 'Free' },
+      { name: 'Dar Batha Museum', description: 'Museum of Moroccan arts and crafts in beautiful Hispano-Moorish palace', category: 'Museum', rating: 4.2, estimatedDuration: '1-2 hours', cost: '$3-5' },
+      { name: 'Borj Nord', description: '16th-century fortress with panoramic views over Fez and weapons museum', category: 'Historic', rating: 4.1, estimatedDuration: '1 hour', cost: '$5-8' },
+      { name: 'Jnan Sbil Gardens', description: 'Beautiful botanical gardens perfect for relaxation after medina exploration', category: 'Park', rating: 4.0, estimatedDuration: '1 hour', cost: 'Free' },
+      { name: 'Fez el-Jdid', description: 'New Fez district with Marinid palaces and the historic Mellah', category: 'Historic', rating: 4.1, estimatedDuration: '2 hours', cost: 'Free' }
+    ],
+    restaurants: [
+      { name: 'Nur Restaurant', description: 'Upscale Moroccan cuisine in beautiful traditional riad setting', cuisine: 'Moroccan', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Cafe Clock', description: 'Famous for camel burgers and rooftop terrace with medina views', cuisine: 'International', rating: 4.3, reviewCount: 5643, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'The Ruined Garden', description: 'Romantic restaurant in restored riad ruins with garden setting', cuisine: 'Moroccan', rating: 4.4, reviewCount: 3421, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Riad Rcif Restaurant', description: 'Traditional Moroccan palace dining with authentic tagines and couscous', cuisine: 'Moroccan', rating: 4.2, reviewCount: 2847, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'L\'Ambre at Riad Fès', description: 'Fine dining Moroccan cuisine in luxury riad with beautiful courtyard', cuisine: 'Moroccan', rating: 4.6, reviewCount: 1654, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Restaurant Firdaous', description: 'Local favorite serving authentic Fassi cuisine and traditional pastries', cuisine: 'Moroccan', rating: 4.1, reviewCount: 4321, priceLevel: '$', estimatedTime: '20-30 min' },
+      { name: 'Chez Rachid', description: 'Family-run restaurant known for fresh tagines and warm hospitality', cuisine: 'Moroccan', rating: 4.0, reviewCount: 3654, priceLevel: '$', estimatedTime: '25-35 min' },
+      { name: 'Palais Amani Restaurant', description: 'Refined Moroccan cuisine in elegant palace setting', cuisine: 'Moroccan', rating: 4.4, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Restaurant Medina', description: 'Traditional restaurant in medina heart serving classic Moroccan dishes', cuisine: 'Moroccan', rating: 4.2, reviewCount: 2976, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Cafe des Epices', description: 'Cozy spice market cafe with traditional mint tea and light meals', cuisine: 'Cafe', rating: 4.1, reviewCount: 4987, priceLevel: '$', estimatedTime: '15-25 min' }
+    ]
+  },
+  50: { // Granada
+    destinations: [
+      { name: 'Alhambra', description: 'UNESCO World Heritage fortress complex, masterpiece of Islamic architecture in Europe', category: 'Historic', rating: 4.7, estimatedDuration: '4-5 hours', cost: '$15-25', website: 'https://www.alhambra-patronato.es/en' },
+      { name: 'Generalife Gardens', description: 'Stunning palace gardens with fountains, courtyards, and mountain views', category: 'Park', rating: 4.6, estimatedDuration: '2 hours', cost: 'Included with Alhambra' },
+      { name: 'Albaicín Quarter', description: 'UNESCO World Heritage Moorish neighborhood with whitewashed houses and narrow streets', category: 'Historic', rating: 4.5, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Granada Cathedral', description: 'Renaissance cathedral with impressive facade and royal mausoleums', category: 'Religious', rating: 4.3, estimatedDuration: '1 hour', cost: '$5-8' },
+      { name: 'Mirador de San Nicolás', description: 'Famous viewpoint offering postcard views of Alhambra with Sierra Nevada backdrop', category: 'Landmark', rating: 4.4, estimatedDuration: '30 minutes', cost: 'Free' },
+      { name: 'Royal Chapel of Granada', description: 'Gothic chapel where Catholic Monarchs Ferdinand and Isabella are buried', category: 'Historic', rating: 4.2, estimatedDuration: '45 minutes', cost: '$5-8' },
+      { name: 'Sacromonte Abbey', description: 'Historic abbey built into caves with panoramic city views', category: 'Religious', rating: 4.1, estimatedDuration: '1-2 hours', cost: '$5-8' },
+      { name: 'Elvira Street', description: 'Historic street connecting Plaza Nueva to Albaicín, perfect for shopping and tapas', category: 'Cultural', rating: 4.0, estimatedDuration: '1 hour', cost: 'Free' },
+      { name: 'Science Park', description: 'Interactive science museum with planetarium and tropical butterfly house', category: 'Museum', rating: 4.2, estimatedDuration: '2-3 hours', cost: '$8-12' },
+      { name: 'Carmen de los Mártires', description: 'Romantic 19th-century garden with peacocks and Alhambra views', category: 'Park', rating: 4.3, estimatedDuration: '1 hour', cost: 'Free' }
+    ],
+    restaurants: [
+      { name: 'Restaurante Chikito', description: 'Historic restaurant where García Lorca dined, serving traditional Granadan cuisine', cuisine: 'Spanish', rating: 4.3, reviewCount: 3421, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Los Diamantes', description: 'Famous for fried fish and free tapas, beloved by locals and tourists', cuisine: 'Seafood', rating: 4.2, reviewCount: 6789, priceLevel: '$', estimatedTime: '20-30 min' },
+      { name: 'Carmen San Miguel', description: 'Elegant restaurant with Alhambra views serving creative Andalusian cuisine', cuisine: 'Spanish', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Bodegas Castañeda', description: 'Traditional tapas bar with hanging hams and authentic atmosphere since 1927', cuisine: 'Spanish', rating: 4.1, reviewCount: 5432, priceLevel: '$', estimatedTime: '15-25 min' },
+      { name: 'El Claustro', description: 'Refined dining in historic convent setting with modern Andalusian cuisine', cuisine: 'Spanish', rating: 4.4, reviewCount: 1847, priceLevel: '$$', estimatedTime: '35-50 min' },
+      { name: 'Taberna La Tana', description: 'Cozy wine bar with excellent tapas and local wine selection', cuisine: 'Spanish', rating: 4.2, reviewCount: 2847, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Restaurante Arrayanes', description: 'Moroccan cuisine in Albaicín with Alhambra views and North African flavors', cuisine: 'Moroccan', rating: 4.3, reviewCount: 2156, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Casa Enrique', description: 'Family-run restaurant serving traditional Granadan dishes for over 40 years', cuisine: 'Spanish', rating: 4.0, reviewCount: 3654, priceLevel: '$', estimatedTime: '25-35 min' },
+      { name: 'Oliver', description: 'Contemporary restaurant with innovative tapas and modern Spanish cuisine', cuisine: 'Spanish', rating: 4.4, reviewCount: 1654, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'La Brujidera', description: 'Atmospheric tapas bar in cave setting with flamenco shows and local specialties', cuisine: 'Spanish', rating: 4.1, reviewCount: 4321, priceLevel: '$', estimatedTime: '20-30 min' }
+    ]
   }
-  // Add more cities here (Fez, Granada, etc.)
+  // Add more cities here (Bilbao, Porto, etc.)
 };
 
 async function populateNewCities() {
