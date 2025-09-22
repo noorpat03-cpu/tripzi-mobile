@@ -88,7 +88,7 @@ export class BulletproofImageManager {
       
       // If API failed (no URLs generated), immediately use curated fallback
       if (!newUrls.primary && !newUrls.secondary && !newUrls.fallback) {
-        const fallback = this.getCuratedFallback(category, entityType);
+        const fallback = this.getCuratedFallback(category, entityType, entityName);
         console.log(`[BulletproofImage] API failed, using curated fallback for ${entityName}: ${fallback}`);
         
         // Still save to cache for next time, but with curated fallback
@@ -108,13 +108,13 @@ export class BulletproofImageManager {
       }
 
       // Step 3: Use curated fallback
-      const fallback = this.getCuratedFallback(category, entityType);
+      const fallback = this.getCuratedFallback(category, entityType, entityName);
       console.log(`[BulletproofImage] Using curated fallback for ${entityName}: ${fallback}`);
       return fallback;
 
     } catch (error) {
       console.error(`[BulletproofImage] Error getting image for ${entityName}:`, error);
-      return this.getCuratedFallback(category, entityType);
+      return this.getCuratedFallback(category, entityType, entityName);
     }
   }
 
@@ -262,7 +262,7 @@ export class BulletproofImageManager {
       };
 
       // Get curated fallback - this is our preferred fallback, not emergency backup
-      const curatedFallback = this.getCuratedFallback(category, entityType);
+      const curatedFallback = this.getCuratedFallback(category, entityType, entityName);
 
       // Save to database
       const imageAsset: InsertImageAsset = {
@@ -346,34 +346,59 @@ export class BulletproofImageManager {
   /**
    * Get curated fallback based on category
    */
-  private getCuratedFallback(category?: string, entityType?: string): string {
+  private getCuratedFallback(category?: string, entityType?: string, entityName?: string): string {
     // Try exact category match first
     if (category && this.curatedFallbacks[category.toLowerCase()]) {
       return this.curatedFallbacks[category.toLowerCase()];
     }
     
-    // Smart fallbacks based on entity type with variety
+    // Smart fallbacks based on entity type with deterministic variety based on entity name
     if (entityType === 'city') {
       return this.curatedFallbacks['city'];
     } else if (entityType === 'restaurant') {
-      // Rotate between different restaurant images to avoid sameness
+      // Use entity name to deterministically select different restaurant images
       const restaurantFallbacks = [
-        this.curatedFallbacks['restaurant'],
-        this.curatedFallbacks['international'],
-        this.curatedFallbacks['cafe']
+        this.curatedFallbacks['moroccan'],
+        this.curatedFallbacks['international'], 
+        this.curatedFallbacks['cafe'],
+        this.curatedFallbacks['seafood'],
+        this.curatedFallbacks['fusion'],
+        this.curatedFallbacks['restaurant']
       ];
-      const index = Math.floor(Math.random() * restaurantFallbacks.length);
+      const index = this.getNameBasedIndex(entityName || '', restaurantFallbacks.length);
       return restaurantFallbacks[index];
     } else {
-      // Rotate between different destination images
+      // Use entity name to deterministically select different destination images
       const destinationFallbacks = [
-        this.curatedFallbacks['landmark'],
         this.curatedFallbacks['historic'],
-        this.curatedFallbacks['cultural']
+        this.curatedFallbacks['cultural'],
+        this.curatedFallbacks['religious'],
+        this.curatedFallbacks['monument'],
+        this.curatedFallbacks['museum'],
+        this.curatedFallbacks['park'],
+        this.curatedFallbacks['modern'],
+        this.curatedFallbacks['market']
       ];
-      const index = Math.floor(Math.random() * destinationFallbacks.length);
+      const index = this.getNameBasedIndex(entityName || '', destinationFallbacks.length);
       return destinationFallbacks[index];
     }
+  }
+
+  /**
+   * Generate a deterministic index based on entity name to ensure consistent but varied fallbacks
+   */
+  private getNameBasedIndex(entityName: string, arrayLength: number): number {
+    if (!entityName) return 0;
+    
+    // Simple hash function based on character codes
+    let hash = 0;
+    for (let i = 0; i < entityName.length; i++) {
+      const char = entityName.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32bit integer
+    }
+    
+    return Math.abs(hash) % arrayLength;
   }
 
   /**
