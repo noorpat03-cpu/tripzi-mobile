@@ -9,23 +9,31 @@ type InsertImageAsset = z.infer<typeof insertImageAssetSchema>;
 export class BulletproofImageManager {
   private static instance: BulletproofImageManager;
   
-  // Curated failsafe images by category
+  // Expanded curated failsafe images with unique contextual images
   private readonly curatedFallbacks: Record<string, string> = {
     // Cities
     'city': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&h=400', // City skyline
     
-    // Destinations by category
-    'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', // Historic architecture
+    // Destinations by category - Each gets unique image
+    'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', // Historic palace
     'cultural': 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', // Cultural site
+    'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400', // Mosque/temple
     'monument': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400', // Ancient monument
     'tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400', // Tower
     'landmark': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400', // Famous landmark
     'observation': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Viewpoint
-    'temple': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400', // Temple
-    'museum': 'https://images.unsplash.com/photo-1594736797933-d0c2d17b1e06?w=600&h=400', // Museum
-    'park': 'https://images.unsplash.com/photo-1570115449715-c52effe24e6f?w=600&h=400', // Park
+    'museum': 'https://images.unsplash.com/photo-1594736797933-d0c2d17b1e06?w=600&h=400', // Museum interior
+    'park': 'https://images.unsplash.com/photo-1570115449715-c52effe24e6f?w=600&h=400', // Garden
+    'market': 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400', // Market stalls
+    'shopping': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400', // Shopping center
+    'beach': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400', // Beach
+    'modern': 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400', // Modern architecture
     
-    // Restaurants by cuisine
+    // Restaurants by cuisine - Each gets unique contextual image
+    'moroccan': 'https://images.unsplash.com/photo-1576808597967-560c82ad3d25?w=600&h=400', // Moroccan restaurant
+    'spanish': 'https://images.unsplash.com/photo-1515669097368-22e68ac2d1d1?w=600&h=400', // Spanish tapas
+    'portuguese': 'https://images.unsplash.com/photo-1551218573-6ac0a9a42a3c?w=600&h=400', // Portuguese cuisine
+    'basque': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400', // Basque pintxos
     'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Sushi
     'ramen': 'https://images.unsplash.com/photo-1582731247741-b5e3007fce97?w=600&h=400', // Ramen
     'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400', // Japanese food
@@ -33,7 +41,11 @@ export class BulletproofImageManager {
     'chinese': 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&h=400', // Chinese food
     'italian': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400', // Italian food
     'french': 'https://images.unsplash.com/photo-1526401281623-a8c65e0cbf7c?w=600&h=400', // French food
-    'restaurant': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Generic restaurant
+    'seafood': 'https://images.unsplash.com/photo-1544160755-6e4b999de2a0?w=600&h=400', // Seafood restaurant
+    'international': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // International dining
+    'fusion': 'https://images.unsplash.com/photo-1569626181749-cfdbfa5468d9?w=600&h=400', // Fusion cuisine
+    'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400', // Cozy cafe
+    'restaurant': 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=600&h=400', // Elegant restaurant
     
     // Ultimate failsafe
     'generic': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400' // Travel/map
@@ -323,16 +335,32 @@ export class BulletproofImageManager {
    * Get curated fallback based on category
    */
   private getCuratedFallback(category?: string, entityType?: string): string {
+    // Try exact category match first
     if (category && this.curatedFallbacks[category.toLowerCase()]) {
       return this.curatedFallbacks[category.toLowerCase()];
     }
     
+    // Smart fallbacks based on entity type with variety
     if (entityType === 'city') {
       return this.curatedFallbacks['city'];
     } else if (entityType === 'restaurant') {
-      return this.curatedFallbacks['restaurant'];
+      // Rotate between different restaurant images to avoid sameness
+      const restaurantFallbacks = [
+        this.curatedFallbacks['restaurant'],
+        this.curatedFallbacks['international'],
+        this.curatedFallbacks['cafe']
+      ];
+      const index = Math.floor(Math.random() * restaurantFallbacks.length);
+      return restaurantFallbacks[index];
     } else {
-      return this.curatedFallbacks['landmark'];
+      // Rotate between different destination images
+      const destinationFallbacks = [
+        this.curatedFallbacks['landmark'],
+        this.curatedFallbacks['historic'],
+        this.curatedFallbacks['cultural']
+      ];
+      const index = Math.floor(Math.random() * destinationFallbacks.length);
+      return destinationFallbacks[index];
     }
   }
 

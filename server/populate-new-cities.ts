@@ -161,8 +161,60 @@ const newCitiesData = {
       { name: 'Casa Rufo', description: 'Family-run restaurant serving traditional Basque dishes for over 30 years', cuisine: 'Basque', rating: 4.2, reviewCount: 2847, priceLevel: '$$', estimatedTime: '30-45 min' },
       { name: 'Berton Sasoi', description: 'Cozy restaurant specializing in seasonal Basque ingredients and natural wines', cuisine: 'Basque', rating: 4.3, reviewCount: 1976, priceLevel: '$$', estimatedTime: '25-35 min' }
     ]
+  },
+  47: { // Seville
+    destinations: [
+      { name: 'Alcázar of Seville', description: 'UNESCO World Heritage royal palace complex, masterpiece of Mudéjar architecture', category: 'Historic', rating: 4.6, estimatedDuration: '3 hours', cost: '$12-15', website: 'https://www.alcazarsevilla.org/en/' },
+      { name: 'Seville Cathedral', description: 'Largest Gothic cathedral in the world with Christopher Columbus tomb', category: 'Religious', rating: 4.5, estimatedDuration: '2 hours', cost: '$10-12' },
+      { name: 'Giralda Tower', description: 'Iconic bell tower offering panoramic views over Seville', category: 'Historic', rating: 4.4, estimatedDuration: '1 hour', cost: 'Included with cathedral' },
+      { name: 'Plaza de España', description: 'Magnificent semi-circular plaza with stunning azulejo tile work', category: 'Landmark', rating: 4.6, estimatedDuration: '1-2 hours', cost: 'Free' },
+      { name: 'Barrio Santa Cruz', description: 'Historic Jewish quarter with narrow streets and hidden courtyards', category: 'Historic', rating: 4.3, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Metropol Parasol', description: 'Modern wooden structure offering city views and archaeological museum', category: 'Modern', rating: 4.1, estimatedDuration: '1 hour', cost: '$5-8' },
+      { name: 'Museo de Bellas Artes', description: 'Outstanding collection of Spanish Golden Age paintings', category: 'Museum', rating: 4.2, estimatedDuration: '2 hours', cost: '$1.50' },
+      { name: 'Triana District', description: 'Traditional neighborhood famous for ceramics and flamenco culture', category: 'Cultural', rating: 4.3, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Parque de María Luisa', description: 'Beautiful park with gardens, fountains, and peaceful walking paths', category: 'Park', rating: 4.2, estimatedDuration: '1-2 hours', cost: 'Free' },
+      { name: 'Casa de Pilatos', description: 'Renaissance palace with beautiful patios and azulejo decoration', category: 'Historic', rating: 4.3, estimatedDuration: '1 hour', cost: '$8-12' }
+    ],
+    restaurants: [
+      { name: 'Abantal', description: 'Michelin-starred restaurant with innovative Andalusian cuisine', cuisine: 'Spanish', rating: 4.6, reviewCount: 1654, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'El Rinconcillo', description: 'Historic tapas bar from 1670, oldest in Seville with traditional atmosphere', cuisine: 'Spanish', rating: 4.2, reviewCount: 6789, priceLevel: '$$', estimatedTime: '20-30 min' },
+      { name: 'Eslava', description: 'Creative tapas bar popular with locals, modern takes on traditional dishes', cuisine: 'Spanish', rating: 4.4, reviewCount: 4321, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Casa Robles', description: 'Traditional Sevillian restaurant serving authentic local cuisine since 1954', cuisine: 'Spanish', rating: 4.1, reviewCount: 3654, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Bardal', description: 'Contemporary restaurant with seasonal menu and excellent wine selection', cuisine: 'Spanish', rating: 4.5, reviewCount: 2156, priceLevel: '$$', estimatedTime: '35-50 min' },
+      { name: 'La Azotea', description: 'Modern tapas restaurant with rooftop terrace and creative small plates', cuisine: 'Spanish', rating: 4.3, reviewCount: 2847, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Taberna del Alabardero', description: 'Elegant restaurant in historic setting serving refined Andalusian cuisine', cuisine: 'Spanish', rating: 4.4, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Bar Las Teresas', description: 'Atmospheric tapas bar in Santa Cruz with hanging hams and local crowd', cuisine: 'Spanish', rating: 4.0, reviewCount: 5432, priceLevel: '$', estimatedTime: '15-25 min' },
+      { name: 'Puratasca', description: 'Seafood specialist serving fresh fish and creative marine dishes', cuisine: 'Seafood', rating: 4.3, reviewCount: 2976, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Confitería La Campana', description: 'Historic pastry shop famous for traditional Sevillian sweets since 1885', cuisine: 'Cafe', rating: 4.2, reviewCount: 4987, priceLevel: '$', estimatedTime: '10-15 min' }
+    ]
+  },
+  48: { // Valencia
+    destinations: [
+      { name: 'City of Arts and Sciences', description: 'Futuristic architectural complex with aquarium, science museum, and opera house', category: 'Modern', rating: 4.5, estimatedDuration: '4-6 hours', cost: '$25-40', website: 'https://www.cac.es/en/home.html' },
+      { name: 'Valencia Cathedral', description: 'Gothic cathedral housing the Holy Grail with beautiful bell tower', category: 'Religious', rating: 4.3, estimatedDuration: '1 hour', cost: '$7-10' },
+      { name: 'Central Market', description: 'Art Nouveau market hall with fresh produce, a UNESCO heritage site', category: 'Cultural', rating: 4.4, estimatedDuration: '1-2 hours', cost: 'Free entry' },
+      { name: 'Lonja de la Seda', description: 'UNESCO World Heritage silk exchange, masterpiece of Gothic architecture', category: 'Historic', rating: 4.2, estimatedDuration: '45 minutes', cost: '$2-3' },
+      { name: 'Turia Gardens', description: 'Linear park in former riverbed, perfect for cycling and walking', category: 'Park', rating: 4.4, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Malvarosa Beach', description: 'Popular urban beach with golden sand and beachfront restaurants', category: 'Beach', rating: 4.1, estimatedDuration: '3-4 hours', cost: 'Free' },
+      { name: 'Torres de Serranos', description: 'Gothic gate towers offering panoramic views over the city', category: 'Historic', rating: 4.2, estimatedDuration: '30 minutes', cost: '$2-3' },
+      { name: 'Bioparc Valencia', description: 'Innovative zoo focused on African wildlife with immersive habitats', category: 'Family', rating: 4.3, estimatedDuration: '3-4 hours', cost: '$22-25' },
+      { name: 'Barrio del Carmen', description: 'Historic neighborhood with medieval streets, street art, and nightlife', category: 'Cultural', rating: 4.2, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Palau de la Generalitat', description: 'Gothic palace seat of Valencian government with beautiful courtyards', category: 'Historic', rating: 4.0, estimatedDuration: '1 hour', cost: 'Free tours' }
+    ],
+    restaurants: [
+      { name: 'Casa Roberto', description: 'Home of the original paella Valenciana, traditional family restaurant since 1929', cuisine: 'Spanish', rating: 4.3, reviewCount: 5432, priceLevel: '$$', estimatedTime: '45-60 min' },
+      { name: 'Ricard Camarena Restaurant', description: 'Two Michelin-starred fine dining with innovative Mediterranean cuisine', cuisine: 'Spanish', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'La Pepica', description: 'Historic beachfront restaurant where Ernest Hemingway dined, famous for paella', cuisine: 'Spanish', rating: 4.2, reviewCount: 6789, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Central Bar', description: 'Market-to-table restaurant inside Central Market with fresh ingredients', cuisine: 'Spanish', rating: 4.4, reviewCount: 3421, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Navarro', description: 'Traditional Valencian restaurant specializing in authentic rice dishes', cuisine: 'Spanish', rating: 4.1, reviewCount: 4321, priceLevel: '$$', estimatedTime: '40-60 min' },
+      { name: 'Alejandro', description: 'Creative tapas bar with modern interpretations of Valencian classics', cuisine: 'Spanish', rating: 4.5, reviewCount: 2156, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'El Poblet', description: 'Michelin-starred restaurant by Quique Dacosta with creative cuisine', cuisine: 'Spanish', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Horchatería Santa Catalina', description: 'Traditional spot for horchata and fartons, Valencia\'s signature drink', cuisine: 'Cafe', rating: 4.2, reviewCount: 4987, priceLevel: '$', estimatedTime: '10-15 min' },
+      { name: 'La Salita', description: 'Contemporary restaurant with seasonal menu and excellent wine selection', cuisine: 'Spanish', rating: 4.3, reviewCount: 2847, priceLevel: '$$', estimatedTime: '35-50 min' },
+      { name: 'Canalla Bistro', description: 'Trendy restaurant with fusion cuisine and vibrant atmosphere', cuisine: 'Fusion', rating: 4.4, reviewCount: 2976, priceLevel: '$$', estimatedTime: '30-45 min' }
+    ]
   }
-  // Continue with more cities as needed
+  // Add remaining cities: Tangier, Toledo, San Sebastian, Cordoba, Salamanca, Sintra, Braga, Coimbra
 };
 
 async function populateNewCities() {
