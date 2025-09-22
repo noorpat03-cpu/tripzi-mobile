@@ -3015,6 +3015,58 @@ class CuratedGooglePOIProvider implements POIProvider {
           { name: 'Nobel Restaurant & Bar', description: 'Fine dining German cuisine in elegant setting near Brandenburg Gate', cuisine: 'German', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
           { name: 'Katz Orange', description: 'Trendy restaurant in former church serving modern German cuisine', cuisine: 'German', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' }
         ]
+      },
+      'madrid': {
+        destinations: [
+          { name: 'Royal Palace of Madrid', description: 'Lavish baroque royal palace with opulent rooms, art collection, and beautiful gardens', category: 'Historic', rating: 4.5, duration: '2-3 hours', cost: '$15-20', website: 'https://www.patrimonionacional.es/en/royal-sites/royal-palace-madrid' },
+          { name: 'Prado Museum', description: 'World-renowned art museum featuring masterpieces by Velázquez, Goya, and El Greco', category: 'Museum', rating: 4.7, duration: '3-4 hours', cost: '$18-25', website: 'https://www.museodelprado.es/en' },
+          { name: 'Retiro Park', description: 'Beautiful historic park with Crystal Palace, rose garden, and peaceful walking paths', category: 'Park', rating: 4.4, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Thyssen-Bornemisza Museum', description: 'Exceptional art collection spanning 8 centuries from medieval to contemporary', category: 'Museum', rating: 4.6, duration: '2-3 hours', cost: '$15-20', website: 'https://www.museothyssen.org/en' },
+          { name: 'Reina Sofia Museum', description: 'Modern art museum housing Picasso\'s Guernica and works by Dalí and Miró', category: 'Museum', rating: 4.5, duration: '2-3 hours', cost: '$12-18', website: 'https://www.museoreinasofia.es/en' },
+          { name: 'Plaza Mayor', description: 'Grand historic square surrounded by red buildings, perfect for people-watching', category: 'Historic', rating: 4.3, duration: '1 hour', cost: 'Free' },
+          { name: 'Puerta del Sol', description: 'Central square and geographic center of Spain with iconic clock and bear statue', category: 'Landmark', rating: 4.1, duration: '30 minutes', cost: 'Free' },
+          { name: 'Temple of Debod', description: 'Authentic Egyptian temple relocated to Madrid with sunset views over the city', category: 'Historic', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Santiago Bernabéu Stadium', description: 'Legendary home of Real Madrid football club with stadium tours and museum', category: 'Stadium', rating: 4.4, duration: '1-2 hours', cost: '$25-35', website: 'https://www.realmadrid.com/en/bernabeu-tour' },
+          { name: 'Flamenco Shows in Tablao', description: 'Authentic flamenco performances in traditional venues with passionate dancing', category: 'Entertainment', rating: 4.3, duration: '1-2 hours', cost: '$40-80' }
+        ],
+        restaurants: [
+          { name: 'Sobrino de Botín', description: 'World\'s oldest restaurant (1725) serving traditional Castilian cuisine and roast suckling pig', cuisine: 'Spanish', rating: 4.2, reviewCount: 8934, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Mercado de San Miguel', description: 'Gourmet market with tapas stalls, fine foods, and wine in beautiful iron structure', cuisine: 'Market', rating: 4.3, reviewCount: 12456, priceLevel: '$$', waitTime: '15-30 min' },
+          { name: 'Casa Lucio', description: 'Traditional Madrid tavern famous for huevos estrellados (broken eggs)', cuisine: 'Spanish', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '45-60 min' },
+          { name: 'DiverXO', description: 'Three Michelin-starred avant-garde cuisine by chef David Muñoz', cuisine: 'Fusion', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'El Sur', description: 'Authentic tapas bar serving traditional Andalusian dishes and excellent jamón', cuisine: 'Spanish', rating: 4.1, reviewCount: 6789, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Chocolatería San Ginés', description: 'Historic chocolatería serving churros and hot chocolate since 1894', cuisine: 'Cafe', rating: 4.0, reviewCount: 9876, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Santceloni', description: 'Two Michelin-starred restaurant offering refined contemporary Spanish cuisine', cuisine: 'Spanish', rating: 4.6, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'La Bola', description: 'Traditional cocido madrileño restaurant serving Madrid\'s signature chickpea stew since 1870', cuisine: 'Spanish', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Juana La Loca', description: 'Popular tapas bar known for creative pintxos and bustling atmosphere', cuisine: 'Spanish', rating: 4.3, reviewCount: 7654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Ramón Freixa Madrid', description: 'Two Michelin-starred restaurant with creative Mediterranean cuisine', cuisine: 'Mediterranean', rating: 4.5, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'mexico city': {
+        destinations: [
+          { name: 'Zócalo (Plaza de la Constitución)', description: 'Historic main square surrounded by Metropolitan Cathedral and National Palace', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Metropolitan Cathedral', description: 'Magnificent baroque cathedral, largest in Latin America with stunning architecture', category: 'Religious', rating: 4.5, duration: '1 hour', cost: 'Free' },
+          { name: 'Teotihuacán Pyramids', description: 'Ancient Mesoamerican city with massive Pyramid of the Sun and Moon', category: 'Historic', rating: 4.7, duration: '4-6 hours', cost: '$5-8' },
+          { name: 'Frida Kahlo Museum', description: 'Blue House where Frida Kahlo lived, showcasing her art and personal belongings', category: 'Museum', rating: 4.6, duration: '1-2 hours', cost: '$10-15', website: 'https://www.museofridakahlo.org.mx/en/' },
+          { name: 'Chapultepec Castle', description: 'Historic castle on hilltop with panoramic city views and Mexican history exhibits', category: 'Historic', rating: 4.3, duration: '2-3 hours', cost: '$5-8' },
+          { name: 'Xochimilco Floating Gardens', description: 'UNESCO site with colorful trajinera boat rides through ancient canal system', category: 'Cultural', rating: 4.2, duration: '2-4 hours', cost: '$15-25' },
+          { name: 'Palace of Fine Arts', description: 'Stunning art nouveau building hosting ballet, opera, and Diego Rivera murals', category: 'Cultural', rating: 4.5, duration: '1-2 hours', cost: '$3-8' },
+          { name: 'National Museum of Anthropology', description: 'World-class museum showcasing Mexico\'s rich pre-Columbian heritage', category: 'Museum', rating: 4.6, duration: '3-4 hours', cost: '$5-8', website: 'https://www.mna.inah.gob.mx/index.html' },
+          { name: 'Coyoacán Historic Center', description: 'Charming colonial neighborhood with cobblestone streets, cafes, and markets', category: 'Cultural', rating: 4.3, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Templo Mayor Museum', description: 'Aztec temple ruins and museum in the heart of Mexico City', category: 'Museum', rating: 4.4, duration: '1-2 hours', cost: '$5-8' }
+        ],
+        restaurants: [
+          { name: 'Pujol', description: 'World-renowned restaurant by chef Enrique Olvera serving modern Mexican cuisine', cuisine: 'Mexican', rating: 4.7, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'El Carnal', description: 'Popular taquería serving excellent tacos al pastor and traditional Mexican street food', cuisine: 'Mexican', rating: 4.3, reviewCount: 8934, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Quintonil', description: 'Fine dining restaurant focusing on contemporary Mexican cuisine with indigenous ingredients', cuisine: 'Mexican', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café de Tacuba', description: 'Historic restaurant serving traditional Mexican dishes since 1912 in beautiful colonial setting', cuisine: 'Mexican', rating: 4.2, reviewCount: 6789, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'Mercado de San Juan', description: 'Gourmet market with exotic ingredients, fine meats, and traditional Mexican products', cuisine: 'Market', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '15-30 min' },
+          { name: 'La Casa de Toño', description: 'Local chain famous for pozole, traditional Mexican soup with hominy and pork', cuisine: 'Mexican', rating: 4.1, reviewCount: 7654, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Sud 777', description: 'Contemporary Mexican restaurant with innovative dishes and stylish atmosphere', cuisine: 'Mexican', rating: 4.5, reviewCount: 3421, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Tacos El Huequito', description: 'Iconic taco stand serving Mexico City\'s best tacos al pastor since 1959', cuisine: 'Mexican', rating: 4.2, reviewCount: 9876, priceLevel: '$', waitTime: '10-20 min' },
+          { name: 'Azul Histórico', description: 'Restaurant in historic center serving traditional Mexican cuisine in beautiful colonial courtyard', cuisine: 'Mexican', rating: 4.3, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Biko', description: 'Basque-Mexican fusion restaurant offering innovative tasting menus', cuisine: 'Fusion', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
       }
     };
 
