@@ -1937,17 +1937,8 @@ class GooglePlacesPOIProvider implements POIProvider {
           const response = await fetch(url);
           const data = await response.json();
           
-          // Debug logging for API responses
-          console.log(`[${this.getName()}] API Response for "${query}":`, {
-            status: data.status,
-            error_message: data.error_message,
-            results_count: data.results?.length || 0
-          });
-          
           if (data.status === 'OK' && data.results) {
             return data.results.slice(0, 3); // Top 3 per query
-          } else {
-            console.warn(`[${this.getName()}] Text search failed for "${query}": Status=${data.status}, Error=${data.error_message}`);
           }
         } catch (error) {
           console.warn(`[${this.getName()}] Text search failed for "${query}":`, error);
@@ -2764,6 +2755,58 @@ class CuratedGooglePOIProvider implements POIProvider {
           { name: 'Le Procope', description: 'Historic cafe claiming to be the oldest in Paris, established in 1686', cuisine: 'French', rating: 4.0, reviewCount: 2876, priceLevel: '$$', waitTime: '20-30 min' },
           { name: 'Angelina', description: 'Belle Époque tearoom famous for rich hot chocolate and Mont-Blanc dessert', cuisine: 'French', rating: 4.3, reviewCount: 7654, priceLevel: '$$', waitTime: '15-25 min' }
         ]
+      },
+      'rio de janeiro': {
+        destinations: [
+          { name: 'Christ the Redeemer', description: 'Iconic 98-foot Art Deco statue of Jesus atop Corcovado Mountain, one of the New Seven Wonders of the World', category: 'Landmark', rating: 4.7, duration: '2-3 hours', cost: '$15-25', website: 'https://www.cristoredentor.com.br/en/' },
+          { name: 'Sugarloaf Mountain', description: 'Famous granite peak accessible by cable car with breathtaking panoramic views of Rio', category: 'Landmark', rating: 4.6, duration: '2-3 hours', cost: '$20-30', website: 'https://www.bondinho.com.br/en/' },
+          { name: 'Copacabana Beach', description: 'World-famous 4-kilometer stretch of golden sand beach with vibrant boardwalk culture', category: 'Beach', rating: 4.5, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Ipanema Beach', description: 'Trendy beach made famous by "The Girl from Ipanema" song, known for beautiful sunsets', category: 'Beach', rating: 4.5, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Escadaria Selarón', description: 'Colorful mosaic staircase created by Chilean artist Jorge Selarón, a vibrant work of art', category: 'Cultural', rating: 4.4, duration: '1 hour', cost: 'Free' },
+          { name: 'Maracanã Stadium', description: 'Legendary football stadium that hosted World Cup finals and Olympic ceremonies', category: 'Stadium', rating: 4.3, duration: '1-2 hours', cost: '$15-25', website: 'https://www.maracana.com.br/' },
+          { name: 'Santa Teresa', description: 'Bohemian hilltop neighborhood with cobblestone streets, art studios, and colonial architecture', category: 'Cultural', rating: 4.4, duration: '3-4 hours', cost: 'Free' },
+          { name: 'Tijuca National Park', description: 'Large urban rainforest with hiking trails, waterfalls, and wildlife viewing opportunities', category: 'Park', rating: 4.5, duration: '3-6 hours', cost: 'Free' },
+          { name: 'Lapa Arches', description: 'Historic white arches serving as aqueduct and symbol of Rio\'s vibrant nightlife district', category: 'Historic', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Rio Botanical Garden', description: 'Beautiful 340-acre garden with over 8,000 plant species and peaceful walking paths', category: 'Park', rating: 4.6, duration: '2-3 hours', cost: '$5-8', website: 'http://www.jbrj.gov.br/' }
+        ],
+        restaurants: [
+          { name: 'Oro', description: 'Michelin-starred restaurant by chef Felipe Bronze offering innovative Brazilian cuisine', cuisine: 'Brazilian', rating: 4.8, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Confeitaria Colombo', description: 'Historic 1894 confectionery and restaurant with Belle Époque architecture and traditional pastries', cuisine: 'Brazilian', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Bar Urca', description: 'Traditional boteco (bar) famous for seafood appetizers and cold beer with harbor views', cuisine: 'Brazilian', rating: 4.3, reviewCount: 3847, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Churrascaria Palace', description: 'Premium Brazilian steakhouse serving endless cuts of grilled meat rodízio-style', cuisine: 'Brazilian', rating: 4.5, reviewCount: 2976, priceLevel: '$$$', waitTime: '30-45 min' },
+          { name: 'Casa da Feijoada', description: 'Authentic restaurant specializing in feijoada, Brazil\'s national dish of black beans and pork', cuisine: 'Brazilian', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Bibi Sucos', description: 'Popular juice bar serving fresh tropical fruit juices and açaí bowls', cuisine: 'Brazilian', rating: 4.4, reviewCount: 6789, priceLevel: '$', waitTime: '5-10 min' },
+          { name: 'Aprazível', description: 'Romantic restaurant in Santa Teresa serving contemporary Brazilian cuisine with city views', cuisine: 'Brazilian', rating: 4.6, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Braseiro da Gávea', description: 'Local favorite for grilled meats and traditional Brazilian barbecue', cuisine: 'Brazilian', rating: 4.1, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Adega Flor de Coimbra', description: 'Portuguese tavern serving bacalhau and other Iberian specialties since 1938', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '25-40 min' },
+          { name: 'Café Lamas', description: 'Historic 1874 cafe and restaurant in Flamengo serving traditional Brazilian comfort food', cuisine: 'Brazilian', rating: 4.0, reviewCount: 4987, priceLevel: '$$', waitTime: '15-25 min' }
+        ]
+      },
+      'rio': {
+        destinations: [
+          { name: 'Christ the Redeemer', description: 'Iconic 98-foot Art Deco statue of Jesus atop Corcovado Mountain, one of the New Seven Wonders of the World', category: 'Landmark', rating: 4.7, duration: '2-3 hours', cost: '$15-25', website: 'https://www.cristoredentor.com.br/en/' },
+          { name: 'Sugarloaf Mountain', description: 'Famous granite peak accessible by cable car with breathtaking panoramic views of Rio', category: 'Landmark', rating: 4.6, duration: '2-3 hours', cost: '$20-30', website: 'https://www.bondinho.com.br/en/' },
+          { name: 'Copacabana Beach', description: 'World-famous 4-kilometer stretch of golden sand beach with vibrant boardwalk culture', category: 'Beach', rating: 4.5, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Ipanema Beach', description: 'Trendy beach made famous by "The Girl from Ipanema" song, known for beautiful sunsets', category: 'Beach', rating: 4.5, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Escadaria Selarón', description: 'Colorful mosaic staircase created by Chilean artist Jorge Selarón, a vibrant work of art', category: 'Cultural', rating: 4.4, duration: '1 hour', cost: 'Free' },
+          { name: 'Maracanã Stadium', description: 'Legendary football stadium that hosted World Cup finals and Olympic ceremonies', category: 'Stadium', rating: 4.3, duration: '1-2 hours', cost: '$15-25', website: 'https://www.maracana.com.br/' },
+          { name: 'Santa Teresa', description: 'Bohemian hilltop neighborhood with cobblestone streets, art studios, and colonial architecture', category: 'Cultural', rating: 4.4, duration: '3-4 hours', cost: 'Free' },
+          { name: 'Tijuca National Park', description: 'Large urban rainforest with hiking trails, waterfalls, and wildlife viewing opportunities', category: 'Park', rating: 4.5, duration: '3-6 hours', cost: 'Free' },
+          { name: 'Lapa Arches', description: 'Historic white arches serving as aqueduct and symbol of Rio\'s vibrant nightlife district', category: 'Historic', rating: 4.2, duration: '1 hour', cost: 'Free' },
+          { name: 'Rio Botanical Garden', description: 'Beautiful 340-acre garden with over 8,000 plant species and peaceful walking paths', category: 'Park', rating: 4.6, duration: '2-3 hours', cost: '$5-8', website: 'http://www.jbrj.gov.br/' }
+        ],
+        restaurants: [
+          { name: 'Oro', description: 'Michelin-starred restaurant by chef Felipe Bronze offering innovative Brazilian cuisine', cuisine: 'Brazilian', rating: 4.8, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Confeitaria Colombo', description: 'Historic 1894 confectionery and restaurant with Belle Époque architecture and traditional pastries', cuisine: 'Brazilian', rating: 4.4, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Bar Urca', description: 'Traditional boteco (bar) famous for seafood appetizers and cold beer with harbor views', cuisine: 'Brazilian', rating: 4.3, reviewCount: 3847, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Churrascaria Palace', description: 'Premium Brazilian steakhouse serving endless cuts of grilled meat rodízio-style', cuisine: 'Brazilian', rating: 4.5, reviewCount: 2976, priceLevel: '$$$', waitTime: '30-45 min' },
+          { name: 'Casa da Feijoada', description: 'Authentic restaurant specializing in feijoada, Brazil\'s national dish of black beans and pork', cuisine: 'Brazilian', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Bibi Sucos', description: 'Popular juice bar serving fresh tropical fruit juices and açaí bowls', cuisine: 'Brazilian', rating: 4.4, reviewCount: 6789, priceLevel: '$', waitTime: '5-10 min' },
+          { name: 'Aprazível', description: 'Romantic restaurant in Santa Teresa serving contemporary Brazilian cuisine with city views', cuisine: 'Brazilian', rating: 4.6, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Braseiro da Gávea', description: 'Local favorite for grilled meats and traditional Brazilian barbecue', cuisine: 'Brazilian', rating: 4.1, reviewCount: 3654, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Adega Flor de Coimbra', description: 'Portuguese tavern serving bacalhau and other Iberian specialties since 1938', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '25-40 min' },
+          { name: 'Café Lamas', description: 'Historic 1874 cafe and restaurant in Flamengo serving traditional Brazilian comfort food', cuisine: 'Brazilian', rating: 4.0, reviewCount: 4987, priceLevel: '$$', waitTime: '15-25 min' }
+        ]
       }
     };
 
@@ -3196,12 +3239,7 @@ export class POIProviderManager {
     this.providers.push(new CuratedGooglePOIProvider());
     console.log('[POIProviderManager] Added Curated Google Links as primary POI provider (cost-free)');
 
-    // Add Google Places API as secondary provider (free $200/month credit)
-    const googlePlacesKey = process.env.GOOGLE_PLACES_API_KEY;
-    if (googlePlacesKey) {
-      this.providers.push(new GooglePlacesPOIProvider(googlePlacesKey));
-      console.log('[POIProviderManager] Added Google Places API provider (using free $200/month credit)');
-    }
+    // Google Places API removed (requires billing) - using cost-free alternatives
 
     // Add Foursquare Places API as third provider (free $200/month credit)
     const foursquareKey = process.env.FOURSQUARE_API_KEY;
