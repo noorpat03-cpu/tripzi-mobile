@@ -30,6 +30,12 @@ const CONTEXTUAL_FALLBACKS = {
   generic: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400'
 };
 
+// Check if an image URL is a known generic placeholder
+function isGenericUrl(url: string): boolean {
+  return url.includes('photo-1488646953014-85cb44e25828') || 
+         url.includes('unsplash.com/photo-1488646953014-85cb44e25828');
+}
+
 // Generate deterministic fallback image based on destination category and name
 function getContextualFallback(destination: Destination): string {
   const category = destination.category?.toLowerCase() || '';
@@ -146,7 +152,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
             >
               <div className="relative">
                 <img 
-                  src={destination.imageUrl} 
+                  src={isGenericUrl(destination.imageUrl) ? getContextualFallback(destination) : destination.imageUrl} 
                   alt={destination.name}
                   data-testid={`img-destination-${destination.cityId}-${index}`}
                   className="w-full h-48 object-cover"

@@ -11,6 +11,60 @@ interface RestaurantRecommendationsProps {
   cityId: number;
 }
 
+// Contextual fallback images for different restaurant types
+const RESTAURANT_FALLBACKS = {
+  japanese: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+  italian: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
+  chinese: 'https://images.unsplash.com/photo-1582731247741-b5e3007fce97?w=600&h=400',
+  french: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
+  mexican: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400',
+  indian: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
+  thai: 'https://images.unsplash.com/photo-1562565652-a0d8f0c59eb4?w=600&h=400',
+  mediterranean: 'https://images.unsplash.com/photo-1544467187-018d47e40078?w=600&h=400',
+  american: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600&h=400',
+  korean: 'https://images.unsplash.com/photo-1571067394207-b36ce2938e42?w=600&h=400',
+  generic: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400'
+};
+
+// Check if an image URL is a known generic placeholder
+function isGenericUrl(url: string): boolean {
+  return url.includes('photo-1488646953014-85cb44e25828') || 
+         url.includes('unsplash.com/photo-1488646953014-85cb44e25828');
+}
+
+// Generate deterministic fallback image based on restaurant cuisine and name
+function getRestaurantFallback(restaurant: Restaurant): string {
+  const cuisine = restaurant.cuisine?.toLowerCase() || '';
+  
+  // Try exact cuisine match first
+  if (RESTAURANT_FALLBACKS[cuisine as keyof typeof RESTAURANT_FALLBACKS]) {
+    return RESTAURANT_FALLBACKS[cuisine as keyof typeof RESTAURANT_FALLBACKS];
+  }
+  
+  // Use name-based hash to select from multiple fallback options for variety
+  const fallbackOptions = [
+    RESTAURANT_FALLBACKS.japanese,
+    RESTAURANT_FALLBACKS.italian,
+    RESTAURANT_FALLBACKS.chinese,
+    RESTAURANT_FALLBACKS.french,
+    RESTAURANT_FALLBACKS.mexican,
+    RESTAURANT_FALLBACKS.indian,
+    RESTAURANT_FALLBACKS.thai,
+    RESTAURANT_FALLBACKS.mediterranean
+  ];
+  
+  // Simple hash function based on restaurant name for deterministic selection
+  let hash = 0;
+  const name = restaurant.name || '';
+  for (let i = 0; i < name.length; i++) {
+    hash = ((hash << 5) - hash) + name.charCodeAt(i);
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  
+  const index = Math.abs(hash) % fallbackOptions.length;
+  return fallbackOptions[index];
+}
+
 export default function RestaurantRecommendations({ cityId }: RestaurantRecommendationsProps) {
   const [selectedCuisine, setSelectedCuisine] = useState("all");
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
@@ -112,10 +166,14 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
               >
                 <div className="relative">
                   <img 
-                    src={restaurant.imageUrl} 
+                    src={isGenericUrl(restaurant.imageUrl) ? getRestaurantFallback(restaurant) : restaurant.imageUrl} 
                     alt={restaurant.name}
                     data-testid={`img-restaurant-${restaurant.id || index}`}
                     className="w-full h-40 sm:h-48 object-cover"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = getRestaurantFallback(restaurant);
+                    }}
                   />
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
                     <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity text-center">
@@ -197,9 +255,13 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 {/* Main Image */}
                 <div className="relative">
                   <img 
-                    src={selectedRestaurant.imageUrl} 
+                    src={isGenericUrl(selectedRestaurant.imageUrl) ? getRestaurantFallback(selectedRestaurant) : selectedRestaurant.imageUrl} 
                     alt={selectedRestaurant.name}
                     className="w-full h-64 object-cover rounded-lg"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = getRestaurantFallback(selectedRestaurant);
+                    }}
                   />
                   <div className="absolute top-4 right-4">
                     <div className="bg-black bg-opacity-70 px-3 py-1 rounded-full flex items-center">
