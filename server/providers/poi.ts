@@ -3,16 +3,6 @@
 
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 import { bulletproofImageManager, BulletproofImageManager } from "../services/bulletproof-image-manager";
-// Simple hash function for generating unique IDs
-function simpleHash(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // Convert to 32-bit integer
-  }
-  return Math.abs(hash).toString(36);
-}
 
 export interface POIResult<T> {
   success: boolean;
@@ -1778,49 +1768,47 @@ class GooglePlacesPOIProvider implements POIProvider {
     }
 
     try {
+      console.log(`[${this.getName()}] Using enhanced Text Search for ${cityName} attractions`);
       const destinations: InsertDestination[] = [];
-      const location = `${coordinates.lat},${coordinates.lng}`;
       
-      // Search for tourist attractions using nearby search
-      const attractionTypes = ['tourist_attraction', 'museum', 'park', 'amusement_park', 'art_gallery'];
+      // Enhanced search strategy: Text Search for famous landmarks first, then nearby for coverage
+      const searchQueries = this.getIconicSearchQueries(cityName);
+      const nearbyTypes = ['tourist_attraction', 'landmark', 'point_of_interest'];
       
-      for (const type of attractionTypes) {
-        const url = `${this.baseUrl}/nearbysearch/json?location=${location}&radius=25000&type=${type}&key=${this.apiKey}`;
-        
-        try {
-          const response = await fetch(url);
-          const data = await response.json();
-          
-          if (data.status === 'OK' && data.results) {
-            for (const place of data.results.slice(0, 5)) { // Limit to 5 per type
-              if (place.rating >= 4.0) { // Only high-rated attractions
-                const destination = await this.createDestinationFromPlace(place, cityName, cityId);
-                if (destination) {
-                  destinations.push(destination);
-                }
-              }
-            }
-          }
-        } catch (error) {
-          console.warn(`[${this.getName()}] Failed to fetch ${type}:`, error);
-          continue;
-        }
-        
-        // Small delay to respect rate limits
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-        if (destinations.length >= 10) break;
+      // Execute Text Search and Nearby Search in parallel for speed
+      const [textResults, nearbyResults] = await Promise.allSettled([
+        this.fetchByTextSearch(cityName, searchQueries, coordinates),
+        this.fetchByNearbySearch(cityName, nearbyTypes, coordinates)
+      ]);
+      
+      // Combine results with preference for text search (iconic landmarks)
+      const allDestinations: InsertDestination[] = [];
+      
+      if (textResults.status === 'fulfilled') {
+        allDestinations.push(...textResults.value);
       }
       
-      // Remove duplicates
-      const uniqueDestinations = destinations.filter((dest, index, arr) => 
-        arr.findIndex(d => d.name.toLowerCase() === dest.name.toLowerCase()) === index
-      ).slice(0, 10);
+      if (nearbyResults.status === 'fulfilled') {
+        // Add nearby results that aren't already found by text search
+        for (const dest of nearbyResults.value) {
+          const isDuplicate = allDestinations.some(existing => 
+            existing.name.toLowerCase() === dest.name.toLowerCase() ||
+            (existing.placeId && dest.placeId && existing.placeId === dest.placeId)
+          );
+          if (!isDuplicate) {
+            allDestinations.push(dest);
+          }
+        }
+      }
+      
+      // Score and rank results (iconic landmarks first)
+      const rankedDestinations = this.rankDestinations(allDestinations, cityName);
+      const topDestinations = rankedDestinations.slice(0, 10);
 
-      console.log(`[${this.getName()}] Found ${uniqueDestinations.length} destinations for ${cityName}`);
+      console.log(`[${this.getName()}] Found ${topDestinations.length} high-quality destinations for ${cityName}`);
       return {
-        success: uniqueDestinations.length > 0,
-        data: uniqueDestinations,
+        success: topDestinations.length > 0,
+        data: topDestinations,
         source: this.getName()
       };
     } catch (error) {
@@ -1883,6 +1871,209 @@ class GooglePlacesPOIProvider implements POIProvider {
     }
   }
 
+  // Get city-specific search queries for iconic landmarks
+  private getIconicSearchQueries(cityName: string): string[] {
+    const cityKey = cityName.toLowerCase();
+    const iconicLandmarks: Record<string, string[]> = {
+      'rio de janeiro': [
+        'Christ the Redeemer statue Rio',
+        'Sugarloaf Mountain Rio',
+        'Copacabana Beach Rio',
+        'Ipanema Beach Rio',
+        'Escadaria Selarón Rio',
+        'Maracanã Stadium Rio'
+      ],
+      'rio': [
+        'Christ the Redeemer statue Rio',
+        'Sugarloaf Mountain Rio',
+        'Copacabana Beach Rio',
+        'Ipanema Beach Rio'
+      ],
+      'paris': [
+        'Eiffel Tower Paris',
+        'Louvre Museum Paris',
+        'Notre-Dame Cathedral Paris',
+        'Arc de Triomphe Paris'
+      ],
+      'london': [
+        'Big Ben London',
+        'Tower Bridge London',
+        'Buckingham Palace London',
+        'London Eye'
+      ],
+      'new york': [
+        'Statue of Liberty New York',
+        'Empire State Building New York',
+        'Central Park New York',
+        'Times Square New York'
+      ],
+      'tokyo': [
+        'Tokyo Tower',
+        'Senso-ji Temple Tokyo',
+        'Meiji Shrine Tokyo',
+        'Tokyo Skytree'
+      ]
+    };
+
+    // Return city-specific queries or generic fallbacks
+    return iconicLandmarks[cityKey] || [
+      `${cityName} famous landmarks`,
+      `${cityName} tourist attractions`,
+      `${cityName} must visit places`
+    ];
+  }
+
+  // Enhanced Text Search for famous landmarks
+  private async fetchByTextSearch(cityName: string, searchQueries: string[], coordinates: { lat: number; lng: number }): Promise<InsertDestination[]> {
+    const destinations: InsertDestination[] = [];
+    const location = `${coordinates.lat},${coordinates.lng}`;
+    
+    try {
+      // Execute searches in parallel for speed
+      const searchPromises = searchQueries.slice(0, 4).map(async (query) => {
+        const url = `${this.baseUrl}/textsearch/json?query=${encodeURIComponent(query)}&location=${location}&radius=50000&key=${this.apiKey}`;
+        
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+          
+          if (data.status === 'OK' && data.results) {
+            return data.results.slice(0, 3); // Top 3 per query
+          }
+        } catch (error) {
+          console.warn(`[${this.getName()}] Text search failed for "${query}":`, error);
+        }
+        return [];
+      });
+
+      const results = await Promise.all(searchPromises);
+      const allPlaces = results.flat();
+      
+      // Process places into destinations
+      for (const place of allPlaces) {
+        if (place.rating >= 4.0 && place.name) {
+          const destination = await this.createDestinationFromPlace(place, cityName, await this.getCityId(cityName));
+          if (destination) {
+            destinations.push(destination);
+          }
+        }
+      }
+      
+      console.log(`[${this.getName()}] Text search found ${destinations.length} iconic destinations for ${cityName}`);
+      return destinations;
+    } catch (error) {
+      console.warn(`[${this.getName()}] Text search error:`, error);
+      return [];
+    }
+  }
+
+  // Improved Nearby Search for comprehensive coverage
+  private async fetchByNearbySearch(cityName: string, types: string[], coordinates: { lat: number; lng: number }): Promise<InsertDestination[]> {
+    const destinations: InsertDestination[] = [];
+    const location = `${coordinates.lat},${coordinates.lng}`;
+    
+    try {
+      // Search multiple types in parallel
+      const searchPromises = types.map(async (type) => {
+        const url = `${this.baseUrl}/nearbysearch/json?location=${location}&radius=30000&type=${type}&key=${this.apiKey}`;
+        
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+          
+          if (data.status === 'OK' && data.results) {
+            return data.results.slice(0, 8); // Top 8 per type
+          }
+        } catch (error) {
+          console.warn(`[${this.getName()}] Nearby search failed for type "${type}":`, error);
+        }
+        return [];
+      });
+
+      const results = await Promise.all(searchPromises);
+      const allPlaces = results.flat();
+      
+      // Process places into destinations
+      for (const place of allPlaces) {
+        if (place.rating >= 4.0 && place.name) {
+          const destination = await this.createDestinationFromPlace(place, cityName, await this.getCityId(cityName));
+          if (destination) {
+            destinations.push(destination);
+          }
+        }
+      }
+      
+      console.log(`[${this.getName()}] Nearby search found ${destinations.length} destinations for ${cityName}`);
+      return destinations;
+    } catch (error) {
+      console.warn(`[${this.getName()}] Nearby search error:`, error);
+      return [];
+    }
+  }
+
+  // Smart ranking system prioritizing iconic landmarks
+  private rankDestinations(destinations: InsertDestination[], cityName: string): InsertDestination[] {
+    const cityKey = cityName.toLowerCase();
+    
+    // Define iconic keyword patterns per city
+    const iconicKeywords: Record<string, string[]> = {
+      'rio de janeiro': ['christ', 'redeemer', 'sugarloaf', 'copacabana', 'ipanema', 'escadaria', 'selarón', 'maracanã'],
+      'rio': ['christ', 'redeemer', 'sugarloaf', 'copacabana', 'ipanema'],
+      'paris': ['eiffel', 'tower', 'louvre', 'notre-dame', 'arc', 'triomphe'],
+      'london': ['big ben', 'tower bridge', 'buckingham', 'london eye'],
+      'new york': ['statue', 'liberty', 'empire state', 'central park', 'times square'],
+      'tokyo': ['tokyo tower', 'senso-ji', 'meiji', 'skytree']
+    };
+
+    const keywords = iconicKeywords[cityKey] || [];
+
+    return destinations
+      .map(dest => {
+        let score = dest.rating * 10; // Base score from rating
+        
+        // Boost iconic landmarks significantly
+        const nameWords = dest.name.toLowerCase();
+        const isIconic = keywords.some(keyword => nameWords.includes(keyword.toLowerCase()));
+        if (isIconic) {
+          score += 50; // Strong boost for iconic landmarks
+        }
+        
+        // Category bonuses
+        const category = dest.category.toLowerCase();
+        if (category.includes('landmark')) score += 20;
+        if (category.includes('tower')) score += 15;
+        if (category.includes('statue')) score += 15;
+        if (category.includes('bridge')) score += 10;
+        if (category.includes('beach')) score += 10;
+        
+        // Penalty for generic categories in Rio
+        if (cityKey.includes('rio') && (category.includes('museum') && !nameWords.includes('national'))) {
+          score -= 10;
+        }
+
+        return { ...dest, _score: score };
+      })
+      .sort((a, b) => (b as any)._score - (a as any)._score)
+      .map(({ _score, ...dest }) => dest); // Remove score property
+  }
+
+  // Helper to get cityId (simple implementation)
+  private async getCityId(cityName: string): Promise<number> {
+    // This could be enhanced to lookup from database
+    // For now, return a hash-based ID
+    return Math.abs(this.simpleHash(cityName)) % 1000;
+  }
+
+  private simpleHash(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash);
+  }
+
   private async createDestinationFromPlace(place: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
     if (!place.name) return null;
 
@@ -1892,7 +2083,7 @@ class GooglePlacesPOIProvider implements POIProvider {
     // Get enhanced image from bulletproof manager
     const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
       'destination',
-      place.place_id ? simpleHash(place.place_id) : Math.random() * 10000,
+      place.place_id ? this.simpleHash(place.place_id) : Math.floor(Math.random() * 100000),
       place.name,
       cityName,
       category.toLowerCase()
@@ -1921,7 +2112,7 @@ class GooglePlacesPOIProvider implements POIProvider {
     // Get enhanced image from bulletproof manager
     const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
       'restaurant',
-      place.place_id ? simpleHash(place.place_id) : Math.random() * 10000,
+      place.place_id ? Math.abs(this.simpleHash(place.place_id)) : Math.floor(Math.random() * 100000),
       place.name,
       cityName,
       cuisine.toLowerCase()
@@ -2162,7 +2353,7 @@ class NominatimOSMPOIProvider implements POIProvider {
     // Get enhanced image from bulletproof manager
     const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
       'destination',
-      simpleHash(place.osm_id?.toString() || place.place_id?.toString() || name),
+      Math.abs(this.simpleHash(place.osm_id?.toString() || place.place_id?.toString() || name)),
       name,
       cityName,
       category.toLowerCase()
@@ -2201,7 +2392,7 @@ class NominatimOSMPOIProvider implements POIProvider {
     // Get enhanced image from bulletproof manager
     const imageUrl = await this.bulletproofImageManager.getBulletproofImage(
       'restaurant',
-      simpleHash(place.osm_id?.toString() || place.place_id?.toString() || name),
+      Math.abs(this.simpleHash(place.osm_id?.toString() || place.place_id?.toString() || name)),
       name,
       cityName,
       cuisine.toLowerCase()
@@ -2817,7 +3008,7 @@ export class FoursquarePOIProvider implements POIProvider {
     // Get enhanced image from bulletproof manager
     const imageUrl = await bulletproofImageManager.getBulletproofImage(
       'destination',
-      simpleHash(place.fsq_id || place.name),
+      Math.abs(this.simpleHash(place.fsq_id || place.name)),
       place.name,
       cityName,
       category.toLowerCase()
@@ -2850,7 +3041,7 @@ export class FoursquarePOIProvider implements POIProvider {
     // Get enhanced image from bulletproof manager
     const imageUrl = await bulletproofImageManager.getBulletproofImage(
       'restaurant',
-      simpleHash(place.fsq_id || place.name),
+      Math.abs(this.simpleHash(place.fsq_id || place.name)),
       place.name,
       cityName,
       cuisine.toLowerCase()
