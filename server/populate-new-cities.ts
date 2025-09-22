@@ -109,8 +109,60 @@ const newCitiesData = {
       { name: 'Oliver', description: 'Contemporary restaurant with innovative tapas and modern Spanish cuisine', cuisine: 'Spanish', rating: 4.4, reviewCount: 1654, priceLevel: '$$', estimatedTime: '30-45 min' },
       { name: 'La Brujidera', description: 'Atmospheric tapas bar in cave setting with flamenco shows and local specialties', cuisine: 'Spanish', rating: 4.1, reviewCount: 4321, priceLevel: '$', estimatedTime: '20-30 min' }
     ]
+  },
+  56: { // Porto
+    destinations: [
+      { name: 'Dom Luís I Bridge', description: 'Iconic double-decker metal arch bridge offering stunning views over the Douro River', category: 'Landmark', rating: 4.6, estimatedDuration: '30 minutes', cost: 'Free', website: 'https://www.visitporto.travel/Paginas/descobrir/detalhe.aspx?id=2178' },
+      { name: 'Livraria Lello', description: 'Neo-Gothic bookstore, one of the most beautiful in the world, inspiration for Harry Potter', category: 'Cultural', rating: 4.3, estimatedDuration: '45 minutes', cost: '$5-8', website: 'https://www.livrarialello.pt/pt/' },
+      { name: 'Ribeira District', description: 'UNESCO World Heritage riverside district with colorful houses and traditional charm', category: 'Historic', rating: 4.5, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Clérigos Tower', description: 'Baroque bell tower offering panoramic views over Porto\'s historic center', category: 'Historic', rating: 4.4, estimatedDuration: '1 hour', cost: '$5-8' },
+      { name: 'Porto Cathedral', description: 'Romanesque cathedral with beautiful azulejo tiles and city views', category: 'Religious', rating: 4.2, estimatedDuration: '1 hour', cost: 'Free' },
+      { name: 'São Bento Station', description: 'Historic railway station famous for its stunning azulejo tile panels', category: 'Historic', rating: 4.3, estimatedDuration: '30 minutes', cost: 'Free' },
+      { name: 'Serralves Museum', description: 'Contemporary art museum in Art Deco building with beautiful gardens', category: 'Museum', rating: 4.4, estimatedDuration: '2-3 hours', cost: '$10-15' },
+      { name: 'Casa da Guitarra', description: 'Traditional fado house showcasing Portuguese guitar and music culture', category: 'Cultural', rating: 4.2, estimatedDuration: '1-2 hours', cost: '$8-12' },
+      { name: 'Crystal Palace Gardens', description: 'Romantic gardens with peacocks, sculptures, and panoramic river views', category: 'Park', rating: 4.3, estimatedDuration: '1-2 hours', cost: 'Free' },
+      { name: 'Port Wine Cellars', description: 'Historic cellars in Vila Nova de Gaia offering tastings of authentic Port wine', category: 'Cultural', rating: 4.5, estimatedDuration: '1-2 hours', cost: '$10-25' }
+    ],
+    restaurants: [
+      { name: 'The Yeatman', description: 'Two Michelin-starred restaurant with exceptional wine list and Douro views', cuisine: 'Portuguese', rating: 4.8, reviewCount: 1654, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Taberna Real do Fado', description: 'Traditional tavern with authentic fado music and Portuguese comfort food', cuisine: 'Portuguese', rating: 4.3, reviewCount: 3421, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Cantinho do Avillez Porto', description: 'Celebrity chef José Avillez\'s casual bistro with modern Portuguese cuisine', cuisine: 'Portuguese', rating: 4.4, reviewCount: 2847, priceLevel: '$$', estimatedTime: '35-50 min' },
+      { name: 'Café Santiago', description: 'Home of the original francesinha sandwich, Porto\'s most famous dish', cuisine: 'Portuguese', rating: 4.2, reviewCount: 6789, priceLevel: '$', estimatedTime: '20-30 min' },
+      { name: 'Pedro Lemos', description: 'Michelin-starred fine dining showcasing northern Portuguese flavors', cuisine: 'Portuguese', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Adega São Nicolau', description: 'Traditional adega serving hearty Portuguese dishes and local wines', cuisine: 'Portuguese', rating: 4.1, reviewCount: 4321, priceLevel: '$', estimatedTime: '25-35 min' },
+      { name: 'Antiqvvm', description: 'Contemporary restaurant in museum setting with innovative Portuguese cuisine', cuisine: 'Portuguese', rating: 4.5, reviewCount: 2156, priceLevel: '$$', estimatedTime: '40-60 min' },
+      { name: 'Majestic Café', description: 'Historic Belle Époque café serving traditional pastries and coffee since 1921', cuisine: 'Cafe', rating: 4.2, reviewCount: 8934, priceLevel: '$$', estimatedTime: '15-25 min' },
+      { name: 'O Diplomata', description: 'Cozy restaurant known for exceptional bacalhau dishes and local atmosphere', cuisine: 'Portuguese', rating: 4.3, reviewCount: 3654, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Taberna do Largo', description: 'Small plates restaurant focusing on traditional Porto flavors and local wines', cuisine: 'Portuguese', rating: 4.4, reviewCount: 2976, priceLevel: '$$', estimatedTime: '25-35 min' }
+    ]
+  },
+  49: { // Bilbao
+    destinations: [
+      { name: 'Guggenheim Museum Bilbao', description: 'Frank Gehry\'s titanium masterpiece, architectural icon of contemporary art', category: 'Museum', rating: 4.6, estimatedDuration: '2-3 hours', cost: '$15-20', website: 'https://www.guggenheim-bilbao.eus/en/' },
+      { name: 'Casco Viejo', description: 'Medieval old quarter with narrow streets, traditional shops, and Basque culture', category: 'Historic', rating: 4.4, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Bilbao Fine Arts Museum', description: 'Outstanding collection of Basque, Spanish, and European art from 12th to 21st century', category: 'Museum', rating: 4.3, estimatedDuration: '2 hours', cost: '$8-12' },
+      { name: 'Zubizuri Bridge', description: 'Santiago Calatrava\'s elegant white footbridge over the Nervión River', category: 'Landmark', rating: 4.2, estimatedDuration: '15 minutes', cost: 'Free' },
+      { name: 'Mercado de la Ribera', description: 'Historic Art Deco market, one of Europe\'s largest covered markets', category: 'Cultural', rating: 4.1, estimatedDuration: '1 hour', cost: 'Free entry' },
+      { name: 'Bilbao Cathedral', description: 'Gothic cathedral dedicated to Santiago, beautiful cloister and religious art', category: 'Religious', rating: 4.2, estimatedDuration: '45 minutes', cost: '$3-5' },
+      { name: 'Arriaga Theatre', description: 'Neo-Baroque opera house, cultural heart of Bilbao with guided tours available', category: 'Cultural', rating: 4.3, estimatedDuration: '1 hour', cost: '$8-12' },
+      { name: 'Doña Casilda Park', description: 'Large urban park with pond, sculptures, and perfect for family relaxation', category: 'Park', rating: 4.0, estimatedDuration: '1-2 hours', cost: 'Free' },
+      { name: 'Ría de Bilbao Maritime Museum', description: 'Industrial heritage museum showcasing Bilbao\'s maritime and shipbuilding history', category: 'Museum', rating: 4.1, estimatedDuration: '1-2 hours', cost: '$6-10' },
+      { name: 'Mount Artxanda', description: 'Hilltop park accessible by funicular with panoramic views over Bilbao', category: 'Landmark', rating: 4.4, estimatedDuration: '2 hours', cost: '$3-5 funicular' }
+    ],
+    restaurants: [
+      { name: 'Nerua Guggenheim Bilbao', description: 'One Michelin-starred avant-garde cuisine inside the iconic Guggenheim Museum', cuisine: 'Basque', rating: 4.6, reviewCount: 1654, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'La Vina del Ensanche', description: 'Traditional Basque tavern famous for pintxos and txakoli wine', cuisine: 'Basque', rating: 4.3, reviewCount: 5432, priceLevel: '$$', estimatedTime: '20-30 min' },
+      { name: 'Café Iruña', description: 'Historic café with Moorish décor, traditional meeting place since 1903', cuisine: 'Spanish', rating: 4.2, reviewCount: 4321, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Gure Toki', description: 'Michelin-starred restaurant showcasing modern Basque cuisine with local ingredients', cuisine: 'Basque', rating: 4.7, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Bar Gatz', description: 'Award-winning pintxos bar with creative small plates and excellent wine selection', cuisine: 'Basque', rating: 4.4, reviewCount: 3654, priceLevel: '$$', estimatedTime: '15-25 min' },
+      { name: 'Restaurante Mina', description: 'Two Michelin-starred seafood restaurant with innovative Basque coastal cuisine', cuisine: 'Basque', rating: 4.8, reviewCount: 1234, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'El Globo', description: 'Traditional pintxos bar in Casco Viejo with authentic atmosphere and local crowd', cuisine: 'Basque', rating: 4.1, reviewCount: 6789, priceLevel: '$', estimatedTime: '15-25 min' },
+      { name: 'Yandiola', description: 'Contemporary Basque cuisine with panoramic city views from the top floor', cuisine: 'Basque', rating: 4.5, reviewCount: 2156, priceLevel: '$$', estimatedTime: '35-50 min' },
+      { name: 'Casa Rufo', description: 'Family-run restaurant serving traditional Basque dishes for over 30 years', cuisine: 'Basque', rating: 4.2, reviewCount: 2847, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Berton Sasoi', description: 'Cozy restaurant specializing in seasonal Basque ingredients and natural wines', cuisine: 'Basque', rating: 4.3, reviewCount: 1976, priceLevel: '$$', estimatedTime: '25-35 min' }
+    ]
   }
-  // Add more cities here (Bilbao, Porto, etc.)
+  // Continue with more cities as needed
 };
 
 async function populateNewCities() {
