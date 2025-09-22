@@ -12,6 +12,57 @@ interface TopDestinationsProps {
   cityId: number;
 }
 
+// Contextual fallback images for different destination types
+const CONTEXTUAL_FALLBACKS = {
+  historic: 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
+  cultural: 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', 
+  religious: 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400',
+  monument: 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400',
+  tower: 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400',
+  landmark: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400',
+  observation: 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+  museum: 'https://images.unsplash.com/photo-1594736797933-d0c2d17b1e06?w=600&h=400',
+  park: 'https://images.unsplash.com/photo-1570115449715-c52effe24e6f?w=600&h=400',
+  market: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400',
+  shopping: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400',
+  beach: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400',
+  modern: 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400',
+  generic: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400'
+};
+
+// Generate deterministic fallback image based on destination category and name
+function getContextualFallback(destination: Destination): string {
+  const category = destination.category?.toLowerCase() || '';
+  
+  // Try exact category match first
+  if (CONTEXTUAL_FALLBACKS[category as keyof typeof CONTEXTUAL_FALLBACKS]) {
+    return CONTEXTUAL_FALLBACKS[category as keyof typeof CONTEXTUAL_FALLBACKS];
+  }
+  
+  // Use name-based hash to select from multiple fallback options for variety
+  const fallbackOptions = [
+    CONTEXTUAL_FALLBACKS.historic,
+    CONTEXTUAL_FALLBACKS.cultural, 
+    CONTEXTUAL_FALLBACKS.religious,
+    CONTEXTUAL_FALLBACKS.monument,
+    CONTEXTUAL_FALLBACKS.museum,
+    CONTEXTUAL_FALLBACKS.park,
+    CONTEXTUAL_FALLBACKS.modern,
+    CONTEXTUAL_FALLBACKS.market
+  ];
+  
+  // Simple hash function based on destination name for deterministic selection
+  let hash = 0;
+  const name = destination.name || '';
+  for (let i = 0; i < name.length; i++) {
+    hash = ((hash << 5) - hash) + name.charCodeAt(i);
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  
+  const index = Math.abs(hash) % fallbackOptions.length;
+  return fallbackOptions[index];
+}
+
 export default function TopDestinations({ cityId }: TopDestinationsProps) {
   const [selectedDestination, setSelectedDestination] = useState<Destination | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -101,7 +152,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                   className="w-full h-48 object-cover"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
-                    target.src = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400";
+                    target.src = getContextualFallback(destination);
                   }}
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
