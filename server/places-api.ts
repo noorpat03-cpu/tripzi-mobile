@@ -307,6 +307,356 @@ const destinationDatabase: Record<string, InsertDestination[]> = {
       cost: "$15-25",
       website: null
     }
+  ],
+  "Bangkok": [
+    {
+      cityId: 9,
+      name: "Grand Palace",
+      description: "Ornate royal palace complex with stunning Thai architecture and emerald Buddha temple",
+      category: "Palace",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1544725121-be3bf52e2dc8?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$15-20",
+      website: "https://www.royalgrandpalace.th"
+    },
+    {
+      cityId: 9,
+      name: "Wat Pho Temple",
+      description: "Ancient temple housing the famous 46-meter long reclining Buddha statue",
+      category: "Temple",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1604456930969-37f67bcd6b1e?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "$3-5",
+      website: null
+    },
+    {
+      cityId: 9,
+      name: "Chatuchak Weekend Market",
+      description: "Massive weekend market with thousands of stalls selling everything imaginable",
+      category: "Market",
+      rating: 4.3,
+      imageUrl: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&h=400&fit=crop",
+      estimatedDuration: "4 hours",
+      cost: "$10-30",
+      website: null
+    }
+  ],
+  "Singapore": [
+    {
+      cityId: 10,
+      name: "Gardens by the Bay",
+      description: "Futuristic garden with towering Supertrees and climate-controlled conservatories",
+      category: "Garden",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$20-35",
+      website: "https://www.gardensbythebay.com.sg"
+    },
+    {
+      cityId: 10,
+      name: "Marina Bay Sands SkyPark",
+      description: "Iconic infinity pool and observation deck with panoramic city views",
+      category: "Observation",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "$25-30",
+      website: "https://www.marinabaysands.com"
+    },
+    {
+      cityId: 10,
+      name: "Sentosa Island",
+      description: "Resort island with beaches, Universal Studios, and entertainment attractions",
+      category: "Island",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1565967511849-76a60a516170?w=600&h=400&fit=crop",
+      estimatedDuration: "Full day",
+      cost: "$50-100",
+      website: "https://www.sentosa.com.sg"
+    }
+  ],
+  "Sydney": [
+    {
+      cityId: 11,
+      name: "Sydney Opera House",
+      description: "Iconic architectural masterpiece and performing arts venue by the harbor",
+      category: "Theater",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "$35-80",
+      website: "https://www.sydneyoperahouse.com"
+    },
+    {
+      cityId: 11,
+      name: "Sydney Harbour Bridge",
+      description: "Steel arch bridge offering harbor views and BridgeClimb experiences",
+      category: "Bridge",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free-$350",
+      website: "https://www.bridgeclimb.com"
+    },
+    {
+      cityId: 11,
+      name: "Bondi Beach",
+      description: "World-famous beach with golden sand, surfing, and coastal walks",
+      category: "Beach",
+      rating: 4.3,
+      imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+      estimatedDuration: "Half day",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Cairo": [
+    {
+      cityId: 12,
+      name: "Pyramids of Giza",
+      description: "Ancient wonders of the world with the Great Pyramid and mysterious Sphinx",
+      category: "Historic",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1539650116574-75c0c6d3e42b?w=600&h=400&fit=crop",
+      estimatedDuration: "Half day",
+      cost: "$10-25",
+      website: null
+    },
+    {
+      cityId: 12,
+      name: "Egyptian Museum",
+      description: "World's most extensive collection of ancient Egyptian artifacts and treasures",
+      category: "Museum",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$12-20",
+      website: "https://www.egyptianmuseum.gov.eg"
+    },
+    {
+      cityId: 12,
+      name: "Khan el-Khalili Bazaar",
+      description: "Historic marketplace with traditional crafts, spices, and authentic Middle Eastern atmosphere",
+      category: "Market",
+      rating: 4.1,
+      imageUrl: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Istanbul": [
+    {
+      cityId: 13,
+      name: "Hagia Sophia",
+      description: "Magnificent Byzantine cathedral turned mosque with stunning domes and mosaics",
+      category: "Historic",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 13,
+      name: "Blue Mosque",
+      description: "Beautiful Ottoman mosque with six minarets and intricate blue tile work",
+      category: "Mosque",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+      estimatedDuration: "60 minutes",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 13,
+      name: "Grand Bazaar",
+      description: "Historic covered market with 4,000 shops selling carpets, jewelry, and local crafts",
+      category: "Market",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Berlin": [
+    {
+      cityId: 14,
+      name: "Brandenburg Gate",
+      description: "Iconic neoclassical monument and symbol of German unity and peace",
+      category: "Monument",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "45 minutes",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 14,
+      name: "Museum Island",
+      description: "UNESCO World Heritage site with five world-class museums on Spree Island",
+      category: "Museum",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop",
+      estimatedDuration: "Full day",
+      cost: "$20-35",
+      website: "https://www.smb.museum"
+    },
+    {
+      cityId: 14,
+      name: "East Side Gallery",
+      description: "Longest remaining section of Berlin Wall transformed into open-air art gallery",
+      category: "Historic",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Prague": [
+    {
+      cityId: 15,
+      name: "Prague Castle",
+      description: "Magnificent castle complex with Gothic cathedral and royal palaces",
+      category: "Castle",
+      rating: 4.5,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "$15-25",
+      website: "https://www.hrad.cz"
+    },
+    {
+      cityId: 15,
+      name: "Charles Bridge",
+      description: "Historic 14th-century stone bridge with baroque statues and street artists",
+      category: "Bridge",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "60 minutes",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 15,
+      name: "Old Town Square",
+      description: "Medieval square with astronomical clock and colorful baroque buildings",
+      category: "Historic",
+      rating: 4.3,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "São Paulo": [
+    {
+      cityId: 16,
+      name: "São Paulo Museum of Art",
+      description: "Premier art museum with impressive collection of Western and Brazilian art",
+      category: "Museum",
+      rating: 4.4,
+      imageUrl: "https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop",
+      estimatedDuration: "2.5 hours",
+      cost: "$8-12",
+      website: "https://masp.org.br"
+    },
+    {
+      cityId: 16,
+      name: "Ibirapuera Park",
+      description: "Large urban park with museums, gardens, and recreational facilities",
+      category: "Park",
+      rating: 4.3,
+      imageUrl: "https://images.unsplash.com/photo-1512979797260-2d814dc6f004?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 16,
+      name: "Liberdade District",
+      description: "Japanese neighborhood with authentic cuisine, shops, and cultural events",
+      category: "Cultural",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "Free-$20",
+      website: null
+    }
+  ],
+  "Mumbai": [
+    {
+      cityId: 17,
+      name: "Gateway of India",
+      description: "Iconic arch monument overlooking Mumbai Harbor, symbol of the city",
+      category: "Monument",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "60 minutes",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 17,
+      name: "Elephanta Caves",
+      description: "Ancient rock-cut temples on Elephanta Island with intricate sculptures",
+      category: "Historic",
+      rating: 4.3,
+      imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop",
+      estimatedDuration: "Half day",
+      cost: "$3-8",
+      website: null
+    },
+    {
+      cityId: 17,
+      name: "Marine Drive",
+      description: "Scenic waterfront promenade known as Queen's Necklace for its lights",
+      category: "Waterfront",
+      rating: 4.1,
+      imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+      estimatedDuration: "90 minutes",
+      cost: "Free",
+      website: null
+    }
+  ],
+  "Los Angeles": [
+    {
+      cityId: 18,
+      name: "Hollywood Sign",
+      description: "Iconic landmark and symbol of the entertainment industry",
+      category: "Monument",
+      rating: 4.1,
+      imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=400&fit=crop",
+      estimatedDuration: "2 hours",
+      cost: "Free",
+      website: null
+    },
+    {
+      cityId: 18,
+      name: "Getty Center",
+      description: "World-class art museum with impressive architecture and garden views",
+      category: "Museum",
+      rating: 4.6,
+      imageUrl: "https://images.unsplash.com/photo-1566139884009-d7296f1a0e65?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "Free",
+      website: "https://www.getty.edu"
+    },
+    {
+      cityId: 18,
+      name: "Santa Monica Pier",
+      description: "Historic pier with amusement park, aquarium, and beautiful beach",
+      category: "Pier",
+      rating: 4.2,
+      imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+      estimatedDuration: "3 hours",
+      cost: "Free-$30",
+      website: "https://www.santamonicapier.org"
+    }
   ]
 };
 
@@ -382,7 +732,17 @@ async function getCityCoordinates(cityName: string): Promise<{ name: string; cou
     "Rome": { name: "Rome", country: "Italy", latitude: 41.9028, longitude: 12.4964 },
     "Barcelona": { name: "Barcelona", country: "Spain", latitude: 41.3851, longitude: 2.1734 },
     "Amsterdam": { name: "Amsterdam", country: "Netherlands", latitude: 52.3676, longitude: 4.9041 },
-    "Karachi": { name: "Karachi", country: "Pakistan", latitude: 24.8607, longitude: 67.0011 }
+    "Karachi": { name: "Karachi", country: "Pakistan", latitude: 24.8607, longitude: 67.0011 },
+    "Bangkok": { name: "Bangkok", country: "Thailand", latitude: 13.7563, longitude: 100.5018 },
+    "Singapore": { name: "Singapore", country: "Singapore", latitude: 1.3521, longitude: 103.8198 },
+    "Sydney": { name: "Sydney", country: "Australia", latitude: -33.8688, longitude: 151.2093 },
+    "Cairo": { name: "Cairo", country: "Egypt", latitude: 30.0444, longitude: 31.2357 },
+    "Istanbul": { name: "Istanbul", country: "Turkey", latitude: 41.0082, longitude: 28.9784 },
+    "Berlin": { name: "Berlin", country: "Germany", latitude: 52.5200, longitude: 13.4050 },
+    "Prague": { name: "Prague", country: "Czech Republic", latitude: 50.0755, longitude: 14.4378 },
+    "São Paulo": { name: "São Paulo", country: "Brazil", latitude: -23.5505, longitude: -46.6333 },
+    "Mumbai": { name: "Mumbai", country: "India", latitude: 19.0760, longitude: 72.8777 },
+    "Los Angeles": { name: "Los Angeles", country: "United States", latitude: 34.0522, longitude: -118.2437 }
   };
 
   return cityCoordinates[cityName] || null;
