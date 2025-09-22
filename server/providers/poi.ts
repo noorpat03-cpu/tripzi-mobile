@@ -2807,6 +2807,110 @@ class CuratedGooglePOIProvider implements POIProvider {
           { name: 'Adega Flor de Coimbra', description: 'Portuguese tavern serving bacalhau and other Iberian specialties since 1938', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2847, priceLevel: '$$', waitTime: '25-40 min' },
           { name: 'Café Lamas', description: 'Historic 1874 cafe and restaurant in Flamengo serving traditional Brazilian comfort food', cuisine: 'Brazilian', rating: 4.0, reviewCount: 4987, priceLevel: '$$', waitTime: '15-25 min' }
         ]
+      },
+      'cairo': {
+        destinations: [
+          { name: 'Pyramids of Giza', description: 'Ancient wonder of the world featuring the Great Pyramid, Sphinx, and pyramid complex', category: 'Historic', rating: 4.7, duration: '3-4 hours', cost: '$15-25', website: 'https://www.egypt.travel/en/attractions/giza-pyramids' },
+          { name: 'Great Sphinx of Giza', description: 'Iconic limestone statue with human head and lion body guarding the pyramids', category: 'Historic', rating: 4.6, duration: '1 hour', cost: 'Included with Pyramids', website: 'https://www.egypt.travel/en/attractions/great-sphinx' },
+          { name: 'Egyptian Museum', description: 'World\'s largest collection of ancient Egyptian artifacts including Tutankhamun treasures', category: 'Museum', rating: 4.5, duration: '2-3 hours', cost: '$12-18', website: 'https://www.emi.gov.eg/en' },
+          { name: 'Khan el-Khalili Bazaar', description: 'Historic marketplace offering traditional crafts, spices, jewelry, and authentic Egyptian souvenirs', category: 'Market', rating: 4.4, duration: '2-3 hours', cost: 'Free entry' },
+          { name: 'Citadel of Saladin', description: 'Medieval Islamic fortification with mosque and panoramic views of Cairo', category: 'Historic', rating: 4.3, duration: '2-3 hours', cost: '$8-12' },
+          { name: 'Al-Azhar Mosque', description: 'Historic mosque and university, one of the oldest centers of Islamic learning', category: 'Religious', rating: 4.5, duration: '1 hour', cost: 'Free' },
+          { name: 'Coptic Cairo', description: 'Historic Christian quarter with ancient churches, synagogue, and Coptic Museum', category: 'Religious', rating: 4.2, duration: '2-3 hours', cost: '$5-8' },
+          { name: 'Nile River Cruise', description: 'Scenic boat ride along the historic Nile with dinner and entertainment options', category: 'Tour', rating: 4.1, duration: '2-3 hours', cost: '$25-45' },
+          { name: 'Islamic Cairo', description: 'UNESCO World Heritage area with medieval Islamic architecture and historic mosques', category: 'Historic', rating: 4.4, duration: '3-4 hours', cost: 'Free' },
+          { name: 'Saqqara Pyramid Complex', description: 'Ancient burial ground featuring the Step Pyramid, oldest stone structure in Egypt', category: 'Historic', rating: 4.3, duration: '2-3 hours', cost: '$10-15' }
+        ],
+        restaurants: [
+          { name: 'Naguib Mahfouz Cafe', description: 'Historic cafe in Khan el-Khalili serving traditional Egyptian cuisine and shisha', cuisine: 'Egyptian', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Abou El Sid', description: 'Upscale restaurant serving authentic Egyptian dishes in traditional atmosphere', cuisine: 'Egyptian', rating: 4.4, reviewCount: 2156, priceLevel: '$$$', waitTime: '30-45 min' },
+          { name: 'Felfela', description: 'Popular local chain famous for foul, falafel, and traditional Egyptian street food', cuisine: 'Egyptian', rating: 4.2, reviewCount: 5643, priceLevel: '$', waitTime: '15-20 min' },
+          { name: 'Zooba', description: 'Modern Egyptian eatery reinventing traditional baladi food with contemporary twist', cuisine: 'Egyptian', rating: 4.5, reviewCount: 3847, priceLevel: '$$', waitTime: '20-25 min' },
+          { name: 'Koshary Abou Tarek', description: 'Cairo institution serving Egypt\'s national dish koshary since 1950', cuisine: 'Egyptian', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Sequoia', description: 'Upscale Nile-side restaurant with Mediterranean and Middle Eastern cuisine', cuisine: 'Mediterranean', rating: 4.6, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Al-Azhar Broasted', description: 'Local favorite for grilled chicken and Egyptian comfort food', cuisine: 'Egyptian', rating: 4.0, reviewCount: 3654, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Maison Thomas', description: 'Historic pizzeria and continental restaurant serving Cairo residents since 1922', cuisine: 'Italian', rating: 4.3, reviewCount: 2976, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'El Fishawy Cafe', description: 'Oldest cafe in Khan el-Khalili, serving tea, coffee, and traditional sweets since 1773', cuisine: 'Cafe', rating: 4.2, reviewCount: 4321, priceLevel: '$', waitTime: '10-20 min' },
+          { name: 'Sabaya', description: 'Lebanese restaurant in Four Seasons offering authentic Middle Eastern cuisine', cuisine: 'Lebanese', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'amsterdam': {
+        destinations: [
+          { name: 'Anne Frank House', description: 'Historic house and museum dedicated to Jewish wartime diarist Anne Frank', category: 'Museum', rating: 4.5, duration: '1-2 hours', cost: '$16-20', website: 'https://www.annefrank.org/en/' },
+          { name: 'Van Gogh Museum', description: 'World\'s largest collection of artworks by Vincent van Gogh', category: 'Museum', rating: 4.6, duration: '2-3 hours', cost: '$22-25', website: 'https://www.vangoghmuseum.nl/en' },
+          { name: 'Rijksmuseum', description: 'Dutch national museum showcasing arts and history including Rembrandt masterpieces', category: 'Museum', rating: 4.7, duration: '2-4 hours', cost: '$25-30', website: 'https://www.rijksmuseum.nl/en' },
+          { name: 'Canal Ring', description: 'UNESCO World Heritage canals with historic 17th-century architecture', category: 'Historic', rating: 4.6, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Jordaan District', description: 'Charming neighborhood with narrow streets, boutiques, cafes, and galleries', category: 'Cultural', rating: 4.4, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Red Light District', description: 'Historic area known for nightlife, coffee shops, and unique Amsterdam culture', category: 'Cultural', rating: 4.2, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Vondelpark', description: 'Large urban park perfect for picnics, walking, and outdoor activities', category: 'Park', rating: 4.3, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Dam Square', description: 'Central square with Royal Palace, National Monument, and historic buildings', category: 'Landmark', rating: 4.1, duration: '1 hour', cost: 'Free' },
+          { name: 'Bloemenmarkt', description: 'Famous floating flower market selling tulip bulbs and Dutch flowers', category: 'Market', rating: 4.2, duration: '30-60 minutes', cost: 'Free entry' },
+          { name: 'Keukenhof Gardens', description: 'World\'s largest flower garden featuring millions of tulips (seasonal)', category: 'Park', rating: 4.8, duration: '3-4 hours', cost: '$20-25', website: 'https://keukenhof.nl/en/' }
+        ],
+        restaurants: [
+          { name: 'De Kas', description: 'Greenhouse restaurant serving fresh, locally grown vegetables and herbs', cuisine: 'Dutch', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café de Reiger', description: 'Traditional brown cafe serving hearty Dutch comfort food', cuisine: 'Dutch', rating: 4.3, reviewCount: 3421, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurant Greetje', description: 'Modern Dutch cuisine reimagining traditional recipes with contemporary flair', cuisine: 'Dutch', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Febo', description: 'Iconic Dutch fast food chain famous for wall-dispensed croquettes', cuisine: 'Dutch', rating: 4.0, reviewCount: 5643, priceLevel: '$', waitTime: '5-10 min' },
+          { name: 'Bakers & Roasters', description: 'Popular brunch spot serving New Zealand-inspired dishes and excellent coffee', cuisine: 'International', rating: 4.4, reviewCount: 4321, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'De Silveren Spiegel', description: 'Historic restaurant in 17th-century building serving refined Dutch cuisine', cuisine: 'Dutch', rating: 4.4, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Café Loetje', description: 'Famous for the best steak in Amsterdam with signature sauce', cuisine: 'Dutch', rating: 4.2, reviewCount: 6789, priceLevel: '$$', waitTime: '45-60 min' },
+          { name: 'Pancake Bakery', description: 'Traditional Dutch pancake house with sweet and savory options', cuisine: 'Dutch', rating: 4.1, reviewCount: 4987, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Restaurant Vermeer', description: 'Michelin-starred French cuisine in elegant NH Collection Barbizon Palace', cuisine: 'French', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Winkel 43', description: 'Local institution famous for the best apple pie in Amsterdam', cuisine: 'Dutch', rating: 4.3, reviewCount: 3654, priceLevel: '$', waitTime: '15-25 min' }
+        ]
+      },
+      'barcelona': {
+        destinations: [
+          { name: 'Sagrada Familia', description: 'Antoni Gaudí\'s iconic unfinished basilica, UNESCO World Heritage masterpiece', category: 'Religious', rating: 4.7, duration: '2-3 hours', cost: '$25-35', website: 'https://sagradafamilia.org/en' },
+          { name: 'Park Güell', description: 'Whimsical public park with Gaudí\'s colorful mosaics and unique architecture', category: 'Park', rating: 4.6, duration: '2-3 hours', cost: '$10-15', website: 'https://www.parkguell.cat/en' },
+          { name: 'Casa Batlló', description: 'Gaudí\'s stunning modernist house with dragon-inspired facade and innovative design', category: 'Historic', rating: 4.5, duration: '1-2 hours', cost: '$30-40', website: 'https://www.casabatllo.es/en/' },
+          { name: 'Las Ramblas', description: 'Famous pedestrian street with street performers, shops, and vibrant atmosphere', category: 'Cultural', rating: 4.2, duration: '1-2 hours', cost: 'Free' },
+          { name: 'Gothic Quarter', description: 'Medieval neighborhood with narrow alleys, historic buildings, and Barcelona Cathedral', category: 'Historic', rating: 4.5, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Casa Milà (La Pedrera)', description: 'Another Gaudí masterpiece with wave-like stone facade and rooftop sculptures', category: 'Historic', rating: 4.4, duration: '1-2 hours', cost: '$25-30', website: 'https://www.lapedrera.com/en' },
+          { name: 'Picasso Museum', description: 'Extensive collection showcasing Pablo Picasso\'s early works and Blue Period', category: 'Museum', rating: 4.3, duration: '2-3 hours', cost: '$15-20', website: 'https://www.museupicasso.bcn.cat/en' },
+          { name: 'Barceloneta Beach', description: 'Popular city beach with golden sand, waterfront dining, and Mediterranean views', category: 'Beach', rating: 4.1, duration: '2-4 hours', cost: 'Free' },
+          { name: 'Camp Nou', description: 'FC Barcelona\'s legendary stadium, largest in Europe with museum and tours', category: 'Stadium', rating: 4.4, duration: '1-2 hours', cost: '$30-35', website: 'https://www.fcbarcelona.com/en/camp-nou' },
+          { name: 'Montjuïc Hill', description: 'Historic hill with castle, gardens, Olympic sites, and panoramic city views', category: 'Historic', rating: 4.3, duration: '3-4 hours', cost: 'Free' }
+        ],
+        restaurants: [
+          { name: 'Disfrutar', description: 'Michelin-starred creative Mediterranean cuisine from former elBulli chefs', cuisine: 'Mediterranean', rating: 4.8, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Cal Pep', description: 'Legendary tapas bar serving exceptional seafood and traditional Catalan dishes', cuisine: 'Spanish', rating: 4.5, reviewCount: 3847, priceLevel: '$$', waitTime: '45-60 min' },
+          { name: 'Cervecería Catalana', description: 'Popular tapas bar known for excellent jamón ibérico and extensive menu', cuisine: 'Spanish', rating: 4.3, reviewCount: 6789, priceLevel: '$$', waitTime: '30-45 min' },
+          { name: 'La Boquería Market', description: 'Famous food market with fresh produce, tapas stalls, and local specialties', cuisine: 'Market', rating: 4.4, reviewCount: 12456, priceLevel: '$', waitTime: '15-30 min' },
+          { name: 'Tickets Bar', description: 'Innovative tapas by Ferran Adrià\'s brother with creative molecular gastronomy', cuisine: 'Spanish', rating: 4.6, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Bar del Pla', description: 'Cozy wine bar in Gothic Quarter serving natural wines and creative tapas', cuisine: 'Spanish', rating: 4.4, reviewCount: 2847, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Can Culleretes', description: 'Barcelona\'s oldest restaurant (1786) serving traditional Catalan cuisine', cuisine: 'Catalan', rating: 4.2, reviewCount: 4321, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Granja M. Viader', description: 'Historic cafe serving traditional hot chocolate and ensaimadas since 1870', cuisine: 'Cafe', rating: 4.1, reviewCount: 3654, priceLevel: '$', waitTime: '10-15 min' },
+          { name: 'Els Quatre Gats', description: 'Iconic modernist cafe where Picasso had his first exhibition', cuisine: 'Spanish', rating: 4.0, reviewCount: 5432, priceLevel: '$$', waitTime: '20-30 min' },
+          { name: 'Pakta', description: 'Michelin-starred Japanese-Peruvian fusion from renowned chef Albert Adrià', cuisine: 'Fusion', rating: 4.7, reviewCount: 1847, priceLevel: '$$$', waitTime: 'Reservation required' }
+        ]
+      },
+      'dubai': {
+        destinations: [
+          { name: 'Burj Khalifa', description: 'World\'s tallest building with observation decks offering stunning city views', category: 'Landmark', rating: 4.6, duration: '1-2 hours', cost: '$40-80', website: 'https://www.burjkhalifa.ae/en/' },
+          { name: 'Dubai Mall', description: 'One of world\'s largest shopping malls with aquarium, ice rink, and entertainment', category: 'Shopping', rating: 4.5, duration: '3-5 hours', cost: 'Free entry', website: 'https://thedubaimall.com/' },
+          { name: 'Palm Jumeirah', description: 'Artificial island shaped like palm tree with luxury resorts and beaches', category: 'Landmark', rating: 4.4, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Dubai Fountain', description: 'Spectacular water show with music and lights at base of Burj Khalifa', category: 'Entertainment', rating: 4.5, duration: '30 minutes', cost: 'Free' },
+          { name: 'Burj Al Arab', description: 'Iconic sail-shaped luxury hotel and architectural marvel', category: 'Landmark', rating: 4.3, duration: '1 hour', cost: 'Free viewing' },
+          { name: 'Dubai Marina', description: 'Modern waterfront district with skyscrapers, restaurants, and boat tours', category: 'Cultural', rating: 4.2, duration: '2-3 hours', cost: 'Free' },
+          { name: 'Gold Souk', description: 'Traditional marketplace with hundreds of gold jewelry shops and vendors', category: 'Market', rating: 4.1, duration: '1-2 hours', cost: 'Free entry' },
+          { name: 'Dubai Creek', description: 'Historic waterway with traditional dhow boats and old Dubai charm', category: 'Historic', rating: 4.0, duration: '1-2 hours', cost: '$5-10' },
+          { name: 'Atlantis The Palm', description: 'Luxury resort with aquarium, water park, and underwater suites', category: 'Entertainment', rating: 4.4, duration: '4-6 hours', cost: '$80-120', website: 'https://www.atlantis.com/dubai' },
+          { name: 'Dubai Desert Safari', description: 'Adventure tour with dune bashing, camel rides, and traditional Bedouin experience', category: 'Tour', rating: 4.5, duration: '6-8 hours', cost: '$60-100' }
+        ],
+        restaurants: [
+          { name: 'Nobu Dubai', description: 'World-renowned Japanese cuisine by celebrity chef Nobu Matsuhisa', cuisine: 'Japanese', rating: 4.6, reviewCount: 2847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Pierchic', description: 'Overwater seafood restaurant with stunning views and fresh catch', cuisine: 'Seafood', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Al Hadheerah', description: 'Traditional Emirati dining experience with desert setting and cultural shows', cuisine: 'Emirati', rating: 4.3, reviewCount: 3421, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Ravi Restaurant', description: 'Popular Pakistani restaurant serving authentic curries and biryanis since 1978', cuisine: 'Pakistani', rating: 4.2, reviewCount: 6789, priceLevel: '$', waitTime: '20-30 min' },
+          { name: 'Zuma Dubai', description: 'Contemporary Japanese izakaya with robata grill and sushi bar', cuisine: 'Japanese', rating: 4.5, reviewCount: 3847, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'La Petite Maison', description: 'French Mediterranean cuisine with fresh ingredients and refined atmosphere', cuisine: 'French', rating: 4.4, reviewCount: 2156, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Bu Qtair', description: 'No-frills seafood shack famous for grilled hammour and prawns', cuisine: 'Seafood', rating: 4.1, reviewCount: 4987, priceLevel: '$', waitTime: '15-25 min' },
+          { name: 'Machboos Laham', description: 'Traditional Emirati restaurant serving spiced rice with meat and local dishes', cuisine: 'Emirati', rating: 4.0, reviewCount: 3654, priceLevel: '$$', waitTime: '25-35 min' },
+          { name: 'Pai Thai', description: 'Authentic Thai restaurant in overwater setting at Madinat Jumeirah', cuisine: 'Thai', rating: 4.4, reviewCount: 2976, priceLevel: '$$$', waitTime: 'Reservation required' },
+          { name: 'Al Mallah', description: 'Popular 24/7 Lebanese street food joint famous for shawarma and manakish', cuisine: 'Lebanese', rating: 4.2, reviewCount: 5432, priceLevel: '$', waitTime: '10-15 min' }
+        ]
       }
     };
 
