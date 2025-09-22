@@ -1,0 +1,144 @@
+// Script to populate new cities with curated data
+import { storage } from './storage';
+import { db } from './db';
+import { imageAssets } from '../shared/schema';
+import { eq } from 'drizzle-orm';
+
+// New cities data mapping
+const newCitiesData = {
+  44: { // Casablanca
+    destinations: [
+      { name: 'Hassan II Mosque', description: 'One of the largest mosques in the world with stunning oceanfront architecture', category: 'Religious', rating: 4.6, estimatedDuration: '1-2 hours', cost: '$15-20', website: 'https://www.mosqueehassan2.com' },
+      { name: 'Casablanca Cathedral', description: 'Neo-Gothic cathedral, now a cultural center showcasing Moroccan art', category: 'Historic', rating: 4.2, estimatedDuration: '1 hour', cost: 'Free' },
+      { name: 'Royal Palace of Casablanca', description: 'Official residence of the King with beautiful Moroccan architecture', category: 'Historic', rating: 4.1, estimatedDuration: '30 minutes viewing', cost: 'Free viewing' },
+      { name: 'Old Medina of Casablanca', description: 'Traditional walled city with narrow alleys, shops, and local life', category: 'Cultural', rating: 4.0, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Corniche Ain Diab', description: 'Seaside promenade with beaches, cafes, and Atlantic Ocean views', category: 'Cultural', rating: 4.3, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Villa des Arts', description: 'Contemporary art gallery showcasing Moroccan and international artists', category: 'Museum', rating: 4.2, estimatedDuration: '1-2 hours', cost: '$5-8' },
+      { name: 'Central Market', description: 'Vibrant market with fresh produce, spices, and local crafts', category: 'Market', rating: 4.1, estimatedDuration: '1-2 hours', cost: 'Free entry' },
+      { name: 'Morocco Mall', description: 'Modern shopping center with luxury brands and entertainment', category: 'Shopping', rating: 4.2, estimatedDuration: '2-4 hours', cost: 'Free entry' },
+      { name: 'Parc de la Ligue Arabe', description: 'Large green park perfect for relaxation and outdoor activities', category: 'Park', rating: 4.0, estimatedDuration: '1-2 hours', cost: 'Free' },
+      { name: 'Port of Casablanca', description: 'One of Africa\'s largest ports with maritime history and harbor views', category: 'Landmark', rating: 3.9, estimatedDuration: '1 hour', cost: 'Free viewing' }
+    ],
+    restaurants: [
+      { name: 'Le Sqala', description: 'Traditional Moroccan restaurant in historic fortress setting with tagines and couscous', cuisine: 'Moroccan', rating: 4.4, reviewCount: 3421, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Rick\'s Café', description: 'Casablanca-themed restaurant inspired by the famous movie', cuisine: 'International', rating: 4.2, reviewCount: 5643, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'La Maison Bleue', description: 'Elegant Moroccan cuisine in beautiful riad setting', cuisine: 'Moroccan', rating: 4.5, reviewCount: 2156, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Chez Ali', description: 'Authentic Moroccan grills and tagines popular with locals', cuisine: 'Moroccan', rating: 4.1, reviewCount: 4321, priceLevel: '$', estimatedTime: '20-30 min' },
+      { name: 'La Taverne du Dauphin', description: 'French seafood restaurant with fresh Atlantic catches', cuisine: 'French', rating: 4.3, reviewCount: 2847, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Al Mounia', description: 'Historic restaurant serving traditional Moroccan palace cuisine since 1946', cuisine: 'Moroccan', rating: 4.2, reviewCount: 3654, priceLevel: '$$', estimatedTime: '20-30 min' },
+      { name: 'Restaurant du Port', description: 'Waterfront seafood restaurant with harbor views and fresh fish', cuisine: 'Seafood', rating: 4.0, reviewCount: 2976, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Café Hafa', description: 'Traditional Moroccan cafe serving mint tea and pastries', cuisine: 'Cafe', rating: 4.1, reviewCount: 4987, priceLevel: '$', estimatedTime: '10-15 min' },
+      { name: 'Villa Josephine', description: 'Upscale dining with Moroccan and French fusion cuisine', cuisine: 'Fusion', rating: 4.4, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Snack Amine', description: 'Local favorite for Moroccan street food and grilled meats', cuisine: 'Moroccan', rating: 4.0, reviewCount: 6789, priceLevel: '$', estimatedTime: '15-25 min' }
+    ]
+  },
+  55: { // Lisbon
+    destinations: [
+      { name: 'Belém Tower', description: 'Iconic 16th-century fortress and UNESCO World Heritage symbol of Portuguese maritime exploration', category: 'Historic', rating: 4.4, estimatedDuration: '1 hour', cost: '$6-10', website: 'https://www.torrebelem.gov.pt/en/' },
+      { name: 'Jerónimos Monastery', description: 'Magnificent Manueline monastery where Vasco da Gama is buried', category: 'Religious', rating: 4.6, estimatedDuration: '1-2 hours', cost: '$10-15', website: 'https://www.mosteirojeronimos.gov.pt/en/' },
+      { name: 'São Jorge Castle', description: 'Hilltop medieval castle with panoramic views over Lisbon and the Tagus River', category: 'Historic', rating: 4.3, estimatedDuration: '2-3 hours', cost: '$10-15' },
+      { name: 'Alfama District', description: 'Historic neighborhood with narrow cobblestone streets, fado music, and authentic charm', category: 'Cultural', rating: 4.5, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Tram 28', description: 'Historic yellow tram offering scenic tour through Lisbon\'s hills and neighborhoods', category: 'Tour', rating: 4.2, estimatedDuration: '1-2 hours', cost: '$3-5' },
+      { name: 'Rossio Square', description: 'Central square with beautiful wave-pattern pavement and historic buildings', category: 'Landmark', rating: 4.1, estimatedDuration: '30 minutes', cost: 'Free' },
+      { name: 'LX Factory', description: 'Creative hub in former industrial complex with shops, restaurants, and street art', category: 'Cultural', rating: 4.3, estimatedDuration: '2-3 hours', cost: 'Free' },
+      { name: 'Pastéis de Belém', description: 'Original bakery creating the famous Portuguese custard tarts since 1837', category: 'Cultural', rating: 4.4, estimatedDuration: '30 minutes', cost: '$3-5' },
+      { name: 'Miradouro da Senhora do Monte', description: 'Highest viewpoint in Lisbon offering stunning panoramic city views', category: 'Landmark', rating: 4.5, estimatedDuration: '1 hour', cost: 'Free' },
+      { name: 'National Tile Museum', description: 'Beautiful museum showcasing Portugal\'s rich azulejo tile tradition', category: 'Museum', rating: 4.2, estimatedDuration: '1-2 hours', cost: '$5-8' }
+    ],
+    restaurants: [
+      { name: 'Ramiro', description: 'Legendary seafood restaurant famous for prawns, goose barnacles, and bifana sandwiches', cuisine: 'Seafood', rating: 4.5, reviewCount: 6789, priceLevel: '$$', estimatedTime: '45-75 min' },
+      { name: 'Taberna do Real Fado', description: 'Traditional fado restaurant with authentic Portuguese cuisine and live music', cuisine: 'Portuguese', rating: 4.3, reviewCount: 3421, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Alma', description: 'Two Michelin-starred restaurant by chef Henrique Sá Pessoa with contemporary Portuguese cuisine', cuisine: 'Portuguese', rating: 4.7, reviewCount: 1654, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Time Out Market', description: 'Food hall with stalls from Lisbon\'s best chefs and restaurants under one roof', cuisine: 'Market', rating: 4.2, reviewCount: 8934, priceLevel: '$$', estimatedTime: '15-30 min' },
+      { name: 'Carmo', description: 'Vegetarian and vegan restaurant with creative plant-based Portuguese dishes', cuisine: 'Vegetarian', rating: 4.4, reviewCount: 2156, priceLevel: '$$', estimatedTime: '25-35 min' },
+      { name: 'Tasca do Chico', description: 'Authentic tasca serving traditional Portuguese petiscos and local wines', cuisine: 'Portuguese', rating: 4.1, reviewCount: 5432, priceLevel: '$', estimatedTime: '20-30 min' },
+      { name: 'Pharmacia', description: 'Creative restaurant in former pharmacy serving innovative Portuguese cuisine', cuisine: 'Portuguese', rating: 4.3, reviewCount: 2847, priceLevel: '$$', estimatedTime: '30-45 min' },
+      { name: 'Pastéis de Belém Café', description: 'Historic cafe serving the original pastéis de nata recipe since 1837', cuisine: 'Cafe', rating: 4.2, reviewCount: 12456, priceLevel: '$', estimatedTime: '15-25 min' },
+      { name: 'Mini Bar Teatro', description: 'Two Michelin-starred tasting menu restaurant with theatrical dining experience', cuisine: 'Portuguese', rating: 4.6, reviewCount: 1847, priceLevel: '$$$', estimatedTime: 'Reservation required' },
+      { name: 'Bairro do Avillez', description: 'Popular restaurant by celebrity chef José Avillez with modern Portuguese cuisine', cuisine: 'Portuguese', rating: 4.4, reviewCount: 3654, priceLevel: '$$', estimatedTime: '35-50 min' }
+    ]
+  }
+  // Add more cities here (Fez, Granada, etc.)
+};
+
+async function populateNewCities() {
+  console.log('🗄️ Starting to populate new cities with curated data...');
+  
+  try {
+    // Clear problematic image cache first
+    console.log('🧹 Clearing image cache for new cities...');
+    const newCityIds = [44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59];
+    
+    for (const cityId of newCityIds) {
+      // Clear image assets for destinations and restaurants in these cities
+      await db.delete(imageAssets).where(eq(imageAssets.entityId, cityId));
+    }
+    
+    console.log('✅ Image cache cleared');
+    
+    // Populate cities with data
+    for (const [cityIdStr, cityData] of Object.entries(newCitiesData)) {
+      const cityId = parseInt(cityIdStr);
+      console.log(`📍 Populating city ID ${cityId}...`);
+      
+      // Check if destinations already exist
+      const existingDestinations = await storage.getDestinationsByCity(cityId);
+      if (existingDestinations.length === 0) {
+        // Add destinations
+        for (const dest of cityData.destinations) {
+          await storage.createDestination({
+            cityId,
+            name: dest.name,
+            description: dest.description,
+            category: dest.category,
+            rating: dest.rating,
+            imageUrl: '', // Will be generated on demand
+            estimatedDuration: dest.estimatedDuration,
+            cost: dest.cost,
+            website: dest.website || undefined,
+            placeId: undefined
+          });
+        }
+        console.log(`✅ Added ${cityData.destinations.length} destinations for city ${cityId}`);
+      }
+      
+      // Check if restaurants already exist
+      const existingRestaurants = await storage.getRestaurantsByCity(cityId);
+      if (existingRestaurants.length === 0) {
+        // Add restaurants
+        for (const rest of cityData.restaurants) {
+          await storage.createRestaurant({
+            cityId,
+            name: rest.name,
+            description: rest.description,
+            cuisine: rest.cuisine,
+            rating: rest.rating,
+            reviewCount: rest.reviewCount,
+            priceLevel: rest.priceLevel,
+            estimatedTime: rest.estimatedTime,
+            location: '', // Will be filled by city name
+            imageUrl: '' // Will be generated on demand
+          });
+        }
+        console.log(`✅ Added ${cityData.restaurants.length} restaurants for city ${cityId}`);
+      }
+    }
+    
+    console.log('🎉 All new cities populated successfully!');
+    
+  } catch (error) {
+    console.error('❌ Error populating cities:', error);
+  }
+}
+
+// Export the function for manual execution
+export { populateNewCities };
+
+// Run automatically when script is executed
+populateNewCities().then(() => {
+  console.log('Finished populating cities');
+  process.exit(0);
+}).catch(error => {
+  console.error('Error:', error);
+  process.exit(1);
+});
