@@ -37,6 +37,7 @@ import { systemMonitor } from "./system-monitor";
 import { seoAutomation } from "./seo-automation";
 import { socialProfiling } from "./social-profiling";
 import { sendMarketingPlanEmail, sendDailyMarketingProgress, getCurrentMarketingProgress } from "./marketing-email-service";
+import { bulletproofImageManager } from "./services/bulletproof-image-manager";
 
 import express from "express";
 import path from "path";
@@ -2639,6 +2640,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Email delivery error:", error);
       res.status(500).json({ message: "Failed to send content package" });
+    }
+  });
+
+  // Clear cached generic images - CRITICAL FIX for image duplication
+  app.post("/api/admin/clear-generic-cache", async (req, res) => {
+    try {
+      const deletedCount = await bulletproofImageManager.clearCachedGenericImages();
+      console.log(`[Admin] 🎯 Cleared ${deletedCount} generic cached images`);
+      res.json({ 
+        success: true, 
+        message: `Successfully cleared ${deletedCount} cached generic images`,
+        deletedCount 
+      });
+    } catch (error) {
+      console.error("Error clearing generic cache:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to clear generic cache",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 

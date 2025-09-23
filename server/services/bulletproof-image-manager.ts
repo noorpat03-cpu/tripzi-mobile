@@ -436,6 +436,59 @@ export class BulletproofImageManager {
   }
 
   /**
+   * Clear cached images that contain generic patterns - CRITICAL FIX for image duplication
+   */
+  async clearCachedGenericImages(): Promise<number> {
+    try {
+      console.log('[BulletproofImage] 🧹 Starting to clear cached generic images...');
+      
+      // Find all cached images that contain generic patterns in any URL field
+      const genericAssets = await db
+        .select()
+        .from(imageAssets)
+        .limit(1000); // Process in batches
+
+      let deletedCount = 0;
+      
+      for (const asset of genericAssets) {
+        let hasGenericUrl = false;
+        
+        // Check if any URL field contains generic patterns
+        const urlsToCheck = [
+          asset.primaryUrl,
+          asset.secondaryUrl,
+          asset.fallbackUrl,
+          asset.genericUrl
+        ].filter(Boolean);
+        
+        for (const url of urlsToCheck) {
+          if (url && this.isGenericUrl(url)) {
+            hasGenericUrl = true;
+            console.log(`[BulletproofImage] Found generic URL in ${asset.entityName}: ${url}`);
+            break;
+          }
+        }
+        
+        if (hasGenericUrl) {
+          await db
+            .delete(imageAssets)
+            .where(eq(imageAssets.id, asset.id));
+          
+          deletedCount++;
+          console.log(`[BulletproofImage] ❌ Deleted generic cache for ${asset.entityName}`);
+        }
+      }
+      
+      console.log(`[BulletproofImage] 🎉 Cleared ${deletedCount} cached generic images`);
+      return deletedCount;
+      
+    } catch (error) {
+      console.error('[BulletproofImage] Error clearing cached generic images:', error);
+      return 0;
+    }
+  }
+
+  /**
    * Refresh stale images (run periodically)
    */
   async refreshStaleImages(maxAge: number = 7 * 24 * 60 * 60 * 1000): Promise<void> {
