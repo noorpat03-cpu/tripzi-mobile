@@ -15,7 +15,9 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants } from "@shared/schema";
+import { db } from "./db";
+import { or, sql } from "drizzle-orm";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
@@ -2658,6 +2660,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         message: "Failed to clear generic cache",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Clear destinations with generic URLs from database
+  app.post("/api/admin/clear-destinations-generic-urls", async (req, res) => {
+    try {
+      const genericPatterns = ['photo-1566073771259-6a8506099945', 'photo-1555396273-367ea4eb4db5', 'photo-1594736797933-d0c2d17b1e06'];
+      
+      // Clear destinations with generic URLs using proper LIKE syntax
+      const deletedDestinations = await db.delete(destinations)
+        .where(or(
+          sql`${destinations.imageUrl} LIKE ${'%photo-1566073771259-6a8506099945%'}`,
+          sql`${destinations.imageUrl} LIKE ${'%photo-1555396273-367ea4eb4db5%'}`,
+          sql`${destinations.imageUrl} LIKE ${'%photo-1594736797933-d0c2d17b1e06%'}`
+        ));
+        
+      // Clear restaurants with generic URLs
+      const deletedRestaurants = await db.delete(restaurants)
+        .where(or(
+          sql`${restaurants.imageUrl} LIKE ${'%photo-1566073771259-6a8506099945%'}`,
+          sql`${restaurants.imageUrl} LIKE ${'%photo-1555396273-367ea4eb4db5%'}`,
+          sql`${restaurants.imageUrl} LIKE ${'%photo-1594736797933-d0c2d17b1e06%'}`
+        ));
+      
+      console.log(`[Admin] 🎯 Cleared ${deletedDestinations.rowCount || 0} destinations and ${deletedRestaurants.rowCount || 0} restaurants with generic URLs`);
+      res.json({ 
+        success: true, 
+        message: `Successfully cleared ${(deletedDestinations.rowCount || 0) + (deletedRestaurants.rowCount || 0)} records with generic URLs`,
+        deletedDestinations: deletedDestinations.rowCount || 0,
+        deletedRestaurants: deletedRestaurants.rowCount || 0
+      });
+    } catch (error) {
+      console.error("Error clearing generic URLs:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to clear records with generic URLs",
         error: error instanceof Error ? error.message : 'Unknown error'
       });
     }

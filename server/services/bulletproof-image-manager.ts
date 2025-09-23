@@ -153,33 +153,48 @@ export class BulletproofImageManager {
    * Get the best working URL from cached asset
    */
   private async getBestWorkingUrl(asset: ImageAsset): Promise<string | null> {
-    // Try primary URL first
-    if (asset.primaryUrl && asset.primaryStatus === 'valid') {
-      const isValid = await this.validateUrl(asset.primaryUrl);
-      if (isValid) return asset.primaryUrl;
+    // Try primary URL first - ALWAYS check for generic patterns regardless of status
+    if (asset.primaryUrl) {
+      // Check for generic patterns first, then validate if not generic
+      if (!this.isGenericUrl(asset.primaryUrl)) {
+        const isValid = await this.validateUrl(asset.primaryUrl);
+        if (isValid) return asset.primaryUrl;
+      } else {
+        console.log(`[BulletproofImage] Found generic URL in primary cache for ${asset.entityType} ${asset.entityId}: ${asset.primaryUrl}`);
+      }
       
-      // Mark as invalid
+      // Mark as invalid if generic or failed validation
       await this.updateUrlStatus(asset.id, 'primaryStatus', 'invalid');
     }
 
-    // Try secondary URL
-    if (asset.secondaryUrl && asset.secondaryStatus === 'valid') {
-      const isValid = await this.validateUrl(asset.secondaryUrl);
-      if (isValid) return asset.secondaryUrl;
+    // Try secondary URL - ALWAYS check for generic patterns regardless of status
+    if (asset.secondaryUrl) {
+      // Check for generic patterns first, then validate if not generic
+      if (!this.isGenericUrl(asset.secondaryUrl)) {
+        const isValid = await this.validateUrl(asset.secondaryUrl);
+        if (isValid) return asset.secondaryUrl;
+      } else {
+        console.log(`[BulletproofImage] Found generic URL in secondary cache for ${asset.entityType} ${asset.entityId}: ${asset.secondaryUrl}`);
+      }
       
       await this.updateUrlStatus(asset.id, 'secondaryStatus', 'invalid');
     }
 
-    // Try fallback URL
-    if (asset.fallbackUrl && asset.fallbackStatus === 'valid') {
-      const isValid = await this.validateUrl(asset.fallbackUrl);
-      if (isValid) return asset.fallbackUrl;
+    // Try fallback URL - ALWAYS check for generic patterns regardless of status  
+    if (asset.fallbackUrl) {
+      // Check for generic patterns first, then validate if not generic
+      if (!this.isGenericUrl(asset.fallbackUrl)) {
+        const isValid = await this.validateUrl(asset.fallbackUrl);
+        if (isValid) return asset.fallbackUrl;
+      } else {
+        console.log(`[BulletproofImage] Found generic URL in fallback cache for ${asset.entityType} ${asset.entityId}: ${asset.fallbackUrl}`);
+      }
       
       await this.updateUrlStatus(asset.id, 'fallbackStatus', 'invalid');
     }
 
-    // Return curated fallback instead of emergency backup
-    return asset.fallbackUrl || this.emergencyBackup;
+    // All URLs failed or were generic - trigger regeneration by returning null
+    return null;
   }
 
   /**
