@@ -243,6 +243,57 @@ export const memoryLikes = pgTable("memory_likes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Google Places Cache Tables - for authentic destination and restaurant data
+export const googlePlacesCache = pgTable("google_places_cache", {
+  id: serial("id").primaryKey(),
+  cityId: integer("city_id").notNull().references(() => cities.id),
+  placeId: text("place_id").notNull().unique(), // Google Places API place_id
+  name: text("name").notNull(),
+  entityType: text("entity_type").notNull(), // 'destination' or 'restaurant'
+  rating: real("rating"),
+  priceLevel: integer("price_level"), // 0-4 from Google
+  photoReference: text("photo_reference"), // Google photo reference
+  photoUrl: text("photo_url"), // Generated photo URL
+  address: text("address"),
+  website: text("website"),
+  phoneNumber: text("phone_number"),
+  businessStatus: text("business_status"), // OPERATIONAL, CLOSED_TEMPORARILY, etc
+  
+  // Metadata
+  types: jsonb("types").$type<string[]>().default([]).notNull(), // Google place types
+  geometry: jsonb("geometry").$type<{
+    lat: number;
+    lng: number;
+  }>().notNull(),
+  
+  // Cache management
+  lastFetched: timestamp("last_fetched").defaultNow().notNull(),
+  isStale: boolean("is_stale").default(false).notNull(),
+  fetchAttempts: integer("fetch_attempts").default(1).notNull(),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// City ingestion status - tracks which cities have been populated with Google Places data
+export const cityIngestionStatus = pgTable("city_ingestion_status", {
+  id: serial("id").primaryKey(),
+  cityId: integer("city_id").notNull().references(() => cities.id).unique(),
+  destinationsIngested: boolean("destinations_ingested").default(false).notNull(),
+  restaurantsIngested: boolean("restaurants_ingested").default(false).notNull(),
+  lastIngestedDestinations: timestamp("last_ingested_destinations"),
+  lastIngestedRestaurants: timestamp("last_ingested_restaurants"),
+  destinationCount: integer("destination_count").default(0).notNull(),
+  restaurantCount: integer("restaurant_count").default(0).notNull(),
+  
+  // Tracking for refresh policies
+  nextDestinationRefresh: timestamp("next_destination_refresh"),
+  nextRestaurantRefresh: timestamp("next_restaurant_refresh"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertCitySchema = createInsertSchema(cities).omit({ id: true });
 export const insertDestinationSchema = createInsertSchema(destinations).omit({ id: true });
@@ -257,6 +308,8 @@ export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id:
 export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertGooglePlacesCacheSchema = createInsertSchema(googlePlacesCache).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCityIngestionStatusSchema = createInsertSchema(cityIngestionStatus).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Replit Auth schemas
 export const insertUserSchema = createInsertSchema(users);
@@ -276,6 +329,8 @@ export type MemoryLike = typeof memoryLikes.$inferSelect;
 export type ImageAsset = typeof imageAssets.$inferSelect;
 export type TravelBooking = typeof travelBookings.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
+export type GooglePlacesCache = typeof googlePlacesCache.$inferSelect;
+export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
 
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
@@ -289,5 +344,7 @@ export type InsertMemoryComment = z.infer<typeof insertMemoryCommentSchema>;
 export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;
 export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
+export type InsertGooglePlacesCache = z.infer<typeof insertGooglePlacesCacheSchema>;
+export type InsertCityIngestionStatus = z.infer<typeof insertCityIngestionStatusSchema>;
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
