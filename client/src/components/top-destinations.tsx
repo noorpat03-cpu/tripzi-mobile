@@ -12,22 +12,22 @@ interface TopDestinationsProps {
   cityId: number;
 }
 
-// Contextual fallback images for different destination types
+// Contextual fallback images for different destination types - all unique, non-generic images
 const CONTEXTUAL_FALLBACKS = {
-  historic: 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
-  cultural: 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', 
-  religious: 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400',
-  monument: 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400',
-  tower: 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400',
-  landmark: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400',
-  observation: 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
-  museum: 'https://images.unsplash.com/photo-1594736797933-d0c2d17b1e06?w=600&h=400',
-  park: 'https://images.unsplash.com/photo-1570115449715-c52effe24e6f?w=600&h=400',
-  market: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400',
-  shopping: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400',
-  beach: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400',
-  modern: 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400',
-  generic: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400'
+  historic: 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', // Ancient ruins
+  cultural: 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', // Tokyo Tower specific
+  religious: 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400', // Temple architecture
+  monument: 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400', // Monument silhouette
+  tower: 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400', // Tower structure
+  landmark: 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400', // Unique landmark view
+  observation: 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Observation deck
+  museum: 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400', // Museum interior
+  park: 'https://images.unsplash.com/photo-1568254183919-78a4f43a2877?w=600&h=400', // Beautiful park scenery
+  market: 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400', // Market stalls
+  shopping: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400', // Shopping area
+  beach: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400', // Beach vista
+  modern: 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400', // Modern architecture
+  generic: 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400' // Travel concept
 };
 
 // Check if an image URL is a known generic placeholder

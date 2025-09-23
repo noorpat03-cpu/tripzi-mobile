@@ -11,19 +11,19 @@ interface RestaurantRecommendationsProps {
   cityId: number;
 }
 
-// Contextual fallback images for different restaurant types
+// Contextual fallback images for different restaurant types - all unique, non-generic images
 const RESTAURANT_FALLBACKS = {
-  japanese: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-  italian: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
-  chinese: 'https://images.unsplash.com/photo-1582731247741-b5e3007fce97?w=600&h=400',
-  french: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
-  mexican: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400',
-  indian: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
-  thai: 'https://images.unsplash.com/photo-1562565652-a0d8f0c59eb4?w=600&h=400',
-  mediterranean: 'https://images.unsplash.com/photo-1544467187-018d47e40078?w=600&h=400',
-  american: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600&h=400',
-  korean: 'https://images.unsplash.com/photo-1571067394207-b36ce2938e42?w=600&h=400',
-  generic: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400'
+  japanese: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Sushi
+  italian: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400', // Pasta
+  chinese: 'https://images.unsplash.com/photo-1582731247741-b5e3007fce97?w=600&h=400', // Ramen/Asian
+  french: 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400', // French cuisine
+  mexican: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400', // Tacos
+  indian: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400', // Indian curry
+  thai: 'https://images.unsplash.com/photo-1562565652-a0d8f0c59eb4?w=600&h=400', // Thai food
+  mediterranean: 'https://images.unsplash.com/photo-1544467187-018d47e40078?w=600&h=400', // Mediterranean
+  american: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600&h=400', // American food
+  korean: 'https://images.unsplash.com/photo-1571067394207-b36ce2938e42?w=600&h=400', // Korean BBQ
+  generic: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400' // Restaurant ambiance
 };
 
 // Check if an image URL is a known generic placeholder
