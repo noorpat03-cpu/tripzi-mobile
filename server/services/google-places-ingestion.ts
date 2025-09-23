@@ -67,6 +67,52 @@ export class GooglePlacesIngestionService {
   }
 
   /**
+   * Public method to ingest destinations for a specific city
+   */
+  async ingestDestinationsForCity(cityId: number, cityName: string): Promise<void> {
+    try {
+      console.log(`[PlacesIngestion] Ingesting destinations for ${cityName} (ID: ${cityId})`);
+      
+      // Get city data
+      const city = await db.select().from(cities).where(eq(cities.id, cityId)).limit(1);
+      if (!city.length) {
+        throw new Error(`City with ID ${cityId} not found`);
+      }
+      
+      await this.ingestDestinations(city[0]);
+      await this.updateDestinationIngestionStatus(cityId);
+      
+      console.log(`[PlacesIngestion] Successfully ingested destinations for ${cityName}`);
+    } catch (error) {
+      console.error(`[PlacesIngestion] Error ingesting destinations for ${cityName}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Public method to ingest restaurants for a specific city
+   */
+  async ingestRestaurantsForCity(cityId: number, cityName: string): Promise<void> {
+    try {
+      console.log(`[PlacesIngestion] Ingesting restaurants for ${cityName} (ID: ${cityId})`);
+      
+      // Get city data
+      const city = await db.select().from(cities).where(eq(cities.id, cityId)).limit(1);
+      if (!city.length) {
+        throw new Error(`City with ID ${cityId} not found`);
+      }
+      
+      await this.ingestRestaurants(city[0]);
+      await this.updateRestaurantIngestionStatus(cityId);
+      
+      console.log(`[PlacesIngestion] Successfully ingested restaurants for ${cityName}`);
+    } catch (error) {
+      console.error(`[PlacesIngestion] Error ingesting restaurants for ${cityName}:`, error);
+      throw error;
+    }
+  }
+
+  /**
    * Ingest top destinations for a city
    */
   private async ingestDestinations(city: any): Promise<void> {
