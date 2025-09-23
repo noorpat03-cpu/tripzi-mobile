@@ -349,6 +349,55 @@ export class EnhancedPOIImageService {
         'dr. bhau daji lad museum': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
         'dr bhau daji lad museum': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
         
+        // Additional Museums and Cultural Centers
+        'best museum': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&h=400', // Electrical museum building
+        'best museum mumbai': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&h=400',
+        'nehru science centre': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&h=400', // Science museum
+        'nehru science centre mumbai': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&h=400',
+        'national museum of indian cinema': 'https://images.unsplash.com/photo-1489599904261-9b407593f2b9?w=600&h=400', // Cinema museum
+        'national museum of indian cinema mumbai': 'https://images.unsplash.com/photo-1489599904261-9b407593f2b9?w=600&h=400',
+        'mani bhavan': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400', // Gandhi house museum
+        'mani bhavan mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
+        'rbi monetary museum': 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&h=400', // Banking museum
+        'rbi monetary museum mumbai': 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&h=400',
+        'archdiocesan heritage museum': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400', // Christian heritage
+        'archdiocesan heritage museum mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
+        'csmvs children\'s museum': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400', // Children's museum
+        'csmvs children\'s museum mumbai': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
+        
+        // Parks and Gardens  
+        'chhatrapati shivaji maharaj park': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400', // Urban park
+        'chhatrapati shivaji maharaj park mumbai': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400',
+        'maharashtra nature park': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400', // Nature park
+        'maharashtra nature park mumbai': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400',
+        'sasuri aden park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400', // Garden park
+        'sasuri aden park mumbai': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
+        'p. jawaharlal nehru park': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400', // Urban green space
+        'p. jawaharlal nehru park mumbai': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400',
+        'jawaharlal nehru park': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400',
+        'brihanmumbai mahanagar palika garden': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=400', // Municipal garden
+        'brihanmumbai mahanagar palika garden mumbai': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=400',
+        'play area': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Children's playground
+        'play area mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400',
+        'muktadevi manoranjan udyan': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600&h=400', // Entertainment garden
+        'muktadevi manoranjan udyan mumbai': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600&h=400',
+        'rajmata ahilyabai holkar udyan': 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=600&h=400', // Garden park
+        'rajmata ahilyabai holkar udyan mumbai': 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=600&h=400',
+        'maharashtra cricket association': 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=600&h=400', // Cricket stadium
+        'maharashtra cricket association mumbai': 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=600&h=400',
+        'mahatma gandhi udyan': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400', // Gandhi garden
+        'mahatma gandhi udyan mumbai': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400',
+        'kurla east': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400', // Urban area
+        'kurla east mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400',
+        'rink football ground': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&h=400', // Football field
+        'rink football ground mumbai': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&h=400',
+        'fountain garden': 'https://images.unsplash.com/photo-1461988320302-91bde64fc8e4?w=600&h=400', // Garden with fountain
+        'fountain garden mumbai': 'https://images.unsplash.com/photo-1461988320302-91bde64fc8e4?w=600&h=400',
+        'maasaheb meenatai thackarey botanical garden': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400', // Botanical garden
+        'maasaheb meenatai thackarey botanical garden mumbai': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
+        'bandra kurla complex': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400', // Business district
+        'bandra kurla complex mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400',
+        
         // Mumbai Restaurants - Authentic Images Based on Web Research (Exact Name Matches)
         'o pedro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Goan restaurant interior
         'yauatcha': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Dim sum restaurant
@@ -375,6 +424,37 @@ export class EnhancedPOIImageService {
         'metro mumbai': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400', // Modern metro restaurant
         'sequel mumbai': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400', // Upscale restaurant
         'cincin mumbai': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=400', // Italian restaurant interior
+        
+        // Fast Food and Chain Restaurants - Unique Images
+        'mcdonalds': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400', // McDonald's burger meal
+        'mcdonald\'s': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400',
+        'mcdonalds mumbai': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400',
+        'mcdonald\'s mumbai': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400',
+        'dominos': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400', // Pizza close-up
+        'domino\'s': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400', 
+        'dominos mumbai': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400',
+        'domino\'s mumbai': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400',
+        'burger king': 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=600&h=400', // Burger restaurant
+        'burger king mumbai': 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=600&h=400',
+        'wok express': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Asian wok cooking
+        'wok express mumbai': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+        'la pinoz\'s pizza': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400', // Pizza restaurant 
+        'la pinoz pizza mumbai': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400',
+        
+        // Local Mumbai Food Places - Unique Images
+        'raja ( southindian fast food )': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400', // South Indian food
+        'raja southindian fast food': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400',
+        'raja mumbai': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400',
+        'sanjay vada pav': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400', // Street food vada pav
+        'sanjay vada pav mumbai': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400',
+        'jhama sweets': 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=600&h=400', // Indian sweets shop
+        'jhama sweets mumbai': 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=600&h=400',
+        'sadakchaap': 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&h=400', // Street food stall
+        'sadakchaap mumbai': 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&h=400',
+        'what the fries': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=600&h=400', // Fries restaurant
+        'what the fries mumbai': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=600&h=400',
+        'manohar sweets': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&h=400', // Traditional sweets shop
+        'manohar sweets mumbai': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&h=400',
         
         // Restaurant Type Matching
         'mumbai indian restaurant': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400',
