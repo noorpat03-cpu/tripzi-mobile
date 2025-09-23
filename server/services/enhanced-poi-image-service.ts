@@ -35,15 +35,22 @@ export class EnhancedPOIImageService {
   // Google Images search patterns optimized for POIs
   private readonly googleImagePatterns = {
     destination: (name: string, city: string) => [
-      `"${name}" ${city} official site:wikipedia.org`,
-      `"${name}" ${city} landmark architecture`,
-      `${name} ${city} tourism official`,
-      `"${name}" exterior facade ${city}`
+      // Broader, more flexible patterns for better Unsplash matches
+      `${name.split(' ')[0]} ${city} landmark`,
+      `${city} famous places tourism`,
+      `${name} architecture building`,
+      `${city} attractions monuments`,
+      `historic places ${city}`,
+      `tourist destination ${city}`
     ],
     restaurant: (name: string, city: string) => [
-      `"${name}" restaurant ${city} interior`,
-      `"${name}" ${city} dining ambiance`,
-      `${name} ${city} restaurant exterior`
+      // More general patterns that work better with Unsplash
+      `${city} restaurant interior fine dining`,
+      `${city} local cuisine food culture`,
+      `restaurant ${city} authentic dining`,
+      `${city} food scene culinary`,
+      `traditional restaurant interior design`,
+      `modern restaurant ambiance ${city}`
     ]
   };
 
