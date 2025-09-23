@@ -2,6 +2,7 @@ import { db } from "../db";
 import { imageAssets, insertImageAssetSchema, ImageAsset } from "../../shared/schema";
 import { eq, and, lt, sql } from "drizzle-orm";
 import { z } from "zod";
+import { enhancedPOIImageService } from "./enhanced-poi-image-service";
 
 type InsertImageAsset = z.infer<typeof insertImageAssetSchema>;
 
@@ -73,6 +74,7 @@ export class BulletproofImageManager {
 
   /**
    * Get bulletproof image URL - NEVER returns a broken image
+   * Now uses enhanced POI image service for authentic images
    */
   async getBulletproofImage(
     entityType: 'destination' | 'restaurant' | 'city',
@@ -80,9 +82,19 @@ export class BulletproofImageManager {
     entityName: string,
     cityName: string,
     category?: string,
-    searchQuery?: string
+    searchQuery?: string,
+    officialWebsite?: string
   ): Promise<string> {
     try {
+      // NEW: Use Enhanced POI Image Service for authentic images
+      if (entityType === 'destination' || entityType === 'restaurant') {
+        console.log(`[BulletproofImage] Using enhanced POI service for ${entityName}`);
+        return await enhancedPOIImageService.getAuthenticPOIImage(
+          entityType, entityId, entityName, cityName, category, officialWebsite
+        );
+      }
+
+      // Legacy path for cities and other entities
       // Step 1: Try existing cached/validated image
       const cached = await this.getCachedImage(entityType, entityId);
       if (cached) {
