@@ -58,6 +58,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   app.use('/icons', express.static(path.resolve(import.meta.dirname, '..', 'client', 'public', 'icons')));
+  
+  // Serve cached images from the image proxy
+  app.use('/cached-images', express.static(path.resolve(import.meta.dirname, '..', 'cached_images')));
 
   // SEO Files
   app.get('/robots.txt', (req, res) => {

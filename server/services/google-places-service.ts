@@ -61,7 +61,7 @@ export class GooglePlacesService {
   /**
    * Get photo URL from Google Places photo reference
    */
-  private getPhotoUrl(photoReference: string, maxWidth = 600): string {
+  public getPhotoUrl(photoReference: string, maxWidth = 600): string {
     return `${this.baseUrl}/photo?maxwidth=${maxWidth}&photo_reference=${photoReference}&key=${this.apiKey}`;
   }
 
