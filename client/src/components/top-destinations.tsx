@@ -32,10 +32,16 @@ const CONTEXTUAL_FALLBACKS = {
 
 // Check if an image URL is a known generic placeholder
 function isGenericUrl(url: string): boolean {
-  return url.includes('photo-1488646953014-85cb44e25828') || 
-         url.includes('unsplash.com/photo-1488646953014-85cb44e25828') ||
-         url.includes('photo-1566073771259-6a8506099945') || 
-         url.includes('unsplash.com/photo-1566073771259-6a8506099945');
+  const genericPatterns = [
+    'photo-1488646953014-85cb44e25828', // Travel/notebook image
+    'photo-1566073771259-6a8506099945', // Generic landmark image  
+    'photo-1544160758-d9b18fb1df7c',   // Generic food image
+    'photo-1555396273-367ea4eb4db5',   // Generic restaurant image
+    'photo-1594736797933-d0c2d17b1e06', // Generic museum image
+    'photo-1570115449715-c52effe24e6f'  // Generic park image
+  ];
+  
+  return genericPatterns.some(pattern => url.includes(pattern));
 }
 
 // Generate deterministic fallback image based on destination category and name
