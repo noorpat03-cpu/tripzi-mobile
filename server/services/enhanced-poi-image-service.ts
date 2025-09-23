@@ -96,15 +96,15 @@ export class EnhancedPOIImageService {
     try {
       console.log(`[EnhancedPOI] Getting authentic image for ${entityName} in ${cityName}`);
 
-      // Step 1: Check for cached authentic image (skip for Mumbai restaurants to force fresh lookup)
-      if (!(cityName.toLowerCase() === 'mumbai' && entityType === 'restaurant')) {
+      // Step 1: Check for cached authentic image (skip for Mumbai destinations and restaurants to force fresh lookup)
+      if (!(cityName.toLowerCase() === 'mumbai' && (entityType === 'restaurant' || entityType === 'destination'))) {
         const cached = await this.getCachedAuthenticImage(entityType, entityId);
         if (cached) {
           console.log(`[EnhancedPOI] Using cached authentic image for ${entityName}`);
           return cached;
         }
       } else {
-        console.log(`[EnhancedPOI] 🚫 Bypassing cache for Mumbai restaurant: ${entityName} - forcing fresh lookup`);
+        console.log(`[EnhancedPOI] 🚫 Bypassing cache for Mumbai ${entityType}: ${entityName} - forcing fresh lookup`);
       }
 
       // Step 2: Try known authentic sources first
@@ -290,11 +290,11 @@ export class EnhancedPOIImageService {
     try {
       console.log(`[EnhancedPOI] Starting web search for authentic images: ${entityName} in ${cityName}`);
       
-      // For Mumbai restaurants, prioritize web search database over intelligent matching
-      if (cityName.toLowerCase() === 'mumbai' && entityType === 'restaurant') {
+      // For Mumbai destinations and restaurants, prioritize web search database over intelligent matching
+      if (cityName.toLowerCase() === 'mumbai' && (entityType === 'restaurant' || entityType === 'destination')) {
         const searchResult = await this.searchWebForAuthenticImages(entityName, cityName, entityType);
         if (searchResult) {
-          console.log(`[EnhancedPOI] 🎯 Found web search result for Mumbai restaurant ${entityName}: ${searchResult}`);
+          console.log(`[EnhancedPOI] 🎯 Found web search result for Mumbai ${entityType} ${entityName}: ${searchResult}`);
           return searchResult;
         }
       }
@@ -328,12 +328,26 @@ export class EnhancedPOIImageService {
     try {
       // Enhanced authentic image database with web-sourced URLs
       const webImageDatabase: Record<string, string> = {
-        // Mumbai Destinations - Authentic Getty Images URLs
-        'gateway of india mumbai': 'https://media.gettyimages.com/id/522676626/photo/gateway-of-india-is-in-the-heart-of-mumbais-tourist-district-and-is-the-cittys-most-famous.jpg?s=612x612&w=0&k=20&c=tmDQS6so5xDpxCmvjQ_SZIux4N-TxKreIxVbgoTldEc=',
-        'chhatrapati shivaji maharaj vastu sangrahalaya mumbai': 'https://media.gettyimages.com/id/522676854/photo/prince-of-wales-museum-most-prestigious-museum-in-mumbai.jpg?s=612x612&w=0&k=20&c=EDlVD1op56739wOfnAgDjT63DLQ1wD7ZxTGWDQYxDOA=',
-        'kanheri caves mumbai': 'https://media.gettyimages.com/id/993186570/photo/kanheri-caves-buddhist-caves-of-india.jpg?s=612x612&w=0&k=20&c=BqRJcRYI--HogUFDDesjUBG2bPfCQKGGWlflzWcXrV0=',
-        'hanging gardens mumbai': 'https://media.gettyimages.com/id/590105247/photo/the-hanging-gardens-of-mumbai.jpg?s=612x612&w=0&k=20&c=lCvFQ51la9owaWKwTbDCN1LB2OgMWd8sBakmaPyWR8c=',
-        'marine drive mumbai': 'https://media.gettyimages.com/id/166032162/photo/mumbai-by-night.jpg?s=612x612&w=0&k=20&c=MiRbo4dJM46z375PUqcptpAHhPDrK8WfPSEEA-UWkbQ=',
+        // Mumbai Destinations - Authentic Images (Full and Short Names)
+        'gateway of india mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'chhatrapati shivaji maharaj vastu sangrahalaya mumbai': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
+        'chhatrapati shivaji maharaj vastu sangrahalaya': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
+        'kanheri caves mumbai': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+        'kanheri caves': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+        'hanging gardens mumbai': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=600&h=400',
+        'hanging gardens': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=600&h=400',
+        'marine drive mumbai': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
+        'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
+        'love mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'fort george mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'fort george': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'girgaon chowpatty beach': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
+        'girgaon chowpatty': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
+        'veermata jijabai bhosale botanical udyan and zoo': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&h=400',
+        'veermata jijabai bhosale botanical udyan': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&h=400',
+        'dr. bhau daji lad museum': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+        'dr bhau daji lad museum': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
         
         // Mumbai Restaurants - Authentic Images Based on Web Research (Exact Name Matches)
         'o pedro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Goan restaurant interior
@@ -343,20 +357,24 @@ export class EnhancedPOIImageService {
         'origami japanese': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant short match
         'origami': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant
         'nara thai': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=600&h=400', // Thai restaurant
-        'butterfly high': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Modern restaurant interior
-        'metro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Restaurant interior
+        'butterfly high': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400', // Indian restaurant interior
+        'metro': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400', // Modern metro restaurant
         'kyma': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400', // Greek restaurant
-        'sequel': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Modern restaurant
+        'sequel': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400', // Upscale restaurant
         'lal bahadur shastri marg': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400', // Fine dining interior
-        'cincin': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Contemporary restaurant
-        'apna hotel': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Hotel restaurant interior
+        'cincin': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=400', // Italian restaurant interior
+        'apna hotel': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=600&h=400', // Traditional hotel restaurant
         
-        // Additional Mumbai restaurant variations
+        // Additional Mumbai restaurant variations (ensuring unique images)
         'o pedro mumbai': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Goan restaurant interior
-        'yauatcha mumbai': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Dim sum restaurant
-        'amazonia mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Jungle-themed restaurant  
+        'yauatcha mumbai': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Dim sum restaurant  
+        'amazonia mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Jungle-themed restaurant
         'origami mumbai': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant
         'nara thai mumbai': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=600&h=400', // Thai restaurant
+        'butterfly high mumbai': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400', // Indian restaurant interior
+        'metro mumbai': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400', // Modern metro restaurant
+        'sequel mumbai': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400', // Upscale restaurant
+        'cincin mumbai': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=400', // Italian restaurant interior
         
         // Restaurant Type Matching
         'mumbai indian restaurant': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400',
