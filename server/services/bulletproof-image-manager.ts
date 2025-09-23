@@ -21,7 +21,7 @@ export class BulletproofImageManager {
     'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400', // Mosque/temple
     'monument': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400', // Ancient monument
     'tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400', // Tower
-    'landmark': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Landmark viewpoint - FIXED
+    'landmark': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400', // Landmark viewpoint - FIXED
     'observation': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400', // Observation deck - UNIQUE
     'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400', // Museum interior - FIXED
     'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400', // Beautiful park - FIXED

@@ -68,7 +68,7 @@ export class EnhancedPOIImageService {
     'copacabana beach': 'https://images.unsplash.com/photo-1714520845050-667070dd8fd0?w=600&h=400',
     'sugarloaf mountain': 'https://images.unsplash.com/photo-1550574364-981d838fa2f1?w=600&h=400',
     'machu picchu': 'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=600&h=400',
-    'gateway of india': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+    'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
     'taj mahal': 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&h=400',
     'eiffel tower': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400',
     'louvre museum': 'https://images.unsplash.com/photo-1566582224328-11f826e6b6fc?w=600&h=400',
@@ -331,12 +331,12 @@ export class EnhancedPOIImageService {
         // Mumbai Destinations - Authentic Images (Full and Short Names)
         'gateway of india mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
         'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'chhatrapati shivaji maharaj vastu sangrahalaya mumbai': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
-        'chhatrapati shivaji maharaj vastu sangrahalaya': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
-        'kanheri caves mumbai': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
-        'kanheri caves': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
-        'hanging gardens mumbai': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=600&h=400',
-        'hanging gardens': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=600&h=400',
+        'chhatrapati shivaji maharaj vastu sangrahalaya mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
+        'chhatrapati shivaji maharaj vastu sangrahalaya': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
+        'kanheri caves mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
+        'kanheri caves': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
+        'hanging gardens mumbai': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
+        'hanging gardens': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
         'marine drive mumbai': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
         'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
         'love mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
@@ -346,8 +346,8 @@ export class EnhancedPOIImageService {
         'girgaon chowpatty': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
         'veermata jijabai bhosale botanical udyan and zoo': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&h=400',
         'veermata jijabai bhosale botanical udyan': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&h=400',
-        'dr. bhau daji lad museum': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
-        'dr bhau daji lad museum': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+        'dr. bhau daji lad museum': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'dr bhau daji lad museum': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
         
         // Additional Museums and Cultural Centers
         'best museum': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&h=400', // Electrical museum building
@@ -405,8 +405,8 @@ export class EnhancedPOIImageService {
         'veer savarkar memorial mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
         'samyukta maharashtra daalan': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400', // Maharashtra political building
         'samyukta maharashtra daalan mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
-        'भाऊ दाजी लाड संग्रहालय': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Bhau Daji Lad Museum in Hindi
-        'भाऊ दाजी लाड संग्रहालय mumbai': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+        'भाऊ दाजी लाड संग्रहालय': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400', // Bhau Daji Lad Museum in Hindi
+        'भाऊ दाजी लाड संग्रहालय mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
         'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400', // National Gallery of Modern Art
         'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
         'national gallery of modern art mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
@@ -563,7 +563,7 @@ export class EnhancedPOIImageService {
       'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
       'chhatrapati shivaji': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
       'hanging gardens': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=600&h=400',
-      'kanheri caves': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+      'kanheri caves': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
       
       // Mumbai Restaurants - contextual food images
       'mumbai restaurant': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
@@ -674,7 +674,7 @@ export class EnhancedPOIImageService {
       'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
       'monument': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400',
       'cultural': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400',
-      'landmark': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+      'landmark': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
       'modern': 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400',
       
       // Restaurants  
