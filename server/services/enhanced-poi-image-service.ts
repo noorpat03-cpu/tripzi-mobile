@@ -398,6 +398,20 @@ export class EnhancedPOIImageService {
         'bandra kurla complex': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400', // Business district
         'bandra kurla complex mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400',
         
+        // Missing Hindi/Marathi destination names causing brown placeholders
+        'वीर सावरकर स्मारक': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400', // Veer Savarkar Memorial
+        'वीर सावरकर स्मारक mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
+        'veer savarkar memorial': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
+        'veer savarkar memorial mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
+        'samyukta maharashtra daalan': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400', // Maharashtra political building
+        'samyukta maharashtra daalan mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
+        'भाऊ दाजी लाड संग्रहालय': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Bhau Daji Lad Museum in Hindi
+        'भाऊ दाजी लाड संग्रहालय mumbai': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400',
+        'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400', // National Gallery of Modern Art
+        'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
+        'national gallery of modern art mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
+        'national gallery of modern art': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
+        
         // Mumbai Restaurants - Authentic Images Based on Web Research (Exact Name Matches)
         'o pedro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Goan restaurant interior
         'yauatcha': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Dim sum restaurant
