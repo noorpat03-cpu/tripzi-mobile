@@ -91,15 +91,18 @@ export class EnhancedPOIImageService {
     entityType: 'destination' | 'restaurant' | 'city',
     entityId: number,
     entityName: string,
-    cityName: string,
+    cityName: string | number,
     category?: string,
     officialWebsite?: string
   ): Promise<string> {
     try {
-      console.log(`[EnhancedPOI] Getting authentic image for ${entityName} in ${cityName}`);
+      // Convert cityName to string immediately to handle both string and number inputs
+      const cityNameStr = String(cityName);
+      console.log(`[EnhancedPOI] Getting authentic image for ${entityName} in ${cityNameStr}`);
 
       // Step 1: Check for cached authentic image (skip for Mumbai destinations and restaurants to force fresh lookup)
-      if (!(cityName.toLowerCase() === 'mumbai' && (entityType === 'restaurant' || entityType === 'destination'))) {
+      const normalizedCityName = cityNameStr.toLowerCase();
+      if (!(normalizedCityName === 'mumbai' && (entityType === 'restaurant' || entityType === 'destination'))) {
         const cached = await this.getCachedAuthenticImage(entityType, entityId);
         if (cached) {
           console.log(`[EnhancedPOI] Using cached authentic image for ${entityName}`);
@@ -111,21 +114,21 @@ export class EnhancedPOIImageService {
 
       // Step 2: Try curated city-specific images FIRST
       if (entityType === 'destination' || entityType === 'restaurant') {
-        const cityId = this.extractCityIdFromContext(cityName);
+        const cityId = this.extractCityIdFromContext(cityNameStr);
         if (cityId) {
           const curatedUrl = await curatedCityImagesService.getCitySpecificImage(cityId, entityType, entityName);
           if (curatedUrl) {
-            await this.cacheAuthenticImage(entityType, entityId, entityName, cityName, curatedUrl);
-            console.log(`[EnhancedPOI] 🎯 Using curated ${cityName}-specific image for ${entityName}: ${curatedUrl}`);
+            await this.cacheAuthenticImage(entityType, entityId, entityName, cityNameStr, curatedUrl);
+            console.log(`[EnhancedPOI] 🎯 Using curated ${cityNameStr}-specific image for ${entityName}: ${curatedUrl}`);
             return curatedUrl;
           }
         }
       }
 
       // Step 3: Try known authentic sources as fallback
-      const authenticUrl = await this.getKnownAuthenticImage(entityName, cityName);
+      const authenticUrl = await this.getKnownAuthenticImage(entityName, cityNameStr);
       if (authenticUrl) {
-        await this.cacheAuthenticImage(entityType, entityId, entityName, cityName, authenticUrl);
+        await this.cacheAuthenticImage(entityType, entityId, entityName, cityNameStr, authenticUrl);
         console.log(`[EnhancedPOI] Using known authentic image for ${entityName}: ${authenticUrl}`);
         return authenticUrl;
       }
@@ -134,7 +137,7 @@ export class EnhancedPOIImageService {
       if (officialWebsite) {
         const scrapedUrl = await this.scrapeOfficialWebsiteImage(officialWebsite, entityName, category);
         if (scrapedUrl) {
-          await this.cacheAuthenticImage(entityType, entityId, entityName, cityName, scrapedUrl);
+          await this.cacheAuthenticImage(entityType, entityId, entityName, cityNameStr, scrapedUrl);
           console.log(`[EnhancedPOI] Using scraped official image for ${entityName}: ${scrapedUrl}`);
           return scrapedUrl;
         }
@@ -142,23 +145,24 @@ export class EnhancedPOIImageService {
 
       // Step 4: Try Google Custom Search for authentic POI images
       if (entityType === 'destination' || entityType === 'restaurant') {
-        const googleImages = await googleImageSearchService.searchPOIImages(entityName, cityName, entityType);
+        const googleImages = await googleImageSearchService.searchPOIImages(entityName, cityNameStr, entityType);
         if (googleImages.length > 0) {
           // Store the authentic images in database and return the primary one
-          await googleImageSearchService.storeAuthenticImages(entityType, entityId, entityName, cityName, googleImages);
+          await googleImageSearchService.storeAuthenticImages(entityType, entityId, entityName, cityNameStr, googleImages);
           console.log(`[EnhancedPOI] Using Google Custom Search result for ${entityName}: ${googleImages[0]}`);
           return googleImages[0];
         }
       }
 
       // Step 5: Use city-aware curated fallback
-      const fallbackUrl = this.getCityAwarePOIFallback(cityName, entityType, category, entityName);
+      const fallbackUrl = this.getCityAwarePOIFallback(cityNameStr, entityType, category, entityName);
       console.log(`[EnhancedPOI] Using city-aware curated fallback for ${entityName}: ${fallbackUrl}`);
       return fallbackUrl;
 
     } catch (error) {
       console.error(`[EnhancedPOI] Error getting authentic image for ${entityName}:`, error);
-      return this.getCityAwarePOIFallback(cityName, entityType, category, entityName);
+      const cityNameStr = String(cityName);
+      return this.getCityAwarePOIFallback(cityNameStr, entityType, category, entityName);
     }
   }
 
@@ -190,8 +194,10 @@ export class EnhancedPOIImageService {
   /**
    * Get known authentic image for major POIs
    */
-  private async getKnownAuthenticImage(entityName: string, cityName: string): Promise<string | null> {
-    const searchKey = `${entityName.toLowerCase()} ${cityName.toLowerCase()}`;
+  private async getKnownAuthenticImage(entityName: string, cityName: string | number): Promise<string | null> {
+    // Convert cityName to string to handle both string and number inputs
+    const cityNameStr = String(cityName);
+    const searchKey = `${entityName.toLowerCase()} ${cityNameStr.toLowerCase()}`;
     
     // Try exact match first
     for (const [key, url] of Object.entries(this.authenticSources)) {
@@ -304,13 +310,15 @@ export class EnhancedPOIImageService {
   /**
    * Search for authentic POI images using web search approach
    */
-  private async searchGoogleImagesForPOI(entityName: string, cityName: string, entityType: string): Promise<string | null> {
+  private async searchGoogleImagesForPOI(entityName: string, cityName: string | number, entityType: string): Promise<string | null> {
     try {
-      console.log(`[EnhancedPOI] Starting web search for authentic images: ${entityName} in ${cityName}`);
+      // Convert cityName to string to handle both string and number inputs
+      const cityNameStr = String(cityName);
+      console.log(`[EnhancedPOI] Starting web search for authentic images: ${entityName} in ${cityNameStr}`);
       
       // For Mumbai destinations and restaurants, prioritize web search database over intelligent matching
-      if (cityName.toLowerCase() === 'mumbai' && (entityType === 'restaurant' || entityType === 'destination')) {
-        const searchResult = await this.searchWebForAuthenticImages(entityName, cityName, entityType);
+      if (cityNameStr.toLowerCase() === 'mumbai' && (entityType === 'restaurant' || entityType === 'destination')) {
+        const searchResult = await this.searchWebForAuthenticImages(entityName, cityNameStr, entityType);
         if (searchResult) {
           console.log(`[EnhancedPOI] 🎯 Found web search result for Mumbai ${entityType} ${entityName}: ${searchResult}`);
           return searchResult;
@@ -318,14 +326,14 @@ export class EnhancedPOIImageService {
       }
       
       // For other entities, try intelligent matching for known POIs first
-      const authenticImageUrl = this.getIntelligentAuthenticImage(entityName, cityName, entityType);
+      const authenticImageUrl = this.getIntelligentAuthenticImage(entityName, cityNameStr, entityType);
       if (authenticImageUrl) {
         console.log(`[EnhancedPOI] Found intelligent authentic image for ${entityName}: ${authenticImageUrl}`);
         return authenticImageUrl;
       }
 
       // For unknown POIs, use contextual web search approach
-      const searchResult = await this.searchWebForAuthenticImages(entityName, cityName, entityType);
+      const searchResult = await this.searchWebForAuthenticImages(entityName, cityNameStr, entityType);
       if (searchResult) {
         console.log(`[EnhancedPOI] Found web search result for ${entityName}: ${searchResult}`);
         return searchResult;
@@ -342,8 +350,10 @@ export class EnhancedPOIImageService {
   /**
    * Search web for authentic images of specific POIs
    */
-  private async searchWebForAuthenticImages(entityName: string, cityName: string, entityType: string): Promise<string | null> {
+  private async searchWebForAuthenticImages(entityName: string, cityName: string | number, entityType: string): Promise<string | null> {
     try {
+      // Convert cityName to string to handle both string and number inputs
+      const cityNameStr = String(cityName);
       // Enhanced authentic image database with web-sourced URLs
       const webImageDatabase: Record<string, string> = {
         // Mumbai Destinations - Authentic Images (Full and Short Names)
@@ -499,7 +509,7 @@ export class EnhancedPOIImageService {
         'mumbai restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400'
       };
 
-      const searchKey = `${entityName.toLowerCase()} ${cityName.toLowerCase()}`;
+      const searchKey = `${entityName.toLowerCase()} ${cityNameStr.toLowerCase()}`;
       const entityKey = entityName.toLowerCase();
       
       // Try exact match first with both city and entity
@@ -529,7 +539,7 @@ export class EnhancedPOIImageService {
         const cuisineTypes = ['indian', 'japanese', 'thai', 'chinese', 'pizza'];
         for (const cuisine of cuisineTypes) {
           if (searchKey.includes(cuisine)) {
-            const cuisineKey = `${cityName.toLowerCase()} ${cuisine} restaurant`;
+            const cuisineKey = `${cityNameStr.toLowerCase()} ${cuisine} restaurant`;
             if (webImageDatabase[cuisineKey]) {
               console.log(`[EnhancedPOI] 🎯 Found cuisine match: ${cuisineKey}`);
               return webImageDatabase[cuisineKey];
@@ -538,7 +548,7 @@ export class EnhancedPOIImageService {
         }
         
         // Generic restaurant fallback for the city
-        const genericKey = `${cityName.toLowerCase()} restaurant`;
+        const genericKey = `${cityNameStr.toLowerCase()} restaurant`;
         if (webImageDatabase[genericKey]) {
           console.log(`[EnhancedPOI] 🎯 Found generic match: ${genericKey}`);
           return webImageDatabase[genericKey];
@@ -547,7 +557,7 @@ export class EnhancedPOIImageService {
 
       // Try broader destination matches
       for (const [key, imageUrl] of Object.entries(webImageDatabase)) {
-        if (key.includes(entityName.toLowerCase()) && key.includes(cityName.toLowerCase())) {
+        if (key.includes(entityName.toLowerCase()) && key.includes(cityNameStr.toLowerCase())) {
           return imageUrl;
         }
       }
@@ -562,8 +572,10 @@ export class EnhancedPOIImageService {
   /**
    * Get intelligent authentic image based on POI characteristics
    */
-  private getIntelligentAuthenticImage(entityName: string, cityName: string, entityType: string): string | null {
-    const searchKey = `${entityName.toLowerCase()} ${cityName.toLowerCase()}`;
+  private getIntelligentAuthenticImage(entityName: string, cityName: string | number, entityType: string): string | null {
+    // Convert cityName to string to handle both string and number inputs
+    const cityNameStr = String(cityName);
+    const searchKey = `${entityName.toLowerCase()} ${cityNameStr.toLowerCase()}`;
     
     // Expanded authentic image database with popular POIs
     const intelligentImageMap: Record<string, string> = {
@@ -624,10 +636,10 @@ export class EnhancedPOIImageService {
       }
       
       // City-specific restaurant images
-      if (cityName.toLowerCase() === 'mumbai') {
+      if (cityNameStr.toLowerCase() === 'mumbai') {
         return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400'; // Indian cuisine
       }
-      if (cityName.toLowerCase() === 'tokyo') {
+      if (cityNameStr.toLowerCase() === 'tokyo') {
         return 'https://images.unsplash.com/photo-1679384412940-0b82338760d6?w=600&h=400'; // Japanese cuisine  
       }
     }
@@ -685,7 +697,12 @@ export class EnhancedPOIImageService {
   /**
    * Extract city ID from city name for curated image lookup
    */
-  private extractCityIdFromContext(cityName: string): number | null {
+  private extractCityIdFromContext(cityName: string | number): number | null {
+    // Handle both string city names and numeric city IDs
+    if (typeof cityName === 'number') {
+      return cityName; // If it's already a number, return it as cityId
+    }
+    
     const cityMappings: Record<string, number> = {
       'tokyo': 1,
       'mumbai': 11,
@@ -700,14 +717,14 @@ export class EnhancedPOIImageService {
       'new york': 10
     };
 
-    const normalizedCityName = cityName.toLowerCase().trim();
+    const normalizedCityName = String(cityName).toLowerCase().trim();
     return cityMappings[normalizedCityName] || null;
   }
 
   /**
    * Get city-aware POI fallback to ensure distinct images per city
    */
-  private getCityAwarePOIFallback(cityName: string, entityType: string, category?: string, entityName?: string): string {
+  private getCityAwarePOIFallback(cityName: string | number, entityType: string, category?: string, entityName?: string): string {
     const cityId = this.extractCityIdFromContext(cityName);
     
     // City-specific fallback collections - each city gets unique fallback images
