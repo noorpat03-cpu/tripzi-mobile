@@ -40,6 +40,8 @@ import { seoAutomation } from "./seo-automation";
 import { socialProfiling } from "./social-profiling";
 import { sendMarketingPlanEmail, sendDailyMarketingProgress, getCurrentMarketingProgress } from "./marketing-email-service";
 import { bulletproofImageManager } from "./services/bulletproof-image-manager";
+import { googleImageSearchService } from "./services/google-image-search-service";
+import { curatedCityImagesService } from "./services/curated-city-images-service";
 
 import express from "express";
 import path from "path";
@@ -404,6 +406,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Restaurants API error:', error);
       // Return empty array instead of error object to prevent frontend crashes
       res.json([]);
+    }
+  });
+
+  // Authentic Image Population Routes
+  app.post('/api/images/populate/destinations/:cityId', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      console.log(`[ImagePopulation] Starting authentic image population for city ${cityId} destinations`);
+      
+      await googleImageSearchService.populateCityDestinations(cityId);
+      
+      res.json({
+        success: true,
+        message: `Successfully populated authentic images for city ${cityId} destinations`
+      });
+    } catch (error) {
+      console.error('[ImagePopulation] Error populating destination images:', error);
+      res.status(500).json({ error: 'Failed to populate authentic destination images' });
+    }
+  });
+
+  app.post('/api/images/populate/restaurants/:cityId', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      console.log(`[ImagePopulation] Starting authentic image population for city ${cityId} restaurants`);
+      
+      await googleImageSearchService.populateCityRestaurants(cityId);
+      
+      res.json({
+        success: true,
+        message: `Successfully populated authentic images for city ${cityId} restaurants`
+      });
+    } catch (error) {
+      console.error('[ImagePopulation] Error populating restaurant images:', error);
+      res.status(500).json({ error: 'Failed to populate authentic restaurant images' });
+    }
+  });
+
+  // Curated City-Specific Image Population (Priority Route)
+  app.post('/api/images/curated/city/:cityId', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      console.log(`[CuratedImagePopulation] Starting curated city-specific image population for city ${cityId}`);
+      
+      await curatedCityImagesService.populateAuthenticImagesForCity(cityId);
+      
+      const availableCities = curatedCityImagesService.getAvailableCities();
+      const cityInfo = availableCities.find(c => c.cityId === cityId);
+      const cityName = cityInfo?.cityName || `City ${cityId}`;
+      
+      res.json({
+        success: true,
+        message: `Successfully populated curated authentic images for ${cityName}`,
+        cityId: cityId,
+        cityName: cityName,
+        method: 'curated_city_specific'
+      });
+    } catch (error) {
+      console.error('[CuratedImagePopulation] Error populating curated city images:', error);
+      res.status(500).json({ error: 'Failed to populate curated authentic city images' });
+    }
+  });
+
+  // Convenience route to populate both destinations and restaurants for a city (Google API - fallback)
+  app.post('/api/images/populate/city/:cityId', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      console.log(`[ImagePopulation] Starting complete authentic image population for city ${cityId}`);
+      
+      // Get city info
+      const city = await storage.getCityById(cityId);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      
+      console.log(`[ImagePopulation] Populating authentic images for ${city.name}...`);
+      
+      // Populate destinations first
+      await googleImageSearchService.populateCityDestinations(cityId);
+      
+      // Then populate restaurants
+      await googleImageSearchService.populateCityRestaurants(cityId);
+      
+      res.json({
+        success: true,
+        message: `Successfully populated all authentic images for ${city.name}`,
+        cityId: cityId,
+        cityName: city.name
+      });
+    } catch (error) {
+      console.error('[ImagePopulation] Error populating city images:', error);
+      res.status(500).json({ error: 'Failed to populate authentic city images' });
     }
   });
 

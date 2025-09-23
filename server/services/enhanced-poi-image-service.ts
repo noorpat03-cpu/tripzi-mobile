@@ -2,6 +2,8 @@ import { db } from "../db";
 import { imageAssets, insertImageAssetSchema, ImageAsset } from "../../shared/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import { googleImageSearchService } from "./google-image-search-service";
+import { curatedCityImagesService } from "./curated-city-images-service";
 
 type InsertImageAsset = z.infer<typeof insertImageAssetSchema>;
 
@@ -107,7 +109,20 @@ export class EnhancedPOIImageService {
         console.log(`[EnhancedPOI] 🚫 Bypassing cache for Mumbai ${entityType}: ${entityName} - forcing fresh lookup`);
       }
 
-      // Step 2: Try known authentic sources first
+      // Step 2: Try curated city-specific images FIRST
+      if (entityType === 'destination' || entityType === 'restaurant') {
+        const cityId = this.extractCityIdFromContext(cityName);
+        if (cityId) {
+          const curatedUrl = await curatedCityImagesService.getCitySpecificImage(cityId, entityType, entityName);
+          if (curatedUrl) {
+            await this.cacheAuthenticImage(entityType, entityId, entityName, cityName, curatedUrl);
+            console.log(`[EnhancedPOI] 🎯 Using curated ${cityName}-specific image for ${entityName}: ${curatedUrl}`);
+            return curatedUrl;
+          }
+        }
+      }
+
+      // Step 3: Try known authentic sources as fallback
       const authenticUrl = await this.getKnownAuthenticImage(entityName, cityName);
       if (authenticUrl) {
         await this.cacheAuthenticImage(entityType, entityId, entityName, cityName, authenticUrl);
@@ -125,12 +140,15 @@ export class EnhancedPOIImageService {
         }
       }
 
-      // Step 4: Try Google Images search for public POI
-      const googleImageUrl = await this.searchGoogleImagesForPOI(entityName, cityName, entityType);
-      if (googleImageUrl) {
-        await this.cacheAuthenticImage(entityType, entityId, entityName, cityName, googleImageUrl);
-        console.log(`[EnhancedPOI] Using Google Images result for ${entityName}: ${googleImageUrl}`);
-        return googleImageUrl;
+      // Step 4: Try Google Custom Search for authentic POI images
+      if (entityType === 'destination' || entityType === 'restaurant') {
+        const googleImages = await googleImageSearchService.searchPOIImages(entityName, cityName, entityType);
+        if (googleImages.length > 0) {
+          // Store the authentic images in database and return the primary one
+          await googleImageSearchService.storeAuthenticImages(entityType, entityId, entityName, cityName, googleImages);
+          console.log(`[EnhancedPOI] Using Google Custom Search result for ${entityName}: ${googleImages[0]}`);
+          return googleImages[0];
+        }
       }
 
       // Step 5: Use curated category-based fallback
@@ -664,6 +682,28 @@ export class EnhancedPOIImageService {
   /**
    * Get curated POI fallback based on type and category
    */
+  /**
+   * Extract city ID from city name for curated image lookup
+   */
+  private extractCityIdFromContext(cityName: string): number | null {
+    const cityMappings: Record<string, number> = {
+      'tokyo': 1,
+      'mumbai': 11,
+      'cairo': 2,
+      'paris': 3,
+      'rio de janeiro': 4,
+      'cusco': 5,
+      'barcelona': 6,
+      'lisbon': 7,
+      'lagos': 8,
+      'casablanca': 9,
+      'new york': 10
+    };
+
+    const normalizedCityName = cityName.toLowerCase().trim();
+    return cityMappings[normalizedCityName] || null;
+  }
+
   private getCuratedPOIFallback(entityType: string, category?: string, entityName?: string): string {
     // Category-specific authentic images
     const categoryFallbacks: Record<string, string> = {
