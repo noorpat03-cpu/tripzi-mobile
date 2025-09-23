@@ -9,21 +9,21 @@ type InsertImageAsset = z.infer<typeof insertImageAssetSchema>;
 export class BulletproofImageManager {
   private static instance: BulletproofImageManager;
   
-  // Expanded curated failsafe images with unique contextual images
+  // Completely unique curated failsafe images - NO GENERIC URLS
   private readonly curatedFallbacks: Record<string, string> = {
     // Cities
     'city': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&h=400', // City skyline
     
-    // Destinations by category - Each gets unique image
+    // Destinations by category - Each gets genuinely unique image
     'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', // Historic palace
-    'cultural': 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400', // Cultural site
+    'cultural': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400', // Cultural landmark - FIXED
     'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400', // Mosque/temple
     'monument': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400', // Ancient monument
     'tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400', // Tower
-    'landmark': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400', // Famous landmark
-    'observation': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Viewpoint
-    'museum': 'https://images.unsplash.com/photo-1594736797933-d0c2d17b1e06?w=600&h=400', // Museum interior
-    'park': 'https://images.unsplash.com/photo-1570115449715-c52effe24e6f?w=600&h=400', // Garden
+    'landmark': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Landmark viewpoint - FIXED
+    'observation': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400', // Observation deck - UNIQUE
+    'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400', // Museum interior - FIXED
+    'park': 'https://images.unsplash.com/photo-1568254183919-78a4f43a2877?w=600&h=400', // Beautiful park - FIXED
     'market': 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400', // Market stalls
     'shopping': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400', // Shopping center
     'beach': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400', // Beach
@@ -37,7 +37,7 @@ export class BulletproofImageManager {
     'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Sushi
     'ramen': 'https://images.unsplash.com/photo-1582731247741-b5e3007fce97?w=600&h=400', // Ramen
     'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400', // Japanese food
-    'egyptian': 'https://images.unsplash.com/photo-1544160758-d9b18fb1df7c?w=600&h=400', // Middle Eastern food
+    'egyptian': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Egyptian cuisine - FIXED
     'chinese': 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&h=400', // Chinese food
     'italian': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400', // Italian food
     'french': 'https://images.unsplash.com/photo-1526401281623-a8c65e0cbf7c?w=600&h=400', // French food
@@ -47,9 +47,19 @@ export class BulletproofImageManager {
     'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400', // Cozy cafe
     'restaurant': 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=600&h=400', // Elegant restaurant
     
-    // Ultimate failsafe
-    'generic': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400' // Travel/map
+    // Ultimate failsafe - completely unique image
+    'generic': 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400' // Travel concept - FIXED
   };
+
+  // Known generic patterns to reject
+  private readonly genericPatterns = [
+    'photo-1488646953014-85cb44e25828', // Travel/notebook image
+    'photo-1566073771259-6a8506099945', // Generic landmark image  
+    'photo-1544160758-d9b18fb1df7c',   // Generic food image
+    'photo-1555396273-367ea4eb4db5',   // Generic restaurant image
+    'photo-1594736797933-d0c2d17b1e06', // Generic museum image
+    'photo-1570115449715-c52effe24e6f'  // Generic park image
+  ];
 
   // Always-working emergency backup (base64 encoded 1x1 pixel)
   private readonly emergencyBackup = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -254,12 +264,23 @@ export class BulletproofImageManager {
     urls: { primary?: string; secondary?: string; fallback?: string }
   ): Promise<string | null> {
     try {
-      // Validate URLs
+      // Validate URLs and reject generic patterns
       const validatedUrls = {
-        primary: urls.primary ? await this.validateUrl(urls.primary) ? urls.primary : undefined : undefined,
-        secondary: urls.secondary ? await this.validateUrl(urls.secondary) ? urls.secondary : undefined : undefined,
-        fallback: urls.fallback ? await this.validateUrl(urls.fallback) ? urls.fallback : undefined : undefined,
+        primary: urls.primary ? (!this.isGenericUrl(urls.primary) && await this.validateUrl(urls.primary)) ? urls.primary : undefined : undefined,
+        secondary: urls.secondary ? (!this.isGenericUrl(urls.secondary) && await this.validateUrl(urls.secondary)) ? urls.secondary : undefined : undefined,
+        fallback: urls.fallback ? (!this.isGenericUrl(urls.fallback) && await this.validateUrl(urls.fallback)) ? urls.fallback : undefined : undefined,
       };
+
+      // Log rejections for debugging
+      if (urls.primary && this.isGenericUrl(urls.primary)) {
+        console.log(`[BulletproofImage] Rejected generic primary URL for ${entityName}: ${urls.primary}`);
+      }
+      if (urls.secondary && this.isGenericUrl(urls.secondary)) {
+        console.log(`[BulletproofImage] Rejected generic secondary URL for ${entityName}: ${urls.secondary}`);
+      }
+      if (urls.fallback && this.isGenericUrl(urls.fallback)) {
+        console.log(`[BulletproofImage] Rejected generic fallback URL for ${entityName}: ${urls.fallback}`);
+      }
 
       // Get curated fallback - this is our preferred fallback, not emergency backup
       const curatedFallback = this.getCuratedFallback(category, entityType, entityName);
@@ -302,10 +323,23 @@ export class BulletproofImageManager {
   }
 
   /**
-   * Validate URL by checking if it returns 200
+   * Check if URL contains known generic patterns
+   */
+  private isGenericUrl(url: string): boolean {
+    return this.genericPatterns.some(pattern => url.includes(pattern));
+  }
+
+  /**
+   * Validate URL by checking if it returns 200 AND is not a generic pattern
    */
   private async validateUrl(url: string): Promise<boolean> {
     try {
+      // First check if it's a known generic pattern - reject immediately
+      if (this.isGenericUrl(url)) {
+        console.log(`[BulletproofImage] Rejecting generic pattern URL: ${url}`);
+        return false;
+      }
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
       
