@@ -23,7 +23,7 @@ export class BulletproofImageManager {
     'landmark': 'https://images.unsplash.com/photo-1583241800963-681bb80abb8b?w=600&h=400', // Landmark viewpoint - FIXED
     'observation': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400', // Observation deck - UNIQUE
     'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400', // Museum interior - FIXED
-    'park': 'https://images.unsplash.com/photo-1568254183919-78a4f43a2877?w=600&h=400', // Beautiful park - FIXED
+    'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400', // Beautiful park - FIXED
     'market': 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400', // Market stalls
     'shopping': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400', // Shopping center
     'beach': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400', // Beach
