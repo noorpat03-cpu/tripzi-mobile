@@ -363,22 +363,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Destinations - Authentic Google search results (top 10 per city)
+  // Destinations - Authentic Google search results with fallback (top 10 per city)
   app.get("/api/destinations/:cityId", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
       console.log(`[AuthenticPOI] 🎯 Getting authentic destinations for city ${cityId}`);
       
-      // Get authentic destinations from Google search results
+      // Try authentic destinations from Google search results first
       const destinations = authenticPOIService.getAuthenticDestinations(cityId);
       
-      if (destinations.length === 0) {
-        console.log(`[AuthenticPOI] ⚠️ No authentic destinations found for city ${cityId}`);
-        return res.json([]);
+      if (destinations.length > 0) {
+        console.log(`[AuthenticPOI] ✅ Returning ${destinations.length} authentic destinations for city ${cityId}`);
+        return res.json(destinations);
       }
-
-      console.log(`[AuthenticPOI] ✅ Returning ${destinations.length} authentic destinations for city ${cityId}`);
-      res.json(destinations);
+      
+      // Fallback to old provider system for unsupported cities
+      console.log(`[AuthenticPOI] ⚠️ No authentic destinations for city ${cityId}, using fallback system`);
+      const fallbackDestinations = await fetchDestinationsForCity(cityId);
+      
+      console.log(`[AuthenticPOI] 📋 Fallback returned ${fallbackDestinations.length} destinations for city ${cityId}`);
+      res.json(fallbackDestinations);
     } catch (error) {
       console.error('[AuthenticPOI] Destinations API error:', error);
       // Return empty array instead of error object to prevent frontend crashes
@@ -386,22 +390,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Restaurants - Authentic Google search results (top 10 per city)
+  // Restaurants - Authentic Google search results with fallback (top 10 per city)
   app.get("/api/restaurants/:cityId", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
       console.log(`[AuthenticPOI] 🍽️ Getting authentic restaurants for city ${cityId}`);
       
-      // Get authentic restaurants from Google search results
+      // Try authentic restaurants from Google search results first
       const restaurants = authenticPOIService.getAuthenticRestaurants(cityId);
       
-      if (restaurants.length === 0) {
-        console.log(`[AuthenticPOI] ⚠️ No authentic restaurants found for city ${cityId}`);
-        return res.json([]);
+      if (restaurants.length > 0) {
+        console.log(`[AuthenticPOI] ✅ Returning ${restaurants.length} authentic restaurants for city ${cityId}`);
+        return res.json(restaurants);
       }
-
-      console.log(`[AuthenticPOI] ✅ Returning ${restaurants.length} authentic restaurants for city ${cityId}`);
-      res.json(restaurants);
+      
+      // Fallback to old provider system for unsupported cities
+      console.log(`[AuthenticPOI] ⚠️ No authentic restaurants for city ${cityId}, using fallback system`);
+      const fallbackRestaurants = await fetchRestaurantsForCity(cityId);
+      
+      console.log(`[AuthenticPOI] 📋 Fallback returned ${fallbackRestaurants.length} restaurants for city ${cityId}`);
+      res.json(fallbackRestaurants);
     } catch (error) {
       console.error('[AuthenticPOI] Restaurants API error:', error);
       // Return empty array instead of error object to prevent frontend crashes
