@@ -42,6 +42,7 @@ import { sendMarketingPlanEmail, sendDailyMarketingProgress, getCurrentMarketing
 import { bulletproofImageManager } from "./services/bulletproof-image-manager";
 import { googleImageSearchService } from "./services/google-image-search-service";
 import { curatedCityImagesService } from "./services/curated-city-images-service";
+import { authenticPOIService } from "./services/authentic-poi-service";
 
 import express from "express";
 import path from "path";
@@ -362,48 +363,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Destinations - Real-time from Google Places API
+  // Destinations - Authentic Google search results (top 10 per city)
   app.get("/api/destinations/:cityId", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
+      console.log(`[AuthenticPOI] 🎯 Getting authentic destinations for city ${cityId}`);
       
-      // Get city info
-      const city = await storage.getCityById(cityId);
-      if (!city) {
-        return res.json([]); // Return empty array instead of error object
+      // Get authentic destinations from Google search results
+      const destinations = authenticPOIService.getAuthenticDestinations(cityId);
+      
+      if (destinations.length === 0) {
+        console.log(`[AuthenticPOI] ⚠️ No authentic destinations found for city ${cityId}`);
+        return res.json([]);
       }
 
-      // Fetch fresh destination data from Google Places API
-      const destinations = await fetchDestinationsForCity(city.name, cityId);
-      
-      // Always ensure we return an array
-      res.json(Array.isArray(destinations) ? destinations : []);
+      console.log(`[AuthenticPOI] ✅ Returning ${destinations.length} authentic destinations for city ${cityId}`);
+      res.json(destinations);
     } catch (error) {
-      console.error('Destinations API error:', error);
+      console.error('[AuthenticPOI] Destinations API error:', error);
       // Return empty array instead of error object to prevent frontend crashes
       res.json([]);
     }
   });
 
-  // Restaurants - Real-time from Google Places API
+  // Restaurants - Authentic Google search results (top 10 per city)
   app.get("/api/restaurants/:cityId", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
-      const cuisine = req.query.cuisine as string;
+      console.log(`[AuthenticPOI] 🍽️ Getting authentic restaurants for city ${cityId}`);
       
-      // Get city info
-      const city = await storage.getCityById(cityId);
-      if (!city) {
-        return res.json([]); // Return empty array instead of error object
+      // Get authentic restaurants from Google search results
+      const restaurants = authenticPOIService.getAuthenticRestaurants(cityId);
+      
+      if (restaurants.length === 0) {
+        console.log(`[AuthenticPOI] ⚠️ No authentic restaurants found for city ${cityId}`);
+        return res.json([]);
       }
 
-      // Fetch real-time restaurant data from Google Places API
-      const restaurants = await fetchRestaurantsForCity(city.name, cityId, { lat: city.latitude, lng: city.longitude }, cuisine);
-
-      // Always ensure we return an array
-      res.json(Array.isArray(restaurants) ? restaurants : []);
+      console.log(`[AuthenticPOI] ✅ Returning ${restaurants.length} authentic restaurants for city ${cityId}`);
+      res.json(restaurants);
     } catch (error) {
-      console.error('Restaurants API error:', error);
+      console.error('[AuthenticPOI] Restaurants API error:', error);
       // Return empty array instead of error object to prevent frontend crashes
       res.json([]);
     }
