@@ -151,14 +151,14 @@ export class EnhancedPOIImageService {
         }
       }
 
-      // Step 5: Use curated category-based fallback
-      const fallbackUrl = this.getCuratedPOIFallback(entityType, category, entityName);
-      console.log(`[EnhancedPOI] Using curated fallback for ${entityName}: ${fallbackUrl}`);
+      // Step 5: Use city-aware curated fallback
+      const fallbackUrl = this.getCityAwarePOIFallback(cityName, entityType, category, entityName);
+      console.log(`[EnhancedPOI] Using city-aware curated fallback for ${entityName}: ${fallbackUrl}`);
       return fallbackUrl;
 
     } catch (error) {
       console.error(`[EnhancedPOI] Error getting authentic image for ${entityName}:`, error);
-      return this.getCuratedPOIFallback(entityType, category, entityName);
+      return this.getCityAwarePOIFallback(cityName, entityType, category, entityName);
     }
   }
 
@@ -666,8 +666,8 @@ export class EnhancedPOIImageService {
         primaryStatus: 'valid',
         secondaryStatus: 'invalid',
         fallbackStatus: 'valid',
-        fallbackUrl: this.getCuratedPOIFallback(entityType, undefined, entityName),
-        genericUrl: this.getCuratedPOIFallback(entityType, undefined, entityName),
+        fallbackUrl: this.getCityAwarePOIFallback(cityName, entityType, undefined, entityName),
+        genericUrl: this.getCityAwarePOIFallback(cityName, entityType, undefined, entityName),
         searchQuery: `${entityName} ${cityName}`,
         validationCount: 1,
         failureCount: 0
@@ -704,40 +704,117 @@ export class EnhancedPOIImageService {
     return cityMappings[normalizedCityName] || null;
   }
 
-  private getCuratedPOIFallback(entityType: string, category?: string, entityName?: string): string {
-    // Category-specific authentic images
-    const categoryFallbacks: Record<string, string> = {
-      // Destinations
-      'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
-      'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
-      'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400',
-      'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
-      'monument': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400',
-      'cultural': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400',
-      'landmark': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-      'modern': 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400',
+  /**
+   * Get city-aware POI fallback to ensure distinct images per city
+   */
+  private getCityAwarePOIFallback(cityName: string, entityType: string, category?: string, entityName?: string): string {
+    const cityId = this.extractCityIdFromContext(cityName);
+    
+    // City-specific fallback collections - each city gets unique fallback images
+    const cityFallbacks: Record<number, {
+      destinations: Record<string, string>;
+      restaurants: Record<string, string>;
+      generic: string;
+    }> = {
+      // Tokyo (cityId: 1) - Japanese architecture and aesthetics
+      1: {
+        destinations: {
+          'landmark': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400', // Tokyo Tower
+          'cultural': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400', // Museum
+          'historic': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Traditional
+          'nature': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400', // Cherry blossoms
+          'entertainment': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&h=400', // Urban
+          'park': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400',
+          'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
+          'religious': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400'
+        },
+        restaurants: {
+          'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+          'ramen': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400',
+          'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
+          'restaurant': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=600&h=400',
+          'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+        },
+        generic: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400' // Tokyo cityscape
+      },
       
-      // Restaurants  
-      'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400',
-      'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400',
-      'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
-      'italian': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400',
-      'seafood': 'https://images.unsplash.com/photo-1544160755-6e4b999de2a0?w=600&h=400',
+      // Mumbai (cityId: 11) - Indian architecture and culture
+      11: {
+        destinations: {
+          'landmark': 'https://images.unsplash.com/photo-1595035372322-d19fff1f3d25?w=600&h=400', // Mumbai architecture
+          'cultural': 'https://images.unsplash.com/photo-1590236226476-f5bbdf62c3e9?w=600&h=400', // Museum
+          'historic': 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400', // Heritage
+          'nature': 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600&h=400', // Gardens
+          'entertainment': 'https://images.unsplash.com/photo-1595035372322-d19fff1f3d25?w=600&h=400', // Urban Mumbai
+          'park': 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600&h=400',
+          'museum': 'https://images.unsplash.com/photo-1590236226476-f5bbdf62c3e9?w=600&h=400',
+          'religious': 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400'
+        },
+        restaurants: {
+          'indian': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
+          'street': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400',
+          'fine': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400',
+          'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400',
+          'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+        },
+        generic: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400' // Mumbai skyline
+      }
     };
 
-    // Try category match first
-    if (category && categoryFallbacks[category.toLowerCase()]) {
-      return categoryFallbacks[category.toLowerCase()];
+    // Default fallbacks for other cities
+    const defaultFallbacks = {
+      destinations: {
+        'landmark': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
+        'cultural': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
+        'historic': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400',
+        'nature': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
+        'entertainment': 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400',
+        'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
+        'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
+        'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400'
+      },
+      restaurants: {
+        'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400',
+        'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+      },
+      generic: 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400'
+    };
+
+    // Get city-specific fallbacks or use defaults
+    const cityFallback = cityFallbacks[cityId || 0] || defaultFallbacks;
+
+    // For restaurants, try specific cuisine matching
+    if (entityType === 'restaurant') {
+      const restaurantFallbacks = cityFallback.restaurants;
+      
+      // Try cuisine-specific matching
+      if (entityName) {
+        const name = entityName.toLowerCase();
+        if (name.includes('sushi') || name.includes('jiro')) return restaurantFallbacks['sushi'] || restaurantFallbacks['restaurant'];
+        if (name.includes('ramen') || name.includes('ichiran')) return restaurantFallbacks['ramen'] || restaurantFallbacks['restaurant'];
+        if (name.includes('indian') || name.includes('curry')) return restaurantFallbacks['indian'] || restaurantFallbacks['restaurant'];
+        if (name.includes('street') || name.includes('vada') || name.includes('pav')) return restaurantFallbacks['street'] || restaurantFallbacks['restaurant'];
+      }
+      
+      // Try category matching
+      if (category && restaurantFallbacks[category.toLowerCase()]) {
+        return restaurantFallbacks[category.toLowerCase()];
+      }
+      
+      return restaurantFallbacks['restaurant'];
     }
 
-    // Default by entity type
-    if (entityType === 'restaurant') {
-      return categoryFallbacks['restaurant'];
-    } else if (entityType === 'destination') {
-      return categoryFallbacks['landmark'];
-    } else {
-      return 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400';
+    // For destinations, try category matching
+    if (category) {
+      const lowerCategory = category.toLowerCase();
+      const destinationFallbacks = cityFallback.destinations;
+      if (destinationFallbacks[lowerCategory]) {
+        return destinationFallbacks[lowerCategory];
+      }
     }
+
+    // Return city-specific generic fallback
+    return cityFallback.generic;
   }
 
   /**
