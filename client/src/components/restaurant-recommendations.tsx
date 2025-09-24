@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Star, Clock, MapPin, ExternalLink, DollarSign, Utensils, Globe, ArrowRight } from "lucide-react";
+import { Star, Clock, MapPin, ExternalLink, DollarSign, Utensils, Globe, ArrowRight, Search, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 import type { Restaurant } from "@shared/schema";
 
 interface RestaurantRecommendationsProps {
@@ -12,6 +13,9 @@ interface RestaurantRecommendationsProps {
 export default function RestaurantRecommendations({ cityId }: RestaurantRecommendationsProps) {
   const [selectedCuisine, setSelectedCuisine] = useState("all");
   const [showAll, setShowAll] = useState(false);
+  const [isDiscovering, setIsDiscovering] = useState(false);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   const { data: restaurants, isLoading } = useQuery({
     queryKey: ["/api/restaurants", cityId, selectedCuisine],
@@ -30,6 +34,48 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
     "korean", "thai", "french", "indian", "pakistani", "mexican", "american",
     "greek", "vietnamese", "turkish", "spanish", "brazilian"
   ];
+
+  const discoverRestaurants = async () => {
+    if (selectedCuisine === "all") return;
+    
+    setIsDiscovering(true);
+    try {
+      const response = await fetch(`/api/restaurants/discover/${cityId}/cuisine/${selectedCuisine}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: 'anonymous' // In a real app, this would be the logged-in user's ID
+        })
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        toast({
+          title: "🎉 Restaurants Discovered!",
+          description: `Found ${data.restaurants.length} ${selectedCuisine} restaurants. They've been saved for everyone to see!`,
+        });
+        
+        // Invalidate the query to refetch the restaurant data
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/restaurants", cityId, selectedCuisine] 
+        });
+      } else {
+        throw new Error(data.error || 'Failed to discover restaurants');
+      }
+    } catch (error) {
+      console.error('Error discovering restaurants:', error);
+      toast({
+        title: "Discovery Failed",
+        description: "Unable to find restaurants for this cuisine right now. Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsDiscovering(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -134,12 +180,33 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 <h4 className="text-lg font-semibold text-white mb-2">
                   {selectedCuisine === "all" ? "No Restaurants Found" : `No ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants Found`}
                 </h4>
-                <p className="text-gray-400 text-sm">
+                <p className="text-gray-400 text-sm mb-6">
                   {selectedCuisine === "all" 
                     ? "Restaurant data is being loaded. Please try refreshing the page."
-                    : "Try selecting a different cuisine type or choose 'All Cuisine' to see more options."
+                    : `We don't have ${selectedCuisine} restaurants for this city yet. Help us discover some!`
                   }
                 </p>
+                
+                {selectedCuisine !== "all" && (
+                  <Button 
+                    onClick={discoverRestaurants}
+                    disabled={isDiscovering}
+                    className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105"
+                    data-testid={`button-discover-${selectedCuisine}`}
+                  >
+                    {isDiscovering ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Discovering {selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants...
+                      </>
+                    ) : (
+                      <>
+                        <Search className="mr-2 h-4 w-4" />
+                        Find me {selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants
+                      </>
+                    )}
+                  </Button>
+                )}
               </div>
             ) : (
               filteredRestaurants.map((restaurant: Restaurant, index: number) => (
