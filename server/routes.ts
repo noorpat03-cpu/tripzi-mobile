@@ -570,6 +570,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NEW: Cuisine Discovery Route - Search and save cuisine restaurants for cities with no data
+  app.post('/api/restaurants/discover/:cityId/cuisine/:cuisineType', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      const cuisineType = req.params.cuisineType.toLowerCase();
+      const userId = req.body.userId || 'user_discovery';
+      
+      console.log(`[CuisineDiscovery] 🔍 Starting cuisine discovery for ${cuisineType} in city ${cityId}`);
+      
+      // Get city name for search context
+      const city = await storage.getCityById(cityId);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      
+      // Check if we already have curated data for this cuisine/city
+      const existingCurations = await storage.getRestaurantCurationsByCuisine(cityId, cuisineType);
+      if (existingCurations.length > 0) {
+        console.log(`[CuisineDiscovery] ✅ Found ${existingCurations.length} existing curations for ${cuisineType} in ${city.name}`);
+        return res.json({
+          success: true,
+          message: `Found existing ${cuisineType} restaurants in ${city.name}`,
+          restaurants: existingCurations,
+          fromCache: true
+        });
+      }
+      
+      // Use web search to discover authentic restaurants
+      const searchQuery = `best ${cuisineType} restaurants in ${city.name}`;
+      console.log(`[CuisineDiscovery] 🌐 Searching: "${searchQuery}"`);
+      
+      // Import web search functionality
+      const webSearch = await import('./utils/web-search');
+      const searchResults = await webSearch.searchAndExtractRestaurants(searchQuery, city.name, cuisineType);
+      
+      // Save discovered restaurants to curations table
+      const savedRestaurants = [];
+      for (const restaurant of searchResults) {
+        const curationData = {
+          cityId: cityId,
+          cuisine: cuisineType,
+          name: restaurant.name,
+          description: restaurant.description,
+          rating: restaurant.rating,
+          reviewCount: restaurant.reviewCount,
+          priceLevel: restaurant.priceLevel,
+          estimatedTime: restaurant.estimatedTime,
+          location: restaurant.location || city.name,
+          imageUrl: restaurant.imageUrl,
+          searchUrl: restaurant.searchUrl,
+          curatedBy: userId,
+          curatedReason: `User discovery via web search for ${cuisineType} cuisine`,
+          realEstablishment: true,
+          isActive: true,
+          priority: 0
+        };
+        
+        const saved = await storage.createRestaurantCuration(curationData);
+        savedRestaurants.push(saved);
+      }
+      
+      console.log(`[CuisineDiscovery] ✅ Saved ${savedRestaurants.length} new ${cuisineType} restaurants for ${city.name}`);
+      
+      res.json({
+        success: true,
+        message: `Discovered and saved ${savedRestaurants.length} ${cuisineType} restaurants in ${city.name}`,
+        restaurants: savedRestaurants,
+        fromCache: false
+      });
+      
+    } catch (error) {
+      console.error('[CuisineDiscovery] Error:', error);
+      res.status(500).json({ error: 'Failed to discover cuisine restaurants' });
+    }
+  });
+
   // Authentic Image Population Routes
   app.post('/api/images/populate/destinations/:cityId', async (req, res) => {
     try {
