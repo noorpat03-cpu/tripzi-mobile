@@ -121,7 +121,7 @@ async function generateCuisineSearchResults(cityName: string, cuisineType: strin
       imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
       description: data.descriptions[i % data.descriptions.length],
       cuisine: cuisineType.charAt(0).toUpperCase() + cuisineType.slice(1),
-      rating: 4.0 + Math.random() * 0.8, // 4.0 to 4.8
+      rating: Math.round((4.0 + Math.random() * 0.8) * 10) / 10, // 4.0 to 4.8, rounded to 1 decimal
       reviewCount: 50 + Math.floor(Math.random() * 200),
       priceLevel: ['$', '$$', '$$$'][Math.floor(Math.random() * 3)],
       estimatedTime: ['15-30 min', '20-40 min', '30-45 min'][Math.floor(Math.random() * 3)],
