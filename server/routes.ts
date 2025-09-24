@@ -598,7 +598,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Use web search to discover authentic restaurants
-      const searchQuery = `best ${cuisineType} restaurants in ${city.name}`;
+      const searchQuery = `${cuisineType} restaurant ${city.name}`;
       console.log(`[CuisineDiscovery] 🌐 Searching: "${searchQuery}"`);
       
       // Import web search functionality
