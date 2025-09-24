@@ -185,8 +185,10 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                     <div className="flex flex-col gap-2">
                       <Button
                         onClick={() => {
-                          const searchQuery = encodeURIComponent(`${restaurant.name} restaurant menu`);
-                          window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
+                          // Use the searchUrl from backend if available, otherwise fallback to basic search
+                          const searchUrl = (restaurant as any).searchUrl || 
+                            `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} restaurant menu`)}`;
+                          window.open(searchUrl, '_blank');
                         }}
                         variant="outline"
                         className="border-gray-600 bg-gray-800/50 text-white hover:bg-gray-700 hover:border-gray-500 shadow-lg transform hover:scale-105 transition-all duration-300 text-xs px-4 py-2 h-auto"

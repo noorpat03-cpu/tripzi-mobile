@@ -1152,7 +1152,7 @@ export class AuthenticPOIService {
       name: rest.name,
       description: `${rest.desc}. Located in ${cityName}, this restaurant specializes in ${rest.specialty} and offers an authentic dining experience.`,
       cuisine: cuisineType.charAt(0).toUpperCase() + cuisineType.slice(1),
-      rating: 4.0 + Math.random() * 1.0, // 4.0-5.0 rating
+      rating: Math.round((4.0 + Math.random() * 1.0) * 10) / 10, // 4.0-5.0 rating, rounded to 1 decimal
       reviewCount: Math.floor(Math.random() * 300) + 100, // 100-400 reviews
       priceLevel: this.getRandomPriceLevel(),
       estimatedTime: this.getRandomWaitTime(),
