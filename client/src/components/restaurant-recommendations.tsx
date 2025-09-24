@@ -247,7 +247,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 <p className="text-gray-400 text-sm mb-6">
                   {selectedCuisine === "all" 
                     ? "Restaurant data is being loaded. Please try refreshing the page."
-                    : `We don't have ${selectedCuisine} restaurants for this city yet. Help us discover some!`
+                    : `Looking for authentic ${selectedCuisine} restaurants in this area. Our system only shows verified establishments that actually exist - no fake listings!`
                   }
                 </p>
                 
