@@ -40,10 +40,16 @@ import {
   type UpsertUser,
   googlePlacesCache,
   cityIngestionStatus,
+  restaurantSnapshots,
+  restaurantCurations,
   type GooglePlacesCache,
   type CityIngestionStatus,
+  type RestaurantSnapshot,
+  type RestaurantCuration,
   type InsertGooglePlacesCache,
   type InsertCityIngestionStatus,
+  type InsertRestaurantSnapshot,
+  type InsertRestaurantCuration,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, inArray } from "drizzle-orm";
@@ -84,6 +90,21 @@ export interface IStorage {
   getRestaurantsByCuisine(cityId: number, cuisine: string): Promise<Restaurant[]>;
   getRestaurantById(id: number): Promise<Restaurant | undefined>;
   createRestaurant(restaurant: InsertRestaurant): Promise<Restaurant>;
+
+  // Restaurant Snapshots - denormalized display-ready data
+  getRestaurantSnapshotsByCuisine(cityId: number, cuisine: string): Promise<RestaurantSnapshot[]>;
+  getRestaurantSnapshotsByCity(cityId: number): Promise<RestaurantSnapshot[]>;
+  createRestaurantSnapshot(snapshot: InsertRestaurantSnapshot): Promise<RestaurantSnapshot>;
+  updateRestaurantSnapshot(id: number, updates: Partial<InsertRestaurantSnapshot>): Promise<RestaurantSnapshot | undefined>;
+  deleteRestaurantSnapshotsByCityAndCuisine(cityId: number, cuisine: string): Promise<void>;
+  markRestaurantSnapshotsStale(cityId: number, cuisine?: string): Promise<void>;
+
+  // Restaurant Curations - editorial overrides for real establishments
+  getRestaurantCurationsByCuisine(cityId: number, cuisine: string): Promise<RestaurantCuration[]>;
+  getRestaurantCurationsByCity(cityId: number): Promise<RestaurantCuration[]>;
+  createRestaurantCuration(curation: InsertRestaurantCuration): Promise<RestaurantCuration>;
+  updateRestaurantCuration(id: number, updates: Partial<InsertRestaurantCuration>): Promise<RestaurantCuration | undefined>;
+  deleteRestaurantCuration(id: number): Promise<void>;
 
   // User Preferences
   getUserPreferences(userId: string): Promise<UserPreferences | undefined>;
@@ -724,6 +745,83 @@ export class DatabaseStorage implements IStorage {
   async createRestaurant(insertRestaurant: InsertRestaurant): Promise<Restaurant> {
     const [restaurant] = await db.insert(restaurants).values(insertRestaurant).returning();
     return restaurant;
+  }
+
+  // Restaurant Snapshots - denormalized display-ready data
+  async getRestaurantSnapshotsByCuisine(cityId: number, cuisine: string): Promise<RestaurantSnapshot[]> {
+    return await db.select().from(restaurantSnapshots).where(
+      and(eq(restaurantSnapshots.cityId, cityId), eq(restaurantSnapshots.cuisine, cuisine))
+    );
+  }
+
+  async getRestaurantSnapshotsByCity(cityId: number): Promise<RestaurantSnapshot[]> {
+    return await db.select().from(restaurantSnapshots).where(eq(restaurantSnapshots.cityId, cityId));
+  }
+
+  async createRestaurantSnapshot(snapshot: InsertRestaurantSnapshot): Promise<RestaurantSnapshot> {
+    const [created] = await db.insert(restaurantSnapshots).values(snapshot).returning();
+    return created;
+  }
+
+  async updateRestaurantSnapshot(id: number, updates: Partial<InsertRestaurantSnapshot>): Promise<RestaurantSnapshot | undefined> {
+    const [updated] = await db
+      .update(restaurantSnapshots)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(restaurantSnapshots.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteRestaurantSnapshotsByCityAndCuisine(cityId: number, cuisine: string): Promise<void> {
+    await db.delete(restaurantSnapshots).where(
+      and(eq(restaurantSnapshots.cityId, cityId), eq(restaurantSnapshots.cuisine, cuisine))
+    );
+  }
+
+  async markRestaurantSnapshotsStale(cityId: number, cuisine?: string): Promise<void> {
+    const conditions = cuisine 
+      ? and(eq(restaurantSnapshots.cityId, cityId), eq(restaurantSnapshots.cuisine, cuisine))
+      : eq(restaurantSnapshots.cityId, cityId);
+      
+    await db
+      .update(restaurantSnapshots)
+      .set({ isStale: true, updatedAt: new Date() })
+      .where(conditions);
+  }
+
+  // Restaurant Curations - editorial overrides for real establishments
+  async getRestaurantCurationsByCuisine(cityId: number, cuisine: string): Promise<RestaurantCuration[]> {
+    return await db.select().from(restaurantCurations).where(
+      and(
+        eq(restaurantCurations.cityId, cityId), 
+        eq(restaurantCurations.cuisine, cuisine),
+        eq(restaurantCurations.isActive, true)
+      )
+    );
+  }
+
+  async getRestaurantCurationsByCity(cityId: number): Promise<RestaurantCuration[]> {
+    return await db.select().from(restaurantCurations).where(
+      and(eq(restaurantCurations.cityId, cityId), eq(restaurantCurations.isActive, true))
+    );
+  }
+
+  async createRestaurantCuration(curation: InsertRestaurantCuration): Promise<RestaurantCuration> {
+    const [created] = await db.insert(restaurantCurations).values(curation).returning();
+    return created;
+  }
+
+  async updateRestaurantCuration(id: number, updates: Partial<InsertRestaurantCuration>): Promise<RestaurantCuration | undefined> {
+    const [updated] = await db
+      .update(restaurantCurations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(restaurantCurations.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteRestaurantCuration(id: number): Promise<void> {
+    await db.delete(restaurantCurations).where(eq(restaurantCurations.id, id));
   }
 
   // User Preferences

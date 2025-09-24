@@ -294,6 +294,67 @@ export const cityIngestionStatus = pgTable("city_ingestion_status", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Restaurant snapshots - denormalized display-ready restaurant records per city/cuisine
+export const restaurantSnapshots = pgTable("restaurant_snapshots", {
+  id: serial("id").primaryKey(),
+  cityId: integer("city_id").notNull().references(() => cities.id),
+  cuisine: text("cuisine").notNull(), // pakistani, indian, chinese, etc.
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  rating: real("rating").notNull(),
+  reviewCount: integer("review_count").notNull(),
+  priceLevel: text("price_level").notNull(), // $, $$, $$$, $$$$, $$$$$
+  estimatedTime: text("estimated_time").notNull(), // "15-20 min"
+  location: text("location").notNull(),
+  imageUrl: text("image_url").notNull(),
+  searchUrl: text("search_url").notNull(), // Google search URL with city name
+  
+  // Provider metadata
+  sourceProvider: text("source_provider").notNull(), // 'google_places', 'curated', 'fallback'
+  sourcePlaceId: text("source_place_id"), // Original provider place ID
+  sourceRating: real("source_rating"), // Original provider rating
+  isVerified: boolean("is_verified").default(false).notNull(), // Editorial verification flag
+  
+  // Cache management  
+  lastFetched: timestamp("last_fetched").defaultNow().notNull(),
+  isStale: boolean("is_stale").default(false).notNull(),
+  refreshNeededAt: timestamp("refresh_needed_at"), // When data should be refreshed
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Restaurant curations - editorial overrides for guaranteed real establishments
+export const restaurantCurations = pgTable("restaurant_curations", {
+  id: serial("id").primaryKey(),
+  cityId: integer("city_id").notNull().references(() => cities.id),
+  cuisine: text("cuisine").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  rating: real("rating").notNull(),
+  reviewCount: integer("review_count").notNull(),
+  priceLevel: text("price_level").notNull(),
+  estimatedTime: text("estimated_time").notNull(),
+  location: text("location").notNull(),
+  imageUrl: text("image_url").notNull(),
+  searchUrl: text("search_url").notNull(),
+  
+  // Curation metadata
+  curatedBy: text("curated_by").notNull(), // Who added this curation
+  curatedReason: text("curated_reason"), // Why this restaurant was curated
+  isActive: boolean("is_active").default(true).notNull(), // Can be disabled
+  priority: integer("priority").default(0).notNull(), // Higher priority shows first
+  
+  // Real restaurant verification
+  realEstablishment: boolean("real_establishment").default(true).notNull(), // Must be real
+  verifiedWebsite: text("verified_website"), // Confirmed restaurant website
+  verifiedPhone: text("verified_phone"), // Confirmed phone number
+  verifiedAddress: text("verified_address"), // Confirmed address
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertCitySchema = createInsertSchema(cities).omit({ id: true });
 export const insertDestinationSchema = createInsertSchema(destinations).omit({ id: true });
@@ -310,6 +371,8 @@ export const insertTripSchema = createInsertSchema(trips).omit({ id: true, creat
 export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertGooglePlacesCacheSchema = createInsertSchema(googlePlacesCache).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCityIngestionStatusSchema = createInsertSchema(cityIngestionStatus).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertRestaurantSnapshotSchema = createInsertSchema(restaurantSnapshots).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertRestaurantCurationSchema = createInsertSchema(restaurantCurations).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Replit Auth schemas
 export const insertUserSchema = createInsertSchema(users);
@@ -331,6 +394,8 @@ export type TravelBooking = typeof travelBookings.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type GooglePlacesCache = typeof googlePlacesCache.$inferSelect;
 export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
+export type RestaurantSnapshot = typeof restaurantSnapshots.$inferSelect;
+export type RestaurantCuration = typeof restaurantCurations.$inferSelect;
 
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
@@ -346,5 +411,7 @@ export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
 export type InsertGooglePlacesCache = z.infer<typeof insertGooglePlacesCacheSchema>;
 export type InsertCityIngestionStatus = z.infer<typeof insertCityIngestionStatusSchema>;
+export type InsertRestaurantSnapshot = z.infer<typeof insertRestaurantSnapshotSchema>;
+export type InsertRestaurantCuration = z.infer<typeof insertRestaurantCurationSchema>;
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;

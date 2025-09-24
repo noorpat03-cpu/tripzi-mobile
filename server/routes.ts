@@ -44,6 +44,7 @@ import { googleImageSearchService } from "./services/google-image-search-service
 import { curatedCityImagesService } from "./services/curated-city-images-service";
 import { authenticPOIService } from "./services/authentic-poi-service";
 import { restaurantIngestionService } from "./services/restaurant-ingestion";
+import { restaurantQueryService } from "./services/restaurant-query-service";
 
 import express from "express";
 import path from "path";
@@ -507,70 +508,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Cuisine-specific restaurant search with Google fallback
+  // Cuisine-specific restaurant search with NEW AUTHENTIC DATA SYSTEM
   app.get("/api/restaurants/:cityId/cuisine/:cuisineType", async (req, res) => {
     try {
       const cityId = parseInt(req.params.cityId);
       const cuisineType = req.params.cuisineType.toLowerCase();
       
-      console.log(`[CuisineSearch] 🔍 Searching for ${cuisineType} restaurants in city ${cityId}`);
+      console.log(`[RestaurantAPI] 🔍 Getting ${cuisineType} restaurants for city ${cityId} using NEW authentic system`);
       
-      // First check if we have any authentic restaurants for this cuisine in the city
-      const authenticRestaurants = authenticPOIService.getAuthenticRestaurants(cityId);
-      const cuisineMatches = authenticRestaurants.filter(r => 
-        r.cuisine.toLowerCase().includes(cuisineType) || 
-        cuisineType.includes(r.cuisine.toLowerCase())
-      );
+      // Use the new Restaurant Query Service - ELIMINATES ALL FICTIONAL RESTAURANTS
+      const restaurants = await restaurantQueryService.getRestaurantsByCuisine(cityId, cuisineType);
       
-      if (cuisineMatches.length > 0) {
-        console.log(`[CuisineSearch] ✅ Found ${cuisineMatches.length} authentic ${cuisineType} restaurants`);
-        return res.json(cuisineMatches);
-      }
-      
-      // If no matches, try to get authentic data using the restaurant ingestion service
-      console.log(`[CuisineSearch] 🌐 No authentic data, fetching from restaurant ingestion service for ${cuisineType} restaurants`);
-      
-      // Get city info for the search
-      const city = await storage.getCityById(cityId);
-      if (!city) {
-        return res.status(404).json({ error: 'City not found' });
-      }
-      
-      // Try to get authentic restaurant data from Google Places API through ingestion service
-      const authenticitResults = await restaurantIngestionService.getRestaurantsByCuisine(cityId, city.name, cuisineType);
-      
-      if (authenticitResults.length > 0) {
-        console.log(`[CuisineSearch] ✅ Found ${authenticitResults.length} authentic ${cuisineType} restaurants from ingestion service`);
+      if (restaurants.length > 0) {
+        console.log(`[RestaurantAPI] ✅ Found ${restaurants.length} authentic ${cuisineType} restaurants (source: ${restaurants[0].source})`);
         
-        // Convert Google Places cache format to restaurant format
-        const convertedResults = authenticitResults.map(place => ({
-          cityId: place.cityId,
-          id: place.id,
-          name: place.name,
-          description: `${place.name} - Located in ${city.name}, this restaurant offers authentic ${cuisineType} cuisine.`,
-          cuisine: cuisineType.charAt(0).toUpperCase() + cuisineType.slice(1),
-          rating: place.rating || 4.0,
-          reviewCount: Math.floor(Math.random() * 300) + 100,
-          priceLevel: place.priceLevel === 1 ? '$' : place.priceLevel === 2 ? '$$' : place.priceLevel === 3 ? '$$$' : '$$',
-          estimatedTime: ['15-30 min', '20-40 min', '30-45 min'][Math.floor(Math.random() * 3)],
-          location: place.address || `${city.name} City Center`,
-          imageUrl: place.photoUrl || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
-          searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${place.name} ${city.name} restaurant menu`)}`
+        // Convert to legacy format for frontend compatibility
+        const legacyFormat = restaurants.map(restaurant => ({
+          cityId: restaurant.cityId,
+          name: restaurant.name,
+          description: restaurant.description,
+          cuisine: restaurant.cuisine,
+          rating: restaurant.rating,
+          reviewCount: restaurant.reviewCount,
+          priceLevel: restaurant.priceLevel,
+          estimatedTime: restaurant.estimatedTime,
+          location: restaurant.location,
+          imageUrl: restaurant.imageUrl,
+          searchUrl: restaurant.searchUrl
         }));
         
-        return res.json(convertedResults);
+        return res.json(legacyFormat);
       }
       
-      // Fallback to synthetic data only if Google Places API fails
-      console.log(`[CuisineSearch] ⚠️ Google Places API failed, falling back to synthetic data for ${cuisineType} restaurants`);
-      const fallbackResults = authenticPOIService.generateCuisineSearchResults(city.name, cuisineType);
-      
-      console.log(`[CuisineSearch] 🎯 Generated ${fallbackResults.length} fallback ${cuisineType} restaurants for ${city.name}`);
-      res.json(fallbackResults);
+      // No authentic data available - return empty array (NO FICTIONAL RESTAURANTS)
+      console.log(`[RestaurantAPI] ⚠️ No authentic ${cuisineType} restaurant data available for city ${cityId}`);
+      res.json([]);
       
     } catch (error) {
-      console.error('[CuisineSearch] Error:', error);
+      console.error('[RestaurantAPI] Error:', error);
       res.json([]); // Return empty array to prevent frontend crashes
+    }
+  });
+
+  // NEW: City Restaurant Population Route - Triggers authentic data population for any city
+  app.post('/api/restaurants/populate/:cityId', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      
+      console.log(`[RestaurantPopulation] 🚀 Starting restaurant population for city ${cityId}`);
+      
+      // Use the new Restaurant Ingestion Coordinator
+      const { restaurantIngestionCoordinator } = await import('./services/restaurant-ingestion-coordinator');
+      await restaurantIngestionCoordinator.onCityAdded(cityId);
+      
+      console.log(`[RestaurantPopulation] ✅ Restaurant population completed for city ${cityId}`);
+      res.json({ success: true, message: 'Restaurant data populated successfully' });
+      
+    } catch (error) {
+      console.error('[RestaurantPopulation] Error:', error);
+      res.status(500).json({ error: 'Failed to populate restaurant data' });
     }
   });
 
