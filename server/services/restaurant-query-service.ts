@@ -204,6 +204,11 @@ export class RestaurantQueryService {
       
       // Cairo - Real restaurants
       'cairo': {
+        'pakistani': [
+          { name: 'Lahori Restaurant & Cafe', description: 'Authentic Pakistani restaurant in Zaidan Street serving traditional Lahori cuisine', specialty: 'Chicken Karahi' },
+          { name: 'Kohinoor Restaurant and Cafe', description: 'Traditional Pakistani dining in Zamalek with authentic spices and atmosphere', specialty: 'Seekh Kebab' },
+          { name: 'Namaste Indian Restaurant', description: 'Indian and Pakistani cuisine at Ramses Hilton with tandoori specialties', specialty: 'Beef Biryani' }
+        ],
         'egyptian': [
           { name: 'Abou El Sid', description: 'Iconic Cairo restaurant serving traditional Egyptian cuisine in authentic setting', specialty: 'Koshari' },
           { name: 'Naguib Mahfouz Café', description: 'Historic café in Khan el-Khalili serving Egyptian classics', specialty: 'Ful Medames' },
@@ -215,9 +220,12 @@ export class RestaurantQueryService {
           { name: 'Maison Thomas', description: 'Historic establishment famous for Arabic pastries and traditional dishes', specialty: 'Manakish' }
         ],
         'indian': [
-          { name: 'Maharaja', description: 'Authentic Indian restaurant in Zamalek with traditional curries and tandoor', specialty: 'Chicken Tikka Masala' },
-          { name: 'Spice', description: 'Contemporary Indian dining with aromatic spices and modern presentation', specialty: 'Biryani' },
-          { name: 'Delhi Restaurant', description: 'Family-run Indian restaurant serving North Indian specialties', specialty: 'Butter Chicken' }
+          { name: 'Indira', description: 'Holiday Inn Citystars Indian restaurant with exceptional tandoori dishes and traditional sarees-clad staff', specialty: 'Tandoori Chicken' },
+          { name: 'Raj', description: 'Fairmont Heliopolis Indian restaurant with open kitchen and well-balanced spices', specialty: 'Zafrani Chicken' },
+          { name: 'The Moghul Room', description: 'Marriott Mena House Indian restaurant with stunning Pyramids views and marble decor', specialty: 'Butter Chicken' },
+          { name: 'Maharaja', description: 'Multiple locations Indian restaurant in Zamalek, Maadi, and Mohandeseen with vibrant atmosphere', specialty: 'Chicken Tikka Masala' },
+          { name: 'Indian Masala House', description: 'Dhaba-style Indian restaurant with rooftop views and fresh preparation', specialty: 'Chicken Biryani' },
+          { name: 'Begum', description: 'Maadi Indian restaurant - only establishment in Egypt serving authentic Indian street food', specialty: 'Chaat' }
         ],
         'chinese': [
           { name: 'Asia House', description: 'Upscale Chinese restaurant in Maadi with authentic Cantonese cuisine', specialty: 'Peking Duck' },
@@ -451,24 +459,6 @@ export class RestaurantQueryService {
         ]
       },
 
-      // Barcelona - Real restaurants
-      'barcelona': {
-        'spanish': [
-          { name: 'Disfrutar', description: 'Two Michelin star creative cuisine restaurant', specialty: 'Gazpacho Spherification' },
-          { name: 'Cal Pep', description: 'Famous tapas bar near Picasso Museum', specialty: 'Jamón Ibérico' },
-          { name: 'Casa Batlló Restaurant', description: 'Fine dining in Gaudí\'s architectural masterpiece', specialty: 'Paella' }
-        ],
-        'italian': [
-          { name: 'Il Giardinetto', description: 'Authentic Italian restaurant in Gràcia district', specialty: 'Risotto' },
-          { name: 'Bacaro', description: 'Venetian-style cicchetti bar in El Born', specialty: 'Antipasti' },
-          { name: 'Mama Teca', description: 'Modern Italian restaurant with creative dishes', specialty: 'Carbonara' }
-        ],
-        'french': [
-          { name: 'Alkimia', description: 'Modern Catalan cuisine with French influences', specialty: 'Duck Confit' },
-          { name: 'Bistrot Levante', description: 'French bistro in Sant Antoni neighborhood', specialty: 'Coq au Vin' },
-          { name: 'Le Cucine Mandarosso', description: 'French-Italian fusion restaurant', specialty: 'Bouillabaisse' }
-        ]
-      },
 
       // Berlin - Real restaurants
       'berlin': {
@@ -585,6 +575,56 @@ export class RestaurantQueryService {
           { name: 'The Press Club', description: 'Modern Greek restaurant by George Calombaris', specialty: 'Lamb Shoulder' },
           { name: 'Gazi', description: 'Contemporary Greek restaurant in Windsor', specialty: 'Moussaka' },
           { name: 'Hellenic Republic', description: 'Casual Greek taverna with multiple locations', specialty: 'Souvlaki' }
+        ]
+      },
+
+      // ==================== SPAIN ====================
+
+      // Barcelona - Real restaurants
+      'barcelona': {
+        'spanish': [
+          { name: 'Disfrutar', description: 'Two Michelin star creative cuisine restaurant', specialty: 'Gazpacho Spherification' },
+          { name: 'Cal Pep', description: 'Famous tapas bar near Picasso Museum', specialty: 'Jamón Ibérico' },
+          { name: 'Casa Batlló Restaurant', description: 'Fine dining in Gaudí\'s architectural masterpiece', specialty: 'Paella' }
+        ],
+        'indian': [
+          { name: 'Rasoi', description: 'Established Indian restaurant with multiple Barcelona locations serving delicately spiced dishes', specialty: 'Tandoori Chicken' },
+          { name: 'Koh-i-Noor India', description: 'Operating since 1981, known for homemade curries and authentic customized Indian food', specialty: 'Chicken Madras' },
+          { name: 'CHILLI Barcelona', description: 'Family-run Indian restaurant in Plaza Catalunya blending traditional flavors with modern innovation', specialty: 'Biryani' },
+          { name: 'Bombay Spicy Barcelona', description: 'Northern Indian cuisine specialist using traditional techniques and fresh ingredients', specialty: 'Tandoori Specialties' },
+          { name: 'Mayura Lounge', description: 'Authentic Indian restaurant offering vibrant flavors and romantic dining atmosphere', specialty: 'Butter Chicken' }
+        ],
+        'italian': [
+          { name: 'Il Giardinetto', description: 'Authentic Italian restaurant in Gràcia district', specialty: 'Risotto' },
+          { name: 'Bacaro', description: 'Venetian-style cicchetti bar in El Born', specialty: 'Antipasti' },
+          { name: 'Mama Teca', description: 'Modern Italian restaurant with creative dishes', specialty: 'Carbonara' }
+        ],
+        'french': [
+          { name: 'Alkimia', description: 'Modern Catalan cuisine with French influences', specialty: 'Duck Confit' },
+          { name: 'Bistrot Levante', description: 'French bistro in Sant Antoni neighborhood', specialty: 'Coq au Vin' },
+          { name: 'Le Cucine Mandarosso', description: 'French-Italian fusion restaurant', specialty: 'Bouillabaisse' }
+        ]
+      },
+
+      // Madrid - Real restaurants
+      'madrid': {
+        'spanish': [
+          { name: 'Casa Botín', description: 'World\'s oldest restaurant according to Guinness, serving traditional Castilian cuisine since 1725', specialty: 'Roast Suckling Pig' },
+          { name: 'Mercado de San Miguel', description: 'Historic market with traditional Spanish tapas and gourmet food stalls', specialty: 'Jamón Ibérico' },
+          { name: 'Taberna La Bola', description: 'Traditional Madrid tavern famous for authentic cocido madrileño since 1870', specialty: 'Cocido Madrileño' }
+        ],
+        'indian': [
+          { name: 'Benares Madrid', description: 'Michelin Guide listed haute cuisine Indian restaurant in Chamberí with contemporary dishes', specialty: 'Tasting Menu' },
+          { name: 'Indian Aroma', description: 'Queen Letizia\'s favorite Indian restaurant in Barrio de las Letras, where she celebrated her 49th birthday', specialty: 'Chicken Tikka Masala' },
+          { name: 'Radhuni Indian', description: 'Highly rated authentic Indian restaurant known for exceptional spicy dishes and balanced flavors', specialty: 'Curry Specialties' },
+          { name: 'Purnima Indian Restaurant', description: 'Ranked #227 among 10,532 Madrid restaurants, located in upscale Barrio de Salamanca', specialty: 'Tandoori Chicken' },
+          { name: 'Mayura Lounge', description: 'Indian restaurant operating in both Barcelona and Madrid with authentic culinary delights', specialty: 'Biryani' },
+          { name: 'Tandoor Station', description: 'Traditional Indian restaurant in Ortega y Gasset area of upmarket Salamanca district', specialty: 'Tandoori Specialties' }
+        ],
+        'italian': [
+          { name: 'Il Giardinetto', description: 'Authentic Italian restaurant serving traditional recipes', specialty: 'Risotto' },
+          { name: 'Da Nicola', description: 'Family-run Italian trattoria in city center', specialty: 'Pasta Carbonara' },
+          { name: 'La Tagliatella', description: 'Popular Italian restaurant chain with fresh pasta', specialty: 'Tagliatelle' }
         ]
       }
     };
