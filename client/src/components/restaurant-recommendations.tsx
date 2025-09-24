@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Star, Clock, MapPin, ExternalLink, DollarSign, Utensils, Globe, ArrowRight, Search, Loader2 } from "lucide-react";
+import { Star, Clock, MapPin, ExternalLink, DollarSign, Utensils, Globe, ArrowRight, Search, Loader2, RefreshCw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import type { Restaurant } from "@shared/schema";
@@ -14,6 +14,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   const [selectedCuisine, setSelectedCuisine] = useState("all");
   const [showAll, setShowAll] = useState(false);
   const [isDiscovering, setIsDiscovering] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   
@@ -74,6 +75,45 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
       });
     } finally {
       setIsDiscovering(false);
+    }
+  };
+
+  const refreshRestaurants = async () => {
+    if (selectedCuisine === "all") return;
+    
+    setIsRefreshing(true);
+    try {
+      const response = await fetch(`/api/restaurants/refresh/${cityId}/cuisine/${selectedCuisine}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        toast({
+          title: "🔄 Restaurants Refreshed!",
+          description: `Updated with ${data.count} fresh ${selectedCuisine} restaurants with authentic data.`,
+        });
+        
+        // Invalidate the query to refetch the restaurant data
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/restaurants", cityId, selectedCuisine] 
+        });
+      } else {
+        throw new Error(data.error || 'Failed to refresh restaurants');
+      }
+    } catch (error) {
+      console.error('Error refreshing restaurants:', error);
+      toast({
+        title: "Refresh Failed",
+        description: "Unable to refresh restaurants right now. Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -167,10 +207,34 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
         
         <div className="bg-gradient-to-br from-gray-800/90 via-gray-900/90 to-black/90 backdrop-blur-sm border border-gray-700/50 rounded-2xl overflow-hidden shadow-2xl">
           <div className="bg-gradient-to-r from-orange-600/20 via-red-500/15 to-transparent px-6 py-5 border-b border-gray-700/50">
-            <h4 className="text-xl font-bold text-white flex items-center">
-              <Utensils className="mr-3 h-6 w-6 text-orange-400 animate-pulse" />
-              {selectedCuisine === "all" ? "Must-Try Restaurants" : `Best ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`}
-            </h4>
+            <div className="flex items-center justify-between">
+              <h4 className="text-xl font-bold text-white flex items-center">
+                <Utensils className="mr-3 h-6 w-6 text-orange-400 animate-pulse" />
+                {selectedCuisine === "all" ? "Must-Try Restaurants" : `Best ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`}
+              </h4>
+              
+              {selectedCuisine !== "all" && filteredRestaurants.length > 0 && (
+                <Button
+                  onClick={refreshRestaurants}
+                  disabled={isRefreshing || isDiscovering}
+                  variant="outline"
+                  className="border-orange-500/50 bg-orange-600/20 text-orange-300 hover:bg-orange-600/30 hover:border-orange-400 hover:text-orange-200 transition-all duration-300 text-sm px-4 py-2 h-auto"
+                  data-testid={`button-refresh-${selectedCuisine}`}
+                >
+                  {isRefreshing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Refreshing...
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      Refresh List
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
           </div>
           
           <div className="divide-y divide-gray-600">
