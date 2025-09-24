@@ -133,7 +133,7 @@ export default function TopDestinations({ cityId }: TopDestinationsProps) {
                   <div className="flex flex-col gap-2">
                     {destination.website ? (
                       <Button
-                        onClick={() => window.open(destination.website, '_blank')}
+                        onClick={() => destination.website && window.open(destination.website, '_blank')}
                         className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-2 h-auto"
                         data-testid={`button-website-${index}`}
                       >
