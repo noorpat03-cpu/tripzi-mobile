@@ -393,6 +393,188 @@ export class AuthenticPOIService {
           searchQuery: "Americano Mumbai Kala Ghoda Asias 50 Best"
         }
       ]
+    },
+
+    // Cairo (cityId: 17) - Real Egyptian landmarks and restaurants
+    17: {
+      cityName: "Cairo",
+      destinations: [
+        {
+          name: "Pyramids of Giza",
+          description: "The last surviving wonder of the ancient world, these magnificent pyramids have stood for over 4,500 years as monuments to the pharaohs.",
+          category: "Historic",
+          rating: 4.8,
+          googleSearchRank: 1,
+          searchQuery: "Pyramids of Giza Egypt Great Pyramid Cheops",
+          website: "https://giza.gov.eg/"
+        },
+        {
+          name: "Great Sphinx of Giza",
+          description: "This mythical creature with a human head and lion body guards the Giza pyramid complex, carved from a single piece of limestone.",
+          category: "Historic",
+          rating: 4.7,
+          googleSearchRank: 2,
+          searchQuery: "Great Sphinx of Giza Egypt ancient monument"
+        },
+        {
+          name: "Egyptian Museum",
+          description: "Home to the world's most extensive collection of ancient Egyptian artifacts, including treasures from Tutankhamun's tomb.",
+          category: "Cultural",
+          rating: 4.6,
+          googleSearchRank: 3,
+          searchQuery: "Egyptian Museum Cairo Tutankhamun artifacts",
+          website: "https://egymuseum.gov.eg/"
+        },
+        {
+          name: "Khan el-Khalili Bazaar",
+          description: "A vibrant 14th-century marketplace where you can haggle for spices, jewelry, textiles, and traditional crafts in narrow alleyways.",
+          category: "Shopping",
+          rating: 4.4,
+          googleSearchRank: 4,
+          searchQuery: "Khan el-Khalili Bazaar Cairo Islamic market"
+        },
+        {
+          name: "Citadel of Saladin",
+          description: "A medieval Islamic fortification offering panoramic views of Cairo, featuring the stunning Mosque of Muhammad Ali.",
+          category: "Historic",
+          rating: 4.5,
+          googleSearchRank: 5,
+          searchQuery: "Citadel of Saladin Cairo Mosque Muhammad Ali"
+        },
+        {
+          name: "Islamic Cairo",
+          description: "A UNESCO World Heritage site containing the largest collection of historic Islamic architecture in the world.",
+          category: "Cultural",
+          rating: 4.6,
+          googleSearchRank: 6,
+          searchQuery: "Islamic Cairo UNESCO World Heritage medieval architecture"
+        },
+        {
+          name: "Coptic Cairo",
+          description: "The Christian quarter featuring ancient churches, the Coptic Museum, and the site where the Holy Family reportedly stayed.",
+          category: "Cultural",
+          rating: 4.3,
+          googleSearchRank: 7,
+          searchQuery: "Coptic Cairo Christian quarter Hanging Church"
+        },
+        {
+          name: "Nile River Cruise",
+          description: "Sail along the legendary Nile River for stunning views of Cairo's skyline, especially magical during sunset.",
+          category: "Entertainment",
+          rating: 4.5,
+          googleSearchRank: 8,
+          searchQuery: "Nile River cruise Cairo felucca sunset"
+        },
+        {
+          name: "Al-Azhar Mosque",
+          description: "One of Islam's most important mosques and the world's second-oldest university, a center of Islamic learning for over 1,000 years.",
+          category: "Cultural",
+          rating: 4.7,
+          googleSearchRank: 9,
+          searchQuery: "Al-Azhar Mosque Cairo Islamic university"
+        },
+        {
+          name: "Cairo Tower",
+          description: "Standing 187 meters tall, this lotus-shaped tower offers the best panoramic views of the sprawling metropolis and the Nile.",
+          category: "Landmark",
+          rating: 4.2,
+          googleSearchRank: 10,
+          searchQuery: "Cairo Tower Gezira Island panoramic views"
+        }
+      ],
+      restaurants: [
+        {
+          name: "Abou El Sid",
+          description: "Authentic Egyptian cuisine in a traditional setting with vintage decor, famous for their molokhia and grilled meats.",
+          cuisine: "Egyptian",
+          rating: 4.6,
+          googleSearchRank: 1,
+          priceRange: "$$",
+          searchQuery: "Abou El Sid restaurant Cairo Egyptian cuisine",
+          website: "https://abouelsid.com/"
+        },
+        {
+          name: "Sequoia",
+          description: "Upscale Mediterranean dining with stunning Nile views, perfect for romantic dinners and special occasions.",
+          cuisine: "Mediterranean",
+          rating: 4.5,
+          googleSearchRank: 2,
+          priceRange: "$$$",
+          searchQuery: "Sequoia restaurant Cairo Nile view Mediterranean"
+        },
+        {
+          name: "Zitouni",
+          description: "Elegant Lebanese cuisine at the Four Seasons, offering refined Middle Eastern dishes in a luxurious atmosphere.",
+          cuisine: "Lebanese",
+          rating: 4.7,
+          googleSearchRank: 3,
+          priceRange: "$$$",
+          searchQuery: "Zitouni Four Seasons Cairo Lebanese cuisine"
+        },
+        {
+          name: "Fasahat Somaya",
+          description: "Hidden gem serving traditional Egyptian street food, famous for their ful medames and ta'meya in Old Cairo.",
+          cuisine: "Egyptian",
+          rating: 4.4,
+          googleSearchRank: 4,
+          priceRange: "$",
+          searchQuery: "Fasahat Somaya Cairo street food ful medames"
+        },
+        {
+          name: "Taboula",
+          description: "Contemporary Lebanese restaurant with a modern twist, known for excellent mezze and grilled specialties.",
+          cuisine: "Lebanese",
+          rating: 4.5,
+          googleSearchRank: 5,
+          priceRange: "$$",
+          searchQuery: "Taboula restaurant Cairo Lebanese mezze"
+        },
+        {
+          name: "Andrea Mariouteya",
+          description: "Famous for grilled chicken and Egyptian countryside atmosphere, a local favorite for family gatherings.",
+          cuisine: "Egyptian",
+          rating: 4.3,
+          googleSearchRank: 6,
+          priceRange: "$$",
+          searchQuery: "Andrea Mariouteya Cairo grilled chicken Egyptian"
+        },
+        {
+          name: "Crimson Bar & Grill",
+          description: "International cuisine with panoramic city views from the 42nd floor, perfect for business dinners.",
+          cuisine: "International",
+          rating: 4.4,
+          googleSearchRank: 7,
+          priceRange: "$$$",
+          searchQuery: "Crimson Bar Grill Cairo Four Seasons international"
+        },
+        {
+          name: "Naguib Mahfouz Cafe",
+          description: "Literary-themed cafe in Khan el-Khalili, serving traditional Egyptian dishes in a cultural atmosphere.",
+          cuisine: "Egyptian",
+          rating: 4.2,
+          googleSearchRank: 8,
+          priceRange: "$$",
+          searchQuery: "Naguib Mahfouz Cafe Khan el-Khalili Cairo"
+        },
+        {
+          name: "Bird Cage",
+          description: "Thai cuisine with Egyptian influences, beautifully decorated restaurant known for authentic flavors.",
+          cuisine: "Thai",
+          rating: 4.6,
+          googleSearchRank: 9,
+          priceRange: "$$",
+          searchQuery: "Bird Cage restaurant Cairo Thai cuisine"
+        },
+        {
+          name: "Maison Thomas",
+          description: "Historic pizzeria established in 1922, serving the best Italian pizza in Cairo with original recipes.",
+          cuisine: "Italian",
+          rating: 4.3,
+          googleSearchRank: 10,
+          priceRange: "$$",
+          searchQuery: "Maison Thomas Cairo historic pizzeria Italian"
+        }
+      ]
     }
   };
 
@@ -496,6 +678,27 @@ export class AuthenticPOIService {
       }
     }
 
+    // Specific authentic images for major Cairo destinations
+    if (cityName.toLowerCase() === 'cairo') {
+      const cairoImages: Record<string, string> = {
+        'pyramids of giza': 'https://images.unsplash.com/photo-1580825306309-e85f8e58fd64?w=600&h=400', // Pyramids of Giza
+        'great sphinx of giza': 'https://images.unsplash.com/photo-1566669329117-e2548d2f77d6?w=600&h=400', // Great Sphinx
+        'egyptian museum': 'https://images.unsplash.com/photo-1566818354315-a00e1e0e7f9c?w=600&h=400', // Egyptian Museum
+        'khan el-khalili bazaar': 'https://images.unsplash.com/photo-1544060308-56e38c0edc1e?w=600&h=400', // Khan el-Khalili market
+        'citadel of saladin': 'https://images.unsplash.com/photo-1539650116574-75c0c6930311?w=600&h=400', // Citadel with mosque
+        'islamic cairo': 'https://images.unsplash.com/photo-1543459176-0bdadc2b9c6e?w=600&h=400', // Islamic architecture
+        'coptic cairo': 'https://images.unsplash.com/photo-1539436813046-3c3c1ddc0b58?w=600&h=400', // Coptic church
+        'nile river cruise': 'https://images.unsplash.com/photo-1598951649071-8f36e5ad5906?w=600&h=400', // Nile River felucca
+        'al-azhar mosque': 'https://images.unsplash.com/photo-1543459176-0bdadc2b9c6e?w=600&h=400', // Al-Azhar Mosque
+        'cairo tower': 'https://images.unsplash.com/photo-1572478970164-e29ee9d5e5c4?w=600&h=400' // Cairo Tower
+      };
+      
+      const key = destinationName.toLowerCase();
+      if (cairoImages[key]) {
+        return cairoImages[key];
+      }
+    }
+
     // Specific authentic images for major Mumbai destinations  
     if (cityName.toLowerCase() === 'mumbai') {
       const mumbaiImages: Record<string, string> = {
@@ -517,17 +720,56 @@ export class AuthenticPOIService {
       }
     }
 
-    // Category-based fallback images
-    const categoryImages: Record<string, string> = {
-      'cultural': 'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400',
-      'historic': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400', 
-      'landmark': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400',
-      'nature': 'https://images.unsplash.com/photo-1568254183919-78a4f43a2877?w=600&h=400',
-      'shopping': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400',
-      'entertainment': 'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400'
+    // Category-based fallback images with variety (multiple images per category to avoid sameness)
+    const categoryImageArrays: Record<string, string[]> = {
+      'cultural': [
+        'https://images.unsplash.com/photo-1580829408090-44b6ad64b7d0?w=600&h=400',
+        'https://images.unsplash.com/photo-1514207994142-98522b5a2b23?w=600&h=400',
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=400'
+      ],
+      'historic': [
+        'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
+        'https://images.unsplash.com/photo-1558979187-6ba4b9773d8a?w=600&h=400',
+        'https://images.unsplash.com/photo-1591074401628-4aa22ed59ca8?w=600&h=400'
+      ],
+      'landmark': [
+        'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400',
+        'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400',
+        'https://images.unsplash.com/photo-1500039436846-25ae2c5a5de4?w=600&h=400'
+      ],
+      'nature': [
+        'https://images.unsplash.com/photo-1568254183919-78a4f43a2877?w=600&h=400',
+        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400',
+        'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400'
+      ],
+      'shopping': [
+        'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=600&h=400',
+        'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=600&h=400'
+      ],
+      'entertainment': [
+        'https://images.unsplash.com/photo-1518889584080-e8b0ccf2b64c?w=600&h=400',
+        'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&h=400',
+        'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&h=400'
+      ]
     };
     
-    return categoryImages[category.toLowerCase()] || 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400';
+    // Use destination name hash to get consistent but varied images for same category
+    const categoryName = category.toLowerCase();
+    const imageArray = categoryImageArrays[categoryName];
+    
+    if (imageArray && imageArray.length > 0) {
+      // Create a simple hash from destination name for consistent image selection
+      let hash = 0;
+      for (let i = 0; i < destinationName.length; i++) {
+        hash = (hash << 5) - hash + destinationName.charCodeAt(i);
+        hash = hash & hash; // Convert to 32-bit integer
+      }
+      const imageIndex = Math.abs(hash) % imageArray.length;
+      return imageArray[imageIndex];
+    }
+    
+    return 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400';
   }
 
   /**
@@ -555,6 +797,27 @@ export class AuthenticPOIService {
       }
     }
 
+    // Specific authentic images for major Cairo restaurants
+    if (cityName.toLowerCase() === 'cairo') {
+      const cairoRestaurantImages: Record<string, string> = {
+        'abou el sid': 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400', // Egyptian cuisine
+        'sequoia': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400', // Mediterranean fine dining
+        'zitouni': 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400', // Lebanese cuisine
+        'fasahat somaya': 'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=600&h=400', // Egyptian street food
+        'taboula': 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400', // Lebanese cuisine
+        'andrea mariouteya': 'https://images.unsplash.com/photo-1535007073287-cb78c4eb6fa1?w=600&h=400', // Egyptian grilled chicken
+        'crimson bar & grill': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400', // International fine dining
+        'naguib mahfouz cafe': 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=600&h=400', // Traditional Egyptian cafe
+        'bird cage': 'https://images.unsplash.com/photo-1574894709767-b5c706208c4b?w=600&h=400', // Thai cuisine
+        'maison thomas': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400' // Italian pizza
+      };
+      
+      const key = restaurantName.toLowerCase();
+      if (cairoRestaurantImages[key]) {
+        return cairoRestaurantImages[key];
+      }
+    }
+
     // Specific authentic images for major Mumbai restaurants
     if (cityName.toLowerCase() === 'mumbai') {
       const mumbaiRestaurantImages: Record<string, string> = {
@@ -576,22 +839,101 @@ export class AuthenticPOIService {
       }
     }
 
-    // Cuisine-based fallback images  
-    const cuisineImages: Record<string, string> = {
-      'fine dining': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
-      'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-      'japanese': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-      'japanese traditional': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-      'french': 'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
-      'italian': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
-      'indian': 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
-      'seafood': 'https://images.unsplash.com/photo-1544160758-d9b18fb1df7c?w=600&h=400',
-      'parsi': 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
-      'continental': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
-      'international': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400'
+    // Cuisine-based fallback images with variety (multiple images per cuisine to avoid sameness)
+    const cuisineImageArrays: Record<string, string[]> = {
+      'fine dining': [
+        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
+        'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=600&h=400'
+      ],
+      'egyptian': [
+        'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
+        'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=600&h=400',
+        'https://images.unsplash.com/photo-1535007073287-cb78c4eb6fa1?w=600&h=400'
+      ],
+      'mediterranean': [
+        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
+        'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1528712306091-ed0763094c98?w=600&h=400'
+      ],
+      'lebanese': [
+        'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1609501676725-7186f0b9c222?w=600&h=400',
+        'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=600&h=400'
+      ],
+      'sushi': [
+        'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+        'https://images.unsplash.com/photo-1563612192-1bb2ef7c1bc1?w=600&h=400',
+        'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600&h=400'
+      ],
+      'japanese': [
+        'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
+        'https://images.unsplash.com/photo-1502920514313-52581002a659?w=600&h=400'
+      ],
+      'japanese traditional': [
+        'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
+        'https://images.unsplash.com/photo-1502920514313-52581002a659?w=600&h=400'
+      ],
+      'french': [
+        'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=600&h=400',
+        'https://images.unsplash.com/photo-1528712306091-ed0763094c98?w=600&h=400'
+      ],
+      'italian': [
+        'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
+        'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
+        'https://images.unsplash.com/photo-1528712306091-ed0763094c98?w=600&h=400'
+      ],
+      'indian': [
+        'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
+        'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&h=400',
+        'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=600&h=400'
+      ],
+      'thai': [
+        'https://images.unsplash.com/photo-1574894709767-b5c706208c4b?w=600&h=400',
+        'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&h=400',
+        'https://images.unsplash.com/photo-1628294895950-9805252327bc?w=600&h=400'
+      ],
+      'seafood': [
+        'https://images.unsplash.com/photo-1544160758-d9b18fb1df7c?w=600&h=400',
+        'https://images.unsplash.com/photo-1504851149312-7a075b496cc7?w=600&h=400',
+        'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=600&h=400'
+      ],
+      'parsi': [
+        'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
+        'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&h=400',
+        'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=600&h=400'
+      ],
+      'continental': [
+        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
+        'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=600&h=400'
+      ],
+      'international': [
+        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
+        'https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=600&h=400',
+        'https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=600&h=400'
+      ]
     };
     
-    return cuisineImages[cuisine.toLowerCase()] || 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400';
+    // Use restaurant name hash to get consistent but varied images for same cuisine
+    const cuisineName = cuisine.toLowerCase();
+    const imageArray = cuisineImageArrays[cuisineName];
+    
+    if (imageArray && imageArray.length > 0) {
+      // Create a simple hash from restaurant name for consistent image selection
+      let hash = 0;
+      for (let i = 0; i < restaurantName.length; i++) {
+        hash = (hash << 5) - hash + restaurantName.charCodeAt(i);
+        hash = hash & hash; // Convert to 32-bit integer
+      }
+      const imageIndex = Math.abs(hash) % imageArray.length;
+      return imageArray[imageIndex];
+    }
+    
+    return 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400';
   }
 
   /**
