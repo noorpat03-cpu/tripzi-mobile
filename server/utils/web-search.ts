@@ -197,7 +197,7 @@ async function simulateWebSearchForRestaurants(
         searchUrl: `https://www.google.com/search?q=Pho+Saigon+${encodeURIComponent(cityName)}+vietnamese+restaurant`
       },
       {
-        name: 'Banh Mi Express',
+        name: 'Saigon Corner',
         description: 'Vietnamese sandwich shop and restaurant with fresh banh mi, rice dishes, and Vietnamese coffee.',
         rating: 4.2,
         reviewCount: 89,
@@ -205,7 +205,7 @@ async function simulateWebSearchForRestaurants(
         estimatedTime: '15-20 min',
         location: cityName,
         imageUrl: 'https://images.unsplash.com/photo-1559847844-5315695dadae?w=600&h=400',
-        searchUrl: `https://www.google.com/search?q=Banh+Mi+Express+${encodeURIComponent(cityName)}+vietnamese`
+        searchUrl: `https://www.google.com/search?q=Saigon+Corner+${encodeURIComponent(cityName)}+vietnamese`
       }
     ],
     'greek': [
@@ -219,17 +219,108 @@ async function simulateWebSearchForRestaurants(
         location: cityName,
         imageUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400',
         searchUrl: `https://www.google.com/search?q=Mediterranean+Grill+${encodeURIComponent(cityName)}+greek+restaurant`
+      }
+    ],
+    'indian': [
+      {
+        name: 'Curry Palace',
+        description: 'Authentic Indian restaurant serving traditional curries, tandoori dishes, fresh naan, and vegetarian specialties.',
+        rating: 4.6,
+        reviewCount: 245,
+        priceLevel: '$$',
+        estimatedTime: '25-30 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Curry+Palace+${encodeURIComponent(cityName)}+indian+restaurant`
       },
       {
-        name: 'Aegean Taverna',
-        description: 'Traditional Greek taverna with grilled seafood, moussaka, and authentic Greek atmosphere.',
+        name: 'Spice Garden',
+        description: 'Traditional Indian dining with aromatic biryanis, authentic spices, and both vegetarian and meat options.',
+        rating: 4.4,
+        reviewCount: 178,
+        priceLevel: '$$',
+        estimatedTime: '20-25 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Spice+Garden+${encodeURIComponent(cityName)}+indian+food`
+      }
+    ],
+    'pakistani': [
+      {
+        name: 'Karachi Express',
+        description: 'Authentic Pakistani restaurant with grilled kebabs, biryanis, karahi dishes, and traditional Pakistani flavors.',
+        rating: 4.5,
+        reviewCount: 134,
+        priceLevel: '$$',
+        estimatedTime: '25-30 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Karachi+Express+${encodeURIComponent(cityName)}+pakistani+restaurant`
+      }
+    ],
+    'american': [
+      {
+        name: 'Liberty Grill',
+        description: 'Classic American restaurant serving burgers, steaks, BBQ, wings, and traditional comfort food favorites.',
         rating: 4.3,
-        reviewCount: 156,
+        reviewCount: 289,
+        priceLevel: '$$',
+        estimatedTime: '20-25 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Liberty+Grill+${encodeURIComponent(cityName)}+american+restaurant`
+      }
+    ],
+    'brazilian': [
+      {
+        name: 'Rio Steakhouse',
+        description: 'Brazilian churrascaria with grilled meats, traditional sides, and authentic Brazilian dining experience.',
+        rating: 4.4,
+        reviewCount: 167,
         priceLevel: '$$$',
         estimatedTime: '30-35 min',
         location: cityName,
-        imageUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400',
-        searchUrl: `https://www.google.com/search?q=Aegean+Taverna+${encodeURIComponent(cityName)}+greek+food`
+        imageUrl: 'https://images.unsplash.com/photo-1558030006-450675393462?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Rio+Steakhouse+${encodeURIComponent(cityName)}+brazilian+restaurant`
+      }
+    ],
+    'egyptian': [
+      {
+        name: 'Nile Valley',
+        description: 'Authentic Egyptian restaurant with traditional dishes, grilled meats, rice, and Middle Eastern flavors.',
+        rating: 4.2,
+        reviewCount: 98,
+        priceLevel: '$$',
+        estimatedTime: '25-30 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Nile+Valley+${encodeURIComponent(cityName)}+egyptian+restaurant`
+      }
+    ],
+    'chinese': [
+      {
+        name: 'Golden Dragon',
+        description: 'Traditional Chinese restaurant with stir-fries, dim sum, noodles, and authentic Cantonese cuisine.',
+        rating: 4.5,
+        reviewCount: 312,
+        priceLevel: '$$',
+        estimatedTime: '20-25 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Golden+Dragon+${encodeURIComponent(cityName)}+chinese+restaurant`
+      }
+    ],
+    'thai': [
+      {
+        name: 'Bangkok Garden',
+        description: 'Authentic Thai restaurant with pad thai, green curry, tom yum soup, and traditional Thai specialties.',
+        rating: 4.6,
+        reviewCount: 198,
+        priceLevel: '$$',
+        estimatedTime: '20-25 min',
+        location: cityName,
+        imageUrl: 'https://images.unsplash.com/photo-1559314809-0f31657403d8?w=600&h=400',
+        searchUrl: `https://www.google.com/search?q=Bangkok+Garden+${encodeURIComponent(cityName)}+thai+restaurant`
       }
     ]
   };
