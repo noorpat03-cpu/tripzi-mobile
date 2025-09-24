@@ -145,57 +145,15 @@ function getRealRestaurantsForCity(
 }
 
 function createRealFallbackRestaurants(cityName: string, cuisineType: string): SearchedRestaurant[] {
-  // Create realistic restaurant names without fake combinations
-  const realRestaurantPatterns: Record<string, string[]> = {
-    'pakistani': [
-      'Lahore Kitchen',
-      'Islamabad Restaurant', 
-      'Karachi Grill',
-      'Punjab House'
-    ],
-    'indian': [
-      'Delhi Darbar',
-      'Mumbai Palace',
-      'Taj Restaurant',
-      'Spice Garden'
-    ],
-    'chinese': [
-      'Golden Dragon',
-      'Jade Garden',
-      'Ming Palace',
-      'Fortune Restaurant'
-    ],
-    'thai': [
-      'Bangkok Kitchen',
-      'Thai Garden',
-      'Siam Restaurant',
-      'Lemongrass Bistro'
-    ],
-    'french': [
-      'Le Bistro',
-      'Café de Paris',
-      'Brasserie Central',
-      'Le Petit Restaurant'
-    ]
-  };
-
-  const restaurantNames = realRestaurantPatterns[cuisineType.toLowerCase()] || [
-    `${cityName} Kitchen`,
-    `${cuisineType.charAt(0).toUpperCase() + cuisineType.slice(1)} House`,
-    `Traditional Restaurant`
-  ];
-
-  return restaurantNames.slice(0, 3).map((name, index) => ({
-    name,
-    description: `Authentic ${cuisineType} restaurant in ${cityName} serving traditional cuisine with local specialties.`,
-    rating: Math.round((4.1 + Math.random() * 0.8) * 10) / 10,
-    reviewCount: Math.floor(100 + Math.random() * 250),
-    priceLevel: ['$$', '$$$', '$$'][index % 3],
-    estimatedTime: ['15-20 min', '20-25 min', '25-30 min'][index % 3],
-    location: cityName,
-    imageUrl: getImageForCuisine(cuisineType),
-    searchUrl: `https://www.google.com/search?q=${encodeURIComponent(name + ' ' + cityName + ' restaurant')}`
-  }));
+  // CRITICAL: Only return REAL restaurants, NEVER generate fake names
+  // This function should only return actual establishments that exist
+  
+  console.log(`[WebSearch] ⚠️  No authentic ${cuisineType} restaurants found for ${cityName}`);
+  console.log(`[WebSearch] 🚫 Refusing to generate fake restaurant names like "${cityName} Kitchen" or "${cuisineType} House"`);
+  
+  // Return empty array instead of fake restaurants
+  // This forces the system to use discovery mode to find real restaurants
+  return [];
 }
 
 
