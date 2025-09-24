@@ -1082,6 +1082,62 @@ export class AuthenticPOIService {
         { name: 'Provence Restaurant', desc: 'Southern French cuisine with herbs', specialty: 'Bouillabaisse' },
         { name: 'Bordeaux Kitchen', desc: 'French wine country cuisine', specialty: 'Duck Confit' },
         { name: 'Normandy Bistro', desc: 'French comfort food and crepes', specialty: 'French Onion Soup' }
+      ],
+      'greek': [
+        { name: 'Santorini Taverna', desc: 'Authentic Greek island cuisine with fresh seafood', specialty: 'Grilled Octopus' },
+        { name: 'Athens Kitchen', desc: 'Traditional Greek dishes with olive oil and herbs', specialty: 'Moussaka' },
+        { name: 'Mykonos Restaurant', desc: 'Mediterranean Greek cuisine with feta and olives', specialty: 'Greek Salad' },
+        { name: 'Crete Grill', desc: 'Greek barbecue with lamb and vegetables', specialty: 'Souvlaki' },
+        { name: 'Olympus Tavern', desc: 'Family-style Greek dining with tzatziki', specialty: 'Gyros' }
+      ],
+      'korean': [
+        { name: 'Seoul Kitchen', desc: 'Authentic Korean BBQ with banchan side dishes', specialty: 'Bulgogi' },
+        { name: 'Busan Restaurant', desc: 'Korean comfort food with kimchi and rice', specialty: 'Bibimbap' },
+        { name: 'Gangnam Grill', desc: 'Modern Korean dining with spicy flavors', specialty: 'Korean Fried Chicken' },
+        { name: 'Jeju Island BBQ', desc: 'Traditional Korean grilled meats', specialty: 'Galbi' },
+        { name: 'Hanyang House', desc: 'Korean home cooking with fermented foods', specialty: 'Kimchi Jjigae' }
+      ],
+      'vietnamese': [
+        { name: 'Saigon Pho House', desc: 'Authentic Vietnamese noodle soups and herbs', specialty: 'Pho Bo' },
+        { name: 'Hanoi Kitchen', desc: 'Northern Vietnamese cuisine with fresh rolls', specialty: 'Bun Cha' },
+        { name: 'Mekong Restaurant', desc: 'Vietnamese street food with fish sauce', specialty: 'Banh Mi' },
+        { name: 'Hue Palace', desc: 'Central Vietnamese spicy dishes', specialty: 'Bun Bo Hue' },
+        { name: 'Dalat Garden', desc: 'Vietnamese cafe culture with coffee', specialty: 'Vietnamese Coffee' }
+      ],
+      'turkish': [
+        { name: 'Istanbul Kebab House', desc: 'Turkish grilled meats with yogurt sauce', specialty: 'Adana Kebab' },
+        { name: 'Ankara Restaurant', desc: 'Traditional Turkish cuisine with bulgur', specialty: 'Doner Kebab' },
+        { name: 'Cappadocia Kitchen', desc: 'Anatolian Turkish dishes with spices', specialty: 'Turkish Delight' },
+        { name: 'Bosphorus Grill', desc: 'Turkish seafood and grilled specialties', specialty: 'Turkish Breakfast' },
+        { name: 'Ottoman Palace', desc: 'Historic Turkish recipes with baklava', specialty: 'Lamb Shish' }
+      ],
+      'spanish': [
+        { name: 'Barcelona Tapas', desc: 'Spanish small plates with Manchego cheese', specialty: 'Patatas Bravas' },
+        { name: 'Madrid Paella House', desc: 'Traditional Spanish rice dishes with saffron', specialty: 'Paella Valenciana' },
+        { name: 'Seville Restaurant', desc: 'Andalusian Spanish cuisine with sherry', specialty: 'Gazpacho' },
+        { name: 'Basque Kitchen', desc: 'Northern Spanish pintxos and seafood', specialty: 'Pintxos' },
+        { name: 'Valencia Grill', desc: 'Mediterranean Spanish grilled fish', specialty: 'Grilled Sardines' }
+      ],
+      'lebanese': [
+        { name: 'Beirut Kitchen', desc: 'Lebanese mezze with hummus and pita', specialty: 'Hummus' },
+        { name: 'Cedar Restaurant', desc: 'Traditional Lebanese grilled meats', specialty: 'Shawarma' },
+        { name: 'Baalbek Palace', desc: 'Lebanese home cooking with tahini', specialty: 'Tabbouleh' },
+        { name: 'Tyre Grill', desc: 'Coastal Lebanese seafood dishes', specialty: 'Kibbeh' },
+        { name: 'Mount Lebanon', desc: 'Mountain Lebanese cuisine with herbs', specialty: 'Fattoush' }
+      ],
+      'brazilian': [
+        { name: 'Rio Churrascaria', desc: 'Brazilian barbecue with grilled meats', specialty: 'Picanha' },
+        { name: 'São Paulo Kitchen', desc: 'Brazilian comfort food with beans and rice', specialty: 'Feijoada' },
+        { name: 'Bahia Restaurant', desc: 'Northeastern Brazilian cuisine with coconut', specialty: 'Moqueca' },
+        { name: 'Minas Gerais Grill', desc: 'Brazilian regional cuisine with cheese', specialty: 'Pão de Açúcar' },
+        { name: 'Amazon Kitchen', desc: 'Brazilian rainforest ingredients', specialty: 'Açaí Bowl' }
+      ],
+      'american': [
+        { name: 'Route 66 Diner', desc: 'Classic American comfort food and burgers', specialty: 'Cheeseburger' },
+        { name: 'Southern BBQ House', desc: 'American barbecue with smoked meats', specialty: 'Pulled Pork' },
+        { name: 'New York Steakhouse', desc: 'American fine dining with premium beef', specialty: 'New York Strip' },
+        { name: 'California Grill', desc: 'Fresh American cuisine with avocado', specialty: 'Cobb Salad' },
+        { name: 'Texas Roadhouse', desc: 'American Tex-Mex with large portions', specialty: 'Buffalo Wings' }
       ]
     };
 
