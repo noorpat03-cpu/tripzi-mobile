@@ -38,6 +38,12 @@ import {
   type InsertTrip,
   type Trip,
   type UpsertUser,
+  googlePlacesCache,
+  cityIngestionStatus,
+  type GooglePlacesCache,
+  type CityIngestionStatus,
+  type InsertGooglePlacesCache,
+  type InsertCityIngestionStatus,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, inArray } from "drizzle-orm";
@@ -131,6 +137,17 @@ export interface IStorage {
   updateTravelBooking(id: number, booking: Partial<InsertTravelBooking>): Promise<TravelBooking | undefined>;
   deleteTravelBooking(id: number): Promise<boolean>;
   createBookingsWithTrip(tripName: string, bookings: InsertTravelBooking[], userId: string): Promise<{ trip: Trip, bookings: TravelBooking[] }>;
+
+  // Google Places Cache
+  getGooglePlacesByCity(cityId: number, entityType?: string): Promise<GooglePlacesCache[]>;
+  getGooglePlacesByCuisine(cityId: number, cuisine: string): Promise<GooglePlacesCache[]>;
+  getGooglePlaceById(placeId: string): Promise<GooglePlacesCache | undefined>;
+  upsertGooglePlacesCache(place: InsertGooglePlacesCache): Promise<GooglePlacesCache>;
+  clearGooglePlacesCache(cityId: number, entityType?: string): Promise<void>;
+
+  // City Ingestion Status
+  getCityIngestionStatus(cityId: number): Promise<CityIngestionStatus | undefined>;
+  upsertCityIngestionStatus(status: InsertCityIngestionStatus): Promise<CityIngestionStatus>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1031,6 +1048,111 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return user;
+  }
+
+  // Google Places Cache methods
+  async getGooglePlacesByCity(cityId: number, entityType?: string): Promise<GooglePlacesCache[]> {
+    const query = db.select().from(googlePlacesCache).where(eq(googlePlacesCache.cityId, cityId));
+    
+    if (entityType) {
+      return await query.where(eq(googlePlacesCache.entityType, entityType));
+    }
+    
+    return await query;
+  }
+
+  async getGooglePlacesByCuisine(cityId: number, cuisine: string): Promise<GooglePlacesCache[]> {
+    // For cuisine search, we'll use types array to find relevant places
+    const places = await db.select().from(googlePlacesCache).where(
+      and(
+        eq(googlePlacesCache.cityId, cityId),
+        eq(googlePlacesCache.entityType, 'restaurant')
+      )
+    );
+
+    // Filter by cuisine-related types
+    const cuisineMapping: Record<string, string[]> = {
+      'chinese': ['chinese_restaurant'],
+      'japanese': ['japanese_restaurant', 'sushi_restaurant'],
+      'italian': ['italian_restaurant', 'pizza_restaurant'],
+      'mexican': ['mexican_restaurant'],
+      'indian': ['indian_restaurant'],
+      'thai': ['thai_restaurant'],
+      'french': ['french_restaurant'],
+      'korean': ['korean_restaurant'],
+      'vietnamese': ['vietnamese_restaurant'],
+      'turkish': ['turkish_restaurant'],
+      'greek': ['greek_restaurant'],
+      'spanish': ['spanish_restaurant'],
+      'lebanese': ['middle_eastern_restaurant'],
+      'brazilian': ['brazilian_restaurant'],
+      'american': ['american_restaurant'],
+      'pakistani': ['pakistani_restaurant']
+    };
+
+    const targetTypes = cuisineMapping[cuisine.toLowerCase()] || [];
+    
+    if (targetTypes.length === 0) {
+      return places.slice(0, 5); // Return some general restaurants if no specific mapping
+    }
+
+    return places.filter(place => 
+      place.types && place.types.some(type => targetTypes.includes(type))
+    ).slice(0, 5);
+  }
+
+  async getGooglePlaceById(placeId: string): Promise<GooglePlacesCache | undefined> {
+    const [place] = await db.select().from(googlePlacesCache).where(eq(googlePlacesCache.placeId, placeId));
+    return place;
+  }
+
+  async upsertGooglePlacesCache(place: InsertGooglePlacesCache): Promise<GooglePlacesCache> {
+    const [result] = await db
+      .insert(googlePlacesCache)
+      .values(place)
+      .onConflictDoUpdate({
+        target: googlePlacesCache.placeId,
+        set: {
+          ...place,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  async clearGooglePlacesCache(cityId: number, entityType?: string): Promise<void> {
+    if (entityType) {
+      await db.delete(googlePlacesCache).where(
+        and(
+          eq(googlePlacesCache.cityId, cityId),
+          eq(googlePlacesCache.entityType, entityType)
+        )
+      );
+    } else {
+      await db.delete(googlePlacesCache).where(eq(googlePlacesCache.cityId, cityId));
+    }
+  }
+
+  // City Ingestion Status methods
+  async getCityIngestionStatus(cityId: number): Promise<CityIngestionStatus | undefined> {
+    const [status] = await db.select().from(cityIngestionStatus).where(eq(cityIngestionStatus.cityId, cityId));
+    return status;
+  }
+
+  async upsertCityIngestionStatus(status: InsertCityIngestionStatus): Promise<CityIngestionStatus> {
+    const [result] = await db
+      .insert(cityIngestionStatus)
+      .values(status)
+      .onConflictDoUpdate({
+        target: cityIngestionStatus.cityId,
+        set: {
+          ...status,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result;
   }
 }
 
