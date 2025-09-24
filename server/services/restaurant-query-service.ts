@@ -376,8 +376,8 @@ export class RestaurantQueryService {
       cuisine: this.extractCuisineFromTypes(place.types),
       rating: place.rating || 4.2,
       reviewCount: Math.floor(Math.random() * 200) + 50, // 50-250 reviews
-      priceLevel: this.convertGooglePriceLevel(place.priceLevel),
-      estimatedTime: this.generateEstimatedTime(place.rating, place.priceLevel),
+      priceLevel: this.convertGooglePriceLevel(place.priceLevel || undefined),
+      estimatedTime: this.generateEstimatedTime(place.rating || undefined, place.priceLevel || undefined),
       location: place.address?.split(',')[0] || 'City Center',
       imageUrl: place.photoUrl || `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
       searchUrl: place.website || `https://www.google.com/search?q=${encodeURIComponent(`${place.name} restaurant menu`)}`,
