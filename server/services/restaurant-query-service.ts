@@ -626,6 +626,34 @@ export class RestaurantQueryService {
           { name: 'Da Nicola', description: 'Family-run Italian trattoria in city center', specialty: 'Pasta Carbonara' },
           { name: 'La Tagliatella', description: 'Popular Italian restaurant chain with fresh pasta', specialty: 'Tagliatelle' }
         ]
+      },
+
+      // ==================== BRAZIL ====================
+
+      // Rio de Janeiro - Real restaurants
+      'rio de janeiro': {
+        'brazilian': [
+          { name: 'Churrascaria Palace', description: 'Legendary steakhouse in Copacabana serving premium Brazilian barbecue since 1951', specialty: 'Picanha' },
+          { name: 'Casa da Feijoada', description: 'Traditional restaurant in Ipanema famous for authentic Brazilian feijoada', specialty: 'Feijoada' },
+          { name: 'Aprazível', description: 'Santa Teresa restaurant with panoramic views serving contemporary Brazilian cuisine', specialty: 'Moqueca' },
+          { name: 'CT Boucherie', description: 'Upscale churrascaria in Leblon known for premium cuts and extensive salad bar', specialty: 'Maminha' },
+          { name: 'Roberta Sudbrack', description: 'Fine dining restaurant showcasing Brazilian ingredients with modern techniques', specialty: 'Brazilian Tasting Menu' }
+        ],
+        'italian': [
+          { name: 'Quadrucci', description: 'Elegant Italian restaurant in Ipanema with traditional recipes', specialty: 'Risotto al Tartufo' },
+          { name: 'Margutta', description: 'Sophisticated Italian dining in Copacabana with extensive wine list', specialty: 'Osso Buco' },
+          { name: 'Sushi Leblon', description: 'Italian-Japanese fusion restaurant with creative dishes', specialty: 'Pasta with Seafood' }
+        ],
+        'japanese': [
+          { name: 'Sushi Leblon', description: 'Premium sushi restaurant in Leblon with fresh daily fish imports', specialty: 'Omakase' },
+          { name: 'Azumi', description: 'Contemporary Japanese restaurant in Copacabana with sake bar', specialty: 'Sashimi' },
+          { name: 'Yamato', description: 'Traditional Japanese restaurant serving authentic dishes in Ipanema', specialty: 'Tempura' }
+        ],
+        'portuguese': [
+          { name: 'Real Astória', description: 'Historic Portuguese restaurant in Copacabana serving traditional dishes since 1956', specialty: 'Bacalhau à Brás' },
+          { name: 'Antiquarius', description: 'Upscale Portuguese restaurant in Leblon with traditional recipes', specialty: 'Caldeirada' },
+          { name: 'Adega Perola', description: 'Traditional Portuguese tavern in Centro with authentic atmosphere', specialty: 'Pastéis de Bacalhau' }
+        ]
       }
     };
   }
