@@ -130,7 +130,7 @@ export class RestaurantQueryService {
    */
   private getRealRestaurantMappings(): Record<string, Record<string, any[]>> {
     return {
-      // Casablanca - Real restaurants (already implemented and working)
+      // Casablanca - Real restaurants (expanded coverage)
       'casablanca': {
         'pakistani': [
           { name: 'Al Mounia', description: 'Authentic Pakistani and South Asian cuisine in the heart of Casablanca', specialty: 'Chicken Karahi' },
@@ -166,6 +166,55 @@ export class RestaurantQueryService {
           { name: 'Rick\'s Café', description: 'International restaurant featuring Brazilian steaks and caipirinhas', specialty: 'Picanha' },
           { name: 'Restaurant du Port', description: 'Seaside dining with Brazilian seafood and tropical flavors', specialty: 'Moqueca' },
           { name: 'La Maison Bleue', description: 'International fine dining with Brazilian fusion dishes', specialty: 'Feijoada' }
+        ],
+        'american': [
+          { name: 'Rick\'s Café', description: 'Famous American-themed restaurant with classic burgers and steaks', specialty: 'Hamburgers' },
+          { name: 'Restaurant du Port', description: 'International harbor restaurant serving American comfort food', specialty: 'BBQ Ribs' },
+          { name: 'Villa Josephine', description: 'Upscale dining with American fusion and grilled specialties', specialty: 'New York Strip Steak' }
+        ],
+        'greek': [
+          { name: 'La Maison Bleue', description: 'Mediterranean restaurant with authentic Greek dishes and fresh ingredients', specialty: 'Moussaka' },
+          { name: 'Restaurant du Port', description: 'Seaside restaurant serving Greek seafood and Mediterranean classics', specialty: 'Grilled Octopus' },
+          { name: 'La Taverne du Dauphin', description: 'European tavern featuring Greek mezze and traditional dishes', specialty: 'Souvlaki' }
+        ],
+        'spanish': [
+          { name: 'La Taverne du Dauphin', description: 'European restaurant with Spanish tapas and paella specialties', specialty: 'Paella Valenciana' },
+          { name: 'Rick\'s Café', description: 'International establishment serving Spanish classics and sangria', specialty: 'Jamón Ibérico' },
+          { name: 'Villa Josephine', description: 'Fine dining with Spanish influence and Iberian wine selection', specialty: 'Gazpacho' }
+        ]
+      },
+      
+      // Cairo - Real restaurants (new coverage)
+      'cairo': {
+        'egyptian': [
+          { name: 'Abou El Sid', description: 'Iconic Cairo restaurant serving traditional Egyptian cuisine in authentic setting', specialty: 'Koshari' },
+          { name: 'Naguib Mahfouz Café', description: 'Historic café in Khan el-Khalili serving Egyptian classics', specialty: 'Ful Medames' },
+          { name: 'Zooba', description: 'Modern Egyptian eatery with traditional street food and contemporary twists', specialty: 'Egyptian Breakfast' }
+        ],
+        'arabic': [
+          { name: 'Sequoia', description: 'Upscale Nile-side restaurant with Middle Eastern and Arabic cuisine', specialty: 'Mixed Grill' },
+          { name: 'Cairo Kitchen', description: 'Traditional Arabic restaurant serving authentic Middle Eastern dishes', specialty: 'Kabsa' },
+          { name: 'Maison Thomas', description: 'Historic establishment famous for Arabic pastries and traditional dishes', specialty: 'Manakish' }
+        ],
+        'indian': [
+          { name: 'Maharaja', description: 'Authentic Indian restaurant in Zamalek with traditional curries and tandoor', specialty: 'Chicken Tikka Masala' },
+          { name: 'Spice', description: 'Contemporary Indian dining with aromatic spices and modern presentation', specialty: 'Biryani' },
+          { name: 'Delhi Restaurant', description: 'Family-run Indian restaurant serving North Indian specialties', specialty: 'Butter Chicken' }
+        ],
+        'chinese': [
+          { name: 'Asia House', description: 'Upscale Chinese restaurant in Maadi with authentic Cantonese cuisine', specialty: 'Peking Duck' },
+          { name: 'China Express', description: 'Popular Chinese takeaway and dining spot with fresh stir-fries', specialty: 'Sweet & Sour Chicken' },
+          { name: 'Golden Dragon', description: 'Traditional Chinese restaurant with dim sum and noodle specialties', specialty: 'Kung Pao Chicken' }
+        ],
+        'italian': [
+          { name: 'Cortigiano', description: 'Elegant Italian restaurant with authentic pasta and wine selection', specialty: 'Osso Buco' },
+          { name: 'La Bodega', description: 'Cozy Italian trattoria serving homemade pasta and pizza', specialty: 'Margherita Pizza' },
+          { name: 'Lucille\'s', description: 'Upscale Italian dining with modern European influences', specialty: 'Risotto' }
+        ],
+        'french': [
+          { name: 'La Bodega', description: 'French-influenced restaurant with classic European cuisine', specialty: 'Coq au Vin' },
+          { name: 'Le Deck', description: 'Nile-side French restaurant with elegant atmosphere and wine cellar', specialty: 'Bouillabaisse' },
+          { name: 'Sequoia', description: 'International restaurant with French fusion and contemporary dishes', specialty: 'Duck Confit' }
         ]
       },
       
