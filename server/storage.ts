@@ -1252,6 +1252,16 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return result;
   }
+
+  // Delete restaurant curations by city and cuisine
+  async deleteRestaurantCurationsByCuisine(cityId: number, cuisine: string): Promise<void> {
+    await db.delete(restaurantCurations).where(
+      and(
+        eq(restaurantCurations.cityId, cityId),
+        eq(restaurantCurations.cuisine, cuisine)
+      )
+    );
+  }
 }
 
 export const storage = new DatabaseStorage();

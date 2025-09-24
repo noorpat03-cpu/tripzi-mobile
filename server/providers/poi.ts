@@ -4561,5 +4561,8 @@ export class POIProviderManager {
   }
 }
 
-// Export default instance
+// Export instances
 export const poiManager = new POIProviderManager();
+
+// Export POI cache for direct access
+export { poiCache };

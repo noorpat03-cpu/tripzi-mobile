@@ -646,6 +646,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NEW: Refresh Restaurant Cache - Clear cached data and force fresh results
+  app.post('/api/restaurants/refresh/:cityId/cuisine/:cuisineType', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      const cuisineType = req.params.cuisineType.toLowerCase();
+      
+      console.log(`[RestaurantRefresh] 🔄 Refreshing ${cuisineType} restaurants for city ${cityId}`);
+      
+      // Get city name for context
+      const city = await storage.getCityById(cityId);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      
+      // Step 1: Clear POI cache for this city
+      const { poiManager } = await import('./providers/poi');
+      const { poiCache } = await import('./providers/poi');
+      poiCache.clearCity(city.name, cityId);
+      console.log(`[RestaurantRefresh] ✅ Cleared POI cache for ${city.name}`);
+      
+      // Step 2: Clear restaurant curations for this city/cuisine
+      await storage.deleteRestaurantCurationsByCuisine(cityId, cuisineType);
+      console.log(`[RestaurantRefresh] ✅ Cleared restaurant curations for ${cuisineType} in ${city.name}`);
+      
+      // Step 3: Clear Google Places cache for restaurants in this city
+      const googlePlacesCache = await import('@shared/schema');
+      const { eq, and } = await import('drizzle-orm');
+      await db.delete(googlePlacesCache.googlePlacesCache)
+        .where(
+          and(
+            eq(googlePlacesCache.googlePlacesCache.cityId, cityId),
+            eq(googlePlacesCache.googlePlacesCache.entityType, 'restaurant')
+          )
+        );
+      console.log(`[RestaurantRefresh] ✅ Cleared Google Places cache for restaurants in ${city.name}`);
+      
+      // Step 4: Force fresh search using web search
+      const searchQuery = `${cuisineType} restaurant ${city.name}`;
+      console.log(`[RestaurantRefresh] 🌐 Fresh search: "${searchQuery}"`);
+      
+      const webSearch = await import('./utils/web-search');
+      const searchResults = await webSearch.searchAndExtractRestaurants(searchQuery, city.name, cuisineType);
+      
+      // Step 5: Save fresh results to curations table
+      const refreshedRestaurants = [];
+      for (const restaurant of searchResults) {
+        const curationData = {
+          cityId: cityId,
+          cuisine: cuisineType,
+          name: restaurant.name,
+          description: restaurant.description,
+          rating: restaurant.rating,
+          reviewCount: restaurant.reviewCount,
+          priceLevel: restaurant.priceLevel,
+          estimatedTime: restaurant.estimatedTime,
+          location: restaurant.location || city.name,
+          imageUrl: restaurant.imageUrl,
+          searchUrl: restaurant.searchUrl,
+          curatedBy: 'refresh_system',
+          curatedReason: `Refreshed authentic restaurants for ${cuisineType} cuisine`,
+          realEstablishment: true,
+          isActive: true,
+          priority: 0
+        };
+        
+        const saved = await storage.createRestaurantCuration(curationData);
+        refreshedRestaurants.push(saved);
+      }
+      
+      console.log(`[RestaurantRefresh] ✅ Refreshed with ${refreshedRestaurants.length} authentic ${cuisineType} restaurants for ${city.name}`);
+      
+      res.json({
+        success: true,
+        message: `Successfully refreshed ${cuisineType} restaurants in ${city.name}`,
+        restaurants: refreshedRestaurants,
+        refreshed: true,
+        count: refreshedRestaurants.length
+      });
+      
+    } catch (error) {
+      console.error('[RestaurantRefresh] Error:', error);
+      res.status(500).json({ error: 'Failed to refresh restaurant data' });
+    }
+  });
+
   // Authentic Image Population Routes
   app.post('/api/images/populate/destinations/:cityId', async (req, res) => {
     try {
