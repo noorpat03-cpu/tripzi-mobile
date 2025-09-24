@@ -1,6 +1,6 @@
-import { googlePlacesProvider } from '@/providers/google-places';
+import { googlePlacesProvider } from '../providers/google-places';
 import { InsertGooglePlacesCache, InsertCityIngestionStatus, GooglePlacesCache } from '@shared/schema';
-import { storage } from '@/storage';
+import { storage } from '../storage';
 
 export interface RestaurantIngestionResult {
   cityId: number;
