@@ -18,7 +18,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
     queryFn: () => {
       const url = selectedCuisine === "all" 
         ? `/api/restaurants/${cityId}` 
-        : `/api/restaurants/${cityId}?cuisine=${selectedCuisine}`;
+        : `/api/restaurants/${cityId}/cuisine/${selectedCuisine}`;
       return fetch(url).then(res => res.json());
     },
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
@@ -70,17 +70,26 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   const filteredRestaurants = selectedCuisine === "all" ? displayedRestaurants : displayedRestaurants.filter(r => r.cuisine?.toLowerCase() === selectedCuisine);
 
   return (
-    <section className="py-8 sm:py-12 lg:py-16 bg-netflix-gray">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-8 sm:py-12 lg:py-16 relative overflow-hidden">
+      {/* Enhanced background with gradients */}
+      <div className="absolute inset-0 bg-gradient-to-br from-netflix-gray via-gray-900 to-black"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+      
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="flex flex-col gap-4 sm:gap-6 mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">
-              Top Restaurants {showAll && Array.isArray(restaurants) && `(${restaurants.length})`}
-            </h3>
+            <div className="space-y-2">
+              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-white via-orange-100 to-orange-300 bg-clip-text text-transparent">
+                Top Restaurants
+              </h3>
+              {showAll && Array.isArray(restaurants) && (
+                <p className="text-gray-400 text-sm font-medium">Showing all {restaurants.length} restaurants</p>
+              )}
+            </div>
             {Array.isArray(restaurants) && restaurants.length > 5 && (
               <Button 
-                variant="link" 
-                className="text-red-600 hover:text-red-400 text-sm sm:text-base self-start sm:self-auto"
+                variant="outline" 
+                className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 border-orange-500 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105 text-sm sm:text-base self-start sm:self-auto"
                 onClick={() => setShowAll(!showAll)}
                 data-testid="button-show-all-restaurants"
               >
@@ -98,8 +107,8 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 variant={selectedCuisine === type ? "default" : "outline"}
                 className={
                   selectedCuisine === type 
-                    ? "bg-red-600 hover:bg-red-700 text-xs sm:text-sm px-3 py-2 h-auto" 
-                    : "bg-card hover:bg-gray-600 border-gray-600 text-xs sm:text-sm px-3 py-2 h-auto"
+                    ? "bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-md text-xs sm:text-sm px-4 py-2 h-auto transform transition-all duration-300" 
+                    : "bg-gray-800/50 hover:bg-gray-700 border-gray-600 text-gray-300 hover:text-white hover:border-gray-500 text-xs sm:text-sm px-4 py-2 h-auto transition-all duration-300"
                 }
                 size="sm"
               >
@@ -109,10 +118,10 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
           </div>
         </div>
         
-        <div className="bg-card border border-gray-600 rounded-lg overflow-hidden">
-          <div className="bg-gray-800/50 px-6 py-4 border-b border-gray-600">
-            <h4 className="text-lg font-semibold text-white flex items-center">
-              <Utensils className="mr-2 h-5 w-5 text-yellow-500" />
+        <div className="bg-gradient-to-br from-gray-800/90 via-gray-900/90 to-black/90 backdrop-blur-sm border border-gray-700/50 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="bg-gradient-to-r from-orange-600/20 via-red-500/15 to-transparent px-6 py-5 border-b border-gray-700/50">
+            <h4 className="text-xl font-bold text-white flex items-center">
+              <Utensils className="mr-3 h-6 w-6 text-orange-400 animate-pulse" />
               {selectedCuisine === "all" ? "Must-Try Restaurants" : `Best ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`}
             </h4>
           </div>
@@ -135,38 +144,38 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
               filteredRestaurants.map((restaurant: Restaurant, index: number) => (
                 <div 
                   key={restaurant.id || `restaurant-${index}`}
-                  className="p-6 hover:bg-gray-800/30 transition-colors group"
+                  className="p-6 hover:bg-gradient-to-r hover:from-orange-600/10 hover:via-transparent hover:to-transparent transition-all duration-300 group border-l-4 border-transparent hover:border-orange-500"
                   data-testid={`restaurant-item-${index}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="flex items-center justify-center w-8 h-8 bg-red-600 text-white rounded-full text-sm font-bold">
+                      <div className="flex items-center gap-3 mb-3">
+                        <span className="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-orange-600 to-red-600 text-white rounded-full text-sm font-bold shadow-lg transform group-hover:scale-110 transition-transform duration-300">
                           {index + 1}
                         </span>
-                        <h5 className="text-lg font-semibold text-white group-hover:text-red-400 transition-colors">
+                        <h5 className="text-xl font-bold text-white group-hover:text-orange-300 transition-colors duration-300">
                           {restaurant.name}
                         </h5>
-                        <div className="flex items-center text-yellow-500">
+                        <div className="flex items-center bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full">
                           <Star className="h-4 w-4 fill-current mr-1" />
-                          <span className="text-sm font-medium">{restaurant.rating}</span>
+                          <span className="text-sm font-bold">{restaurant.rating}</span>
                         </div>
                       </div>
                       
-                      <p className="text-gray-300 text-sm mb-3 leading-relaxed">
+                      <p className="text-gray-300 text-sm mb-4 leading-relaxed">
                         {restaurant.description}
                       </p>
                       
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400">
-                        <div className="flex items-center">
+                      <div className="flex flex-wrap items-center gap-4 text-xs">
+                        <div className="flex items-center bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full">
                           <Clock className="h-3 w-3 mr-1" />
-                          <span>{restaurant.estimatedTime}</span>
+                          <span className="font-medium">{restaurant.estimatedTime}</span>
                         </div>
-                        <div className="flex items-center">
+                        <div className="flex items-center bg-green-500/20 text-green-400 px-3 py-1 rounded-full">
                           <DollarSign className="h-3 w-3 mr-1" />
-                          <span>{restaurant.priceLevel}</span>
+                          <span className="font-medium">{restaurant.priceLevel}</span>
                         </div>
-                        <span className="bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded-full">
+                        <span className="bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-400 px-3 py-1 rounded-full font-medium">
                           {restaurant.cuisine}
                         </span>
                       </div>
@@ -179,11 +188,11 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                           window.open(`https://www.google.com/search?q=${searchQuery}`, '_blank');
                         }}
                         variant="outline"
-                        className="border-gray-600 text-white hover:bg-gray-700 text-xs px-3 py-2 h-auto"
+                        className="border-gray-600 bg-gray-800/50 text-white hover:bg-gray-700 hover:border-gray-500 shadow-lg transform hover:scale-105 transition-all duration-300 text-xs px-4 py-2 h-auto"
                         data-testid={`button-search-${index}`}
                       >
                         <ExternalLink className="mr-1 h-3 w-3" />
-                        Search
+                        Explore
                       </Button>
                     </div>
                   </div>

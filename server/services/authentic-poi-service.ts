@@ -406,7 +406,7 @@ export class AuthenticPOIService {
           rating: 4.8,
           googleSearchRank: 1,
           searchQuery: "Pyramids of Giza Egypt Great Pyramid Cheops",
-          website: "https://giza.gov.eg/"
+          website: "https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/"
         },
         {
           name: "Great Sphinx of Giza",
@@ -423,7 +423,7 @@ export class AuthenticPOIService {
           rating: 4.6,
           googleSearchRank: 3,
           searchQuery: "Egyptian Museum Cairo Tutankhamun artifacts",
-          website: "https://egymuseum.gov.eg/"
+          website: "https://www.egyptianmuseumcairo.eg/"
         },
         {
           name: "Khan el-Khalili Bazaar",
