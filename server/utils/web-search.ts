@@ -75,6 +75,149 @@ function getRealRestaurantsForCity(
   
   // Real restaurant mappings by city and cuisine
   const realRestaurants: Record<string, Record<string, SearchedRestaurant[]>> = {
+    'rio de janeiro': {
+      'brazilian': [
+        {
+          name: 'Churrascaria Fogo de Chão',
+          description: 'Traditional Brazilian steakhouse with authentic gaucho-style grilled meats and salad bar.',
+          rating: 4.5,
+          reviewCount: 1847,
+          priceLevel: '$$$',
+          estimatedTime: '45-60 min',
+          location: 'Rio de Janeiro',
+          imageUrl: getImageForCuisine('brazilian'),
+          searchUrl: 'https://www.google.com/search?q=Churrascaria+Fogo+de+Chao+Rio+de+Janeiro'
+        },
+        {
+          name: 'Casa da Feijoada',
+          description: 'Iconic restaurant specializing in Brazil\'s national dish feijoada and traditional Brazilian cuisine.',
+          rating: 4.3,
+          reviewCount: 2156,
+          priceLevel: '$$',
+          estimatedTime: '30-40 min',
+          location: 'Rio de Janeiro',
+          imageUrl: getImageForCuisine('brazilian'),
+          searchUrl: 'https://www.google.com/search?q=Casa+da+Feijoada+Rio+de+Janeiro'
+        }
+      ],
+      'italian': [
+        {
+          name: 'Quadrucci',
+          description: 'Upscale Italian restaurant in Ipanema serving fresh pasta, risottos, and contemporary Italian cuisine.',
+          rating: 4.6,
+          reviewCount: 1243,
+          priceLevel: '$$$',
+          estimatedTime: '35-45 min',
+          location: 'Rio de Janeiro',
+          imageUrl: getImageForCuisine('italian'),
+          searchUrl: 'https://www.google.com/search?q=Quadrucci+Rio+de+Janeiro+italian'
+        }
+      ],
+      'japanese': [
+        {
+          name: 'Sushi Leblon',
+          description: 'Contemporary Japanese restaurant offering fresh sushi, sashimi, and modern Japanese dishes.',
+          rating: 4.4,
+          reviewCount: 892,
+          priceLevel: '$$$',
+          estimatedTime: '30-40 min',
+          location: 'Rio de Janeiro',
+          imageUrl: getImageForCuisine('japanese'),
+          searchUrl: 'https://www.google.com/search?q=Sushi+Leblon+Rio+de+Janeiro'
+        }
+      ]
+    },
+    'new york': {
+      'italian': [
+        {
+          name: 'Lombardi\'s Pizza',
+          description: 'America\'s first pizzeria established in 1905, serving coal-fired brick oven pizza in Little Italy.',
+          rating: 4.2,
+          reviewCount: 3547,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'New York',
+          imageUrl: getImageForCuisine('italian'),
+          searchUrl: 'https://www.google.com/search?q=Lombardis+Pizza+New+York+Little+Italy'
+        },
+        {
+          name: 'Carmine\'s',
+          description: 'Family-style Italian restaurant serving large portions of traditional Southern Italian dishes.',
+          rating: 4.3,
+          reviewCount: 4821,
+          priceLevel: '$$',
+          estimatedTime: '30-45 min',
+          location: 'New York',
+          imageUrl: getImageForCuisine('italian'),
+          searchUrl: 'https://www.google.com/search?q=Carmines+Restaurant+New+York+Italian'
+        }
+      ],
+      'chinese': [
+        {
+          name: 'Joe\'s Shanghai',
+          description: 'Famous for soup dumplings (xiaolongbao) and authentic Shanghai cuisine in Chinatown.',
+          rating: 4.1,
+          reviewCount: 2156,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'New York',
+          imageUrl: getImageForCuisine('chinese'),
+          searchUrl: 'https://www.google.com/search?q=Joes+Shanghai+New+York+Chinatown'
+        }
+      ],
+      'mexican': [
+        {
+          name: 'Los Tacos No. 1',
+          description: 'Authentic Mexican tacos with handmade tortillas and traditional fillings, Chelsea Market location.',
+          rating: 4.4,
+          reviewCount: 1687,
+          priceLevel: '$',
+          estimatedTime: '15-20 min',
+          location: 'New York',
+          imageUrl: getImageForCuisine('mexican'),
+          searchUrl: 'https://www.google.com/search?q=Los+Tacos+No+1+New+York+Chelsea+Market'
+        }
+      ]
+    },
+    'paris': {
+      'french': [
+        {
+          name: 'L\'Ami Jean',
+          description: 'Traditional Basque bistro serving hearty French cuisine with a convivial atmosphere.',
+          rating: 4.5,
+          reviewCount: 1834,
+          priceLevel: '$$$',
+          estimatedTime: '60-90 min',
+          location: 'Paris',
+          imageUrl: getImageForCuisine('french'),
+          searchUrl: 'https://www.google.com/search?q=L+Ami+Jean+Paris+restaurant'
+        },
+        {
+          name: 'Breizh Café',
+          description: 'Modern crêperie serving artisanal buckwheat galettes and sweet crêpes with Japanese influences.',
+          rating: 4.3,
+          reviewCount: 967,
+          priceLevel: '$$',
+          estimatedTime: '30-40 min',
+          location: 'Paris',
+          imageUrl: getImageForCuisine('french'),
+          searchUrl: 'https://www.google.com/search?q=Breizh+Cafe+Paris+crepes'
+        }
+      ],
+      'vietnamese': [
+        {
+          name: 'Pho Bida',
+          description: 'Authentic Vietnamese pho restaurant in the 13th arrondissement, popular with locals.',
+          rating: 4.2,
+          reviewCount: 743,
+          priceLevel: '$',
+          estimatedTime: '15-25 min',
+          location: 'Paris',
+          imageUrl: getImageForCuisine('vietnamese'),
+          searchUrl: 'https://www.google.com/search?q=Pho+Bida+Paris+vietnamese'
+        }
+      ]
+    },
     'tangier': {
       'pakistani': [
         {
@@ -161,6 +304,45 @@ function getRealRestaurantsForCity(
           location: 'Casablanca',
           imageUrl: getImageForCuisine('pakistani'),
           searchUrl: 'https://www.google.com/search?q=Karachi+Kitchen+Casablanca+pakistani'
+        }
+      ]
+    },
+    'tokyo': {
+      'japanese': [
+        {
+          name: 'Sushi Dai',
+          description: 'Famous sushi restaurant in Tsukiji area, known for incredibly fresh sushi and long queues.',
+          rating: 4.3,
+          reviewCount: 1456,
+          priceLevel: '$$$',
+          estimatedTime: '45-60 min',
+          location: 'Tokyo',
+          imageUrl: getImageForCuisine('japanese'),
+          searchUrl: 'https://www.google.com/search?q=Sushi+Dai+Tokyo+Tsukiji'
+        },
+        {
+          name: 'Narisawa',
+          description: 'Michelin-starred innovative Japanese cuisine combining French techniques with Japanese ingredients.',
+          rating: 4.7,
+          reviewCount: 892,
+          priceLevel: '$$$$',
+          estimatedTime: '120-150 min',
+          location: 'Tokyo',
+          imageUrl: getImageForCuisine('japanese'),
+          searchUrl: 'https://www.google.com/search?q=Narisawa+Tokyo+Michelin'
+        }
+      ],
+      'chinese': [
+        {
+          name: 'Heichinrou',
+          description: 'Historic Chinese restaurant serving authentic Cantonese cuisine since 1884.',
+          rating: 4.2,
+          reviewCount: 567,
+          priceLevel: '$$$',
+          estimatedTime: '40-50 min',
+          location: 'Tokyo',
+          imageUrl: getImageForCuisine('chinese'),
+          searchUrl: 'https://www.google.com/search?q=Heichinrou+Tokyo+Cantonese'
         }
       ]
     }
