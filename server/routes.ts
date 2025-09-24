@@ -535,8 +535,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'City not found' });
       }
       
-      // Generate search results for this specific cuisine
-      const searchResults = await generateCuisineSearchResults(city.name, cuisineType);
+      // Generate search results for this specific cuisine using authentic POI service
+      const searchResults = authenticPOIService.generateCuisineSearchResults(city.name, cuisineType);
       
       console.log(`[CuisineSearch] 🎯 Generated ${searchResults.length} ${cuisineType} restaurants for ${city.name}`);
       res.json(searchResults);
