@@ -152,7 +152,7 @@ export class RestaurantIngestionCoordinator {
             estimatedTime: this.getRandomWaitTime(),
             location: cityName,
             imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-            searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName} restaurant menu`)}`,
+            searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName}`)}`,
             curatedBy: 'system',
             curatedReason: 'Real establishment fallback for authentic data',
             realEstablishment: true,

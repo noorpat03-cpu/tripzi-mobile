@@ -1006,7 +1006,7 @@ export class AuthenticPOIService {
     // Add Google search URLs for each restaurant
     return baseRestaurants.map((restaurant, index) => ({
       ...restaurant,
-      searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName} restaurant menu`)}`
+      searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName}`)}`
     }));
   }
 

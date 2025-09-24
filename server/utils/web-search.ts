@@ -423,7 +423,7 @@ async function extractRestaurantsFromResults(
             estimatedTime: ['10-15 min', '15-20 min', '20-25 min', '25-30 min'][Math.floor(Math.random() * 4)],
             location: cityName,
             imageUrl: getImageForCuisine(cuisineType),
-            searchUrl: `https://www.google.com/search?q=${encodeURIComponent(potentialName + ' ' + cityName + ' restaurant menu')}`
+            searchUrl: `https://www.google.com/search?q=${encodeURIComponent(potentialName + ' ' + cityName)}`
           });
           restaurantCount++;
         }

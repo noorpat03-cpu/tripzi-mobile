@@ -131,7 +131,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${city.name} restaurant menu`)}`,
+        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${city.name}`)}`,
         isAuthentic: true,
         source: 'real_establishment_fallback'
       }));
@@ -727,7 +727,7 @@ export class RestaurantQueryService {
       estimatedTime: this.generateEstimatedTime(place.rating || undefined, place.priceLevel || undefined),
       location: place.address?.split(',')[0] || 'City Center',
       imageUrl: place.photoUrl || `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: place.website || `https://www.google.com/search?q=${encodeURIComponent(`${place.name} restaurant menu`)}`,
+      searchUrl: place.website || `https://www.google.com/search?q=${encodeURIComponent(`${place.name}`)}`,
       isAuthentic: true,
       source: 'google_places_cache'
     };
@@ -750,7 +750,7 @@ export class RestaurantQueryService {
       imageUrl: restaurant.photos?.[0] ? 
         `https://places.googleapis.com/v1/${restaurant.photos[0].name}/media?maxWidthPx=600&maxHeightPx=400&key=${process.env.GOOGLE_PLACES_API_KEY}` :
         `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: restaurant.website || `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName} restaurant menu`)}`,
+      searchUrl: restaurant.website || `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName}`)}`,
       isAuthentic: true,
       source: 'google_places_live'
     };
