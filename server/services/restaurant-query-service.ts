@@ -24,7 +24,7 @@ export class RestaurantQueryService {
     const cachedPlaces = await storage.getGooglePlacesByCuisine(cityId, cuisine);
     if (cachedPlaces.length > 0) {
       console.log(`[RestaurantQuery] ✅ Found ${cachedPlaces.length} cached Google Places for ${cuisine}`);
-      return cachedPlaces.map(this.googlePlacesToDisplayData);
+      return Promise.all(cachedPlaces.map(place => this.googlePlacesToDisplayData(place)));
     }
     
     // Step 0a: ON-DEMAND - Fetch from Google Places API if no cache data
@@ -131,7 +131,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${cuisine} restaurant ${restaurant.name} in ${city.name}`)}`,
+        searchUrl: this.buildRestaurantSearchUrl(cuisine, city.name, city.country),
         isAuthentic: true,
         source: 'real_establishment_fallback'
       }));
@@ -153,7 +153,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${cuisine} restaurant ${restaurant.name} in ${city.name}`)}`,
+        searchUrl: this.buildRestaurantSearchUrl(cuisine, city.name, city.country),
         isAuthentic: true,
         source: 'default_fallback_restaurant'
       }));
@@ -817,7 +817,7 @@ export class RestaurantQueryService {
         await storage.upsertGooglePlacesCache(cacheData);
         
         // Convert to display format
-        const display = this.googlePlacesRestaurantToDisplayData(restaurant, cityId, cuisine, city.name);
+        const display = this.googlePlacesRestaurantToDisplayData(restaurant, cityId, cuisine, city.name, city.country);
         displayData.push(display);
       }
       
@@ -833,9 +833,13 @@ export class RestaurantQueryService {
   /**
    * Convert Google Places cache data to display format
    */
-  private googlePlacesToDisplayData(place: GooglePlacesCache): RestaurantDisplayData {
+  private async googlePlacesToDisplayData(place: GooglePlacesCache): Promise<RestaurantDisplayData> {
     const extractedCuisine = this.extractCuisineFromTypes(place.types);
-    const cityName = place.address?.split(',')[1]?.trim() || 'city';
+    
+    // Get city information for country data
+    const city = await storage.getCityById(place.cityId);
+    const cityName = city?.name || 'city';
+    const countryName = city?.country || 'Unknown';
     
     return {
       cityId: place.cityId,
@@ -848,7 +852,7 @@ export class RestaurantQueryService {
       estimatedTime: this.generateEstimatedTime(place.rating || undefined, place.priceLevel || undefined),
       location: place.address?.split(',')[0] || 'City Center',
       imageUrl: place.photoUrl || `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: place.website || `https://www.google.com/search?q=${encodeURIComponent(`${extractedCuisine} restaurant ${place.name} in ${cityName}`)}`,
+      searchUrl: place.website || this.buildRestaurantSearchUrl(extractedCuisine, cityName, countryName),
       isAuthentic: true,
       source: 'google_places_cache'
     };
@@ -857,7 +861,7 @@ export class RestaurantQueryService {
   /**
    * Convert Google Places restaurant to display format (for fresh API results)
    */
-  private googlePlacesRestaurantToDisplayData(restaurant: any, cityId: number, cuisine: string, cityName: string): RestaurantDisplayData {
+  private googlePlacesRestaurantToDisplayData(restaurant: any, cityId: number, cuisine: string, cityName: string, countryName: string): RestaurantDisplayData {
     return {
       cityId,
       name: restaurant.name,
@@ -871,7 +875,7 @@ export class RestaurantQueryService {
       imageUrl: restaurant.photos?.[0] ? 
         `https://places.googleapis.com/v1/${restaurant.photos[0].name}/media?maxWidthPx=600&maxHeightPx=400&key=${process.env.GOOGLE_PLACES_API_KEY}` :
         `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: restaurant.website || `https://www.google.com/search?q=${encodeURIComponent(`${cuisine} restaurant ${restaurant.name} in ${cityName}`)}`,
+      searchUrl: restaurant.website || this.buildRestaurantSearchUrl(cuisine, cityName, countryName),
       isAuthentic: true,
       source: 'google_places_live'
     };
@@ -971,6 +975,13 @@ export class RestaurantQueryService {
       isAuthentic: true,
       source: 'curated'
     };
+  }
+
+  /**
+   * Helper function to build restaurant search URLs in the format: "Best [cuisine] restaurants in [city], [country]"
+   */
+  private buildRestaurantSearchUrl(cuisine: string, cityName: string, countryName: string): string {
+    return `https://www.google.com/search?q=${encodeURIComponent(`Best ${cuisine} restaurants in ${cityName}, ${countryName}`)}`;
   }
 
   /**
