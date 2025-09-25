@@ -93,7 +93,7 @@ export class RestaurantIngestionCoordinator {
         console.log(`[IngestionCoordinator] 📡 Ingesting ${cuisine} restaurants for ${cityName}`);
         
         // Use existing restaurant ingestion service
-        const restaurants = await restaurantIngestionService.getRestaurantsByCuisine(cityId, cuisine);
+        const restaurants = await restaurantIngestionService.getRestaurantsByCuisine(cityId, cuisine, cityName);
         
         if (restaurants && restaurants.length > 0) {
           // Convert to snapshots and store
@@ -220,14 +220,17 @@ export class RestaurantIngestionCoordinator {
       const existingStatus = await storage.getCityIngestionStatus(cityId);
       
       if (existingStatus) {
-        await storage.updateCityIngestionStatus(cityId, {
+        await storage.upsertCityIngestionStatus({
+          cityId,
           restaurantsIngested: true,
           lastIngestedRestaurants: new Date(),
           nextRestaurantRefresh: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-          restaurantCount: await this.countCityRestaurants(cityId)
+          restaurantCount: await this.countCityRestaurants(cityId),
+          destinationsIngested: existingStatus?.destinationsIngested || false,
+          destinationCount: existingStatus?.destinationCount || 0
         });
       } else {
-        await storage.createCityIngestionStatus({
+        await storage.upsertCityIngestionStatus({
           cityId,
           restaurantsIngested: true,
           lastIngestedRestaurants: new Date(),
