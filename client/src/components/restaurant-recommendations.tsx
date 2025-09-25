@@ -37,11 +37,14 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   ];
 
   const discoverRestaurants = async () => {
-    if (selectedCuisine === "all") return;
-    
     setIsDiscovering(true);
     try {
-      const response = await fetch(`/api/restaurants/discover/${cityId}/cuisine/${selectedCuisine}`, {
+      // Use different endpoints for "all cuisine" vs specific cuisine
+      const endpoint = selectedCuisine === "all" 
+        ? `/api/restaurants/discover/${cityId}/all`
+        : `/api/restaurants/discover/${cityId}/cuisine/${selectedCuisine}`;
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,9 +57,10 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
       const data = await response.json();
       
       if (data.success) {
+        const cuisineLabel = selectedCuisine === "all" ? "top" : selectedCuisine;
         toast({
           title: "🎉 Restaurants Discovered!",
-          description: `Found ${data.restaurants.length} ${selectedCuisine} restaurants. They've been saved for everyone to see!`,
+          description: `Found ${data.restaurants.length} ${cuisineLabel} restaurants. They've been saved for everyone to see!`,
         });
         
         // Invalidate the query to refetch the restaurant data
@@ -70,7 +74,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
       console.error('Error discovering restaurants:', error);
       toast({
         title: "Discovery Failed",
-        description: "Unable to find restaurants for this cuisine right now. Please try again later.",
+        description: "Unable to find restaurants right now. Please try again later.",
         variant: "destructive"
       });
     } finally {
@@ -79,11 +83,14 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   };
 
   const refreshRestaurants = async () => {
-    if (selectedCuisine === "all") return;
-    
     setIsRefreshing(true);
     try {
-      const response = await fetch(`/api/restaurants/refresh/${cityId}/cuisine/${selectedCuisine}`, {
+      // Use different endpoints for "all cuisine" vs specific cuisine  
+      const endpoint = selectedCuisine === "all"
+        ? `/api/restaurants/refresh/${cityId}/all`
+        : `/api/restaurants/refresh/${cityId}/cuisine/${selectedCuisine}`;
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -93,9 +100,10 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
       const data = await response.json();
       
       if (data.success) {
+        const cuisineLabel = selectedCuisine === "all" ? "top" : selectedCuisine;
         toast({
           title: "🔄 Restaurants Refreshed!",
-          description: `Updated with ${data.count} fresh ${selectedCuisine} restaurants with authentic data.`,
+          description: `Updated with ${data.count} fresh ${cuisineLabel} restaurants with authentic data.`,
         });
         
         // Invalidate the query to refetch the restaurant data
@@ -213,7 +221,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 {selectedCuisine === "all" ? "Must-Try Restaurants" : `Best ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`}
               </h4>
               
-              {selectedCuisine !== "all" && filteredRestaurants.length > 0 && (
+              {filteredRestaurants.length > 0 && (
                 <Button
                   onClick={refreshRestaurants}
                   disabled={isRefreshing || isDiscovering}
@@ -246,31 +254,35 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 </h4>
                 <p className="text-gray-400 text-sm mb-6">
                   {selectedCuisine === "all" 
-                    ? "Restaurant data is being loaded. Please try refreshing the page."
+                    ? "No restaurants found. Let's discover the top-rated restaurants in this city using real-time search!"
                     : `Looking for authentic ${selectedCuisine} restaurants in this area. Our system only shows verified establishments that actually exist - no fake listings!`
                   }
                 </p>
                 
-                {selectedCuisine !== "all" && (
-                  <Button 
-                    onClick={discoverRestaurants}
-                    disabled={isDiscovering}
-                    className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105"
-                    data-testid={`button-discover-${selectedCuisine}`}
-                  >
-                    {isDiscovering ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Discovering {selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants...
-                      </>
-                    ) : (
-                      <>
-                        <Search className="mr-2 h-4 w-4" />
-                        Find me {selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants
-                      </>
-                    )}
-                  </Button>
-                )}
+                <Button 
+                  onClick={discoverRestaurants}
+                  disabled={isDiscovering}
+                  className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105"
+                  data-testid={`button-discover-${selectedCuisine}`}
+                >
+                  {isDiscovering ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {selectedCuisine === "all" 
+                        ? "Discovering Top Restaurants..." 
+                        : `Discovering ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants...`
+                      }
+                    </>
+                  ) : (
+                    <>
+                      <Search className="mr-2 h-4 w-4" />
+                      {selectedCuisine === "all" 
+                        ? "Find me top 5 restaurants in this city" 
+                        : `Find me ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`
+                      }
+                    </>
+                  )}
+                </Button>
               </div>
             ) : (
               filteredRestaurants.map((restaurant: Restaurant, index: number) => (
