@@ -1,0 +1,41 @@
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie warnings 3
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga” has been rejected for invalid domain. 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+[vite] connecting... client:495:9
+[vite] connected. client:618:15
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools react-dom.development.js:29895:17
+=== SETTING UP AUTH LISTENER === 6 useAuth.ts:10:13
+=== CHECKING REDIRECT RESULT === firebase.ts:128:13
+Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ firebase.ts:129:13
+Auth state before getRedirectResult: null firebase.ts:130:13
+=== SETTING UP AUTH LISTENER === useAuth.ts:10:13
+Destinations data received: 
+Array(10) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+top-destinations.tsx:22:15
+🔥 Auth state changed: User logged out 7 useAuth.ts:13:15
+Redirect result: null firebase.ts:133:13
+No redirect result found firebase.ts:145:15
+Current auth user after check: null firebase.ts:146:15
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. 800x600
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga” has been rejected for invalid domain. 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+This page is in Quirks Mode. Page layout may be impacted. For Standards Mode use “<!DOCTYPE html>”.
+ads
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. gen_204
+Content-Security-Policy warnings 4
+Partitioned cookie or storage access was provided to “https://www.google.com/recaptcha/api2/aframe” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+aframe:1:501
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+A resource is blocked by OpaqueResponseBlocking, please check browser console for details. sodar
+Destinations data received: 
+Array(8) [ {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…} ]
+top-destinations.tsx:22:15
+
+​
+

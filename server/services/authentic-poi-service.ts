@@ -1,3 +1,5 @@
+import { storage } from '../storage';
+
 /**
  * Authentic POI Service - Uses real Google search results
  * Replaces the broken generic/curated system with actual top destinations and restaurants
@@ -620,9 +622,9 @@ export class AuthenticPOIService {
   }
 
   /**
-   * Get authentic restaurants for a city based on real Google search results
+   * Get authentic restaurants for a city based on real Google search results or curated data
    */
-  getAuthenticRestaurants(cityId: number): Array<{
+  async getAuthenticRestaurants(cityId: number): Promise<Array<{
     cityId: number;
     name: string;
     description: string;
@@ -633,24 +635,49 @@ export class AuthenticPOIService {
     priceRange: string;
     website?: string;
     searchUrl: string;
-  }> {
+  }>> {
     const cityData = this.authenticPOIs[cityId];
-    if (!cityData) {
-      return [];
+    if (cityData) {
+      console.log(`[AuthenticPOI] ✅ Returning ${cityData.restaurants.length} hardcoded authentic restaurants for city ${cityId}`);
+      return cityData.restaurants.map((restaurant, index) => ({
+        cityId,
+        name: restaurant.name,
+        description: restaurant.description,
+        cuisine: restaurant.cuisine,
+        rating: restaurant.rating,
+        imageUrl: this.getAuthenticRestaurantImage(restaurant.name, restaurant.cuisine, cityData.cityName),
+        estimatedTime: this.getEstimatedDiningTime(restaurant.cuisine),
+        priceRange: restaurant.priceRange || "$$",
+        website: restaurant.website,
+        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(restaurant.searchQuery)}`
+      }));
     }
 
-    return cityData.restaurants.map((restaurant, index) => ({
-      cityId,
-      name: restaurant.name,
-      description: restaurant.description,
-      cuisine: restaurant.cuisine,
-      rating: restaurant.rating,
-      imageUrl: this.getAuthenticRestaurantImage(restaurant.name, restaurant.cuisine, cityData.cityName),
-      estimatedTime: this.getEstimatedDiningTime(restaurant.cuisine),
-      priceRange: restaurant.priceRange || "$$",
-      website: restaurant.website,
-      searchUrl: `https://www.google.com/search?q=${encodeURIComponent(restaurant.searchQuery)}`
-    }));
+    // Fallback: Check curated restaurants table
+    console.log(`[AuthenticPOI] 🔍 No hardcoded data for city ${cityId}, checking curated restaurants...`);
+    try {
+      const curations = await storage.getRestaurantCurationsByCity(cityId);
+      if (curations.length > 0) {
+        console.log(`[AuthenticPOI] ✅ Found ${curations.length} curated restaurants for city ${cityId}`);
+        return curations.map(curation => ({
+          cityId,
+          name: curation.name,
+          description: curation.description,
+          cuisine: curation.cuisine,
+          rating: curation.rating,
+          imageUrl: curation.imageUrl,
+          estimatedTime: curation.estimatedTime,
+          priceRange: curation.priceLevel,
+          website: curation.verifiedWebsite || undefined,
+          searchUrl: curation.searchUrl
+        }));
+      }
+    } catch (error) {
+      console.error(`[AuthenticPOI] ❌ Error fetching curated restaurants for city ${cityId}:`, error);
+    }
+
+    console.log(`[AuthenticPOI] ⚠️ No authentic restaurants for city ${cityId}, using fallback system`);
+    return [];
   }
 
   /**

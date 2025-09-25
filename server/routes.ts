@@ -410,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`[AuthenticPOI] 🍽️ Getting authentic restaurants for city ${cityId}`);
       
       // Try authentic restaurants from Google search results first
-      const restaurants = authenticPOIService.getAuthenticRestaurants(cityId);
+      const restaurants = await authenticPOIService.getAuthenticRestaurants(cityId);
       
       if (restaurants.length > 0) {
         console.log(`[AuthenticPOI] ✅ Returning ${restaurants.length} authentic restaurants for city ${cityId}`);
