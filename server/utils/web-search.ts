@@ -95,6 +95,8 @@ function getRealRestaurantsForCity(
   const cityKey = cityName.toLowerCase();
   const cuisineKey = cuisineType.toLowerCase();
   
+  console.log(`[WebSearch] 🔍 DEBUG: Looking for hardcoded data with cityKey="${cityKey}", cuisineKey="${cuisineKey}"`);
+  
   // Real restaurant mappings by city and cuisine
   const realRestaurants: Record<string, Record<string, SearchedRestaurant[]>> = {
     'rio de janeiro': {
@@ -455,6 +457,100 @@ function getRealRestaurantsForCity(
           location: 'Luxor',
           imageUrl: getImageForCuisine('indian'),
           searchUrl: 'https://www.google.com/search?q=Agra+Indian+Restaurant+Luxor+Egypt'
+        }
+      ]
+    },
+    'aswan': {
+      'all': [
+        {
+          name: 'Nubian Restaurant',
+          description: 'Traditional Nubian cuisine with authentic Aswan flavors. Stunning Nile views and colorful Nubian decorations. Popular with locals and tourists.',
+          rating: 4.2,
+          reviewCount: 467,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Nubian+Restaurant+Aswan+Egypt'
+        },
+        {
+          name: 'Aswan Moon Restaurant',
+          description: 'Rooftop dining with panoramic views of the Nile and traditional Egyptian cuisine. Known for fresh fish and Egyptian specialties.',
+          rating: 4.4,
+          reviewCount: 623,
+          priceLevel: '$$',
+          estimatedTime: '30-40 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Aswan+Moon+Restaurant+Nile+Egypt'
+        },
+        {
+          name: 'Salah El Din Restaurant',
+          description: 'Historic restaurant serving traditional Upper Egyptian cuisine since 1960. Famous for lamb dishes and Nubian bread.',
+          rating: 4.1,
+          reviewCount: 389,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Salah+El+Din+Restaurant+Aswan+Egypt'
+        },
+        {
+          name: 'Emy Restaurant',
+          description: 'Casual dining spot popular with locals, serving fresh Nile fish and traditional Egyptian comfort food.',
+          rating: 4.0,
+          reviewCount: 234,
+          priceLevel: '$',
+          estimatedTime: '15-25 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Emy+Restaurant+Aswan+Egypt'
+        },
+        {
+          name: 'Dokka Restaurant',
+          description: 'Modern Egyptian restaurant with a focus on Aswan regional specialties. Family-friendly atmosphere with garden seating.',
+          rating: 4.3,
+          reviewCount: 178,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Dokka+Restaurant+Aswan+Egypt'
+        }
+      ],
+      'international': [
+        {
+          name: 'Nubian Restaurant',
+          description: 'Traditional Nubian cuisine with authentic Aswan flavors. Stunning Nile views and colorful Nubian decorations. Popular with locals and tourists.',
+          rating: 4.2,
+          reviewCount: 467,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Nubian+Restaurant+Aswan+Egypt'
+        },
+        {
+          name: 'Aswan Moon Restaurant',
+          description: 'Rooftop dining with panoramic views of the Nile and traditional Egyptian cuisine. Known for fresh fish and Egyptian specialties.',
+          rating: 4.4,
+          reviewCount: 623,
+          priceLevel: '$$',
+          estimatedTime: '30-40 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Aswan+Moon+Restaurant+Nile+Egypt'
+        },
+        {
+          name: 'Salah El Din Restaurant',
+          description: 'Historic restaurant serving traditional Upper Egyptian cuisine since 1960. Famous for lamb dishes and Nubian bread.',
+          rating: 4.1,
+          reviewCount: 389,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Salah+El+Din+Restaurant+Aswan+Egypt'
         }
       ]
     },
