@@ -241,6 +241,13 @@ export class RestaurantQueryService {
           { name: 'La Bodega', description: 'French-influenced restaurant with classic European cuisine', specialty: 'Coq au Vin' },
           { name: 'Le Deck', description: 'Nile-side French restaurant with elegant atmosphere and wine cellar', specialty: 'Bouillabaisse' },
           { name: 'Sequoia', description: 'International restaurant with French fusion and contemporary dishes', specialty: 'Duck Confit' }
+        ],
+        'american': [
+          { name: 'TGI Friday\'s Cairo', description: 'American chain restaurant in City Stars with classic American burgers and ribs', specialty: 'BBQ Ribs' },
+          { name: 'Subway Cairo', description: 'American sandwich chain with multiple Cairo locations', specialty: 'Footlong Sub' },
+          { name: 'Papa John\'s Cairo', description: 'American pizza chain with multiple Cairo locations', specialty: 'The Works Pizza' },
+          { name: 'KFC Cairo', description: 'Kentucky Fried Chicken American fast food chain throughout Cairo', specialty: 'Original Recipe Chicken' },
+          { name: 'McDonald\'s Cairo', description: 'Global American fast food chain with numerous Cairo locations', specialty: 'Big Mac' }
         ]
       },
       
@@ -260,6 +267,13 @@ export class RestaurantQueryService {
           { name: 'Joel Robuchon', description: 'Legendary French fine dining restaurant', specialty: 'Pommes Puree' },
           { name: 'Le Bernardin', description: 'French seafood restaurant with elegant atmosphere', specialty: 'Bouillabaisse' },
           { name: 'L\'Ambroisie Tokyo', description: 'Classic French cuisine in sophisticated setting', specialty: 'Foie Gras' }
+        ],
+        'american': [
+          { name: 'Hard Rock Cafe Tokyo', description: 'Rock-themed American restaurant in Roppongi with classic burgers and ribs', specialty: 'Legendary Burger' },
+          { name: 'Denny\'s Tokyo', description: 'American diner chain with 24-hour breakfast and comfort food', specialty: 'Grand Slam Breakfast' },
+          { name: 'Shake Shack Meiji Jingu Gaien', description: 'Premium American burger chain with Tokyo location', specialty: 'ShackBurger' },
+          { name: 'T.G.I. Friday\'s Shibuya', description: 'American casual dining chain in the heart of Shibuya', specialty: 'Jack Daniel\'s Ribs' },
+          { name: 'Wolfgang\'s Steakhouse Tokyo', description: 'High-end American steakhouse in Roppongi Hills', specialty: 'Porterhouse Steak' }
         ]
       },
       
@@ -279,6 +293,13 @@ export class RestaurantQueryService {
           { name: 'Kiku', description: 'Traditional Japanese restaurant with tatami rooms', specialty: 'Kaiseki Menu' },
           { name: 'Yoshinori', description: 'Intimate sushi bar with omakase experience', specialty: 'Sushi Omakase' },
           { name: 'Hanawa', description: 'Modern Japanese cuisine in Saint-Germain', specialty: 'Wagyu Beef' }
+        ],
+        'american': [
+          { name: 'Schwartz\'s Deli Paris', description: 'American-style Jewish deli with classic pastrami sandwiches', specialty: 'Pastrami Sandwich' },
+          { name: 'Breakfast in America', description: 'American diner with multiple locations serving classic comfort food', specialty: 'Pancakes' },
+          { name: 'Hard Rock Cafe Paris', description: 'Rock-themed American restaurant near Opéra with burgers and ribs', specialty: 'Legendary Burger' },
+          { name: 'Ralph\'s', description: 'American restaurant in Saint-Germain with classic US comfort food', specialty: 'BBQ Ribs' },
+          { name: 'McDonald\'s Paris', description: 'Global American fast food chain with numerous Paris locations', specialty: 'Big Mac' }
         ]
       },
       
@@ -298,6 +319,13 @@ export class RestaurantQueryService {
           { name: 'Le Gavroche', description: 'Classic French restaurant with Michelin stars', specialty: 'Soufflé Suissesse' },
           { name: 'Sketch', description: 'Contemporary French dining with artistic flair', specialty: 'Beef Wellington' },
           { name: 'Alain Ducasse at The Dorchester', description: 'Three Michelin star French restaurant', specialty: 'Turbot' }
+        ],
+        'american': [
+          { name: 'Subway London', description: 'American sandwich chain with numerous London locations', specialty: 'Footlong Sub' },
+          { name: 'Hard Rock Cafe London', description: 'Rock-themed American restaurant in Piccadilly Circus', specialty: 'Legendary Burger' },
+          { name: 'Joe Allen', description: 'Classic American restaurant in Covent Garden since 1977', specialty: 'Caesar Salad' },
+          { name: 'Five Guys London', description: 'American burger and fries chain with multiple London locations', specialty: 'Five Guys Burger' },
+          { name: 'Shake Shack Leicester Square', description: 'Premium American burger chain in Leicester Square', specialty: 'ShackBurger' }
         ]
       },
       
@@ -416,6 +444,13 @@ export class RestaurantQueryService {
           { name: 'Buko Nero', description: 'Modern Italian restaurant in Tanjong Pagar', specialty: 'Squid Ink Pasta' },
           { name: 'Da Paolo Group', description: 'Italian restaurant group with multiple Singapore locations', specialty: 'Risotto' },
           { name: 'Osteria Art', description: 'Contemporary Italian restaurant in Boat Quay', specialty: 'Truffle Pasta' }
+        ],
+        'american': [
+          { name: 'Hard Rock Cafe Singapore', description: 'Rock-themed American restaurant at Cuscaden Road', specialty: 'Legendary Burger' },
+          { name: 'Carl\'s Jr Singapore', description: 'American burger chain known for charbroiled burgers', specialty: 'Famous Star Burger' },
+          { name: 'TGI Friday\'s Singapore', description: 'American casual dining chain with multiple locations', specialty: 'Jack Daniel\'s Ribs' },
+          { name: 'Shake Shack Singapore', description: 'Premium American burger chain at Jewel Changi Airport', specialty: 'ShackBurger' },
+          { name: 'Popeyes Singapore', description: 'Louisiana-style American fried chicken chain', specialty: 'Fried Chicken' }
         ]
       },
 
@@ -435,6 +470,13 @@ export class RestaurantQueryService {
           { name: 'Amber', description: 'Two Michelin star French restaurant at The Landmark Mandarin Oriental', specialty: 'Foie Gras' },
           { name: 'L\'Atelier de Joël Robuchon', description: 'French fine dining with open kitchen concept', specialty: 'Le Caviar' },
           { name: 'Caprice', description: 'Three Michelin star French restaurant at Four Seasons', specialty: 'Lobster' }
+        ],
+        'american': [
+          { name: 'Hard Rock Cafe Hong Kong', description: 'Rock-themed American restaurant in Central district', specialty: 'Legendary Burger' },
+          { name: 'TGI Friday\'s Hong Kong', description: 'American casual dining with multiple Hong Kong locations', specialty: 'Jack Daniel\'s Ribs' },
+          { name: 'Outback Steakhouse Hong Kong', description: 'Australian-American steakhouse chain in Tsim Sha Tsui', specialty: 'Bloomin\' Onion' },
+          { name: 'McDonald\'s Hong Kong', description: 'Global American fast food chain with numerous Hong Kong locations', specialty: 'Big Mac' },
+          { name: 'Dan Ryan\'s Chicago Grill', description: 'American steakhouse and grill in Pacific Place', specialty: 'Chicago Deep Dish Pizza' }
         ]
       },
 
@@ -516,6 +558,13 @@ export class RestaurantQueryService {
           { name: 'Roberto\'s', description: 'Authentic Italian restaurant in DIFC', specialty: 'Truffle Pasta' },
           { name: 'Cipriani', description: 'Venetian restaurant at DIFC with classic dishes', specialty: 'Risotto' },
           { name: 'Il Ristorante - Niko Romito', description: 'Three Michelin star chef\'s Dubai restaurant', specialty: 'Modern Italian' }
+        ],
+        'american': [
+          { name: 'Hard Rock Cafe Dubai', description: 'Rock-themed American restaurant at Dubai Festival City', specialty: 'Legendary Burger' },
+          { name: 'TGI Friday\'s Dubai', description: 'American casual dining chain with multiple Dubai locations', specialty: 'Jack Daniel\'s Ribs' },
+          { name: 'The Cheesecake Factory', description: 'American restaurant chain in Dubai Mall with extensive menu', specialty: 'Original Cheesecake' },
+          { name: 'P.F. Chang\'s', description: 'American-Chinese fusion restaurant in multiple Dubai malls', specialty: 'Dynamite Shrimp' },
+          { name: 'Shake Shack Dubai', description: 'Premium American burger chain in Mall of the Emirates', specialty: 'ShackBurger' }
         ]
       },
 
@@ -556,6 +605,13 @@ export class RestaurantQueryService {
           { name: 'Golden Century', description: 'Chinatown institution famous for live seafood', specialty: 'Mud Crab' },
           { name: 'Mr. Wong', description: 'Upscale Cantonese restaurant in CBD', specialty: 'Roast Duck' },
           { name: 'Zilver', description: 'Modern Chinese restaurant in Hyde Park Barracks', specialty: 'Peking Duck' }
+        ],
+        'american': [
+          { name: 'McDonald\'s Sydney', description: 'Global American fast food chain with numerous Sydney locations', specialty: 'Big Mac' },
+          { name: 'KFC Sydney', description: 'Kentucky Fried Chicken American fast food chain throughout Sydney', specialty: 'Original Recipe Chicken' },
+          { name: 'Subway Sydney', description: 'American sandwich chain with multiple Sydney locations', specialty: 'Footlong Sub' },
+          { name: 'Domino\'s Pizza Sydney', description: 'American pizza delivery chain with extensive Sydney coverage', specialty: 'Pepperoni Pizza' },
+          { name: 'Starbucks Sydney', description: 'American coffeehouse chain with select Sydney locations', specialty: 'Frappuccino' }
         ]
       },
 
