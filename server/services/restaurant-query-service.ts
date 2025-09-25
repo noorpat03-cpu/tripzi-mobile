@@ -34,9 +34,13 @@ export class RestaurantQueryService {
       return onDemandResults;
     }
     
-    // Step 1: Try fresh provider snapshots (Google Places API data)
+    // Step 1: Try fresh provider snapshots (Google Places API data) - VERIFIED ONLY
     const snapshots = await storage.getRestaurantSnapshotsByCuisine(cityId, cuisine);
-    const freshSnapshots = snapshots.filter(s => !s.isStale && s.sourceProvider === 'google_places');
+    const freshSnapshots = snapshots.filter(s => 
+      !s.isStale && 
+      s.sourceProvider === 'google_places' && 
+      s.isVerified === true
+    );
     
     if (freshSnapshots.length > 0) {
       console.log(`[RestaurantQuery] ✅ Found ${freshSnapshots.length} fresh Google Places snapshots for ${cuisine}`);
@@ -68,9 +72,13 @@ export class RestaurantQueryService {
   async getRestaurantsByCity(cityId: number): Promise<RestaurantDisplayData[]> {
     console.log(`[RestaurantQuery] 🔍 Getting all restaurants for city ${cityId}`);
     
-    // Step 1: Try fresh provider snapshots
+    // Step 1: Try fresh provider snapshots - VERIFIED ONLY
     const snapshots = await storage.getRestaurantSnapshotsByCity(cityId);
-    const freshSnapshots = snapshots.filter(s => !s.isStale && s.sourceProvider === 'google_places');
+    const freshSnapshots = snapshots.filter(s => 
+      !s.isStale && 
+      s.sourceProvider === 'google_places' && 
+      s.isVerified === true
+    );
     
     if (freshSnapshots.length > 0) {
       console.log(`[RestaurantQuery] ✅ Found ${freshSnapshots.length} fresh Google Places snapshots`);
