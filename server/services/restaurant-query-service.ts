@@ -131,7 +131,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: this.buildRestaurantSearchUrl(cuisine, city.name, city.country),
+        searchUrl: this.buildSpecificRestaurantSearchUrl(restaurant.name, city.name, city.country),
         isAuthentic: true,
         source: 'real_establishment_fallback'
       }));
@@ -153,7 +153,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: this.buildRestaurantSearchUrl(cuisine, city.name, city.country),
+        searchUrl: this.buildSpecificRestaurantSearchUrl(restaurant.name, city.name, city.country),
         isAuthentic: true,
         source: 'default_fallback_restaurant'
       }));
@@ -852,7 +852,7 @@ export class RestaurantQueryService {
       estimatedTime: this.generateEstimatedTime(place.rating || undefined, place.priceLevel || undefined),
       location: place.address?.split(',')[0] || 'City Center',
       imageUrl: place.photoUrl || `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: place.website || this.buildRestaurantSearchUrl(extractedCuisine, cityName, countryName),
+      searchUrl: place.website || this.buildSpecificRestaurantSearchUrl(place.name, cityName, countryName),
       isAuthentic: true,
       source: 'google_places_cache'
     };
@@ -875,7 +875,7 @@ export class RestaurantQueryService {
       imageUrl: restaurant.photos?.[0] ? 
         `https://places.googleapis.com/v1/${restaurant.photos[0].name}/media?maxWidthPx=600&maxHeightPx=400&key=${process.env.GOOGLE_PLACES_API_KEY}` :
         `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: restaurant.website || this.buildRestaurantSearchUrl(cuisine, cityName, countryName),
+      searchUrl: restaurant.website || this.buildSpecificRestaurantSearchUrl(restaurant.name, cityName, countryName),
       isAuthentic: true,
       source: 'google_places_live'
     };
@@ -979,9 +979,18 @@ export class RestaurantQueryService {
 
   /**
    * Helper function to build restaurant search URLs in the format: "Best [cuisine] restaurants in [city], [country]"
+   * Used for Step 1: Generic cuisine discovery
    */
   private buildRestaurantSearchUrl(cuisine: string, cityName: string, countryName: string): string {
     return `https://www.google.com/search?q=${encodeURIComponent(`Best ${cuisine} restaurants in ${cityName}, ${countryName}`)}`;
+  }
+
+  /**
+   * Helper function to build specific restaurant search URLs in the format: "[restaurant name] restaurant [city], [country]"
+   * Used for Step 2: Individual restaurant exploration
+   */
+  private buildSpecificRestaurantSearchUrl(restaurantName: string, cityName: string, countryName: string): string {
+    return `https://www.google.com/search?q=${encodeURIComponent(`${restaurantName} restaurant ${cityName}, ${countryName}`)}`;
   }
 
   /**
