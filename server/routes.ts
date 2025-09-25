@@ -280,6 +280,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/cities", async (req, res) => {
     try {
       const cityData = insertCitySchema.parse(req.body);
+      
+      // Check if city already exists before creating
+      const existingCity = await storage.findCityByNameAndCountry(cityData.name, cityData.country);
+      if (existingCity) {
+        return res.status(400).json({ 
+          message: `${cityData.name}, ${cityData.country} already exists in the database` 
+        });
+      }
+      
       const newCity = await storage.createCity(cityData);
       res.status(201).json(newCity);
     } catch (error) {
@@ -319,8 +328,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currency = getCurrencyForCountry(suggestedData.country);
       const language = getLanguageForCountry(suggestedData.country);
 
-      // Create the city if validation passes
-      const cityData = {
+      // Return validation data (DON'T create the city here)
+      const validationResponse = {
         name: suggestedData.name,
         country: suggestedData.country,
         countryCode: suggestedData.country.substring(0, 2).toUpperCase(),
@@ -335,8 +344,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         landmarks: ""
       };
 
-      const newCity = await storage.createCity(cityData);
-      res.status(201).json(newCity);
+      res.status(200).json(validationResponse);
     } catch (error) {
       console.error("Error validating city:", error);
       res.status(500).json({ message: "Failed to validate city" });
