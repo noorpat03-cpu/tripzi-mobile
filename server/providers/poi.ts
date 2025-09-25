@@ -1837,62 +1837,18 @@ class OpenStreetMapPOIProvider implements POIProvider {
   }
 
   async fetchRestaurants(cityName: string, cityId: number, coordinates?: { lat: number; lng: number }): Promise<POIResult<InsertRestaurant>> {
-    try {
-      if (!coordinates) {
-        console.warn(`[${this.getName()}] No coordinates provided for ${cityName}`);
-        return { success: false, data: [], error: "No coordinates", source: this.getName() };
-      }
-
-      // Search radius for restaurants (smaller area)
-      const radius = 0.05;
-      const bbox = `${coordinates.lat - radius},${coordinates.lng - radius},${coordinates.lat + radius},${coordinates.lng + radius}`;
-
-      // Overpass QL query for restaurants, cafes, bars
-      const query = `
-        [out:json][timeout:25];
-        (
-          node["amenity"~"^(restaurant|cafe|bar|pub|fast_food|food_court)$"](${bbox});
-        );
-        out center meta;
-      `;
-
-      const response = await fetch(this.baseUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `data=${encodeURIComponent(query)}`
-      });
-
-      if (!response.ok) {
-        throw new Error(`OpenStreetMap API error: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const restaurants: InsertRestaurant[] = [];
-
-      for (const element of data.elements.slice(0, 15)) {
-        const restaurant = await this.createRestaurantFromOSMElement(element, cityName, cityId);
-        if (restaurant) {
-          restaurants.push(restaurant);
-        }
-      }
-
-      console.log(`[${this.getName()}] Found ${restaurants.length} restaurants for ${cityName}`);
-      
-      return {
-        success: restaurants.length > 0,
-        data: restaurants,
-        source: this.getName()
-      };
-
-    } catch (error) {
-      console.error(`[${this.getName()}] Error fetching restaurants:`, error);
-      return {
-        success: false,
-        data: [],
-        error: `OpenStreetMap error: ${error}`,
-        source: this.getName()
-      };
-    }
+    // DISABLED: OpenStreetMap restaurant data is often unreliable and contains establishments that don't exist
+    // when users search for them (e.g., "Jewel of the Nil", "Lotus", "Tutti Frutti" in Luxor)
+    // This causes user trust issues when they can't find these restaurants on Google.
+    console.log(`[${this.getName()}] Restaurant fetching disabled - OpenStreetMap contains unreliable restaurant data`);
+    console.log(`[${this.getName()}] Use web search discovery or Google Places for authentic restaurant data`);
+    
+    return {
+      success: false,
+      data: [],
+      error: "OpenStreetMap restaurant data disabled due to reliability issues",
+      source: this.getName()
+    };
   }
 
   private async createDestinationFromOSMElement(element: any, cityName: string, cityId: number): Promise<InsertDestination | null> {
