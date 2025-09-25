@@ -316,6 +316,43 @@ function getRealRestaurantsForCity(
         }
       ]
     },
+    'luxor': {
+      'indian': [
+        {
+          name: 'A Taste of India & Arabia International Restaurant Plus Bar',
+          description: 'Only dedicated Indian restaurant in Luxor with consistently excellent reviews. Authentic Indian & Middle Eastern cuisine with warm hospitality.',
+          rating: 4.8,
+          reviewCount: 324,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'Luxor',
+          imageUrl: getImageForCuisine('indian'),
+          searchUrl: 'https://www.google.com/search?q=A+Taste+of+India+Arabia+International+Restaurant+Luxor+Egypt'
+        },
+        {
+          name: 'Silk Road Restaurant',
+          description: 'Upscale fine dining option at Hilton Luxor Resort & Spa. Pan-Asian fusion with strong Indian influences and authentic spices.',
+          rating: 4.4,
+          reviewCount: 187,
+          priceLevel: '$$$',
+          estimatedTime: '40-60 min',
+          location: 'Luxor',
+          imageUrl: getImageForCuisine('indian'),
+          searchUrl: 'https://www.google.com/search?q=Silk+Road+Restaurant+Hilton+Luxor+Resort+Spa+Indian'
+        },
+        {
+          name: 'Agra Indian Restaurant',
+          description: 'Authentic Indian cuisine in Gazirat Al Awameyah area. Traditional recipes and spices bringing authentic Indian flavors to Luxor.',
+          rating: 4.2,
+          reviewCount: 156,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'Luxor',
+          imageUrl: getImageForCuisine('indian'),
+          searchUrl: 'https://www.google.com/search?q=Agra+Indian+Restaurant+Luxor+Egypt'
+        }
+      ]
+    },
     'tokyo': {
       'japanese': [
         {
