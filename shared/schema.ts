@@ -88,6 +88,11 @@ export const restaurants = pgTable("restaurants", {
   estimatedTime: text("estimated_time").notNull(), // "45 min"
   location: text("location").notNull(), // "Ginza", "Shibuya", etc.
   imageUrl: text("image_url").notNull(),
+  // Verification fields for authentic restaurant tracking
+  providerPlaceId: text("provider_place_id"), // Google Places ID, Foursquare ID, etc.
+  verifiedAt: timestamp("verified_at"), // When restaurant was last verified as real
+  sourceProvider: text("source_provider"), // "google_places", "foursquare", "manual", etc.
+  verificationStatus: text("verification_status").notNull().default("pending"), // "verified", "pending", "failed"
 });
 
 export const userPreferences = pgTable("user_preferences", {
