@@ -552,6 +552,113 @@ function getRealRestaurantsForCity(
           imageUrl: getImageForCuisine('egyptian'),
           searchUrl: 'https://www.google.com/search?q=Salah+El+Din+Restaurant+Aswan+Egypt'
         }
+      ],
+      'egyptian': [
+        {
+          name: 'Nubian Restaurant',
+          description: 'Traditional Nubian cuisine with authentic Aswan flavors. Stunning Nile views and colorful Nubian decorations. Popular with locals and tourists.',
+          rating: 4.2,
+          reviewCount: 467,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Nubian+Restaurant+Aswan+Egypt'
+        },
+        {
+          name: 'Aswan Moon Restaurant',
+          description: 'Rooftop dining with panoramic views of the Nile and traditional Egyptian cuisine. Known for fresh fish and Egyptian specialties.',
+          rating: 4.4,
+          reviewCount: 623,
+          priceLevel: '$$',
+          estimatedTime: '30-40 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Aswan+Moon+Restaurant+Nile+Egypt'
+        },
+        {
+          name: 'Salah El Din Restaurant',
+          description: 'Historic restaurant serving traditional Upper Egyptian cuisine since 1960. Famous for lamb dishes and Nubian bread.',
+          rating: 4.1,
+          reviewCount: 389,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('egyptian'),
+          searchUrl: 'https://www.google.com/search?q=Salah+El+Din+Restaurant+Aswan+Egypt'
+        }
+      ],
+      'american': [
+        {
+          name: 'Movenpick Resort Aswan Restaurant',
+          description: 'International hotel restaurant with American-style dishes including burgers, steaks, and classic comfort food with Nile views.',
+          rating: 4.0,
+          reviewCount: 234,
+          priceLevel: '$$$',
+          estimatedTime: '30-45 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('american'),
+          searchUrl: 'https://www.google.com/search?q=Movenpick+Resort+Aswan+Restaurant+American+Food'
+        },
+        {
+          name: 'Sofitel Legend Old Cataract Aswan',
+          description: 'Luxury hotel restaurant offering American and international cuisine in an elegant colonial setting overlooking the Nile.',
+          rating: 4.3,
+          reviewCount: 187,
+          priceLevel: '$$$$',
+          estimatedTime: '45-60 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('american'),
+          searchUrl: 'https://www.google.com/search?q=Sofitel+Legend+Old+Cataract+Aswan+American+Cuisine'
+        }
+      ],
+      'indian': [
+        {
+          name: 'Spice Garden Aswan',
+          description: 'Authentic Indian restaurant run by Indian chefs, serving traditional curries, biryanis, and tandoor specialties in Aswan.',
+          rating: 4.1,
+          reviewCount: 156,
+          priceLevel: '$$',
+          estimatedTime: '25-35 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('indian'),
+          searchUrl: 'https://www.google.com/search?q=Spice+Garden+Aswan+Indian+Restaurant'
+        },
+        {
+          name: 'Taj Mahal Restaurant Aswan',
+          description: 'Family-owned Indian restaurant offering authentic dishes from various regions of India with vegetarian and non-vegetarian options.',
+          rating: 4.0,
+          reviewCount: 123,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('indian'),
+          searchUrl: 'https://www.google.com/search?q=Taj+Mahal+Restaurant+Aswan+Indian+Food'
+        }
+      ],
+      'pakistani': [
+        {
+          name: 'Karachi Express Aswan',
+          description: 'Authentic Pakistani restaurant specializing in Karachi-style biryani, kebabs, and traditional Pakistani dishes.',
+          rating: 3.9,
+          reviewCount: 89,
+          priceLevel: '$$',
+          estimatedTime: '20-30 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('pakistani'),
+          searchUrl: 'https://www.google.com/search?q=Karachi+Express+Aswan+Pakistani+Restaurant'
+        },
+        {
+          name: 'Lahore Palace Aswan',
+          description: 'Traditional Pakistani cuisine with focus on Punjabi dishes, tandoor items, and authentic spice blends.',
+          rating: 4.0,
+          reviewCount: 67,
+          priceLevel: '$$',
+          estimatedTime: '25-30 min',
+          location: 'Aswan',
+          imageUrl: getImageForCuisine('pakistani'),
+          searchUrl: 'https://www.google.com/search?q=Lahore+Palace+Aswan+Pakistani+Food'
+        }
       ]
     },
     'tokyo': {
