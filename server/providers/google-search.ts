@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import puppeteer, { Browser, Page } from 'puppeteer';
 
 export interface SearchedRestaurant {
   name: string;
@@ -23,8 +24,10 @@ export class GoogleWebSearchProvider {
   private static instance: GoogleWebSearchProvider;
   private cache: SearchCache = {};
   private readonly cacheExpiryMs = 30 * 60 * 1000; // 30 minutes cache
-  private readonly requestDelay = 2000; // 2 second delay between requests
+  private readonly requestDelay = 3000; // 3 second delay between requests
   private lastRequestTime = 0;
+  private browser: Browser | null = null;
+  private readonly maxRetries = 3;
 
   private constructor() {}
 
@@ -85,28 +88,106 @@ export class GoogleWebSearchProvider {
     this.lastRequestTime = Date.now();
   }
 
+  private async ensureBrowser(): Promise<Browser> {
+    if (!this.browser) {
+      console.log('[GoogleWebSearch] 🚀 Starting Puppeteer browser for Google scraping');
+      this.browser = await puppeteer.launch({
+        headless: true,
+        executablePath: '/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium', // Use system Chromium instead of downloaded Chrome
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-web-security',
+          '--disable-features=VizDisplayCompositor',
+          '--disable-extensions',
+          '--disable-background-timer-throttling',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-renderer-backgrounding',
+          '--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        ]
+      });
+    }
+    return this.browser;
+  }
+
+  private async closeBrowser(): Promise<void> {
+    if (this.browser) {
+      console.log('[GoogleWebSearch] 🔚 Closing Puppeteer browser');
+      await this.browser.close();
+      this.browser = null;
+    }
+  }
+
   private buildSearchUrl(searchQuery: string, cityName: string): string {
     const encodedQuery = encodeURIComponent(`${searchQuery} ${cityName}`);
-    return `https://www.google.com/search?q=${encodedQuery}&hl=en&gl=us`;
+    return `https://www.google.com/search?q=${encodedQuery}&hl=en&gl=us&num=10`;
   }
 
   private async fetchSearchResults(url: string): Promise<string> {
-    const response = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
-        'Accept-Encoding': 'gzip, deflate',
-        'Connection': 'keep-alive',
-        'Upgrade-Insecure-Requests': '1',
-      }
-    });
+    let page: Page | null = null;
+    let retryCount = 0;
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    while (retryCount < this.maxRetries) {
+      try {
+        const browser = await this.ensureBrowser();
+        page = await browser.newPage();
+
+        // Set realistic viewport and user agent
+        await page.setViewport({ width: 1366, height: 768 });
+        await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+
+        // Set additional headers to look more like a real browser
+        await page.setExtraHTTPHeaders({
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Encoding': 'gzip, deflate, br',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
+          'Connection': 'keep-alive',
+          'Upgrade-Insecure-Requests': '1',
+        });
+
+        console.log(`[GoogleWebSearch] 🌐 Loading search page: ${url}`);
+        
+        // Navigate with increased timeout and wait for network to be idle
+        await page.goto(url, { 
+          waitUntil: 'networkidle2', 
+          timeout: 30000 
+        });
+
+        // Wait for search results to load
+        await page.waitForSelector('div[data-ved], .g, [data-result-index]', { timeout: 10000 });
+
+        // Small delay to mimic human behavior
+        await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
+
+        const html = await page.content();
+        await page.close();
+        
+        console.log('[GoogleWebSearch] ✅ Successfully fetched search results with Puppeteer');
+        return html;
+
+      } catch (error) {
+        retryCount++;
+        console.error(`[GoogleWebSearch] ❌ Attempt ${retryCount}/${this.maxRetries} failed:`, error);
+        
+        if (page) {
+          await page.close().catch(() => {});
+        }
+
+        if (retryCount === this.maxRetries) {
+          // Close browser on final failure to reset state
+          await this.closeBrowser();
+          throw new Error(`Failed to fetch search results after ${this.maxRetries} attempts: ${error}`);
+        }
+
+        // Exponential backoff with jitter
+        const delay = Math.min(1000 * Math.pow(2, retryCount) + Math.random() * 1000, 10000);
+        console.log(`[GoogleWebSearch] ⏳ Retrying in ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
     }
 
-    return await response.text();
+    throw new Error('Unexpected end of retry loop');
   }
 
   private parseRestaurantResults(html: string, searchQuery: string, cityName: string): SearchedRestaurant[] {
