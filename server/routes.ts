@@ -521,8 +521,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Use web search to discover authentic restaurants
-      const searchQuery = `${cuisineType} restaurant ${city.name}`;
+      // Use web search to discover authentic restaurants  
+      const searchQuery = `Best ${cuisineType} restaurants in ${city.name}, ${city.country}`;
       console.log(`[CuisineDiscovery] 🌐 Searching: "${searchQuery}"`);
       
       // Import web search functionality
@@ -606,8 +606,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
       console.log(`[RestaurantRefresh] ✅ Cleared Google Places cache for restaurants in ${city.name}`);
       
-      // Step 4: Force fresh search using web search
-      const searchQuery = `${cuisineType} restaurant ${city.name}`;
+      // Step 4: Force fresh search using web search  
+      const searchQuery = `Best ${cuisineType} restaurants in ${city.name}, ${city.country}`;
       console.log(`[RestaurantRefresh] 🌐 Fresh search: "${searchQuery}"`);
       
       const webSearch = await import('./utils/web-search');

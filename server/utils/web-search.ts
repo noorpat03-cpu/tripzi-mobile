@@ -31,15 +31,24 @@ export async function searchAndExtractRestaurants(
       return restaurants;
     }
     
-    // If no hardcoded data, try multiple search strategies
-    console.log(`[WebSearch] 🔍 No hardcoded data, trying dynamic search strategies...`);
+    // If no hardcoded data, try the provided search query first
+    console.log(`[WebSearch] 🔍 No hardcoded data, trying primary search query...`);
+    
+    let discoveredRestaurants = await simulateWebSearchForRestaurants(cityName, cuisineType, searchQuery);
+    if (discoveredRestaurants.length > 0) {
+      console.log(`[WebSearch] ✅ Found ${discoveredRestaurants.length} restaurants via primary search`);
+      return discoveredRestaurants;
+    }
+    
+    // If primary search fails, try fallback strategies  
+    console.log(`[WebSearch] 🔍 Primary search failed, trying fallback strategies...`);
     
     const searchStrategies = [
-      `"${cuisineType} restaurant" "${cityName}"`,
-      `best ${cuisineType} food ${cityName}`,
-      `${cuisineType} cuisine ${cityName} restaurant`,
-      `top rated ${cuisineType} restaurants near ${cityName}`,
-      `authentic ${cuisineType} dining ${cityName}`
+      `Best ${cuisineType} restaurants in ${cityName}`,
+      `Top rated ${cuisineType} restaurants ${cityName}`,
+      `Authentic ${cuisineType} dining in ${cityName}`,
+      `Popular ${cuisineType} cuisine ${cityName}`,
+      `${cuisineType} restaurant reviews ${cityName}`
     ];
     
     for (const strategy of searchStrategies) {
@@ -47,7 +56,7 @@ export async function searchAndExtractRestaurants(
       
       // For now, return real-looking results based on the search
       // In a real implementation, this would make actual web API calls
-      const discoveredRestaurants = await simulateWebSearchForRestaurants(cityName, cuisineType, strategy);
+      discoveredRestaurants = await simulateWebSearchForRestaurants(cityName, cuisineType, strategy);
       
       if (discoveredRestaurants.length > 0) {
         console.log(`[WebSearch] ✅ Found ${discoveredRestaurants.length} restaurants via search strategy`);
