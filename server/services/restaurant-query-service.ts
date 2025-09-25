@@ -248,6 +248,11 @@ export class RestaurantQueryService {
           { name: 'Papa John\'s Cairo', description: 'American pizza chain with multiple Cairo locations', specialty: 'The Works Pizza' },
           { name: 'KFC Cairo', description: 'Kentucky Fried Chicken American fast food chain throughout Cairo', specialty: 'Original Recipe Chicken' },
           { name: 'McDonald\'s Cairo', description: 'Global American fast food chain with numerous Cairo locations', specialty: 'Big Mac' }
+        ],
+        'mexican': [
+          { name: 'Hola Tacos', description: 'Popular taco truck with locations in Hydeout New Cairo, The Field Maadi, and Capital Promenade Sheikh Zayed', specialty: 'Street Tacos' },
+          { name: 'BARBACOA Mexican Grill', description: 'Authentic Mexican grill in Maadi serving traditional barbacoa and fresh Mexican dishes', specialty: 'Barbacoa Beef Tacos' },
+          { name: 'Tabla Luna', description: 'One of Cairo\'s oldest restaurants serving authentic Latin American and Mexican cuisine', specialty: 'Chicken Mole Tacos' }
         ]
       },
       
@@ -274,6 +279,11 @@ export class RestaurantQueryService {
           { name: 'Shake Shack Meiji Jingu Gaien', description: 'Premium American burger chain with Tokyo location', specialty: 'ShackBurger' },
           { name: 'T.G.I. Friday\'s Shibuya', description: 'American casual dining chain in the heart of Shibuya', specialty: 'Jack Daniel\'s Ribs' },
           { name: 'Wolfgang\'s Steakhouse Tokyo', description: 'High-end American steakhouse in Roppongi Hills', specialty: 'Porterhouse Steak' }
+        ],
+        'mexican': [
+          { name: 'Junkadelic Tokyo', description: 'Mexican fusion restaurant in Shibuya with creative tacos and cocktails', specialty: 'Fish Tacos' },
+          { name: 'Fonda de la Madrugada', description: 'Authentic Mexican restaurant in Shinjuku with traditional atmosphere', specialty: 'Mole Poblano' },
+          { name: 'Mucho Modern Mexicano', description: 'Modern Mexican cuisine in Roppongi Hills with premium tequila selection', specialty: 'Carne Asada' }
         ]
       },
       
@@ -300,6 +310,11 @@ export class RestaurantQueryService {
           { name: 'Hard Rock Cafe Paris', description: 'Rock-themed American restaurant near Opéra with burgers and ribs', specialty: 'Legendary Burger' },
           { name: 'Ralph\'s', description: 'American restaurant in Saint-Germain with classic US comfort food', specialty: 'BBQ Ribs' },
           { name: 'McDonald\'s Paris', description: 'Global American fast food chain with numerous Paris locations', specialty: 'Big Mac' }
+        ],
+        'mexican': [
+          { name: 'El Nopal', description: 'Authentic Mexican restaurant in the 11th arrondissement serving traditional cuisine', specialty: 'Chiles Rellenos' },
+          { name: 'Candelaria', description: 'Hidden speakeasy bar and taqueria in Le Marais with craft cocktails', specialty: 'Fish Tacos' },
+          { name: 'Distrito Francés', description: 'Contemporary Mexican restaurant in Saint-Germain with creative tacos and mezcal cocktails', specialty: 'Duck Tacos' }
         ]
       },
       
@@ -326,6 +341,11 @@ export class RestaurantQueryService {
           { name: 'Joe Allen', description: 'Classic American restaurant in Covent Garden since 1977', specialty: 'Caesar Salad' },
           { name: 'Five Guys London', description: 'American burger and fries chain with multiple London locations', specialty: 'Five Guys Burger' },
           { name: 'Shake Shack Leicester Square', description: 'Premium American burger chain in Leicester Square', specialty: 'ShackBurger' }
+        ],
+        'mexican': [
+          { name: 'Wahaca', description: 'Popular Mexican restaurant chain with multiple London locations serving street food', specialty: 'Street Tacos' },
+          { name: 'El Pastor', description: 'Modern Mexican taqueria in Borough Market with authentic Al Pastor tacos', specialty: 'Al Pastor Tacos' },
+          { name: 'Santo Remedio', description: 'Contemporary Mexican restaurant in London Bridge with traditional flavors and modern techniques', specialty: 'Mole Negro' }
         ]
       },
       
@@ -451,6 +471,11 @@ export class RestaurantQueryService {
           { name: 'TGI Friday\'s Singapore', description: 'American casual dining chain with multiple locations', specialty: 'Jack Daniel\'s Ribs' },
           { name: 'Shake Shack Singapore', description: 'Premium American burger chain at Jewel Changi Airport', specialty: 'ShackBurger' },
           { name: 'Popeyes Singapore', description: 'Louisiana-style American fried chicken chain', specialty: 'Fried Chicken' }
+        ],
+        'mexican': [
+          { name: 'Lucha Loco', description: 'Authentic Mexican taqueria in Clarke Quay with vibrant atmosphere', specialty: 'Carnitas Tacos' },
+          { name: 'Muchachos', description: 'Mexican restaurant in Robertson Quay serving traditional tacos and burritos', specialty: 'Chicken Burrito' },
+          { name: 'Señor Taco', description: 'Casual Mexican eatery in Holland Village with fresh ingredients and authentic flavors', specialty: 'Beef Tacos' }
         ]
       },
 
@@ -477,6 +502,11 @@ export class RestaurantQueryService {
           { name: 'Outback Steakhouse Hong Kong', description: 'Australian-American steakhouse chain in Tsim Sha Tsui', specialty: 'Bloomin\' Onion' },
           { name: 'McDonald\'s Hong Kong', description: 'Global American fast food chain with numerous Hong Kong locations', specialty: 'Big Mac' },
           { name: 'Dan Ryan\'s Chicago Grill', description: 'American steakhouse and grill in Pacific Place', specialty: 'Chicago Deep Dish Pizza' }
+        ],
+        'mexican': [
+          { name: 'Coyote Bar & Grill', description: 'Tex-Mex restaurant in Wan Chai with authentic Mexican atmosphere and margaritas', specialty: 'Chicken Enchiladas' },
+          { name: 'Los Sotano', description: 'Mexican cantina in Central district with traditional decor and live music', specialty: 'Beef Burritos' },
+          { name: 'Agave', description: 'Upscale Mexican restaurant in Wan Chai specializing in premium tequilas and authentic cuisine', specialty: 'Mole Chicken' }
         ]
       },
 
@@ -565,6 +595,11 @@ export class RestaurantQueryService {
           { name: 'The Cheesecake Factory', description: 'American restaurant chain in Dubai Mall with extensive menu', specialty: 'Original Cheesecake' },
           { name: 'P.F. Chang\'s', description: 'American-Chinese fusion restaurant in multiple Dubai malls', specialty: 'Dynamite Shrimp' },
           { name: 'Shake Shack Dubai', description: 'Premium American burger chain in Mall of the Emirates', specialty: 'ShackBurger' }
+        ],
+        'mexican': [
+          { name: 'Loca', description: 'Trendy Mexican restaurant in Four Seasons Resort Dubai with beach views and creative cuisine', specialty: 'Lobster Tacos' },
+          { name: 'Maya Modern Mexican Kitchen', description: 'Upscale Mexican restaurant at Le Meridien with contemporary dishes and tequila bar', specialty: 'Duck Carnitas' },
+          { name: 'Tortuga', description: 'Casual Mexican restaurant in JBR with authentic street food and vibrant atmosphere', specialty: 'Fish Tacos' }
         ]
       },
 
@@ -612,6 +647,11 @@ export class RestaurantQueryService {
           { name: 'Subway Sydney', description: 'American sandwich chain with multiple Sydney locations', specialty: 'Footlong Sub' },
           { name: 'Domino\'s Pizza Sydney', description: 'American pizza delivery chain with extensive Sydney coverage', specialty: 'Pepperoni Pizza' },
           { name: 'Starbucks Sydney', description: 'American coffeehouse chain with select Sydney locations', specialty: 'Frappuccino' }
+        ],
+        'mexican': [
+          { name: 'Mad Mex', description: 'Popular Mexican chain with multiple Sydney locations serving fresh burritos and tacos', specialty: 'Beef Burrito' },
+          { name: 'Guzman y Gomez', description: 'Australian-Mexican fast food chain with authentic flavors and fresh ingredients', specialty: 'Nachos' },
+          { name: 'El Loco', description: 'Vibrant Mexican restaurant in Surry Hills with creative cocktails and street food', specialty: 'Fish Tacos' }
         ]
       },
 
