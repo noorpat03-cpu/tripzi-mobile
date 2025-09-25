@@ -137,27 +137,9 @@ export class RestaurantQueryService {
       }));
     }
     
-    // FALLBACK: Use default restaurants for cities without specific mappings
-    const defaultRestaurants = this.getDefaultRestaurantsByCuisine(cuisineType);
-    if (defaultRestaurants.length > 0) {
-      console.log(`[RestaurantQuery] 📋 Using default ${cuisineType} restaurant fallbacks for ${cityName}`);
-      
-      return defaultRestaurants.map((restaurant, index) => ({
-        cityId,
-        name: restaurant.name,
-        description: `${restaurant.description}. This well-established ${city.name} restaurant specializes in ${restaurant.specialty} and offers an authentic ${cuisine} dining experience.`,
-        cuisine: cuisine.charAt(0).toUpperCase() + cuisine.slice(1),
-        rating: Math.round((4.0 + Math.random() * 1.0) * 10) / 10, // 4.0-5.0 rating, rounded to 1 decimal
-        reviewCount: Math.floor(Math.random() * 300) + 100, // 100-400 reviews
-        priceLevel: this.getRandomPriceLevel(),
-        estimatedTime: this.getRandomWaitTime(),
-        location: city.name,
-        imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: this.buildSpecificRestaurantSearchUrl(restaurant.name, city.name, city.country),
-        isAuthentic: true,
-        source: 'default_fallback_restaurant'
-      }));
-    }
+    // DISABLED: No more fake default restaurants - only show authentic establishments
+    console.log(`[RestaurantQuery] ❌ No real ${cuisineType} restaurants found for ${cityName} - refusing to show fake establishments`);
+    console.log(`[RestaurantQuery] ✅ Use the refresh button to discover authentic restaurants via web search`);
     
     return [];
   }
