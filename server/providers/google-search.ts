@@ -154,8 +154,30 @@ export class GoogleWebSearchProvider {
           timeout: 30000 
         });
 
-        // Wait for search results to load
-        await page.waitForSelector('div[data-ved], .g, [data-result-index]', { timeout: 10000 });
+        // Wait for page to load and check for search results or blocks
+        try {
+          await page.waitForSelector('div[data-ved], .g, [data-result-index], .RNNXgb, #recaptcha, [data-consent-btn]', { timeout: 15000 });
+        } catch (error) {
+          // If selectors fail, check what's actually on the page
+          const pageTitle = await page.title();
+          const url = page.url();
+          console.log(`[GoogleWebSearch] ⚠️ Page title: "${pageTitle}", URL: ${url}`);
+          
+          // Check for CAPTCHA or consent screens
+          const hasCaptcha = await page.$('#recaptcha') !== null;
+          const hasConsent = await page.$('[data-consent-btn]') !== null;
+          const hasResults = await page.$('.g, [data-ved]') !== null;
+          
+          console.log(`[GoogleWebSearch] 🔍 Page content: CAPTCHA=${hasCaptcha}, Consent=${hasConsent}, Results=${hasResults}`);
+          
+          if (!hasResults && !hasCaptcha && !hasConsent) {
+            // If no recognizable content, still try to get the HTML for debugging
+            const bodyText = await page.evaluate(() => document.body.innerText?.substring(0, 200) || 'No body text');
+            console.log(`[GoogleWebSearch] 📄 Page preview: ${bodyText}`);
+          }
+          
+          throw error;
+        }
 
         // Small delay to mimic human behavior
         await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
