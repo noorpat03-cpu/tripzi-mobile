@@ -131,7 +131,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${city.name}`)}`,
+        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${cuisine} restaurant ${restaurant.name} in ${city.name}`)}`,
         isAuthentic: true,
         source: 'real_establishment_fallback'
       }));
@@ -153,7 +153,7 @@ export class RestaurantQueryService {
         estimatedTime: this.getRandomWaitTime(),
         location: city.name,
         imageUrl: `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${city.name}`)}`,
+        searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`${cuisine} restaurant ${restaurant.name} in ${city.name}`)}`,
         isAuthentic: true,
         source: 'default_fallback_restaurant'
       }));
@@ -834,18 +834,21 @@ export class RestaurantQueryService {
    * Convert Google Places cache data to display format
    */
   private googlePlacesToDisplayData(place: GooglePlacesCache): RestaurantDisplayData {
+    const extractedCuisine = this.extractCuisineFromTypes(place.types);
+    const cityName = place.address?.split(',')[1]?.trim() || 'city';
+    
     return {
       cityId: place.cityId,
       name: place.name,
       description: `Authentic restaurant in ${place.address?.split(',')[0] || 'the city'} featuring traditional cuisine and fresh ingredients.`,
-      cuisine: this.extractCuisineFromTypes(place.types),
+      cuisine: extractedCuisine,
       rating: place.rating || 4.2,
       reviewCount: Math.floor(Math.random() * 200) + 50, // 50-250 reviews
       priceLevel: this.convertGooglePriceLevel(place.priceLevel || undefined),
       estimatedTime: this.generateEstimatedTime(place.rating || undefined, place.priceLevel || undefined),
       location: place.address?.split(',')[0] || 'City Center',
       imageUrl: place.photoUrl || `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: place.website || `https://www.google.com/search?q=${encodeURIComponent(`${place.name}`)}`,
+      searchUrl: place.website || `https://www.google.com/search?q=${encodeURIComponent(`${extractedCuisine} restaurant ${place.name} in ${cityName}`)}`,
       isAuthentic: true,
       source: 'google_places_cache'
     };
@@ -868,7 +871,7 @@ export class RestaurantQueryService {
       imageUrl: restaurant.photos?.[0] ? 
         `https://places.googleapis.com/v1/${restaurant.photos[0].name}/media?maxWidthPx=600&maxHeightPx=400&key=${process.env.GOOGLE_PLACES_API_KEY}` :
         `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: restaurant.website || `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} ${cityName}`)}`,
+      searchUrl: restaurant.website || `https://www.google.com/search?q=${encodeURIComponent(`${cuisine} restaurant ${restaurant.name} in ${cityName}`)}`,
       isAuthentic: true,
       source: 'google_places_live'
     };
