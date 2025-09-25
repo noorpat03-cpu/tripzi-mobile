@@ -655,6 +655,173 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NEW: All Cuisine Discovery Route - Search and save top restaurants for cities with no data
+  app.post('/api/restaurants/discover/:cityId/all', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      const userId = req.body.userId || 'user_discovery';
+      
+      console.log(`[AllCuisineDiscovery] 🔍 Starting top restaurant discovery for city ${cityId}`);
+      
+      // Get city name for search context
+      const city = await storage.getCityById(cityId);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      
+      // Check if we already have curated data for this city (any cuisine)
+      const existingCurations = await storage.getRestaurantCurationsByCity(cityId);
+      if (existingCurations.length > 0) {
+        console.log(`[AllCuisineDiscovery] ✅ Found ${existingCurations.length} existing curations for ${city.name}`);
+        return res.json({
+          success: true,
+          message: `Found existing restaurants in ${city.name}`,
+          restaurants: existingCurations,
+          fromCache: true
+        });
+      }
+      
+      // Use web search to discover top restaurants  
+      const searchQuery = `Top 5 restaurants in ${city.name}, ${city.country}`;
+      console.log(`[AllCuisineDiscovery] 🌐 Searching: "${searchQuery}"`);
+      
+      // Import web search functionality
+      const webSearch = await import('./utils/web-search');
+      const searchResults = await webSearch.searchAndExtractRestaurants(searchQuery, city.name, 'all');
+      
+      // Save discovered restaurants to curations table
+      const savedRestaurants = [];
+      for (const restaurant of searchResults) {
+        const curationData = {
+          cityId: cityId,
+          cuisine: 'International', // Default cuisine for top restaurants discovery
+          name: restaurant.name,
+          description: restaurant.description,
+          rating: restaurant.rating,
+          reviewCount: restaurant.reviewCount,
+          priceLevel: restaurant.priceLevel,
+          estimatedTime: restaurant.estimatedTime,
+          location: restaurant.location || city.name,
+          imageUrl: restaurant.imageUrl,
+          searchUrl: restaurant.searchUrl,
+          curatedBy: userId,
+          curatedReason: `User discovery via web search for top restaurants`,
+          realEstablishment: true,
+          isActive: true,
+          priority: 0
+        };
+        
+        const saved = await storage.createRestaurantCuration(curationData);
+        savedRestaurants.push(saved);
+      }
+      
+      console.log(`[AllCuisineDiscovery] ✅ Saved ${savedRestaurants.length} new top restaurants for ${city.name}`);
+      
+      res.json({
+        success: true,
+        message: `Discovered and saved ${savedRestaurants.length} top restaurants in ${city.name}`,
+        restaurants: savedRestaurants,
+        fromCache: false
+      });
+      
+    } catch (error) {
+      console.error('[AllCuisineDiscovery] Error:', error);
+      res.status(500).json({ error: 'Failed to discover top restaurants' });
+    }
+  });
+
+  // NEW: Refresh All Restaurant Cache - Clear cached data and force fresh results for all cuisines
+  app.post('/api/restaurants/refresh/:cityId/all', async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      
+      console.log(`[AllRestaurantRefresh] 🔄 Refreshing all restaurants for city ${cityId}`);
+      
+      // Get city name for context
+      const city = await storage.getCityById(cityId);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      
+      // Step 1: Clear POI cache for this city
+      const { poiManager } = await import('./providers/poi');
+      const { poiCache } = await import('./providers/poi');
+      poiCache.clearCity(city.name, cityId);
+      console.log(`[AllRestaurantRefresh] ✅ Cleared POI cache for ${city.name}`);
+      
+      // Step 2: Clear restaurant curations for this city (all cuisines)
+      // Note: There's no deleteRestaurantCurationsByCity method, so we clear common cuisines individually
+      const cuisinesToClear = ['International', 'indian', 'egyptian', 'italian', 'chinese', 'french', 'japanese'];
+      for (const cuisine of cuisinesToClear) {
+        try {
+          await storage.deleteRestaurantCurationsByCuisine(cityId, cuisine);
+        } catch (error) {
+          // Ignore errors if no curations exist for this cuisine
+        }
+      }
+      console.log(`[AllRestaurantRefresh] ✅ Cleared restaurant curations for ${city.name}`);
+      
+      // Step 3: Clear Google Places cache for restaurants in this city
+      const googlePlacesCache = await import('@shared/schema');
+      const { eq, and } = await import('drizzle-orm');
+      await db.delete(googlePlacesCache.googlePlacesCache)
+        .where(
+          and(
+            eq(googlePlacesCache.googlePlacesCache.cityId, cityId),
+            eq(googlePlacesCache.googlePlacesCache.entityType, 'restaurant')
+          )
+        );
+      console.log(`[AllRestaurantRefresh] ✅ Cleared Google Places cache for restaurants in ${city.name}`);
+      
+      // Step 4: Force fresh search using web search  
+      const searchQuery = `Top 5 restaurants in ${city.name}, ${city.country}`;
+      console.log(`[AllRestaurantRefresh] 🌐 Fresh search: "${searchQuery}"`);
+      
+      const webSearch = await import('./utils/web-search');
+      const searchResults = await webSearch.searchAndExtractRestaurants(searchQuery, city.name, 'all');
+      
+      // Step 5: Save fresh results to curations table
+      const refreshedRestaurants = [];
+      for (const restaurant of searchResults) {
+        const curationData = {
+          cityId: cityId,
+          cuisine: 'International', // Default cuisine for top restaurants refresh
+          name: restaurant.name,
+          description: restaurant.description,
+          rating: restaurant.rating,
+          reviewCount: restaurant.reviewCount,
+          priceLevel: restaurant.priceLevel,
+          estimatedTime: restaurant.estimatedTime,
+          location: restaurant.location || city.name,
+          imageUrl: restaurant.imageUrl,
+          searchUrl: restaurant.searchUrl,
+          curatedBy: 'refresh_system',
+          curatedReason: `Refreshed authentic top restaurants for ${city.name}`,
+          realEstablishment: true,
+          isActive: true,
+          priority: 0
+        };
+        
+        const saved = await storage.createRestaurantCuration(curationData);
+        refreshedRestaurants.push(saved);
+      }
+      
+      console.log(`[AllRestaurantRefresh] ✅ Refreshed with ${refreshedRestaurants.length} authentic top restaurants for ${city.name}`);
+      
+      res.json({
+        success: true,
+        message: `Successfully refreshed top restaurants in ${city.name}`,
+        restaurants: refreshedRestaurants,
+        refreshed: true,
+        count: refreshedRestaurants.length
+      });
+      
+    } catch (error) {
+      console.error('[AllRestaurantRefresh] Error:', error);
+      res.status(500).json({ error: 'Failed to refresh restaurant data' });
+    }
+  });
+
   // Authentic Image Population Routes
   app.post('/api/images/populate/destinations/:cityId', async (req, res) => {
     try {
