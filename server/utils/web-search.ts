@@ -1,4 +1,4 @@
-import { GooglePlacesProvider, GooglePlacesRestaurant } from '../providers/google-places';
+import { GoogleWebSearchProvider } from '../providers/google-search';
 
 interface SearchedRestaurant {
   name: string;
@@ -27,19 +27,19 @@ export async function searchAndExtractRestaurants(
     
     console.log(`[WebSearch] ✅ Finding real ${displayCuisineType} restaurants in ${cityName}`);
     
-    // Use real Google Places API for restaurant discovery
-    console.log(`[WebSearch] 🔍 Using Google Places API for primary search...`);
+    // Use real Google web search for restaurant discovery
+    console.log(`[WebSearch] 🔍 Using Google web search for primary search...`);
     
-    let discoveredRestaurants = await realGooglePlacesSearch(cityName, cuisineType, searchQuery);
+    let discoveredRestaurants = await realGoogleWebSearch(cityName, cuisineType, searchQuery);
     if (discoveredRestaurants.length > 0) {
-      console.log(`[WebSearch] ✅ Found ${discoveredRestaurants.length} real restaurants via Google Places API`);
+      console.log(`[WebSearch] ✅ Found ${discoveredRestaurants.length} real restaurants via Google web search`);
       return discoveredRestaurants;
     }
     
     // If primary search fails, log the failure but don't try fallback strategies
-    // Only real Google Places API results are allowed - no simulated fallbacks
-    console.log(`[WebSearch] 🔍 Google Places API found no ${cuisineType} restaurants in ${cityName}`);
-    console.log(`[WebSearch] ✅ Returning empty results - only authentic establishments from Google Places allowed`);
+    // Only real Google web search results are allowed - no simulated fallbacks
+    console.log(`[WebSearch] 🔍 Google web search found no ${cuisineType} restaurants in ${cityName}`);
+    console.log(`[WebSearch] ✅ Returning empty results - only authentic establishments from Google web search allowed`);
     
     console.log(`[WebSearch] ⚠️ No authentic ${cuisineType} restaurants found for ${cityName} via any search strategy`);
     return [];
@@ -52,100 +52,37 @@ export async function searchAndExtractRestaurants(
   }
 }
 
-async function realGooglePlacesSearch(
+async function realGoogleWebSearch(
   cityName: string, 
   cuisineType: string, 
   searchStrategy: string
 ): Promise<SearchedRestaurant[]> {
   try {
-    console.log(`[WebSearch] 🔍 Using Google Places API for: ${searchStrategy}`);
+    console.log(`[WebSearch] 🔍 Using Google web search for: ${searchStrategy}`);
     
-    // Get city coordinates
-    const coordinates = await getCityCoordinates(cityName);
-    if (!coordinates) {
-      console.log(`[WebSearch] ❌ No coordinates found for ${cityName}`);
-      return [];
-    }
+    // Use Google web search to find real restaurants
+    const googleSearchProvider = GoogleWebSearchProvider.getInstance();
     
-    console.log(`[WebSearch] 📍 Found coordinates for ${cityName}: ${coordinates.latitude}, ${coordinates.longitude}`);
-    
-    // Use Google Places API to search for real restaurants
-    const googlePlacesProvider = GooglePlacesProvider.getInstance();
-    
-    let restaurants: GooglePlacesRestaurant[] = [];
-    
-    // Use specific cuisine search if not "all"
-    if (cuisineType.toLowerCase() !== 'all' && cuisineType.toLowerCase() !== 'international') {
-      restaurants = await googlePlacesProvider.searchRestaurantsByCuisine(
-        coordinates.latitude,
-        coordinates.longitude,
-        cuisineType
-      );
+    // Build appropriate search query based on cuisine type
+    let searchQuery: string;
+    if (cuisineType.toLowerCase() === 'all' || cuisineType.toLowerCase() === 'international') {
+      searchQuery = `best restaurants in ${cityName}`;
     } else {
-      // General restaurant search
-      restaurants = await googlePlacesProvider.searchRestaurants({
-        latitude: coordinates.latitude,
-        longitude: coordinates.longitude,
-        radius: 5000,
-        maxResultCount: 10
-      });
+      searchQuery = `best ${cuisineType} restaurants in ${cityName}`;
     }
     
-    console.log(`[WebSearch] ✅ Google Places API found ${restaurants.length} real restaurants for ${cuisineType} in ${cityName}`);
+    const restaurants = await googleSearchProvider.searchRestaurantsByQuery(searchQuery, cityName);
     
-    // Convert Google Places results to SearchedRestaurant format
-    return restaurants.map(convertGooglePlaceToSearchedRestaurant);
+    console.log(`[WebSearch] ✅ Google web search found ${restaurants.length} real restaurants for ${cuisineType} in ${cityName}`);
+    
+    return restaurants;
     
   } catch (error) {
-    console.error(`[WebSearch] ❌ Google Places API error:`, error);
+    console.error(`[WebSearch] ❌ Google web search error:`, error);
     return [];
   }
 }
 
-async function getCityCoordinates(cityName: string): Promise<{ latitude: number; longitude: number } | null> {
-  try {
-    // First, try the database lookup (most reliable)
-    const { storage } = await import("../storage");
-    const city = await storage.getCityByName(cityName);
-    
-    if (city && city.latitude && city.longitude) {
-      return {
-        latitude: city.latitude,
-        longitude: city.longitude
-      };
-    }
-    
-    console.log(`[WebSearch] ⚠️ No coordinates found in database for ${cityName}`);
-    return null;
-    
-  } catch (error) {
-    console.error(`[WebSearch] ❌ Error getting coordinates for ${cityName}:`, error);
-    return null;
-  }
-}
-
-function convertGooglePlaceToSearchedRestaurant(place: GooglePlacesRestaurant): SearchedRestaurant {
-  // Convert price level number to string
-  let priceLevel = '$';
-  if (place.priceLevel === 2) priceLevel = '$$';
-  else if (place.priceLevel === 3) priceLevel = '$$$';
-  else if (place.priceLevel === 4) priceLevel = '$$$$';
-  
-  // Generate search URL
-  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(place.name + ' ' + (place.formattedAddress || ''))}`;
-  
-  return {
-    name: place.name,
-    description: place.formattedAddress || `Restaurant serving quality cuisine with a ${place.rating || 4.0} star rating.`,
-    rating: place.rating || 4.0,
-    reviewCount: place.userRatingCount || 0,
-    priceLevel,
-    estimatedTime: '20-30 min', // Default estimate
-    location: place.formattedAddress?.split(',')[0] || 'City Center',
-    imageUrl: getImageForCuisine('restaurant'), // Use default restaurant image
-    searchUrl
-  };
-}
 
 function getImageForCuisine(cuisineType: string): string {
   const imageMap: Record<string, string> = {
