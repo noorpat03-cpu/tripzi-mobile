@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ExternalLink, Hotel, Plane, Car, Shield, CreditCard, Wifi, Star, MapPin, Calendar, Users } from 'lucide-react';
+import { ExternalLink, Hotel, Plane, Car, Shield, CreditCard, Wifi, Star, MapPin, Calendar, Users, ChevronRight } from 'lucide-react';
 
 interface TravelBookingWidgetProps {
   cityName: string;
@@ -194,164 +194,235 @@ export function TravelBookingWidget({
     }
   ];
 
-  const BookingCard = ({ option }: { option: BookingOption }) => (
-    <Card className="hover:shadow-md transition-shadow">
-      <div className="relative">
-        <img 
-          src={option.image} 
-          alt={option.name}
-          className="w-full h-32 object-cover rounded-t-lg"
-        />
-        {option.badge && (
-          <Badge className="absolute top-2 left-2 bg-green-500 text-white">
-            {option.badge}
-          </Badge>
-        )}
-      </div>
-      <CardHeader className="pb-2">
-        <div className="flex justify-between items-start">
-          <div>
-            <CardTitle className="text-lg">{option.name}</CardTitle>
-            <CardDescription className="text-sm">{option.description}</CardDescription>
-          </div>
-          <div className="text-right">
-            <p className="font-semibold text-green-600">{option.price}</p>
-            <div className="flex items-center text-sm text-muted-foreground">
-              <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 mr-1" />
-              {option.rating} ({option.reviews.toLocaleString()})
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="flex flex-wrap gap-1 mb-3">
-          {option.features.map((feature, index) => (
-            <Badge key={index} variant="outline" className="text-xs">
-              {feature}
-            </Badge>
-          ))}
-        </div>
-        <Button 
-          className="w-full" 
-          onClick={async () => {
-            // Map booking option IDs to correct affiliate program names
-            const programMap: Record<string, string> = {
-              'booking-hotels': 'booking',
-              'expedia-hotels': 'expedia',
-              'skyscanner-flights': 'skyscanner',
-              'kiwi-flights': 'kiwi',
-              'expedia-flights': 'expedia',
-              'rentalcars-cars': 'rentalcars',
-              'expedia-cars': 'expedia'
-            };
-            
-            const program = programMap[option.id] || option.id.split('-')[0];
-            const clickType = option.id.includes('hotel') ? 'hotel' : 
-                             option.id.includes('flight') ? 'flight' : 'car';
-            
-            console.log('Booking button clicked:', { program, clickType, optionId: option.id, originalId: option.id });
-            
-            // For mobile compatibility, open window immediately and then redirect
-            const newWindow = window.open('about:blank', '_blank');
-            
-            try {
-              const url = await trackAffiliateClick(program, clickType);
-              console.log('Received redirect URL:', url);
-              
-              if (url && newWindow) {
-                newWindow.location.href = url;
-              } else if (url) {
-                // Fallback to direct navigation if popup was blocked
-                window.location.href = url;
-              } else {
-                if (newWindow) newWindow.close();
-                console.error('No URL returned from affiliate tracking');
-                alert('Unable to generate booking link. Please try again.');
-              }
-            } catch (error: any) {
-              if (newWindow) newWindow.close();
-              console.error('Booking error details:', error);
-              // Show user-friendly error for missing affiliate setup
-              if (error.message?.includes('requires setup')) {
-                alert(`${option.name} booking is temporarily unavailable. We're working to activate this partner. Please try other booking options.`);
-              } else {
-                alert('Unable to open booking page. Please try again later.');
-              }
-            }
-          }}
-        >
-          <ExternalLink className="h-4 w-4 mr-2" />
-          Book Now
-        </Button>
-      </CardContent>
-    </Card>
-  );
-
-  const EssentialServiceCard = ({ service }: { service: any }) => (
-    <Card className={`${service.color} hover:shadow-md transition-shadow`}>
-      <CardContent className="p-4">
-        <div className="flex items-start space-x-3">
-          <div className="p-2 rounded-lg bg-white">
-            {service.icon}
-          </div>
-          <div className="flex-1">
-            <h3 className="font-semibold text-sm text-white">{service.name}</h3>
-            <p className="text-xs text-gray-200 mb-2">{service.description}</p>
-            <p className="text-sm font-medium text-yellow-300 mb-2">{service.price}</p>
-            <div className="flex flex-wrap gap-1 mb-3">
-              {service.features.map((feature: string, index: number) => (
-                <Badge key={index} variant="outline" className="text-xs border-white text-white bg-transparent">
-                  {feature}
+  // Mobile-optimized booking card component
+  const MobileBookingCard = ({ option, isCompact = false }: { option: BookingOption; isCompact?: boolean }) => {
+    if (isCompact) {
+      // Compact horizontal card for carousels
+      return (
+        <Card className="flex-shrink-0 w-72 mobile-card cursor-pointer hover:border-netflix-red/50 transition-all duration-200">
+          <div className="flex h-24">
+            <div className="relative w-24 flex-shrink-0">
+              <img 
+                src={option.image} 
+                alt={option.name}
+                className="w-full h-full object-cover rounded-l-lg"
+              />
+              {option.badge && (
+                <Badge className="absolute top-1 left-1 bg-netflix-red text-white text-fluid-xs px-1 py-0">
+                  {option.badge}
                 </Badge>
-              ))}
+              )}
             </div>
-            <Button 
-              size="sm" 
-              className="w-full"
-              onClick={async () => {
-                const program = service.id.includes('insurance') ? 'worldnomads' :
-                              service.id.includes('currency') ? 'wise' : 'saily';
-                const clickType = service.id.includes('insurance') ? 'insurance' :
-                                 service.id.includes('currency') ? 'currency' : 'data';
-                
-                const newWindow = window.open('about:blank', '_blank');
-                try {
-                  const url = await trackAffiliateClick(program, clickType);
-                  if (url && newWindow) {
-                    newWindow.location.href = url;
-                  } else if (url) {
-                    window.location.href = url;
-                  } else {
-                    if (newWindow) newWindow.close();
-                  }
-                } catch (error: any) {
-                  if (newWindow) newWindow.close();
-                  console.error('Essential service error:', error);
-                }
-              }}
-            >
-              Learn More
-            </Button>
+            <div className="flex-1 p-3 flex flex-col justify-between">
+              <div>
+                <h4 className="text-fluid-sm font-bold text-white mb-1 line-clamp-1">{option.name}</h4>
+                <p className="text-fluid-xs text-gray-400 line-clamp-1 mb-1">{option.description}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-fluid-xs font-semibold text-netflix-red">{option.price}</span>
+                  <div className="flex items-center text-fluid-xs text-gray-400">
+                    <Star className="h-2 w-2 fill-yellow-400 text-yellow-400 mr-1" />
+                    {option.rating}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+        </Card>
+      );
+    }
+
+    // Full vertical card for main display
+    return (
+      <Card className="mobile-card hover:border-netflix-red/50 transition-all duration-200">
+        <div className="relative">
+          <img 
+            src={option.image} 
+            alt={option.name}
+            className="w-full h-32 object-cover rounded-t-lg"
+          />
+          {option.badge && (
+            <Badge className="absolute top-2 left-2 bg-netflix-red text-white text-fluid-xs">
+              {option.badge}
+            </Badge>
+          )}
         </div>
-      </CardContent>
-    </Card>
-  );
+        <CardContent className="p-space-4">
+          <div className="flex items-start justify-between mb-space-3">
+            <div className="flex-1 min-w-0">
+              <h4 className="text-fluid-base font-bold text-white mb-1 line-clamp-1">{option.name}</h4>
+              <p className="text-fluid-sm text-gray-400 line-clamp-2 mb-2">{option.description}</p>
+            </div>
+            <div className="text-right ml-3">
+              <p className="text-fluid-sm font-semibold text-netflix-red">{option.price}</p>
+              <div className="flex items-center text-fluid-xs text-gray-400">
+                <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 mr-1" />
+                {option.rating} ({(option.reviews / 1000).toFixed(0)}k)
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex flex-wrap gap-1 mb-space-4">
+            {option.features.slice(0, 3).map((feature, index) => (
+              <Badge key={index} variant="outline" className="text-fluid-xs border-gray-600 text-gray-300">
+                {feature}
+              </Badge>
+            ))}
+          </div>
+          
+          <Button 
+            className="w-full h-12 bg-netflix-red hover:bg-netflix-red/90 text-white" 
+            onClick={async () => {
+              // Map booking option IDs to correct affiliate program names
+              const programMap: Record<string, string> = {
+                'booking-hotels': 'booking',
+                'expedia-hotels': 'expedia',
+                'skyscanner-flights': 'skyscanner',
+                'kiwi-flights': 'kiwi',
+                'expedia-flights': 'expedia',
+                'rentalcars-cars': 'rentalcars',
+                'expedia-cars': 'expedia'
+              };
+              
+              const program = programMap[option.id] || option.id.split('-')[0];
+              const clickType = option.id.includes('hotel') ? 'hotel' : 
+                               option.id.includes('flight') ? 'flight' : 'car';
+              
+              console.log('Booking button clicked:', { program, clickType, optionId: option.id, originalId: option.id });
+              
+              // For mobile compatibility, open window immediately and then redirect
+              const newWindow = window.open('about:blank', '_blank');
+              
+              try {
+                const url = await trackAffiliateClick(program, clickType);
+                console.log('Received redirect URL:', url);
+                
+                if (url && newWindow) {
+                  newWindow.location.href = url;
+                } else if (url) {
+                  // Fallback to direct navigation if popup was blocked
+                  window.location.href = url;
+                } else {
+                  if (newWindow) newWindow.close();
+                  console.error('No URL returned from affiliate tracking');
+                  alert('Unable to generate booking link. Please try again.');
+                }
+              } catch (error: any) {
+                if (newWindow) newWindow.close();
+                console.error('Booking error details:', error);
+                // Show user-friendly error for missing affiliate setup
+                if (error.message?.includes('requires setup')) {
+                  alert(`${option.name} booking is temporarily unavailable. We're working to activate this partner. Please try other booking options.`);
+                } else {
+                  alert('Unable to open booking page. Please try again later.');
+                }
+              }
+            }}
+            data-testid={`button-book-${option.id}`}
+          >
+            <ExternalLink className="h-4 w-4 mr-2" />
+            Book Now
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  // Mobile-optimized essential service card
+  const MobileEssentialServiceCard = ({ service, isCompact = false }: { service: any; isCompact?: boolean }) => {
+    if (isCompact) {
+      // Compact horizontal card for carousels
+      return (
+        <Card className={`flex-shrink-0 w-64 ${service.color} mobile-card transition-all duration-200 hover:scale-102`}>
+          <CardContent className="p-3">
+            <div className="flex items-center space-x-3">
+              <div className="p-2 rounded-lg bg-white/20">
+                {React.cloneElement(service.icon, { className: "h-4 w-4 text-white" })}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-fluid-sm font-bold text-white mb-1 line-clamp-1">{service.name}</h4>
+                <p className="text-fluid-xs text-gray-200 line-clamp-1 mb-1">{service.description}</p>
+                <p className="text-fluid-xs font-medium text-yellow-300">{service.price}</p>
+              </div>
+              <ChevronRight className="h-4 w-4 text-white/70" />
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    // Full vertical card for main display
+    return (
+      <Card className={`${service.color} mobile-card transition-all duration-200 hover:scale-102`}>
+        <CardContent className="p-space-4">
+          <div className="flex items-start space-x-3 mb-space-3">
+            <div className="p-2 rounded-lg bg-white/20">
+              {React.cloneElement(service.icon, { className: "h-5 w-5 text-white" })}
+            </div>
+            <div className="flex-1">
+              <h3 className="text-fluid-base font-bold text-white mb-2">{service.name}</h3>
+              <p className="text-fluid-sm text-gray-200 mb-2">{service.description}</p>
+              <p className="text-fluid-sm font-medium text-yellow-300 mb-space-3">{service.price}</p>
+              
+              <div className="flex flex-wrap gap-1 mb-space-4">
+                {service.features.slice(0, 3).map((feature: string, index: number) => (
+                  <Badge key={index} variant="outline" className="text-fluid-xs border-white/30 text-white bg-white/10">
+                    {feature}
+                  </Badge>
+                ))}
+              </div>
+              
+              <Button 
+                size="sm" 
+                className="w-full h-10 bg-white/20 hover:bg-white/30 text-white border-white/30"
+                onClick={async () => {
+                  const program = service.id.includes('insurance') ? 'worldnomads' :
+                                service.id.includes('currency') ? 'wise' : 'saily';
+                  const clickType = service.id.includes('insurance') ? 'insurance' :
+                                   service.id.includes('currency') ? 'currency' : 'data';
+                  
+                  const newWindow = window.open('about:blank', '_blank');
+                  try {
+                    const url = await trackAffiliateClick(program, clickType);
+                    if (url && newWindow) {
+                      newWindow.location.href = url;
+                    } else if (url) {
+                      window.location.href = url;
+                    } else {
+                      if (newWindow) newWindow.close();
+                    }
+                  } catch (error: any) {
+                    if (newWindow) newWindow.close();
+                    console.error('Essential service error:', error);
+                  }
+                }}
+                data-testid={`button-service-${service.id}`}
+              >
+                Learn More
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
 
   if (compact) {
     return (
-      <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+      <Card className="mobile-card bg-netflix-gray/20 border-gray-600">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center text-lg">
-            <MapPin className="h-5 w-5 mr-2 text-blue-600" />
+          <CardTitle className="flex items-center text-fluid-base text-white">
+            <MapPin className="h-5 w-5 mr-2 text-netflix-red" />
             Travel Services for {cityName}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {essentialServices.map((service) => (
-              <EssentialServiceCard key={service.id} service={service} />
-            ))}
+          {/* Mobile horizontal scrolling carousel */}
+          <div className="overflow-x-auto scrollbar-hide">
+            <div className="flex gap-3" style={{ width: 'max-content' }}>
+              {essentialServices.map((service) => (
+                <MobileEssentialServiceCard key={service.id} service={service} isCompact={true} />
+              ))}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -359,146 +430,197 @@ export function TravelBookingWidget({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold">Book Your Trip to {cityName}</h2>
-        <p className="text-muted-foreground">
+    <div className="space-y-space-6">
+      {/* Mobile-optimized header */}
+      <div className="text-center space-y-space-2 container-mobile">
+        <h2 className="text-fluid-lg font-bold text-white">Book Your Trip to {cityName}</h2>
+        <p className="text-fluid-base text-gray-400">
           Find the best deals on flights, hotels, and travel essentials
         </p>
       </div>
 
+      {/* Mobile-first tabbed interface */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="hotels" className="flex items-center">
-            <Hotel className="h-4 w-4 mr-2" />
-            Hotels
-          </TabsTrigger>
-          <TabsTrigger value="flights" className="flex items-center">
-            <Plane className="h-4 w-4 mr-2" />
-            Flights
-          </TabsTrigger>
-          <TabsTrigger value="cars" className="flex items-center">
-            <Car className="h-4 w-4 mr-2" />
-            Cars
-          </TabsTrigger>
-          <TabsTrigger value="essentials" className="flex items-center">
-            <Shield className="h-4 w-4 mr-2" />
-            Essentials
-          </TabsTrigger>
-        </TabsList>
+        {/* Mobile-optimized tab list with larger touch targets */}
+        <div className="sticky top-0 z-10 bg-netflix-black/95 backdrop-blur-sm border-b border-gray-700/50 -mx-4 px-4 py-2">
+          <TabsList className="grid w-full grid-cols-4 h-12 bg-netflix-gray/30 border border-gray-600">
+            <TabsTrigger 
+              value="hotels" 
+              className="flex flex-col items-center justify-center h-full text-fluid-xs data-[state=active]:bg-netflix-red data-[state=active]:text-white"
+              data-testid="tab-hotels"
+            >
+              <Hotel className="h-4 w-4 mb-1" />
+              <span>Hotels</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="flights" 
+              className="flex flex-col items-center justify-center h-full text-fluid-xs data-[state=active]:bg-netflix-red data-[state=active]:text-white"
+              data-testid="tab-flights"
+            >
+              <Plane className="h-4 w-4 mb-1" />
+              <span>Flights</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="cars" 
+              className="flex flex-col items-center justify-center h-full text-fluid-xs data-[state=active]:bg-netflix-red data-[state=active]:text-white"
+              data-testid="tab-cars"
+            >
+              <Car className="h-4 w-4 mb-1" />
+              <span>Cars</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="essentials" 
+              className="flex flex-col items-center justify-center h-full text-fluid-xs data-[state=active]:bg-netflix-red data-[state=active]:text-white"
+              data-testid="tab-essentials"
+            >
+              <Shield className="h-4 w-4 mb-1" />
+              <span>Essentials</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-        <TabsContent value="hotels" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            {hotelOptions.map((option) => (
-              <BookingCard key={option.id} option={option} />
-            ))}
+        <TabsContent value="hotels" className="space-y-space-4 container-mobile">
+          {/* Popular Hotels Carousel */}
+          <div>
+            <h3 className="text-fluid-base font-bold text-white mb-space-3 flex items-center">
+              <Star className="h-4 w-4 text-yellow-500 mr-2" />
+              Popular Hotels
+            </h3>
+            <div className="overflow-x-auto scrollbar-hide mb-space-6">
+              <div className="flex gap-3" style={{ width: 'max-content' }}>
+                {hotelOptions.map((option) => (
+                  <div key={`compact-${option.id}`} className="cursor-pointer" onClick={async () => {
+                    const programMap: Record<string, string> = {
+                      'booking-hotels': 'booking',
+                      'expedia-hotels': 'expedia'
+                    };
+                    const program = programMap[option.id] || option.id.split('-')[0];
+                    const newWindow = window.open('about:blank', '_blank');
+                    try {
+                      const url = await trackAffiliateClick(program, 'hotel');
+                      if (url && newWindow) {
+                        newWindow.location.href = url;
+                      } else if (url) {
+                        window.location.href = url;
+                      } else {
+                        if (newWindow) newWindow.close();
+                      }
+                    } catch (error: any) {
+                      if (newWindow) newWindow.close();
+                      console.error('Hotel booking error:', error);
+                    }
+                  }}>
+                    <MobileBookingCard option={option} isCompact={true} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* All Hotels */}
+            <div className="space-y-space-3">
+              <h4 className="text-fluid-sm font-semibold text-gray-300">All Hotel Options</h4>
+              {hotelOptions.map((option) => (
+                <MobileBookingCard key={option.id} option={option} />
+              ))}
+            </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="flights" className="space-y-4">
-          <div className="mb-4 p-3 bg-green-100 rounded-lg text-center">
-            <strong>🔥 FLIGHTS TAB ACTIVE - All 3 options should display below</strong>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {/* Kiwi.com */}
-            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 hover:shadow-lg transition-shadow border-4">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xl font-bold text-green-700">🟢 KIWI.COM</h3>
-                  <Badge className="bg-green-100 text-green-700">Smart Travel</Badge>
-                </div>
-                <p className="text-sm text-gray-600 mb-2">Smart flight search to {cityName}</p>
-                <p className="text-lg font-semibold text-green-600 mb-3">Virtual Interlining</p>
-                <div className="flex items-center text-sm mb-3">
-                  <span className="text-yellow-400">★★★★☆</span>
-                  <span className="ml-2 text-gray-600">4.4 (280K reviews)</span>
-                </div>
-                <div className="space-y-1 mb-4">
-                  <div className="text-xs text-gray-500">• Unique Routes</div>
-                  <div className="text-xs text-gray-500">• Kiwi.com Guarantee</div>
-                  <div className="text-xs text-gray-500">• Nomad Features</div>
-                </div>
-                <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
-                  Search Flights
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Skyscanner */}
-            <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200 hover:shadow-lg transition-shadow">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-bold text-blue-700">✈️ Skyscanner</h3>
-                  <Badge className="bg-blue-100 text-blue-700">Price Compare</Badge>
-                </div>
-                <p className="text-sm text-gray-600 mb-2">Compare flights to {cityName}</p>
-                <p className="text-lg font-semibold text-blue-600 mb-3">From $299</p>
-                <div className="flex items-center text-sm mb-3">
-                  <span className="text-yellow-400">★★★★★</span>
-                  <span className="ml-2 text-gray-600">4.6 (45K reviews)</span>
-                </div>
-                <div className="space-y-1 mb-4">
-                  <div className="text-xs text-gray-500">• Price Alerts</div>
-                  <div className="text-xs text-gray-500">• Flexible Dates</div>
-                  <div className="text-xs text-gray-500">• Compare Airlines</div>
-                </div>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                  Compare Prices
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Expedia */}
-            <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200 hover:shadow-lg transition-shadow">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-bold text-orange-700">✈️ Expedia</h3>
-                  <Badge className="bg-orange-100 text-orange-700">Best Value</Badge>
-                </div>
-                <p className="text-sm text-gray-600 mb-2">Flight deals to {cityName}</p>
-                <p className="text-lg font-semibold text-orange-600 mb-3">Bundle & Save</p>
-                <div className="flex items-center text-sm mb-3">
-                  <span className="text-yellow-400">★★★★☆</span>
-                  <span className="ml-2 text-gray-600">4.3 (89K reviews)</span>
-                </div>
-                <div className="space-y-1 mb-4">
-                  <div className="text-xs text-gray-500">• Bundle Discounts</div>
-                  <div className="text-xs text-gray-500">• Rewards Points</div>
-                  <div className="text-xs text-gray-500">• Flexible Booking</div>
-                </div>
-                <Button className="w-full bg-orange-600 hover:bg-orange-700 text-white">
-                  Book Bundle
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-          
-          <div className="text-center text-sm text-gray-500 mt-4 p-3 bg-gray-50 rounded-lg">
-            ✅ All 3 flight options: Kiwi.com, Skyscanner, and Expedia now displaying properly
+        <TabsContent value="flights" className="space-y-space-4 container-mobile">
+          {/* Flight Search Carousel */}
+          <div>
+            <h3 className="text-fluid-base font-bold text-white mb-space-3 flex items-center">
+              <Plane className="h-4 w-4 text-blue-400 mr-2" />
+              Flight Search
+            </h3>
+            <div className="overflow-x-auto scrollbar-hide mb-space-6">
+              <div className="flex gap-3" style={{ width: 'max-content' }}>
+                {flightOptions.map((option) => (
+                  <div key={`compact-${option.id}`} className="cursor-pointer" onClick={async () => {
+                    const programMap: Record<string, string> = {
+                      'skyscanner-flights': 'skyscanner',
+                      'kiwi-flights': 'kiwi',
+                      'expedia-flights': 'expedia'
+                    };
+                    const program = programMap[option.id] || option.id.split('-')[0];
+                    const newWindow = window.open('about:blank', '_blank');
+                    try {
+                      const url = await trackAffiliateClick(program, 'flight');
+                      if (url && newWindow) {
+                        newWindow.location.href = url;
+                      } else if (url) {
+                        window.location.href = url;
+                      } else {
+                        if (newWindow) newWindow.close();
+                      }
+                    } catch (error: any) {
+                      if (newWindow) newWindow.close();
+                      console.error('Flight booking error:', error);
+                    }
+                  }}>
+                    <MobileBookingCard option={option} isCompact={true} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* All Flight Options */}
+            <div className="space-y-space-3">
+              <h4 className="text-fluid-sm font-semibold text-gray-300">All Flight Options</h4>
+              {flightOptions.map((option) => (
+                <MobileBookingCard key={option.id} option={option} />
+              ))}
+            </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="cars" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            {carOptions.map((option) => (
-              <BookingCard key={option.id} option={option} />
-            ))}
+        <TabsContent value="cars" className="space-y-space-4 container-mobile">
+          <div>
+            <h3 className="text-fluid-base font-bold text-white mb-space-3 flex items-center">
+              <Car className="h-4 w-4 text-green-400 mr-2" />
+              Car Rentals
+            </h3>
+            <div className="space-y-space-3">
+              {carOptions.map((option) => (
+                <MobileBookingCard key={option.id} option={option} />
+              ))}
+            </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="essentials" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
-            {essentialServices.map((service) => (
-              <EssentialServiceCard key={service.id} service={service} />
-            ))}
+        <TabsContent value="essentials" className="space-y-space-4 container-mobile">
+          {/* Essential Services Carousel */}
+          <div>
+            <h3 className="text-fluid-base font-bold text-white mb-space-3 flex items-center">
+              <Shield className="h-4 w-4 text-purple-400 mr-2" />
+              Travel Essentials
+            </h3>
+            <div className="overflow-x-auto scrollbar-hide mb-space-6">
+              <div className="flex gap-3" style={{ width: 'max-content' }}>
+                {essentialServices.map((service) => (
+                  <div key={`compact-${service.id}`} className="cursor-pointer">
+                    <MobileEssentialServiceCard service={service} isCompact={true} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* All Essential Services */}
+            <div className="space-y-space-3">
+              <h4 className="text-fluid-sm font-semibold text-gray-300">All Essential Services</h4>
+              {essentialServices.map((service) => (
+                <MobileEssentialServiceCard key={service.id} service={service} />
+              ))}
+            </div>
           </div>
         </TabsContent>
       </Tabs>
 
-      <Card className="bg-muted/50">
-        <CardContent className="p-4">
-          <p className="text-sm text-muted-foreground text-center">
-            <strong>Disclosure:</strong> Purvice may receive a commission from bookings made through these links. 
+      {/* Mobile-optimized disclosure */}
+      <Card className="mobile-card bg-netflix-gray/10 border-gray-700/50 container-mobile">
+        <CardContent className="p-space-4">
+          <p className="text-fluid-xs text-gray-400 text-center">
+            <strong className="text-white">Disclosure:</strong> Purvice may receive a commission from bookings made through these links. 
             This helps us keep the app free while providing you with the best travel deals and services.
           </p>
         </CardContent>
