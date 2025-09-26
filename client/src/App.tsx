@@ -2,7 +2,7 @@ import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@/components/ui/toast-provider";
-import { NavigationBanner } from "@/components/NavigationBanner";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { CityProvider } from "@/contexts/city-context";
 import { useAuth } from "./hooks/useAuth";
 import { useEffect } from "react";
@@ -61,7 +61,7 @@ export default function App() {
       <CityProvider>
         <ToastProvider>
           <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
-            <NavigationBanner />
+            <MobileNavigation />
             <Router />
           </div>
         </ToastProvider>
