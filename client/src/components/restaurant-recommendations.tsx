@@ -11,7 +11,7 @@ interface RestaurantRecommendationsProps {
 }
 
 export default function RestaurantRecommendations({ cityId }: RestaurantRecommendationsProps) {
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(true);
   const [isDiscovering, setIsDiscovering] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const queryClient = useQueryClient();
@@ -170,7 +170,7 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
                 onClick={() => setShowAll(!showAll)}
                 data-testid="button-show-all-restaurants"
               >
-                {showAll ? 'Show Top 5' : 'Show All'} <ArrowRight className="ml-2 h-4 w-4" />
+                {showAll ? 'Show Top 5' : 'Show All 10'} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             )}
           </div>
