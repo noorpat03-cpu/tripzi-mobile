@@ -525,6 +525,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const searchQuery = `Best ${cuisineType} restaurants in ${city.name}, ${city.country}`;
       console.log(`[CuisineDiscovery] 🌐 Searching: "${searchQuery}"`);
       
+      // Clear cache to force fresh search (for debugging)
+      const forceRefresh = req.body.forceRefresh === true;
+      if (forceRefresh) {
+        const { GoogleWebSearchProvider } = await import('./providers/google-search');
+        const googleProvider = GoogleWebSearchProvider.getInstance();
+        googleProvider.clearCache();
+        console.log(`[CuisineDiscovery] 🧹 Cache cleared for fresh search`);
+      }
+      
       // Import web search functionality
       const webSearch = await import('./utils/web-search');
       const searchResults = await webSearch.searchAndExtractRestaurants(searchQuery, city.name, cuisineType);
