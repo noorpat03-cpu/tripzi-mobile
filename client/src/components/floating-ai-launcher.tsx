@@ -87,7 +87,7 @@ export default function FloatingAILauncher() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Don't show on AI Travel Agent page
+  // Don't render on AI Travel Agent page
   if (location === '/ai-travel-agent') {
     return null;
   }
