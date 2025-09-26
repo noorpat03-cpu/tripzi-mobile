@@ -221,7 +221,7 @@ export default function Home() {
               </Button>
             </div>
             <div className="flex-1 overflow-hidden">
-              <AITravelGuru />
+              <AITravelGuru navigateOnClose={true} />
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,12 @@ interface AITravelGuruRef {
   expandChat: () => void;
 }
 
-const AITravelGuru = forwardRef<AITravelGuruRef>((props, ref) => {
+interface AITravelGuruProps {
+  navigateOnClose?: boolean; // If true, navigates to AI Guide when closed
+}
+
+const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateOnClose = false }, ref) => {
+  const [location, navigate] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -177,7 +183,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef>((props, ref) => {
     };
     
     // Check for HTTPS first (required for geolocation in production)
-    if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
       clearProgress();
       const errorMessage: Message = {
         role: 'assistant',
@@ -867,7 +873,13 @@ What's on your travel mind today? Where are you headed or what would you like to
       {/* Backdrop overlay */}
       <div 
         className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm transition-opacity duration-300"
-        onClick={() => setIsOpen(false)}
+        onClick={() => {
+          if (navigateOnClose) {
+            navigate('/ai-travel-agent');
+          } else {
+            setIsOpen(false);
+          }
+        }}
         data-testid="ai-chat-backdrop"
       />
       
@@ -900,7 +912,13 @@ What's on your travel mind today? Where are you headed or what would you like to
               size="sm"
               variant="ghost"
               className="text-white hover:bg-white/20 h-7 w-7 p-0"
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                if (navigateOnClose) {
+                  navigate('/ai-travel-agent');
+                } else {
+                  setIsOpen(false);
+                }
+              }}
               data-testid="button-close-ai-chat"
             >
               <X className="w-4 h-4" />
