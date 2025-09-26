@@ -11,7 +11,6 @@ interface RestaurantRecommendationsProps {
 }
 
 export default function RestaurantRecommendations({ cityId }: RestaurantRecommendationsProps) {
-  const [selectedCuisine, setSelectedCuisine] = useState("all");
   const [showAll, setShowAll] = useState(false);
   const [isDiscovering, setIsDiscovering] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -19,30 +18,20 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   const { toast } = useToast();
   
   const { data: restaurants, isLoading } = useQuery({
-    queryKey: ["/api/restaurants", cityId, selectedCuisine],
+    queryKey: ["/api/restaurants", cityId],
     queryFn: () => {
-      const url = selectedCuisine === "all" 
-        ? `/api/restaurants/${cityId}` 
-        : `/api/restaurants/${cityId}/cuisine/${selectedCuisine}`;
-      return fetch(url).then(res => res.json());
+      return fetch(`/api/restaurants/${cityId}`).then(res => res.json());
     },
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep cached for 10 minutes
   });
 
-  const cuisineTypes = [
-    "all", "egyptian", "mediterranean", "lebanese", "japanese", "italian", "chinese", 
-    "korean", "thai", "french", "indian", "pakistani", "mexican", "american",
-    "greek", "vietnamese", "turkish", "spanish", "brazilian"
-  ];
 
   const discoverRestaurants = async () => {
     setIsDiscovering(true);
     try {
-      // Use different endpoints for "all cuisine" vs specific cuisine
-      const endpoint = selectedCuisine === "all" 
-        ? `/api/restaurants/discover/${cityId}/all`
-        : `/api/restaurants/discover/${cityId}/cuisine/${selectedCuisine}`;
+      // Use the general discovery endpoint for top restaurants
+      const endpoint = `/api/restaurants/discover/${cityId}/all`;
       
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -57,15 +46,14 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
       const data = await response.json();
       
       if (data.success) {
-        const cuisineLabel = selectedCuisine === "all" ? "top" : selectedCuisine;
         toast({
-          title: "🎉 Restaurants Discovered!",
-          description: `Found ${data.restaurants.length} ${cuisineLabel} restaurants. They've been saved for everyone to see!`,
+          title: "🎉 Top 10 Restaurants Discovered!",
+          description: `Found ${data.restaurants.length} top restaurants. They've been saved for everyone to see!`,
         });
         
         // Invalidate the query to refetch the restaurant data
         queryClient.invalidateQueries({ 
-          queryKey: ["/api/restaurants", cityId, selectedCuisine] 
+          queryKey: ["/api/restaurants", cityId] 
         });
       } else {
         throw new Error(data.error || 'Failed to discover restaurants');
@@ -85,10 +73,8 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   const refreshRestaurants = async () => {
     setIsRefreshing(true);
     try {
-      // Use different endpoints for "all cuisine" vs specific cuisine  
-      const endpoint = selectedCuisine === "all"
-        ? `/api/restaurants/refresh/${cityId}/all`
-        : `/api/restaurants/refresh/${cityId}/cuisine/${selectedCuisine}`;
+      // Use the general refresh endpoint for top restaurants
+      const endpoint = `/api/restaurants/refresh/${cityId}/all`;
       
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -100,15 +86,14 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
       const data = await response.json();
       
       if (data.success) {
-        const cuisineLabel = selectedCuisine === "all" ? "top" : selectedCuisine;
         toast({
-          title: "🔄 Restaurants Refreshed!",
-          description: `Updated with ${data.count} fresh ${cuisineLabel} restaurants with authentic data.`,
+          title: "🔄 Top 10 Restaurants Refreshed!",
+          description: `Updated with ${data.count} fresh top restaurants with authentic data.`,
         });
         
         // Invalidate the query to refetch the restaurant data
         queryClient.invalidateQueries({ 
-          queryKey: ["/api/restaurants", cityId, selectedCuisine] 
+          queryKey: ["/api/restaurants", cityId] 
         });
       } else {
         throw new Error(data.error || 'Failed to refresh restaurants');
@@ -131,10 +116,8 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:gap-6 mb-6 sm:mb-8">
             <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">Top Restaurants</h3>
-            <div className="flex flex-wrap gap-2">
-              {cuisineTypes.map((type) => (
-                <Skeleton key={type} className="h-8 w-20" />
-              ))}
+            <div className="mb-4">
+              <Skeleton className="h-10 w-48" />
             </div>
           </div>
           
@@ -162,7 +145,6 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   }
 
   const displayedRestaurants = Array.isArray(restaurants) ? (showAll ? restaurants : restaurants.slice(0, 5)) : [];
-  const filteredRestaurants = selectedCuisine === "all" ? displayedRestaurants : displayedRestaurants.filter(r => r.cuisine?.toLowerCase() === selectedCuisine);
 
   return (
     <section className="py-8 sm:py-12 lg:py-16 relative overflow-hidden">
@@ -193,23 +175,25 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
             )}
           </div>
           
-          <div className="flex flex-wrap gap-2">
-            {cuisineTypes.map((type) => (
-              <Button
-                key={type}
-                data-testid={`button-cuisine-${type}`}
-                onClick={() => setSelectedCuisine(type)}
-                variant={selectedCuisine === type ? "default" : "outline"}
-                className={
-                  selectedCuisine === type 
-                    ? "bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-md text-xs sm:text-sm px-4 py-2 h-auto transform transition-all duration-300" 
-                    : "bg-gray-800/50 hover:bg-gray-700 border-gray-600 text-gray-300 hover:text-white hover:border-gray-500 text-xs sm:text-sm px-4 py-2 h-auto transition-all duration-300"
-                }
-                size="sm"
-              >
-                {type === "all" ? "All Cuisine" : type.charAt(0).toUpperCase() + type.slice(1)}
-              </Button>
-            ))}
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={discoverRestaurants}
+              disabled={isDiscovering || isRefreshing}
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-xl hover:shadow-green-500/30 transition-all duration-300 transform hover:scale-105"
+              data-testid="button-discover-restaurants"
+            >
+              {isDiscovering ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Finding Top 10...
+                </>
+              ) : (
+                <>
+                  <Search className="mr-2 h-4 w-4" />
+                  Find Top 10 Restaurants
+                </>
+              )}
+            </Button>
           </div>
         </div>
         
@@ -218,16 +202,16 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
             <div className="flex items-center justify-between">
               <h4 className="text-xl font-bold text-white flex items-center">
                 <Utensils className="mr-3 h-6 w-6 text-orange-400 animate-pulse" />
-                {selectedCuisine === "all" ? "Must-Try Restaurants" : `Best ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`}
+                Must-Try Restaurants
               </h4>
               
-              {filteredRestaurants.length > 0 && (
+              {displayedRestaurants.length > 0 && (
                 <Button
                   onClick={refreshRestaurants}
                   disabled={isRefreshing || isDiscovering}
                   variant="outline"
                   className="border-orange-500/50 bg-orange-600/20 text-orange-300 hover:bg-orange-600/30 hover:border-orange-400 hover:text-orange-200 transition-all duration-300 text-sm px-4 py-2 h-auto"
-                  data-testid={`button-refresh-${selectedCuisine}`}
+                  data-testid="button-refresh-restaurants"
                 >
                   {isRefreshing ? (
                     <>
@@ -246,46 +230,37 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
           </div>
           
           <div className="divide-y divide-gray-600">
-            {filteredRestaurants.length === 0 ? (
+            {displayedRestaurants.length === 0 ? (
               <div className="p-8 text-center">
                 <Utensils className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h4 className="text-lg font-semibold text-white mb-2">
-                  {selectedCuisine === "all" ? "No Restaurants Found" : `No ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants Found`}
+                  No Restaurants Found
                 </h4>
                 <p className="text-gray-400 text-sm mb-6">
-                  {selectedCuisine === "all" 
-                    ? "No restaurants found. Let's discover the top-rated restaurants in this city using real-time search!"
-                    : `Looking for authentic ${selectedCuisine} restaurants in this area. Our system only shows verified establishments that actually exist - no fake listings!`
-                  }
+                  No restaurants found. Let's discover the top 10 restaurants in this city using real-time search!
                 </p>
                 
                 <Button 
                   onClick={discoverRestaurants}
                   disabled={isDiscovering}
                   className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105"
-                  data-testid={`button-discover-${selectedCuisine}`}
+                  data-testid="button-discover-no-restaurants"
                 >
                   {isDiscovering ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {selectedCuisine === "all" 
-                        ? "Discovering Top Restaurants..." 
-                        : `Discovering ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants...`
-                      }
+                      Discovering Top 10 Restaurants...
                     </>
                   ) : (
                     <>
                       <Search className="mr-2 h-4 w-4" />
-                      {selectedCuisine === "all" 
-                        ? "Find me top 5 restaurants in this city" 
-                        : `Find me ${selectedCuisine.charAt(0).toUpperCase() + selectedCuisine.slice(1)} Restaurants`
-                      }
+                      Find me top 10 restaurants in this city
                     </>
                   )}
                 </Button>
               </div>
             ) : (
-              filteredRestaurants.map((restaurant: Restaurant, index: number) => (
+              displayedRestaurants.map((restaurant: Restaurant, index: number) => (
                 <div 
                   key={restaurant.id || `restaurant-${index}`}
                   className="p-6 hover:bg-gradient-to-r hover:from-orange-600/10 hover:via-transparent hover:to-transparent transition-all duration-300 group border-l-4 border-transparent hover:border-orange-500"
