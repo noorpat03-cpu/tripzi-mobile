@@ -83,6 +83,13 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateO
   const [locationRetrying, setLocationRetrying] = useState(false);
   const [locationProgress, setLocationProgress] = useState(0);
   const [showLocationRetry, setShowLocationRetry] = useState(false);
+  const [audioSupported, setAudioSupported] = useState(false);
+  const [isPWA, setIsPWA] = useState(false);
+  const [mobileRestrictions, setMobileRestrictions] = useState({
+    speechRecognition: false,
+    speechSynthesis: false,
+    requiresInteraction: false
+  });
   const { user, isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -96,13 +103,67 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateO
     }
   }));
 
-  // Initialize speech recognition
+  // Detect mobile and PWA environment
   useEffect(() => {
-    if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    if (typeof window === 'undefined') return;
+
+    // Check if running in PWA mode
+    const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
+                    (window.navigator as any).standalone === true ||
+                    document.referrer.includes('android-app://');
+    setIsPWA(isInPWA);
+
+    // Detect mobile device
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+    // Check speech recognition support with mobile restrictions
+    const hasWebkit = 'webkitSpeechRecognition' in window;
+    const hasStandard = 'SpeechRecognition' in window;
+    const speechRecognitionSupported = hasWebkit || hasStandard;
+    
+    // iOS PWA restriction: Speech Recognition doesn't work in PWAs
+    const speechRecognitionWorks = speechRecognitionSupported && !(isIOS && isInPWA);
+
+    // Check speech synthesis support
+    const speechSynthesisSupported = 'speechSynthesis' in window;
+
+    setMobileRestrictions({
+      speechRecognition: speechRecognitionWorks,
+      speechSynthesis: speechSynthesisSupported,
+      requiresInteraction: isMobile
+    });
+
+    setAudioSupported(speechRecognitionWorks || speechSynthesisSupported);
+
+    console.log('Mobile Audio Detection:', {
+      isMobile,
+      isIOS,
+      isInPWA,
+      speechRecognitionSupported,
+      speechRecognitionWorks,
+      speechSynthesisSupported,
+      requiresInteraction: isMobile
+    });
+  }, []);
+
+  // Initialize speech recognition and synthesis with mobile-aware logic
+  useEffect(() => {
+    // Only initialize if mobile restrictions allow
+    if (!mobileRestrictions.speechRecognition && !mobileRestrictions.speechSynthesis) {
+      return; // No audio features available
+    }
+
+    // Setup speech recognition only if supported on this platform
+    if (mobileRestrictions.speechRecognition && 
+        typeof window !== 'undefined' && 
+        ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current!.continuous = false;
       recognitionRef.current!.interimResults = false;
+      
       // Use selected language for speech recognition
       const savedLanguage = localStorage.getItem('aiCompanionLanguage');
       const userLanguage = savedLanguage || navigator.language || 'en-US';
@@ -123,8 +184,14 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateO
         }, 100);
       };
 
-      recognitionRef.current!.onerror = () => {
+      recognitionRef.current!.onerror = (event: any) => {
+        console.log('Speech recognition error:', event.error);
         setIsListening(false);
+        
+        // Show user-friendly error for mobile restrictions
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          console.log('Microphone permission denied or not available in this context');
+        }
       };
 
       recognitionRef.current!.onend = () => {
@@ -132,8 +199,10 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateO
       };
     }
 
-    // Initialize speech synthesis
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    // Initialize speech synthesis only if supported
+    if (mobileRestrictions.speechSynthesis && 
+        typeof window !== 'undefined' && 
+        'speechSynthesis' in window) {
       synthRef.current = window.speechSynthesis;
     }
 
@@ -145,7 +214,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateO
         synthRef.current.cancel();
       }
     };
-  }, []);
+  }, [mobileRestrictions]);
 
   // Initialize with welcome message only
   useEffect(() => {
@@ -516,6 +585,15 @@ What's on your travel mind today? Where are you headed or what would you like to
 
   // Voice conversation methods
   const startListening = () => {
+    // Check mobile restrictions first
+    if (!mobileRestrictions.speechRecognition) {
+      console.log('Speech recognition not supported on this platform');
+      if (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
+        console.log('iOS PWA detected - Speech recognition not available in standalone mode');
+      }
+      return;
+    }
+
     if (recognitionRef.current && !isListening) {
       try {
         // Stop any ongoing speech before listening
@@ -523,6 +601,12 @@ What's on your travel mind today? Where are you headed or what would you like to
           window.speechSynthesis.cancel();
           setIsSpeaking(false);
         }
+        
+        // Mobile browsers require user interaction
+        if (mobileRestrictions.requiresInteraction) {
+          console.log('Mobile browser detected - starting with user interaction');
+        }
+        
         recognitionRef.current.start();
         console.log('🎤 Listening started');
       } catch (error) {
@@ -1065,9 +1149,22 @@ What's on your travel mind today? Where are you headed or what would you like to
               size="sm"
               variant={isListening ? "default" : "outline"}
               onClick={isListening ? stopListening : startListening}
-              disabled={chatMutation.isPending}
-              className={`h-7 px-2 ${isListening ? 'bg-red-500 hover:bg-red-600 text-white' : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'}`}
+              disabled={chatMutation.isPending || !mobileRestrictions.speechRecognition}
+              className={`h-7 px-2 ${
+                !mobileRestrictions.speechRecognition 
+                  ? 'border-gray-700 text-gray-500 cursor-not-allowed' 
+                  : isListening 
+                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+              }`}
               data-testid="button-voice-listen"
+              title={!mobileRestrictions.speechRecognition ? 
+                (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent) ? 
+                  'Voice input not available in iOS apps. Use Safari browser for voice features.' :
+                  'Voice input not supported on this device'
+                ) : 
+                isListening ? 'Stop listening' : 'Start voice input'
+              }
             >
               {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
             </Button>
