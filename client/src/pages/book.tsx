@@ -179,10 +179,39 @@ const trackAffiliateClick = async (program: string, category: string) => {
   }
 };
 
-export default function Book() {
-  const { isAuthenticated, user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'hotels' | 'flights' | 'cars' | 'activities'>('flights');
-
+// Mobile-first booking wizard component
+function MobileBookingWizard() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [selectedCategory, setSelectedCategory] = useState<'hotels' | 'flights' | 'cars' | 'activities' | null>(null);
+  const [selectedOption, setSelectedOption] = useState<BookingOption | null>(null);
+  const [searchData, setSearchData] = useState<any>({});
+  
+  const totalSteps = 3;
+  const stepTitles = [
+    'What are you booking?',
+    'Choose your provider',
+    'Complete your booking'
+  ];
+  
+  const progressPercentage = (currentStep / totalSteps) * 100;
+  
+  const categories = [
+    { id: 'flights', name: 'Flights', icon: Plane, color: 'bg-blue-600', desc: 'Find and book flights' },
+    { id: 'hotels', name: 'Hotels', icon: Hotel, color: 'bg-green-600', desc: 'Book accommodations' },
+    { id: 'cars', name: 'Car Rentals', icon: Car, color: 'bg-purple-600', desc: 'Rent vehicles' },
+    { id: 'activities', name: 'Activities', icon: MapPin, color: 'bg-orange-600', desc: 'Tours & experiences' }
+  ] as const;
+  
+  const handleCategorySelect = (categoryId: typeof categories[number]['id']) => {
+    setSelectedCategory(categoryId);
+    setCurrentStep(2);
+  };
+  
+  const handleProviderSelect = (option: BookingOption) => {
+    setSelectedOption(option);
+    setCurrentStep(3);
+  };
+  
   const handleBookingClick = async (option: BookingOption) => {
     const program = option.id.split('-')[0];
     const url = await trackAffiliateClick(program, option.category);
@@ -206,146 +235,270 @@ export default function Book() {
       window.open(fallbackUrls[option.id] || '#', '_blank');
     }
   };
-
+  
   const getTabOptions = (category: string) => 
     bookingOptions.filter(option => option.category === category);
-
+  
+  const goBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      if (currentStep === 2) {
+        setSelectedCategory(null);
+      } else if (currentStep === 3) {
+        setSelectedOption(null);
+      }
+    }
+  };
+  
+  const goToStart = () => {
+    setCurrentStep(1);
+    setSelectedCategory(null);
+    setSelectedOption(null);
+    setSearchData({});
+  };
+  
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 relative overflow-hidden">
-      {/* Travel-themed background elements */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-10 left-10 w-32 h-32 bg-yellow-400 rounded-full blur-3xl"></div>
-        <div className="absolute top-40 right-20 w-24 h-24 bg-blue-400 rounded-full blur-2xl"></div>
-        <div className="absolute bottom-20 left-1/4 w-40 h-40 bg-green-400 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-40 right-1/3 w-28 h-28 bg-orange-400 rounded-full blur-2xl"></div>
+    <div className="min-h-screen bg-netflix-black flex flex-col">
+      {/* Mobile progress header */}
+      <div className="sticky top-0 z-50 bg-netflix-black border-b border-gray-700 px-4 py-3">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-3">
+            {currentStep > 1 ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={goBack}
+                className="text-gray-400 hover:text-white p-2"
+                data-testid="button-back-step"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            ) : (
+              <div className="w-9" />
+            )}
+            <div className="flex-1">
+              <h1 className="text-fluid-lg font-bold text-white">{stepTitles[currentStep - 1]}</h1>
+              <p className="text-fluid-xs text-gray-400">Step {currentStep} of {totalSteps}</p>
+            </div>
+          </div>
+          {currentStep > 1 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={goToStart}
+              className="text-gray-400 hover:text-white p-2"
+              data-testid="button-restart-wizard"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          )}
+        </div>
+        
+        {/* Progress bar */}
+        <div className="w-full bg-gray-800 rounded-full h-2">
+          <div 
+            className="bg-blue-600 h-2 rounded-full transition-all duration-300 ease-out"
+            style={{ width: `${progressPercentage}%` }}
+          ></div>
+        </div>
       </div>
-      
-      {/* Floating travel icons */}
-      <div className="absolute inset-0 pointer-events-none opacity-5">
-        <div className="absolute top-20 left-20 text-6xl">✈️</div>
-        <div className="absolute top-32 right-32 text-4xl">🗺️</div>
-        <div className="absolute bottom-32 left-32 text-5xl">🏖️</div>
-        <div className="absolute bottom-20 right-20 text-4xl">🎒</div>
-        <div className="absolute top-1/2 left-1/4 text-3xl">🏔️</div>
-        <div className="absolute top-1/3 right-1/4 text-4xl">🏛️</div>
-      </div>
-      
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="relative text-center mb-12">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5 backdrop-blur-sm"></div>
-            <div className="relative">
-              <h1 className="text-6xl font-bold text-white mb-6 bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent">
-                🌍 Discover Your Next Adventure
-              </h1>
-              <p className="text-xl text-gray-200 max-w-4xl mx-auto leading-relaxed">
-                Explore the world's most incredible destinations with our curated travel experiences. 
-                From luxury escapes to cultural adventures, find your perfect journey.
+
+      {/* Step content */}
+      <div className="flex-1 overflow-y-auto p-4 pb-safe">
+        {currentStep === 1 && (
+          <div className="space-y-6">
+            {/* Welcome section */}
+            <div className="text-center mb-8">
+              <h2 className="text-fluid-xl font-bold text-white mb-3">🌍 Plan Your Perfect Trip</h2>
+              <p className="text-fluid-base text-gray-400 leading-relaxed max-w-sm mx-auto">
+                Choose what you'd like to book and we'll help you find the best options.
               </p>
-              <div className="mt-6 flex justify-center space-x-6 text-sm text-purple-200">
-                <span className="flex items-center">
-                  <div className="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
-                  Verified Partners
-                </span>
-                <span className="flex items-center">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full mr-2"></div>
-                  Best Prices
-                </span>
-                <span className="flex items-center">
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full mr-2"></div>
-                  Instant Booking
-                </span>
+            </div>
+            
+            {/* Category selection - Mobile optimized */}
+            <div className="grid grid-cols-2 gap-4">
+              {categories.map((category) => {
+                const IconComponent = category.icon;
+                return (
+                  <div
+                    key={category.id}
+                    onClick={() => handleCategorySelect(category.id)}
+                    className="mobile-card bg-netflix-gray border border-gray-600 hover:border-blue-500 transition-all duration-200 p-6 text-center cursor-pointer group"
+                    data-testid={`button-category-${category.id}`}
+                  >
+                    <div className={`${category.color} w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center group-hover:scale-110 transition-transform duration-200`}>
+                      <IconComponent className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-fluid-base font-bold text-white mb-2">{category.name}</h3>
+                    <p className="text-fluid-sm text-gray-400">{category.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {/* AdSense placement */}
+            <AutoAdSense className="my-6" />
+          </div>
+        )}
+        
+        {currentStep === 2 && selectedCategory && (
+          <div className="space-y-6">
+            {/* Category header */}
+            <div className="text-center mb-6">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4">
+                {categories.find(c => c.id === selectedCategory)?.icon && (
+                  <>{React.createElement(categories.find(c => c.id === selectedCategory)!.icon, { className: "w-8 h-8 text-white" })}</>
+                )}
+              </div>
+              <h2 className="text-fluid-lg font-bold text-white mb-2">
+                Best {selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Options
+              </h2>
+              <p className="text-fluid-sm text-gray-400">
+                Choose from our trusted partners
+              </p>
+            </div>
+            
+            {/* Provider options - Mobile optimized */}
+            <div className="space-y-4">
+              {getTabOptions(selectedCategory).map((option) => (
+                <div
+                  key={option.id}
+                  onClick={() => handleProviderSelect(option)}
+                  className="mobile-card bg-netflix-gray border border-gray-600 hover:border-blue-500 transition-all duration-200 p-4 cursor-pointer group"
+                  data-testid={`button-provider-${option.id}`}
+                >
+                  <div className="flex items-start space-x-4">
+                    <div className={`${option.color} w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
+                      {option.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="text-fluid-base font-bold text-white">{option.name}</h3>
+                        <Badge className="bg-blue-600 text-white text-fluid-xs">Trusted</Badge>
+                      </div>
+                      <p className="text-fluid-sm text-gray-400 mb-3 line-clamp-2">{option.description}</p>
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {option.features.slice(0, 3).map((feature) => (
+                          <Badge key={feature} variant="outline" className="text-fluid-xs text-gray-300 border-gray-600">
+                            {feature}
+                          </Badge>
+                        ))}
+                        {option.features.length > 3 && (
+                          <Badge variant="outline" className="text-fluid-xs text-gray-300 border-gray-600">
+                            +{option.features.length - 3} more
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center text-blue-400">
+                        <Star className="w-4 h-4 mr-2" />
+                        <span className="text-fluid-sm">{option.userBenefit}</span>
+                      </div>
+                    </div>
+                    <div className="flex-shrink-0">
+                      <div className="w-6 h-6 border-2 border-gray-600 rounded-full group-hover:border-blue-500 transition-colors" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        
+        {currentStep === 3 && selectedOption && (
+          <div className="space-y-6">
+            {/* Confirmation header */}
+            <div className="text-center mb-6">
+              <div className={`inline-flex items-center justify-center w-16 h-16 ${selectedOption.color} rounded-2xl mb-4`}>
+                {selectedOption.icon}
+              </div>
+              <h2 className="text-fluid-lg font-bold text-white mb-2">
+                Complete Your Booking
+              </h2>
+              <p className="text-fluid-sm text-gray-400">
+                You'll be redirected to {selectedOption.name}
+              </p>
+            </div>
+            
+            {/* Booking summary */}
+            <div className="mobile-card bg-netflix-gray border border-gray-600 p-6">
+              <h3 className="text-fluid-base font-bold text-white mb-4">Booking Summary</h3>
+              
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Category:</span>
+                  <span className="text-white capitalize">{selectedCategory}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Provider:</span>
+                  <span className="text-white">{selectedOption.name}</span>
+                </div>
+                <div className="border-t border-gray-600 pt-4">
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                      <Star className="w-3 h-3 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="text-fluid-sm font-medium text-white mb-1">Why This Option?</h4>
+                      <p className="text-fluid-sm text-gray-400">{selectedOption.userBenefit}</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-4">
+                  <h4 className="text-fluid-sm font-medium text-blue-300 mb-2">Features Included:</h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    {selectedOption.features.map((feature) => (
+                      <div key={feature} className="flex items-center text-fluid-xs text-blue-200">
+                        <div className="w-1 h-1 bg-blue-400 rounded-full mr-2" />
+                        {feature}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-
-          {/* Conditional AdSense - Only for non-subscribed users */}
-          <AutoAdSense className="mb-8 flex justify-center" />
-
-          {/* Booking Tabs */}
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
-            <TabsList className="grid w-full grid-cols-4 bg-white/10 backdrop-blur-sm">
-              <TabsTrigger value="hotels" className="data-[state=active]:bg-blue-600">
-                <Hotel className="h-4 w-4 mr-2" />
-                Hotels
-              </TabsTrigger>
-              <TabsTrigger value="flights" className="data-[state=active]:bg-green-600">
-                <Plane className="h-4 w-4 mr-2" />
-                Flights
-              </TabsTrigger>
-              <TabsTrigger value="cars" className="data-[state=active]:bg-purple-600">
-                <Car className="h-4 w-4 mr-2" />
-                Cars
-              </TabsTrigger>
-              <TabsTrigger value="activities" className="data-[state=active]:bg-orange-600">
-                <MapPin className="h-4 w-4 mr-2" />
-                Activities
-              </TabsTrigger>
-            </TabsList>
-
-            {(['hotels', 'flights', 'cars', 'activities'] as const).map((category) => (
-              <TabsContent key={category} value={category} className="mt-6">
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                  {getTabOptions(category).map((option) => (
-                    <Card key={option.id} className="group bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-                      <CardHeader className="relative">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className={`p-4 rounded-2xl ${option.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                            {option.icon}
-                          </div>
-                          <Badge className="bg-gradient-to-r from-blue-400 to-purple-500 text-white font-semibold px-3 py-1">
-                            Trusted Partner
-                          </Badge>
-                        </div>
-                        <CardTitle className="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
-                          {option.name}
-                        </CardTitle>
-                        <p className="text-gray-300 leading-relaxed">{option.description}</p>
-                      </CardHeader>
-                      
-                      <CardContent className="space-y-6">
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap gap-2">
-                            {option.features.map((feature) => (
-                              <Badge key={feature} variant="outline" className="text-gray-200 border-gray-400/50 bg-white/5 hover:bg-white/10 transition-colors">
-                                {feature}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                        
-                        <div className="p-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl border border-blue-400/20">
-                          <div className="flex items-center gap-2 text-blue-300 mb-2">
-                            <Star className="h-4 w-4" />
-                            <span className="font-semibold">Why Choose This?</span>
-                          </div>
-                          <p className="text-gray-200 text-sm leading-relaxed">{option.userBenefit}</p>
-                        </div>
-
-                        <Button 
-                          onClick={() => handleBookingClick(option)}
-                          className={`w-full ${option.color} hover:opacity-90 text-white font-bold py-3 text-lg shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-105`}
-                        >
-                          Start Booking <ExternalLink className="h-5 w-5 ml-2" />
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </TabsContent>
-            ))}
-          </Tabs>
-
-          {/* Dynamic Exclusive Travel Deals */}
-          <div className="mt-12">
-            <DynamicExclusiveDeals />
-          </div>
-        </div>
+        )}
       </div>
       
-      {/* Support AI Agent */}
-      <SupportAIAgent />
+      {/* Mobile floating bottom sheet */}
+      <div className="sticky bottom-0 bg-netflix-black border-t border-gray-700 p-4 pb-safe">
+        {currentStep === 3 && selectedOption ? (
+          <div className="space-y-3">
+            <Button
+              onClick={() => handleBookingClick(selectedOption)}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-fluid-base font-medium"
+              data-testid="button-complete-booking"
+            >
+              Continue to {selectedOption.name}
+              <ExternalLink className="w-4 h-4 ml-2" />
+            </Button>
+            <p className="text-fluid-xs text-gray-400 text-center">
+              You'll be redirected to complete your booking securely
+            </p>
+          </div>
+        ) : currentStep === 2 && selectedCategory ? (
+          <p className="text-fluid-sm text-gray-400 text-center">
+            Select a provider to continue
+          </p>
+        ) : (
+          <p className="text-fluid-sm text-gray-400 text-center">
+            Choose a category to get started
+          </p>
+        )}
+      </div>
     </div>
+  );
+}
+
+// Add missing imports
+import { ArrowLeft, X } from "lucide-react";
+import React from "react";
+
+export default function Book() {
+  const { isAuthenticated, user } = useAuth();
+  
+  return (
+    <MobileBookingWizard />
   );
 }
