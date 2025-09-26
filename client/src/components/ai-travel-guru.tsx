@@ -861,65 +861,63 @@ What's on your travel mind today? Where are you headed or what would you like to
     );
   }
 
-  // Mobile-first bottom sheet chat interface
+  // Mobile-first compact bottom sheet chat interface
   return (
     <>
       {/* Backdrop overlay */}
       <div 
-        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300"
+        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm transition-opacity duration-300"
         onClick={() => setIsOpen(false)}
         data-testid="ai-chat-backdrop"
       />
       
-      {/* Bottom sheet container */}
-      <div className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] bg-netflix-black rounded-t-2xl border-t border-gray-700 shadow-2xl transform transition-transform duration-300 ease-out">
-        {/* Mobile-optimized header with drag handle */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-3 rounded-t-2xl">
+      {/* Compact bottom sheet container */}
+      <div className="fixed inset-x-0 bottom-0 z-50 h-[50vh] max-h-[400px] bg-netflix-black rounded-t-2xl border-t border-gray-700 shadow-2xl transform transition-transform duration-300 ease-out flex flex-col overflow-hidden">
+        {/* Compact header with drag handle */}
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-t-2xl flex-shrink-0">
           {/* Drag handle */}
-          <div className="w-12 h-1 bg-white/30 rounded-full mx-auto mb-3"></div>
+          <div className="w-12 h-1 bg-white/30 rounded-full mx-auto mb-2"></div>
           
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
               <div className="relative">
-                <Avatar className="w-10 h-10 border-2 border-white">
-                  <AvatarFallback className="bg-yellow-500 text-white">🧭</AvatarFallback>
+                <Avatar className="w-8 h-8 border-2 border-white">
+                  <AvatarFallback className="bg-yellow-500 text-white text-xs">🧭</AvatarFallback>
                 </Avatar>
-                <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border border-white"></div>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-fluid-base font-bold truncate">AI Travel Companion</h3>
+                <h3 className="text-sm font-bold truncate">AI Travel Companion</h3>
                 {userLocation && (
-                  <div className="flex items-center space-x-1 text-fluid-xs opacity-90">
+                  <div className="flex items-center space-x-1 text-xs opacity-90">
                     <MapPin className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{userLocation.city}, {userLocation.country}</span>
+                    <span className="truncate">{userLocation.city}</span>
                   </div>
                 )}
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-white hover:bg-white/20 h-8 w-8 p-0"
-                onClick={() => setIsOpen(false)}
-                data-testid="button-close-ai-chat"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-white hover:bg-white/20 h-7 w-7 p-0"
+              onClick={() => setIsOpen(false)}
+              data-testid="button-close-ai-chat"
+            >
+              <X className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
-        {/* Mobile-optimized messages area with max height */}
-        <div className="max-h-96 overflow-y-auto p-4 space-y-4">
+        {/* Scrollable messages area - takes remaining space */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
-            <div className="text-center px-6 py-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-4 mx-auto">
-                <MessageCircle className="w-6 h-6 text-white" />
+            <div className="text-center px-3 py-4">
+              <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
+                <MessageCircle className="w-5 h-5 text-white" />
               </div>
-              <h3 className="text-fluid-base font-bold text-white mb-2">Your AI Travel Companion</h3>
-              <p className="text-fluid-sm text-gray-400 mb-4">
-                I'm here to help with travel planning, recommendations, and any questions about your journey!
+              <h3 className="text-sm font-bold text-white mb-2">AI Travel Companion</h3>
+              <p className="text-xs text-gray-400 mb-3">
+                Ask me anything about travel!
               </p>
             </div>
           )}
@@ -930,14 +928,14 @@ What's on your travel mind today? Where are you headed or what would you like to
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] p-3 rounded-2xl mobile-card ${
+                className={`max-w-[85%] p-2 rounded-lg ${
                   message.role === 'user'
                     ? 'bg-blue-600 text-white'
                     : 'bg-netflix-gray text-white border border-gray-600'
                 }`}
               >
-                <div className="whitespace-pre-wrap text-fluid-sm">{message.content}</div>
-                <div className={`text-fluid-xs mt-2 opacity-70 ${
+                <div className="whitespace-pre-wrap text-xs">{message.content}</div>
+                <div className={`text-xs mt-1 opacity-70 ${
                   message.role === 'user' ? 'text-blue-100' : 'text-gray-400'
                 }`}>
                   {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -948,11 +946,11 @@ What's on your travel mind today? Where are you headed or what would you like to
           
           {isTyping && (
             <div className="flex justify-start">
-              <div className="bg-netflix-gray text-white p-3 rounded-2xl mobile-card border border-gray-600">
+              <div className="bg-netflix-gray text-white p-2 rounded-lg border border-gray-600">
                 <div className="flex space-x-1">
-                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
+                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                 </div>
               </div>
             </div>
@@ -960,26 +958,23 @@ What's on your travel mind today? Where are you headed or what would you like to
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Mobile location progress indicator */}
+        {/* Compact location progress indicator */}
         {locationRetrying && (
-          <div className="px-4 py-2">
-            <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-3 mobile-card">
-              <div className="flex items-center space-x-3">
+          <div className="px-3 py-2 flex-shrink-0">
+            <div className="bg-blue-900/20 border border-blue-700 rounded-lg p-2">
+              <div className="flex items-center space-x-2">
                 <div className="flex-shrink-0">
-                  <MapPin className="w-5 h-5 text-blue-400 animate-pulse" />
+                  <MapPin className="w-4 h-4 text-blue-400 animate-pulse" />
                 </div>
                 <div className="flex-1">
-                  <div className="text-fluid-sm font-medium text-blue-100 mb-1">
-                    Detecting your location...
+                  <div className="text-xs font-medium text-blue-100 mb-1">
+                    Detecting location...
                   </div>
-                  <div className="w-full bg-blue-800 rounded-full h-2">
+                  <div className="w-full bg-blue-800 rounded-full h-1.5">
                     <div 
-                      className="bg-blue-400 h-2 rounded-full transition-all duration-300"
+                      className="bg-blue-400 h-1.5 rounded-full transition-all duration-300"
                       style={{ width: `${locationProgress}%` }}
                     ></div>
-                  </div>
-                  <div className="text-fluid-xs text-blue-400 mt-1">
-                    {locationProgress}% complete
                   </div>
                 </div>
               </div>
@@ -987,54 +982,54 @@ What's on your travel mind today? Where are you headed or what would you like to
           </div>
         )}
 
-        {/* Mobile location retry button */}
+        {/* Compact location retry button */}
         {showLocationRetry && !locationRetrying && (
-          <div className="px-4 py-2">
+          <div className="px-3 py-2 flex-shrink-0">
             <Button
               size="sm"
               onClick={() => getUserLocation(true)}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-10"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-8 text-xs"
               data-testid="button-retry-location"
             >
-              <Compass className="w-4 h-4 mr-2" />
-              Try Location Detection Again
+              <Compass className="w-3 h-3 mr-1" />
+              Retry Location
             </Button>
           </div>
         )}
 
-        {/* Mobile-optimized quick action chips */}
+        {/* Compact quick action chips */}
         {messages.length <= 1 && (
-          <div className="px-4 py-2">
-            <div className="text-fluid-xs text-gray-400 mb-3">Quick Actions:</div>
-            <div className="grid grid-cols-3 gap-2">
+          <div className="px-3 py-2 flex-shrink-0">
+            <div className="text-xs text-gray-400 mb-2">Quick Actions:</div>
+            <div className="grid grid-cols-3 gap-1.5">
               {quickActions.map((action, index) => (
                 <Button
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-fluid-xs p-2 h-auto flex flex-col items-center space-y-1 mobile-card border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 bg-netflix-gray/50"
+                  className="text-xs p-1.5 h-auto flex flex-col items-center space-y-1 border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 bg-netflix-gray/50"
                   onClick={() => handleQuickAction(action)}
                   data-testid={`button-quick-action-${index}`}
                 >
-                  <action.icon className="w-4 h-4" />
-                  <span className="text-fluid-xs text-center leading-tight">{action.label}</span>
+                  <action.icon className="w-3 h-3" />
+                  <span className="text-xs text-center leading-tight">{action.label}</span>
                 </Button>
               ))}
             </div>
           </div>
         )}
 
-        {/* Mobile AI suggestion chips */}
+        {/* Compact AI suggestion chips */}
         {suggestions.length > 0 && (
-          <div className="px-4 py-2 border-t border-gray-700">
-            <div className="text-fluid-xs text-gray-400 mb-2">AI Suggestions:</div>
-            <div className="flex flex-wrap gap-2">
+          <div className="px-3 py-2 border-t border-gray-700 flex-shrink-0">
+            <div className="text-xs text-gray-400 mb-1.5">Suggestions:</div>
+            <div className="flex flex-wrap gap-1.5">
               {suggestions.map((suggestion, index) => (
                 <Button
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-fluid-xs h-8 px-3 bg-blue-900/20 border-blue-700 text-blue-300 hover:bg-blue-900/40 hover:border-blue-500 rounded-full"
+                  className="text-xs h-6 px-2 bg-blue-900/20 border-blue-700 text-blue-300 hover:bg-blue-900/40 hover:border-blue-500 rounded-full"
                   onClick={() => handleSuggestionClick(suggestion)}
                   data-testid={`button-suggestion-${index}`}
                 >
@@ -1045,89 +1040,60 @@ What's on your travel mind today? Where are you headed or what would you like to
           </div>
         )}
 
-        {/* Mobile voice controls - compact */}
-        <div className="px-4 py-2 bg-netflix-gray/20 border-t border-gray-700">
-          {/* Voice Status Bar - simplified */}
-          <div className="mb-2 p-2 bg-netflix-black rounded-lg border border-gray-600">
-            <div className="flex items-center justify-between text-fluid-xs">
-              <span className="font-medium text-white">Voice:</span>
-              <div className="flex items-center space-x-2">
-                {isSpeaking && (
-                  <span className="text-blue-400 flex items-center">
-                    <div className="w-1 h-1 bg-blue-500 rounded-full mr-1 animate-pulse"></div>
-                    Speaking
-                  </span>
-                )}
-                {isListening && (
-                  <span className="text-red-400 flex items-center">
-                    <div className="w-1 h-1 bg-red-500 rounded-full mr-1 animate-pulse"></div>
-                    Listening
-                  </span>
-                )}
-                <span className={`px-2 py-1 rounded text-fluid-xs font-medium ${
-                  speechEnabled 
-                    ? 'bg-green-900/30 text-green-400' 
-                    : 'bg-gray-800 text-gray-400'
-                }`}>
-                  {speechEnabled ? 'ON' : 'OFF'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-center space-x-2">
-            <Button
-              size="sm"
-              variant={isListening ? "default" : "outline"}
-              onClick={isListening ? stopListening : startListening}
-              disabled={chatMutation.isPending}
-              className={`h-10 px-3 ${isListening ? 'bg-red-500 hover:bg-red-600 text-white' : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'}`}
-              data-testid="button-voice-listen"
-            >
-              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              <span className="text-fluid-xs ml-1">{isListening ? 'Stop' : 'Talk'}</span>
-            </Button>
-            
-            <Button
-              size="sm"
-              variant={speechEnabled ? "default" : "outline"}
-              onClick={toggleSpeech}
-              className={`transition-all duration-200 h-10 px-3 ${
-                speechEnabled 
-                  ? 'bg-green-500 hover:bg-green-600 text-white' 
-                  : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
-              }`}
-              data-testid="button-voice-toggle"
-            >
-              {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              <span className="text-fluid-xs ml-1">{speechEnabled ? 'ON' : 'OFF'}</span>
-            </Button>
-
-            {isSpeaking && (
+        {/* Ultra-compact voice controls */}
+        {(speechEnabled || isListening || isSpeaking) && (
+          <div className="px-3 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+            <div className="flex justify-center space-x-1.5">
               <Button
                 size="sm"
-                variant="outline"
-                onClick={stopSpeaking}
-                className="border-orange-600 text-orange-400 hover:border-orange-500 h-10 px-3"
-                data-testid="button-voice-stop"
+                variant={isListening ? "default" : "outline"}
+                onClick={isListening ? stopListening : startListening}
+                disabled={chatMutation.isPending}
+                className={`h-7 px-2 ${isListening ? 'bg-red-500 hover:bg-red-600 text-white' : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'}`}
+                data-testid="button-voice-listen"
               >
-                <VolumeX className="w-4 h-4" />
-                <span className="text-fluid-xs ml-1">Stop</span>
+                {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
               </Button>
-            )}
-          </div>
-        </div>
+              
+              <Button
+                size="sm"
+                variant={speechEnabled ? "default" : "outline"}
+                onClick={toggleSpeech}
+                className={`h-7 px-2 ${
+                  speechEnabled 
+                    ? 'bg-green-500 hover:bg-green-600 text-white' 
+                    : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
+                }`}
+                data-testid="button-voice-toggle"
+              >
+                {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+              </Button>
 
-        {/* Mobile sticky input composer */}
-        <div className="sticky bottom-0 bg-netflix-black border-t border-gray-700 p-4 pb-safe">
-          <div className="flex space-x-3 items-end">
+              {isSpeaking && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={stopSpeaking}
+                  className="border-orange-600 text-orange-400 hover:border-orange-500 h-7 px-2"
+                  data-testid="button-voice-stop"
+                >
+                  <VolumeX className="w-3 h-3" />
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Compact sticky input composer */}
+        <div className="bg-netflix-black border-t border-gray-700 p-3 flex-shrink-0">
+          <div className="flex space-x-2 items-center">
             <div className="flex-1">
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={isListening ? "Listening..." : "Ask me anything about travel..."}
-                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400 h-10 text-fluid-sm rounded-xl"
+                placeholder={isListening ? "Listening..." : "Ask me about travel..."}
+                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
               />
@@ -1135,16 +1101,35 @@ What's on your travel mind today? Where are you headed or what would you like to
             <Button
               onClick={handleSendMessage}
               disabled={!input.trim() || chatMutation.isPending || isListening}
-              className="bg-blue-600 hover:bg-blue-700 h-10 w-10 rounded-xl flex-shrink-0"
+              className="bg-blue-600 hover:bg-blue-700 h-8 w-8 rounded-lg flex-shrink-0"
               data-testid="button-send-message"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-3 h-3" />
             </Button>
           </div>
         </div>
       </div>
     </>
   );
+
+  // Add scroll lock effect
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+    }
+    
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+    };
+  }, [isOpen]);
 });
 
 AITravelGuru.displayName = 'AITravelGuru';
