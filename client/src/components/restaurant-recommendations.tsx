@@ -112,30 +112,30 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
 
   if (isLoading) {
     return (
-      <section className="py-8 sm:py-12 lg:py-16 bg-netflix-gray">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:gap-6 mb-6 sm:mb-8">
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">Top Restaurants</h3>
-            <div className="mb-4">
-              <Skeleton className="h-10 w-48" />
-            </div>
+      <section className="mobile-section">
+        <div className="container-mobile">
+          <div className="flex items-center justify-between mb-space-6">
+            <h3 className="text-fluid-xl font-bold text-white">Top Restaurants</h3>
+            <Skeleton className="h-8 w-16 rounded-md" />
           </div>
           
-          <div className="space-y-2">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-card border border-gray-600 rounded-lg p-4">
-                <div className="flex items-center justify-between">
+          <div className="space-y-space-3">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="mobile-card">
+                <div className="flex items-center gap-3 mb-space-3">
+                  <Skeleton className="w-8 h-8 rounded-full" />
                   <div className="flex-1">
-                    <Skeleton className="h-5 w-48 mb-2" />
-                    <Skeleton className="h-4 w-96 mb-2" />
-                    <div className="flex items-center space-x-4">
-                      <Skeleton className="h-4 w-16" />
-                      <Skeleton className="h-4 w-20" />
-                      <Skeleton className="h-4 w-12" />
-                    </div>
+                    <Skeleton className="h-4 w-32 mb-1" />
+                    <Skeleton className="h-3 w-20" />
                   </div>
-                  <Skeleton className="h-8 w-24" />
                 </div>
+                <Skeleton className="h-3 w-full mb-2" />
+                <Skeleton className="h-3 w-3/4 mb-space-3" />
+                <div className="flex gap-2 mb-space-4">
+                  <Skeleton className="h-6 w-16 rounded-full" />
+                  <Skeleton className="h-6 w-20 rounded-full" />
+                </div>
+                <Skeleton className="h-8 w-full rounded-md" />
               </div>
             ))}
           </div>
@@ -147,39 +147,56 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
   const displayedRestaurants = Array.isArray(restaurants) ? (showAll ? restaurants : restaurants.slice(0, 5)) : [];
 
   return (
-    <section className="py-8 sm:py-12 lg:py-16 relative overflow-hidden">
-      {/* Enhanced background with gradients */}
-      <div className="absolute inset-0 bg-gradient-to-br from-netflix-gray via-gray-900 to-black"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
-      
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col gap-4 sm:gap-6 mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-2">
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-white via-orange-100 to-orange-300 bg-clip-text text-transparent">
-                Top Restaurants
-              </h3>
-              {showAll && Array.isArray(restaurants) && (
-                <p className="text-gray-400 text-sm font-medium">Showing all {restaurants.length} restaurants</p>
-              )}
-            </div>
-            {Array.isArray(restaurants) && restaurants.length > 5 && (
-              <Button 
-                variant="outline" 
-                className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 border-orange-500 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105 text-sm sm:text-base self-start sm:self-auto"
-                onClick={() => setShowAll(!showAll)}
-                data-testid="button-show-all-restaurants"
-              >
-                {showAll ? 'Show Top 5' : 'Show All 10'} <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+    <section className="mobile-section">
+      <div className="container-mobile">
+        {/* Mobile-first header with actions */}
+        <div className="flex items-center justify-between mb-space-4">
+          <div className="space-y-1">
+            <h3 className="text-fluid-xl font-bold text-white">Top Restaurants</h3>
+            {showAll && Array.isArray(restaurants) && (
+              <p className="text-gray-400 text-fluid-xs">All {restaurants.length} restaurants</p>
             )}
           </div>
           
-          <div className="flex flex-wrap gap-3">
+          <div className="flex items-center gap-2">
+            {displayedRestaurants.length > 0 && (
+              <Button
+                onClick={refreshRestaurants}
+                disabled={isRefreshing || isDiscovering}
+                variant="outline"
+                size="sm"
+                className="border-orange-500/50 text-orange-400 hover:bg-orange-500/20 btn-mobile text-fluid-xs"
+                data-testid="button-refresh-restaurants"
+              >
+                {isRefreshing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-4 w-4" />
+                )}
+              </Button>
+            )}
+            
+            {Array.isArray(restaurants) && restaurants.length > 5 && (
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="bg-orange-500/20 border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white btn-mobile text-fluid-xs"
+                onClick={() => setShowAll(!showAll)}
+                data-testid="button-show-all-restaurants"
+              >
+                {showAll ? '5' : 'All'} <ArrowRight className="ml-1 h-3 w-3" />
+              </Button>
+            )}
+          </div>
+        </div>
+        
+        {/* Discovery button */}
+        {displayedRestaurants.length === 0 && (
+          <div className="mb-space-6">
             <Button
               onClick={discoverRestaurants}
               disabled={isDiscovering || isRefreshing}
-              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-xl hover:shadow-green-500/30 transition-all duration-300 transform hover:scale-105"
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white btn-mobile text-fluid-sm w-full"
               data-testid="button-discover-restaurants"
             >
               {isDiscovering ? (
@@ -195,133 +212,103 @@ export default function RestaurantRecommendations({ cityId }: RestaurantRecommen
               )}
             </Button>
           </div>
-        </div>
+        )}
         
-        <div className="bg-gradient-to-br from-gray-800/90 via-gray-900/90 to-black/90 backdrop-blur-sm border border-gray-700/50 rounded-2xl overflow-hidden shadow-2xl">
-          <div className="bg-gradient-to-r from-orange-600/20 via-red-500/15 to-transparent px-6 py-5 border-b border-gray-700/50">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xl font-bold text-white flex items-center">
-                <Utensils className="mr-3 h-6 w-6 text-orange-400 animate-pulse" />
-                Must-Try Restaurants
-              </h4>
-              
-              {displayedRestaurants.length > 0 && (
-                <Button
-                  onClick={refreshRestaurants}
-                  disabled={isRefreshing || isDiscovering}
-                  variant="outline"
-                  className="border-orange-500/50 bg-orange-600/20 text-orange-300 hover:bg-orange-600/30 hover:border-orange-400 hover:text-orange-200 transition-all duration-300 text-sm px-4 py-2 h-auto"
-                  data-testid="button-refresh-restaurants"
-                >
-                  {isRefreshing ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Refreshing...
-                    </>
-                  ) : (
-                    <>
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      Refresh List
-                    </>
-                  )}
-                </Button>
+        {/* Mobile-optimized restaurant cards */}
+        {displayedRestaurants.length === 0 ? (
+          <div className="mobile-card text-center">
+            <Utensils className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h4 className="text-fluid-base font-semibold text-white mb-2">
+              No Restaurants Found
+            </h4>
+            <p className="text-gray-400 text-fluid-sm mb-space-6">
+              Let's discover the top 10 restaurants in this city using real-time search!
+            </p>
+            
+            <Button 
+              onClick={discoverRestaurants}
+              disabled={isDiscovering}
+              className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white btn-mobile text-fluid-sm w-full"
+              data-testid="button-discover-no-restaurants"
+            >
+              {isDiscovering ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Discovering...
+                </>
+              ) : (
+                <>
+                  <Search className="mr-2 h-4 w-4" />
+                  Find Restaurants
+                </>
               )}
-            </div>
+            </Button>
           </div>
-          
-          <div className="divide-y divide-gray-600">
-            {displayedRestaurants.length === 0 ? (
-              <div className="p-8 text-center">
-                <Utensils className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h4 className="text-lg font-semibold text-white mb-2">
-                  No Restaurants Found
-                </h4>
-                <p className="text-gray-400 text-sm mb-6">
-                  No restaurants found. Let's discover the top 10 restaurants in this city using real-time search!
-                </p>
-                
-                <Button 
-                  onClick={discoverRestaurants}
-                  disabled={isDiscovering}
-                  className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-xl hover:shadow-orange-500/30 transition-all duration-300 transform hover:scale-105"
-                  data-testid="button-discover-no-restaurants"
-                >
-                  {isDiscovering ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Discovering Top 10 Restaurants...
-                    </>
-                  ) : (
-                    <>
-                      <Search className="mr-2 h-4 w-4" />
-                      Find me top 10 restaurants in this city
-                    </>
-                  )}
-                </Button>
-              </div>
-            ) : (
-              displayedRestaurants.map((restaurant: Restaurant, index: number) => (
-                <div 
-                  key={restaurant.id || `restaurant-${index}`}
-                  className="p-6 hover:bg-gradient-to-r hover:from-orange-600/10 hover:via-transparent hover:to-transparent transition-all duration-300 group border-l-4 border-transparent hover:border-orange-500"
-                  data-testid={`restaurant-item-${index}`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-3">
-                        <span className="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-orange-600 to-red-600 text-white rounded-full text-sm font-bold shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                          {index + 1}
-                        </span>
-                        <h5 className="text-xl font-bold text-white group-hover:text-orange-300 transition-colors duration-300">
-                          {restaurant.name}
-                        </h5>
-                        <div className="flex items-center bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full">
-                          <Star className="h-4 w-4 fill-current mr-1" />
-                          <span className="text-sm font-bold">{restaurant.rating}</span>
-                        </div>
+        ) : (
+          <div className="space-y-space-3">
+            {displayedRestaurants.map((restaurant: Restaurant, index: number) => (
+              <div 
+                key={restaurant.id || `restaurant-${index}`}
+                className="mobile-card group"
+                data-testid={`restaurant-item-${index}`}
+              >
+                {/* Card header with ranking and title */}
+                <div className="flex items-center gap-3 mb-space-3">
+                  <span className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-orange-600 to-red-600 text-white rounded-full text-fluid-sm font-bold shrink-0">
+                    {index + 1}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h5 className="text-fluid-base font-bold text-white truncate group-hover:text-orange-400 transition-colors">
+                      {restaurant.name}
+                    </h5>
+                    <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center text-yellow-400">
+                        <Star className="h-3 w-3 fill-current mr-1" />
+                        <span className="text-fluid-xs font-medium">{restaurant.rating}</span>
                       </div>
-                      
-                      <p className="text-gray-300 text-sm mb-4 leading-relaxed">
-                        {restaurant.description}
-                      </p>
-                      
-                      <div className="flex flex-wrap items-center gap-4 text-xs">
-                        <div className="flex items-center bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full">
-                          <Clock className="h-3 w-3 mr-1" />
-                          <span className="font-medium">{restaurant.estimatedTime}</span>
-                        </div>
-                        <div className="flex items-center bg-green-500/20 text-green-400 px-3 py-1 rounded-full">
-                          <DollarSign className="h-3 w-3 mr-1" />
-                          <span className="font-medium">{restaurant.priceLevel}</span>
-                        </div>
-                        <span className="bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-400 px-3 py-1 rounded-full font-medium">
-                          {restaurant.cuisine}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex flex-col gap-2">
-                      <Button
-                        onClick={() => {
-                          // Use the searchUrl from backend if available, otherwise fallback to basic search
-                          const searchUrl = (restaurant as any).searchUrl || 
-                            `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} restaurant menu`)}`;
-                          window.open(searchUrl, '_blank');
-                        }}
-                        variant="outline"
-                        className="border-gray-600 bg-gray-800/50 text-white hover:bg-gray-700 hover:border-gray-500 shadow-lg transform hover:scale-105 transition-all duration-300 text-xs px-4 py-2 h-auto"
-                        data-testid={`button-search-${index}`}
-                      >
-                        <ExternalLink className="mr-1 h-3 w-3" />
-                        Explore
-                      </Button>
+                      <span className="text-orange-400 text-fluid-xs">{restaurant.cuisine}</span>
                     </div>
                   </div>
                 </div>
-              ))
-            )}
+                
+                {/* Description */}
+                <p className="text-gray-300 text-fluid-sm mb-space-3 leading-relaxed line-clamp-2">
+                  {restaurant.description}
+                </p>
+                
+                {/* Tags and info */}
+                <div className="flex flex-wrap gap-2 mb-space-4">
+                  <div className="flex items-center bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full">
+                    <Clock className="h-3 w-3 mr-1" />
+                    <span className="text-fluid-xs font-medium">{restaurant.estimatedTime}</span>
+                  </div>
+                  <div className="flex items-center bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
+                    <DollarSign className="h-3 w-3 mr-1" />
+                    <span className="text-fluid-xs font-medium">{restaurant.priceLevel}</span>
+                  </div>
+                </div>
+                
+                {/* Action button */}
+                <div className="flex">
+                  <Button
+                    onClick={() => {
+                      // Use the searchUrl from backend if available, otherwise fallback to basic search
+                      const searchUrl = (restaurant as any).searchUrl || 
+                        `https://www.google.com/search?q=${encodeURIComponent(`${restaurant.name} restaurant menu`)}`;
+                      window.open(searchUrl, '_blank');
+                    }}
+                    variant="outline"
+                    className="border-gray-600 text-white hover:bg-white/10 btn-mobile text-fluid-sm flex-1"
+                    data-testid={`button-search-${index}`}
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    View Menu & Reviews
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+        )}
       </div>
     </section>
   );
