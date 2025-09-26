@@ -32,6 +32,61 @@ export default function FloatingAILauncher() {
   const [speechEnabled, setSpeechEnabled] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Voice recognition setup
+  useEffect(() => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      return;
+    }
+
+    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(transcript);
+      setIsListening(false);
+    };
+
+    recognition.onerror = () => {
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    const startListening = () => {
+      if (!isListening) {
+        recognition.start();
+        setIsListening(true);
+      }
+    };
+
+    const stopListening = () => {
+      if (isListening) {
+        recognition.stop();
+        setIsListening(false);
+      }
+    };
+
+    if (isListening) {
+      startListening();
+    }
+
+    return () => {
+      recognition.stop();
+    };
+  }, [isListening]);
+
+  // Scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
   // Don't show on AI Travel Agent page
   if (location === '/ai-travel-agent') {
     return null;
@@ -108,60 +163,6 @@ export default function FloatingAILauncher() {
     navigate('/ai-travel-agent');
   };
 
-  // Scroll to bottom when messages change
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  // Voice recognition setup
-  useEffect(() => {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      return;
-    }
-
-    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-    const recognition = new SpeechRecognition();
-    
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-US';
-
-    recognition.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      setInput(transcript);
-      setIsListening(false);
-    };
-
-    recognition.onerror = () => {
-      setIsListening(false);
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    const startListening = () => {
-      if (!isListening) {
-        recognition.start();
-        setIsListening(true);
-      }
-    };
-
-    const stopListening = () => {
-      if (isListening) {
-        recognition.stop();
-        setIsListening(false);
-      }
-    };
-
-    if (isListening) {
-      startListening();
-    }
-
-    return () => {
-      recognition.stop();
-    };
-  }, [isListening]);
 
   return (
     <>
