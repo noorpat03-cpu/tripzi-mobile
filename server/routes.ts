@@ -691,7 +691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Use web search to discover top restaurants  
-      const searchQuery = `Top 5 restaurants in ${city.name}, ${city.country}`;
+      const searchQuery = `Top 10 best restaurants in ${city.name}, ${city.country}`;
       console.log(`[AllCuisineDiscovery] 🌐 Searching: "${searchQuery}"`);
       
       // Import web search functionality
@@ -783,7 +783,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`[AllRestaurantRefresh] ✅ Cleared Google Places cache for restaurants in ${city.name}`);
       
       // Step 4: Force fresh search using web search  
-      const searchQuery = `Top 5 restaurants in ${city.name}, ${city.country}`;
+      const searchQuery = `Top 10 best restaurants in ${city.name}, ${city.country}`;
       console.log(`[AllRestaurantRefresh] 🌐 Fresh search: "${searchQuery}"`);
       
       const webSearch = await import('./utils/web-search');
