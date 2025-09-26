@@ -46,7 +46,7 @@ export default function UnifiedAIInterface({
   const { toast } = useToast();
 
   // Get cities for planner mode
-  const { data: cities = [] } = useQuery<City[]>({
+  const { data: cities = [], isLoading: citiesLoading, error: citiesError } = useQuery<City[]>({
     queryKey: ["/api/cities"],
     enabled: mode === 'planner'
   });
@@ -158,41 +158,68 @@ export default function UnifiedAIInterface({
           <div className="h-96 md:h-[500px] relative">
             <AITravelGuru 
               navigateOnClose={false}
+              forceOpen={true}
+              embedded={true}
             />
           </div>
         ) : (
           // Trip Planner Mode
           <div className="h-96 md:h-[500px] overflow-hidden">
-            <Tabs value={plannerTab} onValueChange={setPlannerTab} className="h-full">
-              <TabsList className="grid w-full grid-cols-2 bg-netflix-gray/20">
-                <TabsTrigger 
-                  value="smart" 
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white"
-                  data-testid="tab-smart-planner"
-                >
-                  Smart Planner
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="comprehensive" 
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white"
-                  data-testid="tab-comprehensive-planner"
-                >
-                  Full Planner
-                </TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="smart" className="h-full mt-0 overflow-y-auto">
-                {currentCity && (
+            {citiesLoading ? (
+              // Loading state
+              <div className="flex items-center justify-center h-full text-gray-400">
+                <div className="text-center">
+                  <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-sm">Loading trip planner...</p>
+                </div>
+              </div>
+            ) : citiesError ? (
+              // Error state
+              <div className="flex items-center justify-center h-full text-gray-400">
+                <div className="text-center">
+                  <div className="text-red-500 mb-4">⚠️</div>
+                  <p className="text-sm">Failed to load cities</p>
+                  <p className="text-xs text-gray-500 mt-2">Please check your connection</p>
+                </div>
+              </div>
+            ) : !currentCity ? (
+              // No cities available
+              <div className="flex items-center justify-center h-full text-gray-400">
+                <div className="text-center">
+                  <Calendar className="w-12 h-12 mx-auto mb-4 text-gray-500" />
+                  <p className="text-sm">No cities available</p>
+                  <p className="text-xs text-gray-500 mt-2">Please add destinations to plan trips</p>
+                </div>
+              </div>
+            ) : (
+              // Planner interface
+              <Tabs value={plannerTab} onValueChange={setPlannerTab} className="h-full">
+                <TabsList className="grid w-full grid-cols-2 bg-netflix-gray/20">
+                  <TabsTrigger 
+                    value="smart" 
+                    className="data-[state=active]:bg-blue-600 data-[state=active]:text-white"
+                    data-testid="tab-smart-planner"
+                  >
+                    Smart Planner
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="comprehensive" 
+                    className="data-[state=active]:bg-blue-600 data-[state=active]:text-white"
+                    data-testid="tab-comprehensive-planner"
+                  >
+                    Full Planner
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="smart" className="h-full mt-0 overflow-y-auto">
                   <SmartTripPlanner selectedCity={currentCity} />
-                )}
-              </TabsContent>
-              
-              <TabsContent value="comprehensive" className="h-full mt-0 overflow-y-auto">
-                {currentCity && (
+                </TabsContent>
+                
+                <TabsContent value="comprehensive" className="h-full mt-0 overflow-y-auto">
                   <ComprehensiveTripPlanner selectedCityId={currentCity.id} />
-                )}
-              </TabsContent>
-            </Tabs>
+                </TabsContent>
+              </Tabs>
+            )}
           </div>
         )}
       </CardContent>

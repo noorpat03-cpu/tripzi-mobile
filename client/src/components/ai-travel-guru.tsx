@@ -53,15 +53,28 @@ interface AITravelGuruRef {
 
 interface AITravelGuruProps {
   navigateOnClose?: boolean; // If true, navigates to AI Guide when closed
+  forceOpen?: boolean; // If true, forces the component to stay open (for embedded use)
+  embedded?: boolean; // If true, renders in embedded mode without floating UI
 }
 
-const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateOnClose = false }, ref) => {
+const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ 
+  navigateOnClose = false, 
+  forceOpen = false, 
+  embedded = false 
+}, ref) => {
   const [location, navigate] = useLocation();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(forceOpen);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [userLocation, setUserLocation] = useState<LocationData | null>(null);
+
+  // Override setIsOpen when forceOpen is true (for embedded mode)
+  const controlledSetIsOpen = (value: boolean) => {
+    if (!forceOpen) {
+      setIsOpen(value);
+    }
+  };
   const [isTyping, setIsTyping] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isListening, setIsListening] = useState(false);
@@ -98,7 +111,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ navigateO
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
     expandChat: () => {
-      setIsOpen(true);
+      controlledSetIsOpen(true);
       setIsMinimized(false);
     }
   }));
@@ -938,7 +951,7 @@ What's on your travel mind today? Where are you headed or what would you like to
     return (
       <div className="fixed bottom-20 right-4 z-50">
         <Button
-          onClick={() => setIsOpen(true)}
+          onClick={() => controlledSetIsOpen(true)}
           className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-full w-14 h-14 shadow-lg hover:shadow-xl transition-all duration-300 animate-pulse"
           data-testid="button-open-ai-chat"
         >
@@ -961,7 +974,7 @@ What's on your travel mind today? Where are you headed or what would you like to
           if (navigateOnClose) {
             navigate('/ai-travel-agent');
           } else {
-            setIsOpen(false);
+            controlledSetIsOpen(false);
           }
         }}
         data-testid="ai-chat-backdrop"
@@ -1000,7 +1013,7 @@ What's on your travel mind today? Where are you headed or what would you like to
                 if (navigateOnClose) {
                   navigate('/ai-travel-agent');
                 } else {
-                  setIsOpen(false);
+                  controlledSetIsOpen(false);
                 }
               }}
               data-testid="button-close-ai-chat"
