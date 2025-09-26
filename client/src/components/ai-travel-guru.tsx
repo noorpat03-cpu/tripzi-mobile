@@ -1058,49 +1058,47 @@ What's on your travel mind today? Where are you headed or what would you like to
           </div>
         )}
 
-        {/* Ultra-compact voice controls */}
-        {(speechEnabled || isListening || isSpeaking) && (
-          <div className="px-3 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
-            <div className="flex justify-center space-x-1.5">
-              <Button
-                size="sm"
-                variant={isListening ? "default" : "outline"}
-                onClick={isListening ? stopListening : startListening}
-                disabled={chatMutation.isPending}
-                className={`h-7 px-2 ${isListening ? 'bg-red-500 hover:bg-red-600 text-white' : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'}`}
-                data-testid="button-voice-listen"
-              >
-                {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
-              </Button>
-              
-              <Button
-                size="sm"
-                variant={speechEnabled ? "default" : "outline"}
-                onClick={toggleSpeech}
-                className={`h-7 px-2 ${
-                  speechEnabled 
-                    ? 'bg-green-500 hover:bg-green-600 text-white' 
-                    : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
-                }`}
-                data-testid="button-voice-toggle"
-              >
-                {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-              </Button>
+        {/* Ultra-compact voice controls - Always visible on mobile */}
+        <div className="px-3 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+          <div className="flex justify-center space-x-1.5">
+            <Button
+              size="sm"
+              variant={isListening ? "default" : "outline"}
+              onClick={isListening ? stopListening : startListening}
+              disabled={chatMutation.isPending}
+              className={`h-7 px-2 ${isListening ? 'bg-red-500 hover:bg-red-600 text-white' : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'}`}
+              data-testid="button-voice-listen"
+            >
+              {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+            </Button>
+            
+            <Button
+              size="sm"
+              variant={speechEnabled ? "default" : "outline"}
+              onClick={toggleSpeech}
+              className={`h-7 px-2 ${
+                speechEnabled 
+                  ? 'bg-green-500 hover:bg-green-600 text-white' 
+                  : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
+              }`}
+              data-testid="button-voice-toggle"
+            >
+              {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            </Button>
 
-              {isSpeaking && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={stopSpeaking}
-                  className="border-orange-600 text-orange-400 hover:border-orange-500 h-7 px-2"
-                  data-testid="button-voice-stop"
-                >
-                  <VolumeX className="w-3 h-3" />
-                </Button>
-              )}
-            </div>
+            {isSpeaking && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={stopSpeaking}
+                className="border-orange-600 text-orange-400 hover:border-orange-500 h-7 px-2"
+                data-testid="button-voice-stop"
+              >
+                <VolumeX className="w-3 h-3" />
+              </Button>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Compact sticky input composer */}
         <div className="bg-netflix-black border-t border-gray-700 p-3 flex-shrink-0">
@@ -1111,7 +1109,7 @@ What's on your travel mind today? Where are you headed or what would you like to
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder={isListening ? "Listening..." : "Ask me about travel..."}
-                className="bg-netflix-gray border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg"
+                className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg focus:bg-gray-700 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
               />

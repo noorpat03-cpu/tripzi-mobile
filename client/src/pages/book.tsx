@@ -461,30 +461,58 @@ function MobileBookingWizard() {
         )}
       </div>
       
-      {/* Mobile floating bottom sheet */}
-      <div className="sticky bottom-0 bg-netflix-black border-t border-gray-700 p-4 pb-safe">
-        {currentStep === 3 && selectedOption ? (
+      {/* Mobile floating bottom sheet - Always show button on step 3 */}
+      <div className="sticky bottom-0 bg-netflix-black border-t border-gray-700 p-4 pb-safe z-50">
+        {currentStep === 3 ? (
           <div className="space-y-3">
             <Button
-              onClick={() => handleBookingClick(selectedOption)}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-fluid-base font-medium"
+              onClick={() => selectedOption && handleBookingClick(selectedOption)}
+              disabled={!selectedOption}
+              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white h-12 text-fluid-base font-medium transition-all duration-200"
               data-testid="button-complete-booking"
             >
-              Continue to {selectedOption.name}
-              <ExternalLink className="w-4 h-4 ml-2" />
+              {selectedOption ? (
+                <>
+                  Continue to {selectedOption.name}
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </>
+              ) : (
+                'Select a provider first'
+              )}
             </Button>
             <p className="text-fluid-xs text-gray-400 text-center">
-              You'll be redirected to complete your booking securely
+              {selectedOption ? 
+                "You'll be redirected to complete your booking securely" :
+                "Choose a provider above to continue"
+              }
             </p>
           </div>
         ) : currentStep === 2 && selectedCategory ? (
-          <p className="text-fluid-sm text-gray-400 text-center">
-            Select a provider to continue
-          </p>
+          <div className="text-center">
+            <p className="text-fluid-sm text-gray-400 mb-2">
+              Select a provider to continue
+            </p>
+            <div className="flex justify-center">
+              <div className="flex space-x-2">
+                {getTabOptions(selectedCategory).map((_, index) => (
+                  <div key={index} className="w-2 h-2 bg-gray-600 rounded-full" />
+                ))}
+              </div>
+            </div>
+          </div>
         ) : (
-          <p className="text-fluid-sm text-gray-400 text-center">
-            Choose a category to get started
-          </p>
+          <div className="text-center">
+            <p className="text-fluid-sm text-gray-400 mb-2">
+              Choose a category to get started
+            </p>
+            <div className="flex justify-center">
+              <div className="flex space-x-2">
+                {categories.map((_, index) => (
+                  <div key={index} className="w-2 h-2 bg-gray-600 rounded-full" />
+                ))}
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
