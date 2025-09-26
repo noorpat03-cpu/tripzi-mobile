@@ -40,6 +40,49 @@
   --netflix-gold: 51 100% 50%;
   --text-primary: 0 0% 100%;
   --text-secondary: 70 70 70;
+  
+  /* Mobile-first design system tokens */
+  /* Spacing scale (4/8pt system) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem;  /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem;  /* 24px */
+  --space-8: 2rem;    /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem;   /* 48px */
+  --space-16: 4rem;   /* 64px */
+  --space-20: 5rem;   /* 80px */
+  
+  /* Fluid typography scale */
+  --text-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
+  --text-base: clamp(1rem, 0.9rem + 0.4vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  --text-3xl: clamp(1.875rem, 1.6rem + 1.2vw, 2.25rem);
+  --text-4xl: clamp(2.25rem, 2rem + 1.5vw, 3rem);
+  --text-5xl: clamp(3rem, 2.5rem + 2vw, 4rem);
+  
+  /* Breakpoint tokens */
+  --bp-xs: 320px;
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+  
+  /* Mobile touch targets */
+  --touch-target: 44px;
+  --touch-target-large: 56px;
+  
+  /* Content widths */
+  --content-mobile: 100%;
+  --content-tablet: 768px;
+  --content-desktop: 1200px;
+  --content-wide: 1400px;
 }
 
 .dark {
@@ -230,6 +273,11 @@
     100% { background-position: -200% 0; }
   }
 
+  /* 12-column responsive grid system */
+  .grid-container {
+    @apply grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-12 gap-4 sm:gap-6;
+  }
+  
   /* Mobile-first responsive utilities */
   .mobile-grid {
     @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6;
@@ -237,6 +285,82 @@
 
   .mobile-flex {
     @apply flex flex-col sm:flex-row gap-3 sm:gap-4;
+  }
+  
+  /* Mobile-optimized card components */
+  .mobile-card {
+    @apply bg-card rounded-xl p-4 sm:p-6 border border-border/50 backdrop-blur-sm transition-all duration-300;
+    min-height: var(--touch-target-large);
+  }
+  
+  .mobile-card-compact {
+    @apply bg-card rounded-lg p-3 sm:p-4 border border-border/30 transition-all duration-200;
+    min-height: var(--touch-target);
+  }
+  
+  /* Responsive spacing utilities */
+  .space-y-mobile {
+    @apply space-y-4 sm:space-y-6 lg:space-y-8;
+  }
+  
+  .space-x-mobile {
+    @apply space-x-3 sm:space-x-4 lg:space-x-6;
+  }
+  
+  /* Fluid typography utilities */
+  .text-fluid-xs { font-size: var(--text-xs); }
+  .text-fluid-sm { font-size: var(--text-sm); }
+  .text-fluid-base { font-size: var(--text-base); }
+  .text-fluid-lg { font-size: var(--text-lg); }
+  .text-fluid-xl { font-size: var(--text-xl); }
+  .text-fluid-2xl { font-size: var(--text-2xl); }
+  .text-fluid-3xl { font-size: var(--text-3xl); }
+  .text-fluid-4xl { font-size: var(--text-4xl); }
+  .text-fluid-5xl { font-size: var(--text-5xl); }
+  
+  /* Mobile-optimized button components */
+  .btn-mobile {
+    @apply px-6 py-3 sm:px-8 sm:py-4 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2;
+    min-height: var(--touch-target);
+    font-size: var(--text-base);
+  }
+  
+  .btn-mobile-large {
+    @apply px-8 py-4 sm:px-10 sm:py-5 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-3;
+    min-height: var(--touch-target-large);
+    font-size: var(--text-lg);
+  }
+  
+  /* Container utilities with max-widths */
+  .container-mobile {
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    max-width: var(--content-mobile);
+  }
+  
+  .container-tablet {
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    max-width: var(--content-tablet);
+  }
+  
+  .container-desktop {
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    max-width: var(--content-desktop);
+  }
+  
+  /* Bottom navigation safe area */
+  .bottom-nav-safe {
+    padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
+  }
+  
+  /* Scroll snap utilities for mobile carousels */
+  .scroll-snap-x {
+    @apply overflow-x-auto scrollbar-hide;
+    scroll-snap-type: x mandatory;
+  }
+  
+  .scroll-snap-item {
+    scroll-snap-align: start;
+    flex: none;
   }
 
   /* Dynamic deals animations */
