@@ -13,7 +13,7 @@ import { Home, User, LogOut, Bot, Sparkles, Zap, MapPin, Calendar, Star, Externa
 
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('expert');
+  const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('guru'); // Default to guru (companion)
   const aiGuruRef = useRef<any>(null);
 
   // Handle tab switching with auto-expand for guru
@@ -54,44 +54,74 @@ export default function AITravelAgent() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
       <SEOHead />
 
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-900/30 to-green-900/30 border-b border-blue-800/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Hero Section - Mobile-First AI Guide */}
+      <div className="bg-gradient-to-r from-blue-900/40 to-purple-900/40 border-b border-blue-800/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <Zap className="h-12 w-12 text-blue-400 mr-3" />
-              <h1 className="text-4xl font-bold text-white">AI Travel Services</h1>
-              <Sparkles className="h-8 w-8 text-yellow-400 ml-3" />
+              <div className="relative">
+                <Bot className="h-10 w-10 sm:h-12 sm:w-12 text-purple-400 mr-3" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-bold text-white">AI Travel Guide</h1>
+              <Sparkles className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-400 ml-3" />
             </div>
-            <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-              Choose your AI assistant: Travel Expert for comprehensive trip planning or Travel Companion for real-time assistance while you're traveling.
-            </p>
+            <div className="mb-6">
+              <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-4">
+                Your intelligent travel companion powered by AI. Get instant help with destinations, restaurants, local insights, and real-time travel assistance.
+              </p>
+              <div className="flex flex-wrap justify-center items-center gap-4 text-sm text-slate-400">
+                <div className="flex items-center">
+                  <MapPin className="w-4 h-4 mr-1 text-blue-400" />
+                  <span>Location-Aware</span>
+                </div>
+                <div className="flex items-center">
+                  <Users className="w-4 h-4 mr-1 text-green-400" />
+                  <span>Multilingual</span>
+                </div>
+                <div className="flex items-center">
+                  <Clock className="w-4 h-4 mr-1 text-purple-400" />
+                  <span>24/7 Available</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Tab Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      {/* Tab Navigation - Elevated AI Companion */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div className="flex justify-center overflow-x-auto">
-          <div className="bg-slate-900/50 rounded-lg p-1 border border-slate-700 flex-shrink-0">
-            <Button
-              variant={activeTab === 'expert' ? 'default' : 'ghost'}
-              onClick={() => handleTabSwitch('expert')}
-              className={`mr-1 text-xs sm:text-sm ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white'}`}
-            >
-              <Zap className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">AI Travel Expert (Planning)</span>
-              <span className="sm:hidden">Planning</span>
-            </Button>
+          <div className="bg-slate-900/60 rounded-xl p-1 border border-slate-700 flex-shrink-0 shadow-lg">
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
               onClick={() => handleTabSwitch('guru')}
-              className={`text-xs sm:text-sm ${activeTab === 'guru' ? 'bg-green-600 hover:bg-green-700' : 'text-slate-300 hover:text-white'}`}
+              className={`mr-1 text-xs sm:text-sm ${activeTab === 'guru' ? 'bg-purple-600 hover:bg-purple-700 shadow-md' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
             >
               <Bot className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">AI Companion (While you're traveling)</span>
-              <span className="sm:hidden">Companion</span>
+              <span className="hidden sm:inline">🌟 AI Travel Companion</span>
+              <span className="sm:hidden">🌟 Companion</span>
             </Button>
+            <Button
+              variant={activeTab === 'expert' ? 'default' : 'ghost'}
+              onClick={() => handleTabSwitch('expert')}
+              className={`text-xs sm:text-sm ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+            >
+              <Zap className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">AI Trip Planner</span>
+              <span className="sm:hidden">Planner</span>
+            </Button>
+          </div>
+        </div>
+        
+        {/* Quick Context Switcher */}
+        <div className="flex justify-center mt-3">
+          <div className="text-xs text-slate-400 text-center max-w-lg">
+            {activeTab === 'guru' ? (
+              <span>🗣️ <strong>Real-time travel assistance</strong> - Ask about nearby restaurants, attractions, weather, translations, and local tips</span>
+            ) : (
+              <span>📋 <strong>Comprehensive trip planning</strong> - Create detailed itineraries, find flights, hotels, and plan your entire journey</span>
+            )}
           </div>
         </div>
       </div>
@@ -99,41 +129,43 @@ export default function AITravelAgent() {
       {/* Conditional AdSense - Only for non-subscribed users */}
       <AutoAdSense className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6 flex justify-center" />
 
-      {/* AI Interface */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="bg-slate-900/50 rounded-lg border border-slate-700/50 h-[calc(100vh-280px)] sm:h-[calc(100vh-350px)] min-h-[500px] sm:min-h-[600px]">
+      {/* AI Interface - Full Screen Experience */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] min-h-[400px] sm:min-h-[500px]">
           {activeTab === 'expert' && <AITravelExpert />}
-          {activeTab === 'guru' && <AITravelGuru ref={aiGuruRef} />}
+          {activeTab === 'guru' && (
+            <div className="h-full">
+              <AITravelGuru ref={aiGuruRef} />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Features Footer */}
-      <div className="bg-slate-900/30 border-t border-slate-700/50 mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      {/* Features Footer - Compact */}
+      <div className="bg-slate-900/40 border-t border-slate-700/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
-              <Bot className="h-8 w-8 text-green-400 mx-auto mb-2" />
-              <h3 className="font-semibold text-white mb-1">AI-Powered</h3>
-              <p className="text-sm text-slate-400">Smart recommendations using advanced AI</p>
+              <Bot className="h-6 w-6 text-purple-400 mx-auto mb-1" />
+              <h3 className="text-sm font-semibold text-white mb-1">AI-Powered</h3>
+              <p className="text-xs text-slate-400">Smart recommendations</p>
             </div>
             <div>
-              <Sparkles className="h-8 w-8 text-yellow-400 mx-auto mb-2" />
-              <h3 className="font-semibold text-white mb-1">Personalized</h3>
-              <p className="text-sm text-slate-400">Tailored to your travel preferences</p>
+              <MapPin className="h-6 w-6 text-blue-400 mx-auto mb-1" />
+              <h3 className="text-sm font-semibold text-white mb-1">Location-Aware</h3>
+              <p className="text-xs text-slate-400">Real-time local insights</p>
             </div>
             <div>
-              <div className="h-8 w-8 mx-auto mb-2 flex items-center justify-center">
-                <span className="text-2xl">🗺️</span>
+              <div className="h-6 w-6 mx-auto mb-1 flex items-center justify-center">
+                <span className="text-lg">🗣️</span>
               </div>
-              <h3 className="font-semibold text-white mb-1">Location-Aware</h3>
-              <p className="text-sm text-slate-400">Real-time local insights and tips</p>
+              <h3 className="text-sm font-semibold text-white mb-1">Voice Ready</h3>
+              <p className="text-xs text-slate-400">Speak naturally</p>
             </div>
             <div>
-              <div className="h-8 w-8 mx-auto mb-2 flex items-center justify-center">
-                <span className="text-2xl">🌍</span>
-              </div>
-              <h3 className="font-semibold text-white mb-1">Global</h3>
-              <p className="text-sm text-slate-400">Support for worldwide destinations</p>
+              <Clock className="h-6 w-6 text-green-400 mx-auto mb-1" />
+              <h3 className="text-sm font-semibold text-white mb-1">24/7 Available</h3>
+              <p className="text-xs text-slate-400">Always here to help</p>
             </div>
           </div>
         </div>
