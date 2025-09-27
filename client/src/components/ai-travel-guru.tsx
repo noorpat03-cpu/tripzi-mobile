@@ -826,55 +826,47 @@ What's on your travel mind today? Where are you headed or what would you like to
           }
         }
         
-        // Clean text for intelligent, human-like speech
-        const cleanedText = speechText
-          // Remove emojis completely (ES5-compatible)
-          .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '') // Remove surrogate pairs (most emojis)
-          .replace(/[\u2600-\u27FF]/g, '') // Remove misc symbols
-          .replace(/[\u1F300-\u1F6FF]/g, '') // Remove emoticons  
-          .replace(/[\u1F900-\u1F9FF]/g, '') // Remove supplemental symbols
-          // Remove markdown formatting
-          .replace(/#{1,6}\s*/g, '') // Headers (# ## ###)
-          .replace(/\*\*([^*]+)\*\*/g, '$1') // Bold **text**
+        // Clean text for intelligent, human-like speech (more conservative approach)
+        let cleanedText = speechText
+          // Remove common emojis but be less aggressive
+          .replace(/[🌟🎉✨🚀🎯✅❌🔥💡🎵🎶🗺️🌍🌎🌏]/g, '') // Specific common emojis
+          .replace(/[\u2600-\u26FF]/g, '') // Misc symbols (arrows, checkmarks)
+          .replace(/[\uD83D][\uDE00-\uDE4F]/g, '') // Emoticons ES5-compatible
+          // Clean markdown formatting but preserve content
+          .replace(/#{1,6}\s*/g, '') // Headers
+          .replace(/\*\*([^*]+)\*\*/g, '$1') // Bold **text** 
           .replace(/\*([^*]+)\*/g, '$1') // Italic *text*
-          .replace(/__([^_]+)__/g, '$1') // Bold __text__
-          .replace(/_([^_]+)_/g, '$1') // Italic _text_
-          .replace(/`([^`]+)`/g, '$1') // Inline code `text`
-          .replace(/```[\s\S]*?```/g, '') // Code blocks
-          // Remove links but keep text
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // [text](url)
-          .replace(/https?:\/\/[^\s]+/g, '') // Plain URLs
-          // Clean up special characters that don't speak well
+          .replace(/`([^`]+)`/g, '$1') // Inline code
+          // Clean up special characters
           .replace(/[•·]/g, '') // Bullet points
-          .replace(/→/g, 'to') // Arrow
-          .replace(/←/g, 'from') // Arrow
-          .replace(/↑/g, 'up') // Arrow
-          .replace(/↓/g, 'down') // Arrow
+          .replace(/→/g, ' to ') // Arrow
+          .replace(/←/g, ' from ') // Arrow  
           .replace(/✓/g, 'yes') // Checkmark
           .replace(/✗/g, 'no') // X mark
-          .replace(/&amp;/g, 'and') // HTML entities
-          .replace(/&gt;/g, 'greater than')
-          .replace(/&lt;/g, 'less than')
-          // Make more conversational and friendly
-          .replace(/\b(AI|ai)\b/g, 'I') // AI sounds more natural as "I"
-          .replace(/\bAPI\b/g, 'A P I') // Spell out API
-          .replace(/\bURL\b/g, 'U R L') // Spell out URL
-          .replace(/\bUI\b/g, 'user interface') // More natural
-          .replace(/\bUX\b/g, 'user experience') // More natural
-          // Add conversational connectors
-          .replace(/\. ([A-Z])/g, '. So $1') // Add "So" between sentences sometimes
-          .replace(/\! ([A-Z])/g, '! And $1') // Add "And" after exclamations
+          // Make technical terms more natural
+          .replace(/\bAPI\b/g, 'A P I')
+          .replace(/\bURL\b/g, 'U R L')
           
-        // Add natural pauses and conversational flow
-        const conversationalText = cleanedText
-          .replace(/\./g, '. ') // Longer pause after periods
-          .replace(/,/g, ', ') // Short pause after commas  
-          .replace(/!/g, '! ') // Enthusiastic pause
-          .replace(/\?/g, '? ') // Questioning pause
-          .replace(/:/g, ': ') // Explanatory pause
-          .replace(/;/g, '; ') // List pause
-          .replace(/\s+/g, ' ') // Clean up extra spaces
+        // Add natural pauses
+        let conversationalText = cleanedText
+          .replace(/\./g, '. ')
+          .replace(/,/g, ', ')  
+          .replace(/!/g, '! ')
+          .replace(/\?/g, '? ')
+          .replace(/:/g, ': ')
+          .replace(/\s+/g, ' ')
           .trim();
+
+        // Debug logging to see what's being processed
+        console.log('📝 Original text:', speechText.substring(0, 100) + '...');
+        console.log('🧹 Cleaned text:', conversationalText.substring(0, 100) + '...');
+        console.log('📏 Text length - Original:', speechText.length, 'Cleaned:', conversationalText.length);
+        
+        // Fallback if text becomes too short or empty
+        if (!conversationalText || conversationalText.trim().length < 5) {
+          console.log('⚠️ Text too short after cleaning, using fallback');
+          conversationalText = "I'm having trouble reading this message, but I'm here to help you with travel!";
+        }
 
         const utterance = new SpeechSynthesisUtterance(conversationalText);
         
