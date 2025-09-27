@@ -1252,9 +1252,9 @@ What's on your travel mind today? Where are you headed or what would you like to
           </div>
         )}
 
-        {/* Ultra-compact voice controls - Always visible on mobile */}
-        <div className="px-3 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
-          <div className="flex justify-center space-x-1.5">
+        {/* Voice & Location Controls - Always visible in embedded mode */}
+        <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+          <div className="flex items-center justify-center space-x-2">
             <Button
               size="sm"
               variant={isListening ? "default" : "outline"}
@@ -1289,8 +1289,20 @@ What's on your travel mind today? Where are you headed or what would you like to
                   : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
               }`}
               data-testid="button-voice-toggle"
+              title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
             >
               {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => getUserLocation(false)}
+              className="h-7 px-2 border-blue-600 text-blue-300 hover:border-blue-500 hover:text-blue-400"
+              data-testid="button-detect-location"
+              title="Detect my location for personalized recommendations"
+            >
+              <MapPin className="w-3 h-3" />
             </Button>
 
             {isSpeaking && (
