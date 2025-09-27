@@ -59,8 +59,8 @@ function Router() {
 export default function App() {
   const [location] = useLocation();
   
-  // Hide FloatingAILauncher on AI travel agent pages to avoid stacking interfaces
-  const hideFloatingAI = location === '/ai-travel-agent' || location === '/ai-travel-guru';
+  // Remove FloatingAILauncher completely - functionality now integrated into AI Guide page
+  const hideFloatingAI = true;
   
   return (
     <QueryClientProvider client={queryClient}>
