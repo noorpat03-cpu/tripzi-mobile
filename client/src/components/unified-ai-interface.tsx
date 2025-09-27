@@ -55,6 +55,7 @@ export default function UnifiedAIInterface({
     
     // If initialMode is provided, use it directly
     if (initialMode) {
+      console.log('Setting mode from initialMode:', initialMode);
       setMode(initialMode);
       return;
     }
@@ -63,9 +64,11 @@ export default function UnifiedAIInterface({
     if (pref === 'companion' || pref === 'planner') {
       setDefaultPreference(pref);
       // If there's a default preference, go directly to that mode
+      console.log('Setting mode from localStorage:', pref);
       setMode(pref);
     } else {
       // Stay in selection mode
+      console.log('Staying in selection mode');
       setDefaultPreference(null);
     }
   }, [initialMode]);

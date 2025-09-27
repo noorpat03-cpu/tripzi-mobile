@@ -19,9 +19,10 @@ export default function FloatingAILauncher() {
   // Use first city as default selected city for unified interface
   const selectedCity = cities[0];
 
-  // Don't show on certain pages
+  // Don't show on certain pages - completely disable on AI-related pages
   const hideOnPages = ['/ai-travel-agent', '/book'];
-  if (hideOnPages.includes(location)) {
+  const shouldHide = hideOnPages.some(page => location.includes(page));
+  if (shouldHide) {
     return null;
   }
 
