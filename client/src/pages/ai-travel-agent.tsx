@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import type { City } from "@shared/schema";
-import UnifiedAIInterface from "@/components/unified-ai-interface";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
+import AITravelGuru from "@/components/ai-travel-guru";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import SEOHead from "@/components/seo-head";
 
@@ -144,12 +144,11 @@ export default function AITravelAgent() {
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
-              <UnifiedAIInterface
-                isOpen={true}
-                onClose={() => {}}
-                onToggle={() => {}}
-                selectedCity={selectedCity}
-                initialMode="companion"
+              <AITravelGuru 
+                ref={aiGuruRef}
+                navigateOnClose={false}
+                forceOpen={true}
+                embedded={true}
               />
             </div>
           )}
