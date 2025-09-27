@@ -22,25 +22,26 @@ export default function FloatingAILauncher() {
   // Don't show on certain pages (but allow on ai-travel-agent for testing)
   const hideOnPages = ['/book'];
   const shouldHide = hideOnPages.some(page => location.includes(page));
+  
   if (shouldHide) {
     return null;
   }
 
   // Mobile breakpoint check
   const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-
+  
   return (
     <>
       {/* Floating Action Button */}
       {!isOpen && (
         <Button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 shadow-2xl border-0 p-0"
+          className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 shadow-2xl border-0 p-0"
           data-testid="button-open-ai-launcher"
         >
           <div className="relative">
-            <Avatar className="w-10 h-10">
-              <AvatarFallback className="bg-transparent text-white text-lg">
+            <Avatar className="w-12 h-12">
+              <AvatarFallback className="bg-transparent text-white text-xl">
                 🧭
               </AvatarFallback>
             </Avatar>
