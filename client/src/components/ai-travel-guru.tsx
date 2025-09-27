@@ -612,14 +612,15 @@ What's on your travel mind today? Where are you headed or what would you like to
     // Context-aware suggestions based on conversation
     const contextualActions = [];
     
-    // Location-based suggestions
-    if (userLocation && !recentMessages.includes('restaurant') && !recentMessages.includes('eat')) {
-      contextualActions.push({ icon: Utensils, label: "Find Food", query: `Find popular restaurants in ${userLocation.city}` });
+    // Always include restaurant finder as a key action
+    if (userLocation) {
+      contextualActions.push({ icon: Utensils, label: "Find Restaurants", query: `Find popular restaurants in ${userLocation.city}` });
+    } else {
+      contextualActions.push({ icon: Utensils, label: "Find Restaurants", query: "Find good restaurants near me" });
     }
     
     if (recentMessages.includes('restaurant') || recentMessages.includes('food') || recentMessages.includes('eat')) {
       contextualActions.push({ icon: Camera, label: "Photo Spots", query: "Where can I take great food photos around here?" });
-      contextualActions.push({ icon: Clock, label: "Best Times", query: "When are the best times to visit these restaurants?" });
     }
     
     if (recentMessages.includes('hotel') || recentMessages.includes('stay') || recentMessages.includes('accommodation')) {
