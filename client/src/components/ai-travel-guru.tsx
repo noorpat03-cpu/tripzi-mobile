@@ -590,14 +590,83 @@ What's on your travel mind today? Where are you headed or what would you like to
     }
   };
 
-  const quickActions = [
-    { icon: MapPin, label: "Share Location", action: "location" },
-    { icon: Utensils, label: "Find Restaurants", query: "Find good restaurants near me" },
-    { icon: Compass, label: "Explore Nearby", query: "What interesting places can I visit nearby?" },
-    { icon: Globe, label: "Translate", query: "Help me translate common travel phrases" },
-    { icon: Camera, label: "Photo Spots", query: "Where are the best photo spots around here?" },
-    { icon: Clock, label: "Plan Itinerary", query: "Help me plan a day itinerary" }
-  ];
+  // Dynamic suggestions based on conversation context
+  const getContextualSuggestions = () => {
+    // Default actions for new conversations
+    const defaultActions = [
+      { icon: MapPin, label: "Share Location", action: "location" },
+      { icon: Utensils, label: "Find Restaurants", query: "Find good restaurants near me" },
+      { icon: Compass, label: "Explore Nearby", query: "What interesting places can I visit nearby?" },
+      { icon: Globe, label: "Translate", query: "Help me translate common travel phrases" },
+      { icon: Camera, label: "Photo Spots", query: "Where are the best photo spots around here?" },
+      { icon: Clock, label: "Plan Itinerary", query: "Help me plan a day itinerary" }
+    ];
+
+    // If no conversation yet, show default actions
+    if (messages.length === 0) {
+      return defaultActions;
+    }
+
+    // Analyze recent conversation context
+    const recentMessages = messages.slice(-3).map(m => m.content.toLowerCase()).join(' ');
+    
+    // Context-aware suggestions based on conversation
+    const contextualActions = [];
+    
+    // Location-based suggestions
+    if (userLocation && !recentMessages.includes('restaurant') && !recentMessages.includes('eat')) {
+      contextualActions.push({ icon: Utensils, label: "Find Food", query: `Find popular restaurants in ${userLocation.city}` });
+    }
+    
+    if (recentMessages.includes('restaurant') || recentMessages.includes('food') || recentMessages.includes('eat')) {
+      contextualActions.push({ icon: Camera, label: "Photo Spots", query: "Where can I take great food photos around here?" });
+      contextualActions.push({ icon: Clock, label: "Best Times", query: "When are the best times to visit these restaurants?" });
+    }
+    
+    if (recentMessages.includes('hotel') || recentMessages.includes('stay') || recentMessages.includes('accommodation')) {
+      contextualActions.push({ icon: Compass, label: "Nearby", query: "What's near my hotel? Walking attractions and amenities" });
+      contextualActions.push({ icon: Utensils, label: "Hotel Area Food", query: "Best restaurants within walking distance of my hotel" });
+    }
+    
+    if (recentMessages.includes('museum') || recentMessages.includes('historic') || recentMessages.includes('culture')) {
+      contextualActions.push({ icon: Clock, label: "Plan Cultural Day", query: "Create a cultural itinerary with museums and historic sites" });
+      contextualActions.push({ icon: Camera, label: "Photo Guide", query: "Photography tips for cultural sites and museums" });
+    }
+    
+    if (recentMessages.includes('transport') || recentMessages.includes('travel') || recentMessages.includes('get to')) {
+      contextualActions.push({ icon: MapPin, label: "Directions", query: "How do I get from my location to the places we discussed?" });
+      contextualActions.push({ icon: Clock, label: "Travel Times", query: "How long does travel take between these places?" });
+    }
+    
+    // Always include location sharing if not already shared
+    if (!userLocation) {
+      contextualActions.push({ icon: MapPin, label: "Share Location", action: "location" });
+    }
+    
+    // Language help if discussing complex topics
+    if (recentMessages.includes('help') || recentMessages.includes('translate') || contextualActions.length < 3) {
+      contextualActions.push({ icon: Globe, label: "Translate", query: "Help me with local language phrases for what we're discussing" });
+    }
+    
+    // Fill remaining slots with general suggestions
+    const generalSuggestions = [
+      { icon: Compass, label: "More Ideas", query: "What else can I explore based on our conversation?" },
+      { icon: Star, label: "Hidden Gems", query: "Show me hidden gems and local favorites" },
+      { icon: Clock, label: "Optimize Time", query: "How can I optimize my time for the places we discussed?" }
+    ];
+    
+    // Combine contextual + general, limit to 6 actions
+    const allSuggestions = [...contextualActions];
+    for (const suggestion of generalSuggestions) {
+      if (allSuggestions.length < 6 && !allSuggestions.some(a => a.label === suggestion.label)) {
+        allSuggestions.push(suggestion);
+      }
+    }
+    
+    return allSuggestions.slice(0, 6);
+  };
+
+  const quickActions = getContextualSuggestions();
 
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
