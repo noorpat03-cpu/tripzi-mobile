@@ -1033,6 +1033,28 @@ What's on your travel mind today? Where are you headed or what would you like to
           <div ref={messagesEndRef} />
         </div>
 
+        {/* Quick Actions - Now visible in embedded mode */}
+        {messages.length <= 1 && (
+          <div className="px-3 py-2 flex-shrink-0 border-t border-gray-700">
+            <div className="text-xs text-gray-400 mb-2">Quick Actions:</div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {quickActions.map((action, index) => (
+                <Button
+                  key={index}
+                  size="sm"
+                  variant="outline"
+                  className="text-xs p-1.5 h-auto flex flex-col items-center space-y-1 border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 bg-netflix-gray/50"
+                  onClick={() => handleQuickAction(action)}
+                  data-testid={`button-quick-action-${index}`}
+                >
+                  <action.icon className="w-3 h-3" />
+                  <span className="text-xs text-center leading-tight">{action.label}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Voice & Location Controls - Now visible in embedded mode */}
         <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
