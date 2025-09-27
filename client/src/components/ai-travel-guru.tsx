@@ -964,6 +964,88 @@ What's on your travel mind today? Where are you headed or what would you like to
     );
   }
 
+  // Handle embedded mode - render without modal/overlay
+  if (embedded) {
+    return (
+      <div className="h-full bg-netflix-black flex flex-col overflow-hidden">
+        {/* Scrollable messages area - takes remaining space */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0" style={{ touchAction: 'pan-y' }}>
+          {messages.length === 0 && (
+            <div className="text-center px-3 py-4">
+              <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
+                <MessageCircle className="w-5 h-5 text-white" />
+              </div>
+              <h3 className="text-sm font-bold text-white mb-2">AI Travel Companion</h3>
+              <p className="text-xs text-gray-400 mb-3">
+                Ask me anything about travel!
+              </p>
+            </div>
+          )}
+          
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-[85%] p-2 rounded-lg ${
+                  message.role === 'user'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-netflix-gray text-white border border-gray-600'
+                }`}
+              >
+                <div className="whitespace-pre-wrap text-xs">{message.content}</div>
+                <div className={`text-xs mt-1 opacity-70 ${
+                  message.role === 'user' ? 'text-blue-100' : 'text-gray-400'
+                }`}>
+                  {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </div>
+              </div>
+            </div>
+          ))}
+          
+          {isTyping && (
+            <div className="flex justify-start">
+              <div className="bg-netflix-gray text-white p-2 rounded-lg border border-gray-600">
+                <div className="flex space-x-1">
+                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
+                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                </div>
+              </div>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Embedded input area */}
+        <div className="bg-netflix-black border-t border-gray-700 p-3 flex-shrink-0">
+          <div className="flex space-x-2 items-center">
+            <div className="flex-1">
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder={isListening ? "Listening..." : "Ask me about travel..."}
+                className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg focus:bg-gray-700 focus:border-blue-500 focus:text-white"
+                disabled={chatMutation.isPending || isListening}
+                data-testid="input-chat-message"
+              />
+            </div>
+            <Button
+              onClick={handleSendMessage}
+              disabled={!input.trim() || chatMutation.isPending || isListening}
+              className="bg-blue-600 hover:bg-blue-700 h-8 w-8 rounded-lg flex-shrink-0"
+              data-testid="button-send-message"
+            >
+              <Send className="w-3 h-3" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Mobile-first compact bottom sheet chat interface
   return (
     <>
