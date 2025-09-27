@@ -1033,6 +1033,73 @@ What's on your travel mind today? Where are you headed or what would you like to
           <div ref={messagesEndRef} />
         </div>
 
+        {/* Voice & Location Controls - Now visible in embedded mode */}
+        <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+          <div className="flex items-center justify-center space-x-2">
+            <Button
+              size="sm"
+              variant={isListening ? "default" : "outline"}
+              onClick={isListening ? stopListening : startListening}
+              disabled={chatMutation.isPending || !mobileRestrictions.speechRecognition}
+              className={`h-7 px-2 ${
+                !mobileRestrictions.speechRecognition 
+                  ? 'border-gray-700 text-gray-500 cursor-not-allowed' 
+                  : isListening 
+                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+              }`}
+              data-testid="button-voice-listen"
+              title={!mobileRestrictions.speechRecognition ? 
+                (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent) ? 
+                  'Voice input not available in iOS apps. Use Safari browser for voice features.' :
+                  'Voice input not supported on this device'
+                ) : 
+                isListening ? 'Stop listening' : 'Start voice input'
+              }
+            >
+              {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+            </Button>
+            
+            <Button
+              size="sm"
+              variant={speechEnabled ? "default" : "outline"}
+              onClick={toggleSpeech}
+              className={`h-7 px-2 ${
+                speechEnabled 
+                  ? 'bg-green-500 hover:bg-green-600 text-white' 
+                  : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
+              }`}
+              data-testid="button-voice-toggle"
+              title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
+            >
+              {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => getUserLocation(false)}
+              className="h-7 px-2 border-blue-600 text-blue-300 hover:border-blue-500 hover:text-blue-400"
+              data-testid="button-detect-location"
+              title="Detect my location for personalized recommendations"
+            >
+              <MapPin className="w-3 h-3" />
+            </Button>
+
+            {isSpeaking && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={stopSpeaking}
+                className="border-orange-600 text-orange-400 hover:border-orange-500 h-7 px-2"
+                data-testid="button-voice-stop"
+              >
+                <VolumeX className="w-3 h-3" />
+              </Button>
+            )}
+          </div>
+        </div>
+
         {/* Embedded input area */}
         <div className="bg-netflix-black border-t border-gray-700 p-3 flex-shrink-0">
           <div className="flex space-x-2 items-center">
