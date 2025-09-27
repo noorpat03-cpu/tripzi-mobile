@@ -149,14 +149,6 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     const hasStandard = 'SpeechRecognition' in window;
     const speechRecognitionSupported = hasWebkit || hasStandard;
     
-    // Debug logging for detection
-    console.log('🎤 Speech Recognition Detection:', {
-      hasWebkit,
-      hasStandard,
-      speechRecognitionSupported,
-      windowKeys: Object.keys(window).filter(k => k.toLowerCase().includes('speech'))
-    });
-    
     // iOS PWA restriction: Speech Recognition doesn't work in PWAs
     // But allow it to work in regular browsers (Chrome, Firefox, etc.)
     const speechRecognitionWorks = speechRecognitionSupported && !(isIOS && isInPWA);
