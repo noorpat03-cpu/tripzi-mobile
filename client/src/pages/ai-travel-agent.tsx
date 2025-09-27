@@ -143,14 +143,19 @@ export default function AITravelAgent() {
         <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] min-h-[400px] sm:min-h-[500px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
-            <div className="h-full">
-              <UnifiedAIInterface
+            <div className="h-full flex items-center justify-center text-white">
+              {/* HIDDEN: Direct companion interface - testing toggle version */}
+              {/* <UnifiedAIInterface
                 isOpen={true}
                 onClose={() => {}}
                 onToggle={() => {}}
                 selectedCity={selectedCity}
                 initialMode="companion"
-              />
+              /> */}
+              <p className="text-slate-400 text-center">
+                Direct companion interface hidden.<br/>
+                Use the floating AI button (🧭) to test the toggle version.
+              </p>
             </div>
           )}
         </div>
