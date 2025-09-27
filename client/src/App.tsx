@@ -60,7 +60,8 @@ export default function App() {
   const [location] = useLocation();
   
   // Hide FloatingAILauncher on AI travel agent pages to avoid stacking interfaces
-  const hideFloatingAI = location === '/ai-travel-agent' || location === '/ai-travel-guru';
+  // TEMPORARILY DISABLED FOR TESTING - Enable to test unified interface
+  const hideFloatingAI = false; // location === '/ai-travel-agent' || location === '/ai-travel-guru';
   
   return (
     <QueryClientProvider client={queryClient}>
