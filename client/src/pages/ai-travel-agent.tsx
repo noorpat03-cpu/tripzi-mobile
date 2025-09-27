@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import AITravelGuru from "@/components/ai-travel-guru";
+import type { City } from "@shared/schema";
+import UnifiedAIInterface from "@/components/unified-ai-interface";
 import AITravelExpert from "@/components/ai-travel-expert-simple";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import SEOHead from "@/components/seo-head";
@@ -15,6 +17,13 @@ export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('guru'); // Default to guru (companion)
   const aiGuruRef = useRef<any>(null);
+  
+  // Get cities for unified interface
+  const { data: cities = [] } = useQuery<City[]>({
+    queryKey: ["/api/cities"],
+  });
+  
+  const selectedCity = cities[0];
 
   // Handle tab switching with auto-expand for guru
   const handleTabSwitch = (tab: 'expert' | 'guru') => {
@@ -135,7 +144,12 @@ export default function AITravelAgent() {
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
-              <AITravelGuru ref={aiGuruRef} />
+              <UnifiedAIInterface
+                isOpen={true}
+                onClose={() => {}}
+                onToggle={() => {}}
+                selectedCity={selectedCity}
+              />
             </div>
           )}
         </div>
