@@ -31,6 +31,7 @@ interface UnifiedAIInterfaceProps {
   onClose: () => void;
   onToggle: () => void;
   selectedCity?: City;
+  initialMode?: InterfaceMode; // Allow parent to specify initial mode
 }
 
 type InterfaceMode = 'selection' | 'companion' | 'planner';
@@ -39,7 +40,8 @@ export default function UnifiedAIInterface({
   isOpen,
   onClose,
   onToggle,
-  selectedCity
+  selectedCity,
+  initialMode
 }: UnifiedAIInterfaceProps) {
   // Always start with selection mode to fix stacking issue
   const [mode, setMode] = useState<InterfaceMode>('selection');
@@ -51,6 +53,12 @@ export default function UnifiedAIInterface({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     
+    // If initialMode is provided, use it directly
+    if (initialMode) {
+      setMode(initialMode);
+      return;
+    }
+    
     const pref = localStorage.getItem('ai-interface-default');
     if (pref === 'companion' || pref === 'planner') {
       setDefaultPreference(pref);
@@ -60,7 +68,7 @@ export default function UnifiedAIInterface({
       // Stay in selection mode
       setDefaultPreference(null);
     }
-  }, []);
+  }, [initialMode]);
   const { toast } = useToast();
 
   // Get cities for planner mode

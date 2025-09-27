@@ -149,6 +149,7 @@ export default function AITravelAgent() {
                 onClose={() => {}}
                 onToggle={() => {}}
                 selectedCity={selectedCity}
+                initialMode="companion"
               />
             </div>
           )}
