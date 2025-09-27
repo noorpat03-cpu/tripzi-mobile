@@ -263,6 +263,10 @@ export default function UnifiedAIInterface({
       {/* COMPANION SCREEN */}
       {mode === 'companion' && (
         <>
+          {(() => {
+            console.log('🔴 RENDERING COMPANION MODE - selectedCity:', currentCity);
+            return null;
+          })()}
           <CardHeader className="pb-3 border-b border-gray-700">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">

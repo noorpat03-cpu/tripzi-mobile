@@ -64,6 +64,20 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
 }, ref) => {
   const [location, navigate] = useLocation();
   const [isOpen, setIsOpen] = useState(forceOpen);
+
+  // Debug logging to see what's happening
+  useEffect(() => {
+    console.log('AITravelGuru props:', { forceOpen, embedded, navigateOnClose });
+    console.log('AITravelGuru state:', { isOpen });
+  }, [forceOpen, embedded, navigateOnClose, isOpen]);
+
+  // Handle forceOpen prop changes
+  useEffect(() => {
+    if (forceOpen && !isOpen) {
+      console.log('Force opening AITravelGuru due to forceOpen prop');
+      setIsOpen(true);
+    }
+  }, [forceOpen, isOpen]);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
