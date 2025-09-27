@@ -182,9 +182,8 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       return; // No audio features available
     }
 
-    // Setup speech recognition only if supported on this platform
-    if (mobileRestrictions.speechRecognition && 
-        typeof window !== 'undefined' && 
+    // Try to setup speech recognition - sometimes it works even if browser reports it doesn't
+    if (typeof window !== 'undefined' && 
         ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
       
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
@@ -682,15 +681,9 @@ What's on your travel mind today? Where are you headed or what would you like to
 
   // Voice conversation methods
   const startListening = () => {
-    // Check mobile restrictions first
-    if (!mobileRestrictions.speechRecognition) {
-      console.log('Speech recognition not supported on this platform');
-      if (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
-        console.log('iOS PWA detected - Speech recognition not available in standalone mode');
-      }
-      return;
-    }
-
+    // Try speech recognition anyway - sometimes it works despite browser reporting it doesn't
+    console.log('🎤 Attempting to start voice recognition...');
+    
     if (recognitionRef.current && !isListening) {
       try {
         // Stop any ongoing speech before listening
@@ -832,12 +825,23 @@ What's on your travel mind today? Where are you headed or what would you like to
           }
         }
         
-        const utterance = new SpeechSynthesisUtterance(speechText);
+        // Make text more conversational by adding natural pauses
+        const conversationalText = speechText
+          .replace(/\./g, '. ')
+          .replace(/,/g, ', ')
+          .replace(/!/g, '! ')
+          .replace(/\?/g, '? ')
+          .replace(/:/g, ': ')
+          .replace(/;/g, '; ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        const utterance = new SpeechSynthesisUtterance(conversationalText);
         
-        // Set voice properties
-        utterance.rate = 0.8;
-        utterance.pitch = 1.0;
-        utterance.volume = 1.0;
+        // Set voice properties for natural, friendly conversation
+        utterance.rate = 0.95; // Slightly faster, more conversational
+        utterance.pitch = 1.1; // Slightly higher, more friendly and engaging  
+        utterance.volume = 0.9; // Slightly softer, less robotic
         utterance.lang = userLanguage;
         
         // Load voices and set preferred voice based on user language
@@ -1129,22 +1133,14 @@ What's on your travel mind today? Where are you headed or what would you like to
               size="sm"
               variant={isListening ? "default" : "outline"}
               onClick={isListening ? stopListening : startListening}
-              disabled={chatMutation.isPending || !mobileRestrictions.speechRecognition}
+              disabled={chatMutation.isPending}
               className={`h-7 px-2 ${
-                !mobileRestrictions.speechRecognition 
-                  ? 'border-gray-700 text-gray-500 cursor-not-allowed' 
-                  : isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
-                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+                isListening 
+                  ? 'bg-red-500 hover:bg-red-600 text-white' 
+                  : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
               }`}
               data-testid="button-voice-listen"
-              title={!mobileRestrictions.speechRecognition ? 
-                (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent) ? 
-                  'Voice input not available in iOS apps. Use Safari browser for voice features.' :
-                  '🎤 Voice input not available in this browser. Try Chrome or Edge with microphone permissions. You can still type!'
-                ) : 
-                isListening ? 'Stop listening' : 'Start voice input'
-              }
+              title={isListening ? '🛑 Stop listening' : '🎤 Click to speak! Works best in Chrome/Edge - grant microphone permission when prompted'}
             >
               {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
             </Button>
@@ -1276,8 +1272,23 @@ What's on your travel mind today? Where are you headed or what would you like to
           </div>
         </div>
 
+        {/* Header with close button for embedded mode */}
+        <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
+          <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-white hover:bg-white/20 h-6 w-6 p-0"
+            onClick={() => window.location.reload()}
+            data-testid="button-close-companion"
+            title="Close companion and refresh page"
+          >
+            <X className="w-3 h-3" />
+          </Button>
+        </div>
+
         {/* Scrollable messages area - constrained height to ensure voice controls are visible */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0 max-h-[250px]" style={{ touchAction: 'pan-y' }}>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0 max-h-[220px]" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
             <div className="text-center px-3 py-4">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
@@ -1415,22 +1426,14 @@ What's on your travel mind today? Where are you headed or what would you like to
               size="sm"
               variant={isListening ? "default" : "outline"}
               onClick={isListening ? stopListening : startListening}
-              disabled={chatMutation.isPending || !mobileRestrictions.speechRecognition}
+              disabled={chatMutation.isPending}
               className={`h-7 px-2 ${
-                !mobileRestrictions.speechRecognition 
-                  ? 'border-gray-700 text-gray-500 cursor-not-allowed' 
-                  : isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
-                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+                isListening 
+                  ? 'bg-red-500 hover:bg-red-600 text-white' 
+                  : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
               }`}
               data-testid="button-voice-listen"
-              title={!mobileRestrictions.speechRecognition ? 
-                (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent) ? 
-                  'Voice input not available in iOS apps. Use Safari browser for voice features.' :
-                  '🎤 Voice input not available in this browser. Try Chrome or Edge with microphone permissions. You can still type!'
-                ) : 
-                isListening ? 'Stop listening' : 'Start voice input'
-              }
+              title={isListening ? '🛑 Stop listening' : '🎤 Click to speak! Works best in Chrome/Edge - grant microphone permission when prompted'}
             >
               {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
             </Button>
