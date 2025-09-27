@@ -1057,6 +1057,21 @@ What's on your travel mind today? Where are you headed or what would you like to
   if (embedded) {
     return (
       <div className="h-full bg-netflix-black flex flex-col overflow-hidden">
+        {/* Header with close button for embedded mode */}
+        <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
+          <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-white hover:bg-white/20 h-6 w-6 p-0"
+            onClick={() => window.location.reload()}
+            data-testid="button-close-companion"
+            title="Close companion and refresh page"
+          >
+            <X className="w-3 h-3" />
+          </Button>
+        </div>
+        
         {/* Scrollable messages area - takes remaining space */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
