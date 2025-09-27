@@ -1078,7 +1078,7 @@ What's on your travel mind today? Where are you headed or what would you like to
       />
       
       {/* Compact bottom sheet container */}
-      <div className="fixed inset-x-0 bottom-0 z-50 h-[50vh] max-h-[400px] bg-netflix-black rounded-t-2xl border-t border-gray-700 shadow-2xl transform transition-transform duration-300 ease-out flex flex-col overflow-hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 h-[60vh] max-h-[500px] bg-netflix-black rounded-t-2xl border-t border-gray-700 shadow-2xl transform transition-transform duration-300 ease-out flex flex-col">
         {/* Compact header with drag handle */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-t-2xl flex-shrink-0">
           {/* Drag handle */}
@@ -1120,8 +1120,8 @@ What's on your travel mind today? Where are you headed or what would you like to
           </div>
         </div>
 
-        {/* Scrollable messages area - takes remaining space */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0" style={{ touchAction: 'pan-y' }}>
+        {/* Scrollable messages area - constrained height to ensure voice controls are visible */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0 max-h-[250px]" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
             <div className="text-center px-3 py-4">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
