@@ -1033,11 +1033,10 @@ What's on your travel mind today? Where are you headed or what would you like to
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Actions - Now visible in embedded mode */}
-        {messages.length <= 1 && (
-          <div className="px-3 py-2 flex-shrink-0 border-t border-gray-700">
-            <div className="text-xs text-gray-400 mb-2">Quick Actions:</div>
-            <div className="grid grid-cols-3 gap-1.5">
+        {/* Quick Actions - Always visible and context-aware */}
+        <div className="px-3 py-2 flex-shrink-0 border-t border-gray-700">
+          <div className="text-xs text-gray-400 mb-2">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
+          <div className="grid grid-cols-3 gap-1.5">
               {quickActions.map((action, index) => (
                 <Button
                   key={index}
@@ -1052,8 +1051,7 @@ What's on your travel mind today? Where are you headed or what would you like to
                 </Button>
               ))}
             </div>
-          </div>
-        )}
+        </div>
 
         {/* Voice & Location Controls - Now visible in embedded mode */}
         <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
