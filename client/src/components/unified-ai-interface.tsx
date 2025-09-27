@@ -310,7 +310,7 @@ export default function UnifiedAIInterface({
           </CardHeader>
           
           <CardContent className="p-0">
-            <div className="h-96 md:h-[500px] relative">
+            <div className="h-96 md:h-[500px] overflow-hidden">
               <AITravelGuru 
                 navigateOnClose={false}
                 forceOpen={true}

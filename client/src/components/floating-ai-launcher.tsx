@@ -52,25 +52,14 @@ export default function FloatingAILauncher() {
 
       {/* Unified AI Interface */}
       {isOpen && (
-        <>
-          {/* Backdrop for mobile */}
-          {isMobile && (
-            <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setIsOpen(false)} />
-          )}
-          
-          {/* Interface Container */}
-          <div className={isMobile 
-            ? "fixed inset-4 z-50 max-h-screen overflow-hidden" 
-            : "fixed top-4 right-4 bottom-4 w-96 z-50 max-h-screen overflow-hidden"
-          }>
-            <UnifiedAIInterface
-              isOpen={isOpen}
-              onClose={() => setIsOpen(false)}
-              onToggle={() => setIsOpen(!isOpen)}
-              selectedCity={selectedCity}
-            />
-          </div>
-        </>
+        <div className={isMobile ? "fixed inset-0 z-50 p-4" : "fixed bottom-24 right-6 z-50"}>
+          <UnifiedAIInterface
+            isOpen={isOpen}
+            onClose={() => setIsOpen(false)}
+            onToggle={() => setIsOpen(!isOpen)}
+            selectedCity={selectedCity}
+          />
+        </div>
       )}
     </>
   );
