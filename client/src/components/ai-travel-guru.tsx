@@ -1072,7 +1072,7 @@ What's on your travel mind today? Where are you headed or what would you like to
               title={!mobileRestrictions.speechRecognition ? 
                 (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent) ? 
                   'Voice input not available in iOS apps. Use Safari browser for voice features.' :
-                  'Voice input not supported on this device'
+                  '🎤 Voice input not available in this browser. Try Chrome or Edge with microphone permissions. You can still type!'
                 ) : 
                 isListening ? 'Stop listening' : 'Start voice input'
               }
@@ -1358,7 +1358,7 @@ What's on your travel mind today? Where are you headed or what would you like to
               title={!mobileRestrictions.speechRecognition ? 
                 (isPWA && /iPad|iPhone|iPod/.test(navigator.userAgent) ? 
                   'Voice input not available in iOS apps. Use Safari browser for voice features.' :
-                  'Voice input not supported on this device'
+                  '🎤 Voice input not available in this browser. Try Chrome or Edge with microphone permissions. You can still type!'
                 ) : 
                 isListening ? 'Stop listening' : 'Start voice input'
               }
