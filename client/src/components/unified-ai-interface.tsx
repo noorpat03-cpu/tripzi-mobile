@@ -51,6 +51,14 @@ export default function UnifiedAIInterface({
   
   // Load default preference on mount
   useEffect(() => {
+    console.log('🔍 UNIFIED INTERFACE DEBUG:', { 
+      mode: mode,
+      initialMode: initialMode,
+      isOpen: isOpen,
+      selectedCity: selectedCity,
+      windowExists: typeof window !== 'undefined'
+    });
+    
     if (typeof window === 'undefined') return;
     
     // If initialMode is provided, use it directly
@@ -71,7 +79,7 @@ export default function UnifiedAIInterface({
       console.log('Staying in selection mode');
       setDefaultPreference(null);
     }
-  }, [initialMode]);
+  }, [initialMode, mode, isOpen]);
   const { toast } = useToast();
 
   // Get cities for planner mode
@@ -317,12 +325,15 @@ export default function UnifiedAIInterface({
           </CardHeader>
           
           <CardContent className="p-0">
-            <div className="h-96 md:h-[500px] relative">
-              <AITravelGuru 
-                navigateOnClose={false}
-                forceOpen={true}
-                embedded={true}
-              />
+            <div className="h-96 md:h-[500px] relative bg-red-900 flex items-center justify-center">
+              <div className="text-white text-center">
+                <h3>🔧 COMPANION MODE TEST</h3>
+                <p>If you can see this, companion mode rendering works!</p>
+                <p>Current city: {currentCity?.name || 'None'}</p>
+                <div className="mt-4 p-4 bg-black/50 rounded">
+                  <p className="text-sm">Next: Fix AITravelGuru embedded mode</p>
+                </div>
+              </div>
             </div>
           </CardContent>
         </>
