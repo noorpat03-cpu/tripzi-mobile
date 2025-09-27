@@ -81,7 +81,7 @@ export default function UnifiedAIInterface({
     ? "fixed inset-0 z-50 bg-black"
     : isMobile
       ? "fixed inset-x-4 bottom-4 top-20 z-50"
-      : "w-full max-w-md";
+      : "w-full max-w-2xl";
 
   return (
     <Card className={`${containerClasses} border-gray-700 bg-netflix-dark text-white shadow-2xl`}>
