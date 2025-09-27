@@ -41,21 +41,26 @@ export default function UnifiedAIInterface({
   onToggle,
   selectedCity
 }: UnifiedAIInterfaceProps) {
-  // Check for default preference from localStorage
-  const getDefaultMode = (): InterfaceMode => {
-    if (typeof window === 'undefined') return 'selection';
-    const defaultPref = localStorage.getItem('ai-interface-default');
-    return defaultPref as InterfaceMode || 'selection';
-  };
-  
-  const [mode, setMode] = useState<InterfaceMode>(getDefaultMode);
+  // Always start with selection mode to fix stacking issue
+  const [mode, setMode] = useState<InterfaceMode>('selection');
   const [isMaximized, setIsMaximized] = useState(false);
   const [plannerTab, setPlannerTab] = useState('smart');
-  const [defaultPreference, setDefaultPreference] = useState<'companion' | 'planner' | null>(() => {
-    if (typeof window === 'undefined') return null;
+  const [defaultPreference, setDefaultPreference] = useState<'companion' | 'planner' | null>(null);
+  
+  // Load default preference on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const pref = localStorage.getItem('ai-interface-default');
-    return pref === 'companion' || pref === 'planner' ? pref : null;
-  });
+    if (pref === 'companion' || pref === 'planner') {
+      setDefaultPreference(pref);
+      // If there's a default preference, go directly to that mode
+      setMode(pref);
+    } else {
+      // Stay in selection mode
+      setDefaultPreference(null);
+    }
+  }, []);
   const { toast } = useToast();
 
   // Get cities for planner mode
