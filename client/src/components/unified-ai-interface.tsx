@@ -153,9 +153,17 @@ export default function UnifiedAIInterface({
       </CardHeader>
 
       <CardContent className="p-0">
+        {/* Debug mode display */}
+        <div className="absolute top-4 left-4 bg-red-500 text-white px-2 py-1 text-xs z-50 rounded">
+          Mode: {mode}
+        </div>
+        
         {mode === 'companion' ? (
           // AI Companion Mode - Use the existing AI travel guru
           <div className="h-96 md:h-[500px] relative">
+            <div className="absolute top-6 left-4 bg-green-500 text-white px-2 py-1 text-xs z-50 rounded">
+              COMPANION ACTIVE
+            </div>
             <AITravelGuru 
               navigateOnClose={false}
               forceOpen={true}
@@ -165,6 +173,9 @@ export default function UnifiedAIInterface({
         ) : (
           // Trip Planner Mode
           <div className="h-96 md:h-[500px] overflow-hidden">
+            <div className="absolute top-6 left-4 bg-blue-500 text-white px-2 py-1 text-xs z-50 rounded">
+              PLANNER ACTIVE
+            </div>
             {citiesLoading ? (
               // Loading state
               <div className="flex items-center justify-center h-full text-gray-400">
