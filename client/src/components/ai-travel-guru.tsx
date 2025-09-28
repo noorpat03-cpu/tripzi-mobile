@@ -832,14 +832,14 @@ What's on your travel mind today? Where are you headed or what would you like to
           reject(playError);
         });
         
-        // Timeout fallback
+        // Timeout fallback (allow up to 3 minutes for long audio)
         setTimeout(() => {
           if (!hasResolved) {
-            console.log('⏰ Method 1 timeout after 10 seconds');
+            console.log('⏰ Method 1 timeout after 3 minutes');
             cleanup();
             reject(new Error('Audio playback timeout'));
           }
-        }, 10000);
+        }, 180000);
       });
       
     } catch (error) {
