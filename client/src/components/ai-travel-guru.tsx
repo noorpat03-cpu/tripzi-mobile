@@ -184,10 +184,29 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     { id: 'browser-male', name: 'David (Browser)', type: 'browser', voiceId: 'Microsoft David - English (United States)', description: 'System male voice' }
   ];
 
-  // Save voice preference when changed
+  // Track current audio and last spoken text for dynamic switching
+  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+  const [lastSpokenText, setLastSpokenText] = useState<string>('');
+
+  // Save voice preference when changed AND handle dynamic voice switching
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('aiCompanionVoice', selectedVoice);
+    }
+
+    // If voice changed while audio is playing, restart with new voice
+    if (currentAudio && !currentAudio.paused && lastSpokenText) {
+      console.log(`🔄 Voice changed to ${selectedVoice} while playing - restarting with new voice`);
+      
+      // Stop current audio
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      setCurrentAudio(null);
+      
+      // Replay with new voice
+      setTimeout(() => {
+        speakMessageWithElevenLabs(lastSpokenText);
+      }, 100);
     }
   }, [selectedVoice]);
   const [locationRetrying, setLocationRetrying] = useState(false);
@@ -875,6 +894,9 @@ What's on your travel mind today? Where are you headed or what would you like to
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       
+      // Track this audio instance for potential voice switching
+      setCurrentAudio(audio);
+      
       // Set additional properties for better compatibility
       audio.preload = 'auto';
       audio.crossOrigin = 'anonymous';
@@ -892,6 +914,7 @@ What's on your travel mind today? Where are you headed or what would you like to
         
         audio.onended = () => {
           console.log('✅ ElevenLabs speech ended (Method 1)');
+          setCurrentAudio(null); // Clear tracked audio when finished
           cleanup();
           resolve();
         };
@@ -1013,6 +1036,9 @@ What's on your travel mind today? Where are you headed or what would you like to
   // Enhanced speech with ElevenLabs AI voices
   const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
+
+    // Store the text for potential voice switching
+    setLastSpokenText(text);
 
     if (!speechEnabled) {
       console.log('❌ Speech is disabled');
