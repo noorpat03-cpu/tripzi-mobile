@@ -1597,8 +1597,8 @@ What's on your travel mind today? Where are you headed or what would you like to
                           <div className="flex items-center gap-2">
                             <span className="font-medium">{voice.name}</span>
                             {voice.type === 'elevenlabs' && (
-                              <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-1.5 py-0.5 rounded-full font-medium">
-                                ✨ PREMIUM
+                              <span className="bg-gray-700 text-purple-300 text-xs px-1 py-0.5 rounded text-[10px] font-medium">
+                                AI
                               </span>
                             )}
                           </div>
