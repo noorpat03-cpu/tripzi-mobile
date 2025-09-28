@@ -188,25 +188,10 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
   const [lastSpokenText, setLastSpokenText] = useState<string>('');
 
-  // Save voice preference when changed AND handle dynamic voice switching
+  // Save voice preference when changed
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('aiCompanionVoice', selectedVoice);
-    }
-
-    // If voice changed while audio is playing, restart with new voice
-    if (currentAudio && !currentAudio.paused && lastSpokenText) {
-      console.log(`🔄 Voice changed to ${selectedVoice} while playing - restarting with new voice`);
-      
-      // Stop current audio
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-      setCurrentAudio(null);
-      
-      // Replay with new voice
-      setTimeout(() => {
-        speakMessageWithElevenLabs(lastSpokenText);
-      }, 100);
     }
   }, [selectedVoice]);
   const [locationRetrying, setLocationRetrying] = useState(false);
@@ -1647,6 +1632,22 @@ What's on your travel mind today? Where are you headed or what would you like to
                 <VolumeX className="w-3 h-3" />
               </Button>
             )}
+
+            {isSpeaking && lastSpokenText && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  stopSpeaking();
+                  setTimeout(() => speakMessageWithElevenLabs(lastSpokenText), 200);
+                }}
+                className="h-7 px-2 border-blue-600 text-blue-300 hover:border-blue-500 hover:text-blue-400"
+                data-testid="button-replay-voice"
+                title="Replay with selected voice"
+              >
+                🔄
+              </Button>
+            )}
           </div>
         </div>
 
@@ -1938,6 +1939,22 @@ What's on your travel mind today? Where are you headed or what would you like to
                 data-testid="button-voice-stop"
               >
                 <VolumeX className="w-3 h-3" />
+              </Button>
+            )}
+
+            {isSpeaking && lastSpokenText && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  stopSpeaking();
+                  setTimeout(() => speakMessageWithElevenLabs(lastSpokenText), 200);
+                }}
+                className="h-7 px-2 border-blue-600 text-blue-300 hover:border-blue-500 hover:text-blue-400"
+                data-testid="button-replay-voice"
+                title="Replay with selected voice"
+              >
+                🔄
               </Button>
             )}
           </div>
