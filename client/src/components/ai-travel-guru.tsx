@@ -961,23 +961,54 @@ What's on your travel mind today? Where are you headed or what would you like to
         cleanedText = "I'm here to help you with your travel plans!";
       }
 
-      console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...');
+      // Split long text to avoid ElevenLabs limits (max 2500 chars)
+      if (cleanedText.length > 2000) {
+        cleanedText = cleanedText.substring(0, 1800) + "...";
+        console.log('📝 Text truncated to avoid ElevenLabs limits');
+      }
 
-      // Use ElevenLabs TTS API for premium voice quality
-      const response = await fetch('/api/elevenlabs/tts', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          text: cleanedText,
-          voice_id: 'EXAVITQu4vr4xnSDxMaL', // Bella - Warm, friendly female voice (more reliable)
-          model_id: 'eleven_multilingual_v2'
-        }),
-      });
+      console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
 
-      if (!response.ok) {
-        console.log('⚠️ ElevenLabs failed, falling back to browser TTS');
+      // Try multiple ElevenLabs voices for better reliability
+      const voiceOptions = [
+        { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam' }, // Warm male voice
+        { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Bella' }, // Warm female voice  
+        { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel' }, // Clear female voice
+      ];
+
+      let response: Response | null = null;
+      
+      for (const voice of voiceOptions) {
+        try {
+          console.log(`🎤 Trying ElevenLabs voice: ${voice.name} (${voice.id})`);
+          
+          response = await fetch('/api/elevenlabs/tts', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              text: cleanedText,
+              voice_id: voice.id,
+              model_id: 'eleven_turbo_v2' // Faster, more reliable model
+            }),
+          });
+          
+          if (response.ok) {
+            console.log(`✅ ElevenLabs success with ${voice.name}!`);
+            break; // Success! Exit loop and continue with this response
+          } else {
+            console.log(`❌ ${voice.name} failed:`, response.status);
+            response = null; // Reset for next attempt
+          }
+        } catch (voiceError) {
+          console.log(`❌ ${voice.name} error:`, voiceError);
+          response = null; // Reset for next attempt
+        }
+      }
+
+      if (!response || !response.ok) {
+        console.log('⚠️ All ElevenLabs voices failed, falling back to browser TTS');
         return speakMessageFallback(text, detectedLanguage);
       }
 
