@@ -1550,7 +1550,14 @@ What's on your travel mind today? Where are you headed or what would you like to
                     >
                       <div className="flex items-center justify-between w-full">
                         <div className="flex flex-col">
-                          <span className="font-medium">{voice.name}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{voice.name}</span>
+                            {voice.type === 'elevenlabs' && (
+                              <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-1.5 py-0.5 rounded-full font-medium">
+                                ✨ PREMIUM
+                              </span>
+                            )}
+                          </div>
                           <span className="text-xs text-gray-400">{voice.description}</span>
                         </div>
                         <Button
