@@ -119,9 +119,26 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
 
   // Voice preview function
   const previewVoice = async (voice: any) => {
+    console.log(`🔊 VOICE PREVIEW CLICKED: ${voice.name}`);
+    console.log('🔊 Browser audio check:', {
+      audioSupported: typeof Audio !== 'undefined',
+      speechSynthesis: typeof speechSynthesis !== 'undefined',
+      userInteraction: true // This is a button click
+    });
+    
+    // Test browser audio capability first
+    try {
+      const testAudio = new Audio();
+      testAudio.volume = 0.5;
+      console.log('🔊 Audio element created successfully, volume set to:', testAudio.volume);
+    } catch (e) {
+      console.error('❌ Audio element creation failed:', e);
+    }
+    
     const previewText = "Hello! This is how I sound. I'm your travel companion, ready to help you explore amazing destinations!";
     
     if (voice.type === 'browser') {
+      console.log(`🔊 Testing browser voice: ${voice.name}`);
       // Preview browser voice using enhanced browser TTS
       speakMessageFallback(previewText, 'en-US');
     } else {
@@ -143,6 +160,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
         
         if (response.ok) {
           const audioBlob = await response.blob();
+          console.log(`🔊 Got audio blob for ${voice.name}:`, audioBlob.size, 'bytes');
           await tryPlayAudioWithFallbacks(audioBlob, previewText, 'en-US');
           console.log(`✅ ${voice.name} preview played successfully`);
         } else {
