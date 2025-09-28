@@ -780,6 +780,153 @@ What's on your travel mind today? Where are you headed or what would you like to
     return transliterated;
   };
 
+  // Try multiple audio playback approaches for maximum compatibility
+  const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string) => {
+    console.log('🎯 Attempting audio playback with multiple fallback methods...');
+    
+    setIsSpeaking(true);
+    
+    // Method 1: Standard Audio() element (most common)
+    try {
+      console.log('🔄 Method 1: Standard Audio() element');
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      
+      // Set additional properties for better compatibility
+      audio.preload = 'auto';
+      audio.crossOrigin = 'anonymous';
+      
+      let hasResolved = false;
+      
+      return new Promise<void>((resolve, reject) => {
+        const cleanup = () => {
+          if (!hasResolved) {
+            hasResolved = true;
+            setIsSpeaking(false);
+            URL.revokeObjectURL(audioUrl);
+          }
+        };
+        
+        audio.onended = () => {
+          console.log('✅ ElevenLabs speech ended (Method 1)');
+          cleanup();
+          resolve();
+        };
+        
+        audio.onerror = (e) => {
+          console.log('❌ Method 1 failed:', e, 'Error details:', audio.error);
+          cleanup();
+          reject(new Error('Audio element failed'));
+        };
+        
+        audio.onloadeddata = () => {
+          console.log('✅ Audio loaded, duration:', audio.duration, 'seconds');
+        };
+        
+        // Attempt to play
+        audio.play().then(() => {
+          console.log('✅ Method 1 audio.play() successful');
+        }).catch((playError) => {
+          console.log('❌ Method 1 audio.play() failed:', playError);
+          cleanup();
+          reject(playError);
+        });
+        
+        // Timeout fallback
+        setTimeout(() => {
+          if (!hasResolved) {
+            console.log('⏰ Method 1 timeout after 10 seconds');
+            cleanup();
+            reject(new Error('Audio playback timeout'));
+          }
+        }, 10000);
+      });
+      
+    } catch (error) {
+      console.log('❌ Method 1 completely failed:', error);
+      setIsSpeaking(false);
+    }
+    
+    // Method 2: Web Audio API approach
+    try {
+      console.log('🔄 Method 2: Web Audio API');
+      
+      if ('AudioContext' in window || 'webkitAudioContext' in window) {
+        const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+        const audioContext = new AudioContext();
+        
+        const arrayBuffer = await audioBlob.arrayBuffer();
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+        
+        const source = audioContext.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(audioContext.destination);
+        
+        return new Promise<void>((resolve) => {
+          source.onended = () => {
+            console.log('✅ ElevenLabs speech ended (Method 2)');
+            setIsSpeaking(false);
+            audioContext.close();
+            resolve();
+          };
+          
+          source.start(0);
+          console.log('✅ Method 2 Web Audio API successful');
+        });
+      }
+    } catch (error) {
+      console.log('❌ Method 2 Web Audio API failed:', error);
+      setIsSpeaking(false);
+    }
+    
+    // Method 3: Alternative blob URL approach
+    try {
+      console.log('🔄 Method 3: Alternative blob URL');
+      
+      const audioUrl = window.URL.createObjectURL(new Blob([audioBlob], { type: 'audio/mpeg' }));
+      const audio = document.createElement('audio');
+      audio.src = audioUrl;
+      audio.preload = 'auto';
+      
+      return new Promise<void>((resolve, reject) => {
+        const cleanup = () => {
+          setIsSpeaking(false);
+          window.URL.revokeObjectURL(audioUrl);
+          audio.remove();
+        };
+        
+        audio.addEventListener('ended', () => {
+          console.log('✅ ElevenLabs speech ended (Method 3)');
+          cleanup();
+          resolve();
+        });
+        
+        audio.addEventListener('error', (e) => {
+          console.log('❌ Method 3 failed:', e);
+          cleanup();
+          reject(new Error('Alternative audio element failed'));
+        });
+        
+        audio.play().then(() => {
+          console.log('✅ Method 3 alternative approach successful');
+        }).catch((playError) => {
+          console.log('❌ Method 3 play failed:', playError);
+          cleanup();
+          reject(playError);
+        });
+      });
+      
+    } catch (error) {
+      console.log('❌ Method 3 alternative approach failed:', error);
+      setIsSpeaking(false);
+    }
+    
+    // All methods failed - fallback to browser TTS
+    console.log('❌ All ElevenLabs playback methods failed, falling back to browser TTS');
+    setIsSpeaking(false);
+    speakMessageFallback(originalText, detectedLanguage);
+  };
+
   // Enhanced speech with ElevenLabs AI voices
   const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
@@ -824,7 +971,7 @@ What's on your travel mind today? Where are you headed or what would you like to
         },
         body: JSON.stringify({
           text: cleanedText,
-          voice_id: 'pNInz6obpgDQGcFmaJgB', // Adam - Natural, warm male voice
+          voice_id: 'EXAVITQu4vr4xnSDxMaL', // Bella - Warm, friendly female voice (more reliable)
           model_id: 'eleven_multilingual_v2'
         }),
       });
@@ -844,44 +991,14 @@ What's on your travel mind today? Where are you headed or what would you like to
       
       console.log('🎵 ElevenLabs audio blob size:', audioBlob.size, 'bytes, type:', audioBlob.type);
       
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-
-      setIsSpeaking(true);
-      console.log('🔊 Playing ElevenLabs audio...');
-
-      audio.onended = () => {
-        setIsSpeaking(false);
-        URL.revokeObjectURL(audioUrl);
-        console.log('✅ ElevenLabs speech ended');
-      };
-
-      audio.onerror = (e) => {
-        setIsSpeaking(false);
-        URL.revokeObjectURL(audioUrl);
-        console.log('❌ ElevenLabs audio error:', e);
-        console.log('❌ Audio element error details:', audio.error);
-        speakMessageFallback(text, detectedLanguage);
-      };
-
-      // Add load event handler to ensure audio is ready
-      audio.onloadeddata = () => {
-        console.log('✅ ElevenLabs audio loaded successfully, duration:', audio.duration);
-      };
-
-      audio.oncanplaythrough = () => {
-        console.log('✅ ElevenLabs audio can play through');
-      };
-
-      try {
-        await audio.play();
-        console.log('✅ ElevenLabs audio play() successful');
-      } catch (playError) {
-        console.log('❌ ElevenLabs audio.play() failed:', playError);
-        setIsSpeaking(false);
-        URL.revokeObjectURL(audioUrl);
-        speakMessageFallback(text, detectedLanguage);
+      // Validate audio format
+      const validTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg'];
+      if (!validTypes.some(type => audioBlob.type.includes(type))) {
+        console.log('⚠️ Unknown audio type:', audioBlob.type, 'trying anyway...');
       }
+      
+      // Try multiple playback approaches for better compatibility
+      await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
 
     } catch (error) {
       console.log('❌ ElevenLabs error:', error);
