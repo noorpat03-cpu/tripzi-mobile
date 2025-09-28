@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   MessageCircle, 
   Send, 
@@ -107,6 +108,31 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     }
     return 'en-US';
   });
+  
+  // Voice selection state and options
+  const [selectedVoice, setSelectedVoice] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('aiCompanionVoice') || 'adam';
+    }
+    return 'adam';
+  });
+
+  const voiceOptions = [
+    { id: 'adam', name: 'Adam (ElevenLabs)', type: 'elevenlabs', voiceId: 'pNInz6obpgDQGcFmaJgB', description: 'Warm, friendly male voice' },
+    { id: 'bella', name: 'Bella (ElevenLabs)', type: 'elevenlabs', voiceId: 'EXAVITQu4vr4xnSDxMaL', description: 'Clear, professional female voice' },
+    { id: 'rachel', name: 'Rachel (ElevenLabs)', type: 'elevenlabs', voiceId: '21m00Tcm4TlvDq8ikWAM', description: 'Calm, soothing female voice' },
+    { id: 'josh', name: 'Josh (ElevenLabs)', type: 'elevenlabs', voiceId: 'TxGEqnHWrfWFTfGW9XjX', description: 'Professional male voice' },
+    { id: 'sam', name: 'Sam (ElevenLabs)', type: 'elevenlabs', voiceId: 'yoZ06aMxZJJ28mfd3POQ', description: 'Energetic male voice' },
+    { id: 'browser-female', name: 'Zira (Browser)', type: 'browser', voiceId: 'Microsoft Zira - English (United States)', description: 'System female voice' },
+    { id: 'browser-male', name: 'David (Browser)', type: 'browser', voiceId: 'Microsoft David - English (United States)', description: 'System male voice' }
+  ];
+
+  // Save voice preference when changed
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('aiCompanionVoice', selectedVoice);
+    }
+  }, [selectedVoice]);
   const [locationRetrying, setLocationRetrying] = useState(false);
   const [locationProgress, setLocationProgress] = useState(0);
   const [showLocationRetry, setShowLocationRetry] = useState(false);
@@ -969,42 +995,47 @@ What's on your travel mind today? Where are you headed or what would you like to
 
       console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
 
-      // Try multiple ElevenLabs voices for better reliability
-      const voiceOptions = [
-        { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam' }, // Warm male voice
-        { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Bella' }, // Warm female voice  
-        { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel' }, // Clear female voice
-      ];
+      // Get selected voice configuration
+      const selectedVoiceConfig = voiceOptions.find(v => v.id === selectedVoice);
+      
+      if (!selectedVoiceConfig) {
+        console.log('❌ Selected voice not found, falling back to browser TTS');
+        return speakMessageFallback(text, detectedLanguage);
+      }
 
+      // Handle different voice types
+      if (selectedVoiceConfig.type === 'browser') {
+        console.log(`🔊 Using browser voice: ${selectedVoiceConfig.name}`);
+        return speakMessageFallback(text, detectedLanguage);
+      }
+
+      // Use ElevenLabs for premium voices
       let response: Response | null = null;
       
-      for (const voice of voiceOptions) {
-        try {
-          console.log(`🎤 Trying ElevenLabs voice: ${voice.name} (${voice.id})`);
-          
-          response = await fetch('/api/elevenlabs/tts', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              text: cleanedText,
-              voice_id: voice.id,
-              model_id: 'eleven_turbo_v2' // Faster, more reliable model
-            }),
-          });
-          
-          if (response.ok) {
-            console.log(`✅ ElevenLabs success with ${voice.name}!`);
-            break; // Success! Exit loop and continue with this response
-          } else {
-            console.log(`❌ ${voice.name} failed:`, response.status);
-            response = null; // Reset for next attempt
-          }
-        } catch (voiceError) {
-          console.log(`❌ ${voice.name} error:`, voiceError);
-          response = null; // Reset for next attempt
+      try {
+        console.log(`🎤 Using selected ElevenLabs voice: ${selectedVoiceConfig.name} (${selectedVoiceConfig.voiceId})`);
+        
+        response = await fetch('/api/elevenlabs/tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: cleanedText,
+            voice_id: selectedVoiceConfig.voiceId,
+            model_id: 'eleven_turbo_v2' // Faster, more reliable model
+          }),
+        });
+        
+        if (response.ok) {
+          console.log(`✅ ElevenLabs success with ${selectedVoiceConfig.name}!`);
+        } else {
+          console.log(`❌ ${selectedVoiceConfig.name} failed:`, response.status);
+          response = null;
         }
+      } catch (voiceError) {
+        console.log(`❌ ${selectedVoiceConfig.name} error:`, voiceError);
+        response = null;
       }
 
       if (!response || !response.ok) {
@@ -1464,6 +1495,29 @@ What's on your travel mind today? Where are you headed or what would you like to
             >
               {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
             </Button>
+
+            {/* Voice Selector */}
+            {speechEnabled && (
+              <Select value={selectedVoice} onValueChange={setSelectedVoice}>
+                <SelectTrigger className="h-7 w-auto min-w-[100px] text-xs border-gray-600 bg-netflix-gray/50 text-gray-300">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-netflix-black border-gray-600">
+                  {voiceOptions.map((voice) => (
+                    <SelectItem 
+                      key={voice.id} 
+                      value={voice.id}
+                      className="text-xs text-gray-300 hover:bg-gray-700 focus:bg-gray-700"
+                    >
+                      <div className="flex flex-col">
+                        <span className="font-medium">{voice.name}</span>
+                        <span className="text-xs text-gray-400">{voice.description}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             <Button
               size="sm"
