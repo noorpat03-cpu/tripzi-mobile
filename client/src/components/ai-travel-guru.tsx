@@ -536,7 +536,7 @@ What's on your travel mind today? Where are you headed or what would you like to
         console.log('Speaking AI response:', data.message.substring(0, 50) + '...');
         // Small delay to ensure UI updates first
         setTimeout(() => {
-          speakMessage(data.message, detectLanguageFromText(data.message));
+          speakMessageWithElevenLabs(data.message, detectLanguageFromText(data.message));
         }, 500);
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
@@ -780,12 +780,95 @@ What's on your travel mind today? Where are you headed or what would you like to
     return transliterated;
   };
 
-  const speakMessage = (text: string, detectedLanguage?: string) => {
-    console.log('=== SPEECH DEBUG ===');
+  // Enhanced speech with ElevenLabs AI voices
+  const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
+    console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
+
+    if (!speechEnabled) {
+      console.log('❌ Speech is disabled');
+      return;
+    }
+
+    try {
+      // Clean text for better speech quality
+      let cleanedText = text
+        .replace(/[🌟🎉✨🚀🎯✅❌🔥💡🎵🎶🗺️🌍🌎🌏]/g, '')
+        .replace(/[\u2600-\u26FF]/g, '')
+        .replace(/[\uD83D][\uDE00-\uDE4F]/g, '')
+        .replace(/#{1,6}\s*/g, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/[•·]/g, '')
+        .replace(/→/g, ' to ')
+        .replace(/←/g, ' from ')
+        .replace(/✓/g, 'yes')
+        .replace(/✗/g, 'no')
+        .replace(/\bAPI\b/g, 'A P I')
+        .replace(/\bURL\b/g, 'U R L')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Fallback if text becomes too short
+      if (!cleanedText || cleanedText.length < 5) {
+        cleanedText = "I'm here to help you with your travel plans!";
+      }
+
+      console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...');
+
+      // Use ElevenLabs TTS API for premium voice quality
+      const response = await fetch('/api/elevenlabs/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: cleanedText,
+          voice_id: 'pNInz6obpgDQGcFmaJgB', // Adam - Natural, warm male voice
+          model_id: 'eleven_multilingual_v2'
+        }),
+      });
+
+      if (!response.ok) {
+        console.log('⚠️ ElevenLabs failed, falling back to browser TTS');
+        return speakMessageFallback(text, detectedLanguage);
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+
+      setIsSpeaking(true);
+      console.log('🔊 Playing ElevenLabs audio...');
+
+      audio.onended = () => {
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+        console.log('✅ ElevenLabs speech ended');
+      };
+
+      audio.onerror = () => {
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+        console.log('❌ ElevenLabs audio error, falling back');
+        speakMessageFallback(text, detectedLanguage);
+      };
+
+      await audio.play();
+
+    } catch (error) {
+      console.log('❌ ElevenLabs error:', error);
+      console.log('⚠️ Falling back to browser TTS');
+      speakMessageFallback(text, detectedLanguage);
+    }
+  };
+
+  // Fallback to browser TTS if ElevenLabs fails
+  const speakMessageFallback = (text: string, detectedLanguage?: string) => {
+    console.log('=== FALLBACK SPEECH DEBUG ===');
     console.log('Window available:', typeof window !== 'undefined');
     console.log('SpeechSynthesis available:', typeof window !== 'undefined' && 'speechSynthesis' in window);
     console.log('Speech enabled:', speechEnabled);
-    console.log('Text to speak:', text.substring(0, 50) + '...');
 
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       console.log('❌ Speech synthesis not supported');
@@ -1052,7 +1135,7 @@ What's on your travel mind today? Where are you headed or what would you like to
     if (newState) {
       console.log('Voice enabled - testing speech');
       setTimeout(() => {
-        speakMessage("Voice enabled! I can now speak my responses to you.");
+        speakMessageWithElevenLabs("Voice enabled! I can now speak my responses to you.");
       }, 500);
     }
     

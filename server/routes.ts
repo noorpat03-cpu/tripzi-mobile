@@ -45,6 +45,7 @@ import { curatedCityImagesService } from "./services/curated-city-images-service
 import { authenticPOIService } from "./services/authentic-poi-service";
 import { restaurantIngestionService } from "./services/restaurant-ingestion";
 import { restaurantQueryService } from "./services/restaurant-query-service";
+import { elevenLabsTTS } from "./elevenlabs-tts";
 
 import express from "express";
 import path from "path";
@@ -1256,6 +1257,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Travel guru reset error:', error);
       res.status(500).json({ message: "Failed to reset travel guru conversation" });
+    }
+  });
+
+  // ElevenLabs TTS API
+  app.post("/api/elevenlabs/tts", async (req, res) => {
+    try {
+      const { text, voice_id, model_id } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ error: "Text is required" });
+      }
+
+      if (!elevenLabsTTS.isConfigured()) {
+        return res.status(503).json({ error: "ElevenLabs API not configured" });
+      }
+
+      const audioBuffer = await elevenLabsTTS.textToSpeech(text, voice_id, model_id);
+      
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', audioBuffer.length.toString());
+      res.send(audioBuffer);
+
+    } catch (error) {
+      console.error('ElevenLabs TTS error:', error);
+      res.status(500).json({ error: "Failed to generate speech" });
     }
   });
 
