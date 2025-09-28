@@ -835,6 +835,15 @@ What's on your travel mind today? Where are you headed or what would you like to
       }
 
       const audioBlob = await response.blob();
+      
+      // Check if we actually got audio data
+      if (audioBlob.size === 0) {
+        console.log('❌ ElevenLabs returned empty audio blob');
+        return speakMessageFallback(text, detectedLanguage);
+      }
+      
+      console.log('🎵 ElevenLabs audio blob size:', audioBlob.size, 'bytes, type:', audioBlob.type);
+      
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
 
@@ -847,14 +856,32 @@ What's on your travel mind today? Where are you headed or what would you like to
         console.log('✅ ElevenLabs speech ended');
       };
 
-      audio.onerror = () => {
+      audio.onerror = (e) => {
         setIsSpeaking(false);
         URL.revokeObjectURL(audioUrl);
-        console.log('❌ ElevenLabs audio error, falling back');
+        console.log('❌ ElevenLabs audio error:', e);
+        console.log('❌ Audio element error details:', audio.error);
         speakMessageFallback(text, detectedLanguage);
       };
 
-      await audio.play();
+      // Add load event handler to ensure audio is ready
+      audio.onloadeddata = () => {
+        console.log('✅ ElevenLabs audio loaded successfully, duration:', audio.duration);
+      };
+
+      audio.oncanplaythrough = () => {
+        console.log('✅ ElevenLabs audio can play through');
+      };
+
+      try {
+        await audio.play();
+        console.log('✅ ElevenLabs audio play() successful');
+      } catch (playError) {
+        console.log('❌ ElevenLabs audio.play() failed:', playError);
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+        speakMessageFallback(text, detectedLanguage);
+      }
 
     } catch (error) {
       console.log('❌ ElevenLabs error:', error);
