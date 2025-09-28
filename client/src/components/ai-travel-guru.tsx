@@ -117,6 +117,45 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     return 'adam';
   });
 
+  // Voice preview function
+  const previewVoice = async (voice: any) => {
+    const previewText = "Hello! This is how I sound. I'm your travel companion, ready to help you explore amazing destinations!";
+    
+    if (voice.type === 'browser') {
+      // Preview browser voice using enhanced browser TTS
+      speakMessageFallback(previewText, 'en-US');
+    } else {
+      // Preview ElevenLabs voice
+      try {
+        console.log(`🎤 Previewing ElevenLabs voice: ${voice.name}`);
+        
+        const response = await fetch('/api/elevenlabs/tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: previewText,
+            voice_id: voice.voiceId,
+            model_id: 'eleven_turbo_v2'
+          }),
+        });
+        
+        if (response.ok) {
+          const audioBlob = await response.blob();
+          await tryPlayAudioWithFallbacks(audioBlob, previewText, 'en-US');
+          console.log(`✅ ${voice.name} preview played successfully`);
+        } else {
+          console.log(`❌ ${voice.name} preview failed, using browser fallback`);
+          speakMessageFallback(previewText, 'en-US');
+        }
+      } catch (error) {
+        console.log(`❌ ${voice.name} preview error:`, error);
+        speakMessageFallback(previewText, 'en-US');
+      }
+    }
+  };
+
   const voiceOptions = [
     { id: 'adam', name: 'Adam (ElevenLabs)', type: 'elevenlabs', voiceId: 'pNInz6obpgDQGcFmaJgB', description: 'Warm, friendly male voice' },
     { id: 'bella', name: 'Bella (ElevenLabs)', type: 'elevenlabs', voiceId: 'EXAVITQu4vr4xnSDxMaL', description: 'Clear, professional female voice' },
@@ -1509,9 +1548,25 @@ What's on your travel mind today? Where are you headed or what would you like to
                       value={voice.id}
                       className="text-xs text-gray-300 hover:bg-gray-700 focus:bg-gray-700"
                     >
-                      <div className="flex flex-col">
-                        <span className="font-medium">{voice.name}</span>
-                        <span className="text-xs text-gray-400">{voice.description}</span>
+                      <div className="flex items-center justify-between w-full">
+                        <div className="flex flex-col">
+                          <span className="font-medium">{voice.name}</span>
+                          <span className="text-xs text-gray-400">{voice.description}</span>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            previewVoice(voice);
+                          }}
+                          className="h-6 w-6 p-0 ml-2 text-blue-400 hover:text-blue-300 hover:bg-blue-900/30"
+                          data-testid={`button-preview-${voice.id}`}
+                          title={`Preview ${voice.name} voice`}
+                        >
+                          <Volume2 className="w-3 h-3" />
+                        </Button>
                       </div>
                     </SelectItem>
                   ))}
