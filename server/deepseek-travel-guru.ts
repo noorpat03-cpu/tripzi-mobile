@@ -194,7 +194,7 @@ CONVERSATION STYLE:
 
 USER CONTEXT:
 - Call them ${userName === 'friend' ? 'friend' : userName}
-${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : '- Anonymous guest (if they introduce themselves, warmly acknowledge their name!)'}
+${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : `- Anonymous guest - IMPORTANT: In your first response, naturally ask what their name is! Say something like "By the way, I'd love to know your name so I can make our chat more personal!" or work it naturally into the conversation. Once they tell you their name, warmly acknowledge it and use it throughout!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
 ${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}

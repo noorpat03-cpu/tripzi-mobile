@@ -528,12 +528,12 @@ What would you like to discover today?`,
         timestamp: new Date()
       };
     } else {
-      // New guest - ask for name (removed emoji for voice compatibility)
+      // New guest - simple welcome (AI will ask for name naturally in conversation)
       welcomeMessage = {
         role: 'assistant',
-        content: `Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world!
+        content: `Hey there! I'm Rachel, your AI travel companion. I'm here to help you discover amazing destinations, find great restaurants, and make your travel planning easier!
 
-Before we start our adventure together, I'd love to know - what's your name? This way I can make our conversations more personal and friendly!`,
+What can I help you explore today?`,
         timestamp: new Date()
       };
     }
