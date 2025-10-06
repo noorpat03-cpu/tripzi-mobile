@@ -610,19 +610,26 @@ What can I help you explore today?`,
 
     // Detect and store guest name for non-authenticated users
     if (!isAuthenticated && !localStorage.getItem('aiCompanionGuestName')) {
+      // Words to ignore (not valid names)
+      const ignoredWords = ['not', 'no', 'nope', 'yes', 'yep', 'yeah', 'okay', 'ok', 'hi', 'hello', 'hey', 'thanks', 'thank', 'please'];
+      
       const namePatterns = [
         /^(?:i'm|i am|my name is|call me|it's|this is)\s+([a-zA-Z]{2,20})$/i,
-        /^([a-zA-Z]{2,20})$/,
-        /(?:i'm|i am|my name is|call me|it's|this is)\s+([a-zA-Z]{2,20})/i
+        /(?:i'm|i am|my name is|call me|it's|this is)\s+([a-zA-Z]{2,20})/i,
+        /^([a-zA-Z]{2,20})$/ // Single word (lowest priority)
       ];
       
       for (const pattern of namePatterns) {
         const match = messageText.trim().match(pattern);
         if (match && match[1]) {
-          const detectedName = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
-          console.log('🎯 Detected guest name:', detectedName);
-          localStorage.setItem('aiCompanionGuestName', detectedName);
-          break;
+          const potentialName = match[1].toLowerCase();
+          // Skip if it's an ignored word
+          if (!ignoredWords.includes(potentialName)) {
+            const detectedName = potentialName.charAt(0).toUpperCase() + potentialName.slice(1);
+            console.log('🎯 Detected guest name:', detectedName);
+            localStorage.setItem('aiCompanionGuestName', detectedName);
+            break;
+          }
         }
       }
     }
@@ -1356,18 +1363,10 @@ What can I help you explore today?`,
       localStorage.setItem('aiCompanionVoiceEnabled', JSON.stringify(newState));
     }
     
-    // Stop any current speech
-    if (isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    // Stop any current speech when disabling
+    if (!newState && isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
-    }
-    
-    // Test speech when enabling voice
-    if (newState) {
-      console.log('Voice enabled - testing speech');
-      setTimeout(() => {
-        speakMessageWithElevenLabs("Voice enabled! I can now speak my responses to you.");
-      }, 500);
     }
     
     console.log('Voice toggle:', newState ? 'ENABLED' : 'DISABLED');
