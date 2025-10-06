@@ -1,0 +1,63 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:71 AITravelGuru props: Object
+ai-travel-guru.tsx:72 AITravelGuru state: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:185 🎤 Mobile Audio Detection: Object
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ai-travel-agent
+firebase.ts:130 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+6useAuth.ts:13 🔥 Auth state changed: User logged out
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: null
+ai-travel-guru.tsx:1014 🎤 ElevenLabs TTS - Processing: Hey there! I'm Rachel, your AI travel companion, a...
+ai-travel-guru.tsx:1055 📝 Cleaned text for ElevenLabs: Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world! B... Length: 241
+ai-travel-guru.tsx:1075 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1085 🎵 ElevenLabs audio blob size: 204845 bytes, type: audio/mpeg
+ai-travel-guru.tsx:863 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:869 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:912 ❌ Method 1 audio.play() failed: NotAllowedError: play() failed because the user didn't interact with the document first. https://goo.gl/xX8pDD
+ai-travel-guru.tsx:1097 ❌ ElevenLabs error: NotAllowedError: play() failed because the user didn't interact with the document first. https://goo.gl/xX8pDD
+ai-travel-guru.tsx:1098 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:1105 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:1106 Window available: true
+ai-travel-guru.tsx:1107 SpeechSynthesis available: true
+ai-travel-guru.tsx:1108 Speech enabled: true
+blob:https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/f05bc449-5b26-4a32-b02a-9df00ec33ff1:1  Failed to load resource: net::ERR_FILE_NOT_FOUNDUnderstand this error
+ai-travel-guru.tsx:899 ❌ Method 1 failed: Event Error details: MediaError
+ai-travel-guru.tsx:1131 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:1181 📝 Original text: Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world!
+
+...
+ai-travel-guru.tsx:1182 🧹 Cleaned text: Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world! B...
+ai-travel-guru.tsx:1183 📏 Text length - Original: 242 Cleaned: 241
+ai-travel-guru.tsx:1201 Available voices: 22
+ai-travel-guru.tsx:1202 All available voices: Array(22)
+ai-travel-guru.tsx:1308 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:1309 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:1310 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:1311 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:1312 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:1317 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:1339 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:1334 ❌ Speech error: not-allowed
+utterance.onerror @ ai-travel-guru.tsx:1334Understand this error
+ai-travel-guru.tsx:1345 ⚠️ Speech may have failed to start
+ai-travel-guru.tsx:281 🗺️ Location detection started 
+ai-travel-guru.tsx:331 🌐 Trying IP location detection...
+ai-travel-guru.tsx:592 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:594 Speaking AI response: Hey friend! Based on our conversation, here are so...
+ai-travel-guru.tsx:1014 🎤 ElevenLabs TTS - Processing: Hey friend! Based on our conversation, here are so...
+ai-travel-guru.tsx:1055 📝 Cleaned text for ElevenLabs: Hey friend! Based on our conversation, here are some exciting options you can explore further: 1. Lo... Length: 1674
+ai-travel-guru.tsx:1075 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1085 🎵 ElevenLabs audio blob size: 1682748 bytes, type: audio/mpeg
+ai-travel-guru.tsx:863 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:869 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:905 ✅ Audio loaded, duration: 105.168938 seconds
+ai-travel-guru.tsx:910 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1383 🛑 Stopping all speech...
+ai-travel-guru.tsx:1387 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:1402 ✅ All speech stopped
