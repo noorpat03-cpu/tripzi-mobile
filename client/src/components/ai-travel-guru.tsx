@@ -528,17 +528,24 @@ What would you like to discover today?`,
         timestamp: new Date()
       };
     } else {
-      // New guest - ask for name
+      // New guest - ask for name (removed emoji for voice compatibility)
       welcomeMessage = {
         role: 'assistant',
         content: `Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world!
 
-Before we start our adventure together, I'd love to know - what's your name? This way I can make our conversations more personal and friendly! 😊`,
+Before we start our adventure together, I'd love to know - what's your name? This way I can make our conversations more personal and friendly!`,
         timestamp: new Date()
       };
     }
     
     setMessages([welcomeMessage]);
+    
+    // Speak the welcome message if speech is enabled
+    if (speechEnabled) {
+      setTimeout(() => {
+        speakMessageWithElevenLabs(welcomeMessage.content, detectLanguageFromText(welcomeMessage.content));
+      }, 500);
+    }
   };
 
   const chatMutation = useMutation({
@@ -1016,10 +1023,10 @@ Before we start our adventure together, I'd love to know - what's your name? Thi
 
     try {
       // Clean text for better speech quality
+      const emojiRegex = /[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{FE00}-\u{FE0F}]|[\u{1F1E0}-\u{1F1FF}]/gu;
+      
       let cleanedText = text
-        .replace(/[🌟🎉✨🚀🎯✅❌🔥💡🎵🎶🗺️🌍🌎🌏]/g, '')
-        .replace(/[\u2600-\u26FF]/g, '')
-        .replace(/[\uD83D][\uDE00-\uDE4F]/g, '')
+        .replace(emojiRegex, '')
         .replace(/#{1,6}\s*/g, '')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
         .replace(/\*([^*]+)\*/g, '$1')

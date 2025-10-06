@@ -1,0 +1,73 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+7useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+firebase.ts:130 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+top-destinations.tsx:22 Destinations data received: Array(10)
+8useAuth.ts:13 🔥 Auth state changed: User logged out
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: null
+5useAuth.ts:35 Cleaning up auth listener
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:71 AITravelGuru props: Object
+ai-travel-guru.tsx:72 AITravelGuru state: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:185 🎤 Mobile Audio Detection: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+3useAuth.ts:13 🔥 Auth state changed: User logged out
+ai-travel-guru.tsx:281 🗺️ Location detection started 
+ai-travel-guru.tsx:331 🌐 Trying IP location detection...
+ai-travel-guru.tsx:585 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:587 Speaking AI response: Hey friend! Since you're in San Ramon, there's act...
+ai-travel-guru.tsx:1007 🎤 ElevenLabs TTS - Processing: Hey friend! Since you're in San Ramon, there's act...
+ai-travel-guru.tsx:1048 📝 Cleaned text for ElevenLabs: Hey friend! Since you're in San Ramon, there's actually quite a bit to explore around here. Based on... Length: 1334
+ai-travel-guru.tsx:1068 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1078 🎵 ElevenLabs audio blob size: 1266879 bytes, type: audio/mpeg
+ai-travel-guru.tsx:856 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:862 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:898 ✅ Audio loaded, duration: 79.177125 seconds
+ai-travel-guru.tsx:903 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:757 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:773 🎤 Listening started
+ai-travel-guru.tsx:785 🔇 Listening stopped
+ai-travel-guru.tsx:757 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:773 🎤 Listening started
+ai-travel-guru.tsx:785 🔇 Listening stopped
+ai-travel-guru.tsx:1376 🛑 Stopping all speech...
+ai-travel-guru.tsx:1380 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:1395 ✅ All speech stopped
+ai-travel-guru.tsx:757 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:773 🎤 Listening started
+ai-travel-guru.tsx:785 🔇 Listening stopped
+ai-travel-guru.tsx:757 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:773 🎤 Listening started
+ai-travel-guru.tsx:785 🔇 Listening stopped
+ai-travel-guru.tsx:757 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:773 🎤 Listening started
+ai-travel-guru.tsx:585 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:587 Speaking AI response: Hi there! Yes, I can hear you loud and clear! 😊 H...
+ai-travel-guru.tsx:1007 🎤 ElevenLabs TTS - Processing: Hi there! Yes, I can hear you loud and clear! 😊 H...
+ai-travel-guru.tsx:1048 📝 Cleaned text for ElevenLabs: Hi there! Yes, I can hear you loud and clear! � How can I assist you today? Whether you need help wi... Length: 193
+api/elevenlabs/tts:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+ai-travel-guru.tsx:1064 ❌ Rachel voice failed (500), falling back to browser TTS
+ai-travel-guru.tsx:1098 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:1099 Window available: true
+ai-travel-guru.tsx:1100 SpeechSynthesis available: true
+ai-travel-guru.tsx:1101 Speech enabled: true
+ai-travel-guru.tsx:1124 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:1174 📝 Original text: Hi there! Yes, I can hear you loud and clear! 😊 How can I assist you today? Whether you need help w...
+ai-travel-guru.tsx:1175 🧹 Cleaned text: Hi there! Yes, I can hear you loud and clear! � How can I assist you today? Whether you need help wi...
+ai-travel-guru.tsx:1176 📏 Text length - Original: 194 Cleaned: 193
+ai-travel-guru.tsx:1194 Available voices: 22
+ai-travel-guru.tsx:1195 All available voices: Array(22)
+ai-travel-guru.tsx:1301 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:1302 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:1303 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:1304 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:1305 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:1310 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:1332 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:1317 ✅ Speech started successfully
+ai-travel-guru.tsx:1322 ✅ Speech ended
