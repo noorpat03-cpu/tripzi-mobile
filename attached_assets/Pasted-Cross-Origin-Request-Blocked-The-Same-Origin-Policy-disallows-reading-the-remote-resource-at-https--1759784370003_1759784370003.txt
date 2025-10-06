@@ -1,0 +1,81 @@
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+The resource at “<URL>” was blocked because Enhanced Tracking Protection is enabled. 2
+<script> source URI is not allowed in this document: “https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210”. ai-travel-agent:55:34
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 ai-travel-agent
+Cookie warnings 3
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 ai-travel-agent
+Cookie “_ga” has been rejected for invalid domain. ai-travel-agent
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 ai-travel-agent
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 ai-travel-agent
+[vite] connecting... client:495:9
+[vite] connected. client:618:15
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools react-dom.development.js:29895:17
+=== SETTING UP AUTH LISTENER === 2 useAuth.ts:10:13
+AITravelGuru props: 
+Object { forceOpen: true, embedded: true, navigateOnClose: false }
+ai-travel-guru.tsx:71:13
+AITravelGuru state: 
+Object { isOpen: true }
+ai-travel-guru.tsx:72:13
+=== SETTING UP AUTH LISTENER === useAuth.ts:10:13
+🎤 Mobile Audio Detection: 
+Object { browser: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:143.0) Gecko/20100101 Firefox/143.0", isMobile: false, isIOS: false, isInPWA: false, hasWebkit: false, hasStandard: false, speechRecognitionSupported: false, speechRecognitionWorks: false, speechSynthesisSupported: true, requiresInteraction: false, … }
+ai-travel-guru.tsx:185:13
+=== SETTING UP AUTH LISTENER === 2 useAuth.ts:10:13
+=== CHECKING REDIRECT RESULT === firebase.ts:128:13
+Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ai-travel-agent firebase.ts:129:13
+Auth state before getRedirectResult: null firebase.ts:130:13
+=== SETTING UP AUTH LISTENER === useAuth.ts:10:13
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+<script> source URI is not allowed in this document: “https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210”. ai-travel-agent:1:1
+🔥 Auth state changed: User logged out 6 useAuth.ts:13:15
+Redirect result: null firebase.ts:133:13
+No redirect result found firebase.ts:145:15
+Current auth user after check: null firebase.ts:146:15
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 ai-travel-agent
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 ai-travel-agent
+Cookie “_ga” has been rejected for invalid domain. ai-travel-agent
+🎤 ElevenLabs TTS - Processing: Hey there! I'm Rachel, your AI travel companion, a... ai-travel-guru.tsx:1014:13
+📝 Cleaned text for ElevenLabs: Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world! B... Length: 241 ai-travel-guru.tsx:1055:15
+✅ ElevenLabs Rachel voice success! ai-travel-guru.tsx:1075:15
+🎵 ElevenLabs audio blob size: 211532 bytes, type: audio/mpeg ai-travel-guru.tsx:1085:15
+🎯 Attempting audio playback with multiple fallback methods... ai-travel-guru.tsx:863:13
+🔄 Method 1: Standard Audio() element ai-travel-guru.tsx:869:15
+Autoplay is only allowed when approved by the user, the site is activated by the user, or media is muted. ai-travel-guru.tsx:909:15
+❌ Method 1 audio.play() failed: DOMException: The play method is not allowed by the user agent or the platform in the current context, possibly because the user denied permission. ai-travel-guru.tsx:912:19
+❌ ElevenLabs error: DOMException: The play method is not allowed by the user agent or the platform in the current context, possibly because the user denied permission. ai-travel-guru.tsx:1097:15
+⚠️ Falling back to browser TTS ai-travel-guru.tsx:1098:15
+=== FALLBACK SPEECH DEBUG === ai-travel-guru.tsx:1105:13
+Window available: true ai-travel-guru.tsx:1106:13
+SpeechSynthesis available: true ai-travel-guru.tsx:1107:13
+Speech enabled: true ai-travel-guru.tsx:1108:13
+✅ Audio loaded, duration: Infinity seconds ai-travel-guru.tsx:905:19
+Using language for speech: en-US Detected from text: en-US ai-travel-guru.tsx:1131:17
+📝 Original text: Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world!
+
+... ai-travel-guru.tsx:1181:17
+🧹 Cleaned text: Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world! B... ai-travel-guru.tsx:1182:17
+📏 Text length - Original: 242 Cleaned: 241 ai-travel-guru.tsx:1183:17
+Available voices: 5 ai-travel-guru.tsx:1201:17
+All available voices: 
+Array(5) [ "Microsoft David - English (United States) (en-US)", "Microsoft Mark - English (United States) (en-US)", "Microsoft Zira - English (United States) (en-US)", "Microsoft David Desktop - English (United States) (en-US)", "Microsoft Zira Desktop - English (United States) (en-US)" ]
+ai-travel-guru.tsx:1202:17
+Language detected: en-US Language prefix: en ai-travel-guru.tsx:1308:19
+Available Urdu voices: 
+Array []
+ai-travel-guru.tsx:1309:19
+Available Hindi voices: 
+Array []
+ai-travel-guru.tsx:1310:19
+Available Arabic voices: 
+Array []
+ai-travel-guru.tsx:1311:19
+Selected voice: Microsoft Zira - English (United States) Language: en-US ai-travel-guru.tsx:1312:19
+Voice set to: Microsoft Zira - English (United States) for language: en-US ai-travel-guru.tsx:1317:21
+🔊 Starting speech synthesis... ai-travel-guru.tsx:1339:17
+✅ Speech started successfully ai-travel-guru.tsx:1324:19
+
+​
+
