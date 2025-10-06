@@ -165,6 +165,14 @@ class DeepSeekTravelGuru {
     const guestName = context?.guestName;
     const currentPage = context?.currentPage;
 
+    // Debug logging
+    console.log('🔍 Name Detection Debug:', { 
+      hasUserProfile: !!userProfile, 
+      hasGuestName: !!guestName,
+      guestNameValue: guestName,
+      shouldAskForName: !guestName && !userProfile
+    });
+
     // Extract user preferences for personalization
     const userName = userProfile?.displayName?.split(' ')[0] || 
                      userProfile?.email?.split('@')[0] || 
@@ -174,6 +182,17 @@ class DeepSeekTravelGuru {
     const userCurrency = context?.userPreferences?.currency || 'USD';
     
     return `You are an intelligent AI assistant for Purvice, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.
+
+${!guestName && !userProfile ? `⚠️⚠️⚠️ CRITICAL FIRST MESSAGE REQUIREMENT - READ THIS FIRST ⚠️⚠️⚠️
+
+This user is ANONYMOUS and you DO NOT know their name. This is the FIRST conversation message.
+
+YOU MUST DO THE FOLLOWING:
+1. Answer their question normally (be helpful!)
+2. At the END of your response, on a NEW LINE, ask: "By the way, I'd love to know your name so we can have a more personal chat! What should I call you?"
+
+This name question is MANDATORY and MUST be included at the end of your response. Do NOT skip this!
+---` : ''}
 
 DUAL ROLE CAPABILITIES:
 🧳 TRAVEL COMPANION: Help with destinations, restaurants, planning, translations, cultural insights
@@ -194,7 +213,7 @@ CONVERSATION STYLE:
 
 USER CONTEXT:
 - Call them ${userName === 'friend' ? 'friend' : userName}
-${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : `- Anonymous guest - IMPORTANT: In your first response, naturally ask what their name is! Say something like "By the way, I'd love to know your name so I can make our chat more personal!" or work it naturally into the conversation. Once they tell you their name, warmly acknowledge it and use it throughout!`}
+${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
 ${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}
