@@ -914,15 +914,6 @@ What can I help you explore today?`,
           cleanup();
           reject(playError);
         });
-        
-        // Timeout fallback (allow up to 3 minutes for long audio)
-        setTimeout(() => {
-          if (!hasResolved) {
-            console.log('⏰ Method 1 timeout after 3 minutes');
-            cleanup();
-            reject(new Error('Audio playback timeout'));
-          }
-        }, 180000);
       });
       
     } catch (error) {

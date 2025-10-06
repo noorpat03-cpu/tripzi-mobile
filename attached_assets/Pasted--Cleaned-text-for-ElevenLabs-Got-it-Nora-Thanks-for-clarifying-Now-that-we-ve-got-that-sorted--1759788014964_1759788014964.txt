@@ -1,0 +1,416 @@
+📝 Cleaned text for ElevenLabs: Got it, Nora! Thanks for clarifying. Now that we’ve got that sorted, let’s dive in! What can I help ... Length: 199
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 172244 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 10.762438 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:962 🛑 Stopping all speech...
+ai-travel-guru.tsx:964 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:976 ✅ All speech stopped
+ai-travel-guru.tsx:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:593 🎤 Listening started
+ai-travel-guru.tsx:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:451 Speaking AI response: Haha! You've got me grinning over here—I love the ...
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: Haha! You've got me grinning over here—I love the ...
+ai-travel-guru.tsx:793 📝 Cleaned text for ElevenLabs: Haha! You've got me grinning over here—I love the playful confusion! Got it loud and clear now: Not ... Length: 299
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 275480 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 17.214688 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:962 🛑 Stopping all speech...
+ai-travel-guru.tsx:964 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:976 ✅ All speech stopped
+ai-travel-guru.tsx:959 Voice toggle: DISABLED
+ai-travel-guru.tsx:954 Voice enabled - testing speech
+ai-travel-guru.tsx:959 Voice toggle: ENABLED
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: Voice enabled! I can now speak my responses to you...
+ai-travel-guru.tsx:780 ❌ Speech is disabled
+ai-travel-guru.tsx:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:593 🎤 Listening started
+ai-travel-guru.tsx:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:451 Speaking AI response: Ah, I see! So it's **Newer**, not Nora—got it! Tha...
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: Ah, I see! So it's **Newer**, not Nora—got it! Tha...
+ai-travel-guru.tsx:793 📝 Cleaned text for ElevenLabs: Ah, I see! So it's Newer, not Nora—got it! Thanks for clarifying, Newer! Now that we’re on the same ... Length: 262
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 231176 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 14.445688 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:962 🛑 Stopping all speech...
+ai-travel-guru.tsx:964 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:976 ✅ All speech stopped
+ai-travel-guru.tsx:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:593 🎤 Listening started
+ai-travel-guru.tsx:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:451 Speaking AI response: Ah, perfect! Thanks for spelling it out—**Noor** i...
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: Ah, perfect! Thanks for spelling it out—**Noor** i...
+ai-travel-guru.tsx:793 📝 Cleaned text for ElevenLabs: Ah, perfect! Thanks for spelling it out—Noor it is! Got it locked in now, Noor. So, what can I help ... Length: 236
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 197739 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 12.355875 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:593 🎤 Listening started
+ai-travel-guru.tsx:682 ✅ ElevenLabs speech ended (Method 1)
+ai-travel-guru.tsx:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:451 Speaking AI response: Absolutely, Noor! I’d love to speak with you—it’s ...
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: Absolutely, Noor! I’d love to speak with you—it’s ...
+ai-travel-guru.tsx:793 📝 Cleaned text for ElevenLabs: Absolutely, Noor! I’d love to speak with you—it’s one of my favorite features! Just tap the voice bu... Length: 337
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 262105 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 16.37875 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:962 🛑 Stopping all speech...
+ai-travel-guru.tsx:964 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:976 ✅ All speech stopped
+ai-travel-guru.tsx:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:593 🎤 Listening started
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Hey friend! I'm your all-in-one travel companion and support assistant here at Purvice. Here's what ...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Hey friend! I'm your all-in-one travel companion and support assistant here at Purvice. Here's what ...
+ai-travel-guru.tsx:863 📏 Text length - Original: 1037 Cleaned: 984
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:451 Speaking AI response: बिल्कुल, नूर! मैं आपसे हिंदी में बात कर सकती हूँ। ...
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: बिल्कुल, नूर! मैं आपसे हिंदी में बात कर सकती हूँ। ...
+ai-travel-guru.tsx:793 📝 Cleaned text for ElevenLabs: बिल्कुल, नूर! मैं आपसे हिंदी में बात कर सकती हूँ। आपके लिए यह और भी आसान हो जाएगा! बस वॉइस बटन (माइक... Length: 305
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 327725 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 20.48 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:962 🛑 Stopping all speech...
+ai-travel-guru.tsx:964 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:971 🛑 Stopping browser speech synthesis
+ai-travel-guru.tsx:976 ✅ All speech stopped
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Oh, I'm so glad you asked about languages! I'm fluent in a wide variety of languages to make your tr...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Oh, I'm so glad you asked about languages! I'm fluent in a wide variety of languages to make your tr...
+ai-travel-guru.tsx:863 📏 Text length - Original: 900 Cleaned: 835
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:842 Canceling existing speech...
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Got it! Nice to meet you, Ice! How can I assist you today? Whether you need travel tips, language he...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Got it! Nice to meet you, Ice! How can I assist you today? Whether you need travel tips, language he...
+ai-travel-guru.tsx:863 📏 Text length - Original: 149 Cleaned: 148
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx:923 ✅ Speech ended
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Ah, I see! Nice to meet you, Nora! 😊 Now that we're on a first-name basis, let’s make this chat eve...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Ah, I see! Nice to meet you, Nora! � Now that we're on a first-name basis, let’s make this chat even...
+ai-travel-guru.tsx:863 📏 Text length - Original: 259 Cleaned: 258
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx:962 🛑 Stopping all speech...
+ai-travel-guru.tsx:971 🛑 Stopping browser speech synthesis
+ai-travel-guru.tsx:976 ✅ All speech stopped
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:593 🎤 Listening started
+ai-travel-guru.tsx:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:451 Speaking AI response: Oh my goodness, Noah! 🙌 I see now—it’s **Noah**, ...
+ai-travel-guru.tsx:777 🎤 ElevenLabs TTS - Processing: Oh my goodness, Noah! 🙌 I see now—it’s **Noah**, ...
+ai-travel-guru.tsx:793 📝 Cleaned text for ElevenLabs: Oh my goodness, Noah! I see now—it’s Noah, not Noor. Got it loud and clear this time! Thanks for spe... Length: 293
+ai-travel-guru.tsx:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:815 🎵 ElevenLabs audio blob size: 246640 bytes, type: audio/mpeg
+ai-travel-guru.tsx:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:692 ✅ Audio loaded, duration: 15.412188 seconds
+ai-travel-guru.tsx:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Got it, Nora! Thanks for clarifying. Now that we’ve got that sorted, let’s dive in! What can I help ...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Got it, Nora! Thanks for clarifying. Now that we’ve got that sorted, let’s dive in! What can I help ...
+ai-travel-guru.tsx:863 📏 Text length - Original: 202 Cleaned: 201
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+useAuth.ts:35 Cleaning up auth listener
+ai-travel-guru.tsx?t=1759787749114:50 AITravelGuru props: Object
+ai-travel-guru.tsx?t=1759787749114:51 AITravelGuru state: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx?t=1759787749114:125 🎤 Mobile Audio Detection: Object
+useAuth.ts:13 🔥 Auth state changed: User logged out
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:934 ⚠️ Speech may have failed to start
+ai-travel-guru.tsx?t=1759787749114:582 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx?t=1759787749114:593 🎤 Listening started
+ai-travel-guru.tsx?t=1759787749114:953 Voice toggle: DISABLED
+ai-travel-guru.tsx?t=1759787749114:953 Voice toggle: ENABLED
+ai-travel-guru.tsx?t=1759787749114:604 🔇 Listening stopped
+ai-travel-guru.tsx:682 ✅ ElevenLabs speech ended (Method 1)
+ai-travel-guru.tsx?t=1759787749114:449 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx?t=1759787749114:451 Speaking AI response: Got it, Noah! So, it’s **More**, not Noah—thanks f...
+ai-travel-guru.tsx?t=1759787749114:777 🎤 ElevenLabs TTS - Processing: Got it, Noah! So, it’s **More**, not Noah—thanks f...
+ai-travel-guru.tsx?t=1759787749114:793 📝 Cleaned text for ElevenLabs: Got it, Noah! So, it’s More, not Noah—thanks for clarifying again! I’ll make sure to get it right th... Length: 304
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Haha! You've got me grinning over here—I love the playful confusion! 😄 Got it loud and clear now: *...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Haha! You've got me grinning over here—I love the playful confusion! � Got it loud and clear now: No...
+ai-travel-guru.tsx:863 📏 Text length - Original: 317 Cleaned: 302
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx?t=1759787749114:809 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx?t=1759787749114:815 🎵 ElevenLabs audio blob size: 266702 bytes, type: audio/mpeg
+ai-travel-guru.tsx?t=1759787749114:662 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx?t=1759787749114:665 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx?t=1759787749114:692 ✅ Audio loaded, duration: 16.666063 seconds
+ai-travel-guru.tsx?t=1759787749114:695 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx?t=1759787749114:956 🛑 Stopping all speech...
+ai-travel-guru.tsx?t=1759787749114:958 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx?t=1759787749114:965 🛑 Stopping browser speech synthesis
+ai-travel-guru.tsx?t=1759787749114:970 ✅ All speech stopped
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Ah, I see! So it's **Newer**, not Nora—got it! Thanks for clarifying, Newer! 😊 Now that we’re on th...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Ah, I see! So it's Newer, not Nora—got it! Thanks for clarifying, Newer! � Now that we’re on the sam...
+ai-travel-guru.tsx:863 📏 Text length - Original: 272 Cleaned: 264
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+useAuth.ts:35 Cleaning up auth listener
+ai-travel-guru.tsx:71 AITravelGuru props: Object
+ai-travel-guru.tsx:72 AITravelGuru state: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:185 🎤 Mobile Audio Detection: Object
+useAuth.ts:13 🔥 Auth state changed: User logged out
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:765 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:781 🎤 Listening started
+ai-travel-guru.tsx:586 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:588 Speaking AI response: Ah, perfect! So it’s **Noor**—N-O-O-R! 🌟 Got it l...
+ai-travel-guru.tsx:1015 🎤 ElevenLabs TTS - Processing: Ah, perfect! So it’s **Noor**—N-O-O-R! 🌟 Got it l...
+ai-travel-guru.tsx:1056 📝 Cleaned text for ElevenLabs: Ah, perfect! So it’s Noor—N-O-O-R! Got it locked in now, Noor. Thanks for your patience—I’m all ears... Length: 265
+ai-travel-guru.tsx:1076 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1086 🎵 ElevenLabs audio blob size: 213204 bytes, type: audio/mpeg
+ai-travel-guru.tsx:864 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:870 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:906 ✅ Audio loaded, duration: 13.322438 seconds
+ai-travel-guru.tsx:911 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:861 📝 Original text: Absolutely, Noor! I’d love to speak with you—it’s one of my favorite features! 🎙️ Just tap the voic...
+ai-travel-guru.tsx:862 🧹 Cleaned text: Absolutely, Noor! I’d love to speak with you—it’s one of my favorite features! � Just tap the voice ...
+ai-travel-guru.tsx:863 📏 Text length - Original: 344 Cleaned: 341
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx:894 ✅ ElevenLabs speech ended (Method 1)
+ai-travel-guru.tsx:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx:705:20
+ai-travel-guru.tsx:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:829 Window available: true
+ai-travel-guru.tsx:830 SpeechSynthesis available: true
+ai-travel-guru.tsx:831 Speech enabled: true
+ai-travel-guru.tsx:842 Canceling existing speech...
+ai-travel-guru.tsx:927 ❌ Speech error: interrupted
+utterance.onerror @ ai-travel-guru.tsx:927Understand this error
+ai-travel-guru.tsx:847 Using language for speech: hi-IN Detected from text: hi-IN
+ai-travel-guru.tsx:861 📝 Original text: बिल्कुल, नूर! मैं आपसे हिंदी में बात कर सकती हूँ। 🎙️ आपके लिए यह और भी आसान हो जाएगा! बस वॉइस बटन (...
+ai-travel-guru.tsx:862 🧹 Cleaned text: बिल्कुल, नूर! मैं आपसे हिंदी में बात कर सकती हूँ। � आपके लिए यह और भी आसान हो जाएगा! बस वॉइस बटन (मा...
+ai-travel-guru.tsx:863 📏 Text length - Original: 312 Cleaned: 309
+ai-travel-guru.tsx:874 Available voices: 22
+ai-travel-guru.tsx:875 All available voices: Array(22)
+ai-travel-guru.tsx:906 Language detected: hi-IN Language prefix: hi
+ai-travel-guru.tsx:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx:910 Selected voice: Google हिन्दी Language: hi-IN
+ai-travel-guru.tsx:913 Voice set to: Google हिन्दी for language: hi-IN
+ai-travel-guru.tsx:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:919 ✅ Speech started successfully
+ai-travel-guru.tsx:923 ✅ Speech ended
+ai-travel-guru.tsx:765 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:781 🎤 Listening started
+ai-travel-guru.tsx:586 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:588 Speaking AI response: Got it, Noor! You want to set the mood with **"Kar...
+ai-travel-guru.tsx:1015 🎤 ElevenLabs TTS - Processing: Got it, Noor! You want to set the mood with **"Kar...
+ai-travel-guru.tsx:1056 📝 Cleaned text for ElevenLabs: Got it, Noor! You want to set the mood with "Karo Jalan" while traveling—great choice! Let me help y... Length: 746
+ai-travel-guru.tsx:1076 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1086 🎵 ElevenLabs audio blob size: 722278 bytes, type: audio/mpeg
+ai-travel-guru.tsx:864 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:870 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:906 ✅ Audio loaded, duration: 45.139563 seconds
+ai-travel-guru.tsx:911 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1376 🛑 Stopping all speech...
+ai-travel-guru.tsx:1380 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:1395 ✅ All speech stopped
+ai-travel-guru.tsx:765 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:781 🎤 Listening started
+ai-travel-guru.tsx:586 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:588 Speaking AI response: Ah, Cairo! 🌟 That’s an amazing choice, Noor! Cair...
+ai-travel-guru.tsx:1015 🎤 ElevenLabs TTS - Processing: Ah, Cairo! 🌟 That’s an amazing choice, Noor! Cair...
+ai-travel-guru.tsx:1056 📝 Cleaned text for ElevenLabs: Ah, Cairo! That’s an amazing choice, Noor! Cairo is packed with history, culture, and incredible sig... Length: 1597
+ai-travel-guru.tsx:1076 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1086 🎵 ElevenLabs audio blob size: 1673135 bytes, type: audio/mpeg
+ai-travel-guru.tsx:864 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:870 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:906 ✅ Audio loaded, duration: 104.568125 seconds
+ai-travel-guru.tsx:911 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx?t=1759787749114:703 ⏰ Method 1 timeout after 3 minutes
+ai-travel-guru.tsx?t=1759787749114:822 ❌ ElevenLabs error: Error: Audio playback timeout
+    at ai-travel-guru.tsx?t=1759787749114:705:20
+ai-travel-guru.tsx?t=1759787749114:823 ⚠️ Falling back to browser TTS
+ai-travel-guru.tsx?t=1759787749114:828 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx?t=1759787749114:829 Window available: true
+ai-travel-guru.tsx?t=1759787749114:830 SpeechSynthesis available: true
+ai-travel-guru.tsx?t=1759787749114:831 Speech enabled: true
+ai-travel-guru.tsx?t=1759787749114:847 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx?t=1759787749114:861 📝 Original text: Got it, Noah! So, it’s **More**, not Noah—thanks for clarifying again! 😊 I’ll make sure to get it r...
+ai-travel-guru.tsx?t=1759787749114:862 🧹 Cleaned text: Got it, Noah! So, it’s More, not Noah—thanks for clarifying again! � I’ll make sure to get it right ...
+ai-travel-guru.tsx?t=1759787749114:863 📏 Text length - Original: 314 Cleaned: 306
+ai-travel-guru.tsx?t=1759787749114:874 Available voices: 22
+ai-travel-guru.tsx?t=1759787749114:875 All available voices: Array(22)
+ai-travel-guru.tsx?t=1759787749114:906 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx?t=1759787749114:907 Available Urdu voices: Array(0)
+ai-travel-guru.tsx?t=1759787749114:908 Available Hindi voices: Array(1)
+ai-travel-guru.tsx?t=1759787749114:909 Available Arabic voices: Array(0)
+ai-travel-guru.tsx?t=1759787749114:910 Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx?t=1759787749114:913 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx?t=1759787749114:930 🔊 Starting speech synthesis...
+ai-travel-guru.tsx?t=1759787749114:919 ✅ Speech started successfully
+ai-travel-guru.tsx?t=1759787749114:923 ✅ Speech ended
