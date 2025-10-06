@@ -110,90 +110,20 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   });
   
   // Voice selection state and options
-  const [selectedVoice, setSelectedVoice] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('aiCompanionVoice') || 'adam';
-    }
-    return 'adam';
-  });
+  // Default voice: Rachel (ElevenLabs) - calm, soothing female voice
+  // Available ElevenLabs voices for future updates:
+  // - 'pNInz6obpgDQGcFmaJgB' = Adam (Warm male)
+  // - 'EXAVITQu4vr4xnSDxMaL' = Bella (Professional female)
+  // - '21m00Tcm4TlvDq8ikWAM' = Rachel (Calm female) ← CURRENT DEFAULT
+  // - 'TxGEqnHWrfWFTfGW9XjX' = Josh (Professional male)
+  // - 'yoZ06aMxZJJ28mfd3POQ' = Sam (Energetic male)
+  const DEFAULT_VOICE_ID = '21m00Tcm4TlvDq8ikWAM'; // Rachel
 
-  // Voice preview function
-  const previewVoice = async (voice: any) => {
-    console.log(`🔊 VOICE PREVIEW CLICKED: ${voice.name}`);
-    console.log('🔊 Browser audio check:', {
-      audioSupported: typeof Audio !== 'undefined',
-      speechSynthesis: typeof speechSynthesis !== 'undefined',
-      userInteraction: true // This is a button click
-    });
-    
-    // Test browser audio capability first
-    try {
-      const testAudio = new Audio();
-      testAudio.volume = 0.5;
-      console.log('🔊 Audio element created successfully, volume set to:', testAudio.volume);
-    } catch (e) {
-      console.error('❌ Audio element creation failed:', e);
-    }
-    
-    const previewText = "Hello! This is how I sound. I'm your travel companion, ready to help you explore amazing destinations!";
-    
-    if (voice.type === 'browser') {
-      console.log(`🔊 Testing browser voice: ${voice.name}`);
-      // Preview browser voice using enhanced browser TTS
-      speakMessageFallback(previewText, 'en-US');
-    } else {
-      // Preview ElevenLabs voice
-      try {
-        console.log(`🎤 Previewing ElevenLabs voice: ${voice.name}`);
-        
-        const response = await fetch('/api/elevenlabs/tts', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            text: previewText,
-            voice_id: voice.voiceId,
-            model_id: 'eleven_turbo_v2'
-          }),
-        });
-        
-        if (response.ok) {
-          const audioBlob = await response.blob();
-          console.log(`🔊 Got audio blob for ${voice.name}:`, audioBlob.size, 'bytes');
-          await tryPlayAudioWithFallbacks(audioBlob, previewText, 'en-US');
-          console.log(`✅ ${voice.name} preview played successfully`);
-        } else {
-          console.log(`❌ ${voice.name} preview failed, using browser fallback`);
-          speakMessageFallback(previewText, 'en-US');
-        }
-      } catch (error) {
-        console.log(`❌ ${voice.name} preview error:`, error);
-        speakMessageFallback(previewText, 'en-US');
-      }
-    }
-  };
 
-  const voiceOptions = [
-    { id: 'adam', name: 'Adam (ElevenLabs)', type: 'elevenlabs', voiceId: 'pNInz6obpgDQGcFmaJgB', description: 'Warm, friendly male voice' },
-    { id: 'bella', name: 'Bella (ElevenLabs)', type: 'elevenlabs', voiceId: 'EXAVITQu4vr4xnSDxMaL', description: 'Clear, professional female voice' },
-    { id: 'rachel', name: 'Rachel (ElevenLabs)', type: 'elevenlabs', voiceId: '21m00Tcm4TlvDq8ikWAM', description: 'Calm, soothing female voice' },
-    { id: 'josh', name: 'Josh (ElevenLabs)', type: 'elevenlabs', voiceId: 'TxGEqnHWrfWFTfGW9XjX', description: 'Professional male voice' },
-    { id: 'sam', name: 'Sam (ElevenLabs)', type: 'elevenlabs', voiceId: 'yoZ06aMxZJJ28mfd3POQ', description: 'Energetic male voice' },
-    { id: 'browser-female', name: 'Zira (Browser)', type: 'browser', voiceId: 'Microsoft Zira - English (United States)', description: 'System female voice' },
-    { id: 'browser-male', name: 'David (Browser)', type: 'browser', voiceId: 'Microsoft David - English (United States)', description: 'System male voice' }
-  ];
 
-  // Track current audio and last spoken text for dynamic switching
-  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+  // Track last spoken text for replay functionality
   const [lastSpokenText, setLastSpokenText] = useState<string>('');
 
-  // Save voice preference when changed
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('aiCompanionVoice', selectedVoice);
-    }
-  }, [selectedVoice]);
   const [locationRetrying, setLocationRetrying] = useState(false);
   const [locationProgress, setLocationProgress] = useState(0);
   const [showLocationRetry, setShowLocationRetry] = useState(false);
@@ -879,9 +809,6 @@ What's on your travel mind today? Where are you headed or what would you like to
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       
-      // Track this audio instance for potential voice switching
-      setCurrentAudio(audio);
-      
       // Set additional properties for better compatibility
       audio.preload = 'auto';
       audio.crossOrigin = 'anonymous';
@@ -899,7 +826,6 @@ What's on your travel mind today? Where are you headed or what would you like to
         
         audio.onended = () => {
           console.log('✅ ElevenLabs speech ended (Method 1)');
-          setCurrentAudio(null); // Clear tracked audio when finished
           cleanup();
           resolve();
         };
@@ -1063,53 +989,25 @@ What's on your travel mind today? Where are you headed or what would you like to
 
       console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
 
-      // Get selected voice configuration
-      const selectedVoiceConfig = voiceOptions.find(v => v.id === selectedVoice);
+      // Use Rachel voice (ElevenLabs) with browser fallback
+      const response = await fetch('/api/elevenlabs/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: cleanedText,
+          voice_id: DEFAULT_VOICE_ID,
+          model_id: 'eleven_turbo_v2'
+        }),
+      });
       
-      if (!selectedVoiceConfig) {
-        console.log('❌ Selected voice not found, falling back to browser TTS');
+      if (!response.ok) {
+        console.log(`❌ Rachel voice failed (${response.status}), falling back to browser TTS`);
         return speakMessageFallback(text, detectedLanguage);
       }
 
-      // Handle different voice types
-      if (selectedVoiceConfig.type === 'browser') {
-        console.log(`🔊 Using browser voice: ${selectedVoiceConfig.name}`);
-        return speakMessageFallback(text, detectedLanguage);
-      }
-
-      // Use ElevenLabs for premium voices
-      let response: Response | null = null;
-      
-      try {
-        console.log(`🎤 Using selected ElevenLabs voice: ${selectedVoiceConfig.name} (${selectedVoiceConfig.voiceId})`);
-        
-        response = await fetch('/api/elevenlabs/tts', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            text: cleanedText,
-            voice_id: selectedVoiceConfig.voiceId,
-            model_id: 'eleven_turbo_v2' // Faster, more reliable model
-          }),
-        });
-        
-        if (response.ok) {
-          console.log(`✅ ElevenLabs success with ${selectedVoiceConfig.name}!`);
-        } else {
-          console.log(`❌ ${selectedVoiceConfig.name} failed:`, response.status);
-          response = null;
-        }
-      } catch (voiceError) {
-        console.log(`❌ ${selectedVoiceConfig.name} error:`, voiceError);
-        response = null;
-      }
-
-      if (!response || !response.ok) {
-        console.log('⚠️ All ElevenLabs voices failed, falling back to browser TTS');
-        return speakMessageFallback(text, detectedLanguage);
-      }
+      console.log(`✅ ElevenLabs Rachel voice success!`);
 
       const audioBlob = await response.blob();
       
@@ -1563,52 +1461,6 @@ What's on your travel mind today? Where are you headed or what would you like to
             >
               {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
             </Button>
-
-            {/* Voice Selector */}
-            {speechEnabled && (
-              <Select value={selectedVoice} onValueChange={setSelectedVoice}>
-                <SelectTrigger className="h-7 w-auto min-w-[100px] text-xs border-gray-600 bg-netflix-gray/50 text-gray-300">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-netflix-black border-gray-600">
-                  {voiceOptions.map((voice) => (
-                    <SelectItem 
-                      key={voice.id} 
-                      value={voice.id}
-                      className="text-xs text-gray-300 hover:bg-gray-700 focus:bg-gray-700"
-                    >
-                      <div className="flex items-center justify-between w-full">
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{voice.name}</span>
-                            {voice.type === 'elevenlabs' && (
-                              <span className="bg-gray-700 text-purple-300 text-xs px-1 py-0.5 rounded text-[10px] font-medium">
-                                AI
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-xs text-gray-400">{voice.description}</span>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            previewVoice(voice);
-                          }}
-                          className="h-6 w-6 p-0 ml-2 text-blue-400 hover:text-blue-300 hover:bg-blue-900/30"
-                          data-testid={`button-preview-${voice.id}`}
-                          title={`Preview ${voice.name} voice`}
-                        >
-                          <Volume2 className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
 
             <Button
               size="sm"
