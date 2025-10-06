@@ -496,18 +496,47 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       if (user?.email) {
         return user.email.split('@')[0];
       }
-      return 'friend';
+      return null;
     };
 
-    const welcomeMessage: Message = {
-      role: 'assistant',
-      content: `Hey there! I'm your travel companion and I'm excited to help you explore! ${isAuthenticated && user ? `Great to see you again, ${getFirstName()}!` : ''}
+    // Check for guest name in localStorage
+    const guestName = localStorage.getItem('aiCompanionGuestName');
+    const firstName = getFirstName();
+
+    let welcomeMessage: Message;
+
+    if (isAuthenticated && user) {
+      // Authenticated user - personalized greeting
+      welcomeMessage = {
+        role: 'assistant',
+        content: `Hey there, ${firstName}! I'm your travel companion and I'm excited to help you explore!
 
 I'm here to chat about travel, share recommendations, and help you discover amazing places. Whether you're looking for restaurants, attractions, or just want to know what's happening around you - I've got you covered!
 
 What's on your travel mind today? Where are you headed or what would you like to explore?`,
-      timestamp: new Date()
-    };
+        timestamp: new Date()
+      };
+    } else if (guestName) {
+      // Guest with saved name - personalized greeting
+      welcomeMessage = {
+        role: 'assistant',
+        content: `Welcome back, ${guestName}! I'm your travel companion and I'm here to help you explore!
+
+Whether you're looking for restaurants, attractions, or travel tips - I've got you covered!
+
+What would you like to discover today?`,
+        timestamp: new Date()
+      };
+    } else {
+      // New guest - ask for name
+      welcomeMessage = {
+        role: 'assistant',
+        content: `Hey there! I'm Rachel, your AI travel companion, and I'm so excited to help you explore the world!
+
+Before we start our adventure together, I'd love to know - what's your name? This way I can make our conversations more personal and friendly! 😊`,
+        timestamp: new Date()
+      };
+    }
     
     setMessages([welcomeMessage]);
   };
@@ -578,6 +607,25 @@ What's on your travel mind today? Where are you headed or what would you like to
   const sendMessage = (messageText: string) => {
     if (!messageText.trim()) return;
 
+    // Detect and store guest name for non-authenticated users
+    if (!isAuthenticated && !localStorage.getItem('aiCompanionGuestName')) {
+      const namePatterns = [
+        /^(?:i'm|i am|my name is|call me|it's|this is)\s+([a-zA-Z]{2,20})$/i,
+        /^([a-zA-Z]{2,20})$/,
+        /(?:i'm|i am|my name is|call me|it's|this is)\s+([a-zA-Z]{2,20})/i
+      ];
+      
+      for (const pattern of namePatterns) {
+        const match = messageText.trim().match(pattern);
+        if (match && match[1]) {
+          const detectedName = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+          console.log('🎯 Detected guest name:', detectedName);
+          localStorage.setItem('aiCompanionGuestName', detectedName);
+          break;
+        }
+      }
+    }
+
     const userMessage: Message = {
       role: 'user',
       content: messageText,
@@ -593,6 +641,7 @@ What's on your travel mind today? Where are you headed or what would you like to
       context: {
         location: userLocation,
         userProfile: isAuthenticated ? user : null,
+        guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
         currentPage: window.location.pathname,
         conversationHistory: messages.slice(-8) // Send more context for better personalization
       }

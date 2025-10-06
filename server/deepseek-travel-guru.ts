@@ -162,10 +162,14 @@ class DeepSeekTravelGuru {
   private getSystemPrompt(context?: any): string {
     const location = context?.location;
     const userProfile = context?.userProfile;
+    const guestName = context?.guestName;
     const currentPage = context?.currentPage;
 
     // Extract user preferences for personalization
-    const userName = userProfile?.displayName?.split(' ')[0] || userProfile?.email?.split('@')[0] || 'traveler';
+    const userName = userProfile?.displayName?.split(' ')[0] || 
+                     userProfile?.email?.split('@')[0] || 
+                     guestName || 
+                     'friend';
     const userLanguage = context?.userPreferences?.language || context?.detectedLanguage || 'English';
     const userCurrency = context?.userPreferences?.currency || 'USD';
     
@@ -189,7 +193,8 @@ CONVERSATION STYLE:
 - When users mention voice/speaking, encourage them to use the voice features available
 
 USER CONTEXT:
-- Call them ${userName === 'traveler' ? 'friend' : userName}
+- Call them ${userName === 'friend' ? 'friend' : userName}
+${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : '- Anonymous guest (if they introduce themselves, warmly acknowledge their name!)'}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
 ${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}
@@ -446,89 +451,6 @@ Remember: You're their intelligent travel companion AND helpful support expert w
         locationRelevant: false
       };
     }
-  }
-
-  private generateUserInsights(history: any[], context: any): string {
-    if (history.length < 2) return 'New conversation - learning user preferences';
-    
-    const userMessages = history.filter(m => m.role === 'user').map(m => m.content.toLowerCase());
-    let insights = [];
-    
-    // Analyze travel interests
-    if (userMessages.some(m => m.includes('restaurant') || m.includes('food') || m.includes('eat'))) {
-      insights.push('Shows strong interest in dining experiences');
-    }
-    if (userMessages.some(m => m.includes('budget') || m.includes('cheap') || m.includes('expensive'))) {
-      insights.push('Budget-conscious traveler');
-    }
-    if (userMessages.some(m => m.includes('culture') || m.includes('museum') || m.includes('history'))) {
-      insights.push('Interested in cultural experiences');
-    }
-    if (userMessages.some(m => m.includes('nature') || m.includes('hike') || m.includes('outdoor'))) {
-      insights.push('Enjoys outdoor activities');
-    }
-    if (userMessages.some(m => m.includes('translate') || m.includes('language'))) {
-      insights.push('Needs language assistance');
-    }
-    
-    // Analyze communication patterns
-    const avgMessageLength = userMessages.reduce((sum, m) => sum + m.length, 0) / userMessages.length;
-    if (avgMessageLength > 100) {
-      insights.push('Provides detailed context in queries');
-    } else {
-      insights.push('Prefers concise interactions');
-    }
-    
-    return insights.length > 0 ? `User patterns: ${insights.join(', ')}` : 'Learning user preferences';
-  }
-
-  private detectConversationTone(history: any[]): string {
-    const recentMessages = history.slice(-6).filter(m => m.role === 'user');
-    if (recentMessages.length === 0) return 'neutral';
-    
-    const text = recentMessages.map(m => m.content.toLowerCase()).join(' ');
-    
-    if (text.includes('urgent') || text.includes('quickly') || text.includes('asap')) {
-      return 'urgent';
-    }
-    if (text.includes('please') || text.includes('thank') || text.includes('appreciate')) {
-      return 'polite';
-    }
-    if (text.includes('?') && text.split('?').length > 3) {
-      return 'inquisitive';
-    }
-    if (text.includes('help') || text.includes('confused') || text.includes('lost')) {
-      return 'seeking_help';
-    }
-    
-    return 'casual';
-  }
-
-  private generateContextualSuggestions(context: any, response: string): string[] {
-    const suggestions = [];
-    
-    if (context?.location) {
-      suggestions.push(`Find restaurants in ${context.location.city}`);
-      suggestions.push(`What to see in ${context.location.city}`);
-      suggestions.push(`Local phrases for ${context.location.country}`);
-    }
-    
-    if (response.toLowerCase().includes('restaurant')) {
-      suggestions.push('Show me more dining options');
-      suggestions.push('What about local street food?');
-    }
-    
-    if (response.toLowerCase().includes('attraction') || response.toLowerCase().includes('visit')) {
-      suggestions.push('Plan a day itinerary');
-      suggestions.push('How do I get there?');
-    }
-    
-    if (response.toLowerCase().includes('translate') || response.toLowerCase().includes('language')) {
-      suggestions.push('Teach me basic phrases');
-      suggestions.push('Cultural etiquette tips');
-    }
-    
-    return suggestions.slice(0, 3);
   }
 
   async updateLocation(location: any): Promise<void> {
