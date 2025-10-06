@@ -552,6 +552,7 @@ What can I help you explore today?`,
             ...context,
             location: userLocation,
             userProfile: isAuthenticated ? user : null,
+            guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
             currentPage: window.location.pathname
           }
         })

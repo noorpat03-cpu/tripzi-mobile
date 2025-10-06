@@ -1,0 +1,33 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:71 AITravelGuru props: Object
+ai-travel-guru.tsx:72 AITravelGuru state: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:185 🎤 Mobile Audio Detection: Object
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ai-travel-agent
+firebase.ts:130 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+6useAuth.ts:13 🔥 Auth state changed: User logged out
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: null
+ai-travel-guru.tsx:281 🗺️ Location detection started 
+ai-travel-guru.tsx:331 🌐 Trying IP location detection...
+ai-travel-guru.tsx:757 🎤 Attempting to start voice recognition...
+ai-travel-guru.tsx:773 🎤 Listening started
+ai-travel-guru.tsx:585 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:587 Speaking AI response: Hey friend! San Ramon has a lot of cool things to ...
+ai-travel-guru.tsx:1007 🎤 ElevenLabs TTS - Processing: Hey friend! San Ramon has a lot of cool things to ...
+ai-travel-guru.tsx:1045 📝 Text truncated to avoid ElevenLabs limits
+ai-travel-guru.tsx:1048 📝 Cleaned text for ElevenLabs: Hey friend! San Ramon has a lot of cool things to do, and I’m excited to help you explore! Here’s wh... Length: 1803
+ai-travel-guru.tsx:1068 ✅ ElevenLabs Rachel voice success!
+ai-travel-guru.tsx:1078 🎵 ElevenLabs audio blob size: 1879607 bytes, type: audio/mpeg
+ai-travel-guru.tsx:856 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:862 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:898 ✅ Audio loaded, duration: 117.472625 seconds
+ai-travel-guru.tsx:903 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1376 🛑 Stopping all speech...
+ai-travel-guru.tsx:1380 🛑 Stopping ElevenLabs audio
+ai-travel-guru.tsx:1395 ✅ All speech stopped
