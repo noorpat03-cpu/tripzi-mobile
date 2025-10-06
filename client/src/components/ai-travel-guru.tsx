@@ -941,11 +941,16 @@ What can I help you explore today?`,
           console.log('✅ Audio loaded, duration:', audio.duration, 'seconds');
         };
         
+        // Set volume to maximum for mobile
+        audio.volume = 1.0;
+        
         // Attempt to play
         audio.play().then(() => {
           console.log('✅ Method 1 audio.play() successful');
+          console.log('🔊 Audio volume:', audio.volume, 'Muted:', audio.muted, 'Paused:', audio.paused);
         }).catch((playError) => {
           console.log('❌ Method 1 audio.play() failed:', playError);
+          console.log('⚠️ This may be due to mobile autoplay restrictions. User interaction required.');
           cleanup();
           reject(playError);
         });
