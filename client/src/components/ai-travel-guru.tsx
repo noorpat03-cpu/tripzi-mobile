@@ -138,6 +138,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
+  const currentAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
@@ -809,6 +810,9 @@ What's on your travel mind today? Where are you headed or what would you like to
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       
+      // Store audio in ref so it can be stopped
+      currentAudioRef.current = audio;
+      
       // Set additional properties for better compatibility
       audio.preload = 'auto';
       audio.crossOrigin = 'anonymous';
@@ -820,6 +824,7 @@ What's on your travel mind today? Where are you headed or what would you like to
           if (!hasResolved) {
             hasResolved = true;
             setIsSpeaking(false);
+            currentAudioRef.current = null;
             URL.revokeObjectURL(audioUrl);
           }
         };
@@ -1315,10 +1320,26 @@ What's on your travel mind today? Where are you headed or what would you like to
   };
 
   const stopSpeaking = () => {
-    if (isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
+    console.log('🛑 Stopping all speech...');
+    
+    // Stop ElevenLabs audio if playing
+    if (currentAudioRef.current) {
+      console.log('🛑 Stopping ElevenLabs audio');
+      currentAudioRef.current.pause();
+      currentAudioRef.current.currentTime = 0;
+      currentAudioRef.current = null;
     }
+    
+    // Stop browser speech synthesis if playing
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        console.log('🛑 Stopping browser speech synthesis');
+        window.speechSynthesis.cancel();
+      }
+    }
+    
+    setIsSpeaking(false);
+    console.log('✅ All speech stopped');
   };
 
   // Mobile-optimized chat interface
