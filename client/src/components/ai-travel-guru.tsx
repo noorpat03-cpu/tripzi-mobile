@@ -539,13 +539,6 @@ Before we start our adventure together, I'd love to know - what's your name? Thi
     }
     
     setMessages([welcomeMessage]);
-    
-    // Speak the welcome message if speech is enabled
-    if (speechEnabled) {
-      setTimeout(() => {
-        speakMessageWithElevenLabs(welcomeMessage.content, detectLanguageFromText(welcomeMessage.content));
-      }, 500);
-    }
   };
 
   const chatMutation = useMutation({
