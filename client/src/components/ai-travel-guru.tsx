@@ -1417,7 +1417,9 @@ What can I help you explore today?`,
   };
 
   const stopSpeaking = () => {
+    // Log who called this function for debugging
     console.log('🛑 Stopping all speech...');
+    console.log('📍 stopSpeaking called from:', new Error().stack);
     
     // Stop ElevenLabs audio if playing
     if (currentAudioRef.current) {
