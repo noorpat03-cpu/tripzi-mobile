@@ -182,14 +182,18 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
 
     setAudioSupported(speechRecognitionWorks || speechSynthesisSupported);
 
-    console.log('Mobile Audio Detection:', {
+    console.log('🎤 Mobile Audio Detection:', {
+      browser: navigator.userAgent,
       isMobile,
       isIOS,
       isInPWA,
+      hasWebkit,
+      hasStandard,
       speechRecognitionSupported,
       speechRecognitionWorks,
       speechSynthesisSupported,
-      requiresInteraction: isMobile
+      requiresInteraction: isMobile,
+      finalMicStatus: speechRecognitionWorks ? '✅ ENABLED' : '❌ DISABLED'
     });
   }, []);
 
