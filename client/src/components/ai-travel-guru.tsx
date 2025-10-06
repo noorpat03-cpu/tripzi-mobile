@@ -109,6 +109,15 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     return 'en-US';
   });
   
+  // Voice preference: 'elevenlabs' for Rachel, 'browser' for system voice
+  const [voicePreference, setVoicePreference] = useState<'elevenlabs' | 'browser'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('aiCompanionVoicePreference');
+      return (saved as 'elevenlabs' | 'browser') || 'elevenlabs';
+    }
+    return 'elevenlabs';
+  });
+  
   // Voice selection state and options
   // Default voice: Rachel (ElevenLabs) - calm, soothing female voice
   // Available ElevenLabs voices for future updates:
@@ -608,6 +617,32 @@ What can I help you explore today?`,
   const sendMessage = (messageText: string) => {
     if (!messageText.trim()) return;
 
+    // Detect voice switching commands to save ElevenLabs credits during testing
+    const lowerMessage = messageText.toLowerCase().trim();
+    if (lowerMessage.includes('go to system voice') || lowerMessage.includes('use system voice') || lowerMessage.includes('switch to system')) {
+      setVoicePreference('browser');
+      localStorage.setItem('aiCompanionVoicePreference', 'browser');
+      const confirmMessage: Message = {
+        role: 'assistant',
+        content: "✅ Switched to system voice! I'll now use your browser's built-in voice to save ElevenLabs credits. Say 'go to Rachel' when you want to switch back.",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
+      return;
+    }
+    
+    if (lowerMessage.includes('go to rachel') || lowerMessage.includes('use rachel') || lowerMessage.includes('switch to rachel')) {
+      setVoicePreference('elevenlabs');
+      localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
+      const confirmMessage: Message = {
+        role: 'assistant',
+        content: "✅ Switched to Rachel! I'll now use ElevenLabs Rachel voice for a premium audio experience.",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
+      return;
+    }
+
     // Detect and store guest name for non-authenticated users
     if (!isAuthenticated && !localStorage.getItem('aiCompanionGuestName')) {
       // Words to ignore (not valid names)
@@ -1010,6 +1045,13 @@ What can I help you explore today?`,
 
     if (!speechEnabled) {
       console.log('❌ Speech is disabled');
+      return;
+    }
+
+    // Check voice preference - use browser TTS if user requested system voice to save credits
+    if (voicePreference === 'browser') {
+      console.log('💾 Using system voice per user preference (saving ElevenLabs credits)');
+      speakMessageFallback(text, detectedLanguage);
       return;
     }
 
