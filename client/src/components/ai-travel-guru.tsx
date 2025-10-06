@@ -1339,11 +1339,17 @@ What can I help you explore today?`,
               voices[0];
           }
           
-          console.log('Language detected:', userLanguage, 'Language prefix:', langPrefix);
-          console.log('Available Urdu voices:', voices.filter(v => v.lang.startsWith('ur')));
-          console.log('Available Hindi voices:', voices.filter(v => v.lang.startsWith('hi')));
-          console.log('Available Arabic voices:', voices.filter(v => v.lang.startsWith('ar')));
-          console.log('Selected voice:', preferredVoice?.name || 'Default', 'Language:', preferredVoice?.lang);
+          console.log('🌍 Language detected:', userLanguage, 'Language prefix:', langPrefix);
+          console.log('📋 Total available voices:', voices.length);
+          console.log('🔍 Urdu voices:', voices.filter(v => v.lang.startsWith('ur')).map(v => `${v.name} (${v.lang})`));
+          console.log('🔍 Hindi voices:', voices.filter(v => v.lang.startsWith('hi')).map(v => `${v.name} (${v.lang})`));
+          console.log('🔍 Arabic voices:', voices.filter(v => v.lang.startsWith('ar')).map(v => `${v.name} (${v.lang})`));
+          console.log('✅ Selected voice:', preferredVoice?.name || 'Default', 'Language:', preferredVoice?.lang);
+          
+          // If no language-specific voice was found for non-English languages, warn the user
+          if (langPrefix !== 'en' && (!preferredVoice || preferredVoice.lang.startsWith('en'))) {
+            console.warn(`⚠️ No ${userLanguage} voice available in your browser. Using fallback voice. For better ${userLanguage} pronunciation, switch to Rachel voice by saying "go to Rachel".`);
+          }
           
           utterance.voice = preferredVoice || null;
           
