@@ -1566,10 +1566,12 @@ What can I help you explore today?`,
                 size="sm"
                 variant="outline"
                 onClick={stopSpeaking}
-                className="border-orange-600 text-orange-400 hover:border-orange-500 h-7 px-2"
+                className="border-red-600 bg-red-900/30 text-red-400 hover:bg-red-800/50 hover:border-red-500 h-7 px-3 animate-pulse"
                 data-testid="button-voice-stop"
+                title="Stop Rachel from speaking"
               >
-                <VolumeX className="w-3 h-3" />
+                <VolumeX className="w-3.5 h-3.5 mr-1" />
+                <span className="font-semibold text-xs">STOP</span>
               </Button>
             )}
 
@@ -1888,10 +1890,12 @@ What can I help you explore today?`,
                 size="sm"
                 variant="outline"
                 onClick={stopSpeaking}
-                className="border-orange-600 text-orange-400 hover:border-orange-500 h-7 px-2"
+                className="border-red-600 bg-red-900/30 text-red-400 hover:bg-red-800/50 hover:border-red-500 h-7 px-3 animate-pulse"
                 data-testid="button-voice-stop"
+                title="Stop Rachel from speaking"
               >
-                <VolumeX className="w-3 h-3" />
+                <VolumeX className="w-3.5 h-3.5 mr-1" />
+                <span className="font-semibold text-xs">STOP</span>
               </Button>
             )}
 
