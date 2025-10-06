@@ -1,0 +1,82 @@
+chunk-RPCDYKBN.js?v=cc9ffde7:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+firebase.ts:130 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+firebase.ts:130 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+3useAuth.ts:13 🔥 Auth state changed: User logged out
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: null
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: null
+firebase.ts:38 🚀 Initiating Google OAuth authentication...
+firebase.ts:39 Current domain: 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+firebase.ts:40 Firebase project: purvice-travel
+firebase.ts:58 Attempting popup-based OAuth flow on purvice.com...
+firebase.ts:77 Popup OAuth failed, attempting redirect flow...
+signInWithGoogle @ firebase.ts:77
+await in signInWithGoogle
+handleGoogleSignIn @ auth.tsx:38
+callCallback2 @ chunk-RPCDYKBN.js?v=cc9ffde7:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=cc9ffde7:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=cc9ffde7:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=cc9ffde7:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=cc9ffde7:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=cc9ffde7:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=cc9ffde7:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=cc9ffde7:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=cc9ffde7:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=cc9ffde7:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=cc9ffde7:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=cc9ffde7:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=cc9ffde7:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=cc9ffde7:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=cc9ffde7:5449Understand this warning
+firebase.ts:78 Popup error: auth/unauthorized-domain Firebase: Error (auth/unauthorized-domain).
+signInWithGoogle @ firebase.ts:78
+await in signInWithGoogle
+handleGoogleSignIn @ auth.tsx:38
+callCallback2 @ chunk-RPCDYKBN.js?v=cc9ffde7:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=cc9ffde7:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=cc9ffde7:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=cc9ffde7:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=cc9ffde7:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=cc9ffde7:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=cc9ffde7:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=cc9ffde7:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=cc9ffde7:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=cc9ffde7:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=cc9ffde7:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=cc9ffde7:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=cc9ffde7:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=cc9ffde7:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=cc9ffde7:5449Understand this error
+auth.tsx:41 Google sign-in error: Error: Domain "9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev" needs authorization. Add to:
+1. Firebase Console → Authentication → Settings → Authorized domains
+2. Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 client → Authorized JavaScript origins
+    at signInWithGoogle (firebase.ts:95:13)
+    at async handleGoogleSignIn (auth.tsx:38:7)
+handleGoogleSignIn @ auth.tsx:41
+await in handleGoogleSignIn
+callCallback2 @ chunk-RPCDYKBN.js?v=cc9ffde7:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=cc9ffde7:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=cc9ffde7:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=cc9ffde7:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=cc9ffde7:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=cc9ffde7:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=cc9ffde7:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=cc9ffde7:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=cc9ffde7:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=cc9ffde7:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=cc9ffde7:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=cc9ffde7:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=cc9ffde7:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=cc9ffde7:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=cc9ffde7:5449Understand this error
+iframe.js:310 Info: The current domain is not authorized for OAuth operations. This will prevent signInWithPopup, signInWithRedirect, linkWithPopup and linkWithRedirect from working. Add your domain (9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev) to the OAuth redirect domains list in the Firebase console -> Authentication -> Settings -> Authorized domains tab.
