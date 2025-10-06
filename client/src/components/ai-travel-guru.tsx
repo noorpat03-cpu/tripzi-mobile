@@ -1431,21 +1431,34 @@ What's on your travel mind today? Where are you headed or what would you like to
         {/* Voice & Location Controls - Now visible in embedded mode */}
         <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
-            <Button
-              size="sm"
-              variant={isListening ? "default" : "outline"}
-              onClick={isListening ? stopListening : startListening}
-              disabled={chatMutation.isPending}
-              className={`h-7 px-2 ${
-                isListening 
-                  ? 'bg-red-500 hover:bg-red-600 text-white' 
-                  : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
-              }`}
-              data-testid="button-voice-listen"
-              title={isListening ? '🛑 Stop listening' : '🎤 Click to speak! Works best in Chrome/Edge - grant microphone permission when prompted'}
-            >
-              {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
-            </Button>
+            {mobileRestrictions.speechRecognition ? (
+              <Button
+                size="sm"
+                variant={isListening ? "default" : "outline"}
+                onClick={isListening ? stopListening : startListening}
+                disabled={chatMutation.isPending}
+                className={`h-7 px-2 ${
+                  isListening 
+                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+                }`}
+                data-testid="button-voice-listen"
+                title={isListening ? '🛑 Stop listening' : '🎤 Click to speak your request'}
+              >
+                {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled
+                className="h-7 px-2 border-gray-700 text-gray-600 opacity-50 cursor-not-allowed"
+                data-testid="button-voice-listen-disabled"
+                title="🎤 Voice input not available - Use Chrome/Edge browser for microphone support"
+              >
+                <MicOff className="w-3 h-3" />
+              </Button>
+            )}
             
             <Button
               size="sm"
@@ -1740,21 +1753,34 @@ What's on your travel mind today? Where are you headed or what would you like to
         {/* Voice & Location Controls - Always visible in embedded mode */}
         <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
-            <Button
-              size="sm"
-              variant={isListening ? "default" : "outline"}
-              onClick={isListening ? stopListening : startListening}
-              disabled={chatMutation.isPending}
-              className={`h-7 px-2 ${
-                isListening 
-                  ? 'bg-red-500 hover:bg-red-600 text-white' 
-                  : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
-              }`}
-              data-testid="button-voice-listen"
-              title={isListening ? '🛑 Stop listening' : '🎤 Click to speak! Works best in Chrome/Edge - grant microphone permission when prompted'}
-            >
-              {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
-            </Button>
+            {mobileRestrictions.speechRecognition ? (
+              <Button
+                size="sm"
+                variant={isListening ? "default" : "outline"}
+                onClick={isListening ? stopListening : startListening}
+                disabled={chatMutation.isPending}
+                className={`h-7 px-2 ${
+                  isListening 
+                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+                }`}
+                data-testid="button-voice-listen"
+                title={isListening ? '🛑 Stop listening' : '🎤 Click to speak your request'}
+              >
+                {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled
+                className="h-7 px-2 border-gray-700 text-gray-600 opacity-50 cursor-not-allowed"
+                data-testid="button-voice-listen-disabled"
+                title="🎤 Voice input not available - Use Chrome/Edge browser for microphone support"
+              >
+                <MicOff className="w-3 h-3" />
+              </Button>
+            )}
             
             <Button
               size="sm"
