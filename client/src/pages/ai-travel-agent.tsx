@@ -140,7 +140,7 @@ export default function AITravelAgent() {
 
       {/* AI Interface - Full Screen Experience */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-1">
-        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] min-h-[400px] sm:min-h-[500px]">
+        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-340px)] sm:h-[calc(100vh-360px)] min-h-[400px] sm:min-h-[500px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
