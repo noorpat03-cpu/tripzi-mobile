@@ -1486,6 +1486,26 @@ What can I help you explore today?`,
       setIsSpeaking(false);
     }
     
+    // AUDIO CONFIRMATION: Speak the new state so user knows it worked
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && mobileRestrictions.speechSynthesis) {
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(newState ? 'Voice on' : 'Voice off');
+        utterance.rate = 1.2;
+        utterance.volume = 0.8;
+        utterance.pitch = 1.0;
+        
+        // Use a clear English voice
+        const voices = window.speechSynthesis.getVoices();
+        const englishVoice = voices.find(v => v.lang.startsWith('en-')) || voices[0];
+        if (englishVoice) {
+          utterance.voice = englishVoice;
+        }
+        
+        window.speechSynthesis.speak(utterance);
+        console.log('🔊 Confirmation spoken:', newState ? 'Voice on' : 'Voice off');
+      }, 100);
+    }
+    
     console.log('Voice toggle:', newState ? 'ENABLED' : 'DISABLED');
   };
 
