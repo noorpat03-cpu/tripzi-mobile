@@ -1519,8 +1519,8 @@ What can I help you explore today?`,
   if (embedded) {
     return (
       <div className="h-full bg-netflix-black flex flex-col overflow-hidden pb-11">
-        {/* Header with close button for embedded mode */}
-        <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
+        {/* Header with refresh button for embedded mode */}
+        <div className="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
           <div className="flex items-center space-x-2">
             <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
             <span className="text-xs opacity-50">v2.1</span>
@@ -1529,16 +1529,22 @@ What can I help you explore today?`,
             size="sm"
             variant="ghost"
             className="text-white hover:bg-white/20 h-6 w-6 p-0"
-            onClick={() => window.location.reload()}
-            data-testid="button-close-companion"
-            title="Close companion and refresh page"
+            onClick={() => {
+              // Clear messages for fresh start but maintain location context
+              setMessages([]);
+              setSuggestions([]);
+              setInput('');
+              // Location context is preserved via userLocation state
+            }}
+            data-testid="button-refresh-companion"
+            title="Start fresh conversation (keeps location context)"
           >
-            <X className="w-3 h-3" />
+            <RotateCcw className="w-3 h-3" />
           </Button>
         </div>
         
-        {/* Scrollable messages area - optimized for mobile */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 min-h-0" style={{ touchAction: 'pan-y' }}>
+        {/* Scrollable messages area - enlarged for better readability */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-2.5 space-y-2 min-h-0" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
             <div className="text-center px-3 py-4">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
@@ -1557,13 +1563,13 @@ What can I help you explore today?`,
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] p-2 rounded-lg ${
+                className={`max-w-[85%] p-2.5 rounded-lg ${
                   message.role === 'user'
                     ? 'bg-blue-600 text-white'
                     : 'bg-netflix-gray text-white border border-gray-600'
                 }`}
               >
-                <div className="whitespace-pre-wrap text-xs">{message.content}</div>
+                <div className="whitespace-pre-wrap text-sm">{message.content}</div>
                 <div className={`text-xs mt-1 opacity-70 ${
                   message.role === 'user' ? 'text-blue-100' : 'text-gray-400'
                 }`}>
@@ -1587,16 +1593,16 @@ What can I help you explore today?`,
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Actions - Always visible and context-aware */}
-        <div className="px-3 py-1.5 flex-shrink-0 border-t border-gray-700">
-          <div className="text-xs text-gray-400 mb-1.5">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
-          <div className="grid grid-cols-3 gap-1.5">
+        {/* Quick Actions - Compact for more conversation space */}
+        <div className="px-2.5 py-1 flex-shrink-0 border-t border-gray-700">
+          <div className="text-xs text-gray-400 mb-1">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
+          <div className="grid grid-cols-3 gap-1">
               {quickActions.map((action, index) => (
                 <Button
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-xs p-1.5 h-auto flex flex-col items-center space-y-1 border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 bg-netflix-gray/50"
+                  className="text-xs p-1 h-auto flex flex-col items-center space-y-0.5 border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 bg-netflix-gray/50"
                   onClick={() => handleQuickAction(action)}
                   data-testid={`button-quick-action-${index}`}
                 >
@@ -1607,8 +1613,8 @@ What can I help you explore today?`,
             </div>
         </div>
 
-        {/* Voice & Location Controls - Now visible in embedded mode */}
-        <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+        {/* Voice & Location Controls - Compact */}
+        <div className="px-2.5 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
@@ -1823,13 +1829,13 @@ What can I help you explore today?`,
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] p-2 rounded-lg ${
+                className={`max-w-[85%] p-2.5 rounded-lg ${
                   message.role === 'user'
                     ? 'bg-blue-600 text-white'
                     : 'bg-netflix-gray text-white border border-gray-600'
                 }`}
               >
-                <div className="whitespace-pre-wrap text-xs">{message.content}</div>
+                <div className="whitespace-pre-wrap text-sm">{message.content}</div>
                 <div className={`text-xs mt-1 opacity-70 ${
                   message.role === 'user' ? 'text-blue-100' : 'text-gray-400'
                 }`}>
