@@ -151,6 +151,8 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const listeningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastTranscriptRef = useRef<string>('');
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
@@ -235,9 +237,9 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       
-      // MOBILE FIX: Use simple one-shot mode (no continuous) for better mobile compatibility
-      recognitionRef.current!.continuous = false;  // One-shot mode - stops after capturing speech
-      recognitionRef.current!.interimResults = true;  // Use interim results for better capture
+      // MOBILE FIX: Continuous mode with timeout for full sentence capture
+      recognitionRef.current!.continuous = true;  // Keep listening for complete sentences
+      recognitionRef.current!.interimResults = true;  // Show what's being captured in real-time
       recognitionRef.current!.maxAlternatives = 3;  // Get multiple alternatives for better accuracy
       
       // Use selected language for speech recognition
@@ -246,48 +248,55 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       recognitionRef.current!.lang = userLanguage;
 
       recognitionRef.current!.onstart = () => {
-        console.log('🎤 Speech recognition STARTED');
+        console.log('🎤 Speech recognition STARTED - listening for 5 seconds');
         setIsListening(true);
+        lastTranscriptRef.current = '';
+        
+        // Auto-stop after 5 seconds to capture full sentences
+        listeningTimeoutRef.current = setTimeout(() => {
+          console.log('⏱️ 5 second timeout - stopping recognition');
+          if (recognitionRef.current) {
+            recognitionRef.current.stop();
+          }
+        }, 5000);
       };
 
       recognitionRef.current!.onresult = (event: any) => {
         console.log('🎤 Speech recognition result:', event.results.length, 'results');
         
         // Build complete transcript from all results (handles interim + final)
-        let finalTranscript = '';
-        let interimTranscript = '';
+        let fullTranscript = '';
         
         for (let i = 0; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
+          fullTranscript += transcript + ' ';
+          
           if (event.results[i].isFinal) {
-            finalTranscript += transcript + ' ';
             console.log('✅ Final result:', transcript);
           } else {
-            interimTranscript += transcript;
             console.log('⏳ Interim result:', transcript);
           }
         }
         
-        // Use final transcript if available, otherwise use interim
-        const completeTranscript = (finalTranscript.trim() || interimTranscript.trim());
-        console.log('📝 Complete transcript:', completeTranscript);
+        const cleanTranscript = fullTranscript.trim();
+        console.log('📝 Full transcript so far:', cleanTranscript);
         
-        if (completeTranscript) {
-          setInput(completeTranscript);
-          
-          // Only send if we have a final result
-          if (finalTranscript.trim()) {
-            setIsListening(false);
-            setTimeout(() => {
-              sendMessage(completeTranscript);
-              setInput("");
-            }, 200);
-          }
+        // Update the input field and save transcript
+        if (cleanTranscript) {
+          setInput(cleanTranscript);
+          lastTranscriptRef.current = cleanTranscript;
         }
       };
 
       recognitionRef.current!.onerror = (event: any) => {
         console.error('❌ Speech recognition error:', event.error);
+        
+        // Clear timeout on error
+        if (listeningTimeoutRef.current) {
+          clearTimeout(listeningTimeoutRef.current);
+          listeningTimeoutRef.current = null;
+        }
+        
         setIsListening(false);
         
         // Show user-friendly error
@@ -300,7 +309,26 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
 
       recognitionRef.current!.onend = () => {
         console.log('🎤 Speech recognition ENDED');
+        
+        // Clear timeout
+        if (listeningTimeoutRef.current) {
+          clearTimeout(listeningTimeoutRef.current);
+          listeningTimeoutRef.current = null;
+        }
+        
         setIsListening(false);
+        
+        // Send the collected transcript
+        const transcript = lastTranscriptRef.current.trim();
+        console.log('📤 Sending transcript:', transcript);
+        
+        if (transcript) {
+          setTimeout(() => {
+            sendMessage(transcript);
+            setInput("");
+            lastTranscriptRef.current = '';
+          }, 200);
+        }
       };
     }
 
@@ -943,10 +971,18 @@ What can I help you explore today?`,
   };
 
   const stopListening = () => {
+    console.log('🛑 Manual stop listening requested');
+    
+    // Clear auto-stop timeout
+    if (listeningTimeoutRef.current) {
+      clearTimeout(listeningTimeoutRef.current);
+      listeningTimeoutRef.current = null;
+    }
+    
     if (recognitionRef.current && isListening) {
       recognitionRef.current.stop();
-      setIsListening(false);
-      console.log('🔇 Listening stopped');
+      // Note: setIsListening and message send happens in onend handler
+      console.log('🔇 Stopping recognition...');
     }
   };
 
