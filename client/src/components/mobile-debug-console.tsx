@@ -14,11 +14,13 @@ export function MobileDebugConsole() {
   const logsEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Only show on mobile devices
+    // Show on all devices for debugging
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    setIsVisible(isMobile);
+    console.log('🐛 Debug Console Starting - User Agent:', navigator.userAgent);
+    console.log('🐛 Is Mobile Detected:', isMobile);
+    setIsVisible(true); // Show on all devices for now
 
-    if (!isMobile) return;
+    // if (!isMobile) return; // Commented out to show on all devices
 
     // Capture console.log
     const originalLog = console.log;
