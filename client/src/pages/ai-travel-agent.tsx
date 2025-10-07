@@ -99,7 +99,7 @@ export default function AITravelAgent() {
       </div>
 
       {/* Tab Navigation and AI Interface Container */}
-      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-2">
+      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="flex justify-center overflow-x-auto mb-1">
           <div className="bg-slate-900/60 rounded-xl p-1 border border-slate-700 flex-shrink-0 shadow-lg">
             <Button
@@ -124,8 +124,8 @@ export default function AITravelAgent() {
         </div>
         
         {/* Quick Context Switcher */}
-        <div className="flex justify-center mb-2">
-          <div className="text-xs text-slate-400 text-center max-w-lg">
+        <div className="flex justify-center mb-1">
+          <div className="text-xs text-slate-400 text-center max-w-lg px-2">
             {activeTab === 'guru' ? (
               <span>🗣️ <strong>Real-time travel assistance</strong> - Ask about nearby restaurants, attractions, weather, translations, and local tips</span>
             ) : (
@@ -134,11 +134,8 @@ export default function AITravelAgent() {
           </div>
         </div>
 
-        {/* Conditional AdSense - Only for non-subscribed users */}
-        <AutoAdSense className="flex justify-center" />
-
-        {/* AI Interface - Flex-based sizing */}
-        <div className="flex-1 bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden min-h-[400px]">
+        {/* AI Interface - Fixed height for mobile visibility */}
+        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-320px)] min-h-[400px] mt-1">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
