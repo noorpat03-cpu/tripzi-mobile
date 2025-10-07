@@ -1824,11 +1824,44 @@ What can I help you explore today?`,
               <Button
                 size="sm"
                 variant={isListening ? "default" : "outline"}
-                onClick={isListening ? stopListening : startListening}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                    startListening();
+                  }
+                }}
+                onMouseUp={(e) => {
+                  e.preventDefault();
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                    startListening();
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onTouchCancel={(e) => {
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
                 disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
-                className={`h-7 px-2 ${
+                className={`h-7 px-2 select-none ${
                   isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
                     : (isPlayingAudio || isSpeaking)
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
@@ -1837,9 +1870,7 @@ What can I help you explore today?`,
                 title={
                   isPlayingAudio || isSpeaking 
                     ? '🔊 Wait for audio to finish...' 
-                    : isListening 
-                    ? '🛑 Stop listening' 
-                    : '🎤 Click to speak your request'
+                    : '🎤 HOLD to speak, RELEASE to send'
                 }
               >
                 {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
@@ -1939,15 +1970,50 @@ What can I help you explore today?`,
               <Button
                 size="sm"
                 variant={isListening ? "default" : "outline"}
-                onClick={isListening ? stopListening : startListening}
-                disabled={chatMutation.isPending}
-                className={`h-8 w-8 rounded-lg flex-shrink-0 ${
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                    startListening();
+                  }
+                }}
+                onMouseUp={(e) => {
+                  e.preventDefault();
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                    startListening();
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onTouchCancel={(e) => {
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
+                className={`h-8 w-8 rounded-lg flex-shrink-0 select-none ${
                   isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
+                    : (isPlayingAudio || isSpeaking)
+                    ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-gray-600 text-gray-400 hover:border-red-500 hover:text-red-400'
                 }`}
                 data-testid="button-voice-listen"
-                title={isListening ? '🛑 Stop listening' : '🎤 Click to speak'}
+                title={isPlayingAudio || isSpeaking ? '🔊 Wait for audio to finish...' : '🎤 HOLD to speak, RELEASE to send'}
               >
                 {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
@@ -1958,7 +2024,7 @@ What can I help you explore today?`,
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={isListening ? "Listening..." : "Ask me about travel..."}
+                placeholder={isListening ? "🎤 Listening... (release mic button to send)" : "Ask me about travel..."}
                 className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg focus:bg-gray-700 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
@@ -2195,11 +2261,44 @@ What can I help you explore today?`,
               <Button
                 size="sm"
                 variant={isListening ? "default" : "outline"}
-                onClick={isListening ? stopListening : startListening}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                    startListening();
+                  }
+                }}
+                onMouseUp={(e) => {
+                  e.preventDefault();
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                    startListening();
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
+                onTouchCancel={(e) => {
+                  if (isListening) {
+                    stopListening();
+                  }
+                }}
                 disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
-                className={`h-7 px-2 ${
+                className={`h-7 px-2 select-none ${
                   isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
                     : (isPlayingAudio || isSpeaking)
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
@@ -2208,9 +2307,7 @@ What can I help you explore today?`,
                 title={
                   isPlayingAudio || isSpeaking 
                     ? '🔊 Wait for audio to finish...' 
-                    : isListening 
-                    ? '🛑 Stop listening' 
-                    : '🎤 Click to speak your request'
+                    : '🎤 HOLD to speak, RELEASE to send'
                 }
               >
                 {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
@@ -2294,7 +2391,7 @@ What can I help you explore today?`,
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={isListening ? "Listening..." : "Ask me about travel..."}
+                placeholder={isListening ? "🎤 Listening... (release mic button to send)" : "Ask me about travel..."}
                 className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg focus:bg-gray-700 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
