@@ -1819,6 +1819,11 @@ What can I help you explore today?`,
 
         {/* Voice & Location Controls - Compact */}
         <div className="px-2.5 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+          {!isListening && mobileRestrictions.speechRecognition && (
+            <div className="text-center text-xs text-gray-500 mb-1">
+              👆 Hold mic to speak, release to send
+            </div>
+          )}
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
@@ -2256,6 +2261,11 @@ What can I help you explore today?`,
 
         {/* Voice & Location Controls - Always visible in embedded mode */}
         <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
+          {!isListening && mobileRestrictions.speechRecognition && (
+            <div className="text-center text-xs text-gray-500 mb-1">
+              👆 Hold mic to speak, release to send
+            </div>
+          )}
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
