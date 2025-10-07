@@ -2061,7 +2061,7 @@ What can I help you explore today?`,
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={isListening ? "🎤 Listening... (release mic button to send)" : "Ask me about travel..."}
+                placeholder={isListening ? "🎤 Listening... (speak without pausing)" : "Ask me about travel..."}
                 className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg focus:bg-gray-700 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
@@ -2448,7 +2448,7 @@ What can I help you explore today?`,
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={isListening ? "🎤 Listening... (release mic button to send)" : "Ask me about travel..."}
+                placeholder={isListening ? "🎤 Listening... (speak without pausing)" : "Ask me about travel..."}
                 className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 h-8 text-xs rounded-lg focus:bg-gray-700 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
