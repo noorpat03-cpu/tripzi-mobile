@@ -1456,6 +1456,23 @@ What can I help you explore today?`,
 
   const toggleSpeech = () => {
     const newState = !speechEnabled;
+    
+    // CRITICAL FOR iOS: Unlock audio IMMEDIATELY within user gesture (synchronous)
+    if (newState && mobileRestrictions.requiresInteraction && !audioUnlocked) {
+      console.log('🔓 Unlocking audio via voice toggle (iOS mobile)...');
+      
+      // Play silent audio IMMEDIATELY (must be synchronous within click handler)
+      const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+      silentAudio.play().then(() => {
+        console.log('✅ Audio unlocked via voice toggle!');
+        setAudioUnlocked(true);
+        setShowAudioUnlockButton(false);
+        sessionStorage.setItem('audioUnlocked', 'true');
+      }).catch(err => {
+        console.error('❌ Audio unlock failed:', err);
+      });
+    }
+    
     setSpeechEnabled(newState);
     
     // Save to localStorage

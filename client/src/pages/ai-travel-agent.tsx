@@ -135,7 +135,7 @@ export default function AITravelAgent() {
         </div>
 
         {/* Conditional AdSense - Only for non-subscribed users */}
-        <AutoAdSense className="mb-2 flex justify-center" />
+        <AutoAdSense className="flex justify-center" />
 
         {/* AI Interface - Flex-based sizing */}
         <div className="flex-1 bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden min-h-[400px]">
