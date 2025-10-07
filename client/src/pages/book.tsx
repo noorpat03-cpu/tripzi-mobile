@@ -462,7 +462,7 @@ function MobileBookingWizard() {
       </div>
       
       {/* Mobile floating bottom sheet - Always show button on step 3 */}
-      <div className="sticky bottom-0 bg-netflix-black border-t border-gray-700 p-4 pb-safe z-50">
+      <div className="sticky bottom-0 bg-netflix-black border-t border-gray-700 p-4 pb-safe z-40 mb-11">
         {currentStep === 3 ? (
           <div className="space-y-3">
             <Button

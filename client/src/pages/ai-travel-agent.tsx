@@ -99,8 +99,8 @@ export default function AITravelAgent() {
       </div>
 
       {/* Tab Navigation - Elevated AI Companion */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1">
-        <div className="flex justify-center overflow-x-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-0">
+        <div className="flex justify-center overflow-x-auto mb-1">
           <div className="bg-slate-900/60 rounded-xl p-1 border border-slate-700 flex-shrink-0 shadow-lg">
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
@@ -124,7 +124,7 @@ export default function AITravelAgent() {
         </div>
         
         {/* Quick Context Switcher */}
-        <div className="flex justify-center mt-1">
+        <div className="flex justify-center">
           <div className="text-xs text-slate-400 text-center max-w-lg">
             {activeTab === 'guru' ? (
               <span>🗣️ <strong>Real-time travel assistance</strong> - Ask about nearby restaurants, attractions, weather, translations, and local tips</span>
@@ -136,10 +136,10 @@ export default function AITravelAgent() {
       </div>
 
       {/* Conditional AdSense - Only for non-subscribed users */}
-      <AutoAdSense className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-2 flex justify-center" />
+      <AutoAdSense className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-1 mb-0 flex justify-center" />
 
       {/* AI Interface - Full Screen Experience */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-1">
         <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] min-h-[400px] sm:min-h-[500px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
