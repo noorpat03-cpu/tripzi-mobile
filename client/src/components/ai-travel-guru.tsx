@@ -248,17 +248,12 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       recognitionRef.current!.lang = userLanguage;
 
       recognitionRef.current!.onstart = () => {
-        console.log('🎤 Speech recognition STARTED - listening for 5 seconds');
+        console.log('🎤 Speech recognition STARTED - Push-to-talk mode (no timeout)');
         setIsListening(true);
         lastTranscriptRef.current = '';
         
-        // Auto-stop after 5 seconds to capture full sentences
-        listeningTimeoutRef.current = setTimeout(() => {
-          console.log('⏱️ 5 second timeout - stopping recognition');
-          if (recognitionRef.current) {
-            recognitionRef.current.stop();
-          }
-        }, 5000);
+        // NO AUTO-TIMEOUT for push-to-talk mode
+        // User controls when to stop by releasing the button
       };
 
       recognitionRef.current!.onresult = (event: any) => {
@@ -291,12 +286,6 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       recognitionRef.current!.onerror = (event: any) => {
         console.error('❌ Speech recognition error:', event.error);
         
-        // Clear timeout on error
-        if (listeningTimeoutRef.current) {
-          clearTimeout(listeningTimeoutRef.current);
-          listeningTimeoutRef.current = null;
-        }
-        
         setIsListening(false);
         
         // Show user-friendly error
@@ -308,18 +297,13 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       };
 
       recognitionRef.current!.onend = () => {
-        console.log('🎤 Speech recognition ENDED');
-        
-        // Clear timeout
-        if (listeningTimeoutRef.current) {
-          clearTimeout(listeningTimeoutRef.current);
-          listeningTimeoutRef.current = null;
-        }
+        console.log('🎤 Speech recognition ENDED (user released button)');
         
         setIsListening(false);
         
         // Send the collected transcript
         const transcript = lastTranscriptRef.current.trim();
+        console.log('📤 Final transcript length:', transcript.length, 'chars');
         console.log('📤 Sending transcript:', transcript);
         
         if (transcript) {
@@ -328,6 +312,8 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
             setInput("");
             lastTranscriptRef.current = '';
           }, 200);
+        } else {
+          console.log('⚠️ No transcript to send (empty or no speech detected)');
         }
       };
     }
@@ -971,13 +957,7 @@ What can I help you explore today?`,
   };
 
   const stopListening = () => {
-    console.log('🛑 Manual stop listening requested');
-    
-    // Clear auto-stop timeout
-    if (listeningTimeoutRef.current) {
-      clearTimeout(listeningTimeoutRef.current);
-      listeningTimeoutRef.current = null;
-    }
+    console.log('🛑 Manual stop listening requested (user released button)');
     
     if (recognitionRef.current && isListening) {
       recognitionRef.current.stop();
