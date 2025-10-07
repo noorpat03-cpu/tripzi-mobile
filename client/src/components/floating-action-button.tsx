@@ -1,92 +1,37 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Languages, RefreshCw, Wand2, X, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 
 export default function FloatingActionButton() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [showLabel, setShowLabel] = useState(false);
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-
-  const quickActions = [
-    {
-      icon: ArrowUp,
-      label: "Scroll to Top",
-      action: () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        setIsOpen(false);
-      }
-    },
-    {
-      icon: Languages,
-      label: "Translation",
-      action: () => {
-        const translationSection = document.querySelector('[data-widget="translation"]') || 
-                                 document.querySelector('main');
-        translationSection?.scrollIntoView({ behavior: "smooth" });
-        setIsOpen(false);
-      }
-    },
-    {
-      icon: RefreshCw,
-      label: "Currency",
-      action: () => {
-        const currencySection = document.querySelector('[data-widget="currency"]') || 
-                               document.querySelector('main');
-        currencySection?.scrollIntoView({ behavior: "smooth" });
-        setIsOpen(false);
-      }
-    },
-    {
-      icon: Wand2,
-      label: "Destinations",
-      action: () => {
-        const destinationsSection = document.querySelector('[data-widget="destinations"]') || 
-                                   document.querySelector('main');
-        destinationsSection?.scrollIntoView({ behavior: "smooth" });
-        setIsOpen(false);
-      }
-    },
-    {
-      icon: ArrowDown,
-      label: "Scroll to Bottom",
-      action: () => {
-        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-        setIsOpen(false);
-      }
-    }
-  ];
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50">
-      {/* Quick Actions Menu */}
-      <div className={`absolute bottom-12 sm:bottom-16 right-0 space-y-2 sm:space-y-3 transition-all duration-300 ${
-        isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-      }`}>
-        {quickActions.map((action, index) => (
-          <Button
-            key={index}
-            onClick={action.action}
-            className="bg-yellow-500 hover:bg-yellow-600 text-black w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-lg transition-all duration-200 hover:scale-110"
-            size="sm"
-          >
-            <action.icon className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="sr-only">{action.label}</span>
-          </Button>
-        ))}
-      </div>
-
-      {/* Main FAB */}
+    <div 
+      className="fixed left-0 top-1/2 -translate-y-1/2 z-40"
+      onMouseEnter={() => setShowLabel(true)}
+      onMouseLeave={() => setShowLabel(false)}
+    >
+      {/* Scroll to Top Button - Hidden at edge */}
       <Button
-        onClick={toggleMenu}
-        className="bg-red-600 hover:bg-red-700 w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg transition-all duration-300 hover:scale-110"
+        onClick={scrollToTop}
+        className="bg-gray-800/30 hover:bg-gray-700/50 backdrop-blur-sm border border-gray-600/30 w-8 h-16 rounded-r-full shadow-lg transition-all duration-300 hover:w-10 hover:border-blue-500/50"
+        size="sm"
+        data-testid="button-scroll-to-top"
       >
-        {isOpen ? (
-          <X className="h-5 w-5 sm:h-6 sm:w-6" />
-        ) : (
-          <Plus className="h-5 w-5 sm:h-6 sm:w-6" />
-        )}
-        <span className="sr-only">Toggle quick actions</span>
+        <ArrowUp className="h-4 w-4 text-gray-300" />
+        <span className="sr-only">Scroll to top</span>
       </Button>
+
+      {/* Tooltip label */}
+      {showLabel && (
+        <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-gray-900/90 text-white text-xs px-3 py-1.5 rounded-md whitespace-nowrap pointer-events-none">
+          Scroll to Top
+        </div>
+      )}
     </div>
   );
 }
