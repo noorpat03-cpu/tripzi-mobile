@@ -68,6 +68,10 @@ export default function App() {
       <CityProvider>
         <ToastProvider>
           <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+            {/* Test Banner - Should be visible on mobile */}
+            <div className="fixed top-0 left-0 right-0 bg-red-500 text-white text-center py-2 z-[10000] font-bold">
+              🔴 DEBUG MODE ACTIVE - v{Date.now()} 🔴
+            </div>
             <MobileNavigation />
             <Router />
             {!hideFloatingAI && <FloatingAILauncher />}
