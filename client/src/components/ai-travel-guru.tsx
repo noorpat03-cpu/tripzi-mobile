@@ -193,9 +193,16 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
 
     setAudioSupported(speechRecognitionWorks || speechSynthesisSupported);
     
-    // iOS Safari requires audio unlock - show button on mobile
-    if (isMobile && speechSynthesisSupported) {
-      setShowAudioUnlockButton(true);
+    // iOS Safari requires audio unlock - show modal on mobile/tablet only
+    const isTablet = /iPad|Android.*tablet/i.test(navigator.userAgent);
+    if ((isMobile || isTablet) && speechSynthesisSupported) {
+      // Check if already unlocked in this session
+      const hasUnlocked = sessionStorage.getItem('audioUnlocked');
+      if (!hasUnlocked) {
+        setShowAudioUnlockButton(true);
+      } else {
+        setAudioUnlocked(true);
+      }
     }
 
     console.log('🎤 Mobile Audio Detection:', {
@@ -1072,7 +1079,7 @@ What can I help you explore today?`,
 
   // Unlock audio for iOS Safari  
   const unlockAudio = () => {
-    console.log('🔓 Unlocking audio for iOS Safari...');
+    console.log('🔓 Unlocking audio for mobile devices...');
     
     // Create a silent audio file (data URL - 0.5 second silence)
     const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
@@ -1082,6 +1089,8 @@ What can I help you explore today?`,
         console.log('✅ Audio unlocked successfully!');
         setAudioUnlocked(true);
         setShowAudioUnlockButton(false);
+        // Save to session storage so it doesn't show again this session
+        sessionStorage.setItem('audioUnlocked', 'true');
       })
       .catch((error) => {
         console.error('❌ Audio unlock failed:', error);
@@ -1109,7 +1118,7 @@ What can I help you explore today?`,
 
     try {
       // Clean text for better speech quality
-      const emojiRegex = /[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{FE00}-\u{FE0F}]|[\u{1F1E0}-\u{1F1FF}]/gu;
+      const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
       let cleanedText = text
         .replace(emojiRegex, '')
@@ -1627,37 +1636,20 @@ What can I help you explore today?`,
               </Button>
             )}
             
-            {/* iOS Safari Audio Unlock Button */}
-            {showAudioUnlockButton && !audioUnlocked && (
-              <Button
-                size="sm"
-                variant="default"
-                onClick={unlockAudio}
-                className="h-7 px-3 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold animate-pulse"
-                data-testid="button-unlock-audio"
-                title="Tap to enable voice on this device"
-              >
-                <Volume2 className="w-3 h-3 mr-1" />
-                <span className="text-xs">Tap to Enable Voice</span>
-              </Button>
-            )}
-
-            {(!showAudioUnlockButton || audioUnlocked) && (
-              <Button
-                size="sm"
-                variant={speechEnabled ? "default" : "outline"}
-                onClick={toggleSpeech}
-                className={`h-7 px-2 ${
-                  speechEnabled 
-                    ? 'bg-green-500 hover:bg-green-600 text-white' 
-                    : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
-                }`}
-                data-testid="button-voice-toggle"
-                title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
-              >
-                {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-              </Button>
-            )}
+            <Button
+              size="sm"
+              variant={speechEnabled ? "default" : "outline"}
+              onClick={toggleSpeech}
+              className={`h-7 px-2 ${
+                speechEnabled 
+                  ? 'bg-green-500 hover:bg-green-600 text-white' 
+                  : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
+              }`}
+              data-testid="button-voice-toggle"
+              title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
+            >
+              {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            </Button>
 
             <Button
               size="sm"
@@ -1968,37 +1960,20 @@ What can I help you explore today?`,
               </Button>
             )}
             
-            {/* iOS Safari Audio Unlock Button */}
-            {showAudioUnlockButton && !audioUnlocked && (
-              <Button
-                size="sm"
-                variant="default"
-                onClick={unlockAudio}
-                className="h-7 px-3 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold animate-pulse"
-                data-testid="button-unlock-audio"
-                title="Tap to enable voice on this device"
-              >
-                <Volume2 className="w-3 h-3 mr-1" />
-                <span className="text-xs">Tap to Enable Voice</span>
-              </Button>
-            )}
-
-            {(!showAudioUnlockButton || audioUnlocked) && (
-              <Button
-                size="sm"
-                variant={speechEnabled ? "default" : "outline"}
-                onClick={toggleSpeech}
-                className={`h-7 px-2 ${
-                  speechEnabled 
-                    ? 'bg-green-500 hover:bg-green-600 text-white' 
-                    : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
-                }`}
-                data-testid="button-voice-toggle"
-                title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
-              >
-                {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-              </Button>
-            )}
+            <Button
+              size="sm"
+              variant={speechEnabled ? "default" : "outline"}
+              onClick={toggleSpeech}
+              className={`h-7 px-2 ${
+                speechEnabled 
+                  ? 'bg-green-500 hover:bg-green-600 text-white' 
+                  : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
+              }`}
+              data-testid="button-voice-toggle"
+              title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
+            >
+              {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            </Button>
 
             <Button
               size="sm"
@@ -2068,6 +2043,58 @@ What can I help you explore today?`,
           </div>
         </div>
       </div>
+
+      {/* Beautiful Audio Unlock Modal - Mobile/Tablet Only */}
+      {showAudioUnlockButton && !audioUnlocked && (
+        <div 
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              unlockAudio();
+            }
+          }}
+        >
+          <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-8 max-w-sm w-full border-2 border-blue-500/50 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300">
+            <div className="flex flex-col items-center text-center space-y-6">
+              {/* Icon */}
+              <div className="bg-blue-500/20 rounded-full p-6 border-2 border-blue-500/50">
+                <Volume2 className="w-12 h-12 text-blue-400" />
+              </div>
+              
+              {/* Title */}
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-white">
+                  Enable Voice Responses
+                </h3>
+                <p className="text-gray-300 text-sm leading-relaxed">
+                  Tap the button below to activate Rachel's AI voice for a more immersive travel experience
+                </p>
+              </div>
+
+              {/* Unlock Button */}
+              <button
+                onClick={unlockAudio}
+                className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-xl shadow-lg transform transition-all hover:scale-105 active:scale-95 flex items-center justify-center space-x-3"
+                data-testid="button-unlock-audio-modal"
+              >
+                <Volume2 className="w-5 h-5" />
+                <span>Activate Voice</span>
+              </button>
+
+              {/* Skip Option */}
+              <button
+                onClick={() => {
+                  setShowAudioUnlockButton(false);
+                  sessionStorage.setItem('audioUnlocked', 'skipped');
+                }}
+                className="text-gray-400 text-sm hover:text-gray-300 transition-colors underline"
+              >
+                Skip for now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 
