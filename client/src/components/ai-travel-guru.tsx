@@ -237,10 +237,14 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       
-      // MOBILE FIX: Continuous mode with timeout for full sentence capture
-      recognitionRef.current!.continuous = true;  // Keep listening for complete sentences
+      // iOS FIX: Non-continuous mode works better on iOS Safari
+      // Continuous mode on iOS has bugs where it picks up random fragments
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      recognitionRef.current!.continuous = !isIOS;  // Disable continuous for iOS
       recognitionRef.current!.interimResults = true;  // Show what's being captured in real-time
       recognitionRef.current!.maxAlternatives = 3;  // Get multiple alternatives for better accuracy
+      
+      console.log('🎤 Speech recognition mode:', isIOS ? 'SINGLE-SHOT (iOS)' : 'CONTINUOUS');
       
       // Use selected language for speech recognition
       // IMPORTANT: iOS Safari uses this to determine which language model to use
