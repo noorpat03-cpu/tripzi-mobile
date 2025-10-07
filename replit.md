@@ -8,6 +8,10 @@ Purvice is an AI-powered travel companion platform designed to help users discov
 
 Preferred communication style: Simple, everyday language.
 
+**Development Priorities:**
+- Stripe integration/testing is deferred until the last step of the current phase
+- Focus on core voice and mobile functionality first
+
 ## System Architecture
 
 ### Frontend
