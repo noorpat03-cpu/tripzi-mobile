@@ -595,10 +595,11 @@ What can I help you explore today?`,
       console.log('Response received - Speech enabled:', speechEnabled, 'Message available:', !!data.message);
       if (speechEnabled && data.message) {
         console.log('Speaking AI response:', data.message.substring(0, 50) + '...');
-        // Small delay to ensure UI updates first
-        setTimeout(() => {
-          speakMessageWithElevenLabs(data.message, detectLanguageFromText(data.message));
-        }, 500);
+        console.log('User agent:', navigator.userAgent);
+        console.log('Is mobile:', /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+        
+        // No delay - play immediately after user interaction (message send)
+        speakMessageWithElevenLabs(data.message, detectLanguageFromText(data.message));
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
       }
@@ -944,12 +945,33 @@ What can I help you explore today?`,
         // Set volume to maximum for mobile
         audio.volume = 1.0;
         
+        // Log mobile-specific info
+        const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        console.log('📱 Mobile device:', isMobileDevice);
+        console.log('🔊 Audio properties before play:', {
+          volume: audio.volume,
+          muted: audio.muted,
+          paused: audio.paused,
+          readyState: audio.readyState,
+          networkState: audio.networkState
+        });
+        
         // Attempt to play
-        audio.play().then(() => {
+        const playPromise = audio.play();
+        console.log('🎬 Play promise created:', !!playPromise);
+        
+        playPromise.then(() => {
           console.log('✅ Method 1 audio.play() successful');
-          console.log('🔊 Audio volume:', audio.volume, 'Muted:', audio.muted, 'Paused:', audio.paused);
+          console.log('🔊 Audio playing:', {
+            volume: audio.volume,
+            muted: audio.muted,
+            paused: audio.paused,
+            currentTime: audio.currentTime,
+            duration: audio.duration
+          });
         }).catch((playError) => {
           console.log('❌ Method 1 audio.play() failed:', playError);
+          console.log('⚠️ Error name:', playError.name, 'Message:', playError.message);
           console.log('⚠️ This may be due to mobile autoplay restrictions. User interaction required.');
           cleanup();
           reject(playError);
