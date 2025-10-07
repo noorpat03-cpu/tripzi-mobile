@@ -94,6 +94,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false); // Track if audio is actively playing
   const [speechEnabled, setSpeechEnabled] = useState(() => {
     // Initialize from localStorage if available
     if (typeof window !== 'undefined') {
@@ -997,12 +998,14 @@ What can I help you explore today?`,
         
         audio.onended = () => {
           console.log('✅ ElevenLabs speech ended (Method 1)');
+          setIsPlayingAudio(false); // Audio finished playing
           cleanup();
           resolve();
         };
         
         audio.onerror = (e) => {
           console.log('❌ Method 1 failed:', e, 'Error details:', audio.error);
+          setIsPlayingAudio(false); // Reset on error
           cleanup();
           reject(new Error('Audio element failed'));
         };
@@ -1031,6 +1034,7 @@ What can I help you explore today?`,
         
         playPromise.then(() => {
           console.log('✅ Method 1 audio.play() successful');
+          setIsPlayingAudio(true); // Mark that ElevenLabs audio is playing
           console.log('🔊 Audio playing:', {
             volume: audio.volume,
             muted: audio.muted,
@@ -1042,6 +1046,7 @@ What can I help you explore today?`,
           console.log('❌ Method 1 audio.play() failed:', playError);
           console.log('⚠️ Error name:', playError.name, 'Message:', playError.message);
           console.log('⚠️ This may be due to mobile autoplay restrictions. User interaction required.');
+          setIsPlayingAudio(false); // Reset on play error
           cleanup();
           reject(playError);
         });
@@ -1256,6 +1261,13 @@ What can I help you explore today?`,
     console.log('Window available:', typeof window !== 'undefined');
     console.log('SpeechSynthesis available:', typeof window !== 'undefined' && 'speechSynthesis' in window);
     console.log('Speech enabled:', speechEnabled);
+    console.log('Is audio already playing:', isPlayingAudio);
+
+    // CRITICAL: Don't play fallback if ElevenLabs audio is already playing
+    if (isPlayingAudio) {
+      console.log('⛔ ElevenLabs audio is playing - skipping browser TTS fallback');
+      return;
+    }
 
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       console.log('❌ Speech synthesis not supported');
