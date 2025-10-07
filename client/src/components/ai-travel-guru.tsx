@@ -246,14 +246,28 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       };
 
       recognitionRef.current!.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
+        console.log('🎤 Speech recognition result event:', event.results.length, 'results');
+        
+        // Get the latest result (last one in the array)
+        const lastResultIndex = event.results.length - 1;
+        const result = event.results[lastResultIndex];
+        const transcript = result[0].transcript;
+        const isFinal = result.isFinal;
+        
+        console.log('🎤 Transcript:', transcript, 'isFinal:', isFinal);
+        
+        // Show interim results in the input field
         setInput(transcript);
-        setIsListening(false);
-        // Auto-send the voice message
-        setTimeout(() => {
-          sendMessage(transcript);
-          setInput("");
-        }, 100);
+        
+        // Only send the message when we get a final result
+        if (isFinal) {
+          console.log('✅ Final result - sending message:', transcript);
+          setIsListening(false);
+          setTimeout(() => {
+            sendMessage(transcript);
+            setInput("");
+          }, 100);
+        }
       };
 
       recognitionRef.current!.onerror = (event: any) => {
@@ -648,6 +662,7 @@ What can I help you explore today?`,
     }
     
     if (lowerMessage.includes('go to rachel') || lowerMessage.includes('use rachel') || lowerMessage.includes('switch to rachel')) {
+      console.log('🔄 SWITCHING TO RACHEL VOICE (ElevenLabs)');
       setVoicePreference('elevenlabs');
       localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
       
@@ -667,6 +682,8 @@ What can I help you explore today?`,
         // IMPORTANT: Set as unlocked immediately so next speak works
         setAudioUnlocked(true);
         setShowAudioUnlockButton(false);
+      } else {
+        console.log('✅ Audio already unlocked or not on mobile:', { audioUnlocked, requiresInteraction: mobileRestrictions.requiresInteraction });
       }
       
       const confirmMessage: Message = {
@@ -675,6 +692,15 @@ What can I help you explore today?`,
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
+      
+      // Speak the confirmation with Rachel voice
+      console.log('🔊 Speaking confirmation with Rachel voice...');
+      if (speechEnabled) {
+        setTimeout(() => {
+          speakMessageWithElevenLabs(confirmMessage.content);
+        }, 300);
+      }
+      
       return;
     }
 
