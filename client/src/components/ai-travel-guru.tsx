@@ -1518,7 +1518,7 @@ What can I help you explore today?`,
   // Handle embedded mode - render without modal/overlay
   if (embedded) {
     return (
-      <div className="h-full bg-netflix-black flex flex-col overflow-hidden pb-14">
+      <div className="h-full bg-netflix-black flex flex-col overflow-hidden pb-11">
         {/* Header with close button for embedded mode */}
         <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
           <div className="flex items-center space-x-2">
