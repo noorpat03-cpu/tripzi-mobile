@@ -861,29 +861,53 @@ What can I help you explore today?`,
 
   // Voice conversation methods
   const startListening = () => {
-    // Try speech recognition anyway - sometimes it works despite browser reporting it doesn't
-    console.log('🎤 Attempting to start voice recognition...');
+    console.log('🎤 START LISTENING REQUEST');
+    console.log('  - Recognition available:', !!recognitionRef.current);
+    console.log('  - Already listening:', isListening);
+    console.log('  - Audio playing:', isPlayingAudio);
+    console.log('  - Browser speech speaking:', window.speechSynthesis?.speaking);
     
-    if (recognitionRef.current && !isListening) {
+    if (!recognitionRef.current) {
+      console.error('❌ Speech recognition not initialized');
+      return;
+    }
+    
+    if (isListening) {
+      console.log('⚠️ Already listening - ignoring');
+      return;
+    }
+    
+    // CRITICAL: Stop ALL audio playback before starting mic
+    console.log('🛑 Stopping all audio before listening...');
+    
+    // Stop ElevenLabs audio
+    if (currentAudioRef.current) {
+      console.log('  - Stopping ElevenLabs audio');
+      currentAudioRef.current.pause();
+      currentAudioRef.current.currentTime = 0;
+      currentAudioRef.current = null;
+      setIsPlayingAudio(false);
+      setIsSpeaking(false);
+    }
+    
+    // Stop browser speech synthesis
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      console.log('  - Stopping browser TTS');
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+    
+    // Small delay to ensure audio is fully stopped
+    setTimeout(() => {
       try {
-        // Stop any ongoing speech before listening
-        if (window.speechSynthesis && window.speechSynthesis.speaking) {
-          window.speechSynthesis.cancel();
-          setIsSpeaking(false);
-        }
-        
-        // Mobile browsers require user interaction
-        if (mobileRestrictions.requiresInteraction) {
-          console.log('Mobile browser detected - starting with user interaction');
-        }
-        
-        recognitionRef.current.start();
-        console.log('🎤 Listening started');
+        console.log('🎤 Starting speech recognition now...');
+        recognitionRef.current!.start();
+        console.log('✅ Speech recognition started');
       } catch (error) {
-        console.error('Speech recognition error:', error);
+        console.error('❌ Failed to start recognition:', error);
         setIsListening(false);
       }
-    }
+    }, 100);
   };
 
   const stopListening = () => {
@@ -1733,14 +1757,22 @@ What can I help you explore today?`,
                 size="sm"
                 variant={isListening ? "default" : "outline"}
                 onClick={isListening ? stopListening : startListening}
-                disabled={chatMutation.isPending}
+                disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
                 className={`h-7 px-2 ${
                   isListening 
                     ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : (isPlayingAudio || isSpeaking)
+                    ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
                 }`}
                 data-testid="button-voice-listen"
-                title={isListening ? '🛑 Stop listening' : '🎤 Click to speak your request'}
+                title={
+                  isPlayingAudio || isSpeaking 
+                    ? '🔊 Wait for audio to finish...' 
+                    : isListening 
+                    ? '🛑 Stop listening' 
+                    : '🎤 Click to speak your request'
+                }
               >
                 {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
               </Button>
@@ -2096,14 +2128,22 @@ What can I help you explore today?`,
                 size="sm"
                 variant={isListening ? "default" : "outline"}
                 onClick={isListening ? stopListening : startListening}
-                disabled={chatMutation.isPending}
+                disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
                 className={`h-7 px-2 ${
                   isListening 
                     ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : (isPlayingAudio || isSpeaking)
+                    ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
                 }`}
                 data-testid="button-voice-listen"
-                title={isListening ? '🛑 Stop listening' : '🎤 Click to speak your request'}
+                title={
+                  isPlayingAudio || isSpeaking 
+                    ? '🔊 Wait for audio to finish...' 
+                    : isListening 
+                    ? '🛑 Stop listening' 
+                    : '🎤 Click to speak your request'
+                }
               >
                 {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
               </Button>
