@@ -649,9 +649,24 @@ What can I help you explore today?`,
     if (lowerMessage.includes('go to rachel') || lowerMessage.includes('use rachel') || lowerMessage.includes('switch to rachel')) {
       setVoicePreference('elevenlabs');
       localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
+      
+      // CRITICAL: Unlock audio for mobile when switching to Rachel
+      if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
+        console.log('🔓 Unlocking audio for Rachel voice on mobile...');
+        const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+        silentAudio.play().then(() => {
+          console.log('✅ Audio unlocked for Rachel!');
+          setAudioUnlocked(true);
+          setShowAudioUnlockButton(false);
+          sessionStorage.setItem('audioUnlocked', 'true');
+        }).catch(err => {
+          console.error('❌ Audio unlock failed:', err);
+        });
+      }
+      
       const confirmMessage: Message = {
         role: 'assistant',
-        content: "✅ Switched to Rachel! I'll now use ElevenLabs Rachel voice for a premium audio experience.",
+        content: "✅ Switched to Rachel! I'll now use ElevenLabs Rachel voice for a premium audio experience. Make sure voice is enabled (green speaker button) to hear me speak!",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
@@ -912,6 +927,12 @@ What can I help you explore today?`,
   // Try multiple audio playback approaches for maximum compatibility
   const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string) => {
     console.log('🎯 Attempting audio playback with multiple fallback methods...');
+    
+    // CRITICAL: Check if audio is unlocked on mobile before attempting playback
+    if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
+      console.log('⚠️ Audio not unlocked on mobile! Falling back to browser TTS');
+      return speakMessageFallback(originalText, detectedLanguage);
+    }
     
     setIsSpeaking(true);
     
