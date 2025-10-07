@@ -63,22 +63,22 @@ export default function AITravelAgent() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex flex-col">
       <SEOHead />
 
-      {/* Hero Section - Compact for Mobile */}
+      {/* Hero Section - Ultra Compact on Mobile */}
       <div className="bg-gradient-to-r from-blue-900/40 to-purple-900/40 border-b border-blue-800/30">
-        <div className="max-w-7xl mx-auto px-4 py-3 sm:py-6">
+        <div className="max-w-7xl mx-auto px-3 py-2 sm:py-4">
           <div className="text-center">
-            <div className="flex items-center justify-center mb-2">
+            <div className="flex items-center justify-center mb-1 sm:mb-2">
               <div className="relative">
-                <Bot className="h-8 w-8 sm:h-10 sm:w-10 text-purple-400 mr-2" />
-                <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border border-white animate-pulse"></div>
+                <Bot className="h-6 w-6 sm:h-10 sm:w-10 text-purple-400 mr-1.5 sm:mr-2" />
+                <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white animate-pulse"></div>
               </div>
-              <h1 className="text-xl sm:text-3xl font-bold text-white">AI Travel Guide</h1>
-              <Sparkles className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-400 ml-2" />
+              <h1 className="text-lg sm:text-3xl font-bold text-white">AI Travel Guide</h1>
+              <Sparkles className="h-4 w-4 sm:h-7 sm:w-7 text-yellow-400 ml-1.5 sm:ml-2" />
             </div>
-            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto mb-2">
+            <p className="hidden sm:block text-sm sm:text-base text-slate-300 max-w-2xl mx-auto mb-2">
               Your intelligent travel companion powered by AI. Get instant help with destinations, restaurants, local insights, and real-time travel assistance.
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-3 text-xs text-slate-400">
+            <div className="hidden sm:flex flex-wrap justify-center items-center gap-3 text-xs text-slate-400">
               <div className="flex items-center">
                 <MapPin className="w-3.5 h-3.5 mr-1 text-blue-400" />
                 <span>Location-Aware</span>
@@ -97,8 +97,8 @@ export default function AITravelAgent() {
       </div>
 
       {/* Tab Navigation and AI Interface Container */}
-      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-3 sm:px-6 w-full pt-2">
-        <div className="flex justify-center overflow-x-auto mb-1">
+      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-2 sm:px-6 w-full pt-1 sm:pt-2">
+        <div className="flex justify-center overflow-x-auto mb-0.5 sm:mb-1">
           <div className="bg-slate-900/60 rounded-lg p-0.5 border border-slate-700 flex-shrink-0">
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
@@ -133,7 +133,7 @@ export default function AITravelAgent() {
         </div>
 
         {/* AI Interface - Optimized height for mobile */}
-        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 mb-2">
+        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 mb-1 sm:mb-2">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
@@ -148,8 +148,8 @@ export default function AITravelAgent() {
         </div>
       </div>
 
-      {/* Features Footer - Compact with mobile padding */}
-      <div className="bg-slate-900/40 border-t border-slate-700/50 pb-14">
+      {/* Features Footer - Hidden on mobile to maximize chat space */}
+      <div className="hidden sm:block bg-slate-900/40 border-t border-slate-700/50 pb-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>

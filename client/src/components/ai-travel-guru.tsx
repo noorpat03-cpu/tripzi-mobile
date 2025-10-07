@@ -267,7 +267,20 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       };
 
       recognitionRef.current!.onend = () => {
-        setIsListening(false);
+        console.log('🎤 Speech recognition ended');
+        
+        // On mobile, auto-restart to keep listening (continuous mode)
+        if (isListening && recognitionRef.current) {
+          console.log('🔄 Auto-restarting speech recognition for continuous listening...');
+          try {
+            recognitionRef.current.start();
+          } catch (err) {
+            console.log('Could not restart recognition:', err);
+            setIsListening(false);
+          }
+        } else {
+          setIsListening(false);
+        }
       };
     }
 
@@ -650,7 +663,7 @@ What can I help you explore today?`,
       setVoicePreference('elevenlabs');
       localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
       
-      // CRITICAL: Unlock audio for mobile when switching to Rachel
+      // CRITICAL: Unlock audio SYNCHRONOUSLY for mobile when switching to Rachel
       if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
         console.log('🔓 Unlocking audio for Rachel voice on mobile...');
         const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
@@ -662,6 +675,10 @@ What can I help you explore today?`,
         }).catch(err => {
           console.error('❌ Audio unlock failed:', err);
         });
+        
+        // IMPORTANT: Set as unlocked immediately so next speak works
+        setAudioUnlocked(true);
+        setShowAudioUnlockButton(false);
       }
       
       const confirmMessage: Message = {
