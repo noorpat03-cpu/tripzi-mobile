@@ -1518,7 +1518,7 @@ What can I help you explore today?`,
   // Handle embedded mode - render without modal/overlay
   if (embedded) {
     return (
-      <div className="h-full bg-netflix-black flex flex-col overflow-hidden">
+      <div className="h-full bg-netflix-black flex flex-col overflow-hidden pb-16">
         {/* Header with close button for embedded mode */}
         <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
           <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
@@ -1534,8 +1534,8 @@ What can I help you explore today?`,
           </Button>
         </div>
         
-        {/* Scrollable messages area - takes remaining space */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0" style={{ touchAction: 'pan-y' }}>
+        {/* Scrollable messages area - optimized for mobile */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 min-h-0" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
             <div className="text-center px-3 py-4">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
@@ -1585,8 +1585,8 @@ What can I help you explore today?`,
         </div>
 
         {/* Quick Actions - Always visible and context-aware */}
-        <div className="px-3 py-2 flex-shrink-0 border-t border-gray-700">
-          <div className="text-xs text-gray-400 mb-2">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
+        <div className="px-3 py-1.5 flex-shrink-0 border-t border-gray-700">
+          <div className="text-xs text-gray-400 mb-1.5">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
           <div className="grid grid-cols-3 gap-1.5">
               {quickActions.map((action, index) => (
                 <Button
@@ -1695,7 +1695,7 @@ What can I help you explore today?`,
         </div>
 
         {/* Embedded input area */}
-        <div className="bg-netflix-black border-t border-gray-700 p-3 flex-shrink-0">
+        <div className="bg-netflix-black border-t border-gray-700 p-2 flex-shrink-0 mb-2">
           <div className="flex space-x-2 items-center">
             <div className="flex-1">
               <Input
@@ -1797,7 +1797,7 @@ What can I help you explore today?`,
         </div>
 
         {/* Scrollable messages area - constrained height to ensure voice controls are visible */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 min-h-0 max-h-[220px]" style={{ touchAction: 'pan-y' }}>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 min-h-0 max-h-[220px]" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
             <div className="text-center px-3 py-4">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
@@ -2019,7 +2019,7 @@ What can I help you explore today?`,
         </div>
 
         {/* Compact sticky input composer */}
-        <div className="bg-netflix-black border-t border-gray-700 p-3 flex-shrink-0">
+        <div className="bg-netflix-black border-t border-gray-700 p-2 flex-shrink-0 mb-2">
           <div className="flex space-x-2 items-center">
             <div className="flex-1">
               <Input
