@@ -1826,7 +1826,11 @@ What can I help you explore today?`,
                 variant={isListening ? "default" : "outline"}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                  if (!chatMutation.isPending) {
+                    // Stop Rachel if she's speaking - user wants to interrupt!
+                    if (isPlayingAudio || isSpeaking) {
+                      stopSpeaking();
+                    }
                     startListening();
                   }
                 }}
@@ -1843,7 +1847,11 @@ What can I help you explore today?`,
                 }}
                 onTouchStart={(e) => {
                   e.preventDefault();
-                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                  if (!chatMutation.isPending) {
+                    // Stop Rachel if she's speaking - user wants to interrupt!
+                    if (isPlayingAudio || isSpeaking) {
+                      stopSpeaking();
+                    }
                     startListening();
                   }
                 }}
@@ -1858,18 +1866,20 @@ What can I help you explore today?`,
                     stopListening();
                   }
                 }}
-                disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
+                disabled={chatMutation.isPending}
                 className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
                   isListening 
                     ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
-                    : (isPlayingAudio || isSpeaking)
+                    : chatMutation.isPending
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
                 }`}
                 data-testid="button-voice-listen"
                 title={
-                  isPlayingAudio || isSpeaking 
-                    ? '🔊 Wait for audio to finish...' 
+                  chatMutation.isPending 
+                    ? 'Processing...' 
+                    : (isPlayingAudio || isSpeaking)
+                    ? 'HOLD to interrupt Rachel and speak'
                     : 'Press and HOLD to speak, RELEASE to send'
                 }
               >
@@ -1982,7 +1992,11 @@ What can I help you explore today?`,
                 variant={isListening ? "default" : "outline"}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                  if (!chatMutation.isPending) {
+                    // Stop Rachel if she's speaking - user wants to interrupt!
+                    if (isPlayingAudio || isSpeaking) {
+                      stopSpeaking();
+                    }
                     startListening();
                   }
                 }}
@@ -1999,7 +2013,11 @@ What can I help you explore today?`,
                 }}
                 onTouchStart={(e) => {
                   e.preventDefault();
-                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                  if (!chatMutation.isPending) {
+                    // Stop Rachel if she's speaking - user wants to interrupt!
+                    if (isPlayingAudio || isSpeaking) {
+                      stopSpeaking();
+                    }
                     startListening();
                   }
                 }}
@@ -2014,16 +2032,16 @@ What can I help you explore today?`,
                     stopListening();
                   }
                 }}
-                disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
+                disabled={chatMutation.isPending}
                 className={`h-8 w-8 rounded-lg flex-shrink-0 select-none ${
                   isListening 
                     ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
-                    : (isPlayingAudio || isSpeaking)
+                    : chatMutation.isPending
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                    : 'border-gray-600 text-gray-400 hover:border-red-500 hover:text-red-400'
+                    : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
                 }`}
                 data-testid="button-voice-listen"
-                title={isPlayingAudio || isSpeaking ? '🔊 Wait for audio to finish...' : '🎤 HOLD to speak, RELEASE to send'}
+                title={chatMutation.isPending ? 'Processing...' : (isPlayingAudio || isSpeaking) ? 'HOLD to interrupt Rachel and speak' : 'HOLD to speak, RELEASE to send'}
               >
                 {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
@@ -2273,7 +2291,11 @@ What can I help you explore today?`,
                 variant={isListening ? "default" : "outline"}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                  if (!chatMutation.isPending) {
+                    // Stop Rachel if she's speaking - user wants to interrupt!
+                    if (isPlayingAudio || isSpeaking) {
+                      stopSpeaking();
+                    }
                     startListening();
                   }
                 }}
@@ -2290,7 +2312,11 @@ What can I help you explore today?`,
                 }}
                 onTouchStart={(e) => {
                   e.preventDefault();
-                  if (!chatMutation.isPending && !isPlayingAudio && !isSpeaking) {
+                  if (!chatMutation.isPending) {
+                    // Stop Rachel if she's speaking - user wants to interrupt!
+                    if (isPlayingAudio || isSpeaking) {
+                      stopSpeaking();
+                    }
                     startListening();
                   }
                 }}
@@ -2305,18 +2331,20 @@ What can I help you explore today?`,
                     stopListening();
                   }
                 }}
-                disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
+                disabled={chatMutation.isPending}
                 className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
                   isListening 
                     ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
-                    : (isPlayingAudio || isSpeaking)
+                    : chatMutation.isPending
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
                     : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
                 }`}
                 data-testid="button-voice-listen"
                 title={
-                  isPlayingAudio || isSpeaking 
-                    ? '🔊 Wait for audio to finish...' 
+                  chatMutation.isPending 
+                    ? 'Processing...' 
+                    : (isPlayingAudio || isSpeaking)
+                    ? 'HOLD to interrupt Rachel and speak'
                     : 'Press and HOLD to speak, RELEASE to send'
                 }
               >
