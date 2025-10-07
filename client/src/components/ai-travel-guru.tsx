@@ -233,8 +233,8 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current!.continuous = false;
-      recognitionRef.current!.interimResults = false;
+      recognitionRef.current!.continuous = true;  // Allow continuous listening for full sentences
+      recognitionRef.current!.interimResults = true;  // Show partial results as user speaks
       
       // Use selected language for speech recognition
       const savedLanguage = localStorage.getItem('aiCompanionLanguage');
