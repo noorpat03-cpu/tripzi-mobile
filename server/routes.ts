@@ -1172,6 +1172,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
       }
 
+      // Log incoming user message for speech recognition debugging
+      console.log('🗣️ USER MESSAGE RECEIVED:', req.body.message);
+      console.log('📱 User Agent:', req.headers['user-agent']?.substring(0, 100));
+
       // Check authentication for feature gating
       if (req.isAuthenticated && req.isAuthenticated()) {
         const userId = (req.user as AuthenticatedUser)?.claims?.sub;
