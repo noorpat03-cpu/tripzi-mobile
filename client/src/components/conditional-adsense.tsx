@@ -33,9 +33,8 @@ export function ConditionalAdSense({
     return null;
   }
 
+  // Remove fixed heights to avoid reserving space when ads don't load
   const containerStyle = {
-    minWidth: '300px',
-    minHeight: '250px',
     display: 'block',
     ...style
   };
@@ -60,7 +59,7 @@ export function ConditionalAdSense({
     <div className={className} style={containerStyle}>
       <ins
         className="adsbygoogle"
-        style={{ display: 'block', width: '100%', height: '250px' }}
+        style={{ display: 'block', width: '100%' }}
         data-ad-client="ca-pub-6416425673924210"
         data-ad-slot={slot}
         data-ad-format={format}
@@ -97,9 +96,8 @@ export function AutoAdSense({ className = "", style = {} }: { className?: string
     return null;
   }
 
+  // Remove fixed heights to avoid reserving space when ads don't load
   const containerStyle = {
-    minWidth: '300px',
-    minHeight: '250px',
     display: 'block',
     ...style
   };
@@ -108,7 +106,7 @@ export function AutoAdSense({ className = "", style = {} }: { className?: string
     <div className={className} style={containerStyle}>
       <ins
         className="adsbygoogle"
-        style={{ display: 'block', width: '100%', height: '250px' }}
+        style={{ display: 'block', width: '100%' }}
         data-ad-client="ca-pub-6416425673924210"
         data-ad-slot="6611037549"
         data-ad-format="auto"
