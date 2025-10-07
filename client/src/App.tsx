@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import FloatingAILauncher from "@/components/floating-ai-launcher";
+import { MobileDebugConsole } from "@/components/mobile-debug-console";
 import { CityProvider } from "@/contexts/city-context";
 import { useAuth } from "./hooks/useAuth";
 import { useEffect } from "react";
@@ -70,6 +71,7 @@ export default function App() {
             <MobileNavigation />
             <Router />
             {!hideFloatingAI && <FloatingAILauncher />}
+            <MobileDebugConsole />
           </div>
         </ToastProvider>
       </CityProvider>
