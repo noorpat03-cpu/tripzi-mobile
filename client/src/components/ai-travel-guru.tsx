@@ -1521,7 +1521,10 @@ What can I help you explore today?`,
       <div className="h-full bg-netflix-black flex flex-col overflow-hidden pb-16">
         {/* Header with close button for embedded mode */}
         <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
-          <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
+          <div className="flex items-center space-x-2">
+            <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
+            <span className="text-xs opacity-50">v2.1</span>
+          </div>
           <Button
             size="sm"
             variant="ghost"
@@ -1747,6 +1750,7 @@ What can I help you explore today?`,
           
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
+              <span className="text-xs opacity-50">v2.1</span>
               <div className="relative">
                 <Avatar className="w-8 h-8 border-2 border-white">
                   <AvatarFallback className="bg-yellow-500 text-white text-xs">🧭</AvatarFallback>
@@ -1783,7 +1787,10 @@ What can I help you explore today?`,
 
         {/* Header with close button for embedded mode */}
         <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-gray-600">
-          <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
+          <div className="flex items-center space-x-2">
+            <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
+            <span className="text-xs opacity-50">v2.1</span>
+          </div>
           <Button
             size="sm"
             variant="ghost"
