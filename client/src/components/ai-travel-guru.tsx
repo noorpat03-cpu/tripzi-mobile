@@ -1818,16 +1818,11 @@ What can I help you explore today?`,
         </div>
 
         {/* Voice & Location Controls - Compact */}
-        <div className="px-2.5 py-1.5 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
-          {!isListening && mobileRestrictions.speechRecognition && (
-            <div className="text-center text-xs text-gray-500 mb-1">
-              👆 Hold mic to speak, release to send
-            </div>
-          )}
+        <div className="px-2.5 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
-                size="sm"
+                size="lg"
                 variant={isListening ? "default" : "outline"}
                 onMouseDown={(e) => {
                   e.preventDefault();
@@ -1864,21 +1859,31 @@ What can I help you explore today?`,
                   }
                 }}
                 disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
-                className={`h-7 px-2 select-none ${
+                className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
                   isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
+                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
                     : (isPlayingAudio || isSpeaking)
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+                    : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
                 }`}
                 data-testid="button-voice-listen"
                 title={
                   isPlayingAudio || isSpeaking 
                     ? '🔊 Wait for audio to finish...' 
-                    : '🎤 HOLD to speak, RELEASE to send'
+                    : 'Press and HOLD to speak, RELEASE to send'
                 }
               >
-                {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                {isListening ? (
+                  <>
+                    <MicOff className="w-4 h-4" />
+                    <span className="text-sm">LISTENING...</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="w-4 h-4" />
+                    <span className="text-sm">HOLD TO SPEAK</span>
+                  </>
+                )}
               </Button>
             ) : (
               <Button
@@ -2261,15 +2266,10 @@ What can I help you explore today?`,
 
         {/* Voice & Location Controls - Always visible in embedded mode */}
         <div className="px-3 py-2 bg-netflix-gray/20 border-t border-gray-700 flex-shrink-0">
-          {!isListening && mobileRestrictions.speechRecognition && (
-            <div className="text-center text-xs text-gray-500 mb-1">
-              👆 Hold mic to speak, release to send
-            </div>
-          )}
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
-                size="sm"
+                size="lg"
                 variant={isListening ? "default" : "outline"}
                 onMouseDown={(e) => {
                   e.preventDefault();
@@ -2306,21 +2306,31 @@ What can I help you explore today?`,
                   }
                 }}
                 disabled={chatMutation.isPending || isPlayingAudio || isSpeaking}
-                className={`h-7 px-2 select-none ${
+                className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
                   isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
+                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
                     : (isPlayingAudio || isSpeaking)
                     ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                    : 'border-gray-600 text-gray-300 hover:border-red-500 hover:text-red-400'
+                    : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
                 }`}
                 data-testid="button-voice-listen"
                 title={
                   isPlayingAudio || isSpeaking 
                     ? '🔊 Wait for audio to finish...' 
-                    : '🎤 HOLD to speak, RELEASE to send'
+                    : 'Press and HOLD to speak, RELEASE to send'
                 }
               >
-                {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                {isListening ? (
+                  <>
+                    <MicOff className="w-4 h-4" />
+                    <span className="text-sm">LISTENING...</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="w-4 h-4" />
+                    <span className="text-sm">HOLD TO SPEAK</span>
+                  </>
+                )}
               </Button>
             ) : (
               <Button
