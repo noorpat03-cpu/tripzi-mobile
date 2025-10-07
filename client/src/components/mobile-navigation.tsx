@@ -222,7 +222,7 @@ export function MobileNavigation() {
 
       {/* Bottom Tab Bar - Mobile Only */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-netflix-black to-netflix-gray border-t border-gray-700/50 backdrop-blur-sm bottom-nav-safe">
-        <div className="container-mobile py-2">
+        <div className="container-mobile py-1">
           <nav className="flex items-center justify-around">
             {bottomNavItems.map((item) => {
               const isActive = location === item.path;
@@ -232,7 +232,7 @@ export function MobileNavigation() {
                 <Link
                   key={item.path}
                   href={item.path}
-                  className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300 min-w-[56px] ${
+                  className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl transition-all duration-300 min-w-[52px] ${
                     isActive 
                       ? "text-netflix-red bg-netflix-red/10" 
                       : "text-gray-400 hover:text-white"
@@ -249,7 +249,7 @@ export function MobileNavigation() {
       </div>
 
       {/* Bottom spacing for mobile to prevent content overlap */}
-      <div className="lg:hidden h-20"></div>
+      <div className="lg:hidden h-14"></div>
     </>
   );
 }
