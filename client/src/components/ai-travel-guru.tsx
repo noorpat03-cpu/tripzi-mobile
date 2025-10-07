@@ -1703,9 +1703,44 @@ What can I help you explore today?`,
           </div>
         </div>
 
-        {/* Embedded input area */}
+        {/* Embedded input area with voice controls */}
         <div className="bg-netflix-black border-t border-gray-700 p-2 flex-shrink-0 mb-2">
-          <div className="flex space-x-2 items-center">
+          <div className="flex space-x-1.5 items-center">
+            {/* Voice Output Toggle - Always visible */}
+            <Button
+              size="sm"
+              variant={speechEnabled ? "default" : "outline"}
+              onClick={toggleSpeech}
+              className={`h-8 w-8 rounded-lg flex-shrink-0 ${
+                speechEnabled 
+                  ? 'bg-green-500 hover:bg-green-600 text-white' 
+                  : 'border-gray-600 text-gray-400 hover:border-green-500 hover:text-green-400'
+              }`}
+              data-testid="button-voice-toggle"
+              title={speechEnabled ? '🔊 Voice ON - Rachel will speak' : '🔇 Voice OFF - Click to enable'}
+            >
+              {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </Button>
+
+            {/* Voice Input - Show if supported */}
+            {mobileRestrictions.speechRecognition && (
+              <Button
+                size="sm"
+                variant={isListening ? "default" : "outline"}
+                onClick={isListening ? stopListening : startListening}
+                disabled={chatMutation.isPending}
+                className={`h-8 w-8 rounded-lg flex-shrink-0 ${
+                  isListening 
+                    ? 'bg-red-500 hover:bg-red-600 text-white' 
+                    : 'border-gray-600 text-gray-400 hover:border-red-500 hover:text-red-400'
+                }`}
+                data-testid="button-voice-listen"
+                title={isListening ? '🛑 Stop listening' : '🎤 Click to speak'}
+              >
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </Button>
+            )}
+
             <div className="flex-1">
               <Input
                 value={input}
