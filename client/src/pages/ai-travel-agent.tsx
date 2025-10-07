@@ -60,7 +60,7 @@ export default function AITravelAgent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex flex-col">
       <SEOHead />
 
       {/* Hero Section - Mobile-First AI Guide */}
@@ -98,8 +98,8 @@ export default function AITravelAgent() {
         </div>
       </div>
 
-      {/* Tab Navigation - Elevated AI Companion */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Tab Navigation and AI Interface Container */}
+      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-2">
         <div className="flex justify-center overflow-x-auto mb-1">
           <div className="bg-slate-900/60 rounded-xl p-1 border border-slate-700 flex-shrink-0 shadow-lg">
             <Button
@@ -137,8 +137,8 @@ export default function AITravelAgent() {
         {/* Conditional AdSense - Only for non-subscribed users */}
         <AutoAdSense className="mb-2 flex justify-center" />
 
-        {/* AI Interface - Full Screen Experience */}
-        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] min-h-[400px] sm:min-h-[500px]">
+        {/* AI Interface - Flex-based sizing */}
+        <div className="flex-1 bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden min-h-[400px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
