@@ -243,12 +243,26 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       recognitionRef.current!.maxAlternatives = 3;  // Get multiple alternatives for better accuracy
       
       // Use selected language for speech recognition
+      // IMPORTANT: iOS Safari uses this to determine which language model to use
       const savedLanguage = localStorage.getItem('aiCompanionLanguage');
       const userLanguage = savedLanguage || navigator.language || 'en-US';
+      
+      // For better accuracy, try to use the most specific language code
+      // e.g., 'en-US' for American English, 'en-GB' for British English
+      console.log('🌐 Setting speech recognition language to:', userLanguage);
+      console.log('   Device language:', navigator.language);
+      console.log('   Saved preference:', savedLanguage);
+      
       recognitionRef.current!.lang = userLanguage;
 
       recognitionRef.current!.onstart = () => {
-        console.log('🎤 Speech recognition STARTED - Push-to-talk mode (no timeout)');
+        const savedLanguage = localStorage.getItem('aiCompanionLanguage');
+        const currentLang = savedLanguage || navigator.language || 'en-US';
+        console.log('🎤 Speech recognition STARTED');
+        console.log('   Language:', currentLang);
+        console.log('   Mode: Push-to-talk (no timeout)');
+        console.log('   Continuous:', recognitionRef.current!.continuous);
+        console.log('   Interim results:', recognitionRef.current!.interimResults);
         setIsListening(true);
         lastTranscriptRef.current = '';
         
@@ -263,18 +277,29 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
         let fullTranscript = '';
         
         for (let i = 0; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
+          const result = event.results[i];
+          const transcript = result[0].transcript;
+          const confidence = result[0].confidence;
           fullTranscript += transcript + ' ';
           
-          if (event.results[i].isFinal) {
-            console.log('✅ Final result:', transcript);
+          if (result.isFinal) {
+            console.log('✅ FINAL:', transcript, '(confidence:', confidence, ')');
           } else {
-            console.log('⏳ Interim result:', transcript);
+            console.log('⏳ INTERIM:', transcript);
+          }
+          
+          // Log alternatives if available (for debugging misrecognition)
+          if (result.length > 1) {
+            console.log('   📋 Alternatives:');
+            for (let j = 1; j < Math.min(result.length, 3); j++) {
+              console.log('      ' + (j+1) + '.', result[j].transcript, '(confidence:', result[j].confidence, ')');
+            }
           }
         }
         
         const cleanTranscript = fullTranscript.trim();
-        console.log('📝 Full transcript so far:', cleanTranscript);
+        console.log('📝 FULL TRANSCRIPT:', cleanTranscript);
+        console.log('📏 Length:', cleanTranscript.length, 'characters');
         
         // Update the input field and save transcript
         if (cleanTranscript) {
