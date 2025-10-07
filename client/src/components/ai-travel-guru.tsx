@@ -237,7 +237,8 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       
       // MOBILE FIX: Use simple one-shot mode (no continuous) for better mobile compatibility
       recognitionRef.current!.continuous = false;  // One-shot mode - stops after capturing speech
-      recognitionRef.current!.interimResults = false;  // Only final results to avoid bugs
+      recognitionRef.current!.interimResults = true;  // Use interim results for better capture
+      recognitionRef.current!.maxAlternatives = 3;  // Get multiple alternatives for better accuracy
       
       // Use selected language for speech recognition
       const savedLanguage = localStorage.getItem('aiCompanionLanguage');
@@ -252,18 +253,37 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       recognitionRef.current!.onresult = (event: any) => {
         console.log('🎤 Speech recognition result:', event.results.length, 'results');
         
-        // Get the final transcript (only one result in one-shot mode)
-        const transcript = event.results[0][0].transcript;
-        console.log('✅ Got speech:', transcript);
+        // Build complete transcript from all results (handles interim + final)
+        let finalTranscript = '';
+        let interimTranscript = '';
         
-        // Update input and send message
-        setInput(transcript);
-        setIsListening(false);
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + ' ';
+            console.log('✅ Final result:', transcript);
+          } else {
+            interimTranscript += transcript;
+            console.log('⏳ Interim result:', transcript);
+          }
+        }
         
-        setTimeout(() => {
-          sendMessage(transcript);
-          setInput("");
-        }, 200);
+        // Use final transcript if available, otherwise use interim
+        const completeTranscript = (finalTranscript.trim() || interimTranscript.trim());
+        console.log('📝 Complete transcript:', completeTranscript);
+        
+        if (completeTranscript) {
+          setInput(completeTranscript);
+          
+          // Only send if we have a final result
+          if (finalTranscript.trim()) {
+            setIsListening(false);
+            setTimeout(() => {
+              sendMessage(completeTranscript);
+              setInput("");
+            }, 200);
+          }
+        }
       };
 
       recognitionRef.current!.onerror = (event: any) => {
@@ -652,8 +672,14 @@ What can I help you explore today?`,
     }
 
     // Detect voice switching commands to save ElevenLabs credits during testing
+    // EXACT MATCH to prevent accidental triggering from partial speech
     const lowerMessage = messageText.toLowerCase().trim();
-    if (lowerMessage.includes('go to system voice') || lowerMessage.includes('use system voice') || lowerMessage.includes('switch to system')) {
+    const isSystemVoiceCommand = lowerMessage === 'go to system voice' || 
+                                  lowerMessage === 'use system voice' || 
+                                  lowerMessage === 'switch to system voice' ||
+                                  lowerMessage === 'switch to system';
+    
+    if (isSystemVoiceCommand) {
       setVoicePreference('browser');
       localStorage.setItem('aiCompanionVoicePreference', 'browser');
       const confirmMessage: Message = {
@@ -665,7 +691,13 @@ What can I help you explore today?`,
       return;
     }
     
-    if (lowerMessage.includes('go to rachel') || lowerMessage.includes('use rachel') || lowerMessage.includes('switch to rachel')) {
+    const isRachelVoiceCommand = lowerMessage === 'go to rachel' || 
+                                  lowerMessage === 'use rachel' || 
+                                  lowerMessage === 'switch to rachel' ||
+                                  lowerMessage === 'go to rachel voice' ||
+                                  lowerMessage === 'use rachel voice';
+    
+    if (isRachelVoiceCommand) {
       console.log('🔄 SWITCHING TO RACHEL VOICE (ElevenLabs)');
       setVoicePreference('elevenlabs');
       localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
