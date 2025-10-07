@@ -233,8 +233,10 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current!.continuous = true;  // Allow continuous listening for full sentences
-      recognitionRef.current!.interimResults = true;  // Show partial results as user speaks
+      
+      // MOBILE FIX: Use simple one-shot mode (no continuous) for better mobile compatibility
+      recognitionRef.current!.continuous = false;  // One-shot mode - stops after capturing speech
+      recognitionRef.current!.interimResults = false;  // Only final results to avoid bugs
       
       // Use selected language for speech recognition
       const savedLanguage = localStorage.getItem('aiCompanionLanguage');
@@ -242,46 +244,41 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       recognitionRef.current!.lang = userLanguage;
 
       recognitionRef.current!.onstart = () => {
+        console.log('🎤 Speech recognition STARTED');
         setIsListening(true);
       };
 
       recognitionRef.current!.onresult = (event: any) => {
-        console.log('🎤 Speech recognition result event:', event.results.length, 'results');
+        console.log('🎤 Speech recognition result:', event.results.length, 'results');
         
-        // Get the latest result (last one in the array)
-        const lastResultIndex = event.results.length - 1;
-        const result = event.results[lastResultIndex];
-        const transcript = result[0].transcript;
-        const isFinal = result.isFinal;
+        // Get the final transcript (only one result in one-shot mode)
+        const transcript = event.results[0][0].transcript;
+        console.log('✅ Got speech:', transcript);
         
-        console.log('🎤 Transcript:', transcript, 'isFinal:', isFinal);
-        
-        // Show interim results in the input field
+        // Update input and send message
         setInput(transcript);
+        setIsListening(false);
         
-        // Only send the message when we get a final result
-        if (isFinal) {
-          console.log('✅ Final result - sending message:', transcript);
-          setIsListening(false);
-          setTimeout(() => {
-            sendMessage(transcript);
-            setInput("");
-          }, 100);
-        }
+        setTimeout(() => {
+          sendMessage(transcript);
+          setInput("");
+        }, 200);
       };
 
       recognitionRef.current!.onerror = (event: any) => {
-        console.log('Speech recognition error:', event.error);
+        console.error('❌ Speech recognition error:', event.error);
         setIsListening(false);
         
-        // Show user-friendly error for mobile restrictions
+        // Show user-friendly error
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          console.log('Microphone permission denied or not available in this context');
+          console.error('Microphone permission denied');
+        } else if (event.error === 'no-speech') {
+          console.log('No speech detected - mic ready for next try');
         }
       };
 
       recognitionRef.current!.onend = () => {
-        console.log('🎤 Speech recognition ended');
+        console.log('🎤 Speech recognition ENDED');
         setIsListening(false);
       };
     }
@@ -646,6 +643,12 @@ What can I help you explore today?`,
 
   const sendMessage = (messageText: string) => {
     if (!messageText.trim()) return;
+    
+    // Prevent duplicate sends - check if already pending
+    if (chatMutation.isPending) {
+      console.log('⏳ Message already being sent, ignoring duplicate');
+      return;
+    }
 
     // Detect voice switching commands to save ElevenLabs credits during testing
     const lowerMessage = messageText.toLowerCase().trim();
