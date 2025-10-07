@@ -268,19 +268,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
 
       recognitionRef.current!.onend = () => {
         console.log('🎤 Speech recognition ended');
-        
-        // On mobile, auto-restart to keep listening (continuous mode)
-        if (isListening && recognitionRef.current) {
-          console.log('🔄 Auto-restarting speech recognition for continuous listening...');
-          try {
-            recognitionRef.current.start();
-          } catch (err) {
-            console.log('Could not restart recognition:', err);
-            setIsListening(false);
-          }
-        } else {
-          setIsListening(false);
-        }
+        setIsListening(false);
       };
     }
 
@@ -1516,6 +1504,14 @@ What can I help you explore today?`,
     // Save to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem('aiCompanionVoiceEnabled', JSON.stringify(newState));
+    }
+    
+    // ALWAYS set audioUnlocked when enabling voice (critical for mobile ElevenLabs)
+    if (newState && mobileRestrictions.requiresInteraction) {
+      setAudioUnlocked(true);
+      setShowAudioUnlockButton(false);
+      sessionStorage.setItem('audioUnlocked', 'true');
+      console.log('✅ Audio FORCE unlocked for mobile Rachel voice');
     }
     
     // Stop any current speech when disabling
