@@ -1,39 +1,59 @@
-# Purvice Travel Platform
+# Tripzi - AI Travel Platform
+
+## 🎯 Brand Evolution (October 2025)
+
+**IMPORTANT: Purvice → Tripzi Transformation**
+- **Purvice** (current deployment) preserved as development/testing environment
+- **Tripzi.app** launched as production platform with world-class UI/UX
+- Domain acquired: tripzi.app ($6.98/year)
 
 ## Overview
 
-Purvice is an AI-powered travel companion platform designed to help users discover destinations, plan trips, and make bookings. It integrates AI-driven recommendations, affiliate marketing, and advertising for monetization. The platform aims to provide a comprehensive and personalized travel planning experience.
+Tripzi is a best-in-class AI-powered travel companion that rivals Tripsy.app while being fully cross-platform. The platform combines AI-driven trip planning, real-time assistance, and comprehensive booking capabilities. Built for web, iOS, and Android with world-class design and advanced AI features competitors can't match.
 
 ## Strategic Direction (October 2025)
 
 **Competitive Analysis Completed Against:**
-- **Tripsy** ($40-60/year, iOS-only, beautiful UI, email parsing)
+- **Tripsy.app** ($40-60/year, iOS-only, beautiful UI, email parsing, 2024 App Store Awards finalist)
 - **TripIt Pro** ($49/year, real-time flight alerts, cross-platform)
-- **AI Travel Apps** (Mindtrip: visual maps + booking, Layla: GPT-3 4.9★)
+- **AI Travel Apps** (Mindtrip: visual maps + booking, Layla: GPT-4 4.9★)
 
-**Goal:** Transform Purvice into best-in-class AI travel platform with superior value proposition and cross-platform advantage.
+**Goal:** Build best-in-class AI travel platform that matches Tripsy's visual excellence while offering superior features and cross-platform accessibility.
 
-**Key Differentiators:**
-- Unified AI system (Claude strategic + DeepSeek tactical + voice) - competitors lack this
-- Cross-platform PWA (vs Tripsy iOS-only limitation)
-- Real-time flight intelligence + AI disruption management (vs TripIt)
-- Visual map-first explorer + creator marketplace (vs Mindtrip)
+**Key Competitive Advantages (vs Tripsy):**
+- ✅ **Cross-platform**: Web (PWA) + iOS + Android (vs Tripsy iOS-only)
+- ✅ **AI Voice Companion**: Push-to-talk travel assistant (unique feature)
+- ✅ **AI Trip Generator**: Generate complete itineraries from prompts
+- ✅ **Universal Email Parser**: Parse ANY email format (vs Tripsy's templates)
+- ✅ **Real-Time AI Assistant**: Context-aware recommendations
+- ✅ **Multilingual Voice**: Translation + local phrases
+- ✅ **Revenue Integration**: Affiliate bookings + creator marketplace
+- ✅ **Freemium Model**: Free tier with ads (vs Tripsy paid-only)
+- ✅ **Web-First**: Fully functional without app download
 
-**Revenue Model:** Hybrid freemium + subscriptions + affiliate + creator marketplace (10% platform fee)
+**Revenue Model:** 
+- Freemium with ads for free tier
+- Premium subscriptions: Traveler ($12.99/mo), Pro Pilot ($24.99/mo)
+- Affiliate partnerships (hotels, flights, activities)
+- Creator marketplace (10% platform fee on user-generated itineraries)
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
 **Development Priorities:**
-- Stripe integration/testing is deferred until the last step of the current phase
-- Focus on core voice and mobile functionality first
-- **Cost optimization:** Minimize operational costs until solid revenue stream is established
+- **Phase 1**: Rebrand to Tripzi with world-class UI/UX matching Tripsy's visual quality
+- **Phase 2**: Core features (email parser, flight tracking, visual trip cards)
+- **Phase 3**: SEO optimization and AI marketing infrastructure
+- **Phase 4**: Mobile app store submission (iOS + Android)
+- **Phase 5**: Revenue features and scale
+- **Cost optimization:** Minimize operational costs using free APIs until solid revenue stream
 
-**Brand Considerations:**
-- Current name "Purvice" conflicts with existing e-commerce brand (purvice.com)
-- Zero travel industry recognition
-- Evaluating rebrand options: Wayvo, Roamly, Tripzi, JetSync, NaviGo, VoyaAI
+**Brand Identity:**
+- **Name**: Tripzi (short, memorable, travel-focused)
+- **Domain**: tripzi.app (modern, signals "this is an app")
+- **Position**: "Your AI Travel Companion - Smarter Than Tripsy, Available Everywhere"
+- **Design Philosophy**: Match Tripsy's beauty, exceed its functionality
 
 ## System Architecture
 
