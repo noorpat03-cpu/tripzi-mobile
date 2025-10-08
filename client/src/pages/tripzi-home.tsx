@@ -34,11 +34,11 @@ export default function TripziHome() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const navLinks = [
-    { href: "/purvice", label: "Home" },
-    { href: "/ai-travel-agent", label: "AI Planner" },
-    { href: "/destinations", label: "Explore" },
-    { href: "/itinerary", label: "My Trips" },
-    { href: "/pricing", label: "Pricing" },
+    { href: "/", label: "Home", icon: "🏠" },
+    { href: "/ai-travel-agent", label: "AI Planner", icon: "✨" },
+    { href: "/explore", label: "Explore", icon: "🌍" },
+    { href: "/itinerary", label: "My Trips", icon: "✈️" },
+    { href: "/pricing", label: "Pricing", icon: "💎" },
   ];
 
   const cityImages = [
@@ -174,16 +174,17 @@ export default function TripziHome() {
 
           {/* Dropdown Menu */}
           {isMenuOpen && (
-            <nav className="mt-4 pb-4 border-t border-gray-100 pt-4 animate-in slide-in-from-top-2">
-              <div className="space-y-2">
+            <nav className="mt-4 pb-4 border-t border-blue-100 pt-4 animate-in slide-in-from-top-2">
+              <div className="space-y-1">
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    <div className="px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer">
-                      {link.label}
+                    <div className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:text-blue-600 transition-all cursor-pointer flex items-center gap-3 group">
+                      <span className="text-xl group-hover:scale-110 transition-transform">{link.icon}</span>
+                      <span className="font-medium">{link.label}</span>
                     </div>
                   </Link>
                 ))}
