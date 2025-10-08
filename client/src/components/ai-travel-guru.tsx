@@ -2142,15 +2142,15 @@ What can I help you explore today?`,
         </div>
 
         {/* Header with close button for embedded mode */}
-        <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 border-b border-purple-400">
+        <div className="flex items-center justify-between px-3 py-2 bg-slate-600 border-b border-slate-500">
           <div className="flex items-center space-x-2">
             <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
-            <span className="text-xs text-white/70">v2.1</span>
+            <span className="text-xs text-slate-300">✨</span>
           </div>
           <Button
             size="sm"
             variant="ghost"
-            className="text-white hover:bg-white/20 h-6 w-6 p-0"
+            className="text-white hover:bg-slate-500 h-6 w-6 p-0"
             onClick={() => {
               setMessages([]);
               setSuggestions([]);
@@ -2164,14 +2164,14 @@ What can I help you explore today?`,
         </div>
 
         {/* Scrollable messages area - constrained height to ensure voice controls are visible */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 min-h-0 max-h-[220px] bg-gray-50" style={{ touchAction: 'pan-y' }}>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 min-h-0 max-h-[220px] bg-slate-700" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
             <div className="text-center px-3 py-4">
-              <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-3 mx-auto">
-                <MessageCircle className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center mb-3 mx-auto">
+                <MessageCircle className="w-5 h-5 text-slate-300" />
               </div>
-              <h3 className="text-sm font-bold text-gray-900 mb-2">AI Travel Companion</h3>
-              <p className="text-xs text-gray-600 mb-3">
+              <h3 className="text-sm font-bold text-white mb-2">AI Travel Companion</h3>
+              <p className="text-xs text-slate-300 mb-3">
                 Ask me anything about travel!
               </p>
             </div>
@@ -2186,12 +2186,12 @@ What can I help you explore today?`,
                 className={`max-w-[85%] p-2.5 rounded-lg ${
                   message.role === 'user'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-white text-gray-900 border-2 border-gray-200'
+                    : 'bg-slate-800 text-white border border-slate-600'
                 }`}
               >
                 <div className="whitespace-pre-wrap text-sm">{message.content}</div>
                 <div className={`text-xs mt-1 opacity-70 ${
-                  message.role === 'user' ? 'text-blue-100' : 'text-gray-500'
+                  message.role === 'user' ? 'text-blue-100' : 'text-slate-400'
                 }`}>
                   {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
@@ -2201,11 +2201,11 @@ What can I help you explore today?`,
           
           {isTyping && (
             <div className="flex justify-start">
-              <div className="bg-white text-gray-900 p-2 rounded-lg border-2 border-gray-200">
+              <div className="bg-slate-800 text-white p-2 rounded-lg border border-slate-600">
                 <div className="flex space-x-1">
-                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></div>
-                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
+                  <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                 </div>
               </div>
             </div>
@@ -2254,15 +2254,15 @@ What can I help you explore today?`,
 
         {/* Compact quick action chips */}
         {messages.length <= 1 && (
-          <div className="px-3 py-2 flex-shrink-0">
-            <div className="text-xs text-gray-600 font-medium mb-2">Suggestions:</div>
+          <div className="px-3 py-2 flex-shrink-0 bg-slate-700">
+            <div className="text-xs text-slate-400 font-medium mb-2">Suggestions:</div>
             <div className="grid grid-cols-3 gap-1.5">
               {quickActions.map((action, index) => (
                 <Button
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-xs p-1.5 h-auto flex flex-col items-center space-y-1 border-2 border-gray-300 text-gray-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 bg-white font-medium transition-all"
+                  className="text-xs p-1.5 h-auto flex flex-col items-center space-y-1 border border-slate-600 text-slate-300 hover:border-blue-500 hover:bg-slate-800 hover:text-blue-400 bg-slate-700/50 font-medium transition-all"
                   onClick={() => handleQuickAction(action)}
                   data-testid={`button-quick-action-${index}`}
                 >
@@ -2276,15 +2276,15 @@ What can I help you explore today?`,
 
         {/* Compact AI suggestion chips */}
         {suggestions.length > 0 && (
-          <div className="px-3 py-2 border-t border-gray-200 flex-shrink-0">
-            <div className="text-xs text-gray-600 font-medium mb-1.5">Suggestions:</div>
+          <div className="px-3 py-2 border-t border-slate-600 flex-shrink-0 bg-slate-700">
+            <div className="text-xs text-slate-400 font-medium mb-1.5">Suggestions:</div>
             <div className="flex flex-wrap gap-1.5">
               {suggestions.map((suggestion, index) => (
                 <Button
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-xs h-6 px-2 bg-blue-50 border-2 border-blue-300 text-blue-700 hover:bg-blue-100 hover:border-blue-500 rounded-full font-medium transition-all"
+                  className="text-xs h-6 px-2 bg-slate-800/50 border border-slate-600 text-slate-300 hover:bg-slate-800 hover:border-blue-500 hover:text-blue-400 rounded-full font-medium transition-all"
                   onClick={() => handleSuggestionClick(suggestion)}
                   data-testid={`button-suggestion-${index}`}
                 >
@@ -2296,7 +2296,7 @@ What can I help you explore today?`,
         )}
 
         {/* Voice & Location Controls - Always visible in embedded mode */}
-        <div className="px-3 py-2 bg-white border-t border-gray-200 flex-shrink-0">
+        <div className="px-3 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
@@ -2445,15 +2445,15 @@ What can I help you explore today?`,
         </div>
 
         {/* Compact sticky input composer */}
-        <div className="bg-white border-t border-gray-200 p-2 flex-shrink-0 mb-2">
+        <div className="bg-slate-800 border-t border-slate-600 p-2 flex-shrink-0 mb-2">
           <div className="flex space-x-2 items-center">
             <div className="flex-1">
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={isListening ? "🎤 Listening... (speak without pausing)" : "Ask me about travel..."}
-                className="bg-white border-2 border-gray-300 text-gray-900 placeholder-gray-500 h-10 text-sm rounded-lg focus:bg-white focus:border-blue-500 focus:text-gray-900"
+                placeholder={isListening ? "🎤 Listening..." : "Ask me about travel plans, destinations, recommendations..."}
+                className="bg-slate-700 border border-slate-600 text-white placeholder-slate-400 h-10 text-sm rounded-lg focus:bg-slate-600 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
               />
@@ -2461,7 +2461,7 @@ What can I help you explore today?`,
             <Button
               onClick={handleSendMessage}
               disabled={!input.trim() || chatMutation.isPending || isListening}
-              className="bg-blue-600 hover:bg-blue-700 h-10 w-10 rounded-lg flex-shrink-0 shadow-md"
+              className="bg-blue-600 hover:bg-blue-700 h-10 w-10 rounded-lg flex-shrink-0"
               data-testid="button-send-message"
             >
               <Send className="w-4 h-4" />
