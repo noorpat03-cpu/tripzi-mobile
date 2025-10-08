@@ -62,27 +62,24 @@ export default function Explore() {
   const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
   const [imageSearchQuery, setImageSearchQuery] = useState("");
   const [aiGenerated, setAiGenerated] = useState<boolean>(false);
+  const [startDateOpen, setStartDateOpen] = useState(false);
+  const [endDateOpen, setEndDateOpen] = useState(false);
 
   const { data: cities = [] } = useQuery<City[]>({
     queryKey: ["/api/cities"],
   });
 
-  // Fetch POI images from the selected city
+  // Fetch POI images from the selected city (destinations only, matching Tripsy)
   const { data: destinationPOIs = [] } = useQuery<POIImage[]>({
     queryKey: ["/api/destinations", selectedCity?.id],
     enabled: currentStep === 'image' && !!selectedCity,
   });
 
-  const { data: restaurantPOIs = [] } = useQuery<POIImage[]>({
-    queryKey: ["/api/restaurants", selectedCity?.id],
-    enabled: currentStep === 'image' && !!selectedCity,
-  });
-
-  // Combine all POI images with unique keys
-  const poiImages = [
-    ...destinationPOIs.map(poi => ({ ...poi, uniqueKey: `dest-${poi.id}` })),
-    ...restaurantPOIs.map(poi => ({ ...poi, uniqueKey: `rest-${poi.id}` }))
-  ];
+  // Only use destination POI images (major landmarks/attractions)
+  const poiImages = destinationPOIs.map(poi => ({ 
+    ...poi, 
+    uniqueKey: `dest-${poi.id}` 
+  }));
 
   const createTripMutation = useMutation({
     mutationFn: async (tripData: any) => {
@@ -109,6 +106,24 @@ export default function Explore() {
     setSelectedCity(city);
     setImageSearchQuery(city.name); // Pre-fill image search with city name
     setCurrentStep('dates');
+    // Auto-open start date picker when entering dates step
+    setTimeout(() => setStartDateOpen(true), 100);
+  };
+
+  const handleStartDateSelect = (date: Date | undefined) => {
+    setStartDate(date);
+    if (date) {
+      // Close start date picker and open end date picker
+      setStartDateOpen(false);
+      setTimeout(() => setEndDateOpen(true), 200);
+    }
+  };
+
+  const handleEndDateSelect = (date: Date | undefined) => {
+    setEndDate(date);
+    if (date) {
+      setEndDateOpen(false);
+    }
   };
 
   const handleDatesConfirm = () => {
@@ -248,7 +263,7 @@ export default function Explore() {
             </div>
 
             <div className="grid gap-4">
-              <Popover>
+              <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
@@ -263,13 +278,13 @@ export default function Explore() {
                   <Calendar
                     mode="single"
                     selected={startDate}
-                    onSelect={setStartDate}
+                    onSelect={handleStartDateSelect}
                     initialFocus
                   />
                 </PopoverContent>
               </Popover>
 
-              <Popover>
+              <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
@@ -284,7 +299,7 @@ export default function Explore() {
                   <Calendar
                     mode="single"
                     selected={endDate}
-                    onSelect={setEndDate}
+                    onSelect={handleEndDateSelect}
                     initialFocus
                     disabled={(date) => startDate ? date < startDate : false}
                   />
@@ -315,16 +330,11 @@ export default function Explore() {
               <div className="text-center py-12">
                 <ImageIcon className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                 <p className="text-gray-500">
-                  {destinationPOIs === undefined || restaurantPOIs === undefined 
-                    ? `Loading images from ${selectedCity.name}...`
-                    : `No POI images found for ${selectedCity.name} (City ID: ${selectedCity.id})`
+                  {destinationPOIs === undefined 
+                    ? `Loading landmark images from ${selectedCity.name}...`
+                    : `No landmark images found for ${selectedCity.name}`
                   }
                 </p>
-                {poiImages.length === 0 && destinationPOIs !== undefined && restaurantPOIs !== undefined && (
-                  <p className="text-xs text-gray-400 mt-2">
-                    Destinations: {destinationPOIs.length}, Restaurants: {restaurantPOIs.length}
-                  </p>
-                )}
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto">
