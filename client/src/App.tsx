@@ -9,6 +9,7 @@ import { useAuth } from "./hooks/useAuth";
 import { useEffect } from "react";
 import { handleRedirectResult } from "./lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import TripziHome from "./pages/tripzi-home";
 import Home from "./pages/home";
 import Explore from "./pages/explore";
 import Book from "./pages/book";
@@ -34,7 +35,8 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={TripziHome} />
+      <Route path="/purvice" component={Home} />
       <Route path="/destinations" component={Explore} />
       <Route path="/explore" component={Explore} />
       <Route path="/book" component={Book} />
