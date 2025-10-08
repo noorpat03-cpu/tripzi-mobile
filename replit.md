@@ -17,22 +17,19 @@
 - ✅ Zero competitor mentions - landing page focuses purely on Tripzi benefits
 - ✅ Routing: "/" = Tripzi homepage, "/purvice" = legacy Purvice (preserved)
 
-**Landing Page Visual Design (October 8, 2025):**
-- ✅ **Dark vibrant theme**: Gradient background (slate-900 → purple-900 → slate-900)
-- ✅ **Clean minimal header**: Logo + gradient CTA button only (no clutter)
-- ✅ **Highly visible animations**: 
-  - Large floating orbs (600-700px, 40% opacity, cyan/purple/pink gradients)
-  - Bouncing "Now Available" badge with spinning sparkles icon
-  - Animated gradient text on hero headline
-  - Hover scale effects on all text elements
-  - Card animations with scale transforms
-- ✅ **Bold color scheme**: Vibrant cyan-to-blue and purple-to-pink gradients
-- ✅ **Modern feature cards**: Gradient-colored icons with hover animations
-- ✅ **Eye-catching CTA section**: Full gradient with grid pattern overlay
-- ✅ **Beautiful 3-column footer**: Product/Features/Legal with gradient hovers
+**Landing Page Visual Design (October 8, 2025) - Tripsy-Inspired:**
+- ✅ **Light, clean aesthetic**: White background with subtle blue-50 gradient (inspired by Tripsy.app)
+- ✅ **Visual-first approach**: Large phone mockup (600px) showcasing beautiful app interface
+- ✅ **Colorful app mockup**: Gradient phone frame (blue-to-cyan) with mock timeline, trip cards, and colorful activity icons
+- ✅ **Floating feature cards**: Email Parser and AI Assistant cards positioned around mockup (desktop)
+- ✅ **Minimal sticky header**: Logo + single gradient CTA button
+- ✅ **Tripsy-style typography**: "Your Travel Toolkit" headline with simplified messaging
+- ✅ **Clean 4-column features grid**: Gradient icons (blue-to-cyan) with hover animations
+- ✅ **Gradient CTA section**: Blue-to-cyan gradient background with white text
+- ✅ **Simple footer**: 4-column layout (Features, Platform, Legal) with minimal design
 - ✅ **Authentic content only**: No fake ratings, stats, or testimonials
-- ✅ **"Made for travelers"** branding with animated pink heart
-- ✅ Smooth transitions and professional shadow effects throughout
+- ✅ **Beauty + Value**: Visual appeal first, then functionality (matching Tripsy's approach)
+- ✅ Smooth transitions, hover effects, and professional spacing throughout
 
 ## Overview
 
