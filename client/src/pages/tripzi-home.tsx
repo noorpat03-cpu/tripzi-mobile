@@ -45,7 +45,8 @@ export default function TripziHome() {
     { 
       src: tokyoImg, 
       name: "Tokyo",
-      prompt: "Plan me a 5-day trip to Tokyo",
+      prompt: "Travel Tokyo for 5 days",
+      response: "✨ Creating your perfect Tokyo adventure...",
       attractions: [
         "Sensoji Temple & Asakusa",
         "Shibuya & Harajuku Fashion",
@@ -55,7 +56,8 @@ export default function TripziHome() {
     { 
       src: londonImg, 
       name: "London",
-      prompt: "Plan me a 5-day trip to London",
+      prompt: "3-day trip to London",
+      response: "✨ Planning your 3-day London escape...",
       attractions: [
         "Tower of London & Crown Jewels",
         "British Museum & Covent Garden",
@@ -65,17 +67,19 @@ export default function TripziHome() {
     { 
       src: barcelonaImg, 
       name: "Barcelona",
-      prompt: "Plan me a 5-day trip to Barcelona",
+      prompt: "Best hiking spots near Barcelona",
+      response: "✨ Finding top hiking trails...",
       attractions: [
-        "Sagrada Familia & Park Güell",
-        "Gothic Quarter & Las Ramblas",
-        "Beach Day at Barceloneta"
+        "Montserrat Mountain Trail",
+        "Tibidabo Natural Park",
+        "Collserola Park Routes"
       ]
     },
     { 
       src: lisbonImg, 
       name: "Lisbon",
-      prompt: "Plan me a 5-day trip to Lisbon",
+      prompt: "Weekend getaway in Lisbon",
+      response: "✨ Crafting your weekend itinerary...",
       attractions: [
         "Belém Tower & Jerónimos",
         "Alfama & Tram 28 Ride",
@@ -85,21 +89,23 @@ export default function TripziHome() {
     { 
       src: egyptImg, 
       name: "Egypt",
-      prompt: "Plan me a 5-day trip to Egypt",
+      prompt: "Family trip to Egypt with kids",
+      response: "✨ Planning family-friendly activities...",
       attractions: [
-        "Pyramids of Giza & Sphinx",
-        "Egyptian Museum & Tutankhamun",
-        "Nile River Cruise Experience"
+        "Pyramids of Giza Adventure",
+        "Egyptian Museum Tour",
+        "Camel Ride Experience"
       ]
     },
     { 
       src: parisImg, 
       name: "Paris",
-      prompt: "Plan me a 5-day trip to Paris",
+      prompt: "Best restaurants in Paris",
+      response: "✨ Finding top dining experiences...",
       attractions: [
-        "Eiffel Tower & Seine River",
-        "Louvre Museum & Mona Lisa",
-        "Montmartre & Sacré-Cœur"
+        "Le Jules Verne (Eiffel Tower)",
+        "L'Ambroisie (Michelin 3-star)",
+        "Septime (Modern French)"
       ]
     },
   ];
@@ -278,7 +284,7 @@ export default function TripziHome() {
                         <p className="text-gray-700">"{cityImages[currentImageIndex].prompt}"</p>
                       </div>
                       <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-4 space-y-3">
-                        <p className="text-gray-900 font-semibold">✨ Creating your perfect {cityImages[currentImageIndex].name} adventure...</p>
+                        <p className="text-gray-900 font-semibold">{cityImages[currentImageIndex].response}</p>
                         <div className="space-y-2">
                           {cityImages[currentImageIndex].attractions.map((attraction, idx) => (
                             <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
