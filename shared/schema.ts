@@ -168,8 +168,13 @@ export const trips = pgTable("trips", {
   userId: text("user_id").notNull().default("anonymous"),
   name: text("name").notNull(),
   description: text("description"),
+  cityId: integer("city_id").references(() => cities.id),
+  cityName: text("city_name"), // Store city name for display
   startDate: text("start_date"),
   endDate: text("end_date"),
+  imageUrl: text("image_url"), // Beautiful background image (Unsplash)
+  imageAuthor: text("image_author"), // Photo credit
+  aiGenerated: boolean("ai_generated").notNull().default(false), // AI vs manual planning
   destinations: jsonb("destinations").$type<string[]>().notNull().default([]),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

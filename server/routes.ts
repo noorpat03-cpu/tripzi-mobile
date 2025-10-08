@@ -2812,6 +2812,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Unsplash image search for trip backgrounds
+  app.get("/api/unsplash/search", async (req, res) => {
+    try {
+      const query = req.query.query as string || "travel";
+      const perPage = 20;
+      const unsplashKey = process.env.UNSPLASH_ACCESS_KEY;
+
+      if (!unsplashKey) {
+        return res.status(500).json({ message: "Unsplash API key not configured" });
+      }
+
+      const response = await fetch(
+        `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=${perPage}&orientation=landscape`,
+        {
+          headers: {
+            Authorization: `Client-ID ${unsplashKey}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Unsplash API error: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      res.json(data.results || []);
+    } catch (error) {
+      console.error("Error fetching Unsplash photos:", error);
+      res.status(500).json({ message: "Failed to fetch photos" });
+    }
+  });
+
   // Enhanced booking import with trip creation
   app.post("/api/bookings/import-with-trip", async (req, res) => {
     try {
