@@ -2812,6 +2812,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/trips/:id/activities", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const activity = req.body;
+      const userId = "anonymous";
+
+      // Create activity as a travel booking
+      const booking = await storage.createTravelBooking({
+        userId,
+        tripId,
+        type: activity.type || 'activity',
+        title: activity.title,
+        confirmationNumber: `ACT-${Date.now()}`,
+        startDate: activity.date,
+        endDate: activity.date,
+        startTime: activity.time || null,
+        location: activity.location || '',
+        notes: activity.notes || null,
+        details: {},
+        status: 'confirmed',
+      });
+
+      res.json(booking);
+    } catch (error) {
+      console.error("Error adding activity:", error);
+      res.status(500).json({ message: "Failed to add activity" });
+    }
+  });
+
   // Unsplash image search for trip backgrounds
   app.get("/api/unsplash/search", async (req, res) => {
     try {

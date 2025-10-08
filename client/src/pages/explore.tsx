@@ -65,15 +65,17 @@ export default function Explore() {
 
   const createTripMutation = useMutation({
     mutationFn: async (tripData: any) => {
-      return apiRequest("POST", "/api/trips", tripData);
+      const response = await apiRequest("POST", "/api/trips", tripData);
+      return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "✨ Trip created!",
         description: "Your trip has been created successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/trips"] });
-      navigate("/trips");
+      // Redirect to trip detail page
+      navigate(`/trips/${data.id}`);
     },
   });
 

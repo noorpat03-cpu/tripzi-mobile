@@ -15,6 +15,7 @@ import Explore from "./pages/explore";
 import Book from "./pages/book";
 import AITravelAgent from "./pages/ai-travel-agent";
 import Itinerary from "./pages/itinerary";
+import TripDetail from "./pages/trip-detail";
 import SharedItinerary from "./pages/shared-itinerary";
 import Monetization from "./pages/monetization";
 import Pricing from "./pages/pricing";
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/ai-travel-agent" component={AITravelAgent} />
       <Route path="/ai-travel-guru" component={AITravelAgent} />
       <Route path="/itinerary" component={Itinerary} />
+      <Route path="/trips/:id" component={TripDetail} />
       <Route path="/trips" component={Itinerary} />
       <Route path="/shared-itinerary" component={SharedItinerary} />
       <Route path="/memories" component={Profile} />
