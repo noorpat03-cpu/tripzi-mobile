@@ -314,7 +314,17 @@ export default function Explore() {
             {poiImages.length === 0 ? (
               <div className="text-center py-12">
                 <ImageIcon className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-500">Loading images from {selectedCity.name}...</p>
+                <p className="text-gray-500">
+                  {destinationPOIs === undefined || restaurantPOIs === undefined 
+                    ? `Loading images from ${selectedCity.name}...`
+                    : `No POI images found for ${selectedCity.name} (City ID: ${selectedCity.id})`
+                  }
+                </p>
+                {poiImages.length === 0 && destinationPOIs !== undefined && restaurantPOIs !== undefined && (
+                  <p className="text-xs text-gray-400 mt-2">
+                    Destinations: {destinationPOIs.length}, Restaurants: {restaurantPOIs.length}
+                  </p>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto">

@@ -32,7 +32,15 @@ export default function TestEmailReceive() {
         body: emailContent,
         from: "test@example.com"
       });
-      const data = await response.json();
+      
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (parseError) {
+        console.error('Failed to parse response as JSON:', text.substring(0, 200));
+        throw new Error('Server returned invalid response. Check if API endpoint is working.');
+      }
       
       setResult(data);
       toast({
