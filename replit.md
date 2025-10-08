@@ -28,6 +28,12 @@ Preferred communication style: Simple, everyday language.
 **Development Priorities:**
 - Stripe integration/testing is deferred until the last step of the current phase
 - Focus on core voice and mobile functionality first
+- **Cost optimization:** Minimize operational costs until solid revenue stream is established
+
+**Brand Considerations:**
+- Current name "Purvice" conflicts with existing e-commerce brand (purvice.com)
+- Zero travel industry recognition
+- Evaluating rebrand options: Wayvo, Roamly, Tripzi, JetSync, NaviGo, VoyaAI
 
 ## System Architecture
 
