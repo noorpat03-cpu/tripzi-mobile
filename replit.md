@@ -70,12 +70,15 @@ Tripzi is a best-in-class AI-powered travel companion that rivals Tripsy.app whi
 Preferred communication style: Simple, everyday language.
 
 **Development Priorities:**
-- **Phase 1**: Rebrand to Tripzi with world-class UI/UX matching Tripsy's visual quality
+- **Phase 1**: Rebrand to Tripzi with world-class UI/UX matching Tripsy's visual quality ✅
 - **Phase 2**: Core features (email parser, flight tracking, visual trip cards)
 - **Phase 3**: SEO optimization and AI marketing infrastructure
-- **Phase 4**: Mobile app store submission (iOS + Android)
+- **Phase 4**: Mobile app store submission (iOS + Android) - **NOTE: Enable Stripe testing at this stage**
 - **Phase 5**: Revenue features and scale
 - **Cost optimization:** Minimize operational costs using free APIs until solid revenue stream
+
+**Testing Notes:**
+- ⚠️ **Stripe Testing**: Deferred until Phase 4 (App Store launch). Do not request Stripe testing secrets until ready for app store submission.
 
 **Brand Identity:**
 - **Name**: Tripzi (short, memorable, travel-focused)
