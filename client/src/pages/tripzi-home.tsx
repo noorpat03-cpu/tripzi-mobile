@@ -16,13 +16,22 @@ import {
   Menu,
   X
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
+
+// Import city images
+import tokyoImg from "@assets/stock_images/tokyo_skyline_with_m_f2841023.jpg";
+import londonImg from "@assets/stock_images/london_big_ben_tower_e9e90b8f.jpg";
+import barcelonaImg from "@assets/stock_images/barcelona_sagrada_fa_9ca83826.jpg";
+import lisbonImg from "@assets/stock_images/lisbon_yellow_tram_c_50e071f8.jpg";
+import egyptImg from "@assets/stock_images/egypt_pyramids_of_gi_349c71a5.jpg";
+import parisImg from "@assets/stock_images/paris_eiffel_tower_f_d875e44e.jpg";
 
 export default function TripziHome() {
   const { isAuthenticated } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const navLinks = [
     { href: "/purvice", label: "Home" },
@@ -31,6 +40,24 @@ export default function TripziHome() {
     { href: "/itinerary", label: "My Trips" },
     { href: "/pricing", label: "Pricing" },
   ];
+
+  const cityImages = [
+    { src: tokyoImg, name: "Tokyo" },
+    { src: londonImg, name: "London" },
+    { src: barcelonaImg, name: "Barcelona" },
+    { src: lisbonImg, name: "Lisbon" },
+    { src: egyptImg, name: "Egypt" },
+    { src: parisImg, name: "Paris" },
+  ];
+
+  // Rotate images every 60 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % cityImages.length);
+    }, 60000); // 60 seconds
+
+    return () => clearInterval(interval);
+  }, [cityImages.length]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -108,11 +135,24 @@ export default function TripziHome() {
 
       {/* Hero Section - AI-First */}
       <section className="relative overflow-hidden py-24 md:py-32 bg-gradient-to-br from-blue-50 via-white to-cyan-50">
-        {/* Background Elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
-        </div>
+        {/* Rotating City Background Images */}
+        {cityImages.map((image, index) => (
+          <div
+            key={image.name}
+            className={`absolute inset-0 transition-opacity duration-2000 ${
+              index === currentImageIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url(${image.src})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              opacity: index === currentImageIndex ? 0.15 : 0,
+            }}
+          />
+        ))}
+        
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/90 via-white/90 to-cyan-50/90" />
 
         <div className="container mx-auto px-6 relative">
           <div className="max-w-6xl mx-auto">

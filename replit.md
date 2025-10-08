@@ -20,13 +20,14 @@
 **Landing Page Visual Design (October 8, 2025) - Professional AI-First:**
 - ✅ **AI-First Positioning**: "AI-Powered Travel App" badge, "Travel Planning Powered by AI" headline
 - ✅ **Professional Design**: Clean white backgrounds, consistent gradients, proper spacing/typography
+- ✅ **Rotating City Backgrounds**: 6 iconic destinations (Tokyo, London, Barcelona, Lisbon, Egypt, Paris) rotate every 60 seconds as subtle transparent backdrops
 - ✅ **AI Chat Mockup**: Interactive-looking AI assistant conversation showing Tokyo trip generation
 - ✅ **Three AI Features Highlighted**:
   - AI Trip Generator (instant complete itineraries)
   - Real-Time AI Assistant (on-trip recommendations)
   - Forward Emails (auto-organize bookings)
-- ✅ **Header Navigation**: Logo (left), "Ask AI" button (center), Menu icon (right)
-- ✅ **AI Assistant Access**: "Ask AI" button in header opens Tripzi Assistant (rebranded from Purvice)
+- ✅ **Header Navigation**: Logo (left), "Ask Me?" button in blue (center), Menu icon (right)
+- ✅ **AI Assistant Access**: "Ask Me?" button in header opens Tripzi Assistant (rebranded from Purvice)
 - ✅ **Tripzi Assistant**: Context-aware help widget with quick actions for each page
 - ✅ **Accordion Menu**: Menu icon reveals dropdown navigation (Home, AI Planner, Explore, My Trips, Pricing)
 - ✅ **Visual Hierarchy**: Proper section breaks, gradient accents, shadow depths
