@@ -64,12 +64,15 @@ export default function App() {
   // Remove FloatingAILauncher completely - functionality now integrated into AI Guide page
   const hideFloatingAI = true;
   
+  // Hide mobile navigation on Tripzi landing page
+  const showMobileNav = location !== "/";
+  
   return (
     <QueryClientProvider client={queryClient}>
       <CityProvider>
         <ToastProvider>
           <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
-            <MobileNavigation />
+            {showMobileNav && <MobileNavigation />}
             <Router />
             {!hideFloatingAI && <FloatingAILauncher />}
           </div>
