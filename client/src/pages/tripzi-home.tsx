@@ -139,20 +139,18 @@ export default function TripziHome() {
         {cityImages.map((image, index) => (
           <div
             key={image.name}
-            className={`absolute inset-0 transition-opacity duration-2000 ${
-              index === currentImageIndex ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="absolute inset-0 transition-opacity duration-1000"
             style={{
               backgroundImage: `url(${image.src})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
-              opacity: index === currentImageIndex ? 0.15 : 0,
+              opacity: index === currentImageIndex ? 0.2 : 0,
             }}
           />
         ))}
         
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/90 via-white/90 to-cyan-50/90" />
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-white/80 to-cyan-50/80" />
 
         <div className="container mx-auto px-6 relative">
           <div className="max-w-6xl mx-auto">
