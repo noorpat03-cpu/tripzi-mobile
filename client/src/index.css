@@ -248,7 +248,7 @@
     
     /* Improve tap highlighting */
     * {
-      -webkit-tap-highlight-color: rgba(229, 9, 20, 0.2);
+      -webkit-tap-highlight-color: rgba(14, 165, 233, 0.2);
       -webkit-touch-callout: none;
     }
     
@@ -409,7 +409,7 @@
 
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #ef4444 #374151;
+    scrollbar-color: #0EA5E9 #374151;
     scroll-behavior: smooth;
   }
   
@@ -424,13 +424,13 @@
   }
   
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #ef4444, #dc2626);
+    background: linear-gradient(180deg, #0EA5E9, #0369A1);
     border-radius: 4px;
     transition: all 0.2s ease;
   }
   
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #dc2626, #b91c1c);
+    background: linear-gradient(180deg, #0369A1, #075985);
     transform: scaleX(1.2);
   }
   
@@ -499,7 +499,7 @@
     left: 0;
     right: 0;
     height: 2px;
-    background: var(--netflix-red);
+    background: hsl(var(--primary));
     border-radius: 1px 1px 0 0;
   }
 }
