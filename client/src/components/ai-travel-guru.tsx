@@ -1815,7 +1815,7 @@ What can I help you explore today?`,
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-sm p-2 h-auto flex flex-col items-center space-y-1 border border-slate-600 text-slate-300 hover:border-blue-500 hover:text-blue-400 bg-slate-700/50"
+                  className="text-sm p-2 h-auto flex flex-col items-center space-y-1 border border-slate-600 text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-600 bg-slate-700/50 transition-colors"
                   onClick={() => handleQuickAction(action)}
                   data-testid={`button-quick-action-${index}`}
                 >
