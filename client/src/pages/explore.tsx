@@ -71,8 +71,8 @@ export default function Explore() {
 
   // Fetch POI images from the selected city (destinations only, matching Tripsy)
   const { data: destinationPOIs = [] } = useQuery<POIImage[]>({
-    queryKey: ["/api/destinations", selectedCity?.id],
-    enabled: currentStep === 'image' && !!selectedCity,
+    queryKey: [`/api/destinations/${selectedCity?.id}`],
+    enabled: currentStep === 'image' && !!selectedCity && !!selectedCity.id,
   });
 
   // Only use destination POI images (major landmarks/attractions)
