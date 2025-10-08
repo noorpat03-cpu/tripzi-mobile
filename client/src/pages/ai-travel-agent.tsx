@@ -60,7 +60,7 @@ export default function AITravelAgent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <SEOHead />
 
       {/* Tripzi Header */}
@@ -72,11 +72,11 @@ export default function AITravelAgent() {
       )}
 
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 border-b border-blue-100">
+      <div className="bg-gradient-to-br from-blue-500 via-cyan-400 to-blue-600 border-b border-blue-200">
         <div className="max-w-7xl mx-auto px-6 py-8 sm:py-12">
           <div className="text-center space-y-6">
             <div className="flex items-center justify-center gap-3">
-              <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
+              <Badge className="bg-white/20 backdrop-blur-sm text-white border border-white/30 px-4 py-2 text-sm font-semibold">
                 <Sparkles className="w-4 h-4 mr-2" />
                 AI-Powered Travel Planning
               </Badge>
@@ -84,34 +84,34 @@ export default function AITravelAgent() {
 
             <div className="flex items-center justify-center gap-3">
               <div className="relative">
-                <Bot className="h-12 w-12 sm:h-16 sm:w-16 text-blue-600" />
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+                <Bot className="h-12 w-12 sm:h-16 sm:w-16 text-white" />
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-white animate-pulse"></div>
               </div>
-              <h1 className="text-4xl sm:text-6xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-6xl font-bold text-white">
                 AI Travel Guide
               </h1>
             </div>
 
-            <p className="text-lg sm:text-xl text-gray-700 max-w-3xl mx-auto font-medium">
+            <p className="text-lg sm:text-xl text-white/95 max-w-3xl mx-auto font-medium">
               Your intelligent travel companion powered by AI. Get instant help with destinations, restaurants, local insights, and complete trip planning.
             </p>
 
-            <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-gray-600">
+            <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-white">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                  <MapPin className="w-4 h-4 text-blue-600" />
+                <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <MapPin className="w-4 h-4 text-white" />
                 </div>
                 <span className="font-medium">Location-Aware</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                  <Users className="w-4 h-4 text-green-600" />
+                <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Users className="w-4 h-4 text-white" />
                 </div>
                 <span className="font-medium">Multilingual</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center">
-                  <Clock className="w-4 h-4 text-cyan-600" />
+                <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Clock className="w-4 h-4 text-white" />
                 </div>
                 <span className="font-medium">24/7 Available</span>
               </div>
@@ -184,30 +184,30 @@ export default function AITravelAgent() {
 
         {/* Features Grid - Desktop Only */}
         <div className="hidden md:grid grid-cols-4 gap-6 mt-8">
-          <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-white rounded-2xl border border-blue-100 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-400 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <Bot className="h-6 w-6 text-white" />
+          <div className="text-center p-6 bg-white rounded-2xl border-2 border-blue-200 hover:shadow-xl hover:border-blue-400 transition-all">
+            <div className="w-14 h-14 bg-gradient-to-br from-blue-600 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+              <Bot className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-sm font-bold text-gray-900 mb-1">AI-Powered</h3>
             <p className="text-xs text-gray-600">Smart recommendations</p>
           </div>
-          <div className="text-center p-6 bg-gradient-to-br from-cyan-50 to-white rounded-2xl border border-cyan-100 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 bg-gradient-to-br from-cyan-600 to-cyan-400 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <MapPin className="h-6 w-6 text-white" />
+          <div className="text-center p-6 bg-white rounded-2xl border-2 border-cyan-200 hover:shadow-xl hover:border-cyan-400 transition-all">
+            <div className="w-14 h-14 bg-gradient-to-br from-cyan-600 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+              <MapPin className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-sm font-bold text-gray-900 mb-1">Location-Aware</h3>
             <p className="text-xs text-gray-600">Real-time local insights</p>
           </div>
-          <div className="text-center p-6 bg-gradient-to-br from-green-50 to-white rounded-2xl border border-green-100 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-green-400 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl">🗣️</span>
+          <div className="text-center p-6 bg-white rounded-2xl border-2 border-green-200 hover:shadow-xl hover:border-green-400 transition-all">
+            <div className="w-14 h-14 bg-gradient-to-br from-green-600 to-green-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+              <span className="text-3xl">🗣️</span>
             </div>
             <h3 className="text-sm font-bold text-gray-900 mb-1">Voice Ready</h3>
             <p className="text-xs text-gray-600">Speak naturally</p>
           </div>
-          <div className="text-center p-6 bg-gradient-to-br from-orange-50 to-white rounded-2xl border border-orange-100 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-600 to-orange-400 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <Clock className="h-6 w-6 text-white" />
+          <div className="text-center p-6 bg-white rounded-2xl border-2 border-orange-200 hover:shadow-xl hover:border-orange-400 transition-all">
+            <div className="w-14 h-14 bg-gradient-to-br from-orange-600 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+              <Clock className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-sm font-bold text-gray-900 mb-1">24/7 Available</h3>
             <p className="text-xs text-gray-600">Always here to help</p>
