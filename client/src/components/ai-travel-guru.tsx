@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 import { 
   MessageCircle, 
   Send, 
@@ -147,6 +148,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [showAudioUnlockButton, setShowAudioUnlockButton] = useState(false);
   const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
@@ -1836,13 +1838,11 @@ What can I help you explore today?`,
                 e.preventDefault();
                 if (!chatMutation.isPending) {
                   if (!mobileRestrictions.speechRecognition) {
-                    // Show helpful message when speech recognition isn't supported
-                    const message: Message = {
-                      role: 'assistant',
-                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
-                      timestamp: new Date()
-                    };
-                    setMessages(prev => [...prev, message]);
+                    // Show toast notification instead of adding to chat (prevents screen jumping)
+                    toast({
+                      title: "🎤 Voice input not available",
+                      description: "Voice input requires Chrome, Edge, or Safari browser. Firefox doesn't support speech recognition yet.",
+                    });
                     return;
                   }
                   // Stop Rachel if she's speaking - user wants to interrupt!
@@ -1867,12 +1867,11 @@ What can I help you explore today?`,
                 e.preventDefault();
                 if (!chatMutation.isPending) {
                   if (!mobileRestrictions.speechRecognition) {
-                    const message: Message = {
-                      role: 'assistant',
-                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
-                      timestamp: new Date()
-                    };
-                    setMessages(prev => [...prev, message]);
+                    // Show toast notification instead of adding to chat (prevents screen jumping)
+                    toast({
+                      title: "🎤 Voice input not available",
+                      description: "Voice input requires Chrome, Edge, or Safari browser. Firefox doesn't support speech recognition yet.",
+                    });
                     return;
                   }
                   // Stop Rachel if she's speaking - user wants to interrupt!
@@ -1975,111 +1974,9 @@ What can I help you explore today?`,
           </div>
         </div>
 
-        {/* Embedded input area with voice controls */}
-        <div className="bg-netflix-black border-t border-gray-700 p-2 flex-shrink-0 mb-2">
-          <div className="flex space-x-1.5 items-center">
-            {/* Voice Output Toggle - Always visible */}
-            <Button
-              size="sm"
-              variant={speechEnabled ? "default" : "outline"}
-              onClick={toggleSpeech}
-              className={`h-8 w-8 rounded-lg flex-shrink-0 ${
-                speechEnabled 
-                  ? 'bg-green-500 hover:bg-green-600 text-white' 
-                  : 'border-gray-600 text-gray-400 hover:border-green-500 hover:text-green-400'
-              }`}
-              data-testid="button-voice-toggle"
-              title={speechEnabled ? '🔊 Voice ON - Rachel will speak' : '🔇 Voice OFF - Click to enable'}
-            >
-              {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-            </Button>
-
-            {/* Voice Input - Always show, inform if not supported */}
-            <Button
-              size="sm"
-              variant={isListening ? "default" : "outline"}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                if (!chatMutation.isPending) {
-                  if (!mobileRestrictions.speechRecognition) {
-                    const message: Message = {
-                      role: 'assistant',
-                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
-                      timestamp: new Date()
-                    };
-                    setMessages(prev => [...prev, message]);
-                    return;
-                  }
-                  if (isPlayingAudio || isSpeaking) {
-                    stopSpeaking();
-                  }
-                  startListening();
-                }
-              }}
-              onMouseUp={(e) => {
-                e.preventDefault();
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
-                }
-              }}
-              onTouchStart={(e) => {
-                e.preventDefault();
-                if (!chatMutation.isPending) {
-                  if (!mobileRestrictions.speechRecognition) {
-                    const message: Message = {
-                      role: 'assistant',
-                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
-                      timestamp: new Date()
-                    };
-                    setMessages(prev => [...prev, message]);
-                    return;
-                  }
-                  if (isPlayingAudio || isSpeaking) {
-                    stopSpeaking();
-                  }
-                  startListening();
-                }
-              }}
-              onTouchEnd={(e) => {
-                e.preventDefault();
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
-                }
-              }}
-              onTouchCancel={(e) => {
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
-                }
-              }}
-              disabled={chatMutation.isPending}
-              className={`h-12 w-12 rounded-lg flex-shrink-0 select-none ${
-                isListening 
-                  ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
-                  : chatMutation.isPending
-                  ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                  : mobileRestrictions.speechRecognition
-                  ? 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
-                  : 'border-slate-500 text-slate-400 hover:bg-slate-600 hover:border-slate-400'
-              }`}
-              data-testid="button-voice-listen"
-              title={
-                !mobileRestrictions.speechRecognition
-                  ? '🎤 Click for browser compatibility info'
-                  : chatMutation.isPending 
-                  ? 'Processing...' 
-                  : (isPlayingAudio || isSpeaking) 
-                  ? 'HOLD to interrupt and speak' 
-                  : 'HOLD to speak, RELEASE to send'
-              }
-            >
-              {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-            </Button>
-
+        {/* Embedded input area - simplified without redundant buttons */}
+        <div className="bg-slate-700 border-t border-slate-600 p-3 flex-shrink-0">
+          <div className="flex space-x-2 items-center">
             <div className="flex-1">
               <Input
                 value={input}
@@ -2329,12 +2226,11 @@ What can I help you explore today?`,
                 e.preventDefault();
                 if (!chatMutation.isPending) {
                   if (!mobileRestrictions.speechRecognition) {
-                    const message: Message = {
-                      role: 'assistant',
-                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
-                      timestamp: new Date()
-                    };
-                    setMessages(prev => [...prev, message]);
+                    // Show toast notification instead of adding to chat (prevents screen jumping)
+                    toast({
+                      title: "🎤 Voice input not available",
+                      description: "Voice input requires Chrome, Edge, or Safari browser. Firefox doesn't support speech recognition yet.",
+                    });
                     return;
                   }
                   if (isPlayingAudio || isSpeaking) {
@@ -2358,12 +2254,11 @@ What can I help you explore today?`,
                 e.preventDefault();
                 if (!chatMutation.isPending) {
                   if (!mobileRestrictions.speechRecognition) {
-                    const message: Message = {
-                      role: 'assistant',
-                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
-                      timestamp: new Date()
-                    };
-                    setMessages(prev => [...prev, message]);
+                    // Show toast notification instead of adding to chat (prevents screen jumping)
+                    toast({
+                      title: "🎤 Voice input not available",
+                      description: "Voice input requires Chrome, Edge, or Safari browser. Firefox doesn't support speech recognition yet.",
+                    });
                     return;
                   }
                   if (isPlayingAudio || isSpeaking) {
