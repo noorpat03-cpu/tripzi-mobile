@@ -256,120 +256,58 @@ export default function TripziHome() {
 
       {/* Footer */}
       <footer className="border-t border-gray-100 bg-white">
-        <div className="container mx-auto px-6 py-16">
+        <div className="container mx-auto px-6 py-12">
           <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-              <div className="space-y-4">
-                <TripziLogo size="md" />
-                <p className="text-gray-600 leading-relaxed">
-                  AI-powered travel companion for smarter journeys
-                </p>
-              </div>
-              
-              <div>
-                <h4 className="font-bold text-gray-900 mb-4">Main</h4>
-                <ul className="space-y-3">
-                  <li>
-                    <Link 
-                      href="/purvice"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-home"
-                    >
-                      Home
-                    </Link>
-                  </li>
-                  <li>
-                    <Link 
-                      href="/ai-travel-agent"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-ai-planner"
-                    >
-                      AI Trip Planner
-                    </Link>
-                  </li>
-                  <li>
-                    <Link 
-                      href="/destinations"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-explore"
-                    >
-                      Explore
-                    </Link>
-                  </li>
-                  <li>
-                    <Link 
-                      href="/book"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-book"
-                    >
-                      Book
-                    </Link>
-                  </li>
-                </ul>
+            {/* Simple, Clean Footer */}
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              {/* Logo */}
+              <div className="flex items-center gap-2">
+                <TripziLogo size="sm" />
               </div>
 
-              <div>
-                <h4 className="font-bold text-gray-900 mb-4">More</h4>
-                <ul className="space-y-3">
-                  <li>
-                    <Link 
-                      href="/itinerary"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-trips"
-                    >
-                      My Trips
-                    </Link>
-                  </li>
-                  <li>
-                    <Link 
-                      href="/pricing"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-pricing"
-                    >
-                      Pricing
-                    </Link>
-                  </li>
-                  <li>
-                    <Link 
-                      href="/profile"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-footer-profile"
-                    >
-                      Profile
-                    </Link>
-                  </li>
-                </ul>
-              </div>
+              {/* Navigation Links */}
+              <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+                <Link 
+                  href="/purvice"
+                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                  data-testid="link-footer-home"
+                >
+                  Home
+                </Link>
+                <Link 
+                  href="/ai-travel-agent"
+                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                  data-testid="link-footer-ai-planner"
+                >
+                  AI Planner
+                </Link>
+                <Link 
+                  href="/destinations"
+                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                  data-testid="link-footer-explore"
+                >
+                  Explore
+                </Link>
+                <Link 
+                  href="/itinerary"
+                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                  data-testid="link-footer-trips"
+                >
+                  My Trips
+                </Link>
+                <Link 
+                  href="/pricing"
+                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                  data-testid="link-footer-pricing"
+                >
+                  Pricing
+                </Link>
+              </nav>
 
-              <div>
-                <h4 className="font-bold text-gray-900 mb-4">Legal</h4>
-                <ul className="space-y-3">
-                  <li>
-                    <Link 
-                      href="/privacy-policy"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-privacy"
-                    >
-                      Privacy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link 
-                      href="/terms-of-service"
-                      className="text-gray-600 hover:text-blue-600 transition-colors"
-                      data-testid="link-terms"
-                    >
-                      Terms
-                    </Link>
-                  </li>
-                </ul>
+              {/* Copyright */}
+              <div className="text-gray-500 text-sm">
+                © 2025 Tripzi
               </div>
-            </div>
-
-            <div className="pt-8 border-t border-gray-100 text-center">
-              <p className="text-gray-600">
-                © 2025 Tripzi • AI-powered travel made simple
-              </p>
             </div>
           </div>
         </div>
