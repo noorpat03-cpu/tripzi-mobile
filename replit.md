@@ -26,7 +26,8 @@
   - Real-Time AI Assistant (on-trip recommendations)
   - Forward Emails (auto-organize bookings)
 - ✅ **Header Navigation**: Logo (left), "Ask AI" button (center), Menu icon (right)
-- ✅ **AI Assistant Access**: "Ask AI" button in header opens embedded AI Travel Guru for instant help
+- ✅ **AI Assistant Access**: "Ask AI" button in header opens Tripzi Assistant (rebranded from Purvice)
+- ✅ **Tripzi Assistant**: Context-aware help widget with quick actions for each page
 - ✅ **Accordion Menu**: Menu icon reveals dropdown navigation (Home, AI Planner, Explore, My Trips, Pricing)
 - ✅ **Visual Hierarchy**: Proper section breaks, gradient accents, shadow depths
 - ✅ **Glassmorphism Effects**: Backdrop-blur on sticky header

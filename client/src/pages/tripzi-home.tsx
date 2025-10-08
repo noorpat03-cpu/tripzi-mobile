@@ -17,7 +17,7 @@ import {
   X
 } from "lucide-react";
 import { useState } from "react";
-import AITravelGuru from "@/components/ai-travel-guru";
+import { SupportAIAgent } from "@/components/support-ai-agent";
 
 export default function TripziHome() {
   const { isAuthenticated } = useAuth();
@@ -314,23 +314,8 @@ export default function TripziHome() {
         </div>
       </section>
 
-      {/* AI Assistant */}
-      {showAIAssistant && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="relative w-full max-w-4xl h-[80vh] bg-white rounded-xl shadow-2xl overflow-hidden">
-            <AITravelGuru forceOpen={true} embedded={true} />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowAIAssistant(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10"
-              data-testid="button-close-assistant"
-            >
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* AI Assistant - Programmatically controlled */}
+      {showAIAssistant && <SupportAIAgent forceOpen={true} />}
 
       {/* Footer */}
       <footer className="border-t border-gray-100 bg-white">

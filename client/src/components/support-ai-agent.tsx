@@ -33,7 +33,7 @@ const pageContexts = {
       'What can the AI travel assistant do?',
       'How do I start planning a trip?'
     ],
-    quickHelp: 'Welcome to Purvice! I can help you discover destinations, plan trips with AI, or navigate any features.',
+    quickHelp: 'Welcome to Tripzi! I can help you discover destinations, plan trips with AI, or navigate any features.',
     detailedResponses: {
       'How do I discover new destinations?': 'Click on any city card to explore attractions, restaurants, and local insights. Use the weather widget to check current conditions, or scroll down to see trending destinations.',
       'What can the AI travel assistant do?': 'Our AI can create detailed itineraries, provide voice assistance, export plans to PDF, send trips via email, and answer travel questions in real-time.',
@@ -112,10 +112,14 @@ const pageContexts = {
   }
 };
 
-export function SupportAIAgent() {
+interface SupportAIAgentProps {
+  forceOpen?: boolean;
+}
+
+export function SupportAIAgent({ forceOpen = false }: SupportAIAgentProps = {}) {
   const [location] = useLocation();
   const { isAuthenticated, user } = useAuth();
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(forceOpen);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
@@ -215,7 +219,7 @@ export function SupportAIAgent() {
     
     // Page-specific intelligent responses
     if (msg.includes('help') || msg.includes('how')) {
-      return `I'm your Purvice assistant! On the ${pageName} page, ${currentContext.quickHelp.toLowerCase()} What specific feature would you like help with?`;
+      return `I'm your Tripzi assistant! On the ${pageName} page, ${currentContext.quickHelp.toLowerCase()} What specific feature would you like help with?`;
     }
     
     if (msg.includes('book') || msg.includes('reservation')) {
@@ -235,7 +239,7 @@ export function SupportAIAgent() {
     }
     
     // Default contextual response
-    return `I'm here to help with Purvice! Currently on the ${pageName} page, ${currentContext.quickHelp.toLowerCase()} Feel free to ask about any features or let me know what you're trying to accomplish.`;
+    return `I'm here to help with Tripzi! Currently on the ${pageName} page, ${currentContext.quickHelp.toLowerCase()} Feel free to ask about any features or let me know what you're trying to accomplish.`;
   };
 
   // Minimized floating button
@@ -267,7 +271,7 @@ export function SupportAIAgent() {
               <Bot className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h3 className="font-bold text-white">Purvice Assistant</h3>
+              <h3 className="font-bold text-white">Tripzi Assistant</h3>
               <p className="text-xs text-blue-200">Your AI Travel Assistant</p>
             </div>
           </div>
@@ -348,7 +352,7 @@ export function SupportAIAgent() {
                 value={currentMessage}
                 onChange={(e) => setCurrentMessage(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                placeholder="Ask me anything about Purvice..."
+                placeholder="Ask me anything about Tripzi..."
                 className="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-blue-400"
               />
               <Button
