@@ -300,6 +300,7 @@ export default function Explore() {
                     mode="single"
                     selected={endDate}
                     onSelect={handleEndDateSelect}
+                    defaultMonth={startDate}
                     initialFocus
                     disabled={(date) => startDate ? date < startDate : false}
                   />
