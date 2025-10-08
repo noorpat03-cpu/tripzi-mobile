@@ -14,18 +14,14 @@ import {
   MessageSquare,
   Brain,
   Menu,
-  X,
-  Plane
+  X
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import AITravelGuru from "@/components/ai-travel-guru";
 
 export default function TripziHome() {
   const { isAuthenticated } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [showPlane, setShowPlane] = useState(true);
-  const [planeAnimationComplete, setPlaneAnimationComplete] = useState(false);
-  const [showAIPrompt, setShowAIPrompt] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
 
   const navLinks = [
@@ -35,25 +31,6 @@ export default function TripziHome() {
     { href: "/itinerary", label: "My Trips" },
     { href: "/pricing", label: "Pricing" },
   ];
-
-  // Airplane animation lifecycle
-  useEffect(() => {
-    // Show plane after 2 seconds of page load
-    const showTimer = setTimeout(() => {
-      setShowPlane(true);
-    }, 2000);
-
-    // Complete animation after 8 seconds (circle duration)
-    const completeTimer = setTimeout(() => {
-      setPlaneAnimationComplete(true);
-      setShowAIPrompt(true);
-    }, 10000);
-
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(completeTimer);
-    };
-  }, []);
 
   return (
     <div className="min-h-screen bg-white">
@@ -82,16 +59,30 @@ export default function TripziHome() {
               <TripziLogo size="lg" />
             </Link>
             
-            {/* Menu Button */}
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-700 hover:text-blue-600 hover:bg-blue-50"
-              data-testid="button-menu"
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </Button>
+            <div className="flex items-center gap-4">
+              {/* AI Assistant Button */}
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => setShowAIAssistant(true)}
+                className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 flex items-center gap-2"
+                data-testid="button-ai-assistant"
+              >
+                <MessageSquare className="w-5 h-5" />
+                <span className="hidden sm:inline text-sm font-medium">Ask AI</span>
+              </Button>
+              
+              {/* Menu Button */}
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="text-gray-700 hover:text-blue-600 hover:bg-blue-50"
+                data-testid="button-menu"
+              >
+                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </Button>
+            </div>
           </div>
 
           {/* Dropdown Menu */}
@@ -322,71 +313,6 @@ export default function TripziHome() {
           </div>
         </div>
       </section>
-
-      {/* Animated Airplane */}
-      {showPlane && !planeAnimationComplete && (
-        <div 
-          className="fixed z-40 pointer-events-none"
-          style={{
-            animation: 'fly-circle 8s linear forwards',
-            top: '50%',
-            left: '50%',
-          }}
-          data-testid="animated-plane"
-        >
-          <Plane className="w-12 h-12 text-blue-600" style={{ transform: 'rotate(-45deg)' }} />
-        </div>
-      )}
-
-      {/* AI Assistant Prompt */}
-      {showAIPrompt && !showAIAssistant && (
-        <div className="fixed bottom-8 right-8 z-50 animate-in slide-in-from-bottom-4">
-          <Card className="p-6 shadow-2xl border-2 border-blue-500 bg-white max-w-sm">
-            <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="bg-gradient-to-r from-blue-600 to-cyan-500 p-3 rounded-full">
-                  <MessageSquare className="w-6 h-6 text-white" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-gray-900 mb-2">Hi there! 👋</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">
-                    Have any questions about Tripzi or how our features work? I'm here to help!
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowAIPrompt(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                  data-testid="button-close-prompt"
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  onClick={() => {
-                    setShowAIAssistant(true);
-                    setShowAIPrompt(false);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white"
-                  data-testid="button-open-assistant"
-                >
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Ask Me Anything
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAIPrompt(false)}
-                  data-testid="button-dismiss-prompt"
-                >
-                  Maybe Later
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      )}
 
       {/* AI Assistant */}
       {showAIAssistant && (
