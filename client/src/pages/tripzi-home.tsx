@@ -42,12 +42,66 @@ export default function TripziHome() {
   ];
 
   const cityImages = [
-    { src: tokyoImg, name: "Tokyo" },
-    { src: londonImg, name: "London" },
-    { src: barcelonaImg, name: "Barcelona" },
-    { src: lisbonImg, name: "Lisbon" },
-    { src: egyptImg, name: "Egypt" },
-    { src: parisImg, name: "Paris" },
+    { 
+      src: tokyoImg, 
+      name: "Tokyo",
+      prompt: "Plan me a 5-day trip to Tokyo",
+      attractions: [
+        "Sensoji Temple & Asakusa",
+        "Shibuya & Harajuku Fashion",
+        "TeamLab Borderless Museum"
+      ]
+    },
+    { 
+      src: londonImg, 
+      name: "London",
+      prompt: "Plan me a 5-day trip to London",
+      attractions: [
+        "Tower of London & Crown Jewels",
+        "British Museum & Covent Garden",
+        "Westminster Abbey & Big Ben"
+      ]
+    },
+    { 
+      src: barcelonaImg, 
+      name: "Barcelona",
+      prompt: "Plan me a 5-day trip to Barcelona",
+      attractions: [
+        "Sagrada Familia & Park Güell",
+        "Gothic Quarter & Las Ramblas",
+        "Beach Day at Barceloneta"
+      ]
+    },
+    { 
+      src: lisbonImg, 
+      name: "Lisbon",
+      prompt: "Plan me a 5-day trip to Lisbon",
+      attractions: [
+        "Belém Tower & Jerónimos",
+        "Alfama & Tram 28 Ride",
+        "Time Out Market Food Tour"
+      ]
+    },
+    { 
+      src: egyptImg, 
+      name: "Egypt",
+      prompt: "Plan me a 5-day trip to Egypt",
+      attractions: [
+        "Pyramids of Giza & Sphinx",
+        "Egyptian Museum & Tutankhamun",
+        "Nile River Cruise Experience"
+      ]
+    },
+    { 
+      src: parisImg, 
+      name: "Paris",
+      prompt: "Plan me a 5-day trip to Paris",
+      attractions: [
+        "Eiffel Tower & Seine River",
+        "Louvre Museum & Mona Lisa",
+        "Montmartre & Sacré-Cœur"
+      ]
+    },
   ];
 
   // Rotate images every 60 seconds
@@ -221,23 +275,17 @@ export default function TripziHome() {
                     {/* Conversation */}
                     <div className="space-y-4">
                       <div className="bg-gray-50 rounded-2xl p-4">
-                        <p className="text-gray-700">"Plan me a 5-day trip to Tokyo"</p>
+                        <p className="text-gray-700">"{cityImages[currentImageIndex].prompt}"</p>
                       </div>
                       <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-4 space-y-3">
-                        <p className="text-gray-900 font-semibold">✨ Creating your perfect Tokyo adventure...</p>
+                        <p className="text-gray-900 font-semibold">✨ Creating your perfect {cityImages[currentImageIndex].name} adventure...</p>
                         <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <div className="w-6 h-6 bg-blue-600 text-white rounded-lg flex items-center justify-center text-xs font-bold">1</div>
-                            Sensoji Temple & Asakusa
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <div className="w-6 h-6 bg-blue-600 text-white rounded-lg flex items-center justify-center text-xs font-bold">2</div>
-                            Shibuya & Harajuku Fashion
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <div className="w-6 h-6 bg-blue-600 text-white rounded-lg flex items-center justify-center text-xs font-bold">3</div>
-                            TeamLab Borderless Museum
-                          </div>
+                          {cityImages[currentImageIndex].attractions.map((attraction, idx) => (
+                            <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
+                              <div className="w-6 h-6 bg-blue-600 text-white rounded-lg flex items-center justify-center text-xs font-bold">{idx + 1}</div>
+                              {attraction}
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>
