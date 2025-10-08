@@ -38,6 +38,15 @@ interface UnsplashPhoto {
   description: string | null;
 }
 
+interface POIImage {
+  id: number;
+  name: string;
+  imageUrl: string;
+  description: string;
+  category?: string;
+  uniqueKey?: string;
+}
+
 type Step = 'city' | 'dates' | 'image' | 'ai-choice';
 
 export default function Explore() {
@@ -50,7 +59,7 @@ export default function Explore() {
   const [selectedCity, setSelectedCity] = useState<City | null>(null);
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
-  const [selectedImage, setSelectedImage] = useState<UnsplashPhoto | null>(null);
+  const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
   const [imageSearchQuery, setImageSearchQuery] = useState("");
   const [aiGenerated, setAiGenerated] = useState<boolean>(false);
 
@@ -58,10 +67,22 @@ export default function Explore() {
     queryKey: ["/api/cities"],
   });
 
-  const { data: unsplashPhotos = [] } = useQuery<UnsplashPhoto[]>({
-    queryKey: ["/api/unsplash/search", imageSearchQuery || selectedCity?.name || "travel"],
-    enabled: currentStep === 'image',
+  // Fetch POI images from the selected city
+  const { data: destinationPOIs = [] } = useQuery<POIImage[]>({
+    queryKey: ["/api/destinations", selectedCity?.id],
+    enabled: currentStep === 'image' && !!selectedCity,
   });
+
+  const { data: restaurantPOIs = [] } = useQuery<POIImage[]>({
+    queryKey: ["/api/restaurants", selectedCity?.id],
+    enabled: currentStep === 'image' && !!selectedCity,
+  });
+
+  // Combine all POI images with unique keys
+  const poiImages = [
+    ...destinationPOIs.map(poi => ({ ...poi, uniqueKey: `dest-${poi.id}` })),
+    ...restaurantPOIs.map(poi => ({ ...poi, uniqueKey: `rest-${poi.id}` }))
+  ];
 
   const createTripMutation = useMutation({
     mutationFn: async (tripData: any) => {
@@ -102,8 +123,8 @@ export default function Explore() {
     setCurrentStep('image');
   };
 
-  const handleImageSelect = (photo: UnsplashPhoto) => {
-    setSelectedImage(photo);
+  const handleImageSelect = (poi: POIImage) => {
+    setSelectedImage(poi);
     setCurrentStep('ai-choice');
   };
 
@@ -118,8 +139,8 @@ export default function Explore() {
       cityName: selectedCity.name,
       startDate: startDate ? format(startDate, "yyyy-MM-dd") : null,
       endDate: endDate ? format(endDate, "yyyy-MM-dd") : null,
-      imageUrl: selectedImage.urls.regular,
-      imageAuthor: selectedImage.user.name,
+      imageUrl: selectedImage.imageUrl,
+      imageAuthor: selectedImage.name, // Use POI name as author/credit
       aiGenerated,
       destinations: [],
     };
@@ -281,42 +302,47 @@ export default function Explore() {
           </div>
         )}
 
-        {/* Step 3: Image Selection */}
+        {/* Step 3: Image Selection - POI Images */}
         {currentStep === 'image' && selectedCity && (
           <div className="space-y-6">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <Input
-                placeholder={`Search images for ${selectedCity.name}...`}
-                value={imageSearchQuery}
-                onChange={(e) => setImageSearchQuery(e.target.value)}
-                className="pl-12 h-14 bg-white dark:bg-slate-800"
-                data-testid="input-search-images"
-              />
+            <div className="text-center mb-4">
+              <p className="text-gray-600 dark:text-gray-300">
+                Select a photo from {selectedCity.name}
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {unsplashPhotos.map((photo) => (
-                <div
-                  key={photo.id}
-                  className="relative aspect-[4/3] rounded-xl overflow-hidden cursor-pointer group"
-                  onClick={() => handleImageSelect(photo)}
-                  data-testid={`card-image-${photo.id}`}
-                >
-                  <img
-                    src={photo.urls.small}
-                    alt={photo.description || "Destination photo"}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                  <div className="absolute bottom-2 left-2 right-2">
-                    <p className="text-white text-xs truncate opacity-0 group-hover:opacity-100 transition-opacity">
-                      Photo by {photo.user.name}
-                    </p>
+            {poiImages.length === 0 ? (
+              <div className="text-center py-12">
+                <ImageIcon className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                <p className="text-gray-500">Loading images from {selectedCity.name}...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto">
+                {poiImages.map((poi) => (
+                  <div
+                    key={poi.uniqueKey}
+                    className="relative aspect-[4/3] rounded-xl overflow-hidden cursor-pointer group"
+                    onClick={() => handleImageSelect(poi)}
+                    data-testid={`card-image-${poi.uniqueKey}`}
+                  >
+                    <img
+                      src={poi.imageUrl}
+                      alt={poi.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
+                    <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                      <p className="text-white text-sm font-medium truncate">
+                        {poi.name}
+                      </p>
+                      {poi.category && (
+                        <p className="text-white/80 text-xs capitalize">{poi.category}</p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -326,7 +352,7 @@ export default function Explore() {
             <div 
               className="relative h-48 rounded-2xl overflow-hidden mb-8"
               style={{
-                backgroundImage: `url(${selectedImage.urls.regular})`,
+                backgroundImage: `url(${selectedImage.imageUrl})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }}
