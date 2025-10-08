@@ -12,11 +12,23 @@ import {
   Bot,
   Zap,
   MessageSquare,
-  Brain
+  Brain,
+  Menu,
+  X
 } from "lucide-react";
+import { useState } from "react";
 
 export default function TripziHome() {
   const { isAuthenticated } = useAuth();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const navLinks = [
+    { href: "/purvice", label: "Home" },
+    { href: "/ai-travel-agent", label: "AI Planner" },
+    { href: "/destinations", label: "Explore" },
+    { href: "/itinerary", label: "My Trips" },
+    { href: "/pricing", label: "Pricing" },
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -44,17 +56,37 @@ export default function TripziHome() {
             <Link href="/" data-testid="link-home-logo">
               <TripziLogo size="lg" />
             </Link>
-            <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
-              <Button 
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-semibold px-8 rounded-full shadow-lg hover:shadow-xl transition-all"
-                data-testid="button-get-started-header"
-              >
-                Try Free
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
+            
+            {/* Menu Button */}
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-gray-700 hover:text-blue-600 hover:bg-blue-50"
+              data-testid="button-menu"
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </Button>
           </div>
+
+          {/* Dropdown Menu */}
+          {isMenuOpen && (
+            <nav className="mt-4 pb-4 border-t border-gray-100 pt-4 animate-in slide-in-from-top-2">
+              <div className="space-y-2">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <div className="px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer">
+                      {link.label}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )}
         </div>
       </header>
 
@@ -71,10 +103,22 @@ export default function TripziHome() {
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               {/* Left: Content */}
               <div className="space-y-8">
-                <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  AI-Powered Travel App
-                </Badge>
+                <div className="flex items-center gap-4">
+                  <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    AI-Powered Travel App
+                  </Badge>
+                  <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
+                    <Button 
+                      size="lg"
+                      className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-semibold px-8 rounded-full shadow-lg hover:shadow-xl transition-all"
+                      data-testid="button-get-started-badge"
+                    >
+                      Try Free
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
+                </div>
 
                 <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
                   <span className="block text-gray-900">Travel Planning</span>
