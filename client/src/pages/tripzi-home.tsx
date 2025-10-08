@@ -242,7 +242,7 @@ export default function TripziHome() {
                   </span>
                 </h1>
 
-                <p className="text-xl md:text-2xl text-gray-900 font-medium leading-relaxed">
+                <p className="text-xl md:text-2xl font-semibold leading-relaxed bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-700 bg-clip-text text-transparent">
                   Let AI do the heavy lifting. From instant trip generation to real-time travel assistance—Tripzi brings intelligence to every journey.
                 </p>
 
