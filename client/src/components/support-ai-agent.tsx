@@ -114,12 +114,18 @@ const pageContexts = {
 
 interface SupportAIAgentProps {
   forceOpen?: boolean;
+  onClose?: () => void;
 }
 
-export function SupportAIAgent({ forceOpen = false }: SupportAIAgentProps = {}) {
+export function SupportAIAgent({ forceOpen = false, onClose }: SupportAIAgentProps = {}) {
   const [location] = useLocation();
   const { isAuthenticated, user } = useAuth();
   const [isVisible, setIsVisible] = useState(forceOpen);
+
+  // Update visibility when forceOpen changes
+  useEffect(() => {
+    setIsVisible(forceOpen);
+  }, [forceOpen]);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
@@ -242,24 +248,9 @@ export function SupportAIAgent({ forceOpen = false }: SupportAIAgentProps = {}) 
     return `I'm here to help with Tripzi! Currently on the ${pageName} page, ${currentContext.quickHelp.toLowerCase()} Feel free to ask about any features or let me know what you're trying to accomplish.`;
   };
 
-  // Minimized floating button
-  if (!isVisible) {
-    return (
-      <div className={`fixed bottom-96 right-6 z-50 transition-all duration-300 ${showInitialPrompt ? 'animate-pulse' : ''}`}>
-        <Button
-          onClick={() => setIsVisible(true)}
-          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
-          size="lg"
-        >
-          <MessageCircle className="h-6 w-6" />
-          {showInitialPrompt && (
-            <Badge className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full animate-bounce">
-              Help?
-            </Badge>
-          )}
-        </Button>
-      </div>
-    );
+  // Don't show floating button if forceOpen is disabled
+  if (!isVisible && !forceOpen) {
+    return null;
   }
 
   return (
@@ -287,7 +278,10 @@ export function SupportAIAgent({ forceOpen = false }: SupportAIAgentProps = {}) 
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setIsVisible(false)}
+              onClick={() => {
+                setIsVisible(false);
+                onClose?.();
+              }}
               className="text-gray-400 hover:text-white"
             >
               <X className="h-4 w-4" />

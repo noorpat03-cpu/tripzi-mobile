@@ -314,8 +314,11 @@ export default function TripziHome() {
         </div>
       </section>
 
-      {/* AI Assistant - Programmatically controlled */}
-      {showAIAssistant && <SupportAIAgent forceOpen={true} />}
+      {/* AI Assistant - Always show when button is clicked */}
+      <SupportAIAgent 
+        forceOpen={showAIAssistant} 
+        onClose={() => setShowAIAssistant(false)}
+      />
 
       {/* Footer */}
       <footer className="border-t border-gray-100 bg-white">
