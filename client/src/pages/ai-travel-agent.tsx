@@ -6,16 +6,16 @@ import AITravelExpert from "@/components/ai-travel-expert-simple";
 import AITravelGuru from "@/components/ai-travel-guru";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import SEOHead from "@/components/seo-head";
-
-import PurviceLogo from "@/components/purvice-logo";
+import { TripziHeader } from "@/components/tripzi-header";
+import { SupportAIAgent } from "@/components/support-ai-agent";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Link } from "wouter";
-import { Home, User, LogOut, Bot, Sparkles, Zap, MapPin, Calendar, Star, ExternalLink, Clock, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Bot, Sparkles, Zap, MapPin, Clock, Users, MessageCircle, ArrowRight } from "lucide-react";
 
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<'expert' | 'guru'>('guru'); // Default to guru (companion)
+  const [showAIAssistant, setShowAIAssistant] = useState(false);
   const aiGuruRef = useRef<any>(null);
   
   // Get cities for unified interface
@@ -60,36 +60,60 @@ export default function AITravelAgent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50 flex flex-col">
       <SEOHead />
 
-      {/* Hero Section - Ultra Compact on Mobile */}
-      <div className="bg-gradient-to-r from-blue-900/40 to-purple-900/40 border-b border-blue-800/30">
-        <div className="max-w-7xl mx-auto px-3 py-2 sm:py-4">
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-1 sm:mb-2">
-              <div className="relative">
-                <Bot className="h-6 w-6 sm:h-10 sm:w-10 text-purple-400 mr-1.5 sm:mr-2" />
-                <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white animate-pulse"></div>
-              </div>
-              <h1 className="text-lg sm:text-3xl font-bold text-white">AI Travel Guide</h1>
-              <Sparkles className="h-4 w-4 sm:h-7 sm:w-7 text-yellow-400 ml-1.5 sm:ml-2" />
+      {/* Tripzi Header */}
+      <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
+
+      {/* AI Assistant Widget */}
+      {showAIAssistant && (
+        <SupportAIAgent onClose={() => setShowAIAssistant(false)} />
+      )}
+
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 border-b border-blue-100">
+        <div className="max-w-7xl mx-auto px-6 py-8 sm:py-12">
+          <div className="text-center space-y-6">
+            <div className="flex items-center justify-center gap-3">
+              <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
+                <Sparkles className="w-4 h-4 mr-2" />
+                AI-Powered Travel Planning
+              </Badge>
             </div>
-            <p className="hidden sm:block text-sm sm:text-base text-slate-300 max-w-2xl mx-auto mb-2">
-              Your intelligent travel companion powered by AI. Get instant help with destinations, restaurants, local insights, and real-time travel assistance.
+
+            <div className="flex items-center justify-center gap-3">
+              <div className="relative">
+                <Bot className="h-12 w-12 sm:h-16 sm:w-16 text-blue-600" />
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+              </div>
+              <h1 className="text-4xl sm:text-6xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                AI Travel Guide
+              </h1>
+            </div>
+
+            <p className="text-lg sm:text-xl text-gray-700 max-w-3xl mx-auto font-medium">
+              Your intelligent travel companion powered by AI. Get instant help with destinations, restaurants, local insights, and complete trip planning.
             </p>
-            <div className="hidden sm:flex flex-wrap justify-center items-center gap-3 text-xs text-slate-400">
-              <div className="flex items-center">
-                <MapPin className="w-3.5 h-3.5 mr-1 text-blue-400" />
-                <span>Location-Aware</span>
+
+            <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                  <MapPin className="w-4 h-4 text-blue-600" />
+                </div>
+                <span className="font-medium">Location-Aware</span>
               </div>
-              <div className="flex items-center">
-                <Users className="w-3.5 h-3.5 mr-1 text-green-400" />
-                <span>Multilingual</span>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                  <Users className="w-4 h-4 text-green-600" />
+                </div>
+                <span className="font-medium">Multilingual</span>
               </div>
-              <div className="flex items-center">
-                <Clock className="w-3.5 h-3.5 mr-1 text-purple-400" />
-                <span>24/7 Available</span>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center">
+                  <Clock className="w-4 h-4 text-cyan-600" />
+                </div>
+                <span className="font-medium">24/7 Available</span>
               </div>
             </div>
           </div>
@@ -97,43 +121,54 @@ export default function AITravelAgent() {
       </div>
 
       {/* Tab Navigation and AI Interface Container */}
-      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-2 sm:px-6 w-full pt-1 sm:pt-2">
-        <div className="flex justify-center overflow-x-auto mb-0.5 sm:mb-1">
-          <div className="bg-slate-900/60 rounded-lg p-0.5 border border-slate-700 flex-shrink-0">
+      <div className="flex-1 flex flex-col max-w-7xl mx-auto px-4 sm:px-6 w-full py-6 sm:py-8">
+        {/* Tab Navigation */}
+        <div className="flex justify-center mb-6">
+          <div className="bg-white rounded-2xl p-1.5 border-2 border-blue-100 shadow-lg flex gap-2">
             <Button
               variant={activeTab === 'guru' ? 'default' : 'ghost'}
               onClick={() => handleTabSwitch('guru')}
-              className={`mr-0.5 text-xs py-1.5 ${activeTab === 'guru' ? 'bg-purple-600 hover:bg-purple-700' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+              className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all ${
+                activeTab === 'guru' 
+                  ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md hover:shadow-lg' 
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'
+              }`}
+              data-testid="tab-companion"
             >
-              <Bot className="h-3 w-3 mr-1" />
-              <span className="hidden sm:inline">🌟 Companion</span>
-              <span className="sm:hidden">🌟 Companion</span>
+              <MessageCircle className="h-4 w-4 mr-2" />
+              <span>AI Companion</span>
             </Button>
             <Button
               variant={activeTab === 'expert' ? 'default' : 'ghost'}
               onClick={() => handleTabSwitch('expert')}
-              className={`text-xs py-1.5 ${activeTab === 'expert' ? 'bg-blue-600 hover:bg-blue-700' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+              className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all ${
+                activeTab === 'expert' 
+                  ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md hover:shadow-lg' 
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'
+              }`}
+              data-testid="tab-planner"
             >
-              <Zap className="h-3 w-3 mr-1" />
-              <span className="hidden sm:inline">⚡ Planner</span>
-              <span className="sm:hidden">⚡ Planner</span>
+              <Zap className="h-4 w-4 mr-2" />
+              <span>Trip Planner</span>
             </Button>
           </div>
         </div>
         
-        {/* Quick Context Switcher - Hidden on mobile to save space */}
-        <div className="hidden sm:flex justify-center mb-1">
-          <div className="text-xs text-slate-400 text-center max-w-lg px-2">
-            {activeTab === 'guru' ? (
-              <span>🗣️ <strong>Real-time travel assistance</strong> - Ask about nearby restaurants, attractions, weather, translations, and local tips</span>
-            ) : (
-              <span>📋 <strong>Comprehensive trip planning</strong> - Create detailed itineraries, find flights, hotels, and plan your entire journey</span>
-            )}
+        {/* Context Description */}
+        <div className="text-center mb-6">
+          <div className="inline-block bg-gradient-to-r from-blue-50 to-cyan-50 px-6 py-3 rounded-full border border-blue-100">
+            <p className="text-sm text-gray-700 font-medium">
+              {activeTab === 'guru' ? (
+                <span>💬 <strong>Real-time travel assistance</strong> - Ask about nearby restaurants, attractions, weather, translations, and local tips</span>
+              ) : (
+                <span>📋 <strong>Comprehensive trip planning</strong> - Create detailed itineraries, find flights, hotels, and plan your entire journey</span>
+              )}
+            </p>
           </div>
         </div>
 
-        {/* AI Interface - Optimized height for mobile */}
-        <div className="bg-slate-900/60 rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 mb-1 sm:mb-2">
+        {/* AI Interface */}
+        <div className="bg-white rounded-3xl border-2 border-blue-100 shadow-2xl overflow-hidden flex-1 min-h-[600px]">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
@@ -146,34 +181,36 @@ export default function AITravelAgent() {
             </div>
           )}
         </div>
-      </div>
 
-      {/* Features Footer - Hidden on mobile to maximize chat space */}
-      <div className="hidden sm:block bg-slate-900/40 border-t border-slate-700/50 pb-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div>
-              <Bot className="h-6 w-6 text-purple-400 mx-auto mb-1" />
-              <h3 className="text-sm font-semibold text-white mb-1">AI-Powered</h3>
-              <p className="text-xs text-slate-400">Smart recommendations</p>
+        {/* Features Grid - Desktop Only */}
+        <div className="hidden md:grid grid-cols-4 gap-6 mt-8">
+          <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-white rounded-2xl border border-blue-100 hover:shadow-lg transition-shadow">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-400 rounded-xl flex items-center justify-center mx-auto mb-3">
+              <Bot className="h-6 w-6 text-white" />
             </div>
-            <div>
-              <MapPin className="h-6 w-6 text-blue-400 mx-auto mb-1" />
-              <h3 className="text-sm font-semibold text-white mb-1">Location-Aware</h3>
-              <p className="text-xs text-slate-400">Real-time local insights</p>
+            <h3 className="text-sm font-bold text-gray-900 mb-1">AI-Powered</h3>
+            <p className="text-xs text-gray-600">Smart recommendations</p>
+          </div>
+          <div className="text-center p-6 bg-gradient-to-br from-cyan-50 to-white rounded-2xl border border-cyan-100 hover:shadow-lg transition-shadow">
+            <div className="w-12 h-12 bg-gradient-to-br from-cyan-600 to-cyan-400 rounded-xl flex items-center justify-center mx-auto mb-3">
+              <MapPin className="h-6 w-6 text-white" />
             </div>
-            <div>
-              <div className="h-6 w-6 mx-auto mb-1 flex items-center justify-center">
-                <span className="text-lg">🗣️</span>
-              </div>
-              <h3 className="text-sm font-semibold text-white mb-1">Voice Ready</h3>
-              <p className="text-xs text-slate-400">Speak naturally</p>
+            <h3 className="text-sm font-bold text-gray-900 mb-1">Location-Aware</h3>
+            <p className="text-xs text-gray-600">Real-time local insights</p>
+          </div>
+          <div className="text-center p-6 bg-gradient-to-br from-green-50 to-white rounded-2xl border border-green-100 hover:shadow-lg transition-shadow">
+            <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-green-400 rounded-xl flex items-center justify-center mx-auto mb-3">
+              <span className="text-2xl">🗣️</span>
             </div>
-            <div>
-              <Clock className="h-6 w-6 text-green-400 mx-auto mb-1" />
-              <h3 className="text-sm font-semibold text-white mb-1">24/7 Available</h3>
-              <p className="text-xs text-slate-400">Always here to help</p>
+            <h3 className="text-sm font-bold text-gray-900 mb-1">Voice Ready</h3>
+            <p className="text-xs text-gray-600">Speak naturally</p>
+          </div>
+          <div className="text-center p-6 bg-gradient-to-br from-orange-50 to-white rounded-2xl border border-orange-100 hover:shadow-lg transition-shadow">
+            <div className="w-12 h-12 bg-gradient-to-br from-orange-600 to-orange-400 rounded-xl flex items-center justify-center mx-auto mb-3">
+              <Clock className="h-6 w-6 text-white" />
             </div>
+            <h3 className="text-sm font-bold text-gray-900 mb-1">24/7 Available</h3>
+            <p className="text-xs text-gray-600">Always here to help</p>
           </div>
         </div>
       </div>
