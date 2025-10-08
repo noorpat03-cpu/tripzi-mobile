@@ -1687,6 +1687,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Parse incoming email (simulates receiving at plan@tripzi.app)
+  app.post("/api/parse-incoming-email", async (req, res) => {
+    try {
+      const { subject, body, from } = req.body;
+      
+      if (!subject || !body) {
+        return res.status(400).json({ message: "Subject and body are required" });
+      }
+
+      console.log('📧 Parsing incoming email:', { subject, from });
+
+      // Use the existing booking parser
+      const emailContent = subject + '\n\n' + body;
+      const parsedBookings = BookingParser.parseContent(emailContent, 'email');
+
+      console.log('✅ Parsed bookings:', parsedBookings);
+
+      res.json({
+        success: true,
+        bookings: parsedBookings,
+        message: parsedBookings.length > 0 
+          ? `Successfully parsed ${parsedBookings.length} booking(s)` 
+          : 'No bookings detected in email'
+      });
+    } catch (error: any) {
+      console.error('❌ Email parsing error:', error);
+      res.status(500).json({
+        success: false,
+        error: error.message || 'Failed to parse email'
+      });
+    }
+  });
+
   // Test email endpoint
   app.post("/api/test-email", async (req, res) => {
     try {

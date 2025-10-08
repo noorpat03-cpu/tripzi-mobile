@@ -25,6 +25,7 @@ import Profile from "./pages/profile";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
 import TestEmail from "./pages/test-email";
+import TestEmailReceive from "./pages/test-email-receive";
 import NotFound from "./pages/not-found";
 
 function Router() {
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/profile" component={Profile} />
       <Route path="/test-email" component={TestEmail} />
+      <Route path="/test-email-receive" component={TestEmailReceive} />
       <Route component={NotFound} />
     </Switch>
   );
