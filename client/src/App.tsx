@@ -64,8 +64,9 @@ export default function App() {
   // Remove FloatingAILauncher completely - functionality now integrated into AI Guide page
   const hideFloatingAI = true;
   
-  // Hide mobile navigation on Tripzi landing page
-  const showMobileNav = location !== "/";
+  // Hide old mobile navigation on pages with new TripziHeader
+  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/explore", "/trips", "/itinerary", "/pricing"];
+  const showMobileNav = !tripziHeaderPages.includes(location);
   
   return (
     <QueryClientProvider client={queryClient}>
