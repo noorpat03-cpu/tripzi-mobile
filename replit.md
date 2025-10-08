@@ -4,6 +4,23 @@
 
 Purvice is an AI-powered travel companion platform designed to help users discover destinations, plan trips, and make bookings. It integrates AI-driven recommendations, affiliate marketing, and advertising for monetization. The platform aims to provide a comprehensive and personalized travel planning experience.
 
+## Strategic Direction (October 2025)
+
+**Competitive Analysis Completed Against:**
+- **Tripsy** ($40-60/year, iOS-only, beautiful UI, email parsing)
+- **TripIt Pro** ($49/year, real-time flight alerts, cross-platform)
+- **AI Travel Apps** (Mindtrip: visual maps + booking, Layla: GPT-3 4.9★)
+
+**Goal:** Transform Purvice into best-in-class AI travel platform with superior value proposition and cross-platform advantage.
+
+**Key Differentiators:**
+- Unified AI system (Claude strategic + DeepSeek tactical + voice) - competitors lack this
+- Cross-platform PWA (vs Tripsy iOS-only limitation)
+- Real-time flight intelligence + AI disruption management (vs TripIt)
+- Visual map-first explorer + creator marketplace (vs Mindtrip)
+
+**Revenue Model:** Hybrid freemium + subscriptions + affiliate + creator marketplace (10% platform fee)
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
