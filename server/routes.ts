@@ -22,7 +22,7 @@ import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api"
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
 import { travelAgent } from "./travel-agent";
-import { sendTravelPlanEmail } from "./email-service";
+import { sendTravelPlanEmail } from "./resend-email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
