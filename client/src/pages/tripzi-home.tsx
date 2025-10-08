@@ -144,15 +144,16 @@ export default function TripziHome() {
               backgroundImage: `url(${image.src})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
-              opacity: index === currentImageIndex ? 0.2 : 0,
+              opacity: index === currentImageIndex ? 0.3 : 0,
+              zIndex: 0,
             }}
           />
         ))}
         
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/80 via-white/80 to-cyan-50/80" />
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/60 via-white/60 to-cyan-50/60" style={{ zIndex: 1 }} />
 
-        <div className="container mx-auto px-6 relative">
+        <div className="container mx-auto px-6 relative" style={{ zIndex: 10 }}>
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               {/* Left: Content */}
