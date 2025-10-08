@@ -1731,17 +1731,17 @@ What can I help you explore today?`,
   // Handle embedded mode - render without modal/overlay
   if (embedded) {
     return (
-      <div className="h-full bg-slate-700 flex flex-col overflow-hidden pb-11">
+      <div className="h-full bg-slate-700 flex flex-col overflow-hidden">
         {/* Header with refresh button for embedded mode */}
-        <div className="flex items-center justify-between px-3 py-1.5 bg-slate-600 border-b border-slate-500">
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-600 border-b border-slate-500">
           <div className="flex items-center space-x-2">
-            <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
-            <span className="text-xs text-slate-300">✨</span>
+            <h3 className="text-lg font-bold text-white">🌟 AI Travel Companion</h3>
+            <span className="text-sm text-slate-300">✨</span>
           </div>
           <Button
             size="sm"
             variant="ghost"
-            className="text-white hover:bg-slate-500 h-6 w-6 p-0"
+            className="text-white hover:bg-slate-500 h-8 w-8 p-0"
             onClick={() => {
               // Clear messages for fresh start but maintain location context
               setMessages([]);
@@ -1752,19 +1752,19 @@ What can I help you explore today?`,
             data-testid="button-refresh-companion"
             title="Start fresh conversation (keeps location context)"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-4 h-4" />
           </Button>
         </div>
         
         {/* Scrollable messages area - enlarged for better readability */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-2.5 space-y-2 min-h-0 bg-slate-700" style={{ touchAction: 'pan-y' }}>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 min-h-0 bg-slate-700" style={{ touchAction: 'pan-y' }}>
           {messages.length === 0 && (
-            <div className="text-center px-3 py-4">
-              <div className="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center mb-3 mx-auto">
-                <MessageCircle className="w-5 h-5 text-slate-300" />
+            <div className="text-center px-4 py-8">
+              <div className="w-16 h-16 bg-slate-600 rounded-full flex items-center justify-center mb-4 mx-auto">
+                <MessageCircle className="w-8 h-8 text-slate-300" />
               </div>
-              <h3 className="text-sm font-bold text-white mb-2">AI Travel Companion</h3>
-              <p className="text-xs text-slate-300 mb-3">
+              <h3 className="text-lg font-bold text-white mb-3">AI Travel Companion</h3>
+              <p className="text-sm text-slate-300 mb-4">
                 Ask me anything about travel!
               </p>
             </div>
@@ -1776,14 +1776,14 @@ What can I help you explore today?`,
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] p-2.5 rounded-lg ${
+                className={`max-w-[85%] p-3 rounded-lg ${
                   message.role === 'user'
                     ? 'bg-blue-600 text-white'
                     : 'bg-slate-800 text-white border border-slate-600'
                 }`}
               >
-                <div className="whitespace-pre-wrap text-sm">{message.content}</div>
-                <div className={`text-xs mt-1 opacity-70 ${
+                <div className="whitespace-pre-wrap text-base">{message.content}</div>
+                <div className={`text-sm mt-1 opacity-70 ${
                   message.role === 'user' ? 'text-blue-100' : 'text-slate-400'
                 }`}>
                   {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -1794,11 +1794,11 @@ What can I help you explore today?`,
           
           {isTyping && (
             <div className="flex justify-start">
-              <div className="bg-slate-800 text-white p-2 rounded-lg border border-slate-600">
-                <div className="flex space-x-1">
-                  <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
-                  <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+              <div className="bg-slate-800 text-white p-3 rounded-lg border border-slate-600">
+                <div className="flex space-x-1.5">
+                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                 </div>
               </div>
             </div>
@@ -1806,28 +1806,28 @@ What can I help you explore today?`,
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Actions - Compact for more conversation space */}
-        <div className="px-2.5 py-1 flex-shrink-0 border-t border-slate-600 bg-slate-700">
-          <div className="text-xs text-slate-400 mb-1">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
-          <div className="grid grid-cols-3 gap-1">
+        {/* Quick Actions - Larger buttons for better visibility */}
+        <div className="px-4 py-3 flex-shrink-0 border-t border-slate-600 bg-slate-700">
+          <div className="text-sm text-slate-400 mb-2">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
+          <div className="grid grid-cols-3 gap-2">
               {quickActions.map((action, index) => (
                 <Button
                   key={index}
                   size="sm"
                   variant="outline"
-                  className="text-xs p-1 h-auto flex flex-col items-center space-y-0.5 border border-slate-600 text-slate-300 hover:border-blue-500 hover:text-blue-400 bg-slate-700/50"
+                  className="text-sm p-2 h-auto flex flex-col items-center space-y-1 border border-slate-600 text-slate-300 hover:border-blue-500 hover:text-blue-400 bg-slate-700/50"
                   onClick={() => handleQuickAction(action)}
                   data-testid={`button-quick-action-${index}`}
                 >
-                  <action.icon className="w-3 h-3" />
+                  <action.icon className="w-5 h-5" />
                   <span className="text-xs text-center leading-tight">{action.label}</span>
                 </Button>
               ))}
             </div>
         </div>
 
-        {/* Voice & Location Controls - Compact */}
-        <div className="px-2.5 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
+        {/* Voice & Location Controls - Larger for better visibility */}
+        <div className="px-4 py-3 bg-slate-700 border-t border-slate-600 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
             {mobileRestrictions.speechRecognition ? (
               <Button
@@ -2042,7 +2042,7 @@ What can I help you explore today?`,
                   }
                 }}
                 disabled={chatMutation.isPending}
-                className={`h-8 w-8 rounded-lg flex-shrink-0 select-none ${
+                className={`h-12 w-12 rounded-lg flex-shrink-0 select-none ${
                   isListening 
                     ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
                     : chatMutation.isPending
@@ -2052,7 +2052,7 @@ What can I help you explore today?`,
                 data-testid="button-voice-listen"
                 title={chatMutation.isPending ? 'Processing...' : (isPlayingAudio || isSpeaking) ? 'HOLD to interrupt Rachel and speak' : 'HOLD to speak, RELEASE to send'}
               >
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </Button>
             )}
 
@@ -2062,7 +2062,7 @@ What can I help you explore today?`,
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder={isListening ? "🎤 Listening..." : "Ask me about travel plans, destinations, recommendations..."}
-                className="bg-slate-700 border border-slate-600 text-white placeholder-slate-400 h-8 text-xs rounded-lg focus:bg-slate-600 focus:border-blue-500 focus:text-white"
+                className="bg-slate-700 border border-slate-600 text-white placeholder-slate-400 h-12 text-base rounded-lg focus:bg-slate-600 focus:border-blue-500 focus:text-white"
                 disabled={chatMutation.isPending || isListening}
                 data-testid="input-chat-message"
               />
@@ -2070,10 +2070,10 @@ What can I help you explore today?`,
             <Button
               onClick={handleSendMessage}
               disabled={!input.trim() || chatMutation.isPending || isListening}
-              className="bg-blue-600 hover:bg-blue-700 h-8 w-8 rounded-lg flex-shrink-0"
+              className="bg-blue-600 hover:bg-blue-700 h-12 w-12 rounded-lg flex-shrink-0"
               data-testid="button-send-message"
             >
-              <Send className="w-3 h-3" />
+              <Send className="w-5 h-5" />
             </Button>
           </div>
         </div>

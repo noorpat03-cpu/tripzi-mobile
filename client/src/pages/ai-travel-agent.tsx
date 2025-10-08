@@ -168,7 +168,7 @@ export default function AITravelAgent() {
         </div>
 
         {/* AI Interface */}
-        <div className="bg-white rounded-3xl border-2 border-blue-100 shadow-2xl overflow-hidden flex-1 min-h-[600px]">
+        <div className="bg-white rounded-3xl border-2 border-blue-100 shadow-2xl overflow-hidden flex-1">
           {activeTab === 'expert' && <AITravelExpert />}
           {activeTab === 'guru' && (
             <div className="h-full">
