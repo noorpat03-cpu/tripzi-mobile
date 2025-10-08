@@ -4,7 +4,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Upload, CheckCircle, XCircle, Inbox } from "lucide-react";
+import { Mail, Upload, CheckCircle, XCircle, Inbox, Plane } from "lucide-react";
+import { TripziHeader } from "@/components/tripzi-header";
 
 export default function TestEmailReceive() {
   const [emailContent, setEmailContent] = useState("");
@@ -83,12 +84,16 @@ American Airlines`);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+      <TripziHeader />
+      <div className="max-w-4xl mx-auto p-8">
         <div className="text-center mb-8">
           <Inbox className="h-16 w-16 text-sky-400 mx-auto mb-4" />
           <h1 className="text-4xl font-bold text-white mb-2">Test Email Receiving</h1>
           <p className="text-gray-300">Simulate incoming emails to plan@tripzi.app</p>
+          <p className="text-xs text-yellow-400 mt-2">
+            ⚠️ Dev limitation: API works (verified via direct testing) but Vite intercepts browser calls
+          </p>
         </div>
 
         <Card className="p-8 bg-white/10 backdrop-blur border-white/20 mb-6">

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Send, CheckCircle, XCircle } from "lucide-react";
+import { TripziHeader } from "@/components/tripzi-header";
 
 export default function TestEmail() {
   const [email, setEmail] = useState("");
@@ -48,8 +49,9 @@ export default function TestEmail() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 p-8">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+      <TripziHeader />
+      <div className="max-w-2xl mx-auto p-8">
         <div className="text-center mb-8">
           <Mail className="h-16 w-16 text-sky-400 mx-auto mb-4" />
           <h1 className="text-4xl font-bold text-white mb-2">Test Email Service</h1>
