@@ -5,17 +5,12 @@ import { TripziLogo } from "@/components/tripzi-logo";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { 
-  Plane, 
   Mail, 
-  MapPin, 
-  Calendar, 
   Sparkles,
   ArrowRight,
   Check,
   Bot,
   Zap,
-  Globe,
-  Smartphone,
   MessageSquare,
   Brain
 } from "lucide-react";
@@ -78,7 +73,7 @@ export default function TripziHome() {
               <div className="space-y-8">
                 <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
                   <Sparkles className="w-4 h-4 mr-2" />
-                  AI-Powered Travel OS
+                  AI-Powered Travel App
                 </Badge>
 
                 <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
@@ -92,7 +87,7 @@ export default function TripziHome() {
                   Let AI do the heavy lifting. From instant trip generation to real-time travel assistance—Tripzi brings intelligence to every journey.
                 </p>
 
-                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                <div className="pt-4">
                   <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
                     <Button 
                       size="lg" 
@@ -103,30 +98,6 @@ export default function TripziHome() {
                       Start with AI
                     </Button>
                   </Link>
-                  <Button 
-                    size="lg" 
-                    variant="outline"
-                    className="text-lg px-10 py-7 rounded-full border-2 hover:border-blue-600 transition-all"
-                    data-testid="button-see-demo"
-                  >
-                    See How It Works
-                  </Button>
-                </div>
-
-                {/* Trust Indicators */}
-                <div className="flex flex-wrap items-center gap-6 pt-4">
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Check className="w-5 h-5 text-green-500" />
-                    Free Forever
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Check className="w-5 h-5 text-green-500" />
-                    Web, iOS & Android
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Check className="w-5 h-5 text-green-500" />
-                    No Credit Card
-                  </div>
                 </div>
               </div>
 
@@ -228,66 +199,18 @@ export default function TripziHome() {
                 </div>
               </Card>
 
-              {/* Smart Email Parser */}
+              {/* Auto-Organize Bookings */}
               <Card className="p-8 border-2 border-gray-100 hover:border-purple-200 transition-all hover:shadow-xl group">
                 <div className="space-y-6">
                   <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
                     <Mail className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Smart Email Parser</h3>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Forward Emails</h3>
                     <p className="text-gray-600 leading-relaxed">
-                      Forward booking confirmations and AI automatically organizes everything into a beautiful timeline. Any airline, any hotel.
+                      Send us your booking confirmations and we'll automatically organize everything into a beautiful timeline. Any airline, any hotel.
                     </p>
                   </div>
-                </div>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Cross-Platform Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
-        <div className="container mx-auto px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center space-y-4 mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                Everywhere You Travel
-              </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Unlike others, Tripzi works seamlessly across all your devices
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              <Card className="p-8 bg-white border-2 border-gray-100 hover:shadow-xl transition-all">
-                <div className="space-y-4">
-                  <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center">
-                    <Globe className="w-8 h-8 text-blue-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900">Web App</h3>
-                  <p className="text-gray-600">Plan from any browser. No download needed.</p>
-                </div>
-              </Card>
-
-              <Card className="p-8 bg-white border-2 border-gray-100 hover:shadow-xl transition-all">
-                <div className="space-y-4">
-                  <div className="w-14 h-14 bg-cyan-100 rounded-2xl flex items-center justify-center">
-                    <Smartphone className="w-8 h-8 text-cyan-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900">iOS App</h3>
-                  <p className="text-gray-600">Native iPhone & iPad experience.</p>
-                </div>
-              </Card>
-
-              <Card className="p-8 bg-white border-2 border-gray-100 hover:shadow-xl transition-all">
-                <div className="space-y-4">
-                  <div className="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center">
-                    <Smartphone className="w-8 h-8 text-green-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900">Android App</h3>
-                  <p className="text-gray-600">Full access on any Android device.</p>
                 </div>
               </Card>
             </div>
@@ -320,15 +243,11 @@ export default function TripziHome() {
             <div className="flex flex-wrap items-center justify-center gap-8 pt-6 text-sm opacity-90">
               <div className="flex items-center gap-2">
                 <Check className="w-5 h-5" />
-                Free Forever Plan
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-5 h-5" />
-                All Platforms
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-5 h-5" />
                 No Credit Card Required
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-5 h-5" />
+                Web, iOS & Android
               </div>
             </div>
           </div>
