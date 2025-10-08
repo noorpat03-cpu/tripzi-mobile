@@ -1829,93 +1829,93 @@ What can I help you explore today?`,
         {/* Voice & Location Controls - Larger for better visibility */}
         <div className="px-4 py-3 bg-slate-700 border-t border-slate-600 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
-            {mobileRestrictions.speechRecognition ? (
-              <Button
-                size="lg"
-                variant={isListening ? "default" : "outline"}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  if (!chatMutation.isPending) {
-                    // Stop Rachel if she's speaking - user wants to interrupt!
-                    if (isPlayingAudio || isSpeaking) {
-                      stopSpeaking();
-                    }
-                    startListening();
+            <Button
+              size="lg"
+              variant={isListening ? "default" : "outline"}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                if (!chatMutation.isPending) {
+                  if (!mobileRestrictions.speechRecognition) {
+                    // Show helpful message when speech recognition isn't supported
+                    const message: Message = {
+                      role: 'assistant',
+                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
+                      timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, message]);
+                    return;
                   }
-                }}
-                onMouseUp={(e) => {
-                  e.preventDefault();
-                  if (isListening) {
-                    stopListening();
+                  // Stop Rachel if she's speaking - user wants to interrupt!
+                  if (isPlayingAudio || isSpeaking) {
+                    stopSpeaking();
                   }
-                }}
-                onMouseLeave={(e) => {
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  if (!chatMutation.isPending) {
-                    // Stop Rachel if she's speaking - user wants to interrupt!
-                    if (isPlayingAudio || isSpeaking) {
-                      stopSpeaking();
-                    }
-                    startListening();
-                  }
-                }}
-                onTouchEnd={(e) => {
-                  e.preventDefault();
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                onTouchCancel={(e) => {
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                disabled={chatMutation.isPending}
-                className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
-                  isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
-                    : chatMutation.isPending
-                    ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                    : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
-                }`}
-                data-testid="button-voice-listen"
-                title={
-                  chatMutation.isPending 
-                    ? 'Processing...' 
-                    : (isPlayingAudio || isSpeaking)
-                    ? 'HOLD to interrupt Rachel and speak'
-                    : 'Press and HOLD to speak, RELEASE to send'
+                  startListening();
                 }
-              >
-                {isListening ? (
-                  <>
-                    <MicOff className="w-4 h-4" />
-                    <span className="text-sm">LISTENING...</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="w-4 h-4" />
-                    <span className="text-sm">HOLD TO SPEAK</span>
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled
-                className="h-7 px-2 border-gray-700 text-gray-600 opacity-50 cursor-not-allowed"
-                data-testid="button-voice-listen-disabled"
-                title="🎤 Voice input not available - Use Chrome/Edge browser for microphone support"
-              >
-                <MicOff className="w-3 h-3" />
-              </Button>
-            )}
+              }}
+              onMouseUp={(e) => {
+                e.preventDefault();
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                if (!chatMutation.isPending) {
+                  if (!mobileRestrictions.speechRecognition) {
+                    const message: Message = {
+                      role: 'assistant',
+                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
+                      timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, message]);
+                    return;
+                  }
+                  // Stop Rachel if she's speaking - user wants to interrupt!
+                  if (isPlayingAudio || isSpeaking) {
+                    stopSpeaking();
+                  }
+                  startListening();
+                }
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onTouchCancel={(e) => {
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              disabled={chatMutation.isPending}
+              className={`h-12 w-12 rounded-lg flex-shrink-0 select-none ${
+                isListening 
+                  ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
+                  : chatMutation.isPending
+                  ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
+                  : mobileRestrictions.speechRecognition
+                  ? 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
+                  : 'border-slate-500 text-slate-400 hover:bg-slate-600 hover:border-slate-400'
+              }`}
+              data-testid="button-voice-listen"
+              title={
+                !mobileRestrictions.speechRecognition
+                  ? '🎤 Click for browser compatibility info'
+                  : chatMutation.isPending 
+                  ? 'Processing...' 
+                  : (isPlayingAudio || isSpeaking)
+                  ? 'HOLD to interrupt and speak'
+                  : 'HOLD to speak, RELEASE to send'
+              }
+            >
+              {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            </Button>
             
             <Button
               size="sm"
@@ -1994,67 +1994,91 @@ What can I help you explore today?`,
               {speechEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </Button>
 
-            {/* Voice Input - Show if supported */}
-            {mobileRestrictions.speechRecognition && (
-              <Button
-                size="sm"
-                variant={isListening ? "default" : "outline"}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  if (!chatMutation.isPending) {
-                    // Stop Rachel if she's speaking - user wants to interrupt!
-                    if (isPlayingAudio || isSpeaking) {
-                      stopSpeaking();
-                    }
-                    startListening();
+            {/* Voice Input - Always show, inform if not supported */}
+            <Button
+              size="sm"
+              variant={isListening ? "default" : "outline"}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                if (!chatMutation.isPending) {
+                  if (!mobileRestrictions.speechRecognition) {
+                    const message: Message = {
+                      role: 'assistant',
+                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
+                      timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, message]);
+                    return;
                   }
-                }}
-                onMouseUp={(e) => {
-                  e.preventDefault();
-                  if (isListening) {
-                    stopListening();
+                  if (isPlayingAudio || isSpeaking) {
+                    stopSpeaking();
                   }
-                }}
-                onMouseLeave={(e) => {
-                  if (isListening) {
-                    stopListening();
+                  startListening();
+                }
+              }}
+              onMouseUp={(e) => {
+                e.preventDefault();
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                if (!chatMutation.isPending) {
+                  if (!mobileRestrictions.speechRecognition) {
+                    const message: Message = {
+                      role: 'assistant',
+                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
+                      timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, message]);
+                    return;
                   }
-                }}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  if (!chatMutation.isPending) {
-                    // Stop Rachel if she's speaking - user wants to interrupt!
-                    if (isPlayingAudio || isSpeaking) {
-                      stopSpeaking();
-                    }
-                    startListening();
+                  if (isPlayingAudio || isSpeaking) {
+                    stopSpeaking();
                   }
-                }}
-                onTouchEnd={(e) => {
-                  e.preventDefault();
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                onTouchCancel={(e) => {
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                disabled={chatMutation.isPending}
-                className={`h-12 w-12 rounded-lg flex-shrink-0 select-none ${
-                  isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
-                    : chatMutation.isPending
-                    ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                    : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
-                }`}
-                data-testid="button-voice-listen"
-                title={chatMutation.isPending ? 'Processing...' : (isPlayingAudio || isSpeaking) ? 'HOLD to interrupt Rachel and speak' : 'HOLD to speak, RELEASE to send'}
-              >
-                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-              </Button>
-            )}
+                  startListening();
+                }
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onTouchCancel={(e) => {
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              disabled={chatMutation.isPending}
+              className={`h-12 w-12 rounded-lg flex-shrink-0 select-none ${
+                isListening 
+                  ? 'bg-red-500 hover:bg-red-600 text-white scale-95' 
+                  : chatMutation.isPending
+                  ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
+                  : mobileRestrictions.speechRecognition
+                  ? 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
+                  : 'border-slate-500 text-slate-400 hover:bg-slate-600 hover:border-slate-400'
+              }`}
+              data-testid="button-voice-listen"
+              title={
+                !mobileRestrictions.speechRecognition
+                  ? '🎤 Click for browser compatibility info'
+                  : chatMutation.isPending 
+                  ? 'Processing...' 
+                  : (isPlayingAudio || isSpeaking) 
+                  ? 'HOLD to interrupt and speak' 
+                  : 'HOLD to speak, RELEASE to send'
+              }
+            >
+              {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            </Button>
 
             <div className="flex-1">
               <Input
@@ -2298,93 +2322,100 @@ What can I help you explore today?`,
         {/* Voice & Location Controls - Always visible in embedded mode */}
         <div className="px-3 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
           <div className="flex items-center justify-center space-x-2">
-            {mobileRestrictions.speechRecognition ? (
-              <Button
-                size="lg"
-                variant={isListening ? "default" : "outline"}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  if (!chatMutation.isPending) {
-                    // Stop Rachel if she's speaking - user wants to interrupt!
-                    if (isPlayingAudio || isSpeaking) {
-                      stopSpeaking();
-                    }
-                    startListening();
+            <Button
+              size="lg"
+              variant={isListening ? "default" : "outline"}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                if (!chatMutation.isPending) {
+                  if (!mobileRestrictions.speechRecognition) {
+                    const message: Message = {
+                      role: 'assistant',
+                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
+                      timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, message]);
+                    return;
                   }
-                }}
-                onMouseUp={(e) => {
-                  e.preventDefault();
-                  if (isListening) {
-                    stopListening();
+                  if (isPlayingAudio || isSpeaking) {
+                    stopSpeaking();
                   }
-                }}
-                onMouseLeave={(e) => {
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  if (!chatMutation.isPending) {
-                    // Stop Rachel if she's speaking - user wants to interrupt!
-                    if (isPlayingAudio || isSpeaking) {
-                      stopSpeaking();
-                    }
-                    startListening();
-                  }
-                }}
-                onTouchEnd={(e) => {
-                  e.preventDefault();
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                onTouchCancel={(e) => {
-                  if (isListening) {
-                    stopListening();
-                  }
-                }}
-                disabled={chatMutation.isPending}
-                className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
-                  isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
-                    : chatMutation.isPending
-                    ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
-                    : 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
-                }`}
-                data-testid="button-voice-listen"
-                title={
-                  chatMutation.isPending 
-                    ? 'Processing...' 
-                    : (isPlayingAudio || isSpeaking)
-                    ? 'HOLD to interrupt Rachel and speak'
-                    : 'Press and HOLD to speak, RELEASE to send'
+                  startListening();
                 }
-              >
-                {isListening ? (
-                  <>
-                    <MicOff className="w-4 h-4" />
-                    <span className="text-sm">LISTENING...</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="w-4 h-4" />
-                    <span className="text-sm">HOLD TO SPEAK</span>
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled
-                className="h-7 px-2 border-gray-700 text-gray-600 opacity-50 cursor-not-allowed"
-                data-testid="button-voice-listen-disabled"
-                title="🎤 Voice input not available - Use Chrome/Edge browser for microphone support"
-              >
-                <MicOff className="w-3 h-3" />
-              </Button>
-            )}
+              }}
+              onMouseUp={(e) => {
+                e.preventDefault();
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                if (!chatMutation.isPending) {
+                  if (!mobileRestrictions.speechRecognition) {
+                    const message: Message = {
+                      role: 'assistant',
+                      content: '🎤 Voice input requires Chrome, Edge, or Safari browser. Firefox doesn\'t support speech recognition yet. You can still type your questions!',
+                      timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, message]);
+                    return;
+                  }
+                  if (isPlayingAudio || isSpeaking) {
+                    stopSpeaking();
+                  }
+                  startListening();
+                }
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              onTouchCancel={(e) => {
+                if (isListening && mobileRestrictions.speechRecognition) {
+                  stopListening();
+                }
+              }}
+              disabled={chatMutation.isPending}
+              className={`h-10 px-4 select-none flex items-center gap-2 font-semibold ${
+                isListening 
+                  ? 'bg-red-500 hover:bg-red-600 text-white scale-95 animate-pulse' 
+                  : chatMutation.isPending
+                  ? 'border-gray-600 text-gray-500 opacity-50 cursor-not-allowed'
+                  : mobileRestrictions.speechRecognition
+                  ? 'border-red-500 text-red-400 hover:bg-red-500/20 hover:border-red-400'
+                  : 'border-slate-500 text-slate-400 hover:bg-slate-600 hover:border-slate-400'
+              }`}
+              data-testid="button-voice-listen"
+              title={
+                !mobileRestrictions.speechRecognition
+                  ? '🎤 Click for browser compatibility info'
+                  : chatMutation.isPending 
+                  ? 'Processing...' 
+                  : (isPlayingAudio || isSpeaking)
+                  ? 'HOLD to interrupt and speak'
+                  : 'HOLD to speak, RELEASE to send'
+              }
+            >
+              {isListening ? (
+                <>
+                  <MicOff className="w-4 h-4" />
+                  <span className="text-sm">LISTENING...</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4" />
+                  <span className="text-sm">HOLD TO SPEAK</span>
+                </>
+              )}
+            </Button>
             
             <Button
               size="sm"
