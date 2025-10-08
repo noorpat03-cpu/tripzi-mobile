@@ -18,18 +18,20 @@
 - ✅ Routing: "/" = Tripzi homepage, "/purvice" = legacy Purvice (preserved)
 
 **Landing Page Visual Design (October 8, 2025) - Professional AI-First:**
-- ✅ **AI-First Positioning**: "AI-Powered Travel OS" badge, "Travel Planning Powered by AI" headline
+- ✅ **AI-First Positioning**: "AI-Powered Travel App" badge, "Travel Planning Powered by AI" headline
 - ✅ **Professional Design**: Clean white backgrounds, consistent gradients, proper spacing/typography
 - ✅ **AI Chat Mockup**: Interactive-looking AI assistant conversation showing Tokyo trip generation
 - ✅ **Three AI Features Highlighted**:
   - AI Trip Generator (instant complete itineraries)
   - Real-Time AI Assistant (on-trip recommendations)
-  - Smart Email Parser (auto-organize bookings)
-- ✅ **Cross-Platform Showcase**: Web, iOS, Android cards showing advantage over iOS-only competitors
+  - Forward Emails (auto-organize bookings)
+- ✅ **Accordion Navigation**: Clean header with menu icon that reveals navigation links
+- ✅ **Animated Airplane Welcome**: Airplane circles page once (8s) then prompts user to ask questions about Tripzi
+- ✅ **Integrated AI Assistant**: Clicking prompt opens embedded AI Travel Guru (rebranded from Purvice to Tripzi)
 - ✅ **Visual Hierarchy**: Proper section breaks, gradient accents, shadow depths
 - ✅ **Glassmorphism Effects**: Backdrop-blur on sticky header
-- ✅ **Conversion-Focused CTAs**: "Start with AI" primary button, clear value props
-- ✅ **Professional Footer**: Clean 4-column layout with organized links
+- ✅ **Conversion-Focused CTAs**: "Try Free" button positioned next to badge, clear value props
+- ✅ **Minimal Footer**: Single-line navigation with essential links (Home, AI Planner, Explore, My Trips, Pricing)
 - ✅ **Hover Animations**: Cards scale/lift on hover, smooth transitions throughout
 - ✅ **Authentic Content**: No fake stats, focuses on real AI capabilities and cross-platform value
 
