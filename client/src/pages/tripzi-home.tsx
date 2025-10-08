@@ -267,8 +267,17 @@ export default function TripziHome() {
               </div>
               
               <div>
-                <h4 className="font-bold text-gray-900 mb-4">Features</h4>
+                <h4 className="font-bold text-gray-900 mb-4">Main</h4>
                 <ul className="space-y-3">
+                  <li>
+                    <Link 
+                      href="/purvice"
+                      className="text-gray-600 hover:text-blue-600 transition-colors"
+                      data-testid="link-footer-home"
+                    >
+                      Home
+                    </Link>
+                  </li>
                   <li>
                     <Link 
                       href="/ai-travel-agent"
@@ -280,11 +289,35 @@ export default function TripziHome() {
                   </li>
                   <li>
                     <Link 
-                      href="/explore"
+                      href="/destinations"
                       className="text-gray-600 hover:text-blue-600 transition-colors"
                       data-testid="link-footer-explore"
                     >
                       Explore
+                    </Link>
+                  </li>
+                  <li>
+                    <Link 
+                      href="/book"
+                      className="text-gray-600 hover:text-blue-600 transition-colors"
+                      data-testid="link-footer-book"
+                    >
+                      Book
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-bold text-gray-900 mb-4">More</h4>
+                <ul className="space-y-3">
+                  <li>
+                    <Link 
+                      href="/itinerary"
+                      className="text-gray-600 hover:text-blue-600 transition-colors"
+                      data-testid="link-footer-trips"
+                    >
+                      My Trips
                     </Link>
                   </li>
                   <li>
@@ -296,15 +329,15 @@ export default function TripziHome() {
                       Pricing
                     </Link>
                   </li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-gray-900 mb-4">Platform</h4>
-                <ul className="space-y-3 text-gray-600">
-                  <li>Web App</li>
-                  <li>iOS App</li>
-                  <li>Android App</li>
+                  <li>
+                    <Link 
+                      href="/profile"
+                      className="text-gray-600 hover:text-blue-600 transition-colors"
+                      data-testid="link-footer-profile"
+                    >
+                      Profile
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
