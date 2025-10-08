@@ -65,11 +65,11 @@ export default function TripziHome() {
                 variant="ghost"
                 size="lg"
                 onClick={() => setShowAIAssistant(true)}
-                className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 flex items-center gap-2"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 flex items-center gap-2"
                 data-testid="button-ai-assistant"
               >
-                <MessageSquare className="w-5 h-5" />
-                <span className="hidden sm:inline text-sm font-medium">Ask AI</span>
+                <MessageSquare className="w-5 h-5 text-blue-600" />
+                <span className="hidden sm:inline text-sm font-medium">Ask Me?</span>
               </Button>
               
               {/* Menu Button */}
