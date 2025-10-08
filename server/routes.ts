@@ -1663,10 +1663,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email and content are required" });
       }
 
-      if (!process.env.SENDGRID_API_KEY) {
-        return res.status(503).json({ message: "Email service requires SendGrid API key configuration" });
-      }
-
       console.log('Attempting to send email to:', email);
       await sendTravelPlanEmail(email, content, subject);
       console.log('Email sent successfully');
@@ -1687,6 +1683,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         message: errorMessage,
         details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Test email endpoint
+  app.post("/api/test-email", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email address is required" });
+      }
+
+      const testContent = `
+# Welcome to Tripzi! 🌍✈️
+
+This is a test email to verify that our email service is working correctly.
+
+## Your AI Travel Companion
+
+Tripzi helps you:
+- Plan amazing trips with AI assistance
+- Organize all your bookings in one place
+- Get real-time travel recommendations
+- Share trips with travel companions
+
+**Next Steps:**
+1. Explore destinations
+2. Create your first trip
+3. Let AI generate your itinerary
+
+Happy travels!
+The Tripzi Team
+      `;
+
+      await sendTravelPlanEmail(email, testContent, "✈️ Tripzi Test Email - Welcome!");
+      console.log('✅ Test email sent successfully to:', email);
+      
+      res.json({ 
+        success: true, 
+        message: "Test email sent successfully! Check your inbox.",
+        recipient: email
+      });
+    } catch (error) {
+      console.error('❌ Test email error:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to send test email",
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
