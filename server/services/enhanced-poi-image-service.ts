@@ -154,7 +154,14 @@ export class EnhancedPOIImageService {
         }
       }
 
-      // Step 5: Use city-aware curated fallback
+      // Step 5: Try Unsplash search for authentic POI images
+      const unsplashUrl = await this.searchUnsplashForPOI(entityName, cityNameStr);
+      if (unsplashUrl) {
+        console.log(`[EnhancedPOI] Using Unsplash search result for ${entityName}: ${unsplashUrl}`);
+        return unsplashUrl;
+      }
+
+      // Step 6: Use city-aware curated fallback (last resort)
       const fallbackUrl = this.getCityAwarePOIFallback(cityNameStr, entityType, category, entityName);
       console.log(`[EnhancedPOI] Using city-aware curated fallback for ${entityName}: ${fallbackUrl}`);
       return fallbackUrl;
@@ -163,6 +170,48 @@ export class EnhancedPOIImageService {
       console.error(`[EnhancedPOI] Error getting authentic image for ${entityName}:`, error);
       const cityNameStr = String(cityName);
       return this.getCityAwarePOIFallback(cityNameStr, entityType, category, entityName);
+    }
+  }
+
+  /**
+   * Search Unsplash for authentic POI images
+   */
+  private async searchUnsplashForPOI(poiName: string, cityName: string): Promise<string | null> {
+    const unsplashApiKey = process.env.UNSPLASH_ACCESS_KEY || process.env.UNSPLASH_API_KEY;
+    
+    if (!unsplashApiKey) {
+      console.warn('[EnhancedPOI] Unsplash API key not configured');
+      return null;
+    }
+
+    try {
+      // Build search query: POI name + city for best results
+      const searchQuery = `${poiName} ${cityName}`;
+      const encodedQuery = encodeURIComponent(searchQuery);
+      const url = `https://api.unsplash.com/search/photos?query=${encodedQuery}&per_page=1&orientation=landscape&content_filter=high&client_id=${unsplashApiKey}`;
+      
+      console.log(`[EnhancedPOI-Unsplash] Searching for: "${searchQuery}"`);
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        console.warn(`[EnhancedPOI-Unsplash] API error: ${response.status} ${response.statusText}`);
+        return null;
+      }
+
+      const data = await response.json();
+      
+      if (data.results && data.results.length > 0) {
+        const baseUrl = data.results[0].urls.regular;
+        const imageUrl = `${baseUrl}&w=600&h=400`;
+        console.log(`[EnhancedPOI-Unsplash] Found image for ${poiName}: ${imageUrl}`);
+        return imageUrl;
+      } else {
+        console.log(`[EnhancedPOI-Unsplash] No images found for: "${searchQuery}"`);
+        return null;
+      }
+    } catch (error) {
+      console.error(`[EnhancedPOI-Unsplash] Search error for "${poiName} ${cityName}":`, error);
+      return null;
     }
   }
 
