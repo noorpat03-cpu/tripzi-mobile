@@ -221,22 +221,24 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
       <div className="container mx-auto flex flex-col items-center justify-center min-h-screen p-4">
         
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
-            <PurviceLogo className="w-16 h-16" />
+            <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-cyan-400 rounded-2xl flex items-center justify-center shadow-lg">
+              <span className="text-white text-2xl font-bold">T</span>
+            </div>
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">Purvice</h1>
-          <p className="text-slate-300 text-lg">Your Premium Travel Companion</p>
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">Tripzi</h1>
+          <p className="text-gray-600 dark:text-gray-300 text-lg">Your AI Travel Companion</p>
         </div>
 
-        <Card className="bg-slate-900/80 border-slate-700 backdrop-blur-sm">
+        <Card className="bg-white dark:bg-slate-900/80 border-gray-200 dark:border-slate-700 backdrop-blur-sm max-w-md w-full">
           <CardHeader>
-            <CardTitle className="text-center text-white">Welcome to Purvice</CardTitle>
-            <p className="text-center text-slate-300">
+            <CardTitle className="text-center text-gray-900 dark:text-white">Welcome to Tripzi</CardTitle>
+            <p className="text-center text-gray-600 dark:text-slate-300">
               Sign in to access your personalized travel experience
             </p>
           </CardHeader>
@@ -244,9 +246,9 @@ export default function AuthPage() {
 
 
             {/* Password Reset Section */}
-            <div className="p-4 bg-green-900/30 border border-green-500/30 rounded-lg mb-6">
-              <h3 className="text-sm font-medium text-green-300 mb-2">Password Reset</h3>
-              <p className="text-xs text-green-200 mb-3">
+            <div className="p-4 bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-500/30 rounded-lg mb-6">
+              <h3 className="text-sm font-medium text-sky-700 dark:text-sky-300 mb-2">Password Reset</h3>
+              <p className="text-xs text-sky-600 dark:text-sky-200 mb-3">
                 Reset password for your account:
               </p>
               <div className="flex gap-2">
@@ -260,7 +262,7 @@ export default function AuthPage() {
                 <Button
                   onClick={handlePasswordReset}
                   disabled={loading || !resetEmail}
-                  className="bg-green-600 hover:bg-green-700"
+                  className="bg-sky-600 hover:bg-sky-700"
                 >
                   Reset
                 </Button>
@@ -268,9 +270,9 @@ export default function AuthPage() {
             </div>
 
             <Tabs defaultValue="signin" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-2 bg-slate-800">
-                <TabsTrigger value="signin" className="text-slate-300 data-[state=active]:text-white">Sign In</TabsTrigger>
-                <TabsTrigger value="signup" className="text-slate-300 data-[state=active]:text-white">Create Account</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-slate-800">
+                <TabsTrigger value="signin" className="text-gray-700 dark:text-slate-300 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white">Sign In</TabsTrigger>
+                <TabsTrigger value="signup" className="text-gray-700 dark:text-slate-300 data-[state=active]:text-gray-900 dark:data-[state=active]:text-white">Create Account</TabsTrigger>
               </TabsList>
 
               {/* OAuth Buttons */}
@@ -279,7 +281,7 @@ export default function AuthPage() {
                   onClick={handleGoogleSignIn}
                   disabled={loading}
                   variant="outline"
-                  className="w-full border-slate-600 text-slate-300 hover:bg-slate-800"
+                  className="w-full border-gray-300 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
                 >
                   <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                     <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -294,7 +296,7 @@ export default function AuthPage() {
                   onClick={handleAppleSignIn}
                   disabled={loading}
                   variant="outline"
-                  className="w-full border-slate-600 text-slate-300 hover:bg-slate-800"
+                  className="w-full border-gray-300 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
                 >
                   <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
@@ -305,24 +307,24 @@ export default function AuthPage() {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-slate-600" />
+                  <span className="w-full border-t border-gray-300 dark:border-slate-600" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-slate-900 px-2 text-slate-400">Or continue with</span>
+                  <span className="bg-white dark:bg-slate-900 px-2 text-gray-500 dark:text-slate-400">Or continue with</span>
                 </div>
               </div>
 
               <TabsContent value="signin" className="space-y-4">
                 <form onSubmit={handleEmailSignIn} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="email" className="text-slate-300">Email</Label>
+                    <Label htmlFor="email" className="text-gray-700 dark:text-slate-300">Email</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-slate-400" />
                       <Input
                         id="email"
                         type="email"
                         placeholder="Enter your email"
-                        className="pl-10 bg-slate-800/50 border-slate-600 text-white"
+                        className="pl-10"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
@@ -330,27 +332,27 @@ export default function AuthPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password" className="text-slate-300">Password</Label>
+                    <Label htmlFor="password" className="text-gray-700 dark:text-slate-300">Password</Label>
                     <div className="relative">
                       <Input
                         id="password"
                         type={showPassword ? "text" : "password"}
                         placeholder="Enter your password"
-                        className="pr-10 bg-slate-800/50 border-slate-600 text-white"
+                        className="pr-10"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                       />
                       <button
                         type="button"
-                        className="absolute right-3 top-3 text-slate-400 hover:text-slate-300"
+                        className="absolute right-3 top-3 text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-300"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={loading}>
+                  <Button type="submit" className="w-full bg-sky-600 hover:bg-sky-700" disabled={loading}>
                     <LogIn className="h-4 w-4 mr-2" />
                     Sign In
                   </Button>
@@ -360,14 +362,14 @@ export default function AuthPage() {
               <TabsContent value="signup" className="space-y-4">
                 <form onSubmit={handleCreateAccount} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email" className="text-slate-300">Email</Label>
+                    <Label htmlFor="signup-email" className="text-gray-700 dark:text-slate-300">Email</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 dark:text-slate-400" />
                       <Input
                         id="signup-email"
                         type="email"
                         placeholder="Enter your email"
-                        className="pl-10 bg-slate-800/50 border-slate-600 text-white"
+                        className="pl-10"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
@@ -375,12 +377,11 @@ export default function AuthPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password" className="text-slate-300">Password</Label>
+                    <Label htmlFor="signup-password" className="text-gray-700 dark:text-slate-300">Password</Label>
                     <Input
                       id="signup-password"
                       type="password"
                       placeholder="Create a password"
-                      className="bg-slate-800/50 border-slate-600 text-white"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
@@ -388,19 +389,18 @@ export default function AuthPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirm-password" className="text-slate-300">Confirm Password</Label>
+                    <Label htmlFor="confirm-password" className="text-gray-700 dark:text-slate-300">Confirm Password</Label>
                     <Input
                       id="confirm-password"
                       type="password"
                       placeholder="Confirm your password"
-                      className="bg-slate-800/50 border-slate-600 text-white"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                       minLength={6}
                     />
                   </div>
-                  <Button type="submit" className="w-full bg-red-600 hover:bg-red-700" disabled={loading}>
+                  <Button type="submit" className="w-full bg-sky-600 hover:bg-sky-700" disabled={loading}>
                     <UserPlus className="h-4 w-4 mr-2" />
                     Create Account
                   </Button>
@@ -409,9 +409,9 @@ export default function AuthPage() {
             </Tabs>
 
             {/* Info Panel */}
-            <div className="mt-6 p-4 bg-green-900/20 rounded-lg border border-green-800/30">
-              <h3 className="text-sm font-medium text-green-400 mb-2">Ready to Sign In</h3>
-              <p className="text-xs text-slate-400">
+            <div className="mt-6 p-4 bg-sky-50 dark:bg-sky-900/20 rounded-lg border border-sky-200 dark:border-sky-800/30">
+              <h3 className="text-sm font-medium text-sky-700 dark:text-sky-400 mb-2">Ready to Sign In</h3>
+              <p className="text-xs text-gray-600 dark:text-slate-400">
                 Choose your preferred sign-in method above. Google sign-in includes Drive and Photos access for enhanced travel planning.
               </p>
             </div>
@@ -420,12 +420,12 @@ export default function AuthPage() {
 
         {/* Features Preview */}
         <div className="mt-8 text-center">
-          <p className="text-slate-400 text-sm mb-4">What you'll get with Purvice:</p>
-          <div className="grid grid-cols-2 gap-4 text-xs text-slate-300">
+          <p className="text-gray-600 dark:text-slate-400 text-sm mb-4">What you'll get with Tripzi:</p>
+          <div className="grid grid-cols-2 gap-4 text-xs text-gray-700 dark:text-slate-300">
             <div>✓ AI Travel Planning</div>
             <div>✓ Real-time Recommendations</div>
             <div>✓ Trip Management</div>
-            <div>✓ Google Drive Integration</div>
+            <div>✓ Email Booking Import</div>
           </div>
         </div>
       </div>
