@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
+import { TripziHeader } from "@/components/tripzi-header";
 
 import { 
   signInWithGoogle, 
@@ -221,6 +222,7 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
+      <TripziHeader />
       <div className="container mx-auto flex flex-col items-center justify-center min-h-screen p-4 pt-20 pb-24">
         
         {/* Logo and Title */}
