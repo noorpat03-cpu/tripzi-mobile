@@ -76,9 +76,9 @@ export default function Explore() {
   });
 
   // Only use destination POI images (major landmarks/attractions)
-  const poiImages = destinationPOIs.map(poi => ({ 
+  const poiImages = destinationPOIs.map((poi, index) => ({ 
     ...poi, 
-    uniqueKey: `dest-${poi.id}` 
+    uniqueKey: poi.id ? `dest-${poi.id}` : `dest-${index}` 
   }));
 
   const createTripMutation = useMutation({
@@ -338,26 +338,26 @@ export default function Explore() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto">
+              <div className="grid grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto p-1">
                 {poiImages.map((poi) => (
                   <div
                     key={poi.uniqueKey}
-                    className="relative aspect-[4/3] rounded-xl overflow-hidden cursor-pointer group"
+                    className="relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer group shadow-md hover:shadow-xl transition-shadow"
                     onClick={() => handleImageSelect(poi)}
                     data-testid={`card-image-${poi.uniqueKey}`}
                   >
                     <img
                       src={poi.imageUrl}
                       alt={poi.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
-                    <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
-                      <p className="text-white text-sm font-medium truncate">
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+                      <p className="text-white text-base font-semibold leading-tight">
                         {poi.name}
                       </p>
                       {poi.category && (
-                        <p className="text-white/80 text-xs capitalize">{poi.category}</p>
+                        <p className="text-white/90 text-sm capitalize mt-1">{poi.category}</p>
                       )}
                     </div>
                   </div>
@@ -370,23 +370,35 @@ export default function Explore() {
         {/* Step 4: AI Choice */}
         {currentStep === 'ai-choice' && selectedImage && selectedCity && (
           <div className="space-y-6">
-            <div 
-              className="relative h-48 rounded-2xl overflow-hidden mb-8"
-              style={{
-                backgroundImage: `url(${selectedImage.imageUrl})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white">
-                <h2 className="text-2xl font-bold">{selectedCity.name}</h2>
-                <p className="text-sm opacity-90">
-                  {startDate && format(startDate, "MMM d")}
-                  {endDate && ` - ${format(endDate, "MMM d, yyyy")}`}
-                  {!endDate && startDate && `, ${format(startDate, "yyyy")}`}
-                </p>
+            <div className="relative">
+              <div 
+                className="relative h-48 rounded-2xl overflow-hidden mb-2"
+                style={{
+                  backgroundImage: `url(${selectedImage.imageUrl})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-4 left-4 text-white">
+                  <h2 className="text-2xl font-bold">{selectedCity.name}</h2>
+                  <p className="text-sm opacity-90">
+                    {startDate && format(startDate, "MMM d")}
+                    {endDate && ` - ${format(endDate, "MMM d, yyyy")}`}
+                    {!endDate && startDate && `, ${format(startDate, "yyyy")}`}
+                  </p>
+                </div>
               </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCurrentStep('image')}
+                className="text-sky-600 hover:text-sky-700 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950"
+                data-testid="button-change-photo"
+              >
+                <ImageIcon className="h-4 w-4 mr-2" />
+                Change Photo
+              </Button>
             </div>
 
             <div className="space-y-4">
