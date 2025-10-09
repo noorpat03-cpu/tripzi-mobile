@@ -74,7 +74,7 @@ const groupOptions = [
 ];
 
 export default function ProfilePage() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [isEditing, setIsEditing] = useState(false);
@@ -90,7 +90,7 @@ export default function ProfilePage() {
     groupPreference: "",
   });
 
-  const { data: preferences, isLoading } = useQuery<UserPreferences>({
+  const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
     queryKey: ['/api/preferences'],
     enabled: isAuthenticated,
   });
@@ -120,10 +120,10 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!authLoading && !isAuthenticated) {
       navigate("/auth");
     }
-  }, [isAuthenticated, navigate]);
+  }, [authLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
     if (preferences) {
@@ -153,7 +153,7 @@ export default function ProfilePage() {
     updatePreferencesMutation.mutate(formData);
   };
 
-  if (isLoading) {
+  if (authLoading || preferencesLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
         <TripziHeader />
