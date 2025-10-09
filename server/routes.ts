@@ -352,6 +352,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create city from Google Places autocomplete result
+  app.post("/api/cities/create-from-google", async (req, res) => {
+    try {
+      const { placeId } = req.body;
+      
+      if (!placeId) {
+        return res.status(400).json({ message: "placeId is required" });
+      }
+
+      // Get city details from Google Places FIRST
+      const { GooglePlacesService } = await import("./services/google-places-service");
+      const placesService = new GooglePlacesService();
+      const cityDetails = await placesService.getCityDetails(placeId);
+
+      if (!cityDetails) {
+        return res.status(502).json({ message: "Failed to fetch city details from Google Places" });
+      }
+
+      // Check if city already exists using authoritative Google data
+      const existingCity = await storage.findCityByNameAndCountry(cityDetails.name, cityDetails.country);
+      if (existingCity) {
+        console.log(`[DynamicCity] City already exists: ${existingCity.name}, ${existingCity.country} (ID: ${existingCity.id})`);
+        return res.json(existingCity);
+      }
+
+      // Get timezone, currency, and language with validation
+      const { getTimezoneFromCoordinates, getCurrencyForCountry, getLanguageForCountry } = await import("./city-validation-api");
+      
+      const timezone = getTimezoneFromCoordinates(cityDetails.latitude, cityDetails.longitude);
+      const currency = getCurrencyForCountry(cityDetails.country);
+      const language = getLanguageForCountry(cityDetails.country);
+
+      // Validate required fields before proceeding
+      if (!timezone || !currency || !language) {
+        console.error('[DynamicCity] Failed to resolve required fields:', { timezone, currency, language });
+        return res.status(502).json({ 
+          message: "Failed to resolve city metadata (timezone, currency, or language)" 
+        });
+      }
+
+      // Get currency symbol
+      const currencySymbolMap: { [key: string]: string } = {
+        'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'CNY': '¥',
+        'INR': '₹', 'AUD': 'A$', 'CAD': 'C$', 'CHF': 'CHF', 'BRL': 'R$',
+        'MXN': 'MX$', 'ZAR': 'R', 'AED': 'د.إ', 'TRY': '₺', 'THB': '฿'
+      };
+      const currencySymbol = currencySymbolMap[currency] || currency;
+
+      // Fetch city image from Unsplash
+      let imageUrl = `https://images.unsplash.com/photo-1?auto=format&q=85&w=400`;
+      
+      if (process.env.UNSPLASH_ACCESS_KEY) {
+        try {
+          const unsplashUrl = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(cityDetails.name + ' city')}&per_page=1&orientation=landscape`;
+          const unsplashResponse = await fetch(unsplashUrl, {
+            headers: {
+              'Authorization': `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}`
+            }
+          });
+          const unsplashData = await unsplashResponse.json();
+          
+          if (unsplashData.results && unsplashData.results.length > 0) {
+            const photo = unsplashData.results[0];
+            imageUrl = `${photo.urls.small}?w=400&auto=format&q=85`;
+            console.log(`[DynamicCity] ✅ Fetched Unsplash image for ${cityDetails.name}`);
+          }
+        } catch (unsplashError) {
+          console.error('[DynamicCity] Unsplash fetch failed, using placeholder:', unsplashError);
+        }
+      }
+
+      // Create the city with validated data
+      const cityData = {
+        name: cityDetails.name,
+        country: cityDetails.country,
+        countryCode: cityDetails.countryCode,
+        currency,
+        currencySymbol,
+        language,
+        latitude: cityDetails.latitude,
+        longitude: cityDetails.longitude,
+        timezone,
+        imageUrl,
+        description: `Discover ${cityDetails.name}, ${cityDetails.country}`,
+        landmarks: "",
+        isHidden: false
+      };
+
+      const newCity = await storage.createCity(cityData);
+      console.log(`[DynamicCity] ✅ Created new city: ${newCity.name}, ${newCity.country} (ID: ${newCity.id})`);
+      
+      res.status(201).json(newCity);
+    } catch (error) {
+      console.error("[DynamicCity] Error creating city from Google Places:", error);
+      res.status(500).json({ message: "Failed to create city" });
+    }
+  });
+
   // City visibility management
   app.patch("/api/cities/:id/visibility", async (req, res) => {
     try {
