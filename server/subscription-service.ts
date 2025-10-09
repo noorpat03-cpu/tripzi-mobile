@@ -73,6 +73,11 @@ export class SubscriptionService {
   }
 
   async canUseAIMessage(userId: string): Promise<{ allowed: boolean; remainingMessages?: number }> {
+    // Unlimited AI for Noor Patel (permanent exception)
+    if (userId === 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3') {
+      return { allowed: true };
+    }
+    
     const user = await storage.getUser(userId);
     if (!user) {
       return { allowed: false };
