@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import SEOHead from "@/components/seo-head";
+import ShareCards from "@/components/share-cards";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -428,6 +429,11 @@ export default function TripDetail() {
                 <LinkIcon className="h-6 w-6 mx-auto mb-1 text-gray-600" />
                 <span className="text-xs text-gray-600">Link</span>
               </button>
+            </div>
+
+            {/* Share Cards */}
+            <div className="mb-4">
+              <ShareCards trip={trip} />
             </div>
 
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
