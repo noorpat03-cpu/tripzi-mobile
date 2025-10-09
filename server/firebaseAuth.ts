@@ -1,4 +1,34 @@
 import { RequestHandler } from 'express';
+import admin from 'firebase-admin';
+
+// Initialize Firebase Admin SDK
+if (!admin.apps.length) {
+  let privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
+  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
+
+  if (privateKey && clientEmail) {
+    // Handle both escaped newlines and literal newlines
+    if (!privateKey.includes('\n') && privateKey.includes('\\n')) {
+      privateKey = privateKey.replace(/\\n/g, '\n');
+    }
+    
+    try {
+      admin.initializeApp({
+        credential: admin.credential.cert({
+          projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+          clientEmail,
+          privateKey,
+        }),
+      });
+      console.log('✅ Firebase Admin SDK initialized');
+    } catch (error) {
+      console.error('❌ Firebase Admin SDK initialization failed:', error);
+      console.error('Private key format issue - please ensure the private key is properly formatted');
+    }
+  } else {
+    console.warn('⚠️ Firebase Admin credentials not configured - token verification will fail');
+  }
+}
 
 export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -10,16 +40,16 @@ export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
   const token = authHeader.split('Bearer ')[1];
 
   try {
-    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    const decodedToken = await admin.auth().verifyIdToken(token);
     
     (req as any).firebaseUser = {
-      uid: payload.user_id || payload.sub,
-      email: payload.email,
+      uid: decodedToken.uid,
+      email: decodedToken.email,
     };
     
     next();
   } catch (error) {
-    console.error('Firebase token parsing error:', error);
+    console.error('Firebase token verification error:', error);
     return res.status(401).json({ message: "Unauthorized" });
   }
 };
@@ -34,14 +64,14 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
   const token = authHeader.split('Bearer ')[1];
 
   try {
-    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    const decodedToken = await admin.auth().verifyIdToken(token);
     
     (req as any).firebaseUser = {
-      uid: payload.user_id || payload.sub,
-      email: payload.email,
+      uid: decodedToken.uid,
+      email: decodedToken.email,
     };
   } catch (error) {
-    console.error('Optional Firebase token parsing error:', error);
+    console.error('Optional Firebase token verification error:', error);
   }
   
   next();
