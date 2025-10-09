@@ -70,10 +70,6 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
     
-    // Debug: Log all available fields from decoded token
-    console.log('🔍 Firebase decoded token fields:', Object.keys(decodedToken));
-    console.log('🔍 Firebase token name field:', decodedToken.name);
-    
     (req as any).firebaseUser = {
       uid: decodedToken.uid,
       email: decodedToken.email,

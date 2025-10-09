@@ -1440,9 +1440,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         displayName: firebaseUser.name || firebaseUser.email?.split('@')[0],
         email: firebaseUser.email
       } : null;
-      
-      // Debug: Log what we're sending to AI
-      console.log('📝 userProfile being sent to AI:', userProfile);
 
       // Enhance request with trip history, user preferences, and profile
       const enhancedRequest = {
@@ -1454,8 +1451,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           userProfile
         }
       };
-      
-      console.log('📦 Full context being sent to AI:', JSON.stringify(enhancedRequest.context, null, 2));
 
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
       res.json(response);
