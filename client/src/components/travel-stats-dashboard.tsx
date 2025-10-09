@@ -22,7 +22,11 @@ interface TravelStats {
   totalBookings: number;
 }
 
-export default function TravelStatsDashboard() {
+interface TravelStatsDashboardProps {
+  onStatClick?: (view: string) => void;
+}
+
+export default function TravelStatsDashboard({ onStatClick }: TravelStatsDashboardProps) {
   const { data: stats, isLoading } = useQuery<TravelStats>({
     queryKey: ["/api/stats/travel"],
   });
@@ -48,7 +52,8 @@ export default function TravelStatsDashboard() {
       label: "Total Trips",
       color: "text-sky-600 dark:text-sky-400",
       bgColor: "bg-sky-50 dark:bg-sky-900/20",
-      testId: "stat-total-trips"
+      testId: "stat-total-trips",
+      view: "trips"
     },
     {
       icon: Globe,
@@ -56,7 +61,8 @@ export default function TravelStatsDashboard() {
       label: "Countries",
       color: "text-emerald-600 dark:text-emerald-400",
       bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
-      testId: "stat-countries"
+      testId: "stat-countries",
+      view: "trips"
     },
     {
       icon: MapPin,
@@ -64,7 +70,8 @@ export default function TravelStatsDashboard() {
       label: "Cities",
       color: "text-blue-600 dark:text-blue-400",
       bgColor: "bg-blue-50 dark:bg-blue-900/20",
-      testId: "stat-cities"
+      testId: "stat-cities",
+      view: "trips"
     },
     {
       icon: Plane,
@@ -72,7 +79,8 @@ export default function TravelStatsDashboard() {
       label: "Flights",
       color: "text-purple-600 dark:text-purple-400",
       bgColor: "bg-purple-50 dark:bg-purple-900/20",
-      testId: "stat-flights"
+      testId: "stat-flights",
+      view: "timeline"
     },
     {
       icon: Hotel,
@@ -80,7 +88,8 @@ export default function TravelStatsDashboard() {
       label: "Hotels",
       color: "text-orange-600 dark:text-orange-400",
       bgColor: "bg-orange-50 dark:bg-orange-900/20",
-      testId: "stat-hotels"
+      testId: "stat-hotels",
+      view: "timeline"
     },
     {
       icon: Activity,
@@ -88,7 +97,8 @@ export default function TravelStatsDashboard() {
       label: "Activities",
       color: "text-pink-600 dark:text-pink-400",
       bgColor: "bg-pink-50 dark:bg-pink-900/20",
-      testId: "stat-activities"
+      testId: "stat-activities",
+      view: "timeline"
     },
     {
       icon: UtensilsCrossed,
@@ -96,7 +106,8 @@ export default function TravelStatsDashboard() {
       label: "Restaurants",
       color: "text-red-600 dark:text-red-400",
       bgColor: "bg-red-50 dark:bg-red-900/20",
-      testId: "stat-restaurants"
+      testId: "stat-restaurants",
+      view: "timeline"
     },
     {
       icon: TrendingUp,
@@ -104,7 +115,8 @@ export default function TravelStatsDashboard() {
       label: "Bookings",
       color: "text-indigo-600 dark:text-indigo-400",
       bgColor: "bg-indigo-50 dark:bg-indigo-900/20",
-      testId: "stat-bookings"
+      testId: "stat-bookings",
+      view: "timeline"
     }
   ];
 
@@ -116,7 +128,8 @@ export default function TravelStatsDashboard() {
           <Card
             key={index}
             data-testid={stat.testId}
-            className="p-6 hover:shadow-lg transition-shadow"
+            className="p-6 hover:shadow-lg hover:scale-105 transition-all cursor-pointer"
+            onClick={() => onStatClick?.(stat.view)}
           >
             <div className={`h-12 w-12 rounded-full ${stat.bgColor} flex items-center justify-center mb-3`}>
               <Icon className={`h-6 w-6 ${stat.color}`} />

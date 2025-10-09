@@ -761,7 +761,7 @@ export default function ItineraryPage() {
 
       {/* Travel Stats Dashboard */}
       <div className="mb-8">
-        <TravelStatsDashboard />
+        <TravelStatsDashboard onStatClick={(view) => setSelectedView(view)} />
       </div>
 
       {/* View Toggle */}
