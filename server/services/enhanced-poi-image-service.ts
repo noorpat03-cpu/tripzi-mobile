@@ -57,24 +57,25 @@ export class EnhancedPOIImageService {
   };
 
   // Authentic image sources with official websites
+  // Using Unsplash 'small' URLs (400px) with auto=format&q=85 for fast WebP delivery
   private readonly authenticSources: Record<string, string> = {
     // Major tourist sites with known official images
-    'pyramids of giza': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=600&h=400',
-    'great sphinx': 'https://images.unsplash.com/photo-1647534721348-beebf6a2fa52?w=600&h=400',
-    'khan el-khalili': 'https://images.unsplash.com/photo-1607022301188-19eed62de850?w=600&h=400',
-    'tokyo tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=600&h=400',
-    'tokyo skytree': 'https://images.unsplash.com/photo-1696766061774-453cc4c7187d?w=600&h=400',
-    'senso-ji temple': 'https://images.unsplash.com/photo-1675695069588-c4715ed99305?w=600&h=400',
-    'shibuya crossing': 'https://images.unsplash.com/photo-1544275913-e092495dd62d?w=600&h=400',
-    'christ the redeemer': 'https://images.unsplash.com/photo-1561577553-674ce32847a4?w=600&h=400',
-    'copacabana beach': 'https://images.unsplash.com/photo-1714520845050-667070dd8fd0?w=600&h=400',
-    'sugarloaf mountain': 'https://images.unsplash.com/photo-1550574364-981d838fa2f1?w=600&h=400',
-    'machu picchu': 'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=600&h=400',
-    'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-    'taj mahal': 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&h=400',
-    'eiffel tower': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=600&h=400',
-    'louvre museum': 'https://images.unsplash.com/photo-1566582224328-11f826e6b6fc?w=600&h=400',
-    'notre dame': 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&h=400',
+    'pyramids of giza': 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=400&auto=format&q=85',
+    'great sphinx': 'https://images.unsplash.com/photo-1647534721348-beebf6a2fa52?w=400&auto=format&q=85',
+    'khan el-khalili': 'https://images.unsplash.com/photo-1607022301188-19eed62de850?w=400&auto=format&q=85',
+    'tokyo tower': 'https://images.unsplash.com/photo-1493707553966-283afb1dacc6?w=400&auto=format&q=85',
+    'tokyo skytree': 'https://images.unsplash.com/photo-1696766061774-453cc4c7187d?w=400&auto=format&q=85',
+    'senso-ji temple': 'https://images.unsplash.com/photo-1675695069588-c4715ed99305?w=400&auto=format&q=85',
+    'shibuya crossing': 'https://images.unsplash.com/photo-1544275913-e092495dd62d?w=400&auto=format&q=85',
+    'christ the redeemer': 'https://images.unsplash.com/photo-1561577553-674ce32847a4?w=400&auto=format&q=85',
+    'copacabana beach': 'https://images.unsplash.com/photo-1714520845050-667070dd8fd0?w=400&auto=format&q=85',
+    'sugarloaf mountain': 'https://images.unsplash.com/photo-1550574364-981d838fa2f1?w=400&auto=format&q=85',
+    'machu picchu': 'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=400&auto=format&q=85',
+    'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+    'taj mahal': 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=400&auto=format&q=85',
+    'eiffel tower': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=400&auto=format&q=85',
+    'louvre museum': 'https://images.unsplash.com/photo-1566582224328-11f826e6b6fc?w=400&auto=format&q=85',
+    'notre dame': 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&auto=format&q=85',
   };
 
   public static getInstance(): EnhancedPOIImageService {
@@ -201,8 +202,10 @@ export class EnhancedPOIImageService {
       const data = await response.json();
       
       if (data.results && data.results.length > 0) {
-        const baseUrl = data.results[0].urls.regular;
-        const imageUrl = `${baseUrl}&w=600&h=400`;
+        // Use 'small' (400px) for fast loading grid views - already optimized and CDN-cached
+        // Add auto=format for WebP support (50% smaller) and quality control
+        const baseUrl = data.results[0].urls.small;
+        const imageUrl = `${baseUrl}&auto=format&q=85`;
         console.log(`[EnhancedPOI-Unsplash] Found image for ${poiName}: ${imageUrl}`);
         return imageUrl;
       } else {
@@ -406,156 +409,156 @@ export class EnhancedPOIImageService {
       // Enhanced authentic image database with web-sourced URLs
       const webImageDatabase: Record<string, string> = {
         // Mumbai Destinations - Authentic Images (Full and Short Names)
-        'gateway of india mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'chhatrapati shivaji maharaj vastu sangrahalaya mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
-        'chhatrapati shivaji maharaj vastu sangrahalaya': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
-        'kanheri caves mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
-        'kanheri caves': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
-        'hanging gardens mumbai': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
-        'hanging gardens': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
-        'marine drive mumbai': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
-        'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
-        'love mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'fort george mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'fort george': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'girgaon chowpatty beach': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
-        'girgaon chowpatty': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
-        'veermata jijabai bhosale botanical udyan and zoo': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&h=400',
-        'veermata jijabai bhosale botanical udyan': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&h=400',
-        'dr. bhau daji lad museum': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'dr bhau daji lad museum': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+        'gateway of india mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'chhatrapati shivaji maharaj vastu sangrahalaya mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=400&auto=format&q=85',
+        'chhatrapati shivaji maharaj vastu sangrahalaya': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=400&auto=format&q=85',
+        'kanheri caves mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=400&auto=format&q=85',
+        'kanheri caves': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=400&auto=format&q=85',
+        'hanging gardens mumbai': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85',
+        'hanging gardens': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85',
+        'marine drive mumbai': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=400&auto=format&q=85',
+        'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=400&auto=format&q=85',
+        'love mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'fort george mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'fort george': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'girgaon chowpatty beach': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85',
+        'girgaon chowpatty': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85',
+        'veermata jijabai bhosale botanical udyan and zoo': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=400&auto=format&q=85',
+        'veermata jijabai bhosale botanical udyan': 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=400&auto=format&q=85',
+        'dr. bhau daji lad museum': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'dr bhau daji lad museum': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
         
         // Additional Museums and Cultural Centers
-        'best museum': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&h=400', // Electrical museum building
-        'best museum mumbai': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&h=400',
-        'nehru science centre': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&h=400', // Science museum
-        'nehru science centre mumbai': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&h=400',
-        'national museum of indian cinema': 'https://images.unsplash.com/photo-1489599904261-9b407593f2b9?w=600&h=400', // Cinema museum
-        'national museum of indian cinema mumbai': 'https://images.unsplash.com/photo-1489599904261-9b407593f2b9?w=600&h=400',
-        'mani bhavan': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400', // Gandhi house museum
-        'mani bhavan mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
-        'rbi monetary museum': 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&h=400', // Banking museum
-        'rbi monetary museum mumbai': 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&h=400',
-        'archdiocesan heritage museum': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400', // Christian heritage
-        'archdiocesan heritage museum mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
-        'csmvs children\'s museum': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400', // Children's museum
-        'csmvs children\'s museum mumbai': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
+        'best museum': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=400&auto=format&q=85', // Electrical museum building
+        'best museum mumbai': 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=400&auto=format&q=85',
+        'nehru science centre': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&auto=format&q=85', // Science museum
+        'nehru science centre mumbai': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&auto=format&q=85',
+        'national museum of indian cinema': 'https://images.unsplash.com/photo-1489599904261-9b407593f2b9?w=400&auto=format&q=85', // Cinema museum
+        'national museum of indian cinema mumbai': 'https://images.unsplash.com/photo-1489599904261-9b407593f2b9?w=400&auto=format&q=85',
+        'mani bhavan': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=400&auto=format&q=85', // Gandhi house museum
+        'mani bhavan mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=400&auto=format&q=85',
+        'rbi monetary museum': 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=400&auto=format&q=85', // Banking museum
+        'rbi monetary museum mumbai': 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=400&auto=format&q=85',
+        'archdiocesan heritage museum': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=400&auto=format&q=85', // Christian heritage
+        'archdiocesan heritage museum mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=400&auto=format&q=85',
+        'csmvs children\'s museum': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400&auto=format&q=85', // Children's museum
+        'csmvs children\'s museum mumbai': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400&auto=format&q=85',
         
         // Parks and Gardens  
-        'chhatrapati shivaji maharaj park': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400', // Urban park
-        'chhatrapati shivaji maharaj park mumbai': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&h=400',
-        'maharashtra nature park': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400', // Nature park
-        'maharashtra nature park mumbai': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400',
-        'sasuri aden park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400', // Garden park
-        'sasuri aden park mumbai': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
-        'p. jawaharlal nehru park': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400', // Urban green space
-        'p. jawaharlal nehru park mumbai': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400',
-        'jawaharlal nehru park': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400',
-        'brihanmumbai mahanagar palika garden': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=400', // Municipal garden
-        'brihanmumbai mahanagar palika garden mumbai': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=400',
-        'play area': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Children's playground
-        'play area mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400',
-        'muktadevi manoranjan udyan': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600&h=400', // Entertainment garden
-        'muktadevi manoranjan udyan mumbai': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600&h=400',
-        'rajmata ahilyabai holkar udyan': 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=600&h=400', // Garden park
-        'rajmata ahilyabai holkar udyan mumbai': 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=600&h=400',
-        'maharashtra cricket association': 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=600&h=400', // Cricket stadium
-        'maharashtra cricket association mumbai': 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=600&h=400',
-        'mahatma gandhi udyan': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400', // Gandhi garden
-        'mahatma gandhi udyan mumbai': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=600&h=400',
-        'kurla east': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400', // Urban area
-        'kurla east mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400',
-        'rink football ground': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&h=400', // Football field
-        'rink football ground mumbai': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&h=400',
-        'fountain garden': 'https://images.unsplash.com/photo-1461988320302-91bde64fc8e4?w=600&h=400', // Garden with fountain
-        'fountain garden mumbai': 'https://images.unsplash.com/photo-1461988320302-91bde64fc8e4?w=600&h=400',
-        'maasaheb meenatai thackarey botanical garden': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400', // Botanical garden
-        'maasaheb meenatai thackarey botanical garden mumbai': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400',
-        'bandra kurla complex': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400', // Business district
-        'bandra kurla complex mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&h=400',
+        'chhatrapati shivaji maharaj park': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&auto=format&q=85', // Urban park
+        'chhatrapati shivaji maharaj park mumbai': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&auto=format&q=85',
+        'maharashtra nature park': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&auto=format&q=85', // Nature park
+        'maharashtra nature park mumbai': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&auto=format&q=85',
+        'sasuri aden park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&auto=format&q=85', // Garden park
+        'sasuri aden park mumbai': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&auto=format&q=85',
+        'p. jawaharlal nehru park': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&auto=format&q=85', // Urban green space
+        'p. jawaharlal nehru park mumbai': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&auto=format&q=85',
+        'jawaharlal nehru park': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&auto=format&q=85',
+        'brihanmumbai mahanagar palika garden': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&auto=format&q=85', // Municipal garden
+        'brihanmumbai mahanagar palika garden mumbai': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&auto=format&q=85',
+        'play area': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&auto=format&q=85', // Children's playground
+        'play area mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&auto=format&q=85',
+        'muktadevi manoranjan udyan': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=400&auto=format&q=85', // Entertainment garden
+        'muktadevi manoranjan udyan mumbai': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=400&auto=format&q=85',
+        'rajmata ahilyabai holkar udyan': 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&auto=format&q=85', // Garden park
+        'rajmata ahilyabai holkar udyan mumbai': 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&auto=format&q=85',
+        'maharashtra cricket association': 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=400&auto=format&q=85', // Cricket stadium
+        'maharashtra cricket association mumbai': 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=400&auto=format&q=85',
+        'mahatma gandhi udyan': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=400&auto=format&q=85', // Gandhi garden
+        'mahatma gandhi udyan mumbai': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=400&auto=format&q=85',
+        'kurla east': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=400&auto=format&q=85', // Urban area
+        'kurla east mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=400&auto=format&q=85',
+        'rink football ground': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&auto=format&q=85', // Football field
+        'rink football ground mumbai': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&auto=format&q=85',
+        'fountain garden': 'https://images.unsplash.com/photo-1461988320302-91bde64fc8e4?w=400&auto=format&q=85', // Garden with fountain
+        'fountain garden mumbai': 'https://images.unsplash.com/photo-1461988320302-91bde64fc8e4?w=400&auto=format&q=85',
+        'maasaheb meenatai thackarey botanical garden': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85', // Botanical garden
+        'maasaheb meenatai thackarey botanical garden mumbai': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85',
+        'bandra kurla complex': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=400&auto=format&q=85', // Business district
+        'bandra kurla complex mumbai': 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=400&auto=format&q=85',
         
         // Missing Hindi/Marathi destination names causing brown placeholders
-        'वीर सावरकर स्मारक': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400', // Veer Savarkar Memorial
-        'वीर सावरकर स्मारक mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
-        'veer savarkar memorial': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
-        'veer savarkar memorial mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=600&h=400',
-        'samyukta maharashtra daalan': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400', // Maharashtra political building
-        'samyukta maharashtra daalan mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=600&h=400',
-        'भाऊ दाजी लाड संग्रहालय': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400', // Bhau Daji Lad Museum in Hindi
-        'भाऊ दाजी लाड संग्रहालय mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-        'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400', // National Gallery of Modern Art
-        'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
-        'national gallery of modern art mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
-        'national gallery of modern art': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=600&h=400',
+        'वीर सावरकर स्मारक': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=400&auto=format&q=85', // Veer Savarkar Memorial
+        'वीर सावरकर स्मारक mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=400&auto=format&q=85',
+        'veer savarkar memorial': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=400&auto=format&q=85',
+        'veer savarkar memorial mumbai': 'https://images.unsplash.com/photo-1577895437121-9ac2c994ac86?w=400&auto=format&q=85',
+        'samyukta maharashtra daalan': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=400&auto=format&q=85', // Maharashtra political building
+        'samyukta maharashtra daalan mumbai': 'https://images.unsplash.com/photo-1520637836862-4d197d17c11a?w=400&auto=format&q=85',
+        'भाऊ दाजी लाड संग्रहालय': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85', // Bhau Daji Lad Museum in Hindi
+        'भाऊ दाजी लाड संग्रहालय mumbai': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+        'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=400&auto=format&q=85', // National Gallery of Modern Art
+        'नॅशनल गॅलरी ऑफ मॉडर्न आर्ट mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=400&auto=format&q=85',
+        'national gallery of modern art mumbai': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=400&auto=format&q=85',
+        'national gallery of modern art': 'https://images.unsplash.com/photo-1544986581-efac024fac02?w=400&auto=format&q=85',
         
         // Mumbai Restaurants - Authentic Images Based on Web Research (Exact Name Matches)
-        'o pedro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Goan restaurant interior
-        'yauatcha': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Dim sum restaurant
-        'amazonia': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Jungle-themed restaurant  
-        'origami japanese & korean restaurant': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant
-        'origami japanese': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant short match
-        'origami': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant
-        'nara thai': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=600&h=400', // Thai restaurant
-        'butterfly high': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400', // Indian restaurant interior
-        'metro': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400', // Modern metro restaurant
-        'kyma': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400', // Greek restaurant
-        'sequel': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400', // Upscale restaurant
-        'lal bahadur shastri marg': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400', // Fine dining interior
-        'cincin': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=400', // Italian restaurant interior
-        'apna hotel': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=600&h=400', // Traditional hotel restaurant
+        'o pedro': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&q=85', // Goan restaurant interior
+        'yauatcha': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&auto=format&q=85', // Dim sum restaurant
+        'amazonia': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&auto=format&q=85', // Jungle-themed restaurant  
+        'origami japanese & korean restaurant': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85', // Japanese restaurant
+        'origami japanese': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85', // Japanese restaurant short match
+        'origami': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85', // Japanese restaurant
+        'nara thai': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=400&auto=format&q=85', // Thai restaurant
+        'butterfly high': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400&auto=format&q=85', // Indian restaurant interior
+        'metro': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=400&auto=format&q=85', // Modern metro restaurant
+        'kyma': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&auto=format&q=85', // Greek restaurant
+        'sequel': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&auto=format&q=85', // Upscale restaurant
+        'lal bahadur shastri marg': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&auto=format&q=85', // Fine dining interior
+        'cincin': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=400&auto=format&q=85', // Italian restaurant interior
+        'apna hotel': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=400&auto=format&q=85', // Traditional hotel restaurant
         
         // Additional Mumbai restaurant variations (ensuring unique images)
-        'o pedro mumbai': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400', // Goan restaurant interior
-        'yauatcha mumbai': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400', // Dim sum restaurant  
-        'amazonia mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Jungle-themed restaurant
-        'origami mumbai': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Japanese restaurant
-        'nara thai mumbai': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=600&h=400', // Thai restaurant
-        'butterfly high mumbai': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400', // Indian restaurant interior
-        'metro mumbai': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400', // Modern metro restaurant
-        'sequel mumbai': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400', // Upscale restaurant
-        'cincin mumbai': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=400', // Italian restaurant interior
+        'o pedro mumbai': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&q=85', // Goan restaurant interior
+        'yauatcha mumbai': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&auto=format&q=85', // Dim sum restaurant  
+        'amazonia mumbai': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&auto=format&q=85', // Jungle-themed restaurant
+        'origami mumbai': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85', // Japanese restaurant
+        'nara thai mumbai': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=400&auto=format&q=85', // Thai restaurant
+        'butterfly high mumbai': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400&auto=format&q=85', // Indian restaurant interior
+        'metro mumbai': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=400&auto=format&q=85', // Modern metro restaurant
+        'sequel mumbai': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&auto=format&q=85', // Upscale restaurant
+        'cincin mumbai': 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=400&auto=format&q=85', // Italian restaurant interior
         
         // Fast Food and Chain Restaurants - Unique Images
-        'mcdonalds': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400', // McDonald's burger meal
-        'mcdonald\'s': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400',
-        'mcdonalds mumbai': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400',
-        'mcdonald\'s mumbai': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&h=400',
-        'dominos': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400', // Pizza close-up
-        'domino\'s': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400', 
-        'dominos mumbai': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400',
-        'domino\'s mumbai': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400',
-        'burger king': 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=600&h=400', // Burger restaurant
-        'burger king mumbai': 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=600&h=400',
-        'wok express': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400', // Asian wok cooking
-        'wok express mumbai': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-        'la pinoz\'s pizza': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400', // Pizza restaurant 
-        'la pinoz pizza mumbai': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400',
+        'mcdonalds': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&q=85', // McDonald's burger meal
+        'mcdonald\'s': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&q=85',
+        'mcdonalds mumbai': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&q=85',
+        'mcdonald\'s mumbai': 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&q=85',
+        'dominos': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&auto=format&q=85', // Pizza close-up
+        'domino\'s': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&auto=format&q=85', 
+        'dominos mumbai': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&auto=format&q=85',
+        'domino\'s mumbai': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&auto=format&q=85',
+        'burger king': 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&auto=format&q=85', // Burger restaurant
+        'burger king mumbai': 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&auto=format&q=85',
+        'wok express': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85', // Asian wok cooking
+        'wok express mumbai': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85',
+        'la pinoz\'s pizza': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=400&auto=format&q=85', // Pizza restaurant 
+        'la pinoz pizza mumbai': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=400&auto=format&q=85',
         
         // Local Mumbai Food Places - Unique Images
-        'raja ( southindian fast food )': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400', // South Indian food
-        'raja southindian fast food': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400',
-        'raja mumbai': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400',
-        'sanjay vada pav': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400', // Street food vada pav
-        'sanjay vada pav mumbai': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400',
-        'jhama sweets': 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=600&h=400', // Indian sweets shop
-        'jhama sweets mumbai': 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=600&h=400',
-        'sadakchaap': 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&h=400', // Street food stall
-        'sadakchaap mumbai': 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&h=400',
-        'what the fries': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=600&h=400', // Fries restaurant
-        'what the fries mumbai': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=600&h=400',
-        'manohar sweets': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&h=400', // Traditional sweets shop
-        'manohar sweets mumbai': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&h=400',
+        'raja ( southindian fast food )': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=400&auto=format&q=85', // South Indian food
+        'raja southindian fast food': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=400&auto=format&q=85',
+        'raja mumbai': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=400&auto=format&q=85',
+        'sanjay vada pav': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&auto=format&q=85', // Street food vada pav
+        'sanjay vada pav mumbai': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&auto=format&q=85',
+        'jhama sweets': 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=400&auto=format&q=85', // Indian sweets shop
+        'jhama sweets mumbai': 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=400&auto=format&q=85',
+        'sadakchaap': 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400&auto=format&q=85', // Street food stall
+        'sadakchaap mumbai': 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400&auto=format&q=85',
+        'what the fries': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&auto=format&q=85', // Fries restaurant
+        'what the fries mumbai': 'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&auto=format&q=85',
+        'manohar sweets': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&auto=format&q=85', // Traditional sweets shop
+        'manohar sweets mumbai': 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&auto=format&q=85',
         
         // Restaurant Type Matching
-        'mumbai indian restaurant': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400',
-        'mumbai japanese restaurant': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-        'mumbai thai restaurant': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=600&h=400',
-        'mumbai chinese restaurant': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400',
-        'mumbai pizza restaurant': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400',
+        'mumbai indian restaurant': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&auto=format&q=85',
+        'mumbai japanese restaurant': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85',
+        'mumbai thai restaurant': 'https://images.unsplash.com/photo-1559847844-d724e7c23dff?w=400&auto=format&q=85',
+        'mumbai chinese restaurant': 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&auto=format&q=85',
+        'mumbai pizza restaurant': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=400&auto=format&q=85',
         
         // Generic Mumbai restaurant fallback
-        'mumbai restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400'
+        'mumbai restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&q=85'
       };
 
       const searchKey = `${entityName.toLowerCase()} ${cityNameStr.toLowerCase()}`;
@@ -629,40 +632,40 @@ export class EnhancedPOIImageService {
     // Expanded authentic image database with popular POIs
     const intelligentImageMap: Record<string, string> = {
       // Tokyo POIs
-      'tokyo tower': 'https://images.unsplash.com/photo-1516564392937-4d46e9e3ba0b?w=600&h=400',
-      'tokyo skytree': 'https://images.unsplash.com/photo-1696766061774-453cc4c7187d?w=600&h=400', 
-      'shibuya crossing': 'https://images.unsplash.com/photo-1544275913-e092495dd62d?w=600&h=400',
-      'meiji shrine': 'https://images.unsplash.com/photo-1720086893779-b6d9fbb03d82?w=600&h=400',
-      'senso-ji temple': 'https://images.unsplash.com/photo-1675695069588-c4715ed99305?w=600&h=400',
-      'tsukiji fish market': 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600&h=400',
-      'imperial palace': 'https://images.unsplash.com/photo-1661919743851-c4df8b6eeaff?w=600&h=400',
+      'tokyo tower': 'https://images.unsplash.com/photo-1516564392937-4d46e9e3ba0b?w=400&auto=format&q=85',
+      'tokyo skytree': 'https://images.unsplash.com/photo-1696766061774-453cc4c7187d?w=400&auto=format&q=85', 
+      'shibuya crossing': 'https://images.unsplash.com/photo-1544275913-e092495dd62d?w=400&auto=format&q=85',
+      'meiji shrine': 'https://images.unsplash.com/photo-1720086893779-b6d9fbb03d82?w=400&auto=format&q=85',
+      'senso-ji temple': 'https://images.unsplash.com/photo-1675695069588-c4715ed99305?w=400&auto=format&q=85',
+      'tsukiji fish market': 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=400&auto=format&q=85',
+      'imperial palace': 'https://images.unsplash.com/photo-1661919743851-c4df8b6eeaff?w=400&auto=format&q=85',
       
       // Mumbai POIs  
-      'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
-      'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&h=400',
-      'chhatrapati shivaji': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=600&h=400',
-      'hanging gardens': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=600&h=400',
-      'kanheri caves': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=600&h=400',
+      'gateway of india': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
+      'marine drive': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=400&auto=format&q=85',
+      'chhatrapati shivaji': 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400&auto=format&q=85',
+      'hanging gardens': 'https://images.unsplash.com/photo-1574263867128-a7bdc9d17d8b?w=400&auto=format&q=85',
+      'kanheri caves': 'https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=400&auto=format&q=85',
       
       // Mumbai Restaurants - contextual food images
-      'mumbai restaurant': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
-      'mumbai dining': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400',
+      'mumbai restaurant': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&auto=format&q=85',
+      'mumbai dining': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&q=85',
       
       // Global landmark patterns
-      'tower': 'https://images.unsplash.com/photo-1516564392937-4d46e9e3ba0b?w=600&h=400',
-      'museum': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400',
-      'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
-      'temple': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400',
-      'palace': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
-      'market': 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600&h=400',
+      'tower': 'https://images.unsplash.com/photo-1516564392937-4d46e9e3ba0b?w=400&auto=format&q=85',
+      'museum': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=400&auto=format&q=85',
+      'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&auto=format&q=85',
+      'temple': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=400&auto=format&q=85',
+      'palace': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=400&auto=format&q=85',
+      'market': 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=400&auto=format&q=85',
       
       // Restaurant types - authentic food images
-      'sushi': 'https://images.unsplash.com/photo-1707556294605-fd32496554e3?w=600&h=400',
-      'ramen': 'https://images.unsplash.com/photo-1572988003368-c2068d1af2ff?w=600&h=400',
-      'indian': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400',
-      'japanese': 'https://images.unsplash.com/photo-1679384412940-0b82338760d6?w=600&h=400',
-      'pizza': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=600&h=400',
-      'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+      'sushi': 'https://images.unsplash.com/photo-1707556294605-fd32496554e3?w=400&auto=format&q=85',
+      'ramen': 'https://images.unsplash.com/photo-1572988003368-c2068d1af2ff?w=400&auto=format&q=85',
+      'indian': 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&auto=format&q=85',
+      'japanese': 'https://images.unsplash.com/photo-1679384412940-0b82338760d6?w=400&auto=format&q=85',
+      'pizza': 'https://images.unsplash.com/photo-1458642849426-cfb724f15ef7?w=400&auto=format&q=85',
+      'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&auto=format&q=85'
     };
 
     // Try exact POI match first
@@ -686,10 +689,10 @@ export class EnhancedPOIImageService {
       
       // City-specific restaurant images
       if (cityNameStr.toLowerCase() === 'mumbai') {
-        return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=400'; // Indian cuisine
+        return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&auto=format&q=85'; // Indian cuisine
       }
       if (cityNameStr.toLowerCase() === 'tokyo') {
-        return 'https://images.unsplash.com/photo-1679384412940-0b82338760d6?w=600&h=400'; // Japanese cuisine  
+        return 'https://images.unsplash.com/photo-1679384412940-0b82338760d6?w=400&auto=format&q=85'; // Japanese cuisine  
       }
     }
 
@@ -785,89 +788,89 @@ export class EnhancedPOIImageService {
       // Tokyo (cityId: 1) - Japanese architecture and aesthetics
       1: {
         destinations: {
-          'landmark': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=600&h=400', // Tokyo Tower
-          'cultural': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400', // Museum
-          'historic': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400', // Traditional
-          'nature': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400', // Cherry blossoms
-          'entertainment': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&h=400', // Urban
-          'park': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400',
-          'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
-          'religious': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400'
+          'landmark': 'https://images.unsplash.com/photo-1471919743851-c4df8b6eeaff?w=400&auto=format&q=85', // Tokyo Tower
+          'cultural': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=400&auto=format&q=85', // Museum
+          'historic': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&auto=format&q=85', // Traditional
+          'nature': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&auto=format&q=85', // Cherry blossoms
+          'entertainment': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&auto=format&q=85', // Urban
+          'park': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&auto=format&q=85',
+          'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=400&auto=format&q=85',
+          'religious': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&auto=format&q=85'
         },
         restaurants: {
-          'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=600&h=400',
-          'ramen': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=600&h=400',
-          'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
-          'restaurant': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=600&h=400',
-          'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+          'sushi': 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&auto=format&q=85',
+          'ramen': 'https://images.unsplash.com/photo-1582639590011-d1ba1239bbf3?w=400&auto=format&q=85',
+          'japanese': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&auto=format&q=85',
+          'restaurant': 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=400&auto=format&q=85',
+          'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&auto=format&q=85'
         },
-        generic: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400' // Tokyo cityscape
+        generic: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&auto=format&q=85' // Tokyo cityscape
       },
       
       // Barcelona (cityId: 8) - Gaudi architecture and Mediterranean culture
       8: {
         destinations: {
-          'landmark': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400', // Sagrada Familia
-          'cultural': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=600&h=400', // Park Guell
-          'historic': 'https://images.unsplash.com/photo-1562883676-8c7feb83f09b?w=600&h=400', // Gothic Quarter
-          'nature': 'https://images.unsplash.com/photo-1464652149449-f3b8538144aa?w=600&h=400', // Barcelona beach
-          'entertainment': 'https://images.unsplash.com/photo-1511527661048-7fe73d85e9a4?w=600&h=400', // Las Ramblas
-          'park': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=600&h=400', // Park Guell
-          'museum': 'https://images.unsplash.com/photo-1531389669890-e5da9c0f01be?w=600&h=400', // Picasso Museum
-          'religious': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400', // Sagrada Familia
-          'stadium': 'https://images.unsplash.com/photo-1542891941-b703f2c29bb7?w=600&h=400', // Camp Nou
-          'market': 'https://images.unsplash.com/photo-1518481612222-68bbe828ad87?w=600&h=400' // La Boqueria
+          'landmark': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=400&auto=format&q=85', // Sagrada Familia
+          'cultural': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=400&auto=format&q=85', // Park Guell
+          'historic': 'https://images.unsplash.com/photo-1562883676-8c7feb83f09b?w=400&auto=format&q=85', // Gothic Quarter
+          'nature': 'https://images.unsplash.com/photo-1464652149449-f3b8538144aa?w=400&auto=format&q=85', // Barcelona beach
+          'entertainment': 'https://images.unsplash.com/photo-1511527661048-7fe73d85e9a4?w=400&auto=format&q=85', // Las Ramblas
+          'park': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=400&auto=format&q=85', // Park Guell
+          'museum': 'https://images.unsplash.com/photo-1531389669890-e5da9c0f01be?w=400&auto=format&q=85', // Picasso Museum
+          'religious': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=400&auto=format&q=85', // Sagrada Familia
+          'stadium': 'https://images.unsplash.com/photo-1542891941-b703f2c29bb7?w=400&auto=format&q=85', // Camp Nou
+          'market': 'https://images.unsplash.com/photo-1518481612222-68bbe828ad87?w=400&auto=format&q=85' // La Boqueria
         },
         restaurants: {
-          'tapas': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
-          'spanish': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
-          'mediterranean': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400',
-          'restaurant': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400',
-          'cafe': 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&h=400'
+          'tapas': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&auto=format&q=85',
+          'spanish': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&auto=format&q=85',
+          'mediterranean': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&auto=format&q=85',
+          'restaurant': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&auto=format&q=85',
+          'cafe': 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&auto=format&q=85'
         },
-        generic: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400' // Sagrada Familia
+        generic: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=400&auto=format&q=85' // Sagrada Familia
       },
       
       // Mumbai (cityId: 11) - Indian architecture and culture
       11: {
         destinations: {
-          'landmark': 'https://images.unsplash.com/photo-1595035372322-d19fff1f3d25?w=600&h=400', // Mumbai architecture
-          'cultural': 'https://images.unsplash.com/photo-1590236226476-f5bbdf62c3e9?w=600&h=400', // Museum
-          'historic': 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400', // Heritage
-          'nature': 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600&h=400', // Gardens
-          'entertainment': 'https://images.unsplash.com/photo-1595035372322-d19fff1f3d25?w=600&h=400', // Urban Mumbai
-          'park': 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600&h=400',
-          'museum': 'https://images.unsplash.com/photo-1590236226476-f5bbdf62c3e9?w=600&h=400',
-          'religious': 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400'
+          'landmark': 'https://images.unsplash.com/photo-1595035372322-d19fff1f3d25?w=400&auto=format&q=85', // Mumbai architecture
+          'cultural': 'https://images.unsplash.com/photo-1590236226476-f5bbdf62c3e9?w=400&auto=format&q=85', // Museum
+          'historic': 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=400&auto=format&q=85', // Heritage
+          'nature': 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=400&auto=format&q=85', // Gardens
+          'entertainment': 'https://images.unsplash.com/photo-1595035372322-d19fff1f3d25?w=400&auto=format&q=85', // Urban Mumbai
+          'park': 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=400&auto=format&q=85',
+          'museum': 'https://images.unsplash.com/photo-1590236226476-f5bbdf62c3e9?w=400&auto=format&q=85',
+          'religious': 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=400&auto=format&q=85'
         },
         restaurants: {
-          'indian': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400',
-          'street': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&h=400',
-          'fine': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=400',
-          'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400',
-          'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+          'indian': 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&auto=format&q=85',
+          'street': 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=400&auto=format&q=85',
+          'fine': 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&auto=format&q=85',
+          'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&q=85',
+          'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&auto=format&q=85'
         },
-        generic: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&h=400' // Mumbai skyline
+        generic: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=400&auto=format&q=85' // Mumbai skyline
       }
     };
 
     // Default fallbacks for other cities
     const defaultFallbacks = {
       destinations: {
-        'landmark': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=600&h=400',
-        'cultural': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
-        'historic': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400',
-        'nature': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
-        'entertainment': 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400',
-        'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600&h=400',
-        'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=600&h=400',
-        'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&h=400'
+        'landmark': 'https://images.unsplash.com/photo-1465281815618-aa76a9d0adfa?w=400&auto=format&q=85',
+        'cultural': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=400&auto=format&q=85',
+        'historic': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=400&auto=format&q=85',
+        'nature': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&auto=format&q=85',
+        'entertainment': 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400&auto=format&q=85',
+        'park': 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&auto=format&q=85',
+        'museum': 'https://images.unsplash.com/photo-1586339124406-f00f16e0d9ff?w=400&auto=format&q=85',
+        'religious': 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=400&auto=format&q=85'
       },
       restaurants: {
-        'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400',
-        'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=400'
+        'restaurant': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&q=85',
+        'cafe': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&auto=format&q=85'
       },
-      generic: 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=600&h=400'
+      generic: 'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400&auto=format&q=85'
     };
 
     // Get city-specific fallbacks or use defaults
