@@ -6,7 +6,6 @@ import { Home, Map, Calendar, Bot, User, LogOut, Share2, DollarSign, BarChart3, 
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { signOutUser } from "@/lib/firebase";
-import PurviceLogo from "@/components/purvice-logo";
 import { useState } from "react";
 
 export function MobileNavigation() {
@@ -20,7 +19,8 @@ export function MobileNavigation() {
     'purvicetravel@gmail.com',
     'noorpat01@gmail.com',
     'demo@purvice.travel',
-    'admin@purvice.com'
+    'admin@purvice.com',
+    'admin@tripzi.app'
   ];
   const isAdmin = user?.email && adminEmails.includes(user.email);
 
@@ -80,13 +80,15 @@ export function MobileNavigation() {
   return (
     <>
       {/* Top App Bar - Collapsible on mobile */}
-      <div className="bg-gradient-to-r from-netflix-black to-netflix-gray text-white sticky top-0 z-50 border-b border-gray-700/50 backdrop-blur-sm">
+      <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white sticky top-0 z-50 border-b border-slate-700/50 backdrop-blur-sm">
         <div className="container-mobile">
           <div className="flex items-center justify-between h-14">
             {/* Logo */}
             <Link href="/" className="flex items-center space-x-2 flex-shrink-0">
-              <PurviceLogo variant={5} size="sm" />
-              <span className="font-bold text-fluid-lg text-white hidden sm:block">Purvice</span>
+              <div className="w-8 h-8 bg-gradient-to-br from-sky-500 to-cyan-400 rounded-lg flex items-center justify-center">
+                <span className="text-white text-lg font-bold">T</span>
+              </div>
+              <span className="font-bold text-fluid-lg text-white hidden sm:block">Tripzi</span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -101,8 +103,8 @@ export function MobileNavigation() {
                     href={item.path}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${
                       isActive 
-                        ? "text-white bg-netflix-red/20 border border-netflix-red/30" 
-                        : "text-gray-300 hover:text-white hover:bg-netflix-gray/50"
+                        ? "text-white bg-sky-500/20 border border-sky-500/30" 
+                        : "text-gray-300 hover:text-white hover:bg-slate-700/50"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -121,8 +123,8 @@ export function MobileNavigation() {
                     href={item.path}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${
                       isActive 
-                        ? "text-white bg-netflix-red/20 border border-netflix-red/30" 
-                        : "text-gray-300 hover:text-white hover:bg-netflix-gray/50"
+                        ? "text-white bg-sky-500/20 border border-sky-500/30" 
+                        : "text-gray-300 hover:text-white hover:bg-slate-700/50"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -138,7 +140,7 @@ export function MobileNavigation() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="lg:hidden text-white hover:bg-netflix-gray/50"
+                className="lg:hidden text-white hover:bg-slate-700/50"
                 onClick={() => setIsTopNavExpanded(!isTopNavExpanded)}
                 data-testid="mobile-menu-toggle"
               >
@@ -152,27 +154,27 @@ export function MobileNavigation() {
                     <Button variant="ghost" className="h-8 w-8 rounded-full p-0">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
-                        <AvatarFallback className="bg-netflix-red text-white text-xs">
+                        <AvatarFallback className="bg-sky-500 text-white text-xs">
                           {userInitials}
                         </AvatarFallback>
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 bg-netflix-gray border-gray-600">
+                  <DropdownMenuContent align="end" className="w-56 bg-slate-800 border-slate-600">
                     <div className="px-2 py-1.5 text-fluid-sm font-medium text-white">
                       {user.displayName || user.email}
                     </div>
                     <DropdownMenuItem asChild>
-                      <Link href="/profile" className="flex items-center text-white hover:bg-netflix-red/20">
+                      <Link href="/profile" className="flex items-center text-white hover:bg-sky-500/20">
                         <User className="mr-2 h-4 w-4" />
                         Profile
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleShare} className="text-white hover:bg-netflix-red/20">
+                    <DropdownMenuItem onClick={handleShare} className="text-white hover:bg-sky-500/20">
                       <Share2 className="mr-2 h-4 w-4" />
                       Share Page
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleSignOut} className="text-white hover:bg-netflix-red/20">
+                    <DropdownMenuItem onClick={handleSignOut} className="text-white hover:bg-sky-500/20">
                       <LogOut className="mr-2 h-4 w-4" />
                       Sign Out
                     </DropdownMenuItem>
@@ -182,7 +184,7 @@ export function MobileNavigation() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="bg-transparent border-netflix-red text-netflix-red hover:bg-netflix-red hover:text-white btn-mobile"
+                  className="bg-transparent border-sky-500 text-sky-500 hover:bg-sky-500 hover:text-white btn-mobile"
                   onClick={() => window.location.href = '/auth'}
                   data-testid="sign-in-button"
                 >
@@ -194,7 +196,7 @@ export function MobileNavigation() {
 
           {/* Mobile Expanded Menu */}
           {isTopNavExpanded && (
-            <div className="lg:hidden border-t border-gray-700/50 py-4 space-y-2">
+            <div className="lg:hidden border-t border-slate-700/50 py-4 space-y-2">
               {secondaryNavItems.map((item) => {
                 const isActive = location === item.path;
                 const Icon = item.icon;
@@ -205,8 +207,8 @@ export function MobileNavigation() {
                     href={item.path}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 ${
                       isActive 
-                        ? "text-white bg-netflix-red/20 border border-netflix-red/30" 
-                        : "text-gray-300 hover:text-white hover:bg-netflix-gray/50"
+                        ? "text-white bg-sky-500/20 border border-sky-500/30" 
+                        : "text-gray-300 hover:text-white hover:bg-slate-700/50"
                     }`}
                     onClick={() => setIsTopNavExpanded(false)}
                   >
@@ -221,7 +223,7 @@ export function MobileNavigation() {
       </div>
 
       {/* Bottom Tab Bar - Mobile Only */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-netflix-black to-netflix-gray border-t border-gray-700/50 backdrop-blur-sm">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-slate-900 to-slate-800 border-t border-slate-700/50 backdrop-blur-sm">
         <div className="container-mobile py-0.5">
           <nav className="flex items-center justify-around">
             {bottomNavItems.map((item) => {
@@ -234,7 +236,7 @@ export function MobileNavigation() {
                   href={item.path}
                   className={`flex flex-col items-center gap-0 py-0.5 px-2 rounded-xl transition-all duration-300 min-w-[50px] ${
                     isActive 
-                      ? "text-netflix-red bg-netflix-red/10" 
+                      ? "text-sky-500 bg-sky-500/10" 
                       : "text-gray-400 hover:text-white"
                   }`}
                   data-testid={`bottom-nav-${item.path.slice(1) || 'home'}`}
