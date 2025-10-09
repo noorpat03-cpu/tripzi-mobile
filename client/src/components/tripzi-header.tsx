@@ -100,17 +100,28 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
               
               {/* Auth Options */}
               {isAuthenticated ? (
-                <div
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    signOut();
-                  }}
-                  className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:text-red-600 transition-all cursor-pointer flex items-center gap-3 group"
-                  data-testid="button-sign-out"
-                >
-                  <span className="text-xl group-hover:scale-110 transition-transform">🚪</span>
-                  <span className="font-medium">Sign Out</span>
-                </div>
+                <>
+                  <Link
+                    href="/profile"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <div className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:text-blue-600 transition-all cursor-pointer flex items-center gap-3 group" data-testid="link-profile">
+                      <span className="text-xl group-hover:scale-110 transition-transform">👤</span>
+                      <span className="font-medium">My Profile</span>
+                    </div>
+                  </Link>
+                  <div
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      signOut();
+                    }}
+                    className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:text-red-600 transition-all cursor-pointer flex items-center gap-3 group"
+                    data-testid="button-sign-out"
+                  >
+                    <span className="text-xl group-hover:scale-110 transition-transform">🚪</span>
+                    <span className="font-medium">Sign Out</span>
+                  </div>
+                </>
               ) : (
                 <Link
                   href="/auth"
