@@ -39,17 +39,17 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
             <TripziLogo size="lg" />
           </Link>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {/* User Avatar & Name - Shows when logged in */}
             {isAuthenticated && user && (
-              <div className="flex items-center gap-2 mr-2" data-testid="user-info">
-                <Avatar className="h-9 w-9">
+              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-blue-50 to-cyan-50" data-testid="user-info">
+                <Avatar className="h-8 w-8">
                   <AvatarImage src={user.photoURL || undefined} alt={user.displayName || "User"} />
-                  <AvatarFallback className="bg-gradient-to-br from-sky-400 to-blue-600 text-white text-sm">
+                  <AvatarFallback className="bg-gradient-to-br from-sky-400 to-blue-600 text-white text-xs">
                     {getUserInitials(user.displayName)}
                   </AvatarFallback>
                 </Avatar>
-                <span className="hidden sm:inline text-sm font-medium text-gray-700" data-testid="user-name">
+                <span className="text-sm font-medium text-gray-700" data-testid="user-name">
                   {user.displayName || user.email?.split('@')[0] || "User"}
                 </span>
               </div>
