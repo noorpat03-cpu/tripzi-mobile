@@ -659,19 +659,15 @@ What can I help you explore today?`,
 
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
-      const response = await fetch("/api/travel-guru/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          message, 
-          context: {
-            ...context,
-            location: userLocation,
-            userProfile: isAuthenticated ? user : null,
-            guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
-            currentPage: window.location.pathname
-          }
-        })
+      const response = await apiRequest("POST", "/api/travel-guru/chat", { 
+        message, 
+        context: {
+          ...context,
+          location: userLocation,
+          userProfile: isAuthenticated ? user : null,
+          guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
+          currentPage: window.location.pathname
+        }
       });
       
       if (!response.ok) {
