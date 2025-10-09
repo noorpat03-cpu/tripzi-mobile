@@ -28,6 +28,7 @@ import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { verifyFirebaseToken } from "./firebaseAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
 import { uploadMiddleware, extractTextFromFile } from "./file-upload";
@@ -1144,9 +1145,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User Preferences (Enhanced for onboarding)
-  app.get("/api/preferences", isAuthenticated, async (req, res) => {
+  app.get("/api/preferences", verifyFirebaseToken, async (req, res) => {
     try {
-      const userId = (req.user as AuthenticatedUser)?.claims?.sub;
+      const userId = (req as any).firebaseUser?.uid;
       const preferences = await storage.getUserPreferences(userId);
       res.json(preferences);
     } catch (error) {
@@ -1154,9 +1155,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/preferences", isAuthenticated, async (req, res) => {
+  app.post("/api/preferences", verifyFirebaseToken, async (req, res) => {
     try {
-      const userId = (req.user as AuthenticatedUser)?.claims?.sub;
+      const userId = (req as any).firebaseUser?.uid;
       const validatedData = insertUserPreferencesSchema.parse({
         ...req.body,
         userId

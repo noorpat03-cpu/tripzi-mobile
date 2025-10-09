@@ -99,7 +99,7 @@ export default function Onboarding() {
         title: "Welcome to Tripzi! 🎉",
         description: "Your preferences have been saved. Let's start planning!",
       });
-      navigate("/");
+      navigate("/profile");
     },
     onError: () => {
       toast({
