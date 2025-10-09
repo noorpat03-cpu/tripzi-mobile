@@ -51,7 +51,17 @@ Brand Identity:
 - **Email Service**: SendGrid
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
-    - **AI Travel Guru/Companion**: DeepSeek-powered, location-aware recommendations, multilingual voice interactions.
+    - **AI Travel Guru/Companion**: DeepSeek-powered, deeply personalized AI with:
+      - Full trip awareness (flights, hotels, restaurants, transport, activities)
+      - Trip completeness analysis (knows what's booked vs. missing)
+      - Learned preferences from conversation patterns
+      - Onboarding-based preference system (travel style, budget, interests, pace)
+      - Proactive assistance based on trip status and user preferences
+    - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
+      - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
+      - Budget preference and accommodation style
+      - Dining preferences and activity interests
+      - Travel pace and planning style
     - **Monetization**: Integrates affiliate programs, dynamic deals, click tracking, and conditional AdSense.
     - **Booking Import**: Intelligent parser for various email formats.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).

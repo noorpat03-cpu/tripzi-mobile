@@ -243,14 +243,28 @@ class DeepSeekTravelGuru {
       shouldAskForName: !guestName && !userProfile
     });
 
-    // Extract user preferences for personalization
+    // Extract user preferences for personalization (from onboarding + conversations)
+    const userPrefs = context?.userPreferences || {};
     const userName = userProfile?.displayName?.split(' ')[0] || 
                      userProfile?.email?.split('@')[0] || 
                      guestName || 
                      'friend';
-    const userLanguage = context?.userPreferences?.language || context?.detectedLanguage || 'English';
-    const userCurrency = context?.userPreferences?.currency || 'USD';
+    const userLanguage = userPrefs?.preferredLanguage || context?.detectedLanguage || 'English';
+    const userCurrency = userPrefs?.homeCurrency || 'USD';
     const userLearning = context?.userLearning || ''; // Learned preferences from conversations
+    
+    // Build preference profile from onboarding
+    let preferenceProfile = '';
+    if (userPrefs?.travelStyle) {
+      preferenceProfile += `\n\n📋 USER PREFERENCES (from onboarding):`;
+      preferenceProfile += `\n• Travel Style: ${userPrefs.travelStyle}`;
+      if (userPrefs.budgetPreference) preferenceProfile += `\n• Budget: ${userPrefs.budgetPreference}`;
+      if (userPrefs.accommodationStyle) preferenceProfile += `\n• Stays: ${userPrefs.accommodationStyle}`;
+      if (userPrefs.diningPreference) preferenceProfile += `\n• Dining: ${userPrefs.diningPreference}`;
+      if (userPrefs.activityInterests?.length > 0) preferenceProfile += `\n• Interests: ${userPrefs.activityInterests.join(', ')}`;
+      if (userPrefs.travelPace) preferenceProfile += `\n• Pace: ${userPrefs.travelPace}`;
+      preferenceProfile += `\n\nUSE THESE: Always align recommendations with their stated preferences!`;
+    }
     
     // Build personalized trip context with FULL DETAILS
     let tripContext = '';
@@ -337,7 +351,7 @@ USER CONTEXT:
 ${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${preferenceProfile}
 ${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${tripContext}
 
 PERSONALITY TRAITS:

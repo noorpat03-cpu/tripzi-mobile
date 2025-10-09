@@ -25,6 +25,7 @@ import MarketingActivation from "./pages/marketing-activation";
 import Profile from "./pages/profile";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
+import Onboarding from "./pages/onboarding";
 import TestEmail from "./pages/test-email";
 import TestEmailReceive from "./pages/test-email-receive";
 import NotFound from "./pages/not-found";
@@ -59,6 +60,7 @@ function Router() {
       <Route path="/marketing-activation" component={MarketingActivation} />
       <Route path="/logos" component={LogoPreview} />
       <Route path="/auth" component={AuthPage} />
+      <Route path="/onboarding" component={Onboarding} />
       <Route path="/profile" component={Profile} />
       <Route path="/test-email" component={TestEmail} />
       <Route path="/test-email-receive" component={TestEmailReceive} />

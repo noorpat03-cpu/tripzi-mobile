@@ -1143,7 +1143,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // User Preferences
+  // User Preferences (Enhanced for onboarding)
+  app.get("/api/preferences", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as AuthenticatedUser)?.claims?.sub;
+      const preferences = await storage.getUserPreferences(userId);
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user preferences" });
+    }
+  });
+
+  app.post("/api/preferences", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as AuthenticatedUser)?.claims?.sub;
+      const validatedData = insertUserPreferencesSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const preferences = await storage.createOrUpdateUserPreferences(validatedData);
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to save preferences" });
+    }
+  });
+
+  // Legacy anonymous user preferences (keep for backward compatibility)
   app.get("/api/user/preferences", async (req, res) => {
     try {
       const userId = "anonymous";
@@ -1333,6 +1359,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hasTransport: boolean;
         hasActivities: boolean;
       }> = [];
+      
+      let userPreferences = null;
+      
       if (req.isAuthenticated && req.isAuthenticated()) {
         const userId = (req.user as AuthenticatedUser)?.claims?.sub;
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
@@ -1384,14 +1413,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (err) {
           console.error('Error fetching trip history for AI:', err);
         }
+
+        // Fetch user preferences for personalization
+        try {
+          userPreferences = await storage.getUserPreferences(userId);
+        } catch (err) {
+          console.log('No user preferences found');
+        }
       }
 
-      // Enhance request with trip history
+      // Enhance request with trip history and user preferences
       const enhancedRequest = {
         ...req.body,
         context: {
           ...req.body.context,
-          tripHistory
+          tripHistory,
+          userPreferences
         }
       };
 

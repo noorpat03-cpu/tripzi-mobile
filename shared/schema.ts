@@ -104,7 +104,25 @@ export const userPreferences = pgTable("user_preferences", {
   interests: jsonb("interests").$type<string[]>().notNull().default([]), // ["cultural", "food", "nature"]
   visitedDestinations: jsonb("visited_destinations").$type<number[]>().notNull().default([]),
   favoriteRestaurants: jsonb("favorite_restaurants").$type<number[]>().notNull().default([]),
+  
+  // Enhanced onboarding preferences
+  travelStyle: text("travel_style"), // "adventurer", "luxury", "budget", "cultural", "foodie", "spontaneous", "planner"
+  budgetPreference: text("budget_preference"), // "budget", "moderate", "luxury", "no-limit"
+  accommodationStyle: text("accommodation_style"), // "hotels", "boutique", "hostels", "airbnb", "resorts"
+  diningPreference: text("dining_preference"), // "fine-dining", "local-authentic", "street-food", "mix"
+  activityInterests: jsonb("activity_interests").$type<string[]>().notNull().default([]), // ["museums", "hiking", "nightlife", "shopping", "adventure"]
+  
+  // Trip planning preferences
+  planningStyle: text("planning_style"), // "detailed-planner", "flexible", "spontaneous"
+  travelPace: text("travel_pace"), // "relaxed", "moderate", "packed"
+  groupPreference: text("group_preference"), // "solo", "couple", "family", "friends", "group"
+  
+  // Onboarding status
+  onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
+  onboardingStep: integer("onboarding_step").notNull().default(0),
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const itineraries = pgTable("itineraries", {
@@ -381,7 +399,7 @@ export const restaurantCurations = pgTable("restaurant_curations", {
 export const insertCitySchema = createInsertSchema(cities).omit({ id: true });
 export const insertDestinationSchema = createInsertSchema(destinations).omit({ id: true });
 export const insertRestaurantSchema = createInsertSchema(restaurants).omit({ id: true });
-export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({ id: true, createdAt: true });
+export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertItinerarySchema = createInsertSchema(itineraries).omit({ id: true, createdAt: true });
 export const insertCurrencyRateSchema = createInsertSchema(currencyRates).omit({ id: true, updatedAt: true });
 export const insertTranslationSchema = createInsertSchema(translations).omit({ id: true, createdAt: true });
