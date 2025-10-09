@@ -13,6 +13,7 @@ import { Link, useLocation } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 import TravelStatsDashboard from "@/components/travel-stats-dashboard";
+import { TripziHeader } from "@/components/tripzi-header";
 
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
@@ -625,9 +626,11 @@ export default function ItineraryPage() {
   // Show login prompt for unauthenticated users
   if (!isAuthenticated && !authLoading) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="max-w-2xl mx-auto text-center py-12">
-          <Card className="p-8">
+      <>
+        <TripziHeader />
+        <div className="container mx-auto p-4">
+          <div className="max-w-2xl mx-auto text-center py-12">
+            <Card className="p-8">
             <div className="mb-6">
               <Lock className="h-16 w-16 mx-auto text-slate-400 mb-4" />
               <h1 className="text-3xl font-bold mb-4">Sign In to Access Your Trips</h1>
@@ -666,22 +669,28 @@ export default function ItineraryPage() {
             <p className="text-sm text-muted-foreground mt-4">
               New to Tripzi? Signing in will create your account automatically.
             </p>
-          </Card>
+            </Card>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (isLoading || authLoading) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="text-center py-8">Loading your trips...</div>
-      </div>
+      <>
+        <TripziHeader />
+        <div className="container mx-auto p-4">
+          <div className="text-center py-8">Loading your trips...</div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <>
+      <TripziHeader />
+      <div className="container mx-auto p-4">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -927,5 +936,6 @@ export default function ItineraryPage() {
         </TabsContent>
       </Tabs>
     </div>
+    </>
   );
 }
