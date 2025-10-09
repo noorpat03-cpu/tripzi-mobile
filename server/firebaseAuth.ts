@@ -57,7 +57,10 @@ export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
 export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   
+  console.log('🔐 optionalFirebaseAuth - Auth header present:', !!authHeader);
+  
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    console.log('🔐 optionalFirebaseAuth - No valid auth header, proceeding as anonymous');
     return next();
   }
 
@@ -70,8 +73,10 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
       uid: decodedToken.uid,
       email: decodedToken.email,
     };
+    
+    console.log('✅ optionalFirebaseAuth - Firebase user verified:', decodedToken.uid);
   } catch (error) {
-    console.error('Optional Firebase token verification error:', error);
+    console.error('❌ optionalFirebaseAuth - Token verification error:', error);
   }
   
   next();
