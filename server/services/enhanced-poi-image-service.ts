@@ -804,6 +804,30 @@ export class EnhancedPOIImageService {
         generic: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400' // Tokyo cityscape
       },
       
+      // Barcelona (cityId: 6) - Gaudi architecture and Mediterranean culture
+      6: {
+        destinations: {
+          'landmark': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400', // Sagrada Familia
+          'cultural': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=600&h=400', // Park Guell
+          'historic': 'https://images.unsplash.com/photo-1562883676-8c7feb83f09b?w=600&h=400', // Gothic Quarter
+          'nature': 'https://images.unsplash.com/photo-1464652149449-f3b8538144aa?w=600&h=400', // Barcelona beach
+          'entertainment': 'https://images.unsplash.com/photo-1511527661048-7fe73d85e9a4?w=600&h=400', // Las Ramblas
+          'park': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=600&h=400', // Park Guell
+          'museum': 'https://images.unsplash.com/photo-1531389669890-e5da9c0f01be?w=600&h=400', // Picasso Museum
+          'religious': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400', // Sagrada Familia
+          'stadium': 'https://images.unsplash.com/photo-1542891941-b703f2c29bb7?w=600&h=400', // Camp Nou
+          'market': 'https://images.unsplash.com/photo-1518481612222-68bbe828ad87?w=600&h=400' // La Boqueria
+        },
+        restaurants: {
+          'tapas': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
+          'spanish': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400',
+          'mediterranean': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400',
+          'restaurant': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&h=400',
+          'cafe': 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&h=400'
+        },
+        generic: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400' // Sagrada Familia
+      },
+      
       // Mumbai (cityId: 11) - Indian architecture and culture
       11: {
         destinations: {
