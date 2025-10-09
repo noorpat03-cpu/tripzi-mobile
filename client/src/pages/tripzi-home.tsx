@@ -16,6 +16,7 @@ import {
 import { useState, useEffect } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { TripziHeader } from "@/components/tripzi-header";
+import { TripziLogo } from "@/components/tripzi-logo";
 
 // Import city images
 import tokyoImg from "@assets/stock_images/tokyo_skyline_with_m_f2841023.jpg";
