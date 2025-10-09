@@ -7,9 +7,24 @@ if (!admin.apps.length) {
   const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
 
   if (privateKey && clientEmail) {
-    // Handle both escaped newlines and literal newlines
+    // Debug: Check what we're receiving
+    console.log('🔍 Private key analysis:');
+    console.log('  - Length:', privateKey.length);
+    console.log('  - Has literal \\n:', privateKey.includes('\\n'));
+    console.log('  - Has actual newlines:', privateKey.includes('\n'));
+    console.log('  - First 50 chars:', privateKey.substring(0, 50));
+    console.log('  - Last 50 chars:', privateKey.substring(privateKey.length - 50));
+    
+    // Try multiple parsing strategies
     if (!privateKey.includes('\n') && privateKey.includes('\\n')) {
+      console.log('  → Converting escaped \\n to actual newlines');
       privateKey = privateKey.replace(/\\n/g, '\n');
+    }
+    
+    // Also handle case where it might be JSON encoded (double escaped)
+    if (privateKey.includes('\\\\n')) {
+      console.log('  → Converting double-escaped \\\\n to actual newlines');
+      privateKey = privateKey.replace(/\\\\n/g, '\n');
     }
     
     try {
