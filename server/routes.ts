@@ -1376,6 +1376,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       if (userId) {
+        // Sync Firebase user profile to database (so AI always has access to name)
+        if (firebaseUser) {
+          try {
+            const nameParts = firebaseUser.name?.split(' ') || [];
+            const firstName = nameParts[0] || null;
+            const lastName = nameParts.slice(1).join(' ') || null;
+            
+            await storage.upsertUser({
+              id: firebaseUser.uid,
+              email: firebaseUser.email || null,
+              firstName,
+              lastName,
+            });
+            console.log('✅ Synced Firebase user profile to database:', { uid: firebaseUser.uid, firstName, lastName });
+          } catch (err) {
+            console.error('Error syncing Firebase user to database:', err);
+          }
+        }
+        
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
         
         if (!canUseAI.allowed) {
@@ -1435,11 +1454,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Build user profile from Firebase auth (includes displayName for personalization)
-      const userProfile = firebaseUser ? {
-        displayName: firebaseUser.name || firebaseUser.email?.split('@')[0],
-        email: firebaseUser.email
-      } : null;
+      // Build user profile from database (persisted from Firebase)
+      let userProfile = null;
+      if (userId) {
+        try {
+          const dbUser = await storage.getUser(userId);
+          if (dbUser && (dbUser.firstName || dbUser.lastName)) {
+            userProfile = {
+              displayName: [dbUser.firstName, dbUser.lastName].filter(Boolean).join(' '),
+              email: dbUser.email
+            };
+            console.log('✅ Loaded user profile from database:', userProfile);
+          }
+        } catch (err) {
+          console.error('Error loading user profile from database:', err);
+        }
+      }
+      
+      // Fallback to Firebase if not in database yet
+      if (!userProfile && firebaseUser) {
+        userProfile = {
+          displayName: firebaseUser.name || firebaseUser.email?.split('@')[0],
+          email: firebaseUser.email
+        };
+      }
 
       // Enhance request with trip history, user preferences, and profile
       const enhancedRequest = {
