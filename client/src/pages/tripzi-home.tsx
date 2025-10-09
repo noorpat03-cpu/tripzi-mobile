@@ -27,7 +27,7 @@ import egyptImg from "@assets/stock_images/egypt_pyramids_of_gi_349c71a5.jpg";
 import parisImg from "@assets/stock_images/paris_eiffel_tower_f_d875e44e.jpg";
 
 export default function TripziHome() {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [showAIAssistant, setShowAIAssistant] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -156,6 +156,18 @@ export default function TripziHome() {
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               {/* Left: Content */}
               <div className="space-y-8">
+                {/* Personalized Welcome Message */}
+                {isAuthenticated && user && (
+                  <div className="animate-in fade-in slide-in-from-top-4 duration-700">
+                    <p className="text-lg md:text-xl text-gray-600 font-medium">
+                      Welcome back, <span className="text-blue-600 font-semibold">{user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Traveler'}</span>! 👋
+                    </p>
+                    <p className="text-sm md:text-base text-gray-500 mt-1">
+                      Ready for your next adventure?
+                    </p>
+                  </div>
+                )}
+
                 <div className="flex items-center gap-4">
                   <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
                     <Sparkles className="w-4 h-4 mr-2" />
