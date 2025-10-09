@@ -259,12 +259,12 @@ export function TripGuests({ tripId }: TripGuestsProps) {
                 <div className="flex items-center gap-3 flex-1">
                   <Avatar className="h-8 w-8">
                     <AvatarFallback className="bg-sky-100 dark:bg-sky-900 text-sky-600 dark:text-sky-400">
-                      {guest.email.charAt(0).toUpperCase()}
+                      {guest.email?.charAt(0).toUpperCase() || '?'}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
                     <div className="text-sm font-medium text-gray-900 dark:text-white" data-testid={`text-guest-email-${guest.id}`}>
-                      {guest.email}
+                      {guest.email || 'Unknown'}
                     </div>
                     {editingGuest === guest.id ? (
                       <Select
