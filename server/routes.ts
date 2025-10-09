@@ -28,7 +28,7 @@ import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { verifyFirebaseToken } from "./firebaseAuth";
+import { verifyFirebaseToken, optionalFirebaseAuth } from "./firebaseAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
 import { uploadMiddleware, extractTextFromFile } from "./file-upload";
@@ -1329,7 +1329,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DeepSeek Travel Guru endpoints with Feature Gating
-  app.post("/api/travel-guru/chat", async (req, res) => {
+  app.post("/api/travel-guru/chat", optionalFirebaseAuth, async (req, res) => {
     try {
       if (!process.env.OPENROUTER_API_KEY) {
         return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
@@ -1363,8 +1363,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let userPreferences = null;
       
-      if (req.isAuthenticated && req.isAuthenticated()) {
-        const userId = (req.user as AuthenticatedUser)?.claims?.sub;
+      // Check both Firebase and Replit authentication
+      const firebaseUser = (req as any).firebaseUser;
+      const replitUser = req.isAuthenticated && req.isAuthenticated() ? (req.user as AuthenticatedUser) : null;
+      const userId = firebaseUser?.uid || replitUser?.claims?.sub;
+      
+      if (userId) {
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
         
         if (!canUseAI.allowed) {
@@ -1418,6 +1422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Fetch user preferences for personalization
         try {
           userPreferences = await storage.getUserPreferences(userId);
+          console.log('✅ Loaded user preferences for AI:', userPreferences);
         } catch (err) {
           console.log('No user preferences found');
         }
