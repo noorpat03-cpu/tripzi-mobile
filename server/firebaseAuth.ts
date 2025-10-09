@@ -45,6 +45,7 @@ export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
     (req as any).firebaseUser = {
       uid: decodedToken.uid,
       email: decodedToken.email,
+      name: decodedToken.name,
     };
     
     next();
@@ -72,6 +73,7 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
     (req as any).firebaseUser = {
       uid: decodedToken.uid,
       email: decodedToken.email,
+      name: decodedToken.name,
     };
     
     console.log('✅ optionalFirebaseAuth - Firebase user verified:', decodedToken.uid);
