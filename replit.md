@@ -50,6 +50,14 @@
 - ✅ **Travel Stats**: Fixed SQL queries with countDistinct for accurate metrics
 - ✅ **Navigation Update**: "Explore" renamed to "Add Trip" across all menus and documentation
 
+**Zero-Cost City Search (October 9, 2025) - FREE Worldwide Coverage:**
+- ✅ **Nominatim Primary**: OpenStreetMap Nominatim as primary city search (completely FREE, no API key, unlimited use)
+- ✅ **Database First**: Check existing cities in database before external API calls
+- ✅ **Global Coverage**: Add ANY city in the world - Austin, Tokyo, small towns, villages
+- ✅ **Auto-Create Cities**: System automatically creates and saves new cities with Unsplash images
+- ✅ **Cost Optimization**: Removed Google Places dependency to eliminate API billing requirements
+- ✅ **Provider Chain**: Database → Nominatim (FREE) → Fallback to DB-only if needed
+
 **Landing Page Visual Design (October 8, 2025) - Professional AI-First:**
 - ✅ **AI-First Positioning**: "AI-Powered Travel App" badge, "Travel Planning Powered by AI" headline
 - ✅ **Professional Design**: Clean white backgrounds, consistent gradients, proper spacing/typography
