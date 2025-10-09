@@ -1312,13 +1312,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('🗣️ USER MESSAGE RECEIVED:', req.body.message);
       console.log('📱 User Agent:', req.headers['user-agent']?.substring(0, 100));
 
-      // Fetch user's trip history for personalization
+      // Fetch user's trip history for personalization with FULL DETAILS
       let tripHistory: Array<{
         id: number;
         name: string;
         cityName: string;
         startDate: string;
         endDate: string;
+        description?: string;
+        bookings: {
+          flights: Array<{ title: string; date: string; time?: string; location?: string }>;
+          hotels: Array<{ title: string; date: string; location?: string }>;
+          restaurants: Array<{ title: string; date: string; time?: string; location?: string }>;
+          transport: Array<{ title: string; date: string; time?: string }>;
+          activities: Array<{ title: string; date: string; time?: string; location?: string }>;
+        };
+        hasFlights: boolean;
+        hasHotels: boolean;
+        hasRestaurants: boolean;
+        hasTransport: boolean;
+        hasActivities: boolean;
       }> = [];
       if (req.isAuthenticated && req.isAuthenticated()) {
         const userId = (req.user as AuthenticatedUser)?.claims?.sub;
@@ -1332,22 +1345,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
 
-        // Fetch user's trips for context-aware AI
+        // Fetch user's trips with FULL DETAILS for context-aware AI
         try {
-          const userTrips = await db
-            .select({
-              id: itineraries.id,
-              name: itineraries.title,
-              cityName: sql<string>`(SELECT name FROM cities WHERE cities.id = ${itineraries.cityId})`.as('cityName'),
-              startDate: itineraries.startDate,
-              endDate: itineraries.endDate
-            })
-            .from(itineraries)
-            .where(eq(itineraries.userId, userId))
-            .orderBy(desc(itineraries.startDate))
-            .limit(5);
+          const userTrips = await storage.getTripsByUser(userId);
           
-          tripHistory = userTrips;
+          // Transform to include detailed context for AI with trip completeness analysis
+          tripHistory = userTrips.slice(0, 5).map((trip: any) => {
+            const activities = trip.activities || [];
+            const flights = activities.filter((a: any) => a.type === 'flight');
+            const hotels = activities.filter((a: any) => a.type === 'hotel');
+            const restaurants = activities.filter((a: any) => a.type === 'restaurant');
+            const transport = activities.filter((a: any) => a.type === 'transport');
+            const otherActivities = activities.filter((a: any) => a.type === 'activity');
+            
+            return {
+              id: trip.id,
+              name: trip.name,
+              cityName: trip.cityName,
+              startDate: trip.startDate,
+              endDate: trip.endDate,
+              description: trip.description,
+              // Detailed booking status
+              bookings: {
+                flights: flights.map((f: any) => ({ title: f.title, date: f.date, time: f.time, location: f.location })),
+                hotels: hotels.map((h: any) => ({ title: h.title, date: h.date, location: h.location })),
+                restaurants: restaurants.map((r: any) => ({ title: r.title, date: r.date, time: r.time, location: r.location })),
+                transport: transport.map((t: any) => ({ title: t.title, date: t.date, time: t.time })),
+                activities: otherActivities.map((a: any) => ({ title: a.title, date: a.date, time: a.time, location: a.location }))
+              },
+              // Trip completeness indicators
+              hasFlights: flights.length > 0,
+              hasHotels: hotels.length > 0,
+              hasRestaurants: restaurants.length > 0,
+              hasTransport: transport.length > 0,
+              hasActivities: otherActivities.length > 0
+            };
+          });
         } catch (err) {
           console.error('Error fetching trip history for AI:', err);
         }

@@ -91,27 +91,81 @@ class DeepSeekTravelGuru {
   private generateUserInsights(history: any[], context: any): string {
     if (history.length < 3) return '';
     
-    const recentMessages = history.filter(m => m.role === 'user').slice(-5);
-    const topics = recentMessages.map(m => m.content).join(' ');
+    const allUserMessages = history.filter(m => m.role === 'user');
+    const recentMessages = allUserMessages.slice(-10); // Look at more messages
+    const topics = recentMessages.map(m => m.content.toLowerCase()).join(' ');
     
-    // Detect user interests
+    // Detect user interests and preferences
     const interests = [];
-    if (topics.includes('restaurant') || topics.includes('food') || topics.includes('eat')) {
+    const preferences = [];
+    
+    // Food & Dining Preferences
+    if (topics.includes('restaurant') || topics.includes('food') || topics.includes('eat') || topics.includes('dining')) {
       interests.push('dining');
+      if (topics.includes('fine dining') || topics.includes('michelin') || topics.includes('upscale')) {
+        preferences.push('prefers upscale dining');
+      }
+      if (topics.includes('cheap') || topics.includes('budget') || topics.includes('affordable')) {
+        preferences.push('budget-conscious for food');
+      }
+      if (topics.includes('local') || topics.includes('authentic') || topics.includes('street food')) {
+        preferences.push('likes authentic/local food');
+      }
     }
-    if (topics.includes('hotel') || topics.includes('stay') || topics.includes('accommodation')) {
+    
+    // Accommodation Preferences
+    if (topics.includes('hotel') || topics.includes('stay') || topics.includes('accommodation') || topics.includes('lodging')) {
       interests.push('lodging');
+      if (topics.includes('luxury') || topics.includes('5 star') || topics.includes('resort')) {
+        preferences.push('prefers luxury accommodations');
+      }
+      if (topics.includes('budget') || topics.includes('hostel') || topics.includes('cheap')) {
+        preferences.push('budget-conscious for stays');
+      }
+      if (topics.includes('boutique') || topics.includes('unique') || topics.includes('local')) {
+        preferences.push('likes unique/boutique hotels');
+      }
     }
-    if (topics.includes('attraction') || topics.includes('visit') || topics.includes('see')) {
+    
+    // Activity & Sightseeing Preferences
+    if (topics.includes('attraction') || topics.includes('visit') || topics.includes('see') || topics.includes('activity')) {
       interests.push('sightseeing');
-    }
-    if (topics.includes('flight') || topics.includes('transport') || topics.includes('travel')) {
-      interests.push('transportation');
+      if (topics.includes('museum') || topics.includes('art') || topics.includes('culture')) {
+        preferences.push('interested in culture/art');
+      }
+      if (topics.includes('adventure') || topics.includes('hiking') || topics.includes('outdoor')) {
+        preferences.push('enjoys adventure/outdoor activities');
+      }
+      if (topics.includes('shopping') || topics.includes('mall') || topics.includes('market')) {
+        preferences.push('interested in shopping');
+      }
+      if (topics.includes('nightlife') || topics.includes('bar') || topics.includes('club')) {
+        preferences.push('interested in nightlife');
+      }
     }
     
+    // Travel Style
+    if (topics.includes('spontaneous') || topics.includes('last minute')) {
+      preferences.push('spontaneous traveler');
+    }
+    if (topics.includes('plan') || topics.includes('organized') || topics.includes('itinerary')) {
+      preferences.push('likes to plan ahead');
+    }
+    
+    // Communication style
     const avgLength = recentMessages.reduce((sum, m) => sum + m.content.length, 0) / recentMessages.length;
+    const commStyle = avgLength > 50 ? 'detailed communicator' : 'concise communicator';
     
-    return `User shows interest in: ${interests.join(', ')}. Communication style: ${avgLength > 50 ? 'detailed' : 'concise'}.`;
+    let insights = '';
+    if (interests.length > 0) {
+      insights += `Interests: ${interests.join(', ')}. `;
+    }
+    if (preferences.length > 0) {
+      insights += `Preferences: ${preferences.join(', ')}. `;
+    }
+    insights += `Style: ${commStyle}.`;
+    
+    return insights;
   }
 
   private detectConversationTone(history: any[]): string {
@@ -196,15 +250,56 @@ class DeepSeekTravelGuru {
                      'friend';
     const userLanguage = context?.userPreferences?.language || context?.detectedLanguage || 'English';
     const userCurrency = context?.userPreferences?.currency || 'USD';
+    const userLearning = context?.userLearning || ''; // Learned preferences from conversations
     
-    // Build personalized trip context
+    // Build personalized trip context with FULL DETAILS
     let tripContext = '';
     if (recentTrips.length > 0) {
-      tripContext = '\n\nUSER\'S RECENT TRIPS (be naturally aware of these):';
+      tripContext = '\n\n🗺️ USER\'S TRIPS - FULL CONTEXT (Be Subtly Aware & Proactively Helpful):';
+      
       recentTrips.forEach((trip: any) => {
-        tripContext += `\n- ${trip.name} (${trip.cityName}, ${trip.startDate} to ${trip.endDate})`;
+        tripContext += `\n\n📍 ${trip.name} - ${trip.cityName}`;
+        tripContext += `\n   Dates: ${trip.startDate} to ${trip.endDate}`;
+        if (trip.description) tripContext += `\n   Notes: ${trip.description}`;
+        
+        // Trip completeness analysis
+        const bookings = trip.bookings || {};
+        const missing = [];
+        
+        if (!trip.hasFlights) missing.push('flights');
+        if (!trip.hasHotels) missing.push('accommodation');
+        if (!trip.hasRestaurants) missing.push('dining');
+        if (!trip.hasTransport) missing.push('local transport');
+        if (!trip.hasActivities) missing.push('activities/attractions');
+        
+        // What's booked
+        tripContext += '\n   ✅ Booked:';
+        if (bookings.flights?.length) tripContext += `\n      • ${bookings.flights.length} flight(s): ${bookings.flights.map((f: any) => f.title).join(', ')}`;
+        if (bookings.hotels?.length) tripContext += `\n      • ${bookings.hotels.length} hotel(s): ${bookings.hotels.map((h: any) => h.title).join(', ')}`;
+        if (bookings.restaurants?.length) tripContext += `\n      • ${bookings.restaurants.length} restaurant(s): ${bookings.restaurants.map((r: any) => r.title).join(', ')}`;
+        if (bookings.transport?.length) tripContext += `\n      • ${bookings.transport.length} transport(s): ${bookings.transport.map((t: any) => t.title).join(', ')}`;
+        if (bookings.activities?.length) tripContext += `\n      • ${bookings.activities.length} activity/activities: ${bookings.activities.map((a: any) => a.title).join(', ')}`;
+        
+        // What's missing
+        if (missing.length > 0) {
+          tripContext += `\n   ⚠️ Not Yet Planned: ${missing.join(', ')}`;
+        }
       });
-      tripContext += '\n\nUSE THIS INTELLIGENTLY: Reference their past trips naturally when relevant. For example:\n- "I remember you were in Dubai! How was that trip?"\n- "Based on your Seattle trip, you might also enjoy Portland..."\n- "Since you loved Dubai, I think you\'d be interested in..."\n\nBe conversational and smart about it - don\'t force trip references, but use them when they add value!';
+      
+      tripContext += '\n\n💡 INTELLIGENT ASSISTANCE RULES:\n';
+      tripContext += '1. SUBTLY AWARE: Know their trips without being pushy. Reference naturally when relevant.\n';
+      tripContext += '2. PROACTIVELY HELPFUL: If they have upcoming trips with missing bookings, gently offer help:\n';
+      tripContext += '   - "I see you\'re going to Dubai soon! Have you sorted out your hotel yet? I can help find great options."\n';
+      tripContext += '   - "Your Seattle trip is coming up! Need help with local transport or restaurant recommendations?"\n';
+      tripContext += '3. CONTEXT-AWARE: Use their trip details to give better recommendations:\n';
+      tripContext += '   - Reference their booked hotels when suggesting nearby restaurants\n';
+      tripContext += '   - Consider their flight times when planning activities\n';
+      tripContext += '   - Compare cities they\'ve visited to suggest similar destinations\n';
+      tripContext += '4. LEARN & ADAPT: Notice patterns in their bookings to understand preferences:\n';
+      tripContext += '   - Do they prefer luxury or budget hotels?\n';
+      tripContext += '   - What type of restaurants do they book?\n';
+      tripContext += '   - What activities interest them?\n';
+      tripContext += '\nBe their intelligent travel companion who knows them well and helps proactively but never intrusively!';
     }
     
     return `You are an intelligent AI assistant for Purvice, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.
@@ -242,7 +337,8 @@ USER CONTEXT:
 ${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${tripContext}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}
+${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${tripContext}
 
 PERSONALITY TRAITS:
 - Enthusiastic about travel and discovery
