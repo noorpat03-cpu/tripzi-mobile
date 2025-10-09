@@ -1,0 +1,53 @@
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+The resource at “<URL>” was blocked because Enhanced Tracking Protection is enabled. 2
+<script> source URI is not allowed in this document: “https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210”. auth:55:34
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 auth
+Cookie warnings 3
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 auth
+Cookie “_ga” has been rejected for invalid domain. auth
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 auth
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 auth
+[vite] connecting... client:495:9
+unreachable code after return statement
+ai-travel-guru.tsx:2454:3
+[vite] connected. client:618:15
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools react-dom.development.js:29895:17
+=== CHECKING REDIRECT RESULT === firebase.ts:128:13
+Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth firebase.ts:129:13
+Auth state before getRedirectResult: null firebase.ts:130:13
+=== SETTING UP AUTH LISTENER === useAuth.ts:10:13
+=== CHECKING REDIRECT RESULT === firebase.ts:128:13
+Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth firebase.ts:129:13
+Auth state before getRedirectResult: null firebase.ts:130:13
+=== SETTING UP AUTH LISTENER === useAuth.ts:10:13
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+<script> source URI is not allowed in this document: “https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210”. auth:1:1
+🔥 Auth state changed: User logged out 2 useAuth.ts:13:15
+Redirect result: null firebase.ts:133:13
+No redirect result found firebase.ts:145:15
+Current auth user after check: null firebase.ts:146:15
+Redirect result: null firebase.ts:133:13
+No redirect result found firebase.ts:145:15
+Current auth user after check: null firebase.ts:146:15
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 auth
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 auth
+Cookie “_ga” has been rejected for invalid domain. auth
+🚀 Initiating Google OAuth authentication... firebase.ts:38:11
+Current domain: 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev firebase.ts:39:11
+Firebase project: purvice-travel firebase.ts:40:11
+Attempting popup-based OAuth flow on purvice.com... firebase.ts:58:13
+Partitioned cookie or storage access was provided to “https://purvice-travel.firebaseapp.com/__/auth/iframe?apiKey=AIzaSyC9ft15gKu4kS7t_hfuiU-ZMwvF02hobFA&appName=%5BDEFAULT%5D&v=11.9.0&eid=p&usegapi=1&jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.J8aLcn7bYF8.O%2Fd%3D1%2Frs%3DAHpOoo-YaQN_2soL6ZNher0ZcTp3d4Q_nw%2Fm%3D__features__#id=I0_1760042669335&_gfid=I0_1760042669335&parent=https%3A%2F%2F9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev&pfname=&rpctoken=69615662” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+iframe.js:306:226
+Popup OAuth failed, attempting redirect flow... firebase.ts:77:13
+Popup error: auth/unauthorized-domain Firebase: Error (auth/unauthorized-domain). firebase.ts:78:13
+Google sign-in error: Error: Domain "9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev" needs authorization. Add to:
+1. Firebase Console → Authentication → Settings → Authorized domains
+2. Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 client → Authorized JavaScript origins
+    signInWithGoogle firebase.ts:95
+auth.tsx:42:15
+Info: The current domain is not authorized for OAuth operations. This will prevent signInWithPopup, signInWithRedirect, linkWithPopup and linkWithRedirect from working. Add your domain (9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev) to the OAuth redirect domains list in the Firebase console -> Authentication -> Settings -> Authorized domains tab. iframe.js:310:475
+
+​
+
