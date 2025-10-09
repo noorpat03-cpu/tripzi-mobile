@@ -76,6 +76,15 @@ export class EnhancedPOIImageService {
     'eiffel tower': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=400&auto=format&q=85',
     'louvre museum': 'https://images.unsplash.com/photo-1566582224328-11f826e6b6fc?w=400&auto=format&q=85',
     'notre dame': 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&auto=format&q=85',
+    'notre-dame cathedral': 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&auto=format&q=85',
+    'arc de triomphe': 'https://images.unsplash.com/photo-1560869713-7d0a29430803?w=400&auto=format&q=85',
+    'sacré-cœur basilica': 'https://images.unsplash.com/photo-1518070337059-b30d50aeb3bf?w=400&auto=format&q=85',
+    'versailles palace': 'https://images.unsplash.com/photo-1651925055865-a54f96ba1c5d?w=400&auto=format&q=85',
+    'musée d\'orsay': 'https://images.unsplash.com/photo-1605084865996-1671f9039d2d?w=400&auto=format&q=85',
+    'tuileries garden': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&auto=format&q=85',
+    'latin quarter': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&auto=format&q=85',
+    'seine river cruise': 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=400&auto=format&q=85',
+    'montmartre district': 'https://images.unsplash.com/photo-1549144511-f099e773c147?w=400&auto=format&q=85',
   };
 
   public static getInstance(): EnhancedPOIImageService {
