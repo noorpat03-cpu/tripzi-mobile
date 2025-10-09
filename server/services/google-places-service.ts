@@ -66,6 +66,106 @@ export class GooglePlacesService {
   }
 
   /**
+   * Autocomplete city search using Google Places Autocomplete API
+   */
+  async autocompleteCities(input: string): Promise<Array<{
+    placeId: string;
+    name: string;
+    description: string;
+    country: string;
+    countryCode: string;
+    types: string[];
+  }>> {
+    try {
+      const url = new URL(`${this.baseUrl}/autocomplete/json`);
+      url.searchParams.append('input', input);
+      url.searchParams.append('types', '(cities)');  // Only return cities
+      url.searchParams.append('key', this.apiKey);
+
+      console.log(`[GooglePlaces] Autocompleting cities for: ${input}`);
+      const response = await fetch(url.toString());
+      const data = await response.json();
+
+      if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
+        console.error(`[GooglePlaces] Autocomplete failed:`, data.error_message || data.status);
+        return [];
+      }
+
+      if (data.status === 'ZERO_RESULTS') {
+        return [];
+      }
+
+      // Parse predictions to extract city information
+      return data.predictions.map((prediction: any) => {
+        const parts = prediction.description.split(', ');
+        const cityName = parts[0];
+        const country = parts[parts.length - 1];
+        
+        // Extract country code from structured_formatting if available
+        const countryCode = prediction.terms?.[prediction.terms.length - 1]?.value?.substring(0, 2).toUpperCase() || 'XX';
+
+        return {
+          placeId: prediction.place_id,
+          name: cityName,
+          description: prediction.description,
+          country: country,
+          countryCode: countryCode,
+          types: prediction.types || []
+        };
+      });
+    } catch (error) {
+      console.error(`[GooglePlaces] Autocomplete error:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Get city details from Google Places using Place ID
+   */
+  async getCityDetails(placeId: string): Promise<{
+    name: string;
+    country: string;
+    countryCode: string;
+    latitude: number;
+    longitude: number;
+    formattedAddress: string;
+  } | null> {
+    try {
+      const url = new URL(`${this.baseUrl}/details/json`);
+      url.searchParams.append('place_id', placeId);
+      url.searchParams.append('fields', 'name,geometry,address_components,formatted_address');
+      url.searchParams.append('key', this.apiKey);
+
+      const response = await fetch(url.toString());
+      const data = await response.json();
+
+      if (data.status !== 'OK') {
+        console.error(`[GooglePlaces] City details failed:`, data.error_message || data.status);
+        return null;
+      }
+
+      const result = data.result;
+      
+      // Extract country and country code from address components
+      const countryComponent = result.address_components?.find((comp: any) => 
+        comp.types.includes('country')
+      );
+      
+      return {
+        name: result.name,
+        country: countryComponent?.long_name || 'Unknown',
+        countryCode: countryComponent?.short_name || 'XX',
+        latitude: result.geometry.location.lat,
+        longitude: result.geometry.location.lng,
+        formattedAddress: result.formatted_address
+      };
+    } catch (error) {
+      console.error(`[GooglePlaces] City details error:`, error);
+      return null;
+    }
+  }
+
+  /**
    * Search for places near a location
    */
   private async searchPlaces(
