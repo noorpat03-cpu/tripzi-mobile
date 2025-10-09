@@ -366,12 +366,12 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     };
   }, [mobileRestrictions]);
 
-  // Initialize with welcome message only
+  // Initialize with welcome message only - wait for auth to load
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       initializeGuru();
     }
-  }, [isOpen]);
+  }, [isOpen, isAuthenticated, user]);
 
   // Auto-scroll to bottom
   useEffect(() => {
