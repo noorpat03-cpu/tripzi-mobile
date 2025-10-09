@@ -27,7 +27,7 @@ export function MobileNavigation() {
   // Main bottom navigation items
   const bottomNavItems = [
     { path: "/", label: "Home", icon: Home },
-    { path: "/destinations", label: "Explore", icon: Map },
+    { path: "/add-trip", label: "Add Trip", icon: Map },
     { path: "/book", label: "Book", icon: Calendar },
     { path: "/ai-travel-agent", label: "AI Guide", icon: Bot },
     { path: "/itinerary", label: "Trips", icon: User },

@@ -11,7 +11,7 @@ import { handleRedirectResult } from "./lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import TripziHome from "./pages/tripzi-home";
 import Home from "./pages/home";
-import Explore from "./pages/explore";
+import AddTrip from "./pages/add-trip";
 import Book from "./pages/book";
 import AITravelAgent from "./pages/ai-travel-agent";
 import Itinerary from "./pages/itinerary";
@@ -40,8 +40,9 @@ function Router() {
     <Switch>
       <Route path="/" component={TripziHome} />
       <Route path="/purvice" component={Home} />
-      <Route path="/destinations" component={Explore} />
-      <Route path="/explore" component={Explore} />
+      <Route path="/destinations" component={AddTrip} />
+      <Route path="/explore" component={AddTrip} />
+      <Route path="/add-trip" component={AddTrip} />
       <Route path="/book" component={Book} />
       <Route path="/ai-travel-agent" component={AITravelAgent} />
       <Route path="/ai-travel-guru" component={AITravelAgent} />
@@ -71,7 +72,7 @@ export default function App() {
   const hideFloatingAI = true;
   
   // Hide old mobile navigation on pages with new TripziHeader
-  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/explore", "/trips", "/itinerary", "/pricing"];
+  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/trips", "/itinerary", "/pricing"];
   const showMobileNav = !tripziHeaderPages.includes(location);
   
   return (
