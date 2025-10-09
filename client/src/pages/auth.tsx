@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import { TripziHeader } from "@/components/tripzi-header";
+import { TripziLogo } from "@/components/tripzi-logo";
 
 import { 
   signInWithGoogle, 
@@ -228,9 +229,7 @@ export default function AuthPage() {
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-cyan-400 rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-white text-2xl font-bold">T</span>
-            </div>
+            <TripziLogo size="lg" showText={false} />
           </div>
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">Tripzi</h1>
           <p className="text-gray-600 dark:text-gray-300 text-lg">Your AI Travel Companion</p>
