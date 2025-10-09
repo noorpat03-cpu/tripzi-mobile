@@ -74,7 +74,7 @@ export default function App() {
   const hideFloatingAI = true;
   
   // Hide old mobile navigation on pages with new TripziHeader or trip detail pages
-  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/trips", "/itinerary", "/pricing", "/auth"];
+  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/trips", "/itinerary", "/pricing"];
   const showMobileNav = !tripziHeaderPages.includes(location) && !location.startsWith("/trips/");
   
   return (

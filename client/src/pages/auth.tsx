@@ -5,8 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Eye, EyeOff, LogIn, UserPlus, ArrowLeft, Home, Map, Plane } from "lucide-react";
-import { Link } from "wouter";
+import { Mail, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 
 import { 
   signInWithGoogle, 
@@ -222,32 +221,7 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
-      {/* Simple Navigation Header */}
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-gray-200 dark:border-slate-700 sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
-            <ArrowLeft className="h-5 w-5 text-gray-600 dark:text-gray-300" />
-            <span className="text-sm text-gray-600 dark:text-gray-300">Back to Home</span>
-          </Link>
-          
-          <div className="flex items-center space-x-4 text-sm">
-            <Link href="/" className="flex items-center space-x-1 text-gray-600 dark:text-gray-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              <Home className="h-4 w-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-            <Link href="/add-trip" className="flex items-center space-x-1 text-gray-600 dark:text-gray-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              <Map className="h-4 w-4" />
-              <span className="hidden sm:inline">Add Trip</span>
-            </Link>
-            <Link href="/pricing" className="flex items-center space-x-1 text-gray-600 dark:text-gray-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              <Plane className="h-4 w-4" />
-              <span className="hidden sm:inline">Pricing</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="container mx-auto flex flex-col items-center justify-center min-h-screen p-4 pt-20">
+      <div className="container mx-auto flex flex-col items-center justify-center min-h-screen p-4 pt-20 pb-24">
         
         {/* Logo and Title */}
         <div className="text-center mb-8">
