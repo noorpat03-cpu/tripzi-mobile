@@ -36,6 +36,8 @@ import {
   MoreHorizontal,
   Lock,
   ArrowLeft,
+  Share2,
+  Check,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -74,6 +76,7 @@ export default function TripDetail() {
 
   const [showActivityDialog, setShowActivityDialog] = useState(false);
   const [showDocumentDialog, setShowDocumentDialog] = useState(false);
+  const [shareUrlCopied, setShareUrlCopied] = useState(false);
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
   const [activityDate, setActivityDate] = useState("");
@@ -112,6 +115,18 @@ export default function TripDetail() {
     setActivityTime("");
     setActivityLocation("");
     setActivityNotes("");
+  };
+
+  const copyShareUrl = () => {
+    const shareUrl = `${window.location.origin}/share/${tripId}`;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      setShareUrlCopied(true);
+      toast({
+        title: "Share link copied!",
+        description: "Anyone with this link can view your trip.",
+      });
+      setTimeout(() => setShareUrlCopied(false), 2000);
+    });
   };
 
   const handleAddActivity = () => {
@@ -195,6 +210,15 @@ export default function TripDetail() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={copyShareUrl}
+              className="text-white hover:bg-white/20"
+              data-testid="button-share-trip"
+            >
+              {shareUrlCopied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
+            </Button>
             <Button
               variant="ghost"
               size="sm"
