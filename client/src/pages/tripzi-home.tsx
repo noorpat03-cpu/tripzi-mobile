@@ -36,7 +36,7 @@ export default function TripziHome() {
   const navLinks = [
     { href: "/", label: "Home", icon: "🏠" },
     { href: "/ai-travel-agent", label: "AI Planner", icon: "✨" },
-    { href: "/explore", label: "Explore", icon: "🌍" },
+    { href: "/add-trip", label: "Add Trip", icon: "🌍" },
     { href: "/itinerary", label: "My Trips", icon: "✈️" },
     { href: "/pricing", label: "Pricing", icon: "💎" },
   ];
@@ -442,11 +442,11 @@ export default function TripziHome() {
                   AI Planner
                 </Link>
                 <Link 
-                  href="/destinations"
+                  href="/add-trip"
                   className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-explore"
+                  data-testid="link-footer-add-trip"
                 >
-                  Explore
+                  Add Trip
                 </Link>
                 <Link 
                   href="/itinerary"
