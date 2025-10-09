@@ -83,9 +83,9 @@ export function MobileNavigation() {
       <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white sticky top-0 z-50 border-b border-slate-700/50 backdrop-blur-sm">
         <div className="container-mobile">
           <div className="flex items-center justify-between h-14">
-            {/* Logo */}
-            <Link href="/" className="flex items-center space-x-2 flex-shrink-0">
-              <div className="w-8 h-8 bg-gradient-to-br from-sky-500 to-cyan-400 rounded-lg flex items-center justify-center">
+            {/* Logo - Tripzi Rounded Square */}
+            <Link href="/" className="flex items-center space-x-2 flex-shrink-0" data-testid="tripzi-nav-logo">
+              <div className="w-8 h-8 bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center" style={{ borderRadius: '0.5rem' }}>
                 <span className="text-white text-lg font-bold">T</span>
               </div>
               <span className="font-bold text-fluid-lg text-white hidden sm:block">Tripzi</span>
