@@ -759,9 +759,9 @@ export class EnhancedPOIImageService {
       'paris': 3,
       'rio de janeiro': 4,
       'cusco': 5,
-      'barcelona': 6,
+      'barcelona': 8,
       'lisbon': 7,
-      'lagos': 8,
+      'lagos': 6,
       'casablanca': 9,
       'new york': 10
     };
@@ -804,8 +804,8 @@ export class EnhancedPOIImageService {
         generic: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400' // Tokyo cityscape
       },
       
-      // Barcelona (cityId: 6) - Gaudi architecture and Mediterranean culture
-      6: {
+      // Barcelona (cityId: 8) - Gaudi architecture and Mediterranean culture
+      8: {
         destinations: {
           'landmark': 'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&h=400', // Sagrada Familia
           'cultural': 'https://images.unsplash.com/photo-1558642891-54be180ea339?w=600&h=400', // Park Guell
