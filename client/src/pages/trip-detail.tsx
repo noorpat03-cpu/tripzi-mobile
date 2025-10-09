@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useRoute, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
@@ -95,6 +95,44 @@ export default function TripDetail() {
     queryKey: [`/api/trips/${tripId}/bookings`],
     enabled: !!tripId,
   });
+
+  // Fetch city weather and info
+  const { data: cityInfo } = useQuery<{
+    currency: string;
+    currencySymbol: string;
+    temperature: number | null;
+    weatherDescription: string;
+    localTime: string;
+    timezone: string;
+  }>({
+    queryKey: [`/api/cities/${trip?.cityId}/weather`],
+    enabled: !!trip?.cityId,
+    refetchInterval: 60000, // Refetch every minute for fresh weather
+  });
+
+  // Local time state that updates every second
+  const [currentLocalTime, setCurrentLocalTime] = useState<string>("");
+
+  useEffect(() => {
+    if (!cityInfo?.timezone) return;
+
+    const updateTime = () => {
+      const now = new Date();
+      const localTime = now.toLocaleString('en-US', {
+        timeZone: cityInfo.timezone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      setCurrentLocalTime(localTime);
+    };
+
+    updateTime(); // Initial update
+    const interval = setInterval(updateTime, 1000); // Update every second
+
+    return () => clearInterval(interval);
+  }, [cityInfo?.timezone]);
 
   const addActivityMutation = useMutation({
     mutationFn: async (activity: any) => {
@@ -244,7 +282,7 @@ export default function TripDetail() {
         {/* Trip Info */}
         <div className="absolute bottom-6 left-6 text-white">
           <h1 className="text-3xl font-bold mb-2">{trip.name}</h1>
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-4 text-sm mb-2">
             {trip.startDate && (
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
@@ -258,6 +296,34 @@ export default function TripDetail() {
               <span className="opacity-90">Starts in {daysUntilTrip} days</span>
             )}
           </div>
+          
+          {/* City Info: Currency, Weather, Local Time */}
+          {cityInfo && (
+            <div className="flex items-center gap-4 text-sm opacity-90">
+              {/* Currency */}
+              <div className="flex items-center gap-1">
+                <span className="font-semibold">{cityInfo.currencySymbol}</span>
+                <span>{cityInfo.currency}</span>
+              </div>
+              
+              {/* Weather */}
+              {cityInfo.temperature !== null && (
+                <div className="flex items-center gap-1">
+                  <span>{cityInfo.temperature}°C</span>
+                  <span>•</span>
+                  <span>{cityInfo.weatherDescription}</span>
+                </div>
+              )}
+              
+              {/* Local Time */}
+              {currentLocalTime && (
+                <div className="flex items-center gap-1">
+                  <span>🕐</span>
+                  <span>{currentLocalTime}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Add Activity FAB */}

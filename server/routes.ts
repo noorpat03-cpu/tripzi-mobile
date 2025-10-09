@@ -3190,6 +3190,67 @@ The Tripzi Team
     }
   });
 
+  // City weather and info API
+  app.get("/api/cities/:id/weather", async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.id);
+      const city = await storage.getCityById(cityId);
+      
+      if (!city) {
+        return res.status(404).json({ message: "City not found" });
+      }
+
+      // Get current weather from OpenMeteo (free API)
+      let temperature = null;
+      let weatherDescription = "N/A";
+      
+      try {
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current_weather=true`;
+        const weatherResponse = await fetch(weatherUrl);
+        
+        if (weatherResponse.ok) {
+          const weatherData = await weatherResponse.json();
+          const weatherCode = weatherData.current_weather.weathercode;
+          temperature = Math.round(weatherData.current_weather.temperature);
+          
+          // Map weather codes to descriptions
+          const weatherMap: { [key: number]: string } = {
+            0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+            45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+            61: "Light rain", 63: "Rain", 65: "Heavy rain",
+            71: "Light snow", 73: "Snow", 75: "Heavy snow",
+            80: "Rain showers", 81: "Rain showers", 82: "Heavy rain showers",
+            95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"
+          };
+          weatherDescription = weatherMap[weatherCode] || "N/A";
+        }
+      } catch (error) {
+        console.error("Error fetching weather:", error);
+      }
+
+      // Calculate local time using timezone
+      const now = new Date();
+      const localTime = now.toLocaleString('en-US', {
+        timeZone: city.timezone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+
+      res.json({
+        currency: city.currency,
+        currencySymbol: city.currencySymbol,
+        temperature,
+        weatherDescription,
+        localTime,
+        timezone: city.timezone
+      });
+    } catch (error) {
+      console.error("Error fetching city weather:", error);
+      res.status(500).json({ message: "Failed to fetch city weather" });
+    }
+  });
+
   // Travel stats API
   app.get("/api/stats/travel", async (req, res) => {
     try {
