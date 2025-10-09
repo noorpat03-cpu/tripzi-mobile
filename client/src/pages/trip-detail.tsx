@@ -69,6 +69,11 @@ interface TripActivity {
   notes?: string;
 }
 
+interface POIImage {
+  imageUrl: string;
+  name: string;
+}
+
 export default function TripDetail() {
   const [, params] = useRoute("/trips/:id");
   const [, navigate] = useLocation();
@@ -78,6 +83,7 @@ export default function TripDetail() {
 
   const [showActivityDialog, setShowActivityDialog] = useState(false);
   const [showDocumentDialog, setShowDocumentDialog] = useState(false);
+  const [showEditPhotoDialog, setShowEditPhotoDialog] = useState(false);
   const [shareUrlCopied, setShareUrlCopied] = useState(false);
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
@@ -85,6 +91,7 @@ export default function TripDetail() {
   const [activityTime, setActivityTime] = useState("");
   const [activityLocation, setActivityLocation] = useState("");
   const [activityNotes, setActivityNotes] = useState("");
+  const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
 
   const { data: trip, isLoading } = useQuery<Trip>({
     queryKey: [`/api/trips/${tripId}`],
@@ -109,6 +116,37 @@ export default function TripDetail() {
     enabled: !!trip?.cityId,
     refetchInterval: 60000, // Refetch every minute for fresh weather
   });
+
+  // Fetch POI images for photo selection
+  const { data: cityImages = [] } = useQuery<POIImage[]>({
+    queryKey: [`/api/cities/${trip?.cityId}/poi-images`],
+    enabled: showEditPhotoDialog && !!trip?.cityId,
+  });
+
+  // Update trip photo mutation
+  const updatePhotoMutation = useMutation({
+    mutationFn: async (imageData: POIImage) => {
+      return apiRequest("PATCH", `/api/trips/${tripId}`, {
+        imageUrl: imageData.imageUrl,
+        imageAuthor: imageData.name,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Photo updated!",
+        description: "Your trip photo has been changed successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}`] });
+      setShowEditPhotoDialog(false);
+      setSelectedImage(null);
+    },
+  });
+
+  const handleImageSelect = () => {
+    if (selectedImage) {
+      updatePhotoMutation.mutate(selectedImage);
+    }
+  };
 
   // Local time state that updates every second
   const [currentLocalTime, setCurrentLocalTime] = useState<string>("");
@@ -254,6 +292,15 @@ export default function TripDetail() {
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => setShowEditPhotoDialog(true)}
+              className="text-white hover:bg-white/20"
+              data-testid="button-edit-photo"
+            >
+              <ImageIcon className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={copyShareUrl}
               className="text-white hover:bg-white/20"
               data-testid="button-share-trip"
@@ -340,25 +387,58 @@ export default function TripDetail() {
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Add Activity</DialogTitle>
+                <DialogTitle>Add to Itinerary</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 mt-4">
-                <div className="grid grid-cols-5 gap-2">
-                  {Object.entries(activityIcons).map(([type, Icon]) => (
-                    <button
-                      key={type}
-                      onClick={() => setActivityType(type as TripActivity['type'])}
-                      className={`p-3 rounded-lg border-2 transition-all ${
-                        activityType === type
-                          ? 'border-sky-500 bg-sky-50 dark:bg-sky-950'
-                          : 'border-gray-200 dark:border-gray-700 hover:border-sky-300'
-                      }`}
-                      data-testid={`button-activity-${type}`}
+                {/* Import Options */}
+                <div className="pb-4 border-b border-gray-200 dark:border-gray-700">
+                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Import Booking</h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      className="justify-start"
+                      onClick={() => {
+                        toast({ title: "Email Import", description: "Forward bookings to trip@tripzi.app to auto-import" });
+                      }}
+                      data-testid="button-import-email"
                     >
-                      <Icon className={`h-5 w-5 mx-auto ${activityType === type ? 'text-sky-600' : 'text-gray-600'}`} />
-                      <span className="text-xs mt-1 block capitalize">{type}</span>
-                    </button>
-                  ))}
+                      <Mail className="h-4 w-4 mr-2" />
+                      Email
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="justify-start"
+                      onClick={() => {
+                        toast({ title: "TripIt Import", description: "Coming soon! Import from TripIt" });
+                      }}
+                      data-testid="button-import-tripit"
+                    >
+                      <Plane className="h-4 w-4 mr-2" />
+                      TripIt
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Manual Entry */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Add Manually</h3>
+                  <div className="grid grid-cols-5 gap-2">
+                    {Object.entries(activityIcons).map(([type, Icon]) => (
+                      <button
+                        key={type}
+                        onClick={() => setActivityType(type as TripActivity['type'])}
+                        className={`p-3 rounded-lg border-2 transition-all ${
+                          activityType === type
+                            ? 'border-sky-500 bg-sky-50 dark:bg-sky-950'
+                            : 'border-gray-200 dark:border-gray-700 hover:border-sky-300'
+                        }`}
+                        data-testid={`button-activity-${type}`}
+                      >
+                        <Icon className={`h-5 w-5 mx-auto ${activityType === type ? 'text-sky-600' : 'text-gray-600'}`} />
+                        <span className="text-xs mt-1 block capitalize">{type}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <Input
@@ -407,6 +487,57 @@ export default function TripDetail() {
                   {addActivityMutation.isPending ? "Adding..." : "Add Activity"}
                 </Button>
               </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Photo Dialog */}
+          <Dialog open={showEditPhotoDialog} onOpenChange={setShowEditPhotoDialog}>
+            <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Choose Trip Photo</DialogTitle>
+              </DialogHeader>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 py-4">
+                {cityImages.length === 0 ? (
+                  <div className="col-span-full text-center py-8 text-gray-500">
+                    Loading images...
+                  </div>
+                ) : (
+                  cityImages.map((poi, index) => (
+                    <div
+                      key={index}
+                      onClick={() => setSelectedImage(poi)}
+                      className={`relative cursor-pointer rounded-lg overflow-hidden transition-all ${
+                        selectedImage?.imageUrl === poi.imageUrl
+                          ? 'ring-4 ring-sky-500 scale-105'
+                          : 'hover:scale-105'
+                      }`}
+                      data-testid={`image-option-${index}`}
+                    >
+                      <img
+                        src={poi.imageUrl}
+                        alt={poi.name}
+                        className="w-full h-40 object-cover"
+                      />
+                      {selectedImage?.imageUrl === poi.imageUrl && (
+                        <div className="absolute inset-0 bg-sky-500/20 flex items-center justify-center">
+                          <Check className="h-12 w-12 text-white" />
+                        </div>
+                      )}
+                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-2">
+                        <p className="text-xs text-white truncate">{poi.name}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              <Button
+                onClick={handleImageSelect}
+                className="w-full bg-sky-500 hover:bg-sky-600"
+                disabled={!selectedImage || updatePhotoMutation.isPending}
+                data-testid="button-save-photo"
+              >
+                {updatePhotoMutation.isPending ? "Updating..." : "Save Photo"}
+              </Button>
             </DialogContent>
           </Dialog>
         </div>
@@ -481,19 +612,35 @@ export default function TripDetail() {
             </div>
 
             <div className="grid grid-cols-4 gap-3 mb-4">
-              <button className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+              <button 
+                onClick={() => toast({ title: "Email Document", description: "Email document feature coming soon!" })}
+                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                data-testid="button-doc-email"
+              >
                 <Mail className="h-6 w-6 mx-auto mb-1 text-gray-600" />
                 <span className="text-xs text-gray-600">Email</span>
               </button>
-              <button className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+              <button 
+                onClick={() => toast({ title: "Photo Upload", description: "Photo upload feature coming soon!" })}
+                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                data-testid="button-doc-photo"
+              >
                 <ImageIcon className="h-6 w-6 mx-auto mb-1 text-gray-600" />
                 <span className="text-xs text-gray-600">Photo</span>
               </button>
-              <button className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+              <button 
+                onClick={() => toast({ title: "PDF Upload", description: "PDF upload feature coming soon!" })}
+                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                data-testid="button-doc-pdf"
+              >
                 <FileText className="h-6 w-6 mx-auto mb-1 text-gray-600" />
                 <span className="text-xs text-gray-600">PDF</span>
               </button>
-              <button className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+              <button 
+                onClick={() => toast({ title: "Link Document", description: "Link document feature coming soon!" })}
+                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                data-testid="button-doc-link"
+              >
                 <LinkIcon className="h-6 w-6 mx-auto mb-1 text-gray-600" />
                 <span className="text-xs text-gray-600">Link</span>
               </button>
@@ -511,6 +658,7 @@ export default function TripDetail() {
             <Button
               variant="ghost"
               className="w-full text-orange-500 hover:text-orange-600 hover:bg-orange-50"
+              onClick={() => toast({ title: "Add Document", description: "Document management coming soon!" })}
               data-testid="button-add-document"
             >
               Add Document
@@ -534,6 +682,7 @@ export default function TripDetail() {
               <Button
                 variant="outline"
                 className="flex-1 border-orange-200 text-orange-600 hover:bg-orange-50"
+                onClick={() => toast({ title: "Automation Settings", description: "Manage automation settings coming soon!" })}
                 data-testid="button-manage-automation"
               >
                 <Settings className="h-4 w-4 mr-2" />
@@ -542,6 +691,10 @@ export default function TripDetail() {
               <Button
                 variant="outline"
                 className="flex-1 border-orange-200 text-orange-600 hover:bg-orange-50"
+                onClick={() => {
+                  navigator.clipboard.writeText("trip@tripzi.app");
+                  toast({ title: "Email Copied!", description: "trip@tripzi.app copied to clipboard" });
+                }}
                 data-testid="button-copy-email"
               >
                 <Paperclip className="h-4 w-4 mr-2" />

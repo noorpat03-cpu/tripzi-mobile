@@ -644,6 +644,22 @@ export default function ItineraryPage() {
     return bookingDate < new Date();
   });
 
+  // Filter trips by upcoming and past
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // Normalize to start of day for accurate comparison
+  
+  const upcomingTrips = trips.filter((trip: any) => {
+    const endDate = new Date(trip.endDate);
+    endDate.setHours(0, 0, 0, 0);
+    return endDate >= today; // Trip is upcoming if it ends today or in future
+  });
+  
+  const pastTrips = trips.filter((trip: any) => {
+    const endDate = new Date(trip.endDate);
+    endDate.setHours(0, 0, 0, 0);
+    return endDate < today; // Trip is past if it ended before today
+  });
+
   const tripGroups = groupBookingsByTrip(sortedBookings);
 
   // Show login prompt for unauthenticated users
@@ -941,38 +957,200 @@ export default function ItineraryPage() {
         </TabsContent>
 
         <TabsContent value="upcoming" className="space-y-4">
-          {upcomingBookings.length === 0 ? (
+          {upcomingTrips.length === 0 ? (
             <Card className="p-8 text-center">
-              <h3 className="text-lg font-medium mb-2">No upcoming bookings</h3>
+              <h3 className="text-lg font-medium mb-2">No upcoming trips</h3>
               <p className="text-muted-foreground">Your future trips will appear here</p>
             </Card>
           ) : (
-            upcomingBookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-                onEdit={handleEditBooking}
-                onDelete={handleDeleteBooking}
-              />
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {upcomingTrips.map((trip: any) => {
+                const tripStart = new Date(trip.startDate);
+                const tripEnd = new Date(trip.endDate);
+                const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                
+                const dateLabel = daysUntil === 1 ? 'Tomorrow' : daysUntil === 0 ? 'Today' : `in ${daysUntil} days`;
+
+                const formatDate = (date: Date) => {
+                  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                };
+
+                return (
+                  <div key={trip.id} className="relative group">
+                    <Link href={`/trips/${trip.id}`} data-testid={`link-upcoming-trip-${trip.id}`}>
+                      <Card 
+                        className="overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                        data-testid={`card-upcoming-trip-${trip.id}`}
+                      >
+                        <div className="relative h-48 overflow-hidden">
+                          {trip.imageUrl ? (
+                            <>
+                              <img 
+                                src={trip.imageUrl} 
+                                alt={trip.name}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                            </>
+                          ) : (
+                            <>
+                              <div className="w-full h-full bg-gradient-to-br from-sky-400 to-blue-600" />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                            </>
+                          )}
+                          
+                          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                            <h3 className="text-xl font-bold mb-1" data-testid={`text-upcoming-trip-name-${trip.id}`}>
+                              {trip.name}
+                            </h3>
+                            {trip.cityName && (
+                              <div className="flex items-center gap-1 text-sm opacity-90">
+                                <MapPin className="h-3 w-3" />
+                                <span data-testid={`text-upcoming-trip-city-${trip.id}`}>{trip.cityName}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm bg-blue-500/90 text-white" data-testid={`badge-upcoming-trip-status-${trip.id}`}>
+                            {dateLabel}
+                          </div>
+                        </div>
+
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            <span data-testid={`text-upcoming-trip-dates-${trip.id}`}>
+                              {formatDate(tripStart)} - {formatDate(tripEnd)}
+                            </span>
+                          </div>
+                        </div>
+                        {trip.imageAuthor && (
+                          <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-upcoming-photographer-${trip.id}`}>
+                            Photo by {trip.imageAuthor}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </Link>
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (confirm(`Are you sure you want to delete "${trip.name}"?`)) {
+                          deleteTripMutation.mutate(trip.id);
+                        }
+                      }}
+                      data-testid={`button-delete-upcoming-trip-${trip.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </TabsContent>
 
         <TabsContent value="past" className="space-y-4">
-          {pastBookings.length === 0 ? (
+          {pastTrips.length === 0 ? (
             <Card className="p-8 text-center">
-              <h3 className="text-lg font-medium mb-2">No past bookings</h3>
+              <h3 className="text-lg font-medium mb-2">No past trips</h3>
               <p className="text-muted-foreground">Your travel history will appear here</p>
             </Card>
           ) : (
-            pastBookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-                onEdit={handleEditBooking}
-                onDelete={handleDeleteBooking}
-              />
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {pastTrips.map((trip: any) => {
+                const tripStart = new Date(trip.startDate);
+                const tripEnd = new Date(trip.endDate);
+                const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
+                
+                const dateLabel = daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`;
+
+                const formatDate = (date: Date) => {
+                  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                };
+
+                return (
+                  <div key={trip.id} className="relative group">
+                    <Link href={`/trips/${trip.id}`} data-testid={`link-past-trip-${trip.id}`}>
+                      <Card 
+                        className="overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                        data-testid={`card-past-trip-${trip.id}`}
+                      >
+                        <div className="relative h-48 overflow-hidden">
+                          {trip.imageUrl ? (
+                            <>
+                              <img 
+                                src={trip.imageUrl} 
+                                alt={trip.name}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                            </>
+                          ) : (
+                            <>
+                              <div className="w-full h-full bg-gradient-to-br from-sky-400 to-blue-600" />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                            </>
+                          )}
+                          
+                          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                            <h3 className="text-xl font-bold mb-1" data-testid={`text-past-trip-name-${trip.id}`}>
+                              {trip.name}
+                            </h3>
+                            {trip.cityName && (
+                              <div className="flex items-center gap-1 text-sm opacity-90">
+                                <MapPin className="h-3 w-3" />
+                                <span data-testid={`text-past-trip-city-${trip.id}`}>{trip.cityName}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm bg-gray-500/90 text-white" data-testid={`badge-past-trip-status-${trip.id}`}>
+                            {dateLabel}
+                          </div>
+                        </div>
+
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            <span data-testid={`text-past-trip-dates-${trip.id}`}>
+                              {formatDate(tripStart)} - {formatDate(tripEnd)}
+                            </span>
+                          </div>
+                        </div>
+                        {trip.imageAuthor && (
+                          <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-past-photographer-${trip.id}`}>
+                            Photo by {trip.imageAuthor}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </Link>
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (confirm(`Are you sure you want to delete "${trip.name}"?`)) {
+                          deleteTripMutation.mutate(trip.id);
+                        }
+                      }}
+                      data-testid={`button-delete-past-trip-${trip.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </TabsContent>
       </Tabs>
