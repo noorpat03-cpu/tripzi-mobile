@@ -87,12 +87,12 @@ export default function TripDetail() {
   const [activityNotes, setActivityNotes] = useState("");
 
   const { data: trip, isLoading } = useQuery<Trip>({
-    queryKey: ["/api/trips", tripId],
+    queryKey: [`/api/trips/${tripId}`],
     enabled: !!tripId,
   });
 
   const { data: bookings = [] } = useQuery<TripActivity[]>({
-    queryKey: ["/api/trips", tripId, "bookings"],
+    queryKey: [`/api/trips/${tripId}/bookings`],
     enabled: !!tripId,
   });
 
@@ -105,7 +105,8 @@ export default function TripDetail() {
         title: "Activity added!",
         description: "Your activity has been added to the itinerary.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/trips", tripId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/bookings`] });
       setShowActivityDialog(false);
       resetActivityForm();
     },
