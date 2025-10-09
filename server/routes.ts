@@ -3049,6 +3049,70 @@ The Tripzi Team
     }
   });
 
+  // Travel stats API
+  app.get("/api/stats/travel", async (req, res) => {
+    try {
+      const userId = "anonymous";
+      const { db } = await import("./db");
+      const { trips, travelBookings, cities } = await import("../shared/schema");
+      const { sql, eq, and, isNotNull, countDistinct } = await import("drizzle-orm");
+
+      // Count total trips
+      const totalTripsResult = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(trips)
+        .where(eq(trips.userId, userId));
+      const totalTrips = Number(totalTripsResult[0]?.count || 0);
+
+      // Count distinct countries using SQL (efficient)
+      const countriesResult = await db
+        .select({ count: countDistinct(cities.country) })
+        .from(trips)
+        .innerJoin(cities, eq(trips.cityId, cities.id))
+        .where(and(
+          eq(trips.userId, userId),
+          isNotNull(trips.cityId)
+        ));
+      const countriesVisited = Number(countriesResult[0]?.count || 0);
+
+      // Count distinct cities using SQL (efficient)
+      const citiesResult = await db
+        .select({ count: countDistinct(trips.cityId) })
+        .from(trips)
+        .where(and(
+          eq(trips.userId, userId),
+          isNotNull(trips.cityId)
+        ));
+      const citiesVisited = Number(citiesResult[0]?.count || 0);
+
+      // Get all bookings for user (needed for type counts)
+      const userBookings = await db
+        .select()
+        .from(travelBookings)
+        .where(eq(travelBookings.userId, userId));
+
+      // Count bookings by type
+      const flights = userBookings.filter(b => b.type === 'flight').length;
+      const hotels = userBookings.filter(b => b.type === 'hotel').length;
+      const activities = userBookings.filter(b => b.type === 'activity').length;
+      const restaurants = userBookings.filter(b => b.type === 'restaurant').length;
+
+      res.json({
+        totalTrips,
+        countriesVisited,
+        citiesVisited,
+        flights,
+        hotels,
+        activities,
+        restaurants,
+        totalBookings: userBookings.length
+      });
+    } catch (error) {
+      console.error("Error fetching travel stats:", error);
+      res.status(500).json({ message: "Failed to fetch travel stats" });
+    }
+  });
+
   // Unsplash image search for trip backgrounds
   app.get("/api/unsplash/search", async (req, res) => {
     try {

@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
+import TravelStatsDashboard from "@/components/travel-stats-dashboard";
 
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
@@ -94,7 +95,7 @@ function updateSEOMetadata(isTripsPage: boolean) {
   };
   
   // Update or create structured data script
-  let structuredDataScript = document.querySelector('script[type="application/ld+json"]');
+  let structuredDataScript = document.querySelector('script[type="application/ld+json"]') as HTMLScriptElement;
   if (!structuredDataScript) {
     structuredDataScript = document.createElement('script');
     structuredDataScript.type = 'application/ld+json';
@@ -749,34 +750,9 @@ export default function ItineraryPage() {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold">{sortedBookings.length}</div>
-            <div className="text-sm text-muted-foreground">Total Bookings</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold text-blue-600">{upcomingBookings.length}</div>
-            <div className="text-sm text-muted-foreground">Upcoming</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold text-green-600">{pastBookings.length}</div>
-            <div className="text-sm text-muted-foreground">Completed</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold text-orange-600">
-              {Math.ceil(sortedBookings.length / 3)}
-            </div>
-            <div className="text-sm text-muted-foreground">Trips</div>
-          </CardContent>
-        </Card>
+      {/* Travel Stats Dashboard */}
+      <div className="mb-8">
+        <TravelStatsDashboard />
       </div>
 
       {/* View Toggle */}
