@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TripziLogo } from "@/components/tripzi-logo";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { 
@@ -12,12 +11,11 @@ import {
   Bot,
   Zap,
   MessageSquare,
-  Brain,
-  Menu,
-  X
+  Brain
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
+import { TripziHeader } from "@/components/tripzi-header";
 
 // Import city images
 import tokyoImg from "@assets/stock_images/tokyo_skyline_with_m_f2841023.jpg";
@@ -29,17 +27,8 @@ import parisImg from "@assets/stock_images/paris_eiffel_tower_f_d875e44e.jpg";
 
 export default function TripziHome() {
   const { isAuthenticated } = useAuth();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  const navLinks = [
-    { href: "/", label: "Home", icon: "🏠" },
-    { href: "/ai-travel-agent", label: "AI Planner", icon: "✨" },
-    { href: "/add-trip", label: "Add Trip", icon: "🌍" },
-    { href: "/itinerary", label: "My Trips", icon: "✈️" },
-    { href: "/pricing", label: "Pricing", icon: "💎" },
-  ];
 
   const cityImages = [
     { 
@@ -139,60 +128,7 @@ export default function TripziHome() {
       />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
-        <div className="container mx-auto px-6 py-5">
-          <div className="flex items-center justify-between">
-            <Link href="/" data-testid="link-home-logo">
-              <TripziLogo size="lg" />
-            </Link>
-            
-            <div className="flex items-center gap-4">
-              {/* AI Assistant Button */}
-              <Button
-                variant="ghost"
-                size="lg"
-                onClick={() => setShowAIAssistant(true)}
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 flex items-center gap-2"
-                data-testid="button-ai-assistant"
-              >
-                <MessageSquare className="w-5 h-5 text-blue-600" />
-                <span className="hidden sm:inline text-sm font-medium">Ask Me?</span>
-              </Button>
-              
-              {/* Menu Button */}
-              <Button
-                variant="ghost"
-                size="lg"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-gray-700 hover:text-blue-600 hover:bg-blue-50"
-                data-testid="button-menu"
-              >
-                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </Button>
-            </div>
-          </div>
-
-          {/* Dropdown Menu */}
-          {isMenuOpen && (
-            <nav className="mt-4 pb-4 border-t border-blue-100 pt-4 animate-in slide-in-from-top-2">
-              <div className="space-y-1">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    <div className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:text-blue-600 transition-all cursor-pointer flex items-center gap-3 group">
-                      <span className="text-xl group-hover:scale-110 transition-transform">{link.icon}</span>
-                      <span className="font-medium">{link.label}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </nav>
-          )}
-        </div>
-      </header>
+      <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
 
       {/* Hero Section - AI-First */}
       <section className="relative overflow-hidden py-24 md:py-32 bg-gradient-to-br from-blue-50 via-white to-cyan-50">

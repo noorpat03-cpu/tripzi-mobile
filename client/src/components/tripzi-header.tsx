@@ -39,45 +39,44 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
             <TripziLogo size="lg" />
           </Link>
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {/* User Avatar & Name - Shows when logged in */}
             {isAuthenticated && user && (
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-blue-50 to-cyan-50" data-testid="user-info">
-                <Avatar className="h-8 w-8">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-blue-50 to-cyan-50" data-testid="user-info">
+                <Avatar className="h-7 w-7">
                   <AvatarImage src={user.photoURL || undefined} alt={user.displayName || "User"} />
                   <AvatarFallback className="bg-gradient-to-br from-sky-400 to-blue-600 text-white text-xs">
                     {getUserInitials(user.displayName)}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-sm font-medium text-gray-700" data-testid="user-name">
+                <span className="text-xs font-medium text-gray-700 max-w-[80px] truncate" data-testid="user-name">
                   {user.displayName || user.email?.split('@')[0] || "User"}
                 </span>
               </div>
             )}
 
-            {/* AI Assistant Button */}
+            {/* AI Assistant Button - Icon only on mobile */}
             {onAIAssistantClick && (
               <Button
                 variant="ghost"
-                size="lg"
+                size="sm"
                 onClick={onAIAssistantClick}
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 flex items-center gap-2"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 px-2"
                 data-testid="button-ai-assistant"
               >
                 <MessageSquare className="w-5 h-5 text-blue-600" />
-                <span className="hidden sm:inline text-sm font-medium">Ask Me?</span>
               </Button>
             )}
             
             {/* Menu Button */}
             <Button
               variant="ghost"
-              size="lg"
+              size="sm"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-700 hover:text-blue-600 hover:bg-blue-50"
+              className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-2"
               data-testid="button-menu"
             >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
           </div>
         </div>
