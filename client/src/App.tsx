@@ -74,14 +74,14 @@ export default function App() {
   const hideFloatingAI = true;
   
   // Hide old mobile navigation on pages with new TripziHeader or trip detail pages
-  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/trips", "/itinerary", "/pricing"];
+  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/trips", "/itinerary", "/pricing", "/auth"];
   const showMobileNav = !tripziHeaderPages.includes(location) && !location.startsWith("/trips/");
   
   return (
     <QueryClientProvider client={queryClient}>
       <CityProvider>
         <ToastProvider>
-          <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+          <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
             {showMobileNav && <MobileNavigation />}
             <Router />
             {!hideFloatingAI && <FloatingAILauncher />}

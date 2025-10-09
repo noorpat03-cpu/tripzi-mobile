@@ -17,8 +17,8 @@ import TravelStatsDashboard from "@/components/travel-stats-dashboard";
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
   const pageTitle = isTripsPage 
-    ? "My Trips - Manage Your Travel Itineraries | Purvice"
-    : "Travel Itinerary Manager - Organize Your Bookings | Purvice";
+    ? "My Trips - Manage Your Travel Itineraries | Tripzi"
+    : "Travel Itinerary Manager - Organize Your Bookings | Tripzi";
   
   const pageDescription = isTripsPage
     ? "Manage and organize all your travel trips in one place. View upcoming trips, past journeys, and import bookings from any travel service. Smart itinerary management powered by AI."
@@ -43,7 +43,7 @@ function updateSEOMetadata(isTripsPage: boolean) {
     canonical.setAttribute('rel', 'canonical');
     document.head.appendChild(canonical);
   }
-  canonical.setAttribute('href', isTripsPage ? 'https://purvice.com/trips' : 'https://purvice.com/itinerary');
+  canonical.setAttribute('href', isTripsPage ? 'https://tripzi.app/trips' : 'https://tripzi.app/itinerary');
   
   // Update Open Graph tags
   let ogTitle = document.querySelector('meta[property="og:title"]');
@@ -68,15 +68,15 @@ function updateSEOMetadata(isTripsPage: boolean) {
     ogUrl.setAttribute('property', 'og:url');
     document.head.appendChild(ogUrl);
   }
-  ogUrl.setAttribute('content', isTripsPage ? 'https://purvice.com/trips' : 'https://purvice.com/itinerary');
+  ogUrl.setAttribute('content', isTripsPage ? 'https://tripzi.app/trips' : 'https://tripzi.app/itinerary');
   
   // Add structured data for better SEO
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": isTripsPage ? "Purvice Trips Manager" : "Purvice Itinerary Manager",
+    "name": isTripsPage ? "Tripzi Trips Manager" : "Tripzi Itinerary Manager",
     "description": pageDescription,
-    "url": isTripsPage ? "https://purvice.com/trips" : "https://purvice.com/itinerary",
+    "url": isTripsPage ? "https://tripzi.app/trips" : "https://tripzi.app/itinerary",
     "applicationCategory": "TravelApplication",
     "operatingSystem": "Web",
     "featureList": [
@@ -89,8 +89,8 @@ function updateSEOMetadata(isTripsPage: boolean) {
     ],
     "publisher": {
       "@type": "Organization",
-      "name": "Purvice",
-      "url": "https://purvice.com"
+      "name": "Tripzi",
+      "url": "https://tripzi.app"
     }
   };
   
@@ -657,14 +657,14 @@ export default function ItineraryPage() {
             
             <Button 
               onClick={() => window.location.href = '/auth'}
-              className="w-full bg-red-600 hover:bg-red-700"
+              className="w-full bg-sky-600 hover:bg-sky-700"
             >
               <User className="h-4 w-4 mr-2" />
               Sign In to Get Started
             </Button>
             
             <p className="text-sm text-muted-foreground mt-4">
-              New to Purvice? Signing in will create your account automatically.
+              New to Tripzi? Signing in will create your account automatically.
             </p>
           </Card>
         </div>
