@@ -1435,13 +1435,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Enhance request with trip history and user preferences
+      // Build user profile from Firebase auth (includes displayName for personalization)
+      const userProfile = firebaseUser ? {
+        displayName: firebaseUser.name || firebaseUser.email?.split('@')[0],
+        email: firebaseUser.email
+      } : null;
+
+      // Enhance request with trip history, user preferences, and profile
       const enhancedRequest = {
         ...req.body,
         context: {
           ...req.body.context,
           tripHistory,
-          userPreferences
+          userPreferences,
+          userProfile
         }
       };
 
