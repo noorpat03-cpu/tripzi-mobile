@@ -625,7 +625,7 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       // Authenticated user - personalized greeting with trip awareness
       welcomeMessage = {
         role: 'assistant',
-        content: `Hey there, ${firstName}! I'm your travel companion and I'm excited to help you explore!${tripContext}
+        content: `Hey there, ${firstName}! I'm Rachel, your AI travel companion, and I'm excited to help you explore!${tripContext}
 
 I'm here to chat about travel, share recommendations, and help you discover amazing places. Whether you're looking for restaurants, attractions, or just want to know what's happening around you - I've got you covered!
 
@@ -636,7 +636,7 @@ What's on your travel mind today?`,
       // Guest with saved name - personalized greeting
       welcomeMessage = {
         role: 'assistant',
-        content: `Welcome back, ${guestName}! I'm your travel companion and I'm here to help you explore!
+        content: `Welcome back, ${guestName}! I'm Rachel, your AI travel companion, and I'm here to help you explore!
 
 Whether you're looking for restaurants, attractions, or travel tips - I've got you covered!
 
