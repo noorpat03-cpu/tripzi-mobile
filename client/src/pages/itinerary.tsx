@@ -786,22 +786,107 @@ export default function ItineraryPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="trips" className="space-y-4">
-          {tripGroups.length === 0 ? (
+        <TabsContent value="trips">
+          {trips.length === 0 ? (
             <Card className="p-8 text-center">
-              <h3 className="text-lg font-medium mb-2">No trips organized yet</h3>
-              <p className="text-muted-foreground mb-4">Import your travel bookings to see them organized by trips</p>
-              <Button onClick={() => setShowImportDialog(true)}>Import Bookings</Button>
+              <h3 className="text-lg font-medium mb-2">No trips yet</h3>
+              <p className="text-muted-foreground mb-4">Create your first trip to start planning your journey</p>
+              <Link href="/add-trip">
+                <Button data-testid="button-create-first-trip">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Trip
+                </Button>
+              </Link>
             </Card>
           ) : (
-            tripGroups.map((tripGroup, index) => (
-              <TripGroup
-                key={tripGroup.trip.id || `no-trip-${index}`}
-                tripGroup={tripGroup}
-                onEdit={handleEditBooking}
-                onDelete={handleDeleteBooking}
-              />
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {trips.map((trip: any) => {
+                const tripStart = new Date(trip.startDate);
+                const tripEnd = new Date(trip.endDate);
+                const today = new Date();
+                const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
+                
+                let dateLabel = '';
+                if (tripStart > today) {
+                  dateLabel = daysUntil === 1 ? 'Tomorrow' : daysUntil === 0 ? 'Today' : `in ${daysUntil} days`;
+                } else if (tripEnd < today) {
+                  dateLabel = daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`;
+                } else {
+                  dateLabel = 'Ongoing';
+                }
+
+                const formatDate = (date: Date) => {
+                  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                };
+
+                return (
+                  <Link key={trip.id} href={`/trips/${trip.id}`} data-testid={`link-trip-${trip.id}`}>
+                    <Card 
+                      className="group overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                      data-testid={`card-trip-${trip.id}`}
+                    >
+                      <div className="relative h-48 overflow-hidden">
+                        {trip.imageUrl ? (
+                          <>
+                            <img 
+                              src={trip.imageUrl} 
+                              alt={trip.name}
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                          </>
+                        ) : (
+                          <>
+                            <div className="w-full h-full bg-gradient-to-br from-sky-400 to-blue-600" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                          </>
+                        )}
+                        
+                        <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                          <h3 className="text-xl font-bold mb-1" data-testid={`text-trip-name-${trip.id}`}>
+                            {trip.name}
+                          </h3>
+                          {trip.cityName && (
+                            <div className="flex items-center gap-1 text-sm opacity-90">
+                              <MapPin className="h-3 w-3" />
+                              <span data-testid={`text-trip-city-${trip.id}`}>{trip.cityName}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Date badge */}
+                        <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${
+                          tripStart > today 
+                            ? 'bg-blue-500/90 text-white' 
+                            : tripEnd < today
+                            ? 'bg-gray-500/90 text-white'
+                            : 'bg-green-500/90 text-white'
+                        }`} data-testid={`badge-trip-status-${trip.id}`}>
+                          {dateLabel}
+                        </div>
+                      </div>
+
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            <span data-testid={`text-trip-dates-${trip.id}`}>
+                              {formatDate(tripStart)} - {formatDate(tripEnd)}
+                            </span>
+                          </div>
+                        </div>
+                        {trip.imageAuthor && (
+                          <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-photographer-${trip.id}`}>
+                            Photo by {trip.imageAuthor}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </Link>
+                );
+              })}
+            </div>
           )}
         </TabsContent>
 
