@@ -238,6 +238,7 @@ class DeepSeekTravelGuru {
     // Debug logging
     console.log('🔍 Name Detection Debug:', { 
       hasUserProfile: !!userProfile, 
+      userProfileObject: userProfile,
       hasGuestName: !!guestName,
       guestNameValue: guestName,
       shouldAskForName: !guestName && !userProfile
@@ -249,6 +250,8 @@ class DeepSeekTravelGuru {
                      userProfile?.email?.split('@')[0] || 
                      guestName || 
                      'friend';
+    
+    console.log('👤 Extracted userName:', userName);
     const userLanguage = userPrefs?.preferredLanguage || context?.detectedLanguage || 'English';
     const userCurrency = userPrefs?.homeCurrency || 'USD';
     const userLearning = context?.userLearning || ''; // Learned preferences from conversations
