@@ -6,6 +6,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import SEOHead from "@/components/seo-head";
 import ShareCards from "@/components/share-cards";
+import { TripGuests } from "@/components/trip-guests";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -483,27 +484,8 @@ export default function TripDetail() {
           </div>
         </Card>
 
-        {/* Invite Guests Section */}
-        <Card className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700">
-          <div className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Users className="h-5 w-5 text-gray-600 dark:text-gray-400" />
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Invite Guests</h2>
-            </div>
-
-            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-              Add frequent guests. They can view, add, edit and remove items, but you're the admin.
-            </p>
-
-            <Button
-              variant="ghost"
-              className="w-full text-orange-500 hover:text-orange-600 hover:bg-orange-50"
-              data-testid="button-share-trip"
-            >
-              Share Trip
-            </Button>
-          </div>
-        </Card>
+        {/* Trip Guests Section */}
+        <TripGuests tripId={trip.id} />
 
         {/* Trip Expenses (Pro Feature) */}
         <Card className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 opacity-75">

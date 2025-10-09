@@ -3049,6 +3049,92 @@ The Tripzi Team
     }
   });
 
+  // Trip guest management
+  app.get("/api/trips/:id/guests", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const guests = await storage.getTripGuests(tripId);
+      res.json(guests);
+    } catch (error) {
+      console.error("Error fetching trip guests:", error);
+      res.status(500).json({ message: "Failed to fetch trip guests" });
+    }
+  });
+
+  app.post("/api/trips/:id/guests", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const userId = "anonymous"; // Current user
+      const { z } = await import("zod");
+      
+      // Validate permission value first
+      const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
+      const permissionValidation = permissionSchema.safeParse(req.body.permission || 'view_only');
+
+      if (!permissionValidation.success) {
+        return res.status(400).json({ 
+          message: "Invalid permission value. Must be 'view_only', 'can_edit', or 'admin'" 
+        });
+      }
+      
+      // Validate request body with Zod
+      const { insertTripGuestSchema } = await import("../shared/schema");
+      const validation = insertTripGuestSchema.safeParse({
+        tripId,
+        email: req.body.email,
+        permission: permissionValidation.data,
+        invitedBy: userId,
+      });
+
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: validation.error.errors 
+        });
+      }
+
+      const guest = await storage.addTripGuest(validation.data);
+      res.json(guest);
+    } catch (error) {
+      console.error("Error adding trip guest:", error);
+      res.status(500).json({ message: "Failed to add trip guest" });
+    }
+  });
+
+  app.patch("/api/trips/:id/guests/:guestId", async (req, res) => {
+    try {
+      const guestId = parseInt(req.params.guestId);
+      const { z } = await import("zod");
+      
+      // Validate permission value
+      const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
+      const validation = permissionSchema.safeParse(req.body.permission);
+
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid permission value. Must be 'view_only', 'can_edit', or 'admin'" 
+        });
+      }
+
+      const updatedGuest = await storage.updateTripGuestPermission(guestId, validation.data);
+      res.json(updatedGuest);
+    } catch (error) {
+      console.error("Error updating trip guest:", error);
+      res.status(500).json({ message: "Failed to update trip guest" });
+    }
+  });
+
+  app.delete("/api/trips/:id/guests/:guestId", async (req, res) => {
+    try {
+      const guestId = parseInt(req.params.guestId);
+      await storage.removeTripGuest(guestId);
+      res.json({ message: "Guest removed successfully" });
+    } catch (error) {
+      console.error("Error removing trip guest:", error);
+      res.status(500).json({ message: "Failed to remove trip guest" });
+    }
+  });
+
   // Travel stats API
   app.get("/api/stats/travel", async (req, res) => {
     try {

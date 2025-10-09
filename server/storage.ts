@@ -5,6 +5,7 @@ import {
   userPreferences,
   itineraries,
   trips,
+  tripGuests,
   currencyRates,
   translations,
   travelMemories,
@@ -37,6 +38,8 @@ import {
   type TravelBooking,
   type InsertTrip,
   type Trip,
+  type TripGuest,
+  type InsertTripGuest,
   type UpsertUser,
   googlePlacesCache,
   cityIngestionStatus,
@@ -149,6 +152,12 @@ export interface IStorage {
   updateTrip(id: number, trip: Partial<InsertTrip>): Promise<Trip | undefined>;
   deleteTrip(id: number): Promise<boolean>;
   mergeTrips(targetTripId: number, sourceTripIds: number[], userId: string): Promise<Trip | undefined>;
+
+  // Trip Guests
+  getTripGuests(tripId: number): Promise<TripGuest[]>;
+  addTripGuest(guest: InsertTripGuest): Promise<TripGuest>;
+  updateTripGuestPermission(guestId: number, permission: 'view_only' | 'can_edit' | 'admin'): Promise<TripGuest | undefined>;
+  removeTripGuest(guestId: number): Promise<boolean>;
 
   // Travel Bookings
   getTravelBookingsByUser(userId: string): Promise<TravelBooking[]>;
@@ -1108,6 +1117,30 @@ export class DatabaseStorage implements IStorage {
     }
 
     return { trip, bookings: createdBookings };
+  }
+
+  // Trip Guest Management
+  async getTripGuests(tripId: number): Promise<TripGuest[]> {
+    return await db.select().from(tripGuests).where(eq(tripGuests.tripId, tripId));
+  }
+
+  async addTripGuest(guest: InsertTripGuest): Promise<TripGuest> {
+    const [newGuest] = await db.insert(tripGuests).values(guest).returning();
+    return newGuest;
+  }
+
+  async updateTripGuestPermission(guestId: number, permission: 'view_only' | 'can_edit' | 'admin'): Promise<TripGuest | undefined> {
+    const [updatedGuest] = await db
+      .update(tripGuests)
+      .set({ permission })
+      .where(eq(tripGuests.id, guestId))
+      .returning();
+    return updatedGuest;
+  }
+
+  async removeTripGuest(guestId: number): Promise<boolean> {
+    const result = await db.delete(tripGuests).where(eq(tripGuests.id, guestId));
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Stripe Integration Methods

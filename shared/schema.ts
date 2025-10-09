@@ -180,6 +180,18 @@ export const trips = pgTable("trips", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const tripGuests = pgTable("trip_guests", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id),
+  userId: text("user_id"), // Guest's user ID (null if not registered)
+  email: text("email").notNull(), // Guest's email
+  permission: text("permission").notNull().$type<'view_only' | 'can_edit' | 'admin'>().default('view_only'),
+  invitedBy: text("invited_by").notNull(), // User ID of who invited them
+  invitedAt: timestamp("invited_at").notNull().defaultNow(),
+  acceptedAt: timestamp("accepted_at"), // When they accepted the invite
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const travelBookings = pgTable("travel_bookings", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().default("anonymous"),
@@ -378,6 +390,7 @@ export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit
 export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
 export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: true, createdAt: true, invitedAt: true });
 export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertGooglePlacesCacheSchema = createInsertSchema(googlePlacesCache).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCityIngestionStatusSchema = createInsertSchema(cityIngestionStatus).omit({ id: true, createdAt: true, updatedAt: true });
@@ -402,6 +415,7 @@ export type MemoryLike = typeof memoryLikes.$inferSelect;
 export type ImageAsset = typeof imageAssets.$inferSelect;
 export type TravelBooking = typeof travelBookings.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
+export type TripGuest = typeof tripGuests.$inferSelect;
 export type GooglePlacesCache = typeof googlePlacesCache.$inferSelect;
 export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
 export type RestaurantSnapshot = typeof restaurantSnapshots.$inferSelect;
@@ -419,6 +433,7 @@ export type InsertMemoryComment = z.infer<typeof insertMemoryCommentSchema>;
 export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;
 export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
+export type InsertTripGuest = z.infer<typeof insertTripGuestSchema>;
 export type InsertGooglePlacesCache = z.infer<typeof insertGooglePlacesCacheSchema>;
 export type InsertCityIngestionStatus = z.infer<typeof insertCityIngestionStatusSchema>;
 export type InsertRestaurantSnapshot = z.infer<typeof insertRestaurantSnapshotSchema>;
