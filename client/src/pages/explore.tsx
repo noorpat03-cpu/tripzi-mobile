@@ -342,17 +342,19 @@ export default function Explore() {
                 {poiImages.map((poi) => (
                   <div
                     key={poi.uniqueKey}
-                    className="relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer group shadow-md hover:shadow-xl transition-shadow"
+                    className="relative rounded-2xl overflow-hidden cursor-pointer group shadow-md hover:shadow-xl transition-shadow bg-gray-100 dark:bg-slate-800"
                     onClick={() => handleImageSelect(poi)}
                     data-testid={`card-image-${poi.uniqueKey}`}
                   >
-                    <img
-                      src={poi.imageUrl}
-                      alt={poi.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+                    <div className="relative w-full" style={{ paddingBottom: '133.33%' }}>
+                      <img
+                        src={poi.imageUrl}
+                        alt={poi.name}
+                        className="absolute inset-0 w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors pointer-events-none" />
+                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none">
                       <p className="text-white text-base font-semibold leading-tight">
                         {poi.name}
                       </p>
