@@ -80,23 +80,24 @@
 
 **Navigation Consistency Fix (October 9, 2025) - Unified UX Across All Pages:**
 - ✅ **Problem Identified**: Auth and Trips pages had inconsistent navigation vs other Tripzi pages
-- ✅ **Issue Details**: Auth page needed TripziHeader (circular plane logo + emoji menu) instead of MobileNavigation
-- ✅ **Root Cause**: Auth page was using MobileNavigation instead of TripziHeader
+- ✅ **Issue Details**: Auth, itinerary, and trips pages needed TripziHeader (circular plane logo + emoji menu) instead of MobileNavigation
+- ✅ **Root Cause**: Pages were using MobileNavigation instead of TripziHeader, causing brand inconsistency
 - ✅ **Solution Applied**: 
-  - Added TripziHeader to auth page for consistent branding with home/AI planner/pricing pages
+  - Added TripziHeader to auth, itinerary, and trips pages for consistent branding
   - Replaced "T" text logo with TripziLogo component (circular plane icon) in login form
-  - Updated App.tsx tripziHeaderPages array to include "/auth"
+  - Updated App.tsx tripziHeaderPages array to include "/auth", "/itinerary", "/trips"
+  - Wrapped page content in fragments (<></>) to accommodate TripziHeader
 - ✅ **TripziHeader Navigation** (Tripzi Brand Pages):
   - Circular plane logo with gradient (sky-500 to blue-600)
   - White sticky header with emoji-based menu dropdown:
     - 🏠 Home, ✨ AI Planner, ➕ Add Trip, ✈️ My Trips, 💎 Pricing
-  - Used on: /, /ai-travel-agent, /add-trip, /pricing, /auth
-- ✅ **MobileNavigation** (Legacy/Trips Pages):
+  - Used on: /, /ai-travel-agent, /add-trip, /pricing, /auth, /itinerary, /trips
+- ✅ **MobileNavigation** (Legacy/Booking Page Only):
   - Rounded-square sky-blue gradient "T" logo
   - Dark gradient header (from-slate-900 to-slate-800)
   - Bottom tab bar on mobile (Home, Add Trip, Book, AI Guide, Trips)
-  - Used on: /itinerary, /trips, /book
-- ✅ **Result**: Consistent navigation - Tripzi brand pages use TripziHeader, trips/booking pages use MobileNavigation
+  - Used on: /book, /trips/:id (trip detail pages)
+- ✅ **Result**: ALL pages now use consistent TripziHeader navigation except legacy booking flows
 
 ## Overview
 
