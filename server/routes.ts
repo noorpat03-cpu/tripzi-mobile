@@ -1368,6 +1368,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const replitUser = req.isAuthenticated && req.isAuthenticated() ? (req.user as AuthenticatedUser) : null;
       const userId = firebaseUser?.uid || replitUser?.claims?.sub;
       
+      console.log('🔐 Auth Debug:', { 
+        hasFirebaseUser: !!firebaseUser, 
+        firebaseUid: firebaseUser?.uid,
+        hasReplitUser: !!replitUser,
+        finalUserId: userId 
+      });
+      
       if (userId) {
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
         
