@@ -1983,24 +1983,37 @@ The Tripzi Team
       
       // Step 2: Use Nominatim (OpenStreetMap) for worldwide coverage - COMPLETELY FREE
       let externalCities: any[] = [];
+      
+      // Always use Nominatim - it's free and works globally
       try {
-        // Nominatim search for cities/towns
-        const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=10&addressdetails=1&featuretype=city`;
+        console.log(`[CitySearch] 🔍 Searching Nominatim (FREE) for: "${q}"`);
+        
+        // Nominatim search for cities/towns/places
+        const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=10&addressdetails=1`;
         const nominatimResponse = await fetch(nominatimUrl, {
           headers: {
             'User-Agent': 'Tripzi-Travel-App/1.0'
           }
         });
+        
+        if (!nominatimResponse.ok) {
+          throw new Error(`Nominatim returned ${nominatimResponse.status}`);
+        }
+        
         const nominatimData = await nominatimResponse.json();
+        console.log(`[CitySearch] Raw Nominatim results:`, nominatimData.length);
         
         // Convert Nominatim results to our format
         externalCities = nominatimData
-          .filter((place: any) => 
-            place.type === 'city' || 
-            place.type === 'town' || 
-            place.type === 'administrative' ||
-            place.class === 'place'
-          )
+          .filter((place: any) => {
+            // Accept cities, towns, villages, and administrative boundaries
+            const isPlace = place.class === 'place' || place.class === 'boundary';
+            const isCity = place.type === 'city' || 
+                          place.type === 'town' || 
+                          place.type === 'village' ||
+                          place.type === 'administrative';
+            return isPlace || isCity;
+          })
           .map((place: any) => {
             const cityName = place.address?.city || 
                            place.address?.town || 
