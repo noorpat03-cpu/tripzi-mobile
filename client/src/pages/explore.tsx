@@ -346,13 +346,11 @@ export default function Explore() {
                     onClick={() => handleImageSelect(poi)}
                     data-testid={`card-image-${poi.uniqueKey}`}
                   >
-                    <div className="relative w-full" style={{ paddingBottom: '133.33%' }}>
-                      <img
-                        src={poi.imageUrl}
-                        alt={poi.name}
-                        className="absolute inset-0 w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
+                    <img
+                      src={poi.imageUrl}
+                      alt={poi.name}
+                      className="w-full h-auto object-contain max-h-80 group-hover:scale-105 transition-transform duration-300"
+                    />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors pointer-events-none" />
                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none">
                       <p className="text-white text-base font-semibold leading-tight">
