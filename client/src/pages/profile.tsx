@@ -1,325 +1,498 @@
+import { useEffect, useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
+import { TripziHeader } from "@/components/tripzi-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
-import { User, MapPin, Calendar, Settings, LogOut, Heart, Plane, Save, Edit } from "lucide-react";
-import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { useLocation } from "wouter";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users } from "lucide-react";
+import type { UserPreferences } from "@shared/schema";
 
-export default function Profile() {
-  const { user, isLoading } = useAuth();
+const travelStyles = [
+  { value: "adventurer", label: "Adventurer", icon: "🏔️", description: "Off the beaten path" },
+  { value: "luxury", label: "Luxury Traveler", icon: "✨", description: "Premium experiences" },
+  { value: "budget", label: "Budget Explorer", icon: "🎒", description: "Smart spending" },
+  { value: "cultural", label: "Culture Seeker", icon: "🏛️", description: "History & heritage" },
+  { value: "foodie", label: "Food Enthusiast", icon: "🍜", description: "Culinary journeys" },
+  { value: "planner", label: "Detailed Planner", icon: "📋", description: "Everything organized" },
+];
+
+const budgetOptions = [
+  { value: "budget", label: "Budget-Friendly", icon: "💰", description: "Under $50/day" },
+  { value: "midrange", label: "Mid-Range Comfort", icon: "💵", description: "$50-150/day" },
+  { value: "luxury", label: "Luxury Experience", icon: "💎", description: "$150+/day" },
+  { value: "varies", label: "It Varies", icon: "🎯", description: "Depends on trip" },
+];
+
+const accommodationOptions = [
+  { value: "hotels", label: "Hotels", icon: "🏨" },
+  { value: "hostels", label: "Hostels", icon: "🛏️" },
+  { value: "boutique", label: "Boutique Stays", icon: "🌟" },
+  { value: "airbnb", label: "Airbnb/Vacation Rentals", icon: "🏡" },
+  { value: "varies", label: "Mix & Match", icon: "🔄" },
+];
+
+const diningOptions = [
+  { value: "street_food", label: "Street Food Adventures", icon: "🌮" },
+  { value: "casual", label: "Casual Dining", icon: "🍔" },
+  { value: "fine_dining", label: "Fine Dining Experiences", icon: "🍽️" },
+  { value: "local", label: "Local Favorites", icon: "🥘" },
+  { value: "varies", label: "All Types", icon: "🍴" },
+];
+
+const activityOptions = [
+  { value: "historical", label: "Historical Sites", icon: "🏛️" },
+  { value: "museums", label: "Museums & Galleries", icon: "🖼️" },
+  { value: "nature", label: "Nature & Wildlife", icon: "🌿" },
+  { value: "adventure", label: "Adventure Sports", icon: "🧗" },
+  { value: "beaches", label: "Beaches & Water", icon: "🏖️" },
+  { value: "nightlife", label: "Nightlife & Entertainment", icon: "🎭" },
+  { value: "shopping", label: "Shopping", icon: "🛍️" },
+  { value: "food_tours", label: "Food Tours", icon: "🍜" },
+  { value: "wellness", label: "Wellness & Spa", icon: "🧘" },
+];
+
+const paceOptions = [
+  { value: "slow", label: "Slow & Relaxed", icon: "🐢", description: "Take my time" },
+  { value: "moderate", label: "Moderate Pace", icon: "🚶", description: "Balanced schedule" },
+  { value: "fast", label: "Fast-Paced", icon: "🏃", description: "See it all" },
+];
+
+const planningOptions = [
+  { value: "spontaneous", label: "Spontaneous", icon: "🎲", description: "Go with the flow" },
+  { value: "flexible", label: "Flexible", icon: "🌊", description: "Loose itinerary" },
+  { value: "detailed", label: "Detailed Planner", icon: "📋", description: "Every detail planned" },
+];
+
+const groupOptions = [
+  { value: "solo", label: "Solo Traveler", icon: "🧳" },
+  { value: "couple", label: "Couple/Partner", icon: "💑" },
+  { value: "family", label: "Family", icon: "👨‍👩‍👧‍👦" },
+  { value: "group", label: "Friends/Group", icon: "👥" },
+];
+
+export default function ProfilePage() {
+  const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState({
-    firstName: '',
-    lastName: '',
-    currency: 'USD',
-    language: 'English'
+
+  const [formData, setFormData] = useState({
+    travelStyle: "",
+    budgetPreference: "",
+    accommodationStyle: "",
+    diningPreference: "",
+    activityInterests: [] as string[],
+    travelPace: "",
+    planningStyle: "",
+    groupPreference: "",
   });
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white text-xl">Loading your profile...</p>
-        </div>
-      </div>
-    );
-  }
+  const { data: preferences, isLoading } = useQuery<UserPreferences>({
+    queryKey: ['/api/preferences'],
+    enabled: isAuthenticated,
+  });
 
-  // Not authenticated state
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <User className="w-16 h-16 text-white mx-auto mb-4 opacity-50" />
-          <p className="text-white text-xl mb-4">Please sign in to view your profile</p>
-          <Button 
-            onClick={() => window.location.href = '/auth'}
-            className="bg-blue-600 hover:bg-blue-700"
-          >
-            Sign In
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  // Extract user information
-  const getFirstName = () => {
-    if (user.displayName) {
-      return user.displayName.split(' ')[0];
-    }
-    if (user.email) {
-      return user.email.split('@')[0];
-    }
-    return 'Traveler';
-  };
-
-  const getLastName = () => {
-    if (user.displayName && user.displayName.split(' ').length > 1) {
-      return user.displayName.split(' ').slice(1).join(' ');
-    }
-    return '';
-  };
-
-  const userInitials = user.displayName 
-    ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase()
-    : user.email ? user.email[0].toUpperCase()
-    : 'U';
-
-  const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-      toast({
-        title: "Signed out successfully",
-        description: "You have been logged out of your account.",
+  const updatePreferencesMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest("POST", "/api/preferences", {
+        ...data,
+        onboardingCompleted: true,
       });
-      window.location.href = '/';
-    } catch (error) {
-      console.error('Sign out error:', error);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/preferences'] });
       toast({
-        title: "Sign out failed",
-        description: "Could not sign out. Please try again.",
+        title: "Preferences Updated",
+        description: "Your travel preferences have been saved successfully.",
+      });
+      setIsEditing(false);
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Could not save your preferences. Please try again.",
         variant: "destructive",
       });
+    },
+  });
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth");
     }
+  }, [isAuthenticated, navigate]);
+
+  useEffect(() => {
+    if (preferences) {
+      setFormData({
+        travelStyle: preferences.travelStyle || "",
+        budgetPreference: preferences.budgetPreference || "",
+        accommodationStyle: preferences.accommodationStyle || "",
+        diningPreference: preferences.diningPreference || "",
+        activityInterests: preferences.activityInterests || [],
+        travelPace: preferences.travelPace || "",
+        planningStyle: preferences.planningStyle || "",
+        groupPreference: preferences.groupPreference || "",
+      });
+    }
+  }, [preferences]);
+
+  const handleActivityToggle = (value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      activityInterests: prev.activityInterests.includes(value)
+        ? prev.activityInterests.filter(v => v !== value)
+        : [...prev.activityInterests, value]
+    }));
   };
 
-  const handleSaveProfile = () => {
-    toast({
-      title: "Profile updated",
-      description: "Your profile changes have been saved.",
-    });
-    setIsEditing(false);
+  const handleSubmit = () => {
+    updatePreferencesMutation.mutate(formData);
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+        <TripziHeader />
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        </div>
+      </div>
+    );
+  }
+
+  const hasPreferences = preferences?.onboardingCompleted;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
-      {/* Header */}
-      <nav className="border-b border-slate-700/50 backdrop-blur-sm bg-slate-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-6">
-              <Link href="/" className="flex items-center space-x-2">
-                <Plane className="h-8 w-8 text-blue-400" />
-                <span className="text-2xl font-bold text-white">Purvice</span>
-              </Link>
-              <nav className="hidden md:flex space-x-6">
-                <Link href="/" className="text-slate-300 hover:text-white transition-colors">Home</Link>
-                <Link href="/destinations" className="text-slate-300 hover:text-white transition-colors">Destinations</Link>
-                <Link href="/ai-travel-agent" className="text-slate-300 hover:text-white transition-colors">AI Assistant</Link>
-                <Link href="/itinerary" className="text-slate-300 hover:text-white transition-colors">Trips</Link>
-              </nav>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+      <TripziHeader />
+      
+      <div className="container mx-auto px-6 py-12 max-w-5xl">
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center">
+              <User className="w-6 h-6 text-white" />
             </div>
-            <div className="flex items-center space-x-4">
-              <Button
-                onClick={handleSignOut}
-                variant="outline"
-                className="text-slate-300 border-slate-600 hover:bg-slate-800"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
-              </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
+              <p className="text-gray-600">{user?.displayName || user?.email}</p>
             </div>
           </div>
         </div>
-      </nav>
 
-      {/* Main Content */}
-      <div className="max-w-4xl mx-auto p-6">
-        {/* Profile Header */}
-        <div className="flex items-center space-x-6 mb-8">
-          <Avatar className="h-20 w-20">
-            <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
-            <AvatarFallback className="text-2xl bg-blue-600 text-white">
-              {userInitials}
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <h1 className="text-3xl font-bold text-white mb-2">
-              {user.displayName || getFirstName()}
-            </h1>
-            <p className="text-slate-400 mb-2">{user.email}</p>
-            <div className="flex items-center space-x-4">
-              <Badge variant="secondary" className="bg-green-900/30 text-green-400 border-green-800">
-                <Calendar className="h-3 w-3 mr-1" />
-                Member since {new Date().toLocaleDateString()}
-              </Badge>
-              {user.emailVerified && (
-                <Badge variant="secondary" className="bg-blue-900/30 text-blue-400 border-blue-800">
-                  Verified Account
-                </Badge>
+        {!hasPreferences ? (
+          <Card className="border-blue-200 bg-blue-50/50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Compass className="w-5 h-5 text-blue-600" />
+                Complete Your Travel Profile
+              </CardTitle>
+              <CardDescription>
+                Help us personalize your experience by completing your travel preferences
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button 
+                onClick={() => navigate("/onboarding")}
+                className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700"
+                data-testid="button-start-onboarding"
+              >
+                Complete Onboarding
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            <div className="flex justify-end">
+              {isEditing ? (
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setIsEditing(false);
+                      if (preferences) {
+                        setFormData({
+                          travelStyle: preferences.travelStyle || "",
+                          budgetPreference: preferences.budgetPreference || "",
+                          accommodationStyle: preferences.accommodationStyle || "",
+                          diningPreference: preferences.diningPreference || "",
+                          activityInterests: preferences.activityInterests || [],
+                          travelPace: preferences.travelPace || "",
+                          planningStyle: preferences.planningStyle || "",
+                          groupPreference: preferences.groupPreference || "",
+                        });
+                      }
+                    }}
+                    data-testid="button-cancel-edit"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={updatePreferencesMutation.isPending}
+                    className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700"
+                    data-testid="button-save-preferences"
+                  >
+                    {updatePreferencesMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      "Save Changes"
+                    )}
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  onClick={() => setIsEditing(true)}
+                  variant="outline"
+                  data-testid="button-edit-preferences"
+                >
+                  Edit Preferences
+                </Button>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Profile Content */}
-        <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="bg-slate-800 border-slate-700">
-            <TabsTrigger value="overview" className="text-slate-300">Overview</TabsTrigger>
-            <TabsTrigger value="settings" className="text-slate-300">Settings</TabsTrigger>
-            <TabsTrigger value="travel" className="text-slate-300">Travel Preferences</TabsTrigger>
-          </TabsList>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-blue-600" />
+                  Travel Style
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {travelStyles.map((style) => (
+                    <div
+                      key={style.value}
+                      onClick={() => isEditing && setFormData({ ...formData, travelStyle: style.value })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.travelStyle === style.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`card-travel-style-${style.value}`}
+                    >
+                      <div className="text-2xl mb-1">{style.icon}</div>
+                      <div className="font-medium text-sm">{style.label}</div>
+                      <div className="text-xs text-gray-500">{style.description}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
-          <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="bg-slate-900/50 border-slate-700">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-blue-600" />
+                  Budget Preference
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {budgetOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && setFormData({ ...formData, budgetPreference: option.value })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.budgetPreference === option.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`card-budget-${option.value}`}
+                    >
+                      <div className="text-2xl mb-1">{option.icon}</div>
+                      <div className="font-medium text-sm">{option.label}</div>
+                      <div className="text-xs text-gray-500">{option.description}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Hotel className="w-5 h-5 text-blue-600" />
+                  Accommodation Preference
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {accommodationOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && setFormData({ ...formData, accommodationStyle: option.value })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.accommodationStyle === option.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`card-accommodation-${option.value}`}
+                    >
+                      <div className="text-2xl mb-1">{option.icon}</div>
+                      <div className="font-medium text-sm">{option.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <UtensilsCrossed className="w-5 h-5 text-blue-600" />
+                  Dining Preference
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {diningOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && setFormData({ ...formData, diningPreference: option.value })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.diningPreference === option.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`card-dining-${option.value}`}
+                    >
+                      <div className="text-2xl mb-1">{option.icon}</div>
+                      <div className="font-medium text-sm">{option.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-blue-600" />
+                  Activity Interests
+                </CardTitle>
+                <CardDescription>Select all that interest you</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {activityOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && handleActivityToggle(option.value)}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.activityInterests.includes(option.value)
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`checkbox-activity-${option.value}`}
+                    >
+                      <div className="text-2xl mb-1">{option.icon}</div>
+                      <div className="font-medium text-sm">{option.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Heart className="h-5 w-5 mr-2 text-red-400" />
-                    Travel Stats
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Calendar className="w-5 h-5 text-blue-600" />
+                    Travel Pace
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="text-slate-300">
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span>Countries Visited:</span>
-                      <span className="font-semibold">0</span>
+                <CardContent className="space-y-2">
+                  {paceOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && setFormData({ ...formData, travelPace: option.value })}
+                      className={`p-3 rounded-lg border-2 transition-all ${
+                        formData.travelPace === option.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`option-pace-${option.value}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">{option.icon}</span>
+                        <div>
+                          <div className="font-medium text-sm">{option.label}</div>
+                          <div className="text-xs text-gray-500">{option.description}</div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex justify-between">
-                      <span>Cities Explored:</span>
-                      <span className="font-semibold">0</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Trips Planned:</span>
-                      <span className="font-semibold">0</span>
-                    </div>
-                  </div>
+                  ))}
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-900/50 border-slate-700">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <MapPin className="h-5 w-5 mr-2 text-blue-400" />
-                    Recent Activity
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Compass className="w-5 h-5 text-blue-600" />
+                    Planning Style
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="text-slate-300">
-                  <p className="text-sm">No recent travel activity yet.</p>
-                  <p className="text-xs text-slate-500 mt-2">
-                    Start exploring destinations to see your activity here.
-                  </p>
+                <CardContent className="space-y-2">
+                  {planningOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && setFormData({ ...formData, planningStyle: option.value })}
+                      className={`p-3 rounded-lg border-2 transition-all ${
+                        formData.planningStyle === option.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`option-planning-${option.value}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">{option.icon}</span>
+                        <div>
+                          <div className="font-medium text-sm">{option.label}</div>
+                          <div className="text-xs text-gray-500">{option.description}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Users className="w-5 h-5 text-blue-600" />
+                    Travel With
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {groupOptions.map((option) => (
+                    <div
+                      key={option.value}
+                      onClick={() => isEditing && setFormData({ ...formData, groupPreference: option.value })}
+                      className={`p-3 rounded-lg border-2 transition-all ${
+                        formData.groupPreference === option.value
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-blue-300" : ""}`}
+                      data-testid={`option-group-${option.value}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">{option.icon}</span>
+                        <div className="font-medium text-sm">{option.label}</div>
+                      </div>
+                    </div>
+                  ))}
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-
-          <TabsContent value="settings" className="space-y-6">
-            <Card className="bg-slate-900/50 border-slate-700">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-white">Profile Information</CardTitle>
-                  <CardDescription className="text-slate-400">
-                    Update your personal information and preferences
-                  </CardDescription>
-                </div>
-                <Button
-                  onClick={() => setIsEditing(!isEditing)}
-                  variant="outline"
-                  className="border-slate-600 text-slate-300"
-                >
-                  <Edit className="h-4 w-4 mr-2" />
-                  {isEditing ? 'Cancel' : 'Edit'}
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-slate-300">First Name</Label>
-                    <Input
-                      value={getFirstName()}
-                      disabled={!isEditing}
-                      className="bg-slate-800/50 border-slate-600 text-white"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-slate-300">Last Name</Label>
-                    <Input
-                      value={getLastName()}
-                      disabled={!isEditing}
-                      className="bg-slate-800/50 border-slate-600 text-white"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-slate-300">Email</Label>
-                  <Input
-                    value={user.email || ''}
-                    disabled
-                    className="bg-slate-800/50 border-slate-600 text-white"
-                  />
-                </div>
-                {isEditing && (
-                  <Button onClick={handleSaveProfile} className="bg-blue-600 hover:bg-blue-700">
-                    <Save className="h-4 w-4 mr-2" />
-                    Save Changes
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="travel" className="space-y-6">
-            <Card className="bg-slate-900/50 border-slate-700">
-              <CardHeader>
-                <CardTitle className="text-white">Travel Preferences</CardTitle>
-                <CardDescription className="text-slate-400">
-                  Set your preferences for a personalized experience
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-slate-300">Preferred Currency</Label>
-                    <Select defaultValue="USD">
-                      <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="USD">USD - US Dollar</SelectItem>
-                        <SelectItem value="EUR">EUR - Euro</SelectItem>
-                        <SelectItem value="GBP">GBP - British Pound</SelectItem>
-                        <SelectItem value="JPY">JPY - Japanese Yen</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label className="text-slate-300">Language</Label>
-                    <Select defaultValue="English">
-                      <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="English">English</SelectItem>
-                        <SelectItem value="Spanish">Spanish</SelectItem>
-                        <SelectItem value="French">French</SelectItem>
-                        <SelectItem value="German">German</SelectItem>
-                        <SelectItem value="Japanese">Japanese</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <Button className="bg-blue-600 hover:bg-blue-700">
-                  <Save className="h-4 w-4 mr-2" />
-                  Save Preferences
-                </Button>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
       </div>
     </div>
   );
