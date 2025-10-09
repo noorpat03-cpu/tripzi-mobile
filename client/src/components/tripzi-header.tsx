@@ -20,7 +20,7 @@ export const navLinks = [
 
 export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, signOut } = useAuth();
 
   const getUserInitials = (name: string | null) => {
     if (!name) return "U";
@@ -98,6 +98,31 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
                   </div>
                 </Link>
               ))}
+              
+              {/* Auth Options */}
+              {isAuthenticated ? (
+                <div
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    signOut();
+                  }}
+                  className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:text-red-600 transition-all cursor-pointer flex items-center gap-3 group"
+                  data-testid="button-sign-out"
+                >
+                  <span className="text-xl group-hover:scale-110 transition-transform">🚪</span>
+                  <span className="font-medium">Sign Out</span>
+                </div>
+              ) : (
+                <Link
+                  href="/auth"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:text-blue-600 transition-all cursor-pointer flex items-center gap-3 group">
+                    <span className="text-xl group-hover:scale-110 transition-transform">🔐</span>
+                    <span className="font-medium">Sign In</span>
+                  </div>
+                </Link>
+              )}
             </div>
           </nav>
         )}

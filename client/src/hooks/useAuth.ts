@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
+import { onAuthStateChanged, signOut as firebaseSignOut, User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export function useAuth() {
@@ -37,9 +37,23 @@ export function useAuth() {
     };
   }, []);
 
+  const signOut = async () => {
+    try {
+      console.log('🚪 Signing out user...');
+      await firebaseSignOut(auth);
+      console.log('✅ User signed out successfully');
+      // Redirect to home page after sign out
+      window.location.href = '/';
+    } catch (error) {
+      console.error('❌ Error signing out:', error);
+      throw error;
+    }
+  };
+
   return {
     user,
     isLoading,
     isAuthenticated: !!user,
+    signOut,
   };
 }
