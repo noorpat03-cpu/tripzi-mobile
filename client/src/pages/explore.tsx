@@ -18,7 +18,8 @@ import {
   X,
   MapPin,
   ChevronRight,
-  Check
+  Check,
+  Loader2
 } from "lucide-react";
 import { format } from "date-fns";
 import type { City } from "@shared/schema";
@@ -327,14 +328,39 @@ export default function Explore() {
               </p>
             </div>
 
-            {poiImages.length === 0 ? (
+            {destinationPOIs === undefined ? (
+              <div className="space-y-4">
+                <div className="text-center py-8">
+                  <Loader2 className="h-10 w-10 text-sky-500 mx-auto mb-3 animate-spin" />
+                  <p className="text-gray-600 dark:text-gray-300 font-medium">
+                    Finding beautiful photos from {selectedCity.name}...
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                    This may take a few seconds
+                  </p>
+                </div>
+                
+                {/* Skeleton loading cards */}
+                <div className="grid grid-cols-2 gap-4">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div
+                      key={i}
+                      className="relative rounded-2xl overflow-hidden bg-gray-200 dark:bg-slate-700 animate-pulse"
+                      style={{ height: '320px' }}
+                    >
+                      <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-gray-300 dark:from-slate-600 to-transparent">
+                        <div className="h-4 bg-gray-300 dark:bg-slate-600 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-300 dark:bg-slate-600 rounded w-1/2"></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : poiImages.length === 0 ? (
               <div className="text-center py-12">
                 <ImageIcon className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                 <p className="text-gray-500">
-                  {destinationPOIs === undefined 
-                    ? `Loading landmark images from ${selectedCity.name}...`
-                    : `No landmark images found for ${selectedCity.name}`
-                  }
+                  No landmark images found for {selectedCity.name}
                 </p>
               </div>
             ) : (
