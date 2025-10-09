@@ -607,14 +607,29 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     let welcomeMessage: Message;
 
     if (isAuthenticated && user) {
-      // Authenticated user - personalized greeting
+      // Fetch user's trips for personalized greeting
+      let tripContext = '';
+      try {
+        const response = await fetch('/api/itineraries');
+        if (response.ok) {
+          const trips = await response.json();
+          if (trips && trips.length > 0) {
+            const recentTrip = trips[0];
+            tripContext = ` I see you have a trip to ${recentTrip.cityName} planned - exciting!`;
+          }
+        }
+      } catch (error) {
+        console.log('Could not fetch trips for greeting:', error);
+      }
+
+      // Authenticated user - personalized greeting with trip awareness
       welcomeMessage = {
         role: 'assistant',
-        content: `Hey there, ${firstName}! I'm your travel companion and I'm excited to help you explore!
+        content: `Hey there, ${firstName}! I'm your travel companion and I'm excited to help you explore!${tripContext}
 
 I'm here to chat about travel, share recommendations, and help you discover amazing places. Whether you're looking for restaurants, attractions, or just want to know what's happening around you - I've got you covered!
 
-What's on your travel mind today? Where are you headed or what would you like to explore?`,
+What's on your travel mind today?`,
         timestamp: new Date()
       };
     } else if (guestName) {

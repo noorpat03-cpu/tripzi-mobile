@@ -15,7 +15,8 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
@@ -1311,7 +1312,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('🗣️ USER MESSAGE RECEIVED:', req.body.message);
       console.log('📱 User Agent:', req.headers['user-agent']?.substring(0, 100));
 
-      // Check authentication for feature gating
+      // Fetch user's trip history for personalization
+      let tripHistory: Array<{
+        id: number;
+        name: string;
+        cityName: string;
+        startDate: string;
+        endDate: string;
+      }> = [];
       if (req.isAuthenticated && req.isAuthenticated()) {
         const userId = (req.user as AuthenticatedUser)?.claims?.sub;
         const canUseAI = await subscriptionService.canUseAIMessage(userId);
@@ -1323,9 +1331,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
             upgradeRequired: true
           });
         }
+
+        // Fetch user's trips for context-aware AI
+        try {
+          const userTrips = await db
+            .select({
+              id: itineraries.id,
+              name: itineraries.title,
+              cityName: sql<string>`(SELECT name FROM cities WHERE cities.id = ${itineraries.cityId})`.as('cityName'),
+              startDate: itineraries.startDate,
+              endDate: itineraries.endDate
+            })
+            .from(itineraries)
+            .where(eq(itineraries.userId, userId))
+            .orderBy(desc(itineraries.startDate))
+            .limit(5);
+          
+          tripHistory = userTrips;
+        } catch (err) {
+          console.error('Error fetching trip history for AI:', err);
+        }
       }
 
-      const response = await deepSeekTravelGuru.chat(req.body);
+      // Enhance request with trip history
+      const enhancedRequest = {
+        ...req.body,
+        context: {
+          ...req.body.context,
+          tripHistory
+        }
+      };
+
+      const response = await deepSeekTravelGuru.chat(enhancedRequest);
       res.json(response);
     } catch (error) {
       console.error('Travel guru chat error:', error);

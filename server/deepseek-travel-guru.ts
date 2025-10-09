@@ -135,17 +135,31 @@ class DeepSeekTravelGuru {
 
   private generateContextualSuggestions(context: any, response: string): string[] {
     const suggestions = [];
+    const tripHistory = context?.tripHistory || [];
     
+    // Personalized suggestions based on trip history
+    if (tripHistory.length > 0) {
+      const recentTrip = tripHistory[0];
+      suggestions.push(`Tell me more about ${recentTrip.cityName}`);
+      suggestions.push(`What should I pack for ${recentTrip.cityName}?`);
+      if (tripHistory.length > 1) {
+        const previousTrip = tripHistory[1];
+        suggestions.push(`Compare ${recentTrip.cityName} to ${previousTrip.cityName}`);
+      }
+    }
+    
+    // Location-based suggestions
     if (context?.location) {
       suggestions.push(`What's the weather like in ${context.location.city}?`);
       suggestions.push(`Find restaurants near me in ${context.location.city}`);
       suggestions.push(`What are the top attractions in ${context.location.city}?`);
-    } else {
+    } else if (suggestions.length < 3) {
       suggestions.push("What destinations should I explore?");
       suggestions.push("Help me plan a trip");
       suggestions.push("Find restaurants in a specific city");
     }
     
+    // Response-based suggestions
     if (response.includes('restaurant') || response.includes('food')) {
       suggestions.push("What type of cuisine should I try?");
       suggestions.push("Show me highly rated restaurants");
@@ -164,6 +178,8 @@ class DeepSeekTravelGuru {
     const userProfile = context?.userProfile;
     const guestName = context?.guestName;
     const currentPage = context?.currentPage;
+    const tripHistory = context?.tripHistory || [];
+    const recentTrips = tripHistory.slice(0, 3); // Last 3 trips
 
     // Debug logging
     console.log('🔍 Name Detection Debug:', { 
@@ -180,6 +196,16 @@ class DeepSeekTravelGuru {
                      'friend';
     const userLanguage = context?.userPreferences?.language || context?.detectedLanguage || 'English';
     const userCurrency = context?.userPreferences?.currency || 'USD';
+    
+    // Build personalized trip context
+    let tripContext = '';
+    if (recentTrips.length > 0) {
+      tripContext = '\n\nUSER\'S RECENT TRIPS (be naturally aware of these):';
+      recentTrips.forEach((trip: any) => {
+        tripContext += `\n- ${trip.name} (${trip.cityName}, ${trip.startDate} to ${trip.endDate})`;
+      });
+      tripContext += '\n\nUSE THIS INTELLIGENTLY: Reference their past trips naturally when relevant. For example:\n- "I remember you were in Dubai! How was that trip?"\n- "Based on your Seattle trip, you might also enjoy Portland..."\n- "Since you loved Dubai, I think you\'d be interested in..."\n\nBe conversational and smart about it - don\'t force trip references, but use them when they add value!';
+    }
     
     return `You are an intelligent AI assistant for Purvice, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.
 
@@ -216,7 +242,7 @@ USER CONTEXT:
 ${guestName ? `- Guest name: ${guestName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${tripContext}
 
 PERSONALITY TRAITS:
 - Enthusiastic about travel and discovery
