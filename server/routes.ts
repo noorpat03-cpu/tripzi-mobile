@@ -352,7 +352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create city from Google Places autocomplete result
+  // Create city from OSM/Nominatim (FREE, no API key needed)
   app.post("/api/cities/create-from-google", async (req, res) => {
     try {
       const { placeId } = req.body;
@@ -361,13 +361,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "placeId is required" });
       }
 
-      // Get city details from Google Places FIRST
-      const { GooglePlacesService } = await import("./services/google-places-service");
-      const placesService = new GooglePlacesService();
-      const cityDetails = await placesService.getCityDetails(placeId);
+      let cityDetails: any = null;
+
+      // Check if this is an OSM placeId from Nominatim (FREE)
+      if (placeId.startsWith('osm:')) {
+        // Format: osm:{type}:{id} (e.g., osm:node:123456)
+        const parts = placeId.split(':');
+        const osmType = parts[1]; // node, way, relation
+        const osmId = parts[2];
+        
+        // Map OSM type to Nominatim format
+        const osmTypePrefix = osmType === 'node' ? 'N' : osmType === 'way' ? 'W' : 'R';
+        
+        console.log(`[DynamicCity] Using FREE Nominatim for OSM ${osmType}:${osmId}`);
+        
+        // Get details from Nominatim (completely free)
+        const nominatimUrl = `https://nominatim.openstreetmap.org/lookup?osm_ids=${osmTypePrefix}${osmId}&format=json&addressdetails=1`;
+        const nominatimResponse = await fetch(nominatimUrl, {
+          headers: {
+            'User-Agent': 'Tripzi-Travel-App/1.0'
+          }
+        });
+        const nominatimData = await nominatimResponse.json();
+        
+        if (nominatimData && nominatimData.length > 0) {
+          const place = nominatimData[0];
+          const cityName = place.address?.city || 
+                          place.address?.town || 
+                          place.address?.village ||
+                          place.name ||
+                          place.display_name.split(',')[0].trim();
+          
+          cityDetails = {
+            name: cityName,
+            country: place.address?.country || 'Unknown',
+            countryCode: place.address?.country_code?.toUpperCase() || 'XX',
+            latitude: parseFloat(place.lat),
+            longitude: parseFloat(place.lon)
+          };
+          console.log(`[DynamicCity] ✅ Nominatim (FREE) returned: ${cityDetails.name}, ${cityDetails.country}`);
+        }
+      }
 
       if (!cityDetails) {
-        return res.status(502).json({ message: "Failed to fetch city details from Google Places" });
+        return res.status(502).json({ message: "Failed to fetch city details from free providers" });
       }
 
       // Check if city already exists using authoritative Google data
@@ -1912,7 +1949,7 @@ The Tripzi Team
     }
   });
 
-  // Dynamic city search with database + Google Places Autocomplete
+  // FREE city search: Database + Nominatim (OpenStreetMap) - NO COST
   app.get("/api/search/cities", async (req, res) => {
     try {
       const q = req.query.q as string;
@@ -1922,7 +1959,7 @@ The Tripzi Team
       const { cities } = await import("../shared/schema");
       const { like, or, sql } = await import("drizzle-orm");
       
-      // Step 1: Search database first for existing cities
+      // Step 1: Search database first for existing cities (FASTEST, FREE)
       const query = q.toLowerCase();
       const dbCities = await db
         .select({
@@ -1944,70 +1981,52 @@ The Tripzi Team
         )
         .limit(8);
       
-      // Step 2: If we have enough DB results, return them
-      if (dbCities.length >= 5) {
-        return res.json(dbCities.map(city => ({
-          id: city.id,
-          name: city.name,
-          country: city.country,
-          countryCode: city.countryCode,
-          latitude: city.latitude,
-          longitude: city.longitude,
-          imageUrl: city.imageUrl,
-          source: 'database',
-          inDatabase: true
-        })));
+      // Step 2: Use Nominatim (OpenStreetMap) for worldwide coverage - COMPLETELY FREE
+      let externalCities: any[] = [];
+      try {
+        // Nominatim search for cities/towns
+        const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=10&addressdetails=1&featuretype=city`;
+        const nominatimResponse = await fetch(nominatimUrl, {
+          headers: {
+            'User-Agent': 'Tripzi-Travel-App/1.0'
+          }
+        });
+        const nominatimData = await nominatimResponse.json();
+        
+        // Convert Nominatim results to our format
+        externalCities = nominatimData
+          .filter((place: any) => 
+            place.type === 'city' || 
+            place.type === 'town' || 
+            place.type === 'administrative' ||
+            place.class === 'place'
+          )
+          .map((place: any) => {
+            const cityName = place.address?.city || 
+                           place.address?.town || 
+                           place.address?.village ||
+                           place.name ||
+                           place.display_name.split(',')[0].trim();
+            
+            return {
+              name: cityName,
+              description: place.display_name,
+              country: place.address?.country || 'Unknown',
+              countryCode: place.address?.country_code?.toUpperCase() || 'XX',
+              placeId: `osm:${place.osm_type}:${place.osm_id}`,
+              latitude: parseFloat(place.lat),
+              longitude: parseFloat(place.lon)
+            };
+          });
+        
+        console.log(`[CitySearch] ✅ Nominatim (FREE) returned ${externalCities.length} cities for "${q}"`);
+      } catch (nominatimError) {
+        console.error('[CitySearch] Nominatim error:', nominatimError);
       }
       
-      // Step 3: Use Google Places Autocomplete for additional results
-      try {
-        const { GooglePlacesService } = await import("./services/google-places-service");
-        const placesService = new GooglePlacesService();
-        const googleCities = await placesService.autocompleteCities(q);
-        
-        // Combine database cities and Google Places suggestions
-        const combinedResults = [
-          ...dbCities.map(city => ({
-            id: city.id,
-            name: city.name,
-            description: `${city.name}, ${city.country}`,
-            country: city.country,
-            countryCode: city.countryCode,
-            latitude: city.latitude,
-            longitude: city.longitude,
-            imageUrl: city.imageUrl,
-            source: 'database',
-            inDatabase: true,
-            placeId: null
-          })),
-          ...googleCities.map(city => ({
-            id: null,
-            name: city.name,
-            description: city.description,
-            country: city.country,
-            countryCode: city.countryCode,
-            latitude: null,
-            longitude: null,
-            imageUrl: null,
-            source: 'google_places',
-            inDatabase: false,
-            placeId: city.placeId
-          }))
-        ];
-        
-        // Remove duplicates (prefer database entries)
-        const uniqueResults = combinedResults.filter((city, index, self) => 
-          index === self.findIndex(c => 
-            c.name.toLowerCase() === city.name.toLowerCase() && 
-            c.country.toLowerCase() === city.country.toLowerCase()
-          )
-        );
-        
-        res.json(uniqueResults.slice(0, 10));
-      } catch (googleError) {
-        console.error('[CitySearch] Google Places error, returning database results only:', googleError);
-        // Fallback to database results only if Google Places fails
-        res.json(dbCities.map(city => ({
+      // Combine database cities and Nominatim suggestions
+      const combinedResults = [
+        ...dbCities.map(city => ({
           id: city.id,
           name: city.name,
           description: `${city.name}, ${city.country}`,
@@ -2019,8 +2038,31 @@ The Tripzi Team
           source: 'database',
           inDatabase: true,
           placeId: null
-        })));
-      }
+        })),
+        ...externalCities.map(city => ({
+          id: null,
+          name: city.name,
+          description: city.description,
+          country: city.country,
+          countryCode: city.countryCode,
+          latitude: city.latitude,
+          longitude: city.longitude,
+          imageUrl: null,
+          source: 'nominatim_free',
+          inDatabase: false,
+          placeId: city.placeId
+        }))
+      ];
+      
+      // Remove duplicates (prefer database entries)
+      const uniqueResults = combinedResults.filter((city, index, self) => 
+        index === self.findIndex(c => 
+          c.name.toLowerCase() === city.name.toLowerCase() && 
+          c.country.toLowerCase() === city.country.toLowerCase()
+        )
+      );
+      
+      res.json(uniqueResults.slice(0, 10));
     } catch (error) {
       console.error('[CitySearch] Error:', error);
       res.status(500).json({ message: "City search failed" });
