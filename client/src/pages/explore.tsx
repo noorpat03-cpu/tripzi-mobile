@@ -71,13 +71,13 @@ export default function Explore() {
   });
 
   // Fetch POI images from the selected city (destinations only, matching Tripsy)
-  const { data: destinationPOIs = [] } = useQuery<POIImage[]>({
+  const { data: destinationPOIs, isLoading: isLoadingPOIs } = useQuery<POIImage[]>({
     queryKey: [`/api/destinations/${selectedCity?.id}`],
     enabled: currentStep === 'image' && !!selectedCity && !!selectedCity.id,
   });
 
   // Only use destination POI images (major landmarks/attractions)
-  const poiImages = destinationPOIs.map((poi, index) => ({ 
+  const poiImages = (destinationPOIs || []).map((poi, index) => ({ 
     ...poi, 
     uniqueKey: poi.id ? `dest-${poi.id}` : `dest-${index}` 
   }));
@@ -328,7 +328,7 @@ export default function Explore() {
               </p>
             </div>
 
-            {destinationPOIs === undefined ? (
+            {isLoadingPOIs ? (
               <div className="space-y-4">
                 <div className="text-center py-8">
                   <Loader2 className="h-10 w-10 text-sky-500 mx-auto mb-3 animate-spin" />
