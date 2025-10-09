@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TripziLogo } from "@/components/tripzi-logo";
 import { Link } from "wouter";
-import { MessageSquare, Menu, X } from "lucide-react";
+import { MessageSquare, Menu, X, User } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 interface TripziHeaderProps {
   onAIAssistantClick?: () => void;
@@ -18,6 +20,16 @@ export const navLinks = [
 
 export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, isAuthenticated } = useAuth();
+
+  const getUserInitials = (name: string | null) => {
+    if (!name) return "U";
+    const names = name.split(" ");
+    if (names.length >= 2) {
+      return `${names[0][0]}${names[1][0]}`.toUpperCase();
+    }
+    return name[0].toUpperCase();
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
@@ -28,6 +40,21 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
           </Link>
           
           <div className="flex items-center gap-4">
+            {/* User Avatar & Name - Shows when logged in */}
+            {isAuthenticated && user && (
+              <div className="flex items-center gap-2 mr-2" data-testid="user-info">
+                <Avatar className="h-9 w-9">
+                  <AvatarImage src={user.photoURL || undefined} alt={user.displayName || "User"} />
+                  <AvatarFallback className="bg-gradient-to-br from-sky-400 to-blue-600 text-white text-sm">
+                    {getUserInitials(user.displayName)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="hidden sm:inline text-sm font-medium text-gray-700" data-testid="user-name">
+                  {user.displayName || user.email?.split('@')[0] || "User"}
+                </span>
+              </div>
+            )}
+
             {/* AI Assistant Button */}
             {onAIAssistantClick && (
               <Button

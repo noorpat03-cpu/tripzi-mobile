@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
-import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User } from "lucide-react";
+import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2 } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 import TravelStatsDashboard from "@/components/travel-stats-dashboard";
 import { TripziHeader } from "@/components/tripzi-header";
@@ -540,6 +540,29 @@ export default function ItineraryPage() {
     },
   });
 
+  // Delete trip mutation
+  const deleteTripMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/trips/${id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete trip');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/travel'] });
+      toast({ 
+        title: "Success",
+        description: "Trip deleted successfully!" 
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error",
+        description: "Failed to delete trip",
+        variant: "destructive" 
+      });
+    },
+  });
+
   // Import bookings mutation
   const importBookingsMutation = useMutation({
     mutationFn: async (data: { content: string; importType: string; tripName?: string }) => {
@@ -830,51 +853,52 @@ export default function ItineraryPage() {
                 };
 
                 return (
-                  <Link key={trip.id} href={`/trips/${trip.id}`} data-testid={`link-trip-${trip.id}`}>
-                    <Card 
-                      className="group overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
-                      data-testid={`card-trip-${trip.id}`}
-                    >
-                      <div className="relative h-48 overflow-hidden">
-                        {trip.imageUrl ? (
-                          <>
-                            <img 
-                              src={trip.imageUrl} 
-                              alt={trip.name}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                          </>
-                        ) : (
-                          <>
-                            <div className="w-full h-full bg-gradient-to-br from-sky-400 to-blue-600" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                          </>
-                        )}
-                        
-                        <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                          <h3 className="text-xl font-bold mb-1" data-testid={`text-trip-name-${trip.id}`}>
-                            {trip.name}
-                          </h3>
-                          {trip.cityName && (
-                            <div className="flex items-center gap-1 text-sm opacity-90">
-                              <MapPin className="h-3 w-3" />
-                              <span data-testid={`text-trip-city-${trip.id}`}>{trip.cityName}</span>
-                            </div>
+                  <div key={trip.id} className="relative group">
+                    <Link href={`/trips/${trip.id}`} data-testid={`link-trip-${trip.id}`}>
+                      <Card 
+                        className="overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                        data-testid={`card-trip-${trip.id}`}
+                      >
+                        <div className="relative h-48 overflow-hidden">
+                          {trip.imageUrl ? (
+                            <>
+                              <img 
+                                src={trip.imageUrl} 
+                                alt={trip.name}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                            </>
+                          ) : (
+                            <>
+                              <div className="w-full h-full bg-gradient-to-br from-sky-400 to-blue-600" />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                            </>
                           )}
-                        </div>
+                          
+                          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                            <h3 className="text-xl font-bold mb-1" data-testid={`text-trip-name-${trip.id}`}>
+                              {trip.name}
+                            </h3>
+                            {trip.cityName && (
+                              <div className="flex items-center gap-1 text-sm opacity-90">
+                                <MapPin className="h-3 w-3" />
+                                <span data-testid={`text-trip-city-${trip.id}`}>{trip.cityName}</span>
+                              </div>
+                            )}
+                          </div>
 
-                        {/* Date badge */}
-                        <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${
-                          tripStart > today 
-                            ? 'bg-blue-500/90 text-white' 
-                            : tripEnd < today
-                            ? 'bg-gray-500/90 text-white'
-                            : 'bg-green-500/90 text-white'
-                        }`} data-testid={`badge-trip-status-${trip.id}`}>
-                          {dateLabel}
+                          {/* Date badge */}
+                          <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${
+                            tripStart > today 
+                              ? 'bg-blue-500/90 text-white' 
+                              : tripEnd < today
+                              ? 'bg-gray-500/90 text-white'
+                              : 'bg-green-500/90 text-white'
+                          }`} data-testid={`badge-trip-status-${trip.id}`}>
+                            {dateLabel}
+                          </div>
                         </div>
-                      </div>
 
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -893,6 +917,23 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
+                    {/* Delete button - appears on hover */}
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (confirm(`Are you sure you want to delete "${trip.name}"?`)) {
+                          deleteTripMutation.mutate(trip.id);
+                        }
+                      }}
+                      data-testid={`button-delete-trip-${trip.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 );
               })}
             </div>
