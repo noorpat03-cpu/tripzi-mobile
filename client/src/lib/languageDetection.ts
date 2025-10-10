@@ -135,8 +135,8 @@ export function detectExplicitLanguageRequest(text: string): string | null {
     'ko-KR': ['speak in korean', 'speak korean', 'talk in korean', 'talk to me in korean', 'say something in korean', 'switch to korean', '한국어로 말해', 'use korean'],
     'zh-CN': ['speak in chinese', 'speak chinese', 'talk in chinese', 'talk to me in chinese', 'say something in chinese', 'switch to chinese', '说中文', 'use chinese'],
     'ar-SA': ['speak in arabic', 'speak arabic', 'talk in arabic', 'talk to me in arabic', 'say something in arabic', 'switch to arabic', 'تحدث بالعربية', 'use arabic'],
-    'hi-IN': ['speak in hindi', 'speak hindi', 'talk in hindi', 'talk to me in hindi', 'say something in hindi', 'switch to hindi', 'हिंदी में बोलो', 'use hindi'],
-    'ur-PK': ['speak in urdu', 'speak urdu', 'talk in urdu', 'talk to me in urdu', 'say something in urdu', 'switch to urdu', 'اردو میں بولو', 'use urdu'],
+    'hi-IN': ['speak in hindi', 'speak hindi', 'talk in hindi', 'talk to me in hindi', 'say something in hindi', 'say it in hindi', 'switch to hindi', 'हिंदी में बोलो', 'use hindi'],
+    'ur-PK': ['speak in urdu', 'speak urdu', 'talk in urdu', 'talk to me in urdu', 'say something in urdu', 'say it in urdu', 'switch to urdu', 'اردو میں بولو', 'use urdu'],
     'ru-RU': ['speak in russian', 'speak russian', 'talk in russian', 'talk to me in russian', 'say something in russian', 'switch to russian', 'говори по-русски', 'use russian'],
     'en-US': ['speak in english', 'speak english', 'talk in english', 'talk to me in english', 'say something in english', 'switch to english', 'habla en inglés', 'use english', 'back to english']
   };
