@@ -1942,6 +1942,42 @@ What can I help you explore today?`,
               {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
             </Button>
 
+            {/* Voice Selector */}
+            <Select
+              value={voicePreference}
+              onValueChange={(value: 'elevenlabs' | 'browser') => {
+                console.log('🎙️ Voice selector changed to:', value);
+                setVoicePreference(value);
+                localStorage.setItem('aiCompanionVoicePreference', value);
+                
+                // Show confirmation toast
+                const voiceName = value === 'elevenlabs' ? 'Rachel (ElevenLabs)' : 'System Voice';
+                toast({
+                  title: "Voice Changed",
+                  description: `Switched to ${voiceName}`,
+                });
+                
+                // Unlock audio for mobile if switching to Rachel
+                if (value === 'elevenlabs' && mobileRestrictions.requiresInteraction && !audioUnlocked) {
+                  const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+                  silentAudio.play().then(() => {
+                    setAudioUnlocked(true);
+                    setShowAudioUnlockButton(false);
+                    sessionStorage.setItem('audioUnlocked', 'true');
+                  }).catch(() => {});
+                  setAudioUnlocked(true);
+                }
+              }}
+            >
+              <SelectTrigger className="h-7 w-[110px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="elevenlabs">🎙️ Rachel</SelectItem>
+                <SelectItem value="browser">🔊 System</SelectItem>
+              </SelectContent>
+            </Select>
+
             <Button
               size="sm"
               variant="outline"
@@ -2337,6 +2373,42 @@ What can I help you explore today?`,
             >
               {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
             </Button>
+
+            {/* Voice Selector - Floating UI */}
+            <Select
+              value={voicePreference}
+              onValueChange={(value: 'elevenlabs' | 'browser') => {
+                console.log('🎙️ Voice selector changed to:', value);
+                setVoicePreference(value);
+                localStorage.setItem('aiCompanionVoicePreference', value);
+                
+                // Show confirmation toast
+                const voiceName = value === 'elevenlabs' ? 'Rachel (ElevenLabs)' : 'System Voice';
+                toast({
+                  title: "Voice Changed",
+                  description: `Switched to ${voiceName}`,
+                });
+                
+                // Unlock audio for mobile if switching to Rachel
+                if (value === 'elevenlabs' && mobileRestrictions.requiresInteraction && !audioUnlocked) {
+                  const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+                  silentAudio.play().then(() => {
+                    setAudioUnlocked(true);
+                    setShowAudioUnlockButton(false);
+                    sessionStorage.setItem('audioUnlocked', 'true');
+                  }).catch(() => {});
+                  setAudioUnlocked(true);
+                }
+              }}
+            >
+              <SelectTrigger className="h-7 w-[110px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="elevenlabs">🎙️ Rachel</SelectItem>
+                <SelectItem value="browser">🔊 System</SelectItem>
+              </SelectContent>
+            </Select>
 
             <Button
               size="sm"
