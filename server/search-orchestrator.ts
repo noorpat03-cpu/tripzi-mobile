@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ticketmasterAPI, TicketmasterEvent } from './ticketmaster-api';
 
 interface SearchResult {
   title: string;
@@ -114,10 +115,6 @@ export class SearchOrchestrator {
   async search(request: SearchRequest): Promise<SearchResponse> {
     console.log('🔍 Search Orchestrator Request:', request);
 
-    if (!this.braveApiKey) {
-      throw new Error('BRAVE_SEARCH_API_KEY is not configured');
-    }
-
     // Check cache first
     const cacheKey = this.getCacheKey(request);
     const cachedResult = this.getCachedResult(cacheKey);
@@ -139,96 +136,172 @@ export class SearchOrchestrator {
     
     // Check if query mentions "today", "tonight", "this weekend"
     const lowerQuery = request.query.toLowerCase();
+    let startDateTime: string | undefined;
+    let endDateTime: string | undefined;
+
     if (lowerQuery.includes('today') || lowerQuery.includes('tonight')) {
       searchQuery = `${searchQuery} ${today}`;
+      // Set Ticketmaster date range for today
+      const startOfDay = new Date(now);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(now);
+      endOfDay.setHours(23, 59, 59, 999);
+      startDateTime = startOfDay.toISOString();
+      endDateTime = endOfDay.toISOString();
     } else if (lowerQuery.includes('this weekend')) {
       searchQuery = `${searchQuery} weekend ${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+      // Set Ticketmaster date range for this weekend
+      const daysUntilSaturday = (6 - now.getDay() + 7) % 7;
+      const saturday = new Date(now);
+      saturday.setDate(now.getDate() + daysUntilSaturday);
+      saturday.setHours(0, 0, 0, 0);
+      const sunday = new Date(saturday);
+      sunday.setDate(saturday.getDate() + 1);
+      sunday.setHours(23, 59, 59, 999);
+      startDateTime = saturday.toISOString();
+      endDateTime = sunday.toISOString();
     } else if (request.dateRange?.start) {
       const startDate = new Date(request.dateRange.start);
       searchQuery = `${searchQuery} ${startDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+      startDateTime = request.dateRange.start;
+      endDateTime = request.dateRange.end;
     } else if (request.category === 'events' || request.category === 'concerts') {
       // For event queries without specific dates, include current month/year for relevance
       searchQuery = `${searchQuery} ${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
     }
 
     console.log('🔍 Original query:', request.query);
-    console.log('🌐 Optimized Brave Search Query:', searchQuery);
+    console.log('🌐 Optimized Search Query:', searchQuery);
+
+    // DUAL SEARCH STRATEGY: Run both Ticketmaster and Brave Search in parallel
+    const results: SearchResult[] = [];
 
     try {
-      const response = await axios.get(`${this.baseUrl}/web/search`, {
-        headers: {
-          'X-Subscription-Token': this.braveApiKey,
-          'Accept': 'application/json',
-          'Accept-Encoding': 'gzip'
-        },
-        params: {
-          q: searchQuery,
-          count: 20,
-          country: 'us',
-          search_lang: 'en',
-          safesearch: 'moderate',
-          // For time-sensitive queries like events, prefer recent results
-          freshness: request.category === 'events' || request.category === 'concerts' ? 'pm' : undefined,
-          text_decorations: true,
-          spellcheck: true
-        }
-      });
-
-      const data = response.data;
-      console.log('✅ Brave Search API Response:', {
-        resultsCount: data.web?.results?.length || 0,
-        hasNews: !!data.news,
-        hasLocations: !!data.locations
-      });
-
-      // Transform Brave Search results to our format
-      const results: SearchResult[] = [];
-
-      // Process web results
-      if (data.web?.results) {
-        for (const result of data.web.results.slice(0, 10)) {
-          results.push({
-            title: result.title || '',
-            url: result.url || '',
-            description: result.description || '',
-            date: result.page_age || result.age || undefined,
-            source: 'Brave Search - Web',
-            confidence: 0.8,
-            retrievedAt: new Date().toISOString()
+      // For event/concert queries, search Ticketmaster first (more accurate and real-time)
+      if (request.category === 'events' || request.category === 'concerts') {
+        try {
+          const ticketmasterResults = await ticketmasterAPI.searchEvents({
+            keyword: searchQuery,
+            city: request.city,
+            startDateTime,
+            endDateTime,
+            classificationName: 'music',
+            size: 10
           });
+
+          console.log(`🎫 Ticketmaster: ${ticketmasterResults.events.length} events found`);
+
+          // Convert Ticketmaster events to SearchResults
+          for (const event of ticketmasterResults.events) {
+            const venue = event._embedded?.venues?.[0];
+            const venueName = venue 
+              ? `${venue.name}, ${venue.city?.name || ''}`
+              : 'Venue TBA';
+            
+            const priceInfo = event.priceRanges?.[0]
+              ? `$${event.priceRanges[0].min}-$${event.priceRanges[0].max}`
+              : undefined;
+
+            const dateStr = event.dates.start.localDate;
+            const timeStr = event.dates.start.localTime;
+            const formattedDate = timeStr ? `${dateStr} at ${timeStr}` : dateStr;
+
+            results.push({
+              title: event.name,
+              url: event.url,
+              description: `${formattedDate} • ${venueName}${event.info ? ` • ${event.info}` : ''}`,
+              date: formattedDate,
+              venue: venueName,
+              price: priceInfo,
+              source: 'Ticketmaster',
+              confidence: 0.95, // High confidence for official event data
+              retrievedAt: new Date().toISOString()
+            });
+          }
+        } catch (tmError) {
+          console.error('⚠️ Ticketmaster search failed, continuing with Brave Search:', tmError);
         }
       }
 
-      // Process news results (often have event information)
-      if (data.news?.results) {
-        for (const result of data.news.results.slice(0, 5)) {
-          results.push({
-            title: result.title || '',
-            url: result.url || '',
-            description: result.description || '',
-            date: result.age || result.breaking ? 'Recent' : undefined,
-            source: 'Brave Search - News',
-            confidence: 0.9,
-            retrievedAt: new Date().toISOString()
+      // Run Brave Search (for broader context and articles)
+      if (this.braveApiKey) {
+        try {
+          const response = await axios.get(`${this.baseUrl}/web/search`, {
+            headers: {
+              'X-Subscription-Token': this.braveApiKey,
+              'Accept': 'application/json',
+              'Accept-Encoding': 'gzip'
+            },
+            params: {
+              q: searchQuery,
+              count: 20,
+              country: 'us',
+              search_lang: 'en',
+              safesearch: 'moderate',
+              // For time-sensitive queries like events, prefer recent results
+              freshness: request.category === 'events' || request.category === 'concerts' ? 'pm' : undefined,
+              text_decorations: true,
+              spellcheck: true
+            }
           });
+
+          const data = response.data;
+          console.log('✅ Brave Search API Response:', {
+            resultsCount: data.web?.results?.length || 0,
+            hasNews: !!data.news,
+            hasLocations: !!data.locations
+          });
+
+          // Process web results
+          if (data.web?.results) {
+            for (const result of data.web.results.slice(0, 10)) {
+              results.push({
+                title: result.title || '',
+                url: result.url || '',
+                description: result.description || '',
+                date: result.page_age || result.age || undefined,
+                source: 'Brave Search - Web',
+                confidence: 0.8,
+                retrievedAt: new Date().toISOString()
+              });
+            }
+          }
+
+          // Process news results (often have event information)
+          if (data.news?.results) {
+            for (const result of data.news.results.slice(0, 5)) {
+              results.push({
+                title: result.title || '',
+                url: result.url || '',
+                description: result.description || '',
+                date: result.age || result.breaking ? 'Recent' : undefined,
+                source: 'Brave Search - News',
+                confidence: 0.9,
+                retrievedAt: new Date().toISOString()
+              });
+            }
+          }
+
+          // Process location results (for local events/venues)
+          if (data.locations?.results) {
+            for (const result of data.locations.results.slice(0, 3)) {
+              results.push({
+                title: result.title || '',
+                url: result.url || '',
+                description: result.description || result.address || '',
+                venue: result.address,
+                source: 'Brave Search - Local',
+                confidence: 0.85,
+                retrievedAt: new Date().toISOString()
+              });
+            }
+          }
+        } catch (braveError: any) {
+          console.error('⚠️ Brave Search failed:', braveError.message);
         }
       }
 
-      // Process location results (for local events/venues)
-      if (data.locations?.results) {
-        for (const result of data.locations.results.slice(0, 3)) {
-          results.push({
-            title: result.title || '',
-            url: result.url || '',
-            description: result.description || result.address || '',
-            venue: result.address,
-            source: 'Brave Search - Local',
-            confidence: 0.85,
-            retrievedAt: new Date().toISOString()
-          });
-        }
-      }
-
+      // Prepare final response
       const searchResponse: SearchResponse = {
         results,
         totalResults: results.length,
@@ -236,13 +309,15 @@ export class SearchOrchestrator {
         cached: false
       };
 
+      console.log(`📊 Combined Results: ${results.length} total (Ticketmaster + Brave Search)`);
+
       // Cache the result
       this.setCachedResult(cacheKey, searchResponse);
 
       return searchResponse;
 
     } catch (error: any) {
-      console.error('❌ Brave Search API Error:', error.response?.data || error.message);
+      console.error('❌ Search Orchestrator Error:', error.message);
       
       // Return empty results instead of throwing
       return {
