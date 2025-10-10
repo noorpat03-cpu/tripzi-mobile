@@ -230,19 +230,26 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     
     // iOS Safari requires audio unlock - show modal on mobile/tablet only
     const isTablet = /iPad|Android.*tablet/i.test(navigator.userAgent);
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    
     if ((isMobile || isTablet) && speechSynthesisSupported) {
       // Check if already unlocked in this session
       const hasUnlocked = sessionStorage.getItem('audioUnlocked');
       console.log('🔊 Audio unlock check:', {
         isMobile,
         isTablet,
+        isSafari,
         hasUnlocked,
-        willShowUnlockButton: !hasUnlocked
+        willShowUnlockButton: !hasUnlocked,
+        userAgent: navigator.userAgent
       });
-      if (!hasUnlocked) {
-        console.log('⚠️ SHOWING AUDIO UNLOCK MODAL');
+      
+      // Safari needs audio unlock more aggressively
+      if (!hasUnlocked || (isSafari && hasUnlocked === 'skipped')) {
+        console.log('⚠️ SHOWING AUDIO UNLOCK MODAL (Safari detected or not unlocked)');
         setShowAudioUnlockButton(true);
-      } else {
+        setAudioUnlocked(false);
+      } else if (hasUnlocked === 'true') {
         console.log('✅ Audio already unlocked from sessionStorage');
         setAudioUnlocked(true);
       }
@@ -2401,7 +2408,7 @@ What can I help you explore today?`,
             )}
 
             {/* Enable Audio Button - show when using Rachel and audio not yet unlocked */}
-            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && !audioUnlocked && (
+            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && (!audioUnlocked || showAudioUnlockButton) && (
               <Button
                 size="sm"
                 variant="default"
@@ -2883,7 +2890,7 @@ What can I help you explore today?`,
             )}
 
             {/* Enable Audio Button - show when using Rachel and audio not yet unlocked */}
-            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && !audioUnlocked && (
+            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && (!audioUnlocked || showAudioUnlockButton) && (
               <Button
                 size="sm"
                 variant="default"
