@@ -183,6 +183,8 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const listeningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastTranscriptRef = useRef<string>('');
 
@@ -1264,10 +1266,14 @@ What can I help you explore today?`,
   // Try multiple audio playback approaches for maximum compatibility
   const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string) => {
     console.log('🎯 Attempting audio playback with multiple fallback methods...');
-    console.log('📱 Safari detection:', {
+    
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    console.log('📱 Browser detection:', {
       userAgent: navigator.userAgent,
-      isSafari: /^((?!chrome|android).)*safari/i.test(navigator.userAgent),
+      isSafari,
       audioUnlocked,
+      hasAudioContext: !!audioContextRef.current,
+      audioContextState: audioContextRef.current?.state,
       requiresInteraction: mobileRestrictions.requiresInteraction
     });
     
@@ -1280,6 +1286,58 @@ What can I help you explore today?`,
         description: "Tap 'Enable Audio' button to hear Rachel's voice"
       });
       return speakMessageFallback(originalText, detectedLanguage);
+    }
+    
+    // Safari-specific: Use Web Audio API for reliable playback
+    if (isSafari && audioContextRef.current) {
+      console.log('🍎 Using Web Audio API for Safari playback');
+      setIsSpeaking(true);
+      
+      try {
+        // Convert blob to array buffer
+        const arrayBuffer = await audioBlob.arrayBuffer();
+        console.log('✅ Blob converted to ArrayBuffer:', arrayBuffer.byteLength, 'bytes');
+        
+        // Decode audio data
+        const audioBuffer = await audioContextRef.current.decodeAudioData(arrayBuffer);
+        console.log('✅ Audio decoded:', audioBuffer.duration, 'seconds');
+        
+        // Stop any existing playback
+        if (audioSourceRef.current) {
+          try {
+            audioSourceRef.current.stop();
+          } catch (e) {
+            // Ignore if already stopped
+          }
+        }
+        
+        // Create and play audio source
+        const source = audioContextRef.current.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(audioContextRef.current.destination);
+        
+        audioSourceRef.current = source;
+        setIsPlayingAudio(true);
+        
+        // Handle completion
+        source.onended = () => {
+          console.log('✅ Safari Web Audio playback ended');
+          setIsSpeaking(false);
+          setIsPlayingAudio(false);
+          audioSourceRef.current = null;
+        };
+        
+        // Start playback
+        source.start(0);
+        console.log('✅ Safari Web Audio playback started');
+        
+        return;
+      } catch (error) {
+        console.error('❌ Safari Web Audio API failed:', error);
+        setIsSpeaking(false);
+        setIsPlayingAudio(false);
+        // Fall through to standard method
+      }
     }
     
     setIsSpeaking(true);
@@ -1454,20 +1512,72 @@ What can I help you explore today?`,
   const unlockAudio = () => {
     console.log('🔓 Unlocking audio for mobile devices...');
     
-    // Create a silent audio file (data URL - 0.5 second silence)
-    const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    console.log('📱 Safari detected:', isSafari);
     
-    silentAudio.play()
-      .then(() => {
-        console.log('✅ Audio unlocked successfully!');
+    // Safari-specific: Initialize Web Audio API context
+    if (isSafari) {
+      try {
+        const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+        if (!audioContextRef.current) {
+          audioContextRef.current = new AudioContext();
+          console.log('✅ AudioContext created for Safari:', audioContextRef.current.state);
+        }
+        
+        // Resume the context if it's suspended
+        if (audioContextRef.current.state === 'suspended') {
+          audioContextRef.current.resume().then(() => {
+            console.log('✅ AudioContext resumed:', audioContextRef.current!.state);
+          });
+        }
+        
+        // Play a short silent buffer to unlock audio
+        const buffer = audioContextRef.current.createBuffer(1, 1, 22050);
+        const source = audioContextRef.current.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContextRef.current.destination);
+        source.start(0);
+        
+        console.log('✅ Safari audio unlocked with Web Audio API');
         setAudioUnlocked(true);
         setShowAudioUnlockButton(false);
-        // Save to session storage so it doesn't show again this session
         sessionStorage.setItem('audioUnlocked', 'true');
-      })
-      .catch((error) => {
-        console.error('❌ Audio unlock failed:', error);
-      });
+        
+        toast({
+          title: "Audio Enabled! 🔊",
+          description: "Rachel can now speak to you"
+        });
+      } catch (error) {
+        console.error('❌ Safari audio unlock failed:', error);
+        toast({
+          title: "Audio unlock failed",
+          description: "Please try again"
+        });
+      }
+    } else {
+      // Standard unlock for other browsers
+      const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+      
+      silentAudio.play()
+        .then(() => {
+          console.log('✅ Audio unlocked successfully!');
+          setAudioUnlocked(true);
+          setShowAudioUnlockButton(false);
+          sessionStorage.setItem('audioUnlocked', 'true');
+          
+          toast({
+            title: "Audio Enabled! 🔊",
+            description: "Rachel can now speak to you"
+          });
+        })
+        .catch((error) => {
+          console.error('❌ Audio unlock failed:', error);
+          toast({
+            title: "Audio unlock failed",
+            description: "Please try again"
+          });
+        });
+    }
   };
 
   // Speech with Google Cloud TTS (default, free 4M chars/month, high-quality WaveNet voices)
