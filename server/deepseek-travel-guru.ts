@@ -16,6 +16,7 @@ interface TravelGuruRequest {
     }>;
     userLearning?: string;
     conversationTone?: string;
+    detectedLanguage?: string; // BCP 47 language code (e.g., 'en-US', 'es-ES', 'ur-PK')
   };
 }
 
@@ -252,9 +253,30 @@ class DeepSeekTravelGuru {
                      'friend';
     
     console.log('👤 Extracted userName:', userName);
-    // Fixed: Don't auto-switch to destination language - respect user's interface language
-    // Only use detectedLanguage if user explicitly switches (e.g., says "speak Spanish")
-    const userLanguage = userPrefs?.preferredLanguage || 'English';
+    
+    // Language handling: Use detected language from frontend
+    // Frontend detects: explicit requests ("speak Spanish") OR automatic detection of user's message language
+    // Map BCP 47 codes to full language names
+    const languageMap: Record<string, string> = {
+      'en-US': 'English',
+      'es-ES': 'Spanish',
+      'fr-FR': 'French',
+      'de-DE': 'German',
+      'it-IT': 'Italian',
+      'pt-PT': 'Portuguese',
+      'ja-JP': 'Japanese',
+      'ko-KR': 'Korean',
+      'zh-CN': 'Chinese',
+      'ar-SA': 'Arabic',
+      'hi-IN': 'Hindi',
+      'ur-PK': 'Urdu',
+      'ru-RU': 'Russian'
+    };
+    
+    const detectedLanguageCode = context?.detectedLanguage || 'en-US';
+    const userLanguage = languageMap[detectedLanguageCode] || 'English';
+    console.log('🌍 Using language:', userLanguage, '(from code:', detectedLanguageCode, ')');
+    
     const userCurrency = userPrefs?.homeCurrency || 'USD';
     const userLearning = context?.userLearning || ''; // Learned preferences from conversations
     
