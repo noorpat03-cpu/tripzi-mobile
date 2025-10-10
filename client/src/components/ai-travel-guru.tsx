@@ -1457,30 +1457,34 @@ What can I help you explore today?`,
     if (voicePreference === 'puter') {
       console.log('🎙️ Using Puter voice per user preference');
       
-      // Always force fresh account creation to ensure quota availability
-      // User-Pays Model: Each fresh Puter temp account brings fresh quota!
-      console.log('🔄 Creating fresh Puter account for unlimited quota...');
-      setCheckingPuterAuth(true);
-      
-      try {
-        // Force new account: signs out of old account (if any) and creates fresh temp user
-        // This ensures we always have quota available (User-Pays Model)
-        await puterTTS.signIn(true); // forceNew = true
-        setPuterAuthenticated(true);
-        setCheckingPuterAuth(false);
+      // Check authentication before using Puter TTS
+      if (!puterTTS.isAuthenticated()) {
+        console.log('🔄 Silently authenticating with Puter (seamless UX)...');
+        setCheckingPuterAuth(true);
         
-        console.log('✅ Fresh Puter account created - proceeding with TTS!');
-        
-        // Now that we're authenticated with fresh account, proceed with Puter TTS
+        try {
+          // Silent authentication - user never sees this happening
+          // Creates temporary Puter account automatically in background
+          await puterTTS.signIn();
+          setPuterAuthenticated(true);
+          setCheckingPuterAuth(false);
+          
+          console.log('✅ Puter authentication complete (seamless)');
+          
+          // Now that we're authenticated, proceed with Puter TTS
+          speakMessageWithPuter(text, detectedLanguage);
+        } catch (error) {
+          console.error('❌ Puter silent auth failed:', error);
+          setCheckingPuterAuth(false);
+          setPuterAuthenticated(false);
+          
+          // Silent fallback - no notification needed
+          console.log('🔄 Falling back to system voice');
+          speakMessageFallback(text, detectedLanguage);
+        }
+      } else {
+        // Already authenticated, proceed with Puter TTS
         speakMessageWithPuter(text, detectedLanguage);
-      } catch (error) {
-        console.error('❌ Puter account creation failed:', error);
-        setCheckingPuterAuth(false);
-        setPuterAuthenticated(false);
-        
-        // Silent fallback - no notification needed
-        console.log('🔄 Falling back to system voice');
-        speakMessageFallback(text, detectedLanguage);
       }
       return;
     }

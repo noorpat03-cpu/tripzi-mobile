@@ -58,18 +58,17 @@ Brand Identity:
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
       - **Voice System**: Three-tier voice options:
-        - Rachel (Puter.js): Free TTS with AWS Polly Generative engine (User-Pays Model)
+        - Rachel (Puter.js): AWS Polly Generative engine (currently quota-limited, gracefully falls back to system voice)
         - Rachel Premium (ElevenLabs): Premium quality voice (quota-based, nearly exhausted)
         - System Voice: Browser speech synthesis (always available fallback)
-      - **Puter User-Pays Model**: Revolutionary cost model where:
-        - Each user pays for their own AI/cloud usage (not the developer)
-        - Developer pays $0 for infrastructure, regardless of user count
-        - Users get temporary Puter accounts created automatically (silent, seamless)
-        - No rate limiting, API keys, or anti-abuse logic needed
-        - Scales infinitely at zero cost to developer
-        - Authentication happens in background when using Rachel voice (first time only)
-        - Each user brings fresh quota (unlimited scalability)
-        - Users never see or know about Puter infrastructure (secret strategy)
+      - **Puter Integration Status**: 
+        - ✅ Authentication infrastructure works perfectly (seamless temp account creation)
+        - ✅ Integrated with Tripzi login/logout lifecycle (signs out of Puter when signing out of Tripzi)
+        - ❌ Generative engine quota severely limited - even brand new temp accounts get "insufficient_funds" immediately
+        - ❌ Temp account reuse: signing out and back in returns same account (e.g., "awesome_rain_2991"), so no fresh quota
+        - 🔄 Current behavior: Attempts Puter TTS, gracefully falls back to system voice on quota error (no user notification)
+        - 💡 User-Pays Model theory validated but Puter's quota model appears to require paid plan even for temp users
+        - 📝 Infrastructure ready for when/if Puter improves their free tier quota
     - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
       - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
       - Budget preference and accommodation style
