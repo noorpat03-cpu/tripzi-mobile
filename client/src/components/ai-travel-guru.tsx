@@ -722,8 +722,9 @@ What can I help you explore today?`,
         console.log('User agent:', navigator.userAgent);
         console.log('Is mobile:', /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
         
-        // No delay - play immediately after user interaction (message send)
-        speakMessageWithElevenLabs(data.message, detectLanguageFromText(data.message));
+        // Fixed: Don't auto-detect language from text - use user's preferred language
+        // Only switch if user explicitly changes language setting
+        speakMessageWithElevenLabs(data.message);
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
       }
