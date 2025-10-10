@@ -180,9 +180,24 @@ export class SearchOrchestrator {
       // For event/concert queries, search Ticketmaster first (more accurate and real-time)
       if (request.category === 'events' || request.category === 'concerts') {
         try {
+          // Extract just the artist/event name for Ticketmaster (they prefer simple keywords)
+          let ticketmasterKeyword = searchQuery;
+          
+          // Remove date references, location, and query words from keyword for Ticketmaster
+          ticketmasterKeyword = ticketmasterKeyword
+            .replace(/\b(check|if|is|are|can|you|find|search|look|for|about|in|at|the)\b/gi, '') // Question words
+            .replace(/\b(concert|show|performance|tonight|today|this weekend|performing|playing)\b/gi, '') // Event words
+            .replace(/\b\d{4}\b/g, '') // Remove years
+            .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(,?\s+\d{4})?\b/gi, '') // Dates
+            .replace(/\b(SF|san francisco|new york|NYC|LA|los angeles|chicago|seattle|boston)\b/gi, '') // Cities (we pass separately)
+            .replace(/[,;]/g, '') // Remove punctuation
+            .replace(/\s+/g, ' ') // Normalize whitespace
+            .trim();
+
           const ticketmasterResults = await ticketmasterAPI.searchEvents({
-            keyword: searchQuery,
+            keyword: ticketmasterKeyword,
             city: request.city,
+            stateCode: request.city?.toLowerCase().includes('san francisco') ? 'CA' : undefined,
             startDateTime,
             endDateTime,
             classificationName: 'music',
