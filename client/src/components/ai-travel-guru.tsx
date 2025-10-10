@@ -1374,8 +1374,12 @@ What can I help you explore today?`,
         throw new Error('Language not supported by Puter');
       }
       
+      // Get the best voice for this language (native speaker voice)
+      const voice = puterTTS.getVoiceForLanguage(mappedLanguage) || 'Joanna';
+      console.log(`🎙️ Using voice "${voice}" for language "${mappedLanguage}"`);
+      
       const audio = await puterTTS.textToSpeech(cleanedText, {
-        voice: 'Joanna', // Rachel's voice
+        voice: voice, // Language-appropriate native voice
         engine: 'generative', // Highest quality
         language: mappedLanguage,
       });

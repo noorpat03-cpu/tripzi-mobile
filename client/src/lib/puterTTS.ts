@@ -243,7 +243,64 @@ export class PuterTTS {
         { name: 'Marlene', gender: 'Female' },
         { name: 'Hans', gender: 'Male' },
       ],
+      'hi-IN': [
+        { name: 'Aditi', gender: 'Female' },
+        { name: 'Kajal', gender: 'Female' },
+      ],
+      'arb': [
+        { name: 'Zeina', gender: 'Female' },
+        { name: 'Hala', gender: 'Female' },
+      ],
+      'ar-AE': [
+        { name: 'Hala', gender: 'Female' },
+      ],
+      'ja-JP': [
+        { name: 'Mizuki', gender: 'Female' },
+        { name: 'Takumi', gender: 'Male' },
+      ],
+      'ko-KR': [
+        { name: 'Seoyeon', gender: 'Female' },
+      ],
+      'cmn-CN': [
+        { name: 'Zhiyu', gender: 'Female' },
+      ],
+      'pt-BR': [
+        { name: 'Camila', gender: 'Female' },
+        { name: 'Ricardo', gender: 'Male' },
+      ],
+      'ru-RU': [
+        { name: 'Tatyana', gender: 'Female' },
+        { name: 'Maxim', gender: 'Male' },
+      ],
+      'it-IT': [
+        { name: 'Bianca', gender: 'Female' },
+        { name: 'Giorgio', gender: 'Male' },
+      ],
     };
+  }
+
+  /**
+   * Get the best voice for a given language
+   * Returns null if no specific voice is found (will use Joanna as default)
+   */
+  getVoiceForLanguage(languageCode: string): string | null {
+    const voices = this.getPopularVoices();
+    const languageVoices = voices[languageCode];
+    
+    if (languageVoices && languageVoices.length > 0) {
+      // Return first female voice (or first available)
+      return languageVoices[0].name;
+    }
+
+    // Check for language prefix match (e.g., 'en' matches 'en-US')
+    const langPrefix = languageCode.split('-')[0];
+    for (const [code, voiceList] of Object.entries(voices)) {
+      if (code.startsWith(langPrefix) && voiceList.length > 0) {
+        return voiceList[0].name;
+      }
+    }
+
+    return null; // Will use default voice
   }
 }
 
