@@ -110,6 +110,11 @@ export class PuterTTS {
       throw new Error('Puter.js is not available. Make sure the script is loaded.');
     }
 
+    // Enforce authentication before making TTS request
+    if (!this.isAuthenticated()) {
+      throw new Error('Puter authentication required. Please sign in first.');
+    }
+
     // Validate text length
     if (!text || text.trim().length === 0) {
       throw new Error('Text cannot be empty');

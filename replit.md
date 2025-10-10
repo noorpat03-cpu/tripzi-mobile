@@ -51,12 +51,17 @@ Brand Identity:
 - **Email Service**: SendGrid
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
-    - **AI Travel Guru/Companion**: DeepSeek-powered, deeply personalized AI with:
+    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, deeply personalized AI with:
       - Full trip awareness (flights, hotels, restaurants, transport, activities)
       - Trip completeness analysis (knows what's booked vs. missing)
       - Learned preferences from conversation patterns
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
+      - **Voice System**: Three-tier voice options:
+        - Rachel (Puter.js): Free TTS with AWS Polly Generative engine (requires Puter authentication)
+        - Rachel Premium (ElevenLabs): Premium quality voice (quota-based, nearly exhausted)
+        - System Voice: Browser speech synthesis (always available fallback)
+      - **Puter Authentication**: Automatic sign-in prompt when using Rachel voice for first time; authentication persists across sessions
     - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
       - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
       - Budget preference and accommodation style

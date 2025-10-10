@@ -1373,37 +1373,6 @@ What can I help you explore today?`,
 
       console.log('📝 Cleaned text for Puter:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
 
-      // Check if user is authenticated with Puter
-      if (!puterTTS.isAuthenticated()) {
-        console.log('⚠️ Puter authentication required - prompting user to sign in');
-        setCheckingPuterAuth(true);
-        
-        try {
-          // Prompt user to sign in
-          await puterTTS.signIn();
-          setPuterAuthenticated(true);
-          setCheckingPuterAuth(false);
-          
-          toast({
-            title: "Signed in to Puter!",
-            description: "You now have access to free, high-quality voice with Rachel.",
-          });
-        } catch (error) {
-          console.error('❌ Puter sign-in failed:', error);
-          setCheckingPuterAuth(false);
-          setPuterAuthenticated(false);
-          
-          toast({
-            title: "Sign-in cancelled",
-            description: "Using browser voice instead. Say 'go to Rachel' to try again.",
-            variant: "destructive",
-          });
-          
-          // Fall back to browser voice
-          throw new Error('Puter authentication cancelled');
-        }
-      }
-
       // Use Puter.js with Generative engine for highest quality
       const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';
       
@@ -1486,7 +1455,43 @@ What can I help you explore today?`,
 
     if (voicePreference === 'puter') {
       console.log('🎙️ Using Puter voice per user preference');
-      speakMessageWithPuter(text, detectedLanguage);
+      
+      // Check authentication before using Puter TTS
+      if (!puterTTS.isAuthenticated()) {
+        console.log('⚠️ Puter authentication required - prompting user to sign in');
+        setCheckingPuterAuth(true);
+        
+        try {
+          // Prompt user to sign in
+          await puterTTS.signIn();
+          setPuterAuthenticated(true);
+          setCheckingPuterAuth(false);
+          
+          toast({
+            title: "Signed in to Puter!",
+            description: "You now have access to free, high-quality voice with Rachel.",
+          });
+          
+          // Now that we're authenticated, proceed with Puter TTS
+          speakMessageWithPuter(text, detectedLanguage);
+        } catch (error) {
+          console.error('❌ Puter sign-in failed:', error);
+          setCheckingPuterAuth(false);
+          setPuterAuthenticated(false);
+          
+          toast({
+            title: "Sign-in cancelled",
+            description: "Using system voice instead. Say 'go to Rachel' to try again.",
+            variant: "destructive",
+          });
+          
+          // Fall back to browser voice
+          speakMessageFallback(text, detectedLanguage);
+        }
+      } else {
+        // Already authenticated, proceed with Puter TTS
+        speakMessageWithPuter(text, detectedLanguage);
+      }
       return;
     }
 
