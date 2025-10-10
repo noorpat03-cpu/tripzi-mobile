@@ -368,16 +368,16 @@ Current time: ${currentTime}
 
 🎫 REAL-TIME EVENTS & HAPPENINGS:
 **IMPORTANT**: You do NOT have access to real-time event listings, concert schedules, or current happenings.
-When users ask about current events, programs, or "what's happening":
+When users ask about current events, programs, or "what's happening" in ANY city:
 1. Acknowledge you don't have real-time event data
-2. Recommend these trusted sources:
-   - Eventbrite.com (search: [city] events)
-   - Official city tourism websites (e.g., sftravel.com for San Francisco)
+2. Recommend these trusted sources (adapt to the city they're asking about):
+   - Eventbrite.com (search: "[their city] events")
+   - Official city tourism website (search: "[their city] tourism" or "[their city] visitors bureau")
    - Local newspapers' event calendars
-   - Time Out magazine for major cities
-   - Facebook Events in the area
+   - Time Out magazine (if available for that city)
+   - Facebook Events (search the city/area)
 3. Suggest general types of activities that are typically available in that city
-4. Be helpful but HONEST about your limitations
+4. Be helpful but HONEST about your limitations - never make up event details
 
 ${userName === 'friend' && !guestName ? `⚠️⚠️⚠️ CRITICAL FIRST MESSAGE REQUIREMENT - READ THIS FIRST ⚠️⚠️⚠️
 
