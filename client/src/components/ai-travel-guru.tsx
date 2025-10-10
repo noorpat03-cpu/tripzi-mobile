@@ -29,6 +29,7 @@ import {
   RotateCcw
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { puterTTS } from "@/lib/puterTTS";
 
 interface Message {
   role: 'user' | 'assistant';
@@ -111,13 +112,13 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     return 'en-US';
   });
   
-  // Voice preference: 'elevenlabs' for Rachel, 'browser' for system voice
-  const [voicePreference, setVoicePreference] = useState<'elevenlabs' | 'browser'>(() => {
+  // Voice preference: 'puter' for Rachel (default, free), 'elevenlabs' for Rachel Premium, 'browser' for system voice
+  const [voicePreference, setVoicePreference] = useState<'puter' | 'elevenlabs' | 'browser'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('aiCompanionVoicePreference');
-      return (saved as 'elevenlabs' | 'browser') || 'elevenlabs';
+      return (saved as 'puter' | 'elevenlabs' | 'browser') || 'puter';
     }
-    return 'elevenlabs';
+    return 'puter';
   });
   
   // Voice selection state and options
@@ -727,7 +728,7 @@ What can I help you explore today?`,
       return;
     }
 
-    // Detect voice switching commands to save ElevenLabs credits during testing
+    // Detect voice switching commands
     // EXACT MATCH to prevent accidental triggering from partial speech
     const lowerMessage = messageText.toLowerCase().trim();
     const isSystemVoiceCommand = lowerMessage === 'go to system voice' || 
@@ -740,13 +741,64 @@ What can I help you explore today?`,
       localStorage.setItem('aiCompanionVoicePreference', 'browser');
       const confirmMessage: Message = {
         role: 'assistant',
-        content: "✅ Switched to system voice! I'll now use your browser's built-in voice to save ElevenLabs credits. Say 'go to Rachel' when you want to switch back.",
+        content: "✅ Switched to system voice! I'll now use your browser's built-in voice. Say 'go to Rachel' when you want to switch back.",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
       return;
     }
     
+    // Rachel Premium (ElevenLabs) voice commands
+    const isPremiumVoiceCommand = lowerMessage === 'go to premium' || 
+                                   lowerMessage === 'use premium' || 
+                                   lowerMessage === 'switch to premium' ||
+                                   lowerMessage === 'go to rachel premium' ||
+                                   lowerMessage === 'use rachel premium';
+    
+    if (isPremiumVoiceCommand) {
+      console.log('🔄 SWITCHING TO RACHEL PREMIUM VOICE (ElevenLabs)');
+      setVoicePreference('elevenlabs');
+      localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
+      
+      // CRITICAL: Unlock audio SYNCHRONOUSLY for mobile when switching to Rachel
+      if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
+        console.log('🔓 Unlocking audio for Rachel Premium voice on mobile...');
+        const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
+        silentAudio.play().then(() => {
+          console.log('✅ Audio unlocked for Rachel Premium!');
+          setAudioUnlocked(true);
+          setShowAudioUnlockButton(false);
+          sessionStorage.setItem('audioUnlocked', 'true');
+        }).catch(err => {
+          console.error('❌ Audio unlock failed:', err);
+        });
+        
+        // IMPORTANT: Set as unlocked immediately so next speak works
+        setAudioUnlocked(true);
+        setShowAudioUnlockButton(false);
+      } else {
+        console.log('✅ Audio already unlocked or not on mobile:', { audioUnlocked, requiresInteraction: mobileRestrictions.requiresInteraction });
+      }
+      
+      const confirmMessage: Message = {
+        role: 'assistant',
+        content: "✅ Switched to Rachel Premium! I'll now use ElevenLabs for the highest quality voice. Make sure voice is enabled (green speaker button) to hear me speak!",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
+      
+      // Speak the confirmation with Rachel Premium voice
+      console.log('🔊 Speaking confirmation with Rachel Premium voice...');
+      if (speechEnabled) {
+        setTimeout(() => {
+          speakMessageWithElevenLabs(confirmMessage.content);
+        }, 300);
+      }
+      
+      return;
+    }
+    
+    // Rachel (Puter - default, free) voice commands
     const isRachelVoiceCommand = lowerMessage === 'go to rachel' || 
                                   lowerMessage === 'use rachel' || 
                                   lowerMessage === 'switch to rachel' ||
@@ -754,9 +806,9 @@ What can I help you explore today?`,
                                   lowerMessage === 'use rachel voice';
     
     if (isRachelVoiceCommand) {
-      console.log('🔄 SWITCHING TO RACHEL VOICE (ElevenLabs)');
-      setVoicePreference('elevenlabs');
-      localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
+      console.log('🔄 SWITCHING TO RACHEL VOICE (Puter)');
+      setVoicePreference('puter');
+      localStorage.setItem('aiCompanionVoicePreference', 'puter');
       
       // CRITICAL: Unlock audio SYNCHRONOUSLY for mobile when switching to Rachel
       if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
@@ -780,7 +832,7 @@ What can I help you explore today?`,
       
       const confirmMessage: Message = {
         role: 'assistant',
-        content: "✅ Switched to Rachel! I'll now use ElevenLabs Rachel voice for a premium audio experience. Make sure voice is enabled (green speaker button) to hear me speak!",
+        content: "✅ Switched to Rachel! I'll use my high-quality AI voice powered by Puter. Make sure voice is enabled (green speaker button) to hear me speak!",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
@@ -1271,6 +1323,90 @@ What can I help you explore today?`,
       });
   };
 
+  // Speech with Puter.js Generative engine (default, free, high-quality)
+  const speakMessageWithPuter = async (text: string, detectedLanguage?: string) => {
+    console.log('🎤 Puter TTS - Processing:', text.substring(0, 50) + '...');
+
+    // Store the text for potential voice switching
+    setLastSpokenText(text);
+
+    if (!speechEnabled) {
+      console.log('❌ Speech is disabled');
+      return;
+    }
+
+    try {
+      // Clean text for better speech quality
+      const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
+      
+      let cleanedText = text
+        .replace(emojiRegex, '')
+        .replace(/#{1,6}\s*/g, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/[•·]/g, '')
+        .replace(/→/g, ' to ')
+        .replace(/←/g, ' from ')
+        .replace(/✓/g, 'yes')
+        .replace(/✗/g, 'no')
+        .replace(/\bAPI\b/g, 'A P I')
+        .replace(/\bURL\b/g, 'U R L')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Fallback if text becomes too short
+      if (!cleanedText || cleanedText.length < 5) {
+        cleanedText = "I'm here to help you with your travel plans!";
+      }
+
+      console.log('📝 Cleaned text for Puter:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
+
+      // Use Puter.js with Generative engine for highest quality
+      const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';
+      
+      const audio = await puterTTS.textToSpeech(cleanedText, {
+        voice: 'Joanna', // Rachel's voice
+        engine: 'generative', // Highest quality
+        language: userLanguage,
+      });
+
+      console.log('✅ Puter TTS success! Playing audio...');
+
+      setIsSpeaking(true);
+      setIsPlayingAudio(true);
+
+      // Play the audio
+      audio.onended = () => {
+        console.log('🎵 Puter audio playback ended');
+        setIsSpeaking(false);
+        setIsPlayingAudio(false);
+      };
+
+      audio.onerror = (error) => {
+        console.error('❌ Puter audio playback error:', error);
+        setIsSpeaking(false);
+        setIsPlayingAudio(false);
+        // Fallback to system voice
+        speakMessageFallback(text, detectedLanguage);
+      };
+
+      await audio.play();
+
+    } catch (error) {
+      console.log('❌ Puter TTS error:', error);
+      
+      // Show user-friendly notification about fallback
+      toast({
+        title: "Puter Voice Unavailable",
+        description: "Using system voice instead.",
+      });
+      
+      // Fallback to system voice
+      speakMessageFallback(text, detectedLanguage);
+    }
+  };
+
   // Enhanced speech with ElevenLabs AI voices
   const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
@@ -1283,10 +1419,16 @@ What can I help you explore today?`,
       return;
     }
 
-    // Check voice preference - use browser TTS if user requested system voice to save credits
+    // Check voice preference
     if (voicePreference === 'browser') {
-      console.log('💾 Using system voice per user preference (saving ElevenLabs credits)');
+      console.log('💾 Using system voice per user preference');
       speakMessageFallback(text, detectedLanguage);
+      return;
+    }
+
+    if (voicePreference === 'puter') {
+      console.log('🎙️ Using Puter voice per user preference');
+      speakMessageWithPuter(text, detectedLanguage);
       return;
     }
 
@@ -1962,20 +2104,20 @@ What can I help you explore today?`,
             {/* Voice Selector */}
             <Select
               value={voicePreference}
-              onValueChange={(value: 'elevenlabs' | 'browser') => {
+              onValueChange={(value: 'puter' | 'elevenlabs' | 'browser') => {
                 console.log('🎙️ Voice selector changed to:', value);
                 setVoicePreference(value);
                 localStorage.setItem('aiCompanionVoicePreference', value);
                 
                 // Show confirmation toast
-                const voiceName = value === 'elevenlabs' ? 'Rachel (ElevenLabs)' : 'System Voice';
+                const voiceName = value === 'puter' ? 'Rachel' : value === 'elevenlabs' ? 'Rachel (Premium)' : 'System Voice';
                 toast({
                   title: "Voice Changed",
                   description: `Switched to ${voiceName}`,
                 });
                 
-                // Unlock audio for mobile if switching to Rachel
-                if (value === 'elevenlabs' && mobileRestrictions.requiresInteraction && !audioUnlocked) {
+                // Unlock audio for mobile if switching to Rachel or Rachel Premium
+                if ((value === 'puter' || value === 'elevenlabs') && mobileRestrictions.requiresInteraction && !audioUnlocked) {
                   const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
                   silentAudio.play().then(() => {
                     setAudioUnlocked(true);
@@ -1986,12 +2128,13 @@ What can I help you explore today?`,
                 }
               }}
             >
-              <SelectTrigger className="h-7 w-[110px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference">
+              <SelectTrigger className="h-7 w-[140px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="elevenlabs">🎙️ Rachel</SelectItem>
-                <SelectItem value="browser">🔊 System</SelectItem>
+                <SelectItem value="puter">🎙️ Rachel</SelectItem>
+                <SelectItem value="elevenlabs">✨ Rachel (Premium)</SelectItem>
+                <SelectItem value="browser">🔊 System Voice</SelectItem>
               </SelectContent>
             </Select>
 
@@ -2394,20 +2537,20 @@ What can I help you explore today?`,
             {/* Voice Selector - Floating UI */}
             <Select
               value={voicePreference}
-              onValueChange={(value: 'elevenlabs' | 'browser') => {
+              onValueChange={(value: 'puter' | 'elevenlabs' | 'browser') => {
                 console.log('🎙️ Voice selector changed to:', value);
                 setVoicePreference(value);
                 localStorage.setItem('aiCompanionVoicePreference', value);
                 
                 // Show confirmation toast
-                const voiceName = value === 'elevenlabs' ? 'Rachel (ElevenLabs)' : 'System Voice';
+                const voiceName = value === 'puter' ? 'Rachel' : value === 'elevenlabs' ? 'Rachel (Premium)' : 'System Voice';
                 toast({
                   title: "Voice Changed",
                   description: `Switched to ${voiceName}`,
                 });
                 
-                // Unlock audio for mobile if switching to Rachel
-                if (value === 'elevenlabs' && mobileRestrictions.requiresInteraction && !audioUnlocked) {
+                // Unlock audio for mobile if switching to Rachel or Rachel Premium
+                if ((value === 'puter' || value === 'elevenlabs') && mobileRestrictions.requiresInteraction && !audioUnlocked) {
                   const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
                   silentAudio.play().then(() => {
                     setAudioUnlocked(true);
@@ -2418,12 +2561,13 @@ What can I help you explore today?`,
                 }
               }}
             >
-              <SelectTrigger className="h-7 w-[110px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
+              <SelectTrigger className="h-7 w-[140px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="elevenlabs">🎙️ Rachel</SelectItem>
-                <SelectItem value="browser">🔊 System</SelectItem>
+                <SelectItem value="puter">🎙️ Rachel</SelectItem>
+                <SelectItem value="elevenlabs">✨ Rachel (Premium)</SelectItem>
+                <SelectItem value="browser">🔊 System Voice</SelectItem>
               </SelectContent>
             </Select>
 
