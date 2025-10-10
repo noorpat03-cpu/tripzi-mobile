@@ -1597,8 +1597,7 @@ What can I help you explore today?`,
           // Show toast to inform user
           toast({
             title: "Audio Blocked",
-            description: "Tap 'Activate Voice' to enable Rachel's voice responses",
-            duration: 5000
+            description: "Tap 'Activate Voice' to enable Rachel's voice responses"
           });
           
           // Store this message for replay after unlock
@@ -2401,6 +2400,21 @@ What can I help you explore today?`,
               </Select>
             )}
 
+            {/* Enable Audio Button - show when using Rachel and audio not yet unlocked */}
+            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && !audioUnlocked && (
+              <Button
+                size="sm"
+                variant="default"
+                onClick={unlockAudio}
+                className="h-7 px-3 bg-blue-500 hover:bg-blue-600 text-white animate-pulse"
+                data-testid="button-enable-audio"
+                title="Enable Rachel's voice - required on mobile browsers"
+              >
+                <Volume2 className="w-3 h-3 mr-1" />
+                <span className="text-xs font-semibold">Enable Audio</span>
+              </Button>
+            )}
+
             <Button
               size="sm"
               variant="outline"
@@ -2866,6 +2880,21 @@ What can I help you explore today?`,
                   <SelectItem value="warm">🤗 Warm</SelectItem>
                 </SelectContent>
               </Select>
+            )}
+
+            {/* Enable Audio Button - show when using Rachel and audio not yet unlocked */}
+            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && !audioUnlocked && (
+              <Button
+                size="sm"
+                variant="default"
+                onClick={unlockAudio}
+                className="h-7 px-3 bg-blue-500 hover:bg-blue-600 text-white animate-pulse"
+                data-testid="button-enable-audio"
+                title="Enable Rachel's voice - required on mobile browsers"
+              >
+                <Volume2 className="w-3 h-3 mr-1" />
+                <span className="text-xs font-semibold">Enable Audio</span>
+              </Button>
             )}
 
             <Button
