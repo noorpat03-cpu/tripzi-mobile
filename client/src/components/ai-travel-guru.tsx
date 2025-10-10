@@ -1350,7 +1350,7 @@ What can I help you explore today?`,
     let cleanedText = '';
     let mappedLanguage = '';
     let voice = '';
-    let engine = '';
+    let engine: 'standard' | 'neural' | 'generative' = 'generative';
 
     try {
       // Clean text for better speech quality
@@ -1429,55 +1429,7 @@ What can I help you explore today?`,
     } catch (error: any) {
       console.log('❌ Puter TTS error:', error);
       
-      // Check if error is "insufficient_funds" (quota exhausted on old account)
-      const isInsufficientFunds = error?.error?.code === 'insufficient_funds' || 
-                                  error?.error?.status === 402;
-      
-      if (isInsufficientFunds) {
-        console.log('🔄 Quota exhausted on old account - creating fresh temporary account...');
-        
-        try {
-          // Sign out and create new temporary account with fresh quota
-          await puterTTS.signIn(true); // forceNew = true
-          setPuterAuthenticated(true);
-          
-          console.log('✅ Fresh Puter account created - retrying TTS...');
-          
-          // Retry TTS with the new account
-          const audio = await puterTTS.textToSpeech(cleanedText, {
-            voice: voice,
-            engine: engine,
-            language: mappedLanguage,
-          });
-          
-          console.log('✅ Puter TTS success after retry!');
-          
-          setIsSpeaking(true);
-          setIsPlayingAudio(true);
-          
-          audio.onended = () => {
-            console.log('🎵 Puter audio playback ended');
-            setIsSpeaking(false);
-            setIsPlayingAudio(false);
-          };
-          
-          audio.onerror = (error) => {
-            console.error('❌ Puter audio playback error:', error);
-            setIsSpeaking(false);
-            setIsPlayingAudio(false);
-            speakMessageFallback(text, detectedLanguage);
-          };
-          
-          await audio.play();
-          return; // Success - exit the function
-          
-        } catch (retryError) {
-          console.error('❌ Failed to create fresh Puter account or retry TTS:', retryError);
-          // Fall through to system voice fallback
-        }
-      }
-      
-      // Fallback to system voice (no toast - seamless UX)
+      // Fallback to system voice (seamless UX - no notification)
       console.log('🔄 Falling back to system voice');
       speakMessageFallback(text, detectedLanguage);
     }
