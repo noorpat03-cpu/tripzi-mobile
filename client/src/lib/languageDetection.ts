@@ -45,12 +45,12 @@ export interface LanguageDetectionResult {
 /**
  * Detects the language of user's message text
  * @param text - The user's message
- * @param minLength - Minimum text length required for detection (default: 15)
+ * @param minLength - Minimum text length required for detection (default: 30)
  * @returns Language detection result
  */
 export function detectUserMessageLanguage(
   text: string,
-  minLength: number = 15
+  minLength: number = 30
 ): LanguageDetectionResult {
   // Default to American English
   const defaultResult: LanguageDetectionResult = {
@@ -63,6 +63,7 @@ export function detectUserMessageLanguage(
   const cleanText = text.trim();
 
   // If text is too short, detection is unreliable
+  // Require at least 30 characters to avoid false positives from typos
   if (cleanText.length < minLength) {
     return defaultResult;
   }

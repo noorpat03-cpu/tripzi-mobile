@@ -57,6 +57,15 @@ Brand Identity:
       - Learned preferences from conversation patterns
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
+      - **Intelligent Language Detection System**:
+        - Uses franc-min library for accurate language detection
+        - Detects language user is WRITING in (not destinations mentioned)
+        - Filters out place names to avoid false positives (e.g., "Colombia" doesn't trigger Spanish)
+        - Conservative approach: requires 30+ chars and high confidence before switching
+        - Supports explicit requests: "speak in Spanish", "habla en español", etc.
+        - Supports 13+ languages: English, Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean, Chinese, Arabic, Hindi, Urdu
+        - Defaults to English unless user explicitly switches or writes in another language
+        - Auto-returns to English when user switches back
       - **Voice System**: Three-tier voice options:
         - Rachel (Google Cloud TTS): High-quality Neural2 voices with 4M free characters/month (WaveNet)
         - Rachel Premium (ElevenLabs): Premium quality voice (quota-based, nearly exhausted)
@@ -68,6 +77,7 @@ Brand Identity:
         - ✅ Cost after free tier: Only $4 per 1M characters (vs $10+ for alternatives)
         - ✅ Seamless fallback: Falls back to system voice if API fails
         - 📊 Capacity: ~26,666 Rachel responses/month free (~888/day)
+        - ✅ Voice matches detected language: Automatically uses appropriate voice for each language
     - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
       - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
       - Budget preference and accommodation style

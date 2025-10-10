@@ -943,24 +943,17 @@ What can I help you explore today?`,
     const detectionResult = detectUserMessageLanguage(messageText);
     console.log('🌍 Language detection result:', detectionResult);
     
-    // Update active language if:
-    // 1. High confidence detection AND not English
-    // 2. OR medium confidence AND significantly different from current language
+    // Update active language ONLY on high confidence to avoid false positives
+    // Conservative approach: require strong evidence before switching
     if (detectionResult.confidence === 'high' && !detectionResult.isEnglish) {
-      console.log(`🌍 Switching to detected language: ${detectionResult.code}`);
+      console.log(`🌍 High confidence - switching to detected language: ${detectionResult.code}`);
       setActiveResponseLanguage(detectionResult.code);
-    } else if (detectionResult.confidence === 'medium' && !detectionResult.isEnglish) {
-      // For medium confidence, only switch if it's clearly a different language
-      const currentLangPrefix = activeResponseLanguage.split('-')[0];
-      const detectedLangPrefix = detectionResult.code.split('-')[0];
-      if (currentLangPrefix !== detectedLangPrefix && detectedLangPrefix !== 'en') {
-        console.log(`🌍 Medium confidence switch to: ${detectionResult.code}`);
-        setActiveResponseLanguage(detectionResult.code);
-      }
-    } else if (detectionResult.isEnglish && activeResponseLanguage !== 'en-US') {
-      // If user switches back to English, update active language
+    } else if (detectionResult.isEnglish && detectionResult.confidence === 'high' && activeResponseLanguage !== 'en-US') {
+      // If user switches back to English with high confidence, update active language
       console.log('🌍 User switched back to English');
       setActiveResponseLanguage('en-US');
+    } else {
+      console.log(`🌍 Keeping current language (${activeResponseLanguage}) - confidence too low or already correct`);
     }
 
     const userMessage: Message = {
