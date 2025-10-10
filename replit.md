@@ -58,10 +58,17 @@ Brand Identity:
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
       - **Voice System**: Three-tier voice options:
-        - Rachel (Puter.js): Free TTS with AWS Polly Generative engine (requires Puter authentication)
+        - Rachel (Puter.js): Free TTS with AWS Polly Generative engine (User-Pays Model)
         - Rachel Premium (ElevenLabs): Premium quality voice (quota-based, nearly exhausted)
         - System Voice: Browser speech synthesis (always available fallback)
-      - **Puter Authentication**: Automatic sign-in prompt when using Rachel voice for first time; authentication persists across sessions
+      - **Puter User-Pays Model**: Revolutionary cost model where:
+        - Each user pays for their own AI/cloud usage (not the developer)
+        - Developer pays $0 for infrastructure, regardless of user count
+        - Users sign in with Puter once, get their own quota allocation
+        - No rate limiting, API keys, or anti-abuse logic needed
+        - Scales infinitely at zero cost to developer
+        - Authentication prompt appears automatically when using Rachel voice
+        - Each authenticated user brings fresh quota (unlimited scalability)
     - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
       - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
       - Budget preference and accommodation style
