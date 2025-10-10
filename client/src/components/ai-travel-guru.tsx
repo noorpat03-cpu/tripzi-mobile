@@ -1429,6 +1429,11 @@ What can I help you explore today?`,
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
 
+      // Store audio reference so stop button can access it
+      currentAudioRef.current = audio;
+      // Store URL for cleanup
+      (audio as any).blobUrl = audioUrl;
+
       console.log('✅ Google Cloud TTS success! Playing audio...');
 
       setIsSpeaking(true);
@@ -1440,6 +1445,9 @@ What can I help you explore today?`,
         setIsSpeaking(false);
         setIsPlayingAudio(false);
         URL.revokeObjectURL(audioUrl); // Clean up
+        if (currentAudioRef.current === audio) {
+          currentAudioRef.current = null;
+        }
       };
 
       audio.onerror = (error) => {
@@ -1447,6 +1455,9 @@ What can I help you explore today?`,
         setIsSpeaking(false);
         setIsPlayingAudio(false);
         URL.revokeObjectURL(audioUrl); // Clean up
+        if (currentAudioRef.current === audio) {
+          currentAudioRef.current = null;
+        }
         // Fallback to system voice
         speakMessageFallback(text, detectedLanguage);
       };
@@ -1917,11 +1928,19 @@ What can I help you explore today?`,
     console.log('🛑 Stopping all speech...');
     console.log('📍 stopSpeaking called from:', new Error().stack);
     
-    // Stop ElevenLabs audio if playing
+    // Stop audio (Google Cloud TTS, ElevenLabs, etc.) if playing
     if (currentAudioRef.current) {
-      console.log('🛑 Stopping ElevenLabs audio');
+      console.log('🛑 Stopping audio playback');
       currentAudioRef.current.pause();
       currentAudioRef.current.currentTime = 0;
+      
+      // Clean up blob URL if it exists (Google Cloud TTS)
+      const blobUrl = (currentAudioRef.current as any).blobUrl;
+      if (blobUrl) {
+        URL.revokeObjectURL(blobUrl);
+        console.log('🧹 Cleaned up blob URL');
+      }
+      
       currentAudioRef.current = null;
     }
     
@@ -1934,6 +1953,7 @@ What can I help you explore today?`,
     }
     
     setIsSpeaking(false);
+    setIsPlayingAudio(false);
     console.log('✅ All speech stopped');
   };
 
