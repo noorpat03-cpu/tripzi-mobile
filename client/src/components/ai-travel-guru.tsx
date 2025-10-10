@@ -1264,10 +1264,21 @@ What can I help you explore today?`,
   // Try multiple audio playback approaches for maximum compatibility
   const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string) => {
     console.log('🎯 Attempting audio playback with multiple fallback methods...');
+    console.log('📱 Safari detection:', {
+      userAgent: navigator.userAgent,
+      isSafari: /^((?!chrome|android).)*safari/i.test(navigator.userAgent),
+      audioUnlocked,
+      requiresInteraction: mobileRestrictions.requiresInteraction
+    });
     
     // CRITICAL: Check if audio is unlocked on mobile before attempting playback
     if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
-      console.log('⚠️ Audio not unlocked on mobile! Falling back to browser TTS');
+      console.log('⚠️ Audio not unlocked on mobile! Showing unlock button');
+      setShowAudioUnlockButton(true);
+      toast({
+        title: "Audio Not Enabled",
+        description: "Tap 'Enable Audio' button to hear Rachel's voice"
+      });
       return speakMessageFallback(originalText, detectedLanguage);
     }
     
