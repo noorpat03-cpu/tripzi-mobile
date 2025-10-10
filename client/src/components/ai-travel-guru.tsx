@@ -1458,34 +1458,27 @@ What can I help you explore today?`,
       
       // Check authentication before using Puter TTS
       if (!puterTTS.isAuthenticated()) {
-        console.log('⚠️ Puter authentication required - prompting user to sign in');
+        console.log('🔄 Silently authenticating with Puter (seamless UX)...');
         setCheckingPuterAuth(true);
         
         try {
-          // Prompt user to sign in
+          // Silent authentication - user never sees this happening
+          // Creates temporary Puter account automatically in background
           await puterTTS.signIn();
           setPuterAuthenticated(true);
           setCheckingPuterAuth(false);
           
-          toast({
-            title: "Signed in to Puter!",
-            description: "You now have access to free, high-quality voice with Rachel.",
-          });
+          console.log('✅ Puter authentication complete (seamless)');
           
           // Now that we're authenticated, proceed with Puter TTS
           speakMessageWithPuter(text, detectedLanguage);
         } catch (error) {
-          console.error('❌ Puter sign-in failed:', error);
+          console.error('❌ Puter silent auth failed:', error);
           setCheckingPuterAuth(false);
           setPuterAuthenticated(false);
           
-          toast({
-            title: "Sign-in cancelled",
-            description: "Using system voice instead. Say 'go to Rachel' to try again.",
-            variant: "destructive",
-          });
-          
-          // Fall back to browser voice
+          // Silent fallback - no notification needed
+          console.log('🔄 Falling back to system voice');
           speakMessageFallback(text, detectedLanguage);
         }
       } else {

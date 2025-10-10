@@ -64,11 +64,12 @@ Brand Identity:
       - **Puter User-Pays Model**: Revolutionary cost model where:
         - Each user pays for their own AI/cloud usage (not the developer)
         - Developer pays $0 for infrastructure, regardless of user count
-        - Users sign in with Puter once, get their own quota allocation
+        - Users get temporary Puter accounts created automatically (silent, seamless)
         - No rate limiting, API keys, or anti-abuse logic needed
         - Scales infinitely at zero cost to developer
-        - Authentication prompt appears automatically when using Rachel voice
-        - Each authenticated user brings fresh quota (unlimited scalability)
+        - Authentication happens in background when using Rachel voice (first time only)
+        - Each user brings fresh quota (unlimited scalability)
+        - Users never see or know about Puter infrastructure (secret strategy)
     - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
       - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
       - Budget preference and accommodation style

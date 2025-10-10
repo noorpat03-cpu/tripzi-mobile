@@ -17,7 +17,7 @@ declare global {
       };
       auth: {
         isSignedIn: () => boolean;
-        signIn: () => Promise<void>;
+        signIn: (options?: { attempt_temp_user_creation?: boolean }) => Promise<void>;
         getUser: () => Promise<{ username: string; email?: string }>;
       };
     };
@@ -59,7 +59,8 @@ export class PuterTTS {
   }
 
   /**
-   * Sign in to Puter to access free TTS quota
+   * Sign in to Puter silently with automatic temp user creation
+   * This provides seamless UX - users never see Puter authentication
    * @returns Promise that resolves when sign-in is complete
    */
   async signIn(): Promise<void> {
@@ -68,14 +69,18 @@ export class PuterTTS {
     }
 
     try {
-      await window.puter.auth.signIn();
-      console.log('✅ Signed in to Puter successfully');
+      // Silent authentication: automatically creates temporary Puter user
+      // User never sees popup or knows about Puter infrastructure
+      await window.puter.auth.signIn({
+        attempt_temp_user_creation: true
+      });
+      console.log('✅ Puter authenticated silently (temp user)');
       
       // Get user info for logging
       const user = await window.puter.auth.getUser();
-      console.log('🎙️ Puter user:', user.username);
+      console.log('🎙️ Puter temp user created:', user.username);
     } catch (error) {
-      console.error('❌ Puter sign-in failed:', error);
+      console.error('❌ Puter silent auth failed:', error);
       throw error;
     }
   }
