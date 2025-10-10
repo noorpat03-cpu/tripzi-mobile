@@ -1,0 +1,184 @@
+// Puter.js Text-to-Speech Service
+// Uses AWS Polly Generative engine for high-quality, natural-sounding voice
+// Documentation: https://docs.puter.com/AI/txt2speech/
+
+declare global {
+  interface Window {
+    puter?: {
+      ai: {
+        txt2speech: (
+          text: string,
+          options?: {
+            voice?: string;
+            engine?: 'standard' | 'neural' | 'generative';
+            language?: string;
+          }
+        ) => Promise<HTMLAudioElement>;
+      };
+    };
+  }
+}
+
+export interface PuterTTSOptions {
+  voice?: string; // Default: "Joanna"
+  engine?: 'standard' | 'neural' | 'generative'; // Default: "generative"
+  language?: string; // Default: "en-US"
+}
+
+export class PuterTTS {
+  private defaultVoice = 'Joanna';
+  private defaultEngine: 'generative' = 'generative'; // Use highest quality by default
+  private maxChunkSize = 3000; // Puter.js limit
+
+  constructor() {
+    if (!this.isAvailable()) {
+      console.warn('⚠️ Puter.js not loaded - TTS will not work');
+    }
+  }
+
+  /**
+   * Check if Puter.js is available
+   */
+  isAvailable(): boolean {
+    return typeof window !== 'undefined' && !!window.puter?.ai?.txt2speech;
+  }
+
+  /**
+   * Convert text to speech using Puter.js Generative engine
+   * @param text - The text to convert to speech (max 3000 chars per chunk)
+   * @param options - Optional voice, engine, and language settings
+   * @returns Promise<HTMLAudioElement> - Audio element ready to play
+   */
+  async textToSpeech(
+    text: string,
+    options?: PuterTTSOptions
+  ): Promise<HTMLAudioElement> {
+    if (!this.isAvailable()) {
+      throw new Error('Puter.js is not available. Make sure the script is loaded.');
+    }
+
+    // Validate text length
+    if (!text || text.trim().length === 0) {
+      throw new Error('Text cannot be empty');
+    }
+
+    const voice = options?.voice || this.defaultVoice;
+    const engine = options?.engine || this.defaultEngine;
+    const language = options?.language || 'en-US';
+
+    console.log('🎤 Puter TTS request:', {
+      engine,
+      voice,
+      language,
+      text_length: text.length,
+      text_preview: text.substring(0, 50) + (text.length > 50 ? '...' : ''),
+    });
+
+    try {
+      // If text is too long, use only first chunk
+      // (In production, you might want to split and queue multiple chunks)
+      const textToSpeak = text.length > this.maxChunkSize 
+        ? text.substring(0, this.maxChunkSize)
+        : text;
+
+      if (text.length > this.maxChunkSize) {
+        console.warn(
+          `⚠️ Text truncated from ${text.length} to ${this.maxChunkSize} characters (Puter.js limit)`
+        );
+      }
+
+      const audio = await window.puter!.ai.txt2speech(textToSpeak, {
+        voice,
+        engine,
+        language,
+      });
+
+      console.log('✅ Puter TTS successful - ready to play');
+      return audio;
+    } catch (error) {
+      console.error('❌ Puter TTS error:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get supported languages
+   * Full list from AWS Polly: https://docs.puter.com/AI/txt2speech/
+   */
+  getSupportedLanguages(): string[] {
+    return [
+      'ar-AE', // Arabic
+      'ca-ES', // Catalan
+      'yue-CN', // Chinese (Cantonese)
+      'cmn-CN', // Chinese (Mandarin)
+      'da-DK', // Danish
+      'nl-BE', // Dutch (Belgian)
+      'nl-NL', // Dutch
+      'en-AU', // English (Australian)
+      'en-GB', // English (British)
+      'en-IN', // English (Indian)
+      'en-NZ', // English (New Zealand)
+      'en-ZA', // English (South African)
+      'en-US', // English (US)
+      'en-GB-WLS', // English (Welsh)
+      'fi-FI', // Finnish
+      'fr-FR', // French
+      'fr-BE', // French (Belgian)
+      'fr-CA', // French (Canadian)
+      'de-DE', // German
+      'de-AT', // German (Austrian)
+      'hi-IN', // Hindi
+      'is-IS', // Icelandic
+      'it-IT', // Italian
+      'ja-JP', // Japanese
+      'ko-KR', // Korean
+      'nb-NO', // Norwegian
+      'pl-PL', // Polish
+      'pt-BR', // Portuguese (Brazilian)
+      'pt-PT', // Portuguese (European)
+      'ro-RO', // Romanian
+      'ru-RU', // Russian
+      'es-ES', // Spanish (European)
+      'es-MX', // Spanish (Mexican)
+      'es-US', // Spanish (US)
+      'sv-SE', // Swedish
+      'tr-TR', // Turkish
+      'cy-GB', // Welsh
+    ];
+  }
+
+  /**
+   * Get available voices for different languages
+   * Note: This is a subset - full list at https://docs.aws.amazon.com/polly/latest/dg/available-voices.html
+   */
+  getPopularVoices(): Record<string, { name: string; gender: string }[]> {
+    return {
+      'en-US': [
+        { name: 'Joanna', gender: 'Female' },
+        { name: 'Matthew', gender: 'Male' },
+        { name: 'Ivy', gender: 'Female' },
+        { name: 'Justin', gender: 'Male' },
+      ],
+      'en-GB': [
+        { name: 'Amy', gender: 'Female' },
+        { name: 'Brian', gender: 'Male' },
+        { name: 'Emma', gender: 'Female' },
+      ],
+      'es-ES': [
+        { name: 'Lucia', gender: 'Female' },
+        { name: 'Enrique', gender: 'Male' },
+      ],
+      'fr-FR': [
+        { name: 'Celine', gender: 'Female' },
+        { name: 'Mathieu', gender: 'Male' },
+      ],
+      'de-DE': [
+        { name: 'Marlene', gender: 'Female' },
+        { name: 'Hans', gender: 'Male' },
+      ],
+    };
+  }
+}
+
+// Export singleton instance
+export const puterTTS = new PuterTTS();
