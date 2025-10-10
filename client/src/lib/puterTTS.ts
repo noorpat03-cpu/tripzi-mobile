@@ -176,10 +176,8 @@ export class PuterTTS {
       'ar-tn': 'arb', // Tunisia
       'ar-ly': 'arb', // Libya
       
-      // Urdu → Hindi (similar languages, both use Devanagari-related scripts)
-      'ur': 'hi-IN',
-      'ur-pk': 'hi-IN',
-      'ur-in': 'hi-IN',
+      // Urdu → No mapping (uses Arabic script, not supported by Puter)
+      // Will fall back to browser voice which may have better Urdu support
       
       // English variants
       'en': 'en-US',
