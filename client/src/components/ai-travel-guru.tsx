@@ -1652,57 +1652,19 @@ What can I help you explore today?`,
 
       // Get audio blob
       const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-
-      // Store audio reference so stop button can access it
-      currentAudioRef.current = audio;
-      // Store URL for cleanup
-      (audio as any).blobUrl = audioUrl;
-
-      console.log('✅ Google Cloud TTS success! Playing audio...');
+      console.log('✅ Google Cloud TTS success! Audio blob size:', audioBlob.size, 'bytes');
       console.log('📱 Device info:', {
         userAgent: navigator.userAgent,
-        isMobile: /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+        isMobile: /iPhone|iPad|iPod|Android/i.test(navigator.userAgent),
+        isSafari: /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
       });
 
-      setIsSpeaking(true);
-      setIsPlayingAudio(true);
-
-      // Play the audio
-      audio.onended = () => {
-        console.log('🎵 Google Cloud audio playback ended');
-        setIsSpeaking(false);
-        setIsPlayingAudio(false);
-        URL.revokeObjectURL(audioUrl); // Clean up
-        if (currentAudioRef.current === audio) {
-          currentAudioRef.current = null;
-        }
-      };
-
-      audio.onerror = (error) => {
-        console.error('❌ Google Cloud audio playback error:', error);
-        console.log('📱 Audio element error details:', {
-          error: audio.error,
-          networkState: audio.networkState,
-          readyState: audio.readyState
-        });
-        setIsSpeaking(false);
-        setIsPlayingAudio(false);
-        URL.revokeObjectURL(audioUrl); // Clean up
-        if (currentAudioRef.current === audio) {
-          currentAudioRef.current = null;
-        }
-        // Fallback to system voice
-        console.log('🔄 Falling back to system voice due to playback error');
-        speakMessageFallback(text, detectedLanguage);
-      };
-
+      // Use the Web Audio API fallback method for Safari compatibility
       try {
-        await audio.play();
-        console.log('✅ Audio playback started successfully');
+        await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
+        console.log('✅ Google Cloud audio playback completed');
       } catch (playError: any) {
-        console.error('❌ Audio play() promise rejected:', playError);
+        console.error('❌ Audio playback failed:', playError);
         console.log('📱 Play error details:', {
           name: playError.name,
           message: playError.message,
@@ -1714,18 +1676,11 @@ What can I help you explore today?`,
         if (playError.name === 'NotAllowedError' && !audioUnlocked) {
           console.log('⚠️ Autoplay blocked - showing unlock modal');
           setShowAudioUnlockButton(true);
-          // Clean up failed audio
-          setIsSpeaking(false);
-          setIsPlayingAudio(false);
-          URL.revokeObjectURL(audioUrl);
-          if (currentAudioRef.current === audio) {
-            currentAudioRef.current = null;
-          }
           
           // Show toast to inform user
           toast({
             title: "Audio Blocked",
-            description: "Tap 'Activate Voice' to enable Rachel's voice responses"
+            description: "Tap 'Enable Audio' button to hear Rachel's voice"
           });
           
           // Store this message for replay after unlock
@@ -1733,15 +1688,8 @@ What can I help you explore today?`,
           return;
         }
         
-        // Fallback to system voice on mobile autoplay restrictions
-        setIsSpeaking(false);
-        setIsPlayingAudio(false);
-        URL.revokeObjectURL(audioUrl);
-        if (currentAudioRef.current === audio) {
-          currentAudioRef.current = null;
-        }
-        
-        console.log('🔄 Falling back to system voice due to autoplay restriction');
+        // Fallback to system voice on playback error
+        console.log('🔄 Falling back to system voice due to playback error');
         speakMessageFallback(text, detectedLanguage);
       }
 
