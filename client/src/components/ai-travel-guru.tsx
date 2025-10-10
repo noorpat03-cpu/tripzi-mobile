@@ -2426,8 +2426,8 @@ What can I help you explore today?`,
               </Select>
             )}
 
-            {/* Enable Audio Button - show when using Rachel and audio not yet unlocked */}
-            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && (!audioUnlocked || showAudioUnlockButton) && (
+            {/* Enable Audio Button - show on mobile/Safari when audio not unlocked */}
+            {(!audioUnlocked || showAudioUnlockButton) && mobileRestrictions.requiresInteraction && (
               <Button
                 size="sm"
                 variant="default"
@@ -2908,8 +2908,8 @@ What can I help you explore today?`,
               </Select>
             )}
 
-            {/* Enable Audio Button - show when using Rachel and audio not yet unlocked */}
-            {(voicePreference === 'puter' || voicePreference === 'elevenlabs') && (!audioUnlocked || showAudioUnlockButton) && (
+            {/* Enable Audio Button - show on mobile/Safari when audio not unlocked */}
+            {(!audioUnlocked || showAudioUnlockButton) && mobileRestrictions.requiresInteraction && (
               <Button
                 size="sm"
                 variant="default"
