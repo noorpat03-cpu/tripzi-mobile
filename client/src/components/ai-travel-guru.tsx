@@ -120,6 +120,15 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     }
     return 'puter';
   });
+  
+  // Rachel personality/voice style for Google Cloud TTS
+  const [rachelPersonality, setRachelPersonality] = useState<'calm' | 'enthusiastic' | 'professional' | 'warm'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('rachelPersonality');
+      return (saved as 'calm' | 'enthusiastic' | 'professional' | 'warm') || 'calm';
+    }
+    return 'calm';
+  });
 
   // Puter authentication status
   const [puterAuthenticated, setPuterAuthenticated] = useState<boolean>(false);
@@ -1377,9 +1386,20 @@ What can I help you explore today?`,
       // Map language code to proper format (en-US-Wavenet-F for female voice)
       const languageCode = userLanguage.split('-').slice(0, 2).join('-'); // e.g., 'en-US'
       
-      // Use Neural2 voices (high quality, 1M free chars) for most languages
-      // Format: {language}-Neural2-{letter}
-      const voiceName = `${languageCode}-Neural2-F`; // Female voice
+      // Use Neural2 voices (high quality) - select based on Rachel's personality
+      // Different voices have different characteristics:
+      // - Neural2-F: Calm, soothing (default)
+      // - Neural2-C: Bright, enthusiastic
+      // - Neural2-E: Professional, clear
+      // - Neural2-G: Warm, friendly
+      const personalityVoiceMap = {
+        calm: 'F',
+        enthusiastic: 'C',
+        professional: 'E',
+        warm: 'G'
+      };
+      const voiceLetter = personalityVoiceMap[rachelPersonality] || 'F';
+      const voiceName = `${languageCode}-Neural2-${voiceLetter}`;
       
       console.log(`🎙️ Using Google Cloud voice "${voiceName}" for language "${languageCode}"`);
       
@@ -2172,6 +2192,40 @@ What can I help you explore today?`,
               </SelectContent>
             </Select>
 
+            {/* Rachel Personality Selector - only show when using Google Cloud Rachel */}
+            {voicePreference === 'puter' && (
+              <Select
+                value={rachelPersonality}
+                onValueChange={(value: 'calm' | 'enthusiastic' | 'professional' | 'warm') => {
+                  console.log('💫 Rachel personality changed to:', value);
+                  setRachelPersonality(value);
+                  localStorage.setItem('rachelPersonality', value);
+                  
+                  const personalityNames = {
+                    calm: 'Calm & Soothing',
+                    enthusiastic: 'Bright & Enthusiastic',
+                    professional: 'Professional & Clear',
+                    warm: 'Warm & Friendly'
+                  };
+                  
+                  toast({
+                    title: "Rachel's Style Changed",
+                    description: `Now using: ${personalityNames[value]}`,
+                  });
+                }}
+              >
+                <SelectTrigger className="h-7 w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="calm">😌 Calm</SelectItem>
+                  <SelectItem value="enthusiastic">✨ Enthusiastic</SelectItem>
+                  <SelectItem value="professional">💼 Professional</SelectItem>
+                  <SelectItem value="warm">🤗 Warm</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+
             <Button
               size="sm"
               variant="outline"
@@ -2604,6 +2658,40 @@ What can I help you explore today?`,
                 <SelectItem value="browser">🔊 System Voice</SelectItem>
               </SelectContent>
             </Select>
+
+            {/* Rachel Personality Selector - only show when using Google Cloud Rachel */}
+            {voicePreference === 'puter' && (
+              <Select
+                value={rachelPersonality}
+                onValueChange={(value: 'calm' | 'enthusiastic' | 'professional' | 'warm') => {
+                  console.log('💫 Rachel personality changed to:', value);
+                  setRachelPersonality(value);
+                  localStorage.setItem('rachelPersonality', value);
+                  
+                  const personalityNames = {
+                    calm: 'Calm & Soothing',
+                    enthusiastic: 'Bright & Enthusiastic',
+                    professional: 'Professional & Clear',
+                    warm: 'Warm & Friendly'
+                  };
+                  
+                  toast({
+                    title: "Rachel's Style Changed",
+                    description: `Now using: ${personalityNames[value]}`,
+                  });
+                }}
+              >
+                <SelectTrigger className="h-7 w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="calm">😌 Calm</SelectItem>
+                  <SelectItem value="enthusiastic">✨ Enthusiastic</SelectItem>
+                  <SelectItem value="professional">💼 Professional</SelectItem>
+                  <SelectItem value="warm">🤗 Warm</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
 
             <Button
               size="sm"
