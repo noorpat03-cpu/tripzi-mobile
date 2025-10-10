@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
+import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
 
 interface Message {
   role: 'user' | 'assistant';
@@ -111,6 +112,10 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     }
     return 'en-US';
   });
+  
+  // Active language for AI responses (can be different from UI language)
+  // Defaults to en-US, changes when user writes in different language or explicitly requests it
+  const [activeResponseLanguage, setActiveResponseLanguage] = useState<string>('en-US');
   
   // Voice preference: 'puter' for Rachel (default, free), 'elevenlabs' for Rachel Premium, 'browser' for system voice
   const [voicePreference, setVoicePreference] = useState<'puter' | 'elevenlabs' | 'browser'>(() => {
@@ -722,9 +727,9 @@ What can I help you explore today?`,
         console.log('User agent:', navigator.userAgent);
         console.log('Is mobile:', /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
         
-        // Fixed: Don't auto-detect language from text - use user's preferred language
-        // Only switch if user explicitly changes language setting
-        speakMessageWithElevenLabs(data.message);
+        // Use active response language for TTS
+        console.log('🌍 Speaking in language:', activeResponseLanguage);
+        speakMessageWithElevenLabs(data.message, activeResponseLanguage);
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
       }
@@ -746,6 +751,45 @@ What can I help you explore today?`,
     // Prevent duplicate sends - check if already pending
     if (chatMutation.isPending) {
       console.log('⏳ Message already being sent, ignoring duplicate');
+      return;
+    }
+
+    // 🌍 LANGUAGE DETECTION - Check for explicit language change requests first
+    const explicitLanguageRequest = detectExplicitLanguageRequest(messageText);
+    if (explicitLanguageRequest) {
+      console.log(`🌍 Explicit language change requested: ${explicitLanguageRequest}`);
+      setActiveResponseLanguage(explicitLanguageRequest);
+      
+      const languageNames: Record<string, string> = {
+        'en-US': 'English',
+        'es-ES': 'Spanish',
+        'fr-FR': 'French',
+        'de-DE': 'German',
+        'it-IT': 'Italian',
+        'pt-PT': 'Portuguese',
+        'ja-JP': 'Japanese',
+        'ko-KR': 'Korean',
+        'zh-CN': 'Chinese',
+        'ar-SA': 'Arabic',
+        'hi-IN': 'Hindi',
+        'ur-PK': 'Urdu',
+        'ru-RU': 'Russian'
+      };
+      
+      const languageName = languageNames[explicitLanguageRequest] || explicitLanguageRequest;
+      const confirmMessage: Message = {
+        role: 'assistant',
+        content: `✅ Switched to ${languageName}! I'll respond in ${languageName} from now on. Say "speak in English" to switch back.`,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
+      
+      if (speechEnabled) {
+        setTimeout(() => {
+          speakMessageWithElevenLabs(confirmMessage.content, explicitLanguageRequest);
+        }, 300);
+      }
+      
       return;
     }
 
@@ -895,6 +939,30 @@ What can I help you explore today?`,
       }
     }
 
+    // 🌍 AUTOMATIC LANGUAGE DETECTION - Detect language of user's message
+    const detectionResult = detectUserMessageLanguage(messageText);
+    console.log('🌍 Language detection result:', detectionResult);
+    
+    // Update active language if:
+    // 1. High confidence detection AND not English
+    // 2. OR medium confidence AND significantly different from current language
+    if (detectionResult.confidence === 'high' && !detectionResult.isEnglish) {
+      console.log(`🌍 Switching to detected language: ${detectionResult.code}`);
+      setActiveResponseLanguage(detectionResult.code);
+    } else if (detectionResult.confidence === 'medium' && !detectionResult.isEnglish) {
+      // For medium confidence, only switch if it's clearly a different language
+      const currentLangPrefix = activeResponseLanguage.split('-')[0];
+      const detectedLangPrefix = detectionResult.code.split('-')[0];
+      if (currentLangPrefix !== detectedLangPrefix && detectedLangPrefix !== 'en') {
+        console.log(`🌍 Medium confidence switch to: ${detectionResult.code}`);
+        setActiveResponseLanguage(detectionResult.code);
+      }
+    } else if (detectionResult.isEnglish && activeResponseLanguage !== 'en-US') {
+      // If user switches back to English, update active language
+      console.log('🌍 User switched back to English');
+      setActiveResponseLanguage('en-US');
+    }
+
     const userMessage: Message = {
       role: 'user',
       content: messageText,
@@ -912,7 +980,8 @@ What can I help you explore today?`,
         userProfile: isAuthenticated ? user : null,
         guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
         currentPage: window.location.pathname,
-        conversationHistory: messages.slice(-8) // Send more context for better personalization
+        conversationHistory: messages.slice(-8), // Send more context for better personalization
+        detectedLanguage: activeResponseLanguage // Pass active language to backend
       }
     });
   };
