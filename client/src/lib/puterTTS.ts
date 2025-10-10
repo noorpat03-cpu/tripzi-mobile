@@ -307,9 +307,15 @@ export class PuterTTS {
    * Get the best engine for a given voice
    * Not all voices support all engines. This returns the best available.
    * Priority: generative > neural > standard
+   * 
+   * Engine support by voice:
+   * - Generative: Only English voices (Joanna, Amy, Brian, etc.)
+   * - Neural: Some English and other languages
+   * - Standard: All voices (universal fallback)
    */
   getEngineForVoice(voice: string): 'generative' | 'neural' | 'standard' {
     // Voices that support "generative" engine (highest quality)
+    // Only certain English voices support this
     const generativeVoices = [
       'Joanna', 'Matthew', 'Ruth', 'Stephen', // English (US)
       'Amy', 'Brian', 'Emma', // English (UK)
@@ -318,14 +324,32 @@ export class PuterTTS {
       'Ayanda', // English (SA)
     ];
 
+    // Voices that support "neural" engine
+    // These are voices that have neural but not generative
+    const neuralVoices = [
+      'Ivy', 'Justin', 'Kendra', 'Kimberly', 'Salli', // English (US)
+      'Raveena', // English (IN)
+      'Lupe', 'Mia', 'Penelope', // Spanish
+      'Giorgio', 'Bianca', // Italian
+      'Lea', 'Remi', // French
+      'Vicki', 'Marlene', 'Hans', // German
+      'Camila', 'Ricardo', 'Vitoria', // Portuguese
+      'Conchita', 'Enrique', 'Lucia', // Spanish (EU)
+    ];
+
     // If this voice supports generative, use it
     if (generativeVoices.includes(voice)) {
       return 'generative';
     }
 
-    // Otherwise use neural (better quality than standard)
-    // Most modern voices support neural
-    return 'neural';
+    // If this voice supports neural, use it
+    if (neuralVoices.includes(voice)) {
+      return 'neural';
+    }
+
+    // Otherwise use standard (works for all voices)
+    // This includes: Aditi (Hindi), Zeina (Arabic), and most international voices
+    return 'standard';
   }
 }
 
