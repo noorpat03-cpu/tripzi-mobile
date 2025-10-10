@@ -87,6 +87,16 @@ export class SearchOrchestrator {
       .replace(/\s+(for me|please)$/i, '')
       .trim();
 
+    // Fix common speech recognition errors for artist names
+    cleaned = cleaned
+      .replace(/\bali city\b/gi, 'Ali Sethi')
+      .replace(/\bali said\b/gi, 'Ali Sethi')
+      .replace(/\bali sithi\b/gi, 'Ali Sethi')
+      .replace(/\belise\b/gi, 'Ali Sethi')  // Common misheard name
+      .replace(/\beli said\b/gi, 'Ali Sethi')
+      .replace(/\bpritham\b/gi, 'Pritam')
+      .replace(/\bthe guy who (sang|played|performed|did)\s+(.+?)\s+(is|if|when)/gi, '$2'); // Extract song reference
+
     // Add category-specific optimizations
     if (category === 'events' || category === 'concerts') {
       // Ensure we have key event-related terms
@@ -98,7 +108,7 @@ export class SearchOrchestrator {
       }
     }
 
-    return cleaned;
+    return cleaned.trim();
   }
 
   async search(request: SearchRequest): Promise<SearchResponse> {
