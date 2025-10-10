@@ -843,7 +843,7 @@ What can I help you explore today?`,
       
       const confirmMessage: Message = {
         role: 'assistant',
-        content: "✅ Switched to Rachel! I'll use my high-quality AI voice powered by Puter. Make sure voice is enabled (green speaker button) to hear me speak!",
+        content: "✅ Switched to Rachel! I'll use my high-quality AI voice powered by Google Cloud. Make sure voice is enabled (green speaker button) to hear me speak!",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
@@ -1334,9 +1334,9 @@ What can I help you explore today?`,
       });
   };
 
-  // Speech with Puter.js Generative engine (default, free, high-quality)
-  const speakMessageWithPuter = async (text: string, detectedLanguage?: string) => {
-    console.log('🎤 Puter TTS - Processing:', text.substring(0, 50) + '...');
+  // Speech with Google Cloud TTS (default, free 4M chars/month, high-quality WaveNet voices)
+  const speakMessageWithGoogleCloud = async (text: string, detectedLanguage?: string) => {
+    console.log('🎤 Google Cloud TTS - Processing:', text.substring(0, 50) + '...');
 
     // Store the text for potential voice switching
     setLastSpokenText(text);
@@ -1346,17 +1346,11 @@ What can I help you explore today?`,
       return;
     }
 
-    // Declare variables outside try block so they're accessible in catch for retry
-    let cleanedText = '';
-    let mappedLanguage = '';
-    let voice = '';
-    let engine: 'standard' | 'neural' | 'generative' = 'generative';
-
     try {
       // Clean text for better speech quality
       const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
-      cleanedText = text
+      const cleanedText = text
         .replace(emojiRegex, '')
         .replace(/#{1,6}\s*/g, '')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
@@ -1373,53 +1367,65 @@ What can I help you explore today?`,
         .trim();
 
       // Fallback if text becomes too short
-      if (!cleanedText || cleanedText.length < 5) {
-        cleanedText = "I'm here to help you with your travel plans!";
-      }
+      const finalText = cleanedText && cleanedText.length >= 5 ? cleanedText : "I'm here to help you with your travel plans!";
 
-      console.log('📝 Cleaned text for Puter:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
+      console.log('📝 Cleaned text for Google Cloud:', finalText.substring(0, 100) + '...', 'Length:', finalText.length);
 
-      // Use Puter.js with Generative engine for highest quality
+      // Get language code
       const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';
       
-      // Map language code to Puter-supported code
-      mappedLanguage = puterTTS.mapLanguageCode(userLanguage) || '';
+      // Map language code to proper format (en-US-Wavenet-F for female voice)
+      const languageCode = userLanguage.split('-').slice(0, 2).join('-'); // e.g., 'en-US'
       
-      if (!mappedLanguage) {
-        // Language not supported by Puter - fall back to browser voice
-        console.log(`⚠️ ${userLanguage} not supported by Puter - using browser voice fallback`);
-        throw new Error('Language not supported by Puter');
-      }
+      // Use Neural2 voices (high quality, 1M free chars) for most languages
+      // Format: {language}-Neural2-{letter}
+      const voiceName = `${languageCode}-Neural2-F`; // Female voice
       
-      // Get the best voice for this language (native speaker voice)
-      voice = puterTTS.getVoiceForLanguage(mappedLanguage) || 'Joanna';
+      console.log(`🎙️ Using Google Cloud voice "${voiceName}" for language "${languageCode}"`);
       
-      // Get the best engine for this voice (not all voices support generative)
-      engine = puterTTS.getEngineForVoice(voice);
-      console.log(`🎙️ Using voice "${voice}" with "${engine}" engine for language "${mappedLanguage}"`);
-      
-      const audio = await puterTTS.textToSpeech(cleanedText, {
-        voice: voice, // Language-appropriate native voice
-        engine: engine, // Best available engine for this voice
-        language: mappedLanguage,
+      // Call backend API
+      const response = await fetch('/api/google-cloud/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: finalText,
+          language_code: languageCode,
+          voice_name: voiceName,
+          voice_gender: 'FEMALE'
+        }),
       });
 
-      console.log('✅ Puter TTS success! Playing audio...');
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ Google Cloud TTS API error:', response.status, errorText);
+        throw new Error(`Google Cloud TTS failed: ${response.status}`);
+      }
+
+      // Get audio blob
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+
+      console.log('✅ Google Cloud TTS success! Playing audio...');
 
       setIsSpeaking(true);
       setIsPlayingAudio(true);
 
       // Play the audio
       audio.onended = () => {
-        console.log('🎵 Puter audio playback ended');
+        console.log('🎵 Google Cloud audio playback ended');
         setIsSpeaking(false);
         setIsPlayingAudio(false);
+        URL.revokeObjectURL(audioUrl); // Clean up
       };
 
       audio.onerror = (error) => {
-        console.error('❌ Puter audio playback error:', error);
+        console.error('❌ Google Cloud audio playback error:', error);
         setIsSpeaking(false);
         setIsPlayingAudio(false);
+        URL.revokeObjectURL(audioUrl); // Clean up
         // Fallback to system voice
         speakMessageFallback(text, detectedLanguage);
       };
@@ -1427,7 +1433,7 @@ What can I help you explore today?`,
       await audio.play();
 
     } catch (error: any) {
-      console.log('❌ Puter TTS error:', error);
+      console.log('❌ Google Cloud TTS error:', error);
       
       // Fallback to system voice (seamless UX - no notification)
       console.log('🔄 Falling back to system voice');
@@ -1455,37 +1461,8 @@ What can I help you explore today?`,
     }
 
     if (voicePreference === 'puter') {
-      console.log('🎙️ Using Puter voice per user preference');
-      
-      // Check authentication before using Puter TTS
-      if (!puterTTS.isAuthenticated()) {
-        console.log('🔄 Silently authenticating with Puter (seamless UX)...');
-        setCheckingPuterAuth(true);
-        
-        try {
-          // Silent authentication - user never sees this happening
-          // Creates temporary Puter account automatically in background
-          await puterTTS.signIn();
-          setPuterAuthenticated(true);
-          setCheckingPuterAuth(false);
-          
-          console.log('✅ Puter authentication complete (seamless)');
-          
-          // Now that we're authenticated, proceed with Puter TTS
-          speakMessageWithPuter(text, detectedLanguage);
-        } catch (error) {
-          console.error('❌ Puter silent auth failed:', error);
-          setCheckingPuterAuth(false);
-          setPuterAuthenticated(false);
-          
-          // Silent fallback - no notification needed
-          console.log('🔄 Falling back to system voice');
-          speakMessageFallback(text, detectedLanguage);
-        }
-      } else {
-        // Already authenticated, proceed with Puter TTS
-        speakMessageWithPuter(text, detectedLanguage);
-      }
+      console.log('🎙️ Using Google Cloud TTS per user preference');
+      speakMessageWithGoogleCloud(text, detectedLanguage);
       return;
     }
 

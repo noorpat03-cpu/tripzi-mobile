@@ -58,17 +58,16 @@ Brand Identity:
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
       - **Voice System**: Three-tier voice options:
-        - Rachel (Puter.js): AWS Polly Generative engine (currently quota-limited, gracefully falls back to system voice)
+        - Rachel (Google Cloud TTS): High-quality Neural2 voices with 4M free characters/month (WaveNet)
         - Rachel Premium (ElevenLabs): Premium quality voice (quota-based, nearly exhausted)
         - System Voice: Browser speech synthesis (always available fallback)
-      - **Puter Integration Status**: 
-        - ✅ Authentication infrastructure works perfectly (seamless temp account creation)
-        - ✅ Integrated with Tripzi login/logout lifecycle (signs out of Puter when signing out of Tripzi)
-        - ❌ Generative engine quota severely limited - even brand new temp accounts get "insufficient_funds" immediately
-        - ❌ Temp account reuse: signing out and back in returns same account (e.g., "awesome_rain_2991"), so no fresh quota
-        - 🔄 Current behavior: Attempts Puter TTS, gracefully falls back to system voice on quota error (no user notification)
-        - 💡 User-Pays Model theory validated but Puter's quota model appears to require paid plan even for temp users
-        - 📝 Infrastructure ready for when/if Puter improves their free tier quota
+      - **Google Cloud TTS Integration**: 
+        - ✅ Free tier: 4 million WaveNet characters per month (FOREVER)
+        - ✅ Neural2 voices: High-quality, natural-sounding AI voices
+        - ✅ Multi-language support: 40+ languages with native voices
+        - ✅ Cost after free tier: Only $4 per 1M characters (vs $10+ for alternatives)
+        - ✅ Seamless fallback: Falls back to system voice if API fails
+        - 📊 Capacity: ~26,666 Rachel responses/month free (~888/day)
     - **Onboarding System**: Privacy-first personalization via questionnaire collecting:
       - Travel style (adventurer, luxury, budget, cultural, foodie, planner)
       - Budget preference and accommodation style
