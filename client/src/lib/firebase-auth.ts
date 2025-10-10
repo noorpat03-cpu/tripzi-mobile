@@ -7,6 +7,7 @@ import {
   signOut
 } from 'firebase/auth';
 import { auth } from './firebase';
+import { puterTTS } from './puterTTS';
 
 // Google Sign-In
 export const signInWithGoogle = async () => {
@@ -71,7 +72,14 @@ export const createAccountWithEmail = async (email: string, password: string) =>
 // Sign Out
 export const signOutUser = async () => {
   try {
+    // Sign out of Firebase
     await signOut(auth);
+    
+    // Also sign out of Puter to ensure fresh account on next login
+    if (puterTTS.isAuthenticated()) {
+      await puterTTS.signOut();
+      console.log('✅ Signed out of both Tripzi and Puter');
+    }
   } catch (error: any) {
     throw new Error(error.message || 'Sign out failed');
   }
