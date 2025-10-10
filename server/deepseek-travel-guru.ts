@@ -671,6 +671,13 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
 
         userMessageWithSearch += `\n[Retrieved at: ${new Date().toISOString()}]\n`;
         userMessageWithSearch += `[IMPORTANT: Cite these sources in your response. If you find event dates or details, mention the source URL.]`;
+        
+        // Log the injected search results for debugging
+        console.log('📋 Search results injected into context:');
+        searchResults.slice(0, 5).forEach((result, index) => {
+          console.log(`  ${index + 1}. ${result.title.substring(0, 80)}`);
+          console.log(`     ${result.url}`);
+        });
       }
 
       // Update the last message in history with search-enriched version
