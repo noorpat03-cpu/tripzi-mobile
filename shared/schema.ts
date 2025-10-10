@@ -121,6 +121,9 @@ export const userPreferences = pgTable("user_preferences", {
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   onboardingStep: integer("onboarding_step").notNull().default(0),
   
+  // Gender preference for voice selection
+  userGender: text("user_gender"), // "male", "female", null = unknown
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

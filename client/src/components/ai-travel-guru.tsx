@@ -31,6 +31,8 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
 import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
+import { getVoiceForLanguageAndGender, getVoiceGender } from "@/lib/voiceMapping";
+import { detectGenderFromUserMessage, detectGenderFromAIMessage, saveUserGender } from "@/lib/genderDetection";
 
 interface Message {
   role: 'user' | 'assistant';
@@ -133,6 +135,15 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       return (saved as 'calm' | 'enthusiastic' | 'professional' | 'warm') || 'calm';
     }
     return 'calm';
+  });
+
+  // User gender for voice selection (male users get male voices, female users get female voices)
+  const [userGender, setUserGender] = useState<'male' | 'female' | null>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('aiCompanionUserGender');
+      return (saved as 'male' | 'female') || null;
+    }
+    return null;
   });
 
   // Puter authentication status
@@ -715,6 +726,16 @@ What can I help you explore today?`,
       };
       setMessages(prev => [...prev, assistantMessage]);
       
+      // 👤 GENDER DETECTION - Check if AI's response reveals user's gender
+      if (!userGender) {
+        const genderResult = detectGenderFromAIMessage(data.message);
+        if (genderResult.gender && genderResult.confidence === 'high') {
+          console.log(`👤 Gender detected from AI response: ${genderResult.gender}`);
+          saveUserGender(genderResult.gender);
+          setUserGender(genderResult.gender);
+        }
+      }
+      
       // Update suggestions from AI response
       if (data.suggestions && data.suggestions.length > 0) {
         setSuggestions(data.suggestions);
@@ -959,6 +980,16 @@ What can I help you explore today?`,
       }
     } else {
       console.log(`🌍 Keeping current language (${activeResponseLanguage}) - confidence too low or already correct`);
+    }
+
+    // 👤 GENDER DETECTION - Check if user's message reveals their gender
+    if (!userGender) {
+      const genderResult = detectGenderFromUserMessage(messageText);
+      if (genderResult.gender && genderResult.confidence === 'high') {
+        console.log(`👤 Gender detected from user message: ${genderResult.gender}`);
+        saveUserGender(genderResult.gender);
+        setUserGender(genderResult.gender);
+      }
     }
 
     const userMessage: Message = {
@@ -1454,22 +1485,12 @@ What can I help you explore today?`,
       // Map language code to proper format (en-US-Wavenet-F for female voice)
       const languageCode = userLanguage.split('-').slice(0, 2).join('-'); // e.g., 'en-US'
       
-      // Use Neural2 voices (high quality) - select based on Rachel's personality
-      // Different voices have different characteristics:
-      // - Neural2-F: Calm, soothing (default)
-      // - Neural2-C: Bright, enthusiastic
-      // - Neural2-E: Professional, clear
-      // - Neural2-G: Warm, friendly
-      const personalityVoiceMap = {
-        calm: 'F',
-        enthusiastic: 'C',
-        professional: 'E',
-        warm: 'G'
-      };
-      const voiceLetter = personalityVoiceMap[rachelPersonality] || 'F';
-      const voiceName = `${languageCode}-Neural2-${voiceLetter}`;
+      // Get gender-appropriate voice for this language and user
+      // Male users get male voices, female users get female voices
+      const voiceName = getVoiceForLanguageAndGender(languageCode, userGender);
+      const voiceGenderParam = getVoiceGender(userGender);
       
-      console.log(`🎙️ Using Google Cloud voice "${voiceName}" for language "${languageCode}"`);
+      console.log(`🎙️ Using Google Cloud voice "${voiceName}" (${voiceGenderParam}) for language "${languageCode}"`);
       
       // Call backend API
       const response = await fetch('/api/google-cloud/tts', {
@@ -1481,7 +1502,7 @@ What can I help you explore today?`,
           text: finalText,
           language_code: languageCode,
           voice_name: voiceName,
-          voice_gender: 'FEMALE'
+          voice_gender: voiceGenderParam
         }),
       });
 
