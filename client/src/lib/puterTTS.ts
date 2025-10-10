@@ -107,7 +107,8 @@ export class PuterTTS {
    */
   getSupportedLanguages(): string[] {
     return [
-      'ar-AE', // Arabic
+      'arb', // Arabic (Standard)
+      'ar-AE', // Arabic (UAE)
       'ca-ES', // Catalan
       'yue-CN', // Chinese (Cantonese)
       'cmn-CN', // Chinese (Mandarin)
@@ -117,6 +118,7 @@ export class PuterTTS {
       'en-AU', // English (Australian)
       'en-GB', // English (British)
       'en-IN', // English (Indian)
+      'en-IE', // English (Irish)
       'en-NZ', // English (New Zealand)
       'en-ZA', // English (South African)
       'en-US', // English (US)
@@ -127,6 +129,7 @@ export class PuterTTS {
       'fr-CA', // French (Canadian)
       'de-DE', // German
       'de-AT', // German (Austrian)
+      'de-CH', // German (Swiss)
       'hi-IN', // Hindi
       'is-IS', // Icelandic
       'it-IT', // Italian
@@ -144,7 +147,73 @@ export class PuterTTS {
       'sv-SE', // Swedish
       'tr-TR', // Turkish
       'cy-GB', // Welsh
+      'cs-CZ', // Czech
     ];
+  }
+
+  /**
+   * Map language codes to Puter-supported codes
+   * Returns null if no suitable mapping exists (use browser fallback)
+   */
+  mapLanguageCode(langCode: string): string | null {
+    const code = langCode.toLowerCase();
+    const supportedLanguages = this.getSupportedLanguages().map(l => l.toLowerCase());
+    
+    // If already supported, return as-is
+    if (supportedLanguages.includes(code)) {
+      return langCode;
+    }
+
+    // Language mapping for unsupported codes
+    const languageMap: Record<string, string> = {
+      // Arabic variants → Standard Arabic
+      'ar': 'arb',
+      'ar-sa': 'arb', // Saudi Arabia
+      'ar-eg': 'arb', // Egypt
+      'ar-ma': 'arb', // Morocco
+      'ar-iq': 'arb', // Iraq
+      'ar-dz': 'arb', // Algeria
+      'ar-tn': 'arb', // Tunisia
+      'ar-ly': 'arb', // Libya
+      
+      // Urdu → Hindi (similar languages, both use Devanagari-related scripts)
+      'ur': 'hi-IN',
+      'ur-pk': 'hi-IN',
+      'ur-in': 'hi-IN',
+      
+      // English variants
+      'en': 'en-US',
+      
+      // Spanish variants
+      'es': 'es-ES',
+      'es-ar': 'es-MX', // Argentina
+      'es-cl': 'es-MX', // Chile
+      'es-co': 'es-MX', // Colombia
+      
+      // French variants
+      'fr': 'fr-FR',
+      
+      // German variants  
+      'de': 'de-DE',
+      
+      // Portuguese variants
+      'pt': 'pt-PT',
+      
+      // Chinese variants
+      'zh': 'cmn-CN',
+      'zh-cn': 'cmn-CN',
+      'zh-tw': 'cmn-CN',
+    };
+
+    const mapped = languageMap[code];
+    if (mapped) {
+      console.log(`🗺️ Mapped language code: ${langCode} → ${mapped}`);
+      return mapped;
+    }
+
+    // No mapping found - use browser fallback
+    console.log(`⚠️ Language ${langCode} not supported by Puter - will use browser fallback`);
+    return null;
   }
 
   /**

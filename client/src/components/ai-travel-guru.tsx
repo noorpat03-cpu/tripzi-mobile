@@ -1365,10 +1365,19 @@ What can I help you explore today?`,
       // Use Puter.js with Generative engine for highest quality
       const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';
       
+      // Map language code to Puter-supported code
+      const mappedLanguage = puterTTS.mapLanguageCode(userLanguage);
+      
+      if (!mappedLanguage) {
+        // Language not supported by Puter - fall back to browser voice
+        console.log(`⚠️ ${userLanguage} not supported by Puter - using browser voice fallback`);
+        throw new Error('Language not supported by Puter');
+      }
+      
       const audio = await puterTTS.textToSpeech(cleanedText, {
         voice: 'Joanna', // Rachel's voice
         engine: 'generative', // Highest quality
-        language: userLanguage,
+        language: mappedLanguage,
       });
 
       console.log('✅ Puter TTS success! Playing audio...');
