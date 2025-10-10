@@ -48,6 +48,7 @@ import { authenticPOIService } from "./services/authentic-poi-service";
 import { restaurantIngestionService } from "./services/restaurant-ingestion";
 import { restaurantQueryService } from "./services/restaurant-query-service";
 import { elevenLabsTTS } from "./elevenlabs-tts";
+import { googleCloudTTS } from "./google-cloud-tts";
 
 import express from "express";
 import path from "path";
@@ -1587,6 +1588,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error('ElevenLabs TTS error:', error);
+      res.status(500).json({ error: "Failed to generate speech" });
+    }
+  });
+
+  // Google Cloud TTS API
+  app.post("/api/google-cloud/tts", async (req, res) => {
+    try {
+      const { text, language_code, voice_name, voice_gender } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ error: "Text is required" });
+      }
+
+      if (!googleCloudTTS.isConfigured()) {
+        return res.status(503).json({ error: "Google Cloud TTS API not configured" });
+      }
+
+      const audioBuffer = await googleCloudTTS.textToSpeech(
+        text,
+        language_code || 'en-US',
+        voice_name,
+        voice_gender || 'FEMALE'
+      );
+      
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', audioBuffer.length.toString());
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.send(audioBuffer);
+
+    } catch (error) {
+      console.error('Google Cloud TTS error:', error);
       res.status(500).json({ error: "Failed to generate speech" });
     }
   });
