@@ -1337,8 +1337,20 @@ What can I help you explore today?`,
       });
       
       if (!response.ok) {
-        console.log(`❌ Rachel voice failed (${response.status}), falling back to browser TTS`);
-        return speakMessageFallback(text, detectedLanguage);
+        console.log(`❌ Rachel voice failed (${response.status})`);
+        
+        // Show user-friendly notification
+        if (response.status === 500) {
+          toast({
+            title: "Rachel Voice Unavailable",
+            description: "ElevenLabs quota exceeded. Switch to System voice or wait for quota reset.",
+            variant: "destructive"
+          });
+        }
+        
+        // Don't fallback silently - user selected Rachel, so they should know it failed
+        console.log('⛔ Not falling back to system voice - user selected Rachel explicitly');
+        return;
       }
 
       console.log(`✅ ElevenLabs Rachel voice success!`);
@@ -1364,8 +1376,15 @@ What can I help you explore today?`,
 
     } catch (error) {
       console.log('❌ ElevenLabs error:', error);
-      console.log('⚠️ Falling back to browser TTS');
-      speakMessageFallback(text, detectedLanguage);
+      
+      // Show user-friendly notification instead of silent fallback
+      toast({
+        title: "Rachel Voice Error",
+        description: "Failed to connect to ElevenLabs. Please switch to System voice.",
+        variant: "destructive"
+      });
+      
+      console.log('⛔ Not falling back to system voice - user selected Rachel explicitly');
     }
   };
 
