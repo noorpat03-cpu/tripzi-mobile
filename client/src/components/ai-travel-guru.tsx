@@ -788,6 +788,12 @@ What can I help you explore today?`,
   const sendMessage = (messageText: string) => {
     if (!messageText.trim()) return;
     
+    // STOP any currently playing audio when sending a new message
+    if (isPlayingAudio || isSpeaking) {
+      console.log('🛑 Auto-stopping speech for new message');
+      stopSpeaking();
+    }
+    
     // Prevent duplicate sends - check if already pending
     if (chatMutation.isPending) {
       console.log('⏳ Message already being sent, ignoring duplicate');
