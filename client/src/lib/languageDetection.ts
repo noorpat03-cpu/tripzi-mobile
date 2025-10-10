@@ -126,19 +126,19 @@ export function detectExplicitLanguageRequest(text: string): string | null {
 
   // Patterns for explicit language requests
   const patterns: Record<string, string[]> = {
-    'es-ES': ['speak in spanish', 'speak spanish', 'talk in spanish', 'talk to me in spanish', 'switch to spanish', 'habla en español', 'use spanish'],
-    'fr-FR': ['speak in french', 'speak french', 'talk in french', 'talk to me in french', 'switch to french', 'parle en français', 'use french'],
-    'de-DE': ['speak in german', 'speak german', 'talk in german', 'talk to me in german', 'switch to german', 'sprich deutsch', 'use german'],
-    'it-IT': ['speak in italian', 'speak italian', 'talk in italian', 'talk to me in italian', 'switch to italian', 'parla in italiano', 'use italian'],
-    'pt-PT': ['speak in portuguese', 'speak portuguese', 'talk in portuguese', 'talk to me in portuguese', 'switch to portuguese', 'fala em português', 'use portuguese'],
-    'ja-JP': ['speak in japanese', 'speak japanese', 'talk in japanese', 'talk to me in japanese', 'switch to japanese', '日本語で話して', 'use japanese'],
-    'ko-KR': ['speak in korean', 'speak korean', 'talk in korean', 'talk to me in korean', 'switch to korean', '한국어로 말해', 'use korean'],
-    'zh-CN': ['speak in chinese', 'speak chinese', 'talk in chinese', 'talk to me in chinese', 'switch to chinese', '说中文', 'use chinese'],
-    'ar-SA': ['speak in arabic', 'speak arabic', 'talk in arabic', 'talk to me in arabic', 'switch to arabic', 'تحدث بالعربية', 'use arabic'],
-    'hi-IN': ['speak in hindi', 'speak hindi', 'talk in hindi', 'talk to me in hindi', 'switch to hindi', 'हिंदी में बोलो', 'use hindi'],
-    'ur-PK': ['speak in urdu', 'speak urdu', 'talk in urdu', 'talk to me in urdu', 'switch to urdu', 'اردو میں بولو', 'use urdu'],
-    'ru-RU': ['speak in russian', 'speak russian', 'talk in russian', 'talk to me in russian', 'switch to russian', 'говори по-русски', 'use russian'],
-    'en-US': ['speak in english', 'speak english', 'talk in english', 'talk to me in english', 'switch to english', 'habla en inglés', 'use english', 'back to english']
+    'es-ES': ['speak in spanish', 'speak spanish', 'talk in spanish', 'talk to me in spanish', 'say something in spanish', 'switch to spanish', 'habla en español', 'use spanish'],
+    'fr-FR': ['speak in french', 'speak french', 'talk in french', 'talk to me in french', 'say something in french', 'switch to french', 'parle en français', 'use french'],
+    'de-DE': ['speak in german', 'speak german', 'talk in german', 'talk to me in german', 'say something in german', 'switch to german', 'sprich deutsch', 'use german'],
+    'it-IT': ['speak in italian', 'speak italian', 'talk in italian', 'talk to me in italian', 'say something in italian', 'switch to italian', 'parla in italiano', 'use italian'],
+    'pt-PT': ['speak in portuguese', 'speak portuguese', 'talk in portuguese', 'talk to me in portuguese', 'say something in portuguese', 'switch to portuguese', 'fala em português', 'use portuguese'],
+    'ja-JP': ['speak in japanese', 'speak japanese', 'talk in japanese', 'talk to me in japanese', 'say something in japanese', 'switch to japanese', '日本語で話して', 'use japanese'],
+    'ko-KR': ['speak in korean', 'speak korean', 'talk in korean', 'talk to me in korean', 'say something in korean', 'switch to korean', '한국어로 말해', 'use korean'],
+    'zh-CN': ['speak in chinese', 'speak chinese', 'talk in chinese', 'talk to me in chinese', 'say something in chinese', 'switch to chinese', '说中文', 'use chinese'],
+    'ar-SA': ['speak in arabic', 'speak arabic', 'talk in arabic', 'talk to me in arabic', 'say something in arabic', 'switch to arabic', 'تحدث بالعربية', 'use arabic'],
+    'hi-IN': ['speak in hindi', 'speak hindi', 'talk in hindi', 'talk to me in hindi', 'say something in hindi', 'switch to hindi', 'हिंदी में बोलो', 'use hindi'],
+    'ur-PK': ['speak in urdu', 'speak urdu', 'talk in urdu', 'talk to me in urdu', 'say something in urdu', 'switch to urdu', 'اردو میں بولو', 'use urdu'],
+    'ru-RU': ['speak in russian', 'speak russian', 'talk in russian', 'talk to me in russian', 'say something in russian', 'switch to russian', 'говори по-русски', 'use russian'],
+    'en-US': ['speak in english', 'speak english', 'talk in english', 'talk to me in english', 'say something in english', 'switch to english', 'habla en inglés', 'use english', 'back to english']
   };
 
   for (const [languageCode, keywords] of Object.entries(patterns)) {

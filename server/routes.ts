@@ -1605,12 +1605,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ error: "Google Cloud TTS API not configured" });
       }
 
-      const audioBuffer = await googleCloudTTS.textToSpeech(
-        text,
-        language_code || 'en-US',
-        voice_name,
-        voice_gender || 'FEMALE'
-      );
+      // Try with the specified voice first
+      let audioBuffer: Buffer | null = null;
+      try {
+        audioBuffer = await googleCloudTTS.textToSpeech(
+          text,
+          language_code || 'en-US',
+          voice_name,
+          voice_gender || 'FEMALE'
+        );
+      } catch (voiceError: any) {
+        // If the voice doesn't exist, try fallbacks
+        if (voiceError.message?.includes('does not exist')) {
+          console.log(`⚠️ Voice ${voice_name} not found, trying WaveNet fallback...`);
+          
+          // Try WaveNet voice instead of Neural2
+          const waveNetVoiceName = voice_name?.replace('Neural2', 'Wavenet');
+          if (waveNetVoiceName && waveNetVoiceName !== voice_name) {
+            try {
+              audioBuffer = await googleCloudTTS.textToSpeech(
+                text,
+                language_code || 'en-US',
+                waveNetVoiceName,
+                voice_gender || 'FEMALE'
+              );
+              console.log(`✅ WaveNet fallback successful: ${waveNetVoiceName}`);
+            } catch (waveNetError) {
+              console.log(`⚠️ WaveNet fallback failed, trying without specific voice...`);
+              // Last resort: let Google Cloud choose the best voice for the language
+              audioBuffer = await googleCloudTTS.textToSpeech(
+                text,
+                language_code || 'en-US',
+                undefined,
+                voice_gender || 'FEMALE'
+              );
+            }
+          } else {
+            // No Neural2 to replace, let Google Cloud choose
+            audioBuffer = await googleCloudTTS.textToSpeech(
+              text,
+              language_code || 'en-US',
+              undefined,
+              voice_gender || 'FEMALE'
+            );
+          }
+        } else {
+          throw voiceError;
+        }
+      }
+
+      if (!audioBuffer) {
+        throw new Error('Failed to generate audio buffer');
+      }
       
       res.setHeader('Content-Type', 'audio/mpeg');
       res.setHeader('Content-Length', audioBuffer.length.toString());
