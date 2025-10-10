@@ -233,11 +233,21 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     if ((isMobile || isTablet) && speechSynthesisSupported) {
       // Check if already unlocked in this session
       const hasUnlocked = sessionStorage.getItem('audioUnlocked');
+      console.log('🔊 Audio unlock check:', {
+        isMobile,
+        isTablet,
+        hasUnlocked,
+        willShowUnlockButton: !hasUnlocked
+      });
       if (!hasUnlocked) {
+        console.log('⚠️ SHOWING AUDIO UNLOCK MODAL');
         setShowAudioUnlockButton(true);
       } else {
+        console.log('✅ Audio already unlocked from sessionStorage');
         setAudioUnlocked(true);
       }
+    } else {
+      console.log('🖥️ Not mobile, audio unlock not needed');
     }
 
     // Check Puter authentication status
@@ -1567,8 +1577,34 @@ What can I help you explore today?`,
         console.error('❌ Audio play() promise rejected:', playError);
         console.log('📱 Play error details:', {
           name: playError.name,
-          message: playError.message
+          message: playError.message,
+          audioUnlocked,
+          hasSessionStorage: sessionStorage.getItem('audioUnlocked')
         });
+        
+        // Check if this is an autoplay restriction that can be solved
+        if (playError.name === 'NotAllowedError' && !audioUnlocked) {
+          console.log('⚠️ Autoplay blocked - showing unlock modal');
+          setShowAudioUnlockButton(true);
+          // Clean up failed audio
+          setIsSpeaking(false);
+          setIsPlayingAudio(false);
+          URL.revokeObjectURL(audioUrl);
+          if (currentAudioRef.current === audio) {
+            currentAudioRef.current = null;
+          }
+          
+          // Show toast to inform user
+          toast({
+            title: "Audio Blocked",
+            description: "Tap 'Activate Voice' to enable Rachel's voice responses",
+            duration: 5000
+          });
+          
+          // Store this message for replay after unlock
+          setLastSpokenText(text);
+          return;
+        }
         
         // Fallback to system voice on mobile autoplay restrictions
         setIsSpeaking(false);
