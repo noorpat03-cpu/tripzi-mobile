@@ -1337,20 +1337,18 @@ What can I help you explore today?`,
       });
       
       if (!response.ok) {
-        console.log(`❌ Rachel voice failed (${response.status})`);
+        console.log(`❌ Rachel voice failed (${response.status}), falling back to system voice`);
         
-        // Show user-friendly notification
+        // Show user-friendly notification about fallback
         if (response.status === 500) {
           toast({
-            title: "Rachel Voice Unavailable",
-            description: "ElevenLabs quota exceeded. Switch to System voice or wait for quota reset.",
-            variant: "destructive"
+            title: "ElevenLabs Unavailable",
+            description: "Using system voice instead. ElevenLabs quota exceeded.",
           });
         }
         
-        // Don't fallback silently - user selected Rachel, so they should know it failed
-        console.log('⛔ Not falling back to system voice - user selected Rachel explicitly');
-        return;
+        // Fallback to system voice so user still hears the response
+        return speakMessageFallback(text, detectedLanguage);
       }
 
       console.log(`✅ ElevenLabs Rachel voice success!`);
@@ -1377,14 +1375,14 @@ What can I help you explore today?`,
     } catch (error) {
       console.log('❌ ElevenLabs error:', error);
       
-      // Show user-friendly notification instead of silent fallback
+      // Show user-friendly notification about fallback
       toast({
-        title: "Rachel Voice Error",
-        description: "Failed to connect to ElevenLabs. Please switch to System voice.",
-        variant: "destructive"
+        title: "ElevenLabs Unavailable",
+        description: "Using system voice instead. Network or quota issue.",
       });
       
-      console.log('⛔ Not falling back to system voice - user selected Rachel explicitly');
+      // Fallback to system voice so user still hears the response
+      speakMessageFallback(text, detectedLanguage);
     }
   };
 
