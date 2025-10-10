@@ -57,6 +57,14 @@ Brand Identity:
       - Learned preferences from conversation patterns
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
+      - **Dual Real-Time Search System**:
+        - Ticketmaster Discovery API (5,000 free requests/day) for official concert/event data
+        - Brave Search API (2,000 free requests/month) for broader context and articles
+        - Intelligent query optimization: extracts artist names, adds date/location context
+        - Graceful fallback: If one API fails, the other provides results
+        - 6-hour result caching to optimize API usage
+        - Auto-stop audio: New messages automatically stop Rachel's speech
+        - Artist name correction: Fixes speech recognition errors ("Ali city" → "Ali Sethi")
       - **Intelligent Language Detection System**:
         - Uses franc-min library for accurate language detection
         - Detects language user is WRITING in (not destinations mentioned)
