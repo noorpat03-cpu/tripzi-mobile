@@ -949,9 +949,14 @@ What can I help you explore today?`,
       console.log(`🌍 High confidence - switching to detected language: ${detectionResult.code}`);
       setActiveResponseLanguage(detectionResult.code);
     } else if (detectionResult.isEnglish && detectionResult.confidence === 'high' && activeResponseLanguage !== 'en-US') {
-      // If user switches back to English with high confidence, update active language
-      console.log('🌍 User switched back to English');
-      setActiveResponseLanguage('en-US');
+      // STICKY LANGUAGE: Don't auto-switch back to English from short commands
+      // Only switch back if message is 50+ chars (a real conversation in English)
+      if (messageText.length >= 50) {
+        console.log('🌍 User switched back to English (long message)');
+        setActiveResponseLanguage('en-US');
+      } else {
+        console.log(`🌍 Keeping ${activeResponseLanguage} - short English command doesn't trigger switch`);
+      }
     } else {
       console.log(`🌍 Keeping current language (${activeResponseLanguage}) - confidence too low or already correct`);
     }
