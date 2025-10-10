@@ -120,6 +120,10 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
     }
     return 'puter';
   });
+
+  // Puter authentication status
+  const [puterAuthenticated, setPuterAuthenticated] = useState<boolean>(false);
+  const [checkingPuterAuth, setCheckingPuterAuth] = useState<boolean>(false);
   
   // Voice selection state and options
   // Default voice: Rachel (ElevenLabs) - calm, soothing female voice
@@ -209,6 +213,13 @@ const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({
       } else {
         setAudioUnlocked(true);
       }
+    }
+
+    // Check Puter authentication status
+    if (puterTTS.isAvailable()) {
+      const isSignedIn = puterTTS.isAuthenticated();
+      setPuterAuthenticated(isSignedIn);
+      console.log('🎙️ Puter authentication status:', isSignedIn);
     }
 
     console.log('🎤 Mobile Audio Detection:', {
@@ -1361,6 +1372,37 @@ What can I help you explore today?`,
       }
 
       console.log('📝 Cleaned text for Puter:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
+
+      // Check if user is authenticated with Puter
+      if (!puterTTS.isAuthenticated()) {
+        console.log('⚠️ Puter authentication required - prompting user to sign in');
+        setCheckingPuterAuth(true);
+        
+        try {
+          // Prompt user to sign in
+          await puterTTS.signIn();
+          setPuterAuthenticated(true);
+          setCheckingPuterAuth(false);
+          
+          toast({
+            title: "Signed in to Puter!",
+            description: "You now have access to free, high-quality voice with Rachel.",
+          });
+        } catch (error) {
+          console.error('❌ Puter sign-in failed:', error);
+          setCheckingPuterAuth(false);
+          setPuterAuthenticated(false);
+          
+          toast({
+            title: "Sign-in cancelled",
+            description: "Using browser voice instead. Say 'go to Rachel' to try again.",
+            variant: "destructive",
+          });
+          
+          // Fall back to browser voice
+          throw new Error('Puter authentication cancelled');
+        }
+      }
 
       // Use Puter.js with Generative engine for highest quality
       const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';

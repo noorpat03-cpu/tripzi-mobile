@@ -15,6 +15,11 @@ declare global {
           }
         ) => Promise<HTMLAudioElement>;
       };
+      auth: {
+        isSignedIn: () => boolean;
+        signIn: () => Promise<void>;
+        getUser: () => Promise<{ username: string; email?: string }>;
+      };
     };
   }
 }
@@ -41,6 +46,54 @@ export class PuterTTS {
    */
   isAvailable(): boolean {
     return typeof window !== 'undefined' && !!window.puter?.ai?.txt2speech;
+  }
+
+  /**
+   * Check if user is authenticated with Puter
+   */
+  isAuthenticated(): boolean {
+    if (!this.isAvailable() || !window.puter?.auth) {
+      return false;
+    }
+    return window.puter.auth.isSignedIn();
+  }
+
+  /**
+   * Sign in to Puter to access free TTS quota
+   * @returns Promise that resolves when sign-in is complete
+   */
+  async signIn(): Promise<void> {
+    if (!this.isAvailable() || !window.puter?.auth) {
+      throw new Error('Puter.js authentication is not available');
+    }
+
+    try {
+      await window.puter.auth.signIn();
+      console.log('✅ Signed in to Puter successfully');
+      
+      // Get user info for logging
+      const user = await window.puter.auth.getUser();
+      console.log('🎙️ Puter user:', user.username);
+    } catch (error) {
+      console.error('❌ Puter sign-in failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get authenticated user info
+   */
+  async getUser(): Promise<{ username: string; email?: string } | null> {
+    if (!this.isAuthenticated() || !window.puter?.auth) {
+      return null;
+    }
+
+    try {
+      return await window.puter.auth.getUser();
+    } catch (error) {
+      console.error('❌ Failed to get Puter user:', error);
+      return null;
+    }
   }
 
   /**
