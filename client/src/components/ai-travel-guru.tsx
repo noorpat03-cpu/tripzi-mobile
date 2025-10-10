@@ -1705,18 +1705,22 @@ What can I help you explore today?`,
       });
       
       if (!response.ok) {
-        console.log(`❌ Rachel voice failed (${response.status}), falling back to system voice`);
+        console.log(`❌ ElevenLabs Premium failed (${response.status}), automatically switching to free Rachel voice`);
         
-        // Show user-friendly notification about fallback
+        // Show user-friendly notification about automatic fallback
         if (response.status === 500) {
           toast({
-            title: "ElevenLabs Unavailable",
-            description: "Using system voice instead. ElevenLabs quota exceeded.",
+            title: "Switched to Rachel (Free)",
+            description: "ElevenLabs quota exceeded. Now using free high-quality Google Cloud voice.",
           });
+          
+          // Automatically switch to Google Cloud Rachel permanently
+          setVoicePreference('puter');
+          localStorage.setItem('aiCompanionVoicePreference', 'puter');
         }
         
-        // Fallback to system voice so user still hears the response
-        return speakMessageFallback(text, detectedLanguage);
+        // Fallback to free Google Cloud Rachel voice (high quality, unlimited)
+        return speakMessageWithGoogleCloud(text, detectedLanguage);
       }
 
       console.log(`✅ ElevenLabs Rachel voice success!`);
@@ -1743,14 +1747,18 @@ What can I help you explore today?`,
     } catch (error) {
       console.log('❌ ElevenLabs error:', error);
       
-      // Show user-friendly notification about fallback
+      // Show user-friendly notification about automatic fallback
       toast({
-        title: "ElevenLabs Unavailable",
-        description: "Using system voice instead. Network or quota issue.",
+        title: "Switched to Rachel (Free)",
+        description: "ElevenLabs unavailable. Using free high-quality Google Cloud voice.",
       });
       
-      // Fallback to system voice so user still hears the response
-      speakMessageFallback(text, detectedLanguage);
+      // Automatically switch to Google Cloud Rachel permanently
+      setVoicePreference('puter');
+      localStorage.setItem('aiCompanionVoicePreference', 'puter');
+      
+      // Fallback to free Google Cloud Rachel voice (high quality, unlimited)
+      speakMessageWithGoogleCloud(text, detectedLanguage);
     }
   };
 
