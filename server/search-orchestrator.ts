@@ -79,6 +79,28 @@ export class SearchOrchestrator {
     });
   }
 
+  private cleanSearchQuery(query: string, category?: string): string {
+    // Remove conversational prefixes
+    let cleaned = query
+      .replace(/^(hey|hi|hello)\s+(rachel|can you|could you|please)\s*/i, '')
+      .replace(/^(can you|could you|please)\s+(check|find|search|look|see|tell me)\s+(to see|if|for|about)?\s*/i, '')
+      .replace(/\s+(for me|please)$/i, '')
+      .trim();
+
+    // Add category-specific optimizations
+    if (category === 'events' || category === 'concerts') {
+      // Ensure we have key event-related terms
+      if (!cleaned.toLowerCase().includes('concert') && 
+          !cleaned.toLowerCase().includes('show') && 
+          !cleaned.toLowerCase().includes('performance') &&
+          !cleaned.toLowerCase().includes('tour')) {
+        cleaned = `${cleaned} concert`;
+      }
+    }
+
+    return cleaned;
+  }
+
   async search(request: SearchRequest): Promise<SearchResponse> {
     console.log('🔍 Search Orchestrator Request:', request);
 
@@ -93,19 +115,34 @@ export class SearchOrchestrator {
       return cachedResult;
     }
 
-    // Build search query
-    let searchQuery = request.query;
+    // Clean and optimize the search query
+    let searchQuery = this.cleanSearchQuery(request.query, request.category);
+    
+    // Add location context
     if (request.city) {
-      searchQuery = `${searchQuery} in ${request.city}`;
+      searchQuery = `${searchQuery} ${request.city}`;
     }
 
-    // Add date range if specified
-    if (request.dateRange?.start) {
+    // Add date context for time-sensitive queries
+    const now = new Date();
+    const today = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    
+    // Check if query mentions "today", "tonight", "this weekend"
+    const lowerQuery = request.query.toLowerCase();
+    if (lowerQuery.includes('today') || lowerQuery.includes('tonight')) {
+      searchQuery = `${searchQuery} ${today}`;
+    } else if (lowerQuery.includes('this weekend')) {
+      searchQuery = `${searchQuery} weekend ${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+    } else if (request.dateRange?.start) {
       const startDate = new Date(request.dateRange.start);
       searchQuery = `${searchQuery} ${startDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+    } else if (request.category === 'events' || request.category === 'concerts') {
+      // For event queries without specific dates, include current month/year for relevance
+      searchQuery = `${searchQuery} ${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
     }
 
-    console.log('🌐 Brave Search Query:', searchQuery);
+    console.log('🔍 Original query:', request.query);
+    console.log('🌐 Optimized Brave Search Query:', searchQuery);
 
     try {
       const response = await axios.get(`${this.baseUrl}/web/search`, {
