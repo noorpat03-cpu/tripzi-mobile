@@ -1523,6 +1523,10 @@ What can I help you explore today?`,
       (audio as any).blobUrl = audioUrl;
 
       console.log('✅ Google Cloud TTS success! Playing audio...');
+      console.log('📱 Device info:', {
+        userAgent: navigator.userAgent,
+        isMobile: /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+      });
 
       setIsSpeaking(true);
       setIsPlayingAudio(true);
@@ -1540,6 +1544,11 @@ What can I help you explore today?`,
 
       audio.onerror = (error) => {
         console.error('❌ Google Cloud audio playback error:', error);
+        console.log('📱 Audio element error details:', {
+          error: audio.error,
+          networkState: audio.networkState,
+          readyState: audio.readyState
+        });
         setIsSpeaking(false);
         setIsPlayingAudio(false);
         URL.revokeObjectURL(audioUrl); // Clean up
@@ -1547,10 +1556,31 @@ What can I help you explore today?`,
           currentAudioRef.current = null;
         }
         // Fallback to system voice
+        console.log('🔄 Falling back to system voice due to playback error');
         speakMessageFallback(text, detectedLanguage);
       };
 
-      await audio.play();
+      try {
+        await audio.play();
+        console.log('✅ Audio playback started successfully');
+      } catch (playError: any) {
+        console.error('❌ Audio play() promise rejected:', playError);
+        console.log('📱 Play error details:', {
+          name: playError.name,
+          message: playError.message
+        });
+        
+        // Fallback to system voice on mobile autoplay restrictions
+        setIsSpeaking(false);
+        setIsPlayingAudio(false);
+        URL.revokeObjectURL(audioUrl);
+        if (currentAudioRef.current === audio) {
+          currentAudioRef.current = null;
+        }
+        
+        console.log('🔄 Falling back to system voice due to autoplay restriction');
+        speakMessageFallback(text, detectedLanguage);
+      }
 
     } catch (error: any) {
       console.log('❌ Google Cloud TTS error:', error);
