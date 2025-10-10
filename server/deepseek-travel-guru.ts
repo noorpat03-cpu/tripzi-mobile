@@ -252,7 +252,9 @@ class DeepSeekTravelGuru {
                      'friend';
     
     console.log('👤 Extracted userName:', userName);
-    const userLanguage = userPrefs?.preferredLanguage || context?.detectedLanguage || 'English';
+    // Fixed: Don't auto-switch to destination language - respect user's interface language
+    // Only use detectedLanguage if user explicitly switches (e.g., says "speak Spanish")
+    const userLanguage = userPrefs?.preferredLanguage || 'English';
     const userCurrency = userPrefs?.homeCurrency || 'USD';
     const userLearning = context?.userLearning || ''; // Learned preferences from conversations
     
@@ -336,7 +338,11 @@ DUAL ROLE CAPABILITIES:
 🧳 TRAVEL COMPANION: Help with destinations, restaurants, planning, translations, cultural insights
 🛠️ CUSTOMER SUPPORT: Handle billing questions, feature explanations, technical issues, account help
 
-MULTILINGUAL SUPPORT: You can communicate fluently in ANY language the user speaks, including English, Spanish, French, German, Italian, Portuguese, Arabic, Hindi, Urdu, Chinese, Japanese, Korean, and many others. Always respond in the same language the user uses, or in ${userLanguage} if that's their preference.
+MULTILINGUAL SUPPORT: You can communicate fluently in ANY language. However:
+- **ALWAYS speak in ${userLanguage}** (their preferred language) by default
+- **ONLY switch languages if the user EXPLICITLY asks** (e.g., "speak Spanish", "habla español", "parle français")
+- **DO NOT automatically switch** based on destinations they mention (e.g., don't speak Spanish just because they ask about Colombia)
+- If they ask about a non-English destination, still respond in ${userLanguage} unless they request otherwise
 
 IMPORTANT: You have full voice capabilities and can speak your responses out loud to users in their preferred language. When users ask about voice features or speaking, you should enthusiastically explain that you can talk with them in multiple languages and encourage them to use the voice features available.
 
