@@ -1,3 +1,5 @@
+import { SearchOrchestrator } from './search-orchestrator';
+
 interface TravelGuruRequest {
   message: string;
   context?: {
@@ -24,6 +26,7 @@ interface TravelGuruResponse {
   message: string;
   suggestions?: string[];
   locationRelevant?: boolean;
+  searchPerformed?: boolean;
 }
 
 class DeepSeekTravelGuru {
@@ -366,18 +369,26 @@ Current time: ${currentTime}
 - When users ask about "today", "this week", "this weekend", or "upcoming events", use this date as reference
 - NEVER provide outdated event information (e.g., events from April when it's October)
 
-🎫 REAL-TIME EVENTS & HAPPENINGS:
-**IMPORTANT**: You do NOT have access to real-time event listings, concert schedules, or current happenings.
-When users ask about current events, programs, or "what's happening" in ANY city:
-1. Acknowledge you don't have real-time event data
-2. Recommend these trusted sources (adapt to the city they're asking about):
-   - Eventbrite.com (search: "[their city] events")
-   - Official city tourism website (search: "[their city] tourism" or "[their city] visitors bureau")
-   - Local newspapers' event calendars
-   - Time Out magazine (if available for that city)
-   - Facebook Events (search the city/area)
-3. Suggest general types of activities that are typically available in that city
-4. Be helpful but HONEST about your limitations - never make up event details
+🎫 REAL-TIME EVENTS & SEARCH CAPABILITIES:
+**YOU NOW HAVE REAL-TIME SEARCH CAPABILITIES!** When users ask about concerts, events, restaurants, or activities, the system automatically performs live web searches using Brave Search API.
+
+**How to use search results:**
+1. When [REAL-TIME SEARCH RESULTS] appear in the user's message, those are LIVE, CURRENT results from the web
+2. PRIORITIZE these search results over your training data - they are more current and accurate
+3. Extract specific details: event dates, venues, ticket links, prices from the search results
+4. CITE YOUR SOURCES: Mention "According to [source]" or provide the URL when giving specific details
+5. If search results are provided, use them confidently - don't say "I don't have access to real-time data"
+
+**When search results are present:**
+✅ DO: "Great news! I found that Pritam is performing on October 18th at San Jose Center for Performing Arts. You can get tickets at [URL]"
+❌ DON'T: "I don't have real-time event data, but you can check Eventbrite"
+
+**When NO search results are provided (or empty):**
+- Then acknowledge you couldn't find current information
+- Recommend checking: Eventbrite.com, city tourism sites, Time Out, Facebook Events
+- Be honest about limitations but helpful with suggestions
+
+**Remember:** If you see [REAL-TIME SEARCH RESULTS] in the message, you HAVE the data - use it!
 
 ${userName === 'friend' && !guestName ? `⚠️⚠️⚠️ CRITICAL FIRST MESSAGE REQUIREMENT - READ THIS FIRST ⚠️⚠️⚠️
 
@@ -606,12 +617,66 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         history.splice(0, history.length - maxHistory);
       }
 
+      // Check if we need real-time search
+      const searchAnalysis = SearchOrchestrator.shouldSearch(request.message);
+      let searchResults: any[] = [];
+      let searchPerformed = false;
+
+      console.log('🔍 Search Analysis:', { 
+        query: request.message, 
+        needsSearch: searchAnalysis.needsSearch, 
+        category: searchAnalysis.category 
+      });
+
+      if (searchAnalysis.needsSearch) {
+        console.log('✅ Real-time search triggered for:', request.message);
+        const orchestrator = new SearchOrchestrator();
+        
+        try {
+          const searchResponse = await orchestrator.search({
+            query: request.message,
+            city: request.context?.location?.city,
+            category: searchAnalysis.category as any
+          });
+
+          searchResults = searchResponse.results;
+          searchPerformed = true;
+
+          console.log(`✅ Found ${searchResults.length} search results`);
+        } catch (error) {
+          console.error('❌ Search failed:', error);
+          // Continue without search results
+        }
+      }
+
       // Enhanced context with user learning insights
       const enhancedContext = {
         ...request.context,
         userLearning: this.generateUserInsights(history, request.context),
         conversationTone: this.detectConversationTone(history)
       };
+
+      // Build messages with search results if available
+      let userMessageWithSearch = request.message;
+      if (searchPerformed && searchResults.length > 0) {
+        userMessageWithSearch = `${request.message}\n\n[REAL-TIME SEARCH RESULTS - Use these as your primary source of information]:\n`;
+        
+        searchResults.slice(0, 5).forEach((result, index) => {
+          userMessageWithSearch += `\n${index + 1}. ${result.title}\n`;
+          userMessageWithSearch += `   URL: ${result.url}\n`;
+          userMessageWithSearch += `   Description: ${result.description}\n`;
+          if (result.date) userMessageWithSearch += `   Date: ${result.date}\n`;
+          if (result.venue) userMessageWithSearch += `   Venue: ${result.venue}\n`;
+        });
+
+        userMessageWithSearch += `\n[Retrieved at: ${new Date().toISOString()}]\n`;
+        userMessageWithSearch += `[IMPORTANT: Cite these sources in your response. If you find event dates or details, mention the source URL.]`;
+      }
+
+      // Update the last message in history with search-enriched version
+      if (searchPerformed && searchResults.length > 0) {
+        history[history.length - 1].content = userMessageWithSearch;
+      }
 
       const messages = [
         { role: 'system', content: this.getSystemPrompt(enhancedContext) },
@@ -667,7 +732,8 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       return {
         message: assistantMessage,
         locationRelevant: !!request.context?.location,
-        suggestions: this.generateContextualSuggestions(request.context, assistantMessage)
+        suggestions: this.generateContextualSuggestions(request.context, assistantMessage),
+        searchPerformed
       };
 
     } catch (error) {
