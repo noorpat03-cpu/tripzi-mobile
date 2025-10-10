@@ -1376,11 +1376,14 @@ What can I help you explore today?`,
       
       // Get the best voice for this language (native speaker voice)
       const voice = puterTTS.getVoiceForLanguage(mappedLanguage) || 'Joanna';
-      console.log(`🎙️ Using voice "${voice}" for language "${mappedLanguage}"`);
+      
+      // Get the best engine for this voice (not all voices support generative)
+      const engine = puterTTS.getEngineForVoice(voice);
+      console.log(`🎙️ Using voice "${voice}" with "${engine}" engine for language "${mappedLanguage}"`);
       
       const audio = await puterTTS.textToSpeech(cleanedText, {
         voice: voice, // Language-appropriate native voice
-        engine: 'generative', // Highest quality
+        engine: engine, // Best available engine for this voice
         language: mappedLanguage,
       });
 

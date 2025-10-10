@@ -302,6 +302,31 @@ export class PuterTTS {
 
     return null; // Will use default voice
   }
+
+  /**
+   * Get the best engine for a given voice
+   * Not all voices support all engines. This returns the best available.
+   * Priority: generative > neural > standard
+   */
+  getEngineForVoice(voice: string): 'generative' | 'neural' | 'standard' {
+    // Voices that support "generative" engine (highest quality)
+    const generativeVoices = [
+      'Joanna', 'Matthew', 'Ruth', 'Stephen', // English (US)
+      'Amy', 'Brian', 'Emma', // English (UK)
+      'Olivia', 'Arthur', // English (other)
+      'Aria', // English (NZ)
+      'Ayanda', // English (SA)
+    ];
+
+    // If this voice supports generative, use it
+    if (generativeVoices.includes(voice)) {
+      return 'generative';
+    }
+
+    // Otherwise use neural (better quality than standard)
+    // Most modern voices support neural
+    return 'neural';
+  }
 }
 
 // Export singleton instance
