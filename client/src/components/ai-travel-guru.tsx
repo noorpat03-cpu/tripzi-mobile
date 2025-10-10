@@ -1346,11 +1346,17 @@ What can I help you explore today?`,
       return;
     }
 
+    // Declare variables outside try block so they're accessible in catch for retry
+    let cleanedText = '';
+    let mappedLanguage = '';
+    let voice = '';
+    let engine = '';
+
     try {
       // Clean text for better speech quality
       const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
-      let cleanedText = text
+      cleanedText = text
         .replace(emojiRegex, '')
         .replace(/#{1,6}\s*/g, '')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
@@ -1377,7 +1383,7 @@ What can I help you explore today?`,
       const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';
       
       // Map language code to Puter-supported code
-      const mappedLanguage = puterTTS.mapLanguageCode(userLanguage);
+      mappedLanguage = puterTTS.mapLanguageCode(userLanguage) || '';
       
       if (!mappedLanguage) {
         // Language not supported by Puter - fall back to browser voice
@@ -1386,10 +1392,10 @@ What can I help you explore today?`,
       }
       
       // Get the best voice for this language (native speaker voice)
-      const voice = puterTTS.getVoiceForLanguage(mappedLanguage) || 'Joanna';
+      voice = puterTTS.getVoiceForLanguage(mappedLanguage) || 'Joanna';
       
       // Get the best engine for this voice (not all voices support generative)
-      const engine = puterTTS.getEngineForVoice(voice);
+      engine = puterTTS.getEngineForVoice(voice);
       console.log(`🎙️ Using voice "${voice}" with "${engine}" engine for language "${mappedLanguage}"`);
       
       const audio = await puterTTS.textToSpeech(cleanedText, {
@@ -1420,16 +1426,59 @@ What can I help you explore today?`,
 
       await audio.play();
 
-    } catch (error) {
+    } catch (error: any) {
       console.log('❌ Puter TTS error:', error);
       
-      // Show user-friendly notification about fallback
-      toast({
-        title: "Puter Voice Unavailable",
-        description: "Using system voice instead.",
-      });
+      // Check if error is "insufficient_funds" (quota exhausted on old account)
+      const isInsufficientFunds = error?.error?.code === 'insufficient_funds' || 
+                                  error?.error?.status === 402;
       
-      // Fallback to system voice
+      if (isInsufficientFunds) {
+        console.log('🔄 Quota exhausted on old account - creating fresh temporary account...');
+        
+        try {
+          // Sign out and create new temporary account with fresh quota
+          await puterTTS.signIn(true); // forceNew = true
+          setPuterAuthenticated(true);
+          
+          console.log('✅ Fresh Puter account created - retrying TTS...');
+          
+          // Retry TTS with the new account
+          const audio = await puterTTS.textToSpeech(cleanedText, {
+            voice: voice,
+            engine: engine,
+            language: mappedLanguage,
+          });
+          
+          console.log('✅ Puter TTS success after retry!');
+          
+          setIsSpeaking(true);
+          setIsPlayingAudio(true);
+          
+          audio.onended = () => {
+            console.log('🎵 Puter audio playback ended');
+            setIsSpeaking(false);
+            setIsPlayingAudio(false);
+          };
+          
+          audio.onerror = (error) => {
+            console.error('❌ Puter audio playback error:', error);
+            setIsSpeaking(false);
+            setIsPlayingAudio(false);
+            speakMessageFallback(text, detectedLanguage);
+          };
+          
+          await audio.play();
+          return; // Success - exit the function
+          
+        } catch (retryError) {
+          console.error('❌ Failed to create fresh Puter account or retry TTS:', retryError);
+          // Fall through to system voice fallback
+        }
+      }
+      
+      // Fallback to system voice (no toast - seamless UX)
+      console.log('🔄 Falling back to system voice');
       speakMessageFallback(text, detectedLanguage);
     }
   };

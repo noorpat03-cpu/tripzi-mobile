@@ -18,6 +18,7 @@ declare global {
       auth: {
         isSignedIn: () => boolean;
         signIn: (options?: { attempt_temp_user_creation?: boolean }) => Promise<void>;
+        signOut: () => Promise<void>;
         getUser: () => Promise<{ username: string; email?: string }>;
       };
     };
@@ -59,16 +60,40 @@ export class PuterTTS {
   }
 
   /**
-   * Sign in to Puter silently with automatic temp user creation
-   * This provides seamless UX - users never see Puter authentication
-   * @returns Promise that resolves when sign-in is complete
+   * Sign out of Puter account
    */
-  async signIn(): Promise<void> {
+  async signOut(): Promise<void> {
     if (!this.isAvailable() || !window.puter?.auth) {
       throw new Error('Puter.js authentication is not available');
     }
 
     try {
+      await window.puter.auth.signOut();
+      console.log('✅ Signed out of Puter');
+    } catch (error) {
+      console.error('❌ Puter sign-out failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Sign in to Puter silently with automatic temp user creation
+   * This provides seamless UX - users never see Puter authentication
+   * @param forceNew - If true, signs out first to create a fresh account
+   * @returns Promise that resolves when sign-in is complete
+   */
+  async signIn(forceNew: boolean = false): Promise<void> {
+    if (!this.isAvailable() || !window.puter?.auth) {
+      throw new Error('Puter.js authentication is not available');
+    }
+
+    try {
+      // If forcing new account, sign out first
+      if (forceNew && this.isAuthenticated()) {
+        console.log('🔄 Signing out of old Puter account to create fresh one...');
+        await this.signOut();
+      }
+
       // Silent authentication: automatically creates temporary Puter user
       // User never sees popup or knows about Puter infrastructure
       await window.puter.auth.signIn({
