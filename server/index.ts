@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { authenticDailyMarketingReporter } from "./authentic-daily-report";
 import { marketingDailyAutomation } from "./marketing-daily-automation";
+import { flightMonitoringCron } from "./flight-monitoring-cron";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
@@ -107,6 +108,10 @@ app.use((req, res, next) => {
     // Start marketing progress automation
     marketingDailyAutomation.startDailyReporting();
     log('Marketing progress automation activated');
+    
+    // Start flight monitoring cron job
+    flightMonitoringCron.start();
+    log('Flight monitoring system activated');
     
     // Initialize and validate provider system
     setTimeout(() => {
