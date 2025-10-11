@@ -92,6 +92,33 @@ export default function TripDetail() {
   const [activityLocation, setActivityLocation] = useState("");
   const [activityNotes, setActivityNotes] = useState("");
   const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
+  
+  // Flight-specific fields
+  const [airline, setAirline] = useState("");
+  const [flightNumber, setFlightNumber] = useState("");
+  const [departureAirport, setDepartureAirport] = useState("");
+  const [arrivalAirport, setArrivalAirport] = useState("");
+  const [departureTime, setDepartureTime] = useState("");
+  const [arrivalDate, setArrivalDate] = useState("");
+  const [arrivalTime, setArrivalTime] = useState("");
+  const [confirmationNumber, setConfirmationNumber] = useState("");
+  
+  // Hotel-specific fields
+  const [checkInDate, setCheckInDate] = useState("");
+  const [checkInTime, setCheckInTime] = useState("");
+  const [checkOutDate, setCheckOutDate] = useState("");
+  const [checkOutTime, setCheckOutTime] = useState("");
+  const [hotelAddress, setHotelAddress] = useState("");
+  
+  // Restaurant-specific fields
+  const [reservationTime, setReservationTime] = useState("");
+  const [partySize, setPartySize] = useState("");
+  
+  // Transport-specific fields
+  const [transportType, setTransportType] = useState("");
+  const [pickupLocation, setPickupLocation] = useState("");
+  const [dropoffLocation, setDropoffLocation] = useState("");
+  const [pickupTime, setPickupTime] = useState("");
 
   const { data: trip, isLoading } = useQuery<Trip>({
     queryKey: [`/api/trips/${tripId}`],
