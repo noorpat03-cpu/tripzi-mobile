@@ -18,6 +18,28 @@ export class GoogleCloudTTS {
     }
   }
 
+  /**
+   * Clean text for speech - remove stage directions, emojis, and formatting
+   */
+  private cleanTextForSpeech(text: string): string {
+    let cleaned = text;
+    
+    // Remove content between asterisks (*smiles*, *laughs*, etc.)
+    cleaned = cleaned.replace(/\*[^*]+\*/g, '');
+    
+    // Remove markdown bold/italic formatting
+    cleaned = cleaned.replace(/\*\*([^*]+)\*\*/g, '$1'); // **bold** -> bold
+    cleaned = cleaned.replace(/\*([^*]+)\*/g, '$1'); // *italic* -> italic
+    
+    // Remove stage directions in brackets [like this]
+    cleaned = cleaned.replace(/\[([^\]]+)\]/g, '');
+    
+    // Remove extra whitespace
+    cleaned = cleaned.replace(/\s+/g, ' ').trim();
+    
+    return cleaned;
+  }
+
   async textToSpeech(
     text: string,
     languageCode: string = 'en-US',
@@ -27,6 +49,9 @@ export class GoogleCloudTTS {
     if (!this.client || !this.apiKey) {
       throw new Error('Google Cloud TTS not configured');
     }
+
+    // Clean text for speech - remove stage directions and formatting
+    const cleanedText = this.cleanTextForSpeech(text);
 
     // Build the voice selection parameters
     const voice: protos.google.cloud.texttospeech.v1.IVoiceSelectionParams = {
@@ -53,7 +78,7 @@ export class GoogleCloudTTS {
     };
 
     const request: protos.google.cloud.texttospeech.v1.ISynthesizeSpeechRequest = {
-      input: { text: text },
+      input: { text: cleanedText },
       voice: voice,
       audioConfig: audioConfig,
     };
@@ -61,8 +86,9 @@ export class GoogleCloudTTS {
     console.log('🎤 Google Cloud TTS request:', {
       language: languageCode,
       voice: voiceName || `${voiceGender || 'FEMALE'} voice`,
-      text_length: text.length,
-      text_preview: text.substring(0, 50) + '...'
+      original_length: text.length,
+      cleaned_length: cleanedText.length,
+      text_preview: cleanedText.substring(0, 50) + '...'
     });
 
     try {

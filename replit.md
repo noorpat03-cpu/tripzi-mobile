@@ -60,6 +60,7 @@ Brand Identity:
       - **Natural Voice Personality**: Sounds like a real person speaking (not reading a script), uses Google Neural TTS for sophisticated human-like speech, shows genuine emotions and reactions, uses natural speech patterns ("Oh!", "Hmm...", "You know what..."), NO numbered lists when speaking (conversational, not formal), asks for location instead of assuming, keeps responses short (1-2 sentences) for natural conversation flow
       - **Dual-Mode Conversation**: Writes detailed search results in text (displayed on screen), but speaks conversationally with natural pauses and asks if user wants to hear more (easy to interrupt mid-conversation)
       - **Auto-stop audio**: New messages automatically stop Rachel's speech
+      - **Smart Text Cleaning**: Automatically removes stage directions (*smiles*, *laughs*), markdown formatting, and brackets before TTS - only clean speech is spoken
       - **Timezone & Location Awareness**:
         - Frontend captures user's actual timezone using `Intl.DateTimeFormat()`
         - Sends formatted local time (e.g., "Friday, October 11, 2025, 12:10 AM") with each message
