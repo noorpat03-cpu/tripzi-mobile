@@ -3,6 +3,7 @@ import { flightTracking, flightAlerts, travelBookings } from '../shared/schema';
 import { eq, and, lte, gte, isNull } from 'drizzle-orm';
 import { openskyAPI, OpenSkyFlightPosition } from './opensky-api';
 import { aviationstackAPI, FlightStatusSummary } from './aviationstack-api';
+import { generateEmergencyAlertSummary, generateDelayAlertSummary } from './flight-alert-ai';
 
 export class FlightTrackingService {
   private readonly CACHE_TTL = 30 * 60 * 1000; // 30 minutes
@@ -291,6 +292,18 @@ export class FlightTrackingService {
         return;
       }
 
+      const aiSummary = await generateEmergencyAlertSummary(
+        tracking.airline,
+        tracking.flightNumber,
+        position.squawk,
+        emergencyType,
+        {
+          latitude: position.latitude,
+          longitude: position.longitude,
+          altitude: position.altitude
+        }
+      );
+
       await db.insert(flightAlerts).values({
         flightTrackingId: trackingId,
         userId: tracking.userId,
@@ -298,6 +311,7 @@ export class FlightTrackingService {
         severity: 'critical',
         title: `Flight ${tracking.airline}${tracking.flightNumber} Emergency`,
         message: `EMERGENCY: Flight ${tracking.airline}${tracking.flightNumber} squawking ${position.squawk} (${emergencyType})`,
+        aiSummary: aiSummary || undefined,
         alertData: {
           squawk: position.squawk,
           emergencyType,
@@ -343,6 +357,14 @@ export class FlightTrackingService {
 
       const severity = delayMinutes >= 120 ? 'critical' : delayMinutes >= 60 ? 'warning' : 'info';
 
+      const aiSummary = await generateDelayAlertSummary(
+        tracking.airline,
+        tracking.flightNumber,
+        delayMinutes,
+        tracking.scheduledDepartureUtc,
+        tracking.estimatedDepartureUtc
+      );
+
       await db.insert(flightAlerts).values({
         flightTrackingId: trackingId,
         userId: tracking.userId,
@@ -350,6 +372,7 @@ export class FlightTrackingService {
         severity,
         title: `Flight ${tracking.airline}${tracking.flightNumber} Delayed`,
         message: `Flight ${tracking.airline}${tracking.flightNumber} delayed by ${delayMinutes} minutes`,
+        aiSummary: aiSummary || undefined,
         alertData: {
           delayMinutes,
           originalDeparture: tracking.scheduledDepartureUtc,
