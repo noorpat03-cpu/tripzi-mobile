@@ -2514,21 +2514,26 @@ What can I help you explore today?`,
               </Select>
             )}
 
-            {/* Enable Audio Button - ALWAYS show on mobile when using Rachel voices and not unlocked */}
+            {/* Enable Audio Button - ALWAYS visible on mobile, shows ON/OFF state */}
             {mobileRestrictions.requiresInteraction && 
              speechEnabled && 
-             (voicePreference === 'puter' || voicePreference === 'elevenlabs') &&
-             (!audioUnlocked || showAudioUnlockButton) && (
+             (voicePreference === 'puter' || voicePreference === 'elevenlabs') && (
               <Button
                 size="sm"
-                variant="default"
+                variant={audioUnlocked ? "default" : "default"}
                 onClick={unlockAudio}
-                className="h-7 px-3 bg-blue-500 hover:bg-blue-600 text-white animate-pulse"
+                className={`h-7 px-3 transition-all ${
+                  audioUnlocked 
+                    ? 'bg-green-600 hover:bg-green-700 text-white border-2 border-green-400' 
+                    : 'bg-blue-500 hover:bg-blue-600 text-white animate-pulse'
+                }`}
                 data-testid="button-enable-audio"
-                title="Enable Rachel's voice - required on mobile browsers"
+                title={audioUnlocked ? "Audio is ON" : "Tap to enable Rachel's voice"}
               >
                 <Volume2 className="w-3 h-3 mr-1" />
-                <span className="text-xs font-semibold">Enable Audio</span>
+                <span className="text-xs font-semibold">
+                  {audioUnlocked ? 'Audio ON' : 'Enable Audio'}
+                </span>
               </Button>
             )}
 
@@ -2999,21 +3004,26 @@ What can I help you explore today?`,
               </Select>
             )}
 
-            {/* Enable Audio Button - ALWAYS show on mobile when using Rachel voices and not unlocked */}
+            {/* Enable Audio Button - ALWAYS visible on mobile, shows ON/OFF state */}
             {mobileRestrictions.requiresInteraction && 
              speechEnabled && 
-             (voicePreference === 'puter' || voicePreference === 'elevenlabs') &&
-             (!audioUnlocked || showAudioUnlockButton) && (
+             (voicePreference === 'puter' || voicePreference === 'elevenlabs') && (
               <Button
                 size="sm"
-                variant="default"
+                variant={audioUnlocked ? "default" : "default"}
                 onClick={unlockAudio}
-                className="h-7 px-3 bg-blue-500 hover:bg-blue-600 text-white animate-pulse"
+                className={`h-7 px-3 transition-all ${
+                  audioUnlocked 
+                    ? 'bg-green-600 hover:bg-green-700 text-white border-2 border-green-400' 
+                    : 'bg-blue-500 hover:bg-blue-600 text-white animate-pulse'
+                }`}
                 data-testid="button-enable-audio"
-                title="Enable Rachel's voice - required on mobile browsers"
+                title={audioUnlocked ? "Audio is ON" : "Tap to enable Rachel's voice"}
               >
                 <Volume2 className="w-3 h-3 mr-1" />
-                <span className="text-xs font-semibold">Enable Audio</span>
+                <span className="text-xs font-semibold">
+                  {audioUnlocked ? 'Audio ON' : 'Enable Audio'}
+                </span>
               </Button>
             )}
 
