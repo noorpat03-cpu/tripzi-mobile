@@ -57,6 +57,7 @@ Brand Identity:
       - Learned preferences from conversation patterns
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
+      - **Conversational & Natural**: Casual, friendly tone like texting a friend (not formal/robotic), keeps responses short (2-3 sentences), uses emojis sparingly, asks questions naturally
       - **Timezone & Location Awareness**:
         - Frontend captures user's actual timezone using `Intl.DateTimeFormat()`
         - Sends formatted local time (e.g., "Friday, October 11, 2025, 12:10 AM") with each message
