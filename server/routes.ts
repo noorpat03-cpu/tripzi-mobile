@@ -3557,6 +3557,22 @@ The Tripzi Team
     return handleEmailImport(req, res);
   });
 
+  // Test endpoint to manually trigger Gmail check
+  app.post("/api/gmail/check", async (req, res) => {
+    try {
+      const { gmailImportService } = await import("./gmail-import-service");
+      await gmailImportService.checkForNewEmails();
+      res.json({ success: true, message: "Gmail check completed" });
+    } catch (error) {
+      console.error("Error checking Gmail:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to check Gmail",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   app.post("/api/trips/:id/activities", async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);
