@@ -7,6 +7,8 @@ import { flightMonitoringCron } from "./flight-monitoring-cron";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
+import { gmailImportService } from "./gmail-import-service";
+import cron from "node-cron";
 
 const app = express();
 app.use(express.json());
@@ -112,6 +114,16 @@ app.use((req, res, next) => {
     // Start flight monitoring cron job
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
+    
+    // Start Gmail import monitoring (check every 5 minutes)
+    cron.schedule('*/5 * * * *', async () => {
+      try {
+        await gmailImportService.checkForNewEmails();
+      } catch (error) {
+        console.error('❌ [Gmail Import Cron] Error:', error);
+      }
+    });
+    log('📧 Gmail import monitoring scheduled - checks every 5 minutes');
     
     // Initialize and validate provider system
     setTimeout(() => {
