@@ -28,6 +28,7 @@ import AuthPage from "./pages/auth";
 import Onboarding from "./pages/onboarding";
 import TestEmail from "./pages/test-email";
 import TestEmailReceive from "./pages/test-email-receive";
+import TripItImport from "./pages/tripit-import";
 import NotFound from "./pages/not-found";
 
 function Router() {
@@ -62,6 +63,7 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/profile" component={Profile} />
+      <Route path="/import" component={TripItImport} />
       <Route path="/test-email" component={TestEmail} />
       <Route path="/test-email-receive" component={TestEmailReceive} />
       <Route component={NotFound} />
