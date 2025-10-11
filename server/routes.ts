@@ -542,6 +542,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POI Images for trip photo selection
+  app.get("/api/cities/:cityId/poi-images", async (req, res) => {
+    try {
+      const cityId = parseInt(req.params.cityId);
+      console.log(`[POI-Images] Getting images for city ${cityId}`);
+      
+      // Get destinations which have images
+      const destinations = authenticPOIService.getAuthenticDestinations(cityId);
+      
+      if (destinations.length > 0) {
+        // Transform to POIImage format
+        const poiImages = destinations
+          .filter(d => d.imageUrl) // Only include items with images
+          .map(d => ({
+            imageUrl: d.imageUrl,
+            name: d.name
+          }));
+        
+        console.log(`[POI-Images] ✅ Returning ${poiImages.length} images for city ${cityId}`);
+        return res.json(poiImages);
+      }
+      
+      // Fallback: try to get from old provider system
+      const city = await storage.getCityById(cityId);
+      const cityName = city?.name || 'Unknown City';
+      const fallbackDestinations = await fetchDestinationsForCity(cityName, cityId);
+      
+      const poiImages = fallbackDestinations
+        .filter(d => d.imageUrl)
+        .map(d => ({
+          imageUrl: d.imageUrl,
+          name: d.name
+        }));
+      
+      console.log(`[POI-Images] 📋 Fallback returned ${poiImages.length} images for city ${cityId}`);
+      res.json(poiImages);
+    } catch (error) {
+      console.error('[POI-Images] Error:', error);
+      res.json([]);
+    }
+  });
+
   // Restaurants - Authentic Google search results with fallback (top 10 per city)
   app.get("/api/restaurants/:cityId", async (req, res) => {
     try {
