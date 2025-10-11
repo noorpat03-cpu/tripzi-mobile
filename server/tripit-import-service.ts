@@ -197,6 +197,42 @@ class TripItImportService {
     };
   }
 
+  private async checkDuplicate(userId: string, booking: ParsedBooking): Promise<boolean> {
+    // Check if a similar booking already exists
+    const existingBookings = await db.select()
+      .from(travelBookings)
+      .where(eq(travelBookings.userId, userId));
+
+    for (const existing of existingBookings) {
+      const existingData = existing.details as any;
+      
+      // Check for flight duplicates (same flight number and date)
+      if (booking.type === 'flight' && existing.type === 'flight') {
+        if (existingData.airline === booking.data.airline &&
+            existingData.flightNumber === booking.data.flightNumber &&
+            existing.startDate === booking.startDate.toISOString().split('T')[0]) {
+          return true;
+        }
+      }
+      
+      // Check for hotel duplicates (same hotel name and check-in date)
+      if (booking.type === 'hotel' && existing.type === 'hotel') {
+        if (existingData.hotelName === booking.data.hotelName &&
+            existing.startDate === booking.startDate.toISOString().split('T')[0]) {
+          return true;
+        }
+      }
+      
+      // Check for general duplicates (same title and date)
+      if (existing.title === (booking.data.bookingRef || `${booking.type} booking`) &&
+          existing.startDate === booking.startDate.toISOString().split('T')[0]) {
+        return true;
+      }
+    }
+    
+    return false;
+  }
+
   async importToDatabase(userId: string, bookings: ParsedBooking[]): Promise<TripItImportResult> {
     const result: TripItImportResult = {
       success: true,
@@ -206,10 +242,27 @@ class TripItImportService {
     };
 
     try {
+      // Filter out duplicates
+      const uniqueBookings: ParsedBooking[] = [];
+      let duplicatesSkipped = 0;
+      
+      for (const booking of bookings) {
+        const isDuplicate = await this.checkDuplicate(userId, booking);
+        if (!isDuplicate) {
+          uniqueBookings.push(booking);
+        } else {
+          duplicatesSkipped++;
+        }
+      }
+
+      if (duplicatesSkipped > 0) {
+        result.errors.push(`Skipped ${duplicatesSkipped} duplicate bookings`);
+      }
+
       // Group bookings by destination
       const destinationMap = new Map<string, ParsedBooking[]>();
       
-      for (const booking of bookings) {
+      for (const booking of uniqueBookings) {
         const key = `${booking.city || 'Unknown'}, ${booking.country || 'Unknown'}`;
         if (!destinationMap.has(key)) {
           destinationMap.set(key, []);

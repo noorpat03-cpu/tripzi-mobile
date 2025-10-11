@@ -3536,6 +3536,12 @@ The Tripzi Team
     }
   });
 
+  // Email import webhook (SendGrid inbound parse)
+  app.post("/api/email/import", async (req, res) => {
+    const { handleEmailImport } = await import("./email-import-handler");
+    return handleEmailImport(req, res);
+  });
+
   app.post("/api/trips/:id/activities", async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);
