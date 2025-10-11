@@ -232,6 +232,98 @@ export const travelBookings = pgTable("travel_bookings", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const flightTracking = pgTable("flight_tracking", {
+  id: serial("id").primaryKey(),
+  bookingId: integer("booking_id").notNull().references(() => travelBookings.id),
+  userId: text("user_id").notNull(),
+  tripId: integer("trip_id").references(() => trips.id),
+  
+  // Flight identification (multiple provider IDs)
+  airline: text("airline").notNull(),
+  flightNumber: text("flight_number").notNull(),
+  departureAirport: text("departure_airport").notNull(), // IATA code (e.g., SFO)
+  arrivalAirport: text("arrival_airport").notNull(), // IATA code (e.g., IST)
+  
+  // Provider-specific identifiers
+  icao24: text("icao24"), // OpenSky Network unique identifier (hex code)
+  callsign: text("callsign"), // Aircraft callsign from ADS-B
+  flightIataId: text("flight_iata_id"), // AviationStack IATA identifier
+  flightIcaoId: text("flight_icao_id"), // AviationStack ICAO identifier
+  
+  // Timezone-aware scheduled times (stored in UTC)
+  scheduledDepartureUtc: timestamp("scheduled_departure_utc", { withTimezone: true }).notNull(),
+  scheduledArrivalUtc: timestamp("scheduled_arrival_utc", { withTimezone: true }).notNull(),
+  departureTimezone: text("departure_timezone"), // e.g., "America/Los_Angeles"
+  arrivalTimezone: text("arrival_timezone"), // e.g., "Europe/Istanbul"
+  
+  // Timezone-aware actual times (updated from APIs)
+  actualDepartureUtc: timestamp("actual_departure_utc", { withTimezone: true }),
+  actualArrivalUtc: timestamp("actual_arrival_utc", { withTimezone: true }),
+  estimatedDepartureUtc: timestamp("estimated_departure_utc", { withTimezone: true }),
+  estimatedArrivalUtc: timestamp("estimated_arrival_utc", { withTimezone: true }),
+  
+  // Status tracking
+  flightStatus: text("flight_status").notNull().default("scheduled").$type<'scheduled' | 'delayed' | 'boarding' | 'departed' | 'in_air' | 'landed' | 'cancelled' | 'diverted'>(),
+  delayMinutes: integer("delay_minutes"), // Delay in minutes
+  gate: text("gate"),
+  terminal: text("terminal"),
+  
+  // Real-time position (from OpenSky Network)
+  lastPosition: jsonb("last_position").$type<{
+    latitude: number;
+    longitude: number;
+    altitude: number;
+    velocity: number;
+    heading: number;
+    timestamp: number;
+  }>(),
+  
+  // Tracking metadata
+  trackingEnabled: boolean("tracking_enabled").notNull().default(true),
+  lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+  nextCheckAt: timestamp("next_check_at", { withTimezone: true }),
+  checkCount: integer("check_count").notNull().default(0),
+  
+  // Multi-source data tracking
+  lastDataSource: text("last_data_source").$type<'opensky' | 'aviationstack' | 'flightaware' | 'manual'>(),
+  dataSourceHistory: jsonb("data_source_history").$type<Array<{
+    source: string;
+    timestamp: number;
+    status: string;
+  }>>().notNull().default([]),
+  lastApiPayload: jsonb("last_api_payload").$type<Record<string, any>>().notNull().default({}), // Raw API response for reconciliation
+  
+  // Alerts
+  alertsSent: jsonb("alerts_sent").$type<string[]>().notNull().default([]), // Types of alerts sent
+  lastAlertSentAt: timestamp("last_alert_sent_at", { withTimezone: true }),
+  
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const flightAlerts = pgTable("flight_alerts", {
+  id: serial("id").primaryKey(),
+  flightTrackingId: integer("flight_tracking_id").notNull().references(() => flightTracking.id),
+  userId: text("user_id").notNull(),
+  
+  // Alert details
+  alertType: text("alert_type").notNull().$type<'delay' | 'cancellation' | 'gate_change' | 'boarding' | 'departed' | 'landed' | 'emergency' | 'check_in_reminder'>(),
+  severity: text("severity").notNull().$type<'info' | 'warning' | 'critical'>().default('info'),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  aiSummary: text("ai_summary"), // AI-generated natural language summary
+  
+  // Notification status
+  notificationSent: boolean("notification_sent").notNull().default(false),
+  emailSent: boolean("email_sent").notNull().default(false),
+  pushSent: boolean("push_sent").notNull().default(false),
+  
+  // Alert data
+  alertData: jsonb("alert_data").$type<Record<string, any>>().notNull().default({}),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const currencyRates = pgTable("currency_rates", {
   id: serial("id").primaryKey(),
   baseCurrency: text("base_currency").notNull(),
@@ -415,6 +507,8 @@ export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: t
 export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertGooglePlacesCacheSchema = createInsertSchema(googlePlacesCache).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCityIngestionStatusSchema = createInsertSchema(cityIngestionStatus).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertFlightTrackingSchema = createInsertSchema(flightTracking).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertFlightAlertSchema = createInsertSchema(flightAlerts).omit({ id: true, createdAt: true });
 export const insertRestaurantSnapshotSchema = createInsertSchema(restaurantSnapshots).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertRestaurantCurationSchema = createInsertSchema(restaurantCurations).omit({ id: true, createdAt: true, updatedAt: true });
 
@@ -437,6 +531,8 @@ export type ImageAsset = typeof imageAssets.$inferSelect;
 export type TravelBooking = typeof travelBookings.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripGuest = typeof tripGuests.$inferSelect;
+export type FlightTracking = typeof flightTracking.$inferSelect;
+export type FlightAlert = typeof flightAlerts.$inferSelect;
 export type GooglePlacesCache = typeof googlePlacesCache.$inferSelect;
 export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
 export type RestaurantSnapshot = typeof restaurantSnapshots.$inferSelect;
@@ -455,6 +551,8 @@ export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;
 export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
 export type InsertTripGuest = z.infer<typeof insertTripGuestSchema>;
+export type InsertFlightTracking = z.infer<typeof insertFlightTrackingSchema>;
+export type InsertFlightAlert = z.infer<typeof insertFlightAlertSchema>;
 export type InsertGooglePlacesCache = z.infer<typeof insertGooglePlacesCacheSchema>;
 export type InsertCityIngestionStatus = z.infer<typeof insertCityIngestionStatusSchema>;
 export type InsertRestaurantSnapshot = z.infer<typeof insertRestaurantSnapshotSchema>;

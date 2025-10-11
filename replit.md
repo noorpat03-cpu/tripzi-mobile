@@ -122,3 +122,154 @@ Brand Identity:
 - **Booking Partners**: Booking.com, Expedia, Skyscanner, Viator, GetYourGuide, Klook, TripAdvisor
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
+- **Flight Tracking**: OpenSky Network (free), AviationStack (free/paid tiers)
+
+## Flight Tracking & Alerts - Multi-Phase Scaling Strategy
+
+### Phase 1: Launch (0-1,000 users) - $0/month
+**Objective:** Validate product-market fit with zero operational costs
+
+**Implementation:**
+- **Primary API**: OpenSky Network (4,000 credits/day, free forever for non-commercial)
+  - Real-time ADS-B flight position tracking
+  - Emergency alerts (squawk 7700, anomalies)
+  - 5-second update interval
+- **Secondary API**: AviationStack Free Tier (100 calls/month)
+  - Commercial flight status, delays, cancellations
+  - Strategic use: only check 24h before departure
+- **AI Layer**: DeepSeek Travel Guru (already integrated)
+  - Natural language alert generation
+  - Smart disruption summaries
+  - Context-aware notifications
+
+**Capacity:**
+- ~130 active flights/day
+- ~3,000 flights/month
+- Sufficient for 1,000 users with average 3 flights/year
+
+**Smart Optimization:**
+- Only track flights within 48 hours of departure
+- Cache status for 30 minutes
+- Batch API calls per user
+- Pause tracking for inactive users (>7 days)
+
+**Cost:** $0/month
+
+### Phase 2: Growth (1,000-10,000 users) - $50-500/month
+**Trigger:** Free tier limits reached (~100 flights/day consistently)
+
+**Implementation:**
+- Upgrade to AviationStack Basic ($49.99/month, 10,000 calls)
+- Keep OpenSky for real-time position (free)
+- Optional: Add FlightAPI ($299/month) as backup/overflow
+
+**Capacity:**
+- 10,000+ API calls/month
+- ~333 status checks/day
+- Handles 10,000+ users
+
+**Cost per user:** $0.005-0.05/month
+
+**Revenue Strategy:**
+- Introduce Premium tier at $4.99/month
+- Free users: 24h advance notifications only
+- Paid users: Full real-time tracking + live map
+- Target: 10% conversion = 1,000 paid users = $5,000/month revenue
+- API costs: $50-500/month (1-10% of revenue)
+
+### Phase 3: Scale (10,000-100,000 users) - $500-5,000/month
+**Trigger:** 10,000+ active users or 50,000+ calls/month
+
+**Implementation:**
+- AviationStack Professional ($149.99/month, 50,000 calls)
+- FlightAPI Enterprise ($299+/month)
+- Consider FlightAware AeroAPI ($1,000/month, 100K calls)
+
+**Premium Tiering:**
+```
+FREE:    Email alerts 24h before departure (1-2 calls/flight)
+BASIC:   Push notifications + status updates ($4.99/month)
+PRO:     Real-time tracking + live map + AI summaries ($9.99/month)
+```
+
+**Revenue Model:**
+- 10,000 paid users @ $7/month average = $70,000/month
+- API costs: $500-5,000/month (0.7-7% of revenue)
+- Highly profitable with 93%+ margins
+
+### Phase 4: Enterprise (100,000+ users) - $5,000-20,000/month
+**Trigger:** 100,000+ users or premium subscriber base >50,000
+
+**Implementation:**
+- FlightAware AeroAPI Enterprise (custom pricing)
+- Cirium FlightStats API (airline-grade data)
+- Direct airline data feed contracts
+- Consider self-hosted ADS-B receiver network
+
+**Cost Structure:**
+- API costs: 2-5% of revenue
+- Revenue: $500,000+/month (100K users @ $5 average)
+- API budget: $10,000-25,000/month
+
+**Enterprise Features:**
+- API partnerships with airlines
+- White-label solutions for travel agencies
+- B2B flight tracking API offering
+- Premium data feeds for business travelers
+
+### Smart Usage Optimization (All Phases)
+
+**Intelligent Polling Algorithm:**
+```
+if (departureTime - now < 24h):   Check every 30 min (48 calls/flight)
+elif (departureTime - now < 48h):  Check every 2 hours (12 calls/flight)
+elif (departureTime - now < 7d):   Check 1x/day (7 calls/flight)
+else:                               Don't check (0 calls/flight)
+```
+
+**Caching Strategy:**
+- Flight status: 30-minute cache
+- Position data: 5-minute cache
+- Historical data: 24-hour cache
+- Reduces API calls by 80-90%
+
+**User Engagement Gating:**
+- Only track flights for users active within 7 days
+- Automatic pause for inactive accounts
+- Reactivate on user login
+- Saves ~40% of API calls
+
+**Batch Processing:**
+- Group flights by airline/route
+- Single API call for multiple flights
+- Reduces calls by 50%
+
+### Action Triggers
+
+**When to Upgrade:**
+1. **Free → Basic ($50/month):** >80 flights/day consistently for 3 days
+2. **Basic → Professional ($150/month):** >300 flights/day for 3 days
+3. **Professional → Enterprise ($1K/month):** >1,500 flights/day or >50K paid users
+
+**Cost Monitoring:**
+- Set up API usage alerts at 70%, 85%, 95% of limits
+- Weekly cost analysis reports
+- Automated scaling recommendations
+- Revenue-to-cost ratio tracking (target: <5% API costs)
+
+### Competitive Advantage
+
+**vs. TripIt Pro ($49/year):**
+- ✅ Same real-time flight tracking
+- ✅ Better: AI-generated disruption summaries
+- ✅ Better: Live flight map with position
+- ✅ Better: Emergency alerts
+- ✅ Better: Multi-language support
+
+**vs. Tripsy ($49.99/year):**
+- ✅ More detailed tracking data
+- ✅ AI travel companion integration
+- ✅ Proactive disruption management
+- ✅ Lower price point for premium features
+
+**Key Differentiator:** AI-powered disruption management with Rachel providing natural language explanations and alternative solutions in real-time.
