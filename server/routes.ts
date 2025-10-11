@@ -3573,6 +3573,180 @@ The Tripzi Team
     }
   });
 
+  // Google Cloud OAuth flow
+  app.get("/api/gmail/oauth/authorize", async (req, res) => {
+    try {
+      const { googleCloudOAuth } = await import("./google-cloud-oauth");
+      const authUrl = googleCloudOAuth.getAuthUrl();
+      res.redirect(authUrl);
+    } catch (error) {
+      console.error("Error generating OAuth URL:", error);
+      res.status(500).json({ 
+        error: "Failed to generate OAuth URL",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/gmail/oauth/callback", async (req, res) => {
+    try {
+      const { googleCloudOAuth } = await import("./google-cloud-oauth");
+      const code = req.query.code as string;
+
+      if (!code) {
+        return res.status(400).send("No authorization code provided");
+      }
+
+      const credentials = await googleCloudOAuth.getTokensFromCode(code);
+
+      res.send(`
+        <html>
+          <head>
+            <title>Gmail Authorization Success</title>
+            <style>
+              body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                max-width: 600px;
+                margin: 50px auto;
+                padding: 20px;
+                background: #f5f5f5;
+              }
+              .success {
+                background: white;
+                border-radius: 8px;
+                padding: 30px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+              }
+              h1 { color: #22c55e; }
+              code {
+                background: #f4f4f4;
+                padding: 2px 8px;
+                border-radius: 4px;
+                font-size: 14px;
+                display: block;
+                margin: 10px 0;
+                word-break: break-all;
+              }
+              .warning {
+                background: #fef3c7;
+                padding: 15px;
+                border-radius: 4px;
+                margin: 20px 0;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="success">
+              <h1>✅ Authorization Successful!</h1>
+              <p>Gmail API access has been granted.</p>
+              
+              <div class="warning">
+                <strong>⚠️ Important: Save this refresh token as a Replit secret!</strong>
+                <p>Go to your Replit project secrets and add:</p>
+                <p><strong>Key:</strong> <code>GOOGLE_CLOUD_REFRESH_TOKEN</code></p>
+                <p><strong>Value:</strong></p>
+                <code>${credentials.refresh_token}</code>
+              </div>
+              
+              <p>After saving the secret, restart your application to activate Gmail push notifications.</p>
+              <p>You can close this window now.</p>
+            </div>
+          </body>
+        </html>
+      `);
+    } catch (error) {
+      console.error("Error handling OAuth callback:", error);
+      res.status(500).send("Failed to complete authorization");
+    }
+  });
+
+  // Google Cloud Pub/Sub webhook endpoint
+  app.post("/api/gmail/webhook", async (req, res) => {
+    try {
+      // Acknowledge receipt immediately (Pub/Sub requires 200 response within 10 seconds)
+      res.status(200).send('OK');
+
+      // Decode Pub/Sub message
+      const message = req.body.message;
+      if (!message || !message.data) {
+        console.log('⚠️ Gmail Webhook: No message data');
+        return;
+      }
+
+      // Decode base64 data
+      const decodedData = Buffer.from(message.data, 'base64').toString('utf-8');
+      const notification = JSON.parse(decodedData);
+
+      console.log('📧 Gmail Webhook: Notification received');
+      console.log('Email:', notification.emailAddress);
+      console.log('History ID:', notification.historyId);
+
+      // Process new emails asynchronously
+      const { gmailWatchService } = await import("./gmail-watch-service");
+      setImmediate(async () => {
+        try {
+          await gmailWatchService.processNewEmails(notification.historyId);
+        } catch (error) {
+          console.error('❌ Error processing new emails:', error);
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Gmail Webhook error:', error);
+      // Don't throw - we already sent 200 OK
+    }
+  });
+
+  // Gmail watch management endpoints
+  app.post("/api/gmail/watch/setup", async (req, res) => {
+    try {
+      const { gmailWatchService } = await import("./gmail-watch-service");
+      const watchData = await gmailWatchService.setupWatch();
+      
+      if (!watchData) {
+        return res.status(500).json({ 
+          success: false,
+          error: "Failed to setup Gmail watch. Check logs for details."
+        });
+      }
+
+      res.json({ 
+        success: true,
+        watchData,
+        message: "Gmail watch successfully configured"
+      });
+    } catch (error) {
+      console.error("Error setting up Gmail watch:", error);
+      res.status(500).json({ 
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/gmail/watch/status", async (req, res) => {
+    try {
+      const { gmailWatchService } = await import("./gmail-watch-service");
+      const { googleCloudOAuth } = await import("./google-cloud-oauth");
+      
+      const watchData = gmailWatchService.getWatchData();
+      const isConfigured = googleCloudOAuth.isConfigured();
+
+      res.json({
+        configured: isConfigured,
+        active: !!watchData,
+        watchData: watchData ? {
+          historyId: watchData.historyId,
+          expiration: new Date(parseInt(watchData.expiration)).toISOString(),
+          expiresIn: Math.floor((parseInt(watchData.expiration) - Date.now()) / (1000 * 60 * 60 * 24)) + ' days'
+        } : null
+      });
+    } catch (error) {
+      console.error("Error getting watch status:", error);
+      res.status(500).json({ error: "Failed to get watch status" });
+    }
+  });
+
   app.post("/api/trips/:id/activities", async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);

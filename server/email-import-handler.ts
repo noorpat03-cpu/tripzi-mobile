@@ -129,3 +129,128 @@ function extractEmailAddress(fromField: string): string {
   const emailMatch = fromField.match(/<(.+?)>/) || fromField.match(/([^\s<>]+@[^\s<>]+)/);
   return emailMatch ? emailMatch[1] : fromField.trim();
 }
+
+/**
+ * Handle email import from Gmail API message format
+ */
+export async function handleEmailImportFromGmail(
+  message: any,
+  fromEmail: string,
+  subject: string
+): Promise<void> {
+  try {
+    console.log('📧 Processing Gmail API message');
+    console.log('From:', fromEmail);
+    console.log('Subject:', subject);
+
+    // Authenticate sender
+    const user = await db.select()
+      .from(users)
+      .where(eq(users.email, fromEmail))
+      .limit(1);
+
+    if (!user || user.length === 0) {
+      console.log(`⚠️ Unauthorized: ${fromEmail} is not registered with Tripzi`);
+      return;
+    }
+
+    const userId = user[0].id;
+    console.log(`✅ Authenticated user: ${userId}`);
+
+    // Extract attachments from Gmail message
+    const attachments = await extractGmailAttachments(message);
+
+    if (attachments.length === 0) {
+      console.log('⚠️ No .ics or .txt attachments found');
+      return;
+    }
+
+    // Process each attachment
+    for (const attachment of attachments) {
+      console.log(`📎 Processing attachment: ${attachment.filename}`);
+
+      const bookings = await tripItImportService.parseICalFile(attachment.content);
+
+      if (bookings.length === 0) {
+        console.log('⚠️ No bookings found in attachment');
+        continue;
+      }
+
+      const result = await tripItImportService.importToDatabase(userId, bookings);
+
+      console.log(`✅ Import complete: ${result.tripsCreated} trips, ${result.bookingsCreated} bookings`);
+
+      // Send confirmation email
+      if (result.success) {
+        const duplicatesSkipped = result.errors.find(e => e.includes('Skipped'))
+          ? parseInt(result.errors.find(e => e.includes('Skipped'))?.match(/\d+/)?.[0] || '0')
+          : 0;
+
+        await sendImportConfirmation(
+          fromEmail,
+          result.tripsCreated,
+          result.bookingsCreated,
+          duplicatesSkipped
+        ).catch(err => console.error('Failed to send confirmation email:', err));
+      }
+    }
+  } catch (error) {
+    console.error('Error handling Gmail import:', error);
+    throw error;
+  }
+}
+
+/**
+ * Extract .ics and .txt attachments from Gmail message
+ */
+async function extractGmailAttachments(message: any): Promise<Array<{ filename: string; content: string }>> {
+  const attachments: Array<{ filename: string; content: string }> = [];
+
+  async function processPart(part: any) {
+    if (part.filename && part.body) {
+      const filename = part.filename.toLowerCase();
+
+      // Only process .ics and .txt files
+      if (filename.endsWith('.ics') || filename.endsWith('.txt')) {
+        let content = '';
+
+        if (part.body.data) {
+          // Inline attachment
+          content = Buffer.from(part.body.data, 'base64').toString('utf-8');
+        } else if (part.body.attachmentId) {
+          // Need to fetch attachment separately
+          const { googleCloudOAuth } = await import('./google-cloud-oauth');
+          const gmail = await googleCloudOAuth.getGmailClient();
+          
+          const attachmentResponse = await gmail.users.messages.attachments.get({
+            userId: 'me',
+            messageId: message.id,
+            id: part.body.attachmentId,
+          });
+
+          content = Buffer.from(attachmentResponse.data.data || '', 'base64').toString('utf-8');
+        }
+
+        if (content) {
+          attachments.push({
+            filename: part.filename,
+            content: content,
+          });
+        }
+      }
+    }
+
+    // Recursively process nested parts
+    if (part.parts && Array.isArray(part.parts)) {
+      for (const subPart of part.parts) {
+        await processPart(subPart);
+      }
+    }
+  }
+
+  if (message.payload) {
+    await processPart(message.payload);
+  }
+
+  return attachments;
+}

@@ -1,0 +1,152 @@
+import { google } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
+
+// Gmail API scopes - we need readonly to read inbox and attachments
+const GMAIL_SCOPES = [
+  'https://www.googleapis.com/auth/gmail.readonly',
+  'https://www.googleapis.com/auth/gmail.modify', // For marking emails as read
+];
+
+interface StoredCredentials {
+  access_token: string;
+  refresh_token: string;
+  scope: string;
+  token_type: string;
+  expiry_date: number;
+}
+
+class GoogleCloudOAuthService {
+  private oauth2Client: OAuth2Client | null = null;
+  private credentials: StoredCredentials | null = null;
+
+  constructor() {
+    this.initializeOAuthClient();
+  }
+
+  private initializeOAuthClient() {
+    const clientId = process.env.GOOGLE_CLOUD_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLOUD_CLIENT_SECRET;
+    const redirectUri = process.env.GOOGLE_CLOUD_REDIRECT_URI || 'http://localhost:5000/api/gmail/oauth/callback';
+
+    if (!clientId || !clientSecret) {
+      console.warn('⚠️ Google Cloud OAuth credentials not configured');
+      return;
+    }
+
+    this.oauth2Client = new google.auth.OAuth2(
+      clientId,
+      clientSecret,
+      redirectUri
+    );
+
+    // Load stored credentials if available
+    this.loadStoredCredentials();
+  }
+
+  private loadStoredCredentials() {
+    try {
+      const storedToken = process.env.GOOGLE_CLOUD_REFRESH_TOKEN;
+      if (storedToken) {
+        this.credentials = {
+          refresh_token: storedToken,
+          access_token: '',
+          scope: GMAIL_SCOPES.join(' '),
+          token_type: 'Bearer',
+          expiry_date: 0,
+        };
+        
+        if (this.oauth2Client) {
+          this.oauth2Client.setCredentials(this.credentials);
+          console.log('✅ Google Cloud OAuth: Loaded stored credentials');
+        }
+      }
+    } catch (error) {
+      console.error('Error loading stored credentials:', error);
+    }
+  }
+
+  /**
+   * Generate OAuth URL for user authorization
+   */
+  getAuthUrl(): string {
+    if (!this.oauth2Client) {
+      throw new Error('OAuth client not initialized');
+    }
+
+    return this.oauth2Client.generateAuthUrl({
+      access_type: 'offline', // Get refresh token
+      scope: GMAIL_SCOPES,
+      prompt: 'consent', // Force consent screen to get refresh token
+    });
+  }
+
+  /**
+   * Exchange authorization code for tokens
+   */
+  async getTokensFromCode(code: string): Promise<StoredCredentials> {
+    if (!this.oauth2Client) {
+      throw new Error('OAuth client not initialized');
+    }
+
+    const { tokens } = await this.oauth2Client.getToken(code);
+    this.oauth2Client.setCredentials(tokens);
+
+    this.credentials = {
+      access_token: tokens.access_token || '',
+      refresh_token: tokens.refresh_token || '',
+      scope: tokens.scope || GMAIL_SCOPES.join(' '),
+      token_type: tokens.token_type || 'Bearer',
+      expiry_date: tokens.expiry_date || 0,
+    };
+
+    console.log('✅ OAuth tokens obtained successfully');
+    console.log('⚠️ IMPORTANT: Store this refresh token as GOOGLE_CLOUD_REFRESH_TOKEN:');
+    console.log('Refresh Token:', this.credentials.refresh_token);
+
+    return this.credentials;
+  }
+
+  /**
+   * Get valid Gmail client (auto-refreshes token if needed)
+   */
+  async getGmailClient() {
+    if (!this.oauth2Client) {
+      throw new Error('OAuth client not initialized. Please set GOOGLE_CLOUD_CLIENT_ID and GOOGLE_CLOUD_CLIENT_SECRET');
+    }
+
+    // Check if token needs refresh
+    const now = Date.now();
+    if (this.credentials && this.credentials.expiry_date && this.credentials.expiry_date < now) {
+      console.log('🔄 Refreshing access token...');
+      const { credentials } = await this.oauth2Client.refreshAccessToken();
+      this.oauth2Client.setCredentials(credentials);
+      
+      if (this.credentials) {
+        this.credentials.access_token = credentials.access_token || '';
+        this.credentials.expiry_date = credentials.expiry_date || 0;
+      }
+    }
+
+    return google.gmail({ version: 'v1', auth: this.oauth2Client });
+  }
+
+  /**
+   * Check if OAuth is configured and ready
+   */
+  isConfigured(): boolean {
+    return this.oauth2Client !== null && this.credentials !== null && !!this.credentials.refresh_token;
+  }
+
+  /**
+   * Get OAuth client for Pub/Sub operations
+   */
+  getOAuthClient(): OAuth2Client {
+    if (!this.oauth2Client) {
+      throw new Error('OAuth client not initialized');
+    }
+    return this.oauth2Client;
+  }
+}
+
+// Singleton instance
+export const googleCloudOAuth = new GoogleCloudOAuthService();

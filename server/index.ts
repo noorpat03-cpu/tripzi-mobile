@@ -7,8 +7,6 @@ import { flightMonitoringCron } from "./flight-monitoring-cron";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
-import { gmailImportService } from "./gmail-import-service";
-import cron from "node-cron";
 
 const app = express();
 app.use(express.json());
@@ -115,15 +113,18 @@ app.use((req, res, next) => {
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
     
-    // Start Gmail import monitoring (check every 5 minutes)
-    cron.schedule('*/5 * * * *', async () => {
-      try {
-        await gmailImportService.checkForNewEmails();
-      } catch (error) {
-        console.error('❌ [Gmail Import Cron] Error:', error);
-      }
-    });
-    log('📧 Gmail import monitoring scheduled - checks every 5 minutes');
+    // Initialize Gmail Watch Service (Google Cloud Pub/Sub push notifications)
+    const { gmailWatchService } = await import("./gmail-watch-service");
+    const { googleCloudOAuth } = await import("./google-cloud-oauth");
+    
+    if (googleCloudOAuth.isConfigured()) {
+      log('📧 Gmail API: OAuth configured, setting up watch...');
+      await gmailWatchService.setupWatch();
+      gmailWatchService.startAutoRenewal();
+    } else {
+      log('⚠️ Gmail API: Not configured. Visit /api/gmail/oauth/authorize to set up.');
+      log('   Required secrets: GOOGLE_CLOUD_CLIENT_ID, GOOGLE_CLOUD_CLIENT_SECRET, GOOGLE_CLOUD_REFRESH_TOKEN');
+    }
     
     // Initialize and validate provider system
     setTimeout(() => {
