@@ -1,6 +1,10 @@
 import { Request, Response } from 'express';
 import { tripItImportService } from './tripit-import-service';
 import { IncomingForm } from 'formidable';
+import { db } from './db';
+import { users } from '../shared/schema';
+import { eq } from 'drizzle-orm';
+import { sendImportConfirmation } from './resend-email-service';
 
 interface SendGridInboundEmail {
   to: string;
@@ -26,14 +30,31 @@ export async function handleEmailImport(req: Request, res: Response) {
       }
 
       console.log('📧 Received email import request');
-      console.log('From:', fields.from);
+      const fromEmail = Array.isArray(fields.from) ? fields.from[0] : fields.from || '';
+      console.log('From:', fromEmail);
       console.log('Subject:', fields.subject);
 
-      // Extract user ID from 'to' email (e.g., user123@trips.tripzi.com)
-      const toEmail = Array.isArray(fields.to) ? fields.to[0] : fields.to || '';
-      const userId = extractUserIdFromEmail(toEmail) || 'anonymous';
+      // Extract sender email and authenticate
+      const senderEmail = extractEmailAddress(fromEmail.toString());
+      console.log('Sender email:', senderEmail);
 
-      // Look for .ics attachments
+      // Check if sender is registered in Tripzi
+      const user = await db.select()
+        .from(users)
+        .where(eq(users.email, senderEmail))
+        .limit(1);
+
+      if (!user || user.length === 0) {
+        console.log(`⚠️ Unauthorized: ${senderEmail} is not registered with Tripzi`);
+        return res.status(200).json({ 
+          message: `Email ${senderEmail} is not registered with Tripzi. Please sign up first at tripzi.app` 
+        });
+      }
+
+      const userId = user[0].id;
+      console.log(`✅ Authenticated user: ${userId}`);
+
+      // Look for .ics or .txt attachments (TripIt exports can be .txt)
       let icsContent: string | null = null;
       const attachmentCount = parseInt(Array.isArray(fields.attachments) ? fields.attachments[0] : fields.attachments || '0');
 
@@ -43,21 +64,22 @@ export async function handleEmailImport(req: Request, res: Response) {
         
         const filename = Array.isArray(fields[filenameKey]) ? fields[filenameKey][0] : fields[filenameKey];
         
-        if (filename && filename.toString().endsWith('.ics')) {
+        // Accept both .ics and .txt files
+        if (filename && (filename.toString().endsWith('.ics') || filename.toString().endsWith('.txt'))) {
           // Get attachment content (base64 encoded)
           const content = Array.isArray(fields[contentKey]) ? fields[contentKey][0] : fields[contentKey];
           if (content) {
             icsContent = Buffer.from(content.toString(), 'base64').toString('utf-8');
-            console.log(`✅ Found .ics attachment: ${filename}`);
+            console.log(`✅ Found attachment: ${filename}`);
             break;
           }
         }
       }
 
       if (!icsContent) {
-        console.log('⚠️ No .ics attachment found');
+        console.log('⚠️ No .ics or .txt attachment found');
         return res.status(200).json({ 
-          message: 'No iCalendar attachment found. Please attach a .ics file.' 
+          message: 'No iCalendar attachment found. Please attach a .ics or .txt file with your TripIt data.' 
         });
       }
 
@@ -75,8 +97,19 @@ export async function handleEmailImport(req: Request, res: Response) {
 
       console.log(`✅ Email import complete: ${result.tripsCreated} trips, ${result.bookingsCreated} bookings`);
 
-      // Send confirmation email (optional)
-      // TODO: Send confirmation email to user
+      // Send confirmation email
+      if (result.success) {
+        const duplicatesSkipped = result.errors.find(e => e.includes('Skipped'))
+          ? parseInt(result.errors.find(e => e.includes('Skipped'))?.match(/\d+/)?.[0] || '0')
+          : 0;
+        
+        await sendImportConfirmation(
+          senderEmail,
+          result.tripsCreated,
+          result.bookingsCreated,
+          duplicatesSkipped
+        ).catch(err => console.error('Failed to send confirmation email:', err));
+      }
 
       res.status(200).json({
         success: true,
@@ -90,9 +123,9 @@ export async function handleEmailImport(req: Request, res: Response) {
   }
 }
 
-function extractUserIdFromEmail(email: string): string | null {
-  // Extract user ID from email like: user123@trips.tripzi.com
-  // For now, just use the part before @
-  const match = email.match(/^([^@]+)@/);
-  return match ? match[1] : null;
+function extractEmailAddress(fromField: string): string {
+  // Extract email from formats like:
+  // "Noor Patel <noorpat01@gmail.com>" or "noorpat01@gmail.com"
+  const emailMatch = fromField.match(/<(.+?)>/) || fromField.match(/([^\s<>]+@[^\s<>]+)/);
+  return emailMatch ? emailMatch[1] : fromField.trim();
 }
