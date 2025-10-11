@@ -310,14 +310,16 @@ export default function TripDetail() {
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => toast({ title: "Trip Settings", description: "Trip settings feature coming soon!" })}
               className="text-white hover:bg-white/20"
-              data-testid="button-search"
+              data-testid="button-trip-settings"
             >
               <Settings className="h-5 w-5" />
             </Button>
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => toast({ title: "More Options", description: "Additional options coming soon!" })}
               className="text-white hover:bg-white/20"
               data-testid="button-more"
             >
