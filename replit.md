@@ -57,6 +57,12 @@ Brand Identity:
       - Learned preferences from conversation patterns
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
+      - **Timezone & Location Awareness**:
+        - Frontend captures user's actual timezone using `Intl.DateTimeFormat()`
+        - Sends formatted local time (e.g., "Friday, October 11, 2025, 12:10 AM") with each message
+        - Rachel receives user's timezone and local time in system prompt
+        - Accurate interpretation of "tonight", "today", "this weekend" based on user's location
+        - No more UTC confusion - Rachel knows it's 8 PM in SF when user says "tonight"
       - **Dual Real-Time Search System**:
         - Ticketmaster Discovery API (5,000 free requests/day) for official concert/event data
         - Brave Search API (2,000 free requests/month) for broader context and articles

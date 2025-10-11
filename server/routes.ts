@@ -1339,6 +1339,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Log incoming user message for speech recognition debugging
       console.log('🗣️ USER MESSAGE RECEIVED:', req.body.message);
       console.log('📱 User Agent:', req.headers['user-agent']?.substring(0, 100));
+      console.log('🕐 Timezone & Time:', {
+        timezone: req.body.context?.timezone,
+        localTime: req.body.context?.localTime,
+        location: req.body.context?.location?.city
+      });
 
       // Fetch user's trip history for personalization with FULL DETAILS
       let tripHistory: Array<{
