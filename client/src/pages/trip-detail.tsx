@@ -285,7 +285,16 @@ export default function TripDetail() {
   };
 
   const handleAddActivity = () => {
-    // Type-specific validation
+    // Build payload based on activity type
+    let payload: any = {
+      type: activityType,
+      date: activityDate,
+      time: activityTime,
+      location: activityLocation,
+      notes: activityNotes,
+    };
+
+    // Type-specific validation and payload construction
     if (activityType === 'flight') {
       if (!airline || !flightNumber || !activityDate) {
         toast({
@@ -295,6 +304,15 @@ export default function TripDetail() {
         });
         return;
       }
+      payload.title = `${airline} ${flightNumber}`;
+      payload.airline = airline;
+      payload.flightNumber = flightNumber;
+      payload.departureAirport = departureAirport;
+      payload.arrivalAirport = arrivalAirport;
+      payload.departureTime = departureTime;
+      payload.arrivalDate = arrivalDate;
+      payload.arrivalTime = arrivalTime;
+      payload.confirmation = confirmationNumber;
     } else if (activityType === 'hotel') {
       if (!activityTitle || !checkInDate) {
         toast({
@@ -304,6 +322,19 @@ export default function TripDetail() {
         });
         return;
       }
+      payload.title = activityTitle;
+      payload.date = checkInDate; // Map checkInDate to the main date field
+      payload.location = address; // Set location for backend
+      payload.checkInDate = checkInDate;
+      payload.checkInTime = checkInTime;
+      payload.checkOutDate = checkOutDate;
+      payload.checkOutTime = checkOutTime;
+      payload.address = address;
+      payload.phone = phone;
+      payload.website = website;
+      payload.email = email;
+      payload.confirmation = confirmationNumber;
+      payload.totalCost = totalCost;
     } else if (activityType === 'restaurant') {
       if (!activityTitle || !activityDate) {
         toast({
@@ -313,6 +344,15 @@ export default function TripDetail() {
         });
         return;
       }
+      payload.title = activityTitle;
+      payload.reservationTime = reservationTime;
+      payload.partySize = partySize;
+      payload.address = address;
+      payload.phone = phone;
+      payload.website = website;
+      payload.email = email;
+      payload.confirmation = confirmationNumber;
+      payload.totalCost = totalCost;
     } else if (activityType === 'activity') {
       if (!eventName || !activityDate) {
         toast({
@@ -322,25 +362,44 @@ export default function TripDetail() {
         });
         return;
       }
+      payload.title = eventName;
+      payload.eventName = eventName;
+      payload.startDateTime = startDateTime;
+      payload.endDateTime = endDateTime;
+      payload.venue = venue;
+      payload.address = address;
+      payload.phone = phone;
+      payload.website = website;
+      payload.email = email;
+      payload.confirmation = confirmationNumber;
+      payload.totalCost = totalCost;
     } else if (activityType === 'transport') {
-      if (!activityDate) {
+      if (!carrierName || !activityDate) {
         toast({
           title: "Missing information",
-          description: "Please provide departure date.",
+          description: "Please provide carrier name and departure date.",
           variant: "destructive",
         });
         return;
       }
+      payload.title = carrierName;
+      payload.carrierName = carrierName;
+      payload.transportType = transportType;
+      payload.pickupLocation = pickupLocation;
+      payload.dropoffLocation = dropoffLocation;
+      payload.pickupTime = pickupTime;
+      payload.departureTime = departureTime;
+      payload.arrivalDate = arrivalDate;
+      payload.arrivalTime = arrivalTime;
+      payload.confirmation = confirmationNumber;
+      payload.totalCost = totalCost;
+      payload.departureStation = departureStation;
+      payload.departureAddress = departureAddress;
+      payload.arrivalStation = arrivalStation;
+      payload.arrivalAddress = arrivalAddress;
     }
 
-    addActivityMutation.mutate({
-      type: activityType,
-      title: activityTitle,
-      date: activityDate,
-      time: activityTime,
-      location: activityLocation,
-      notes: activityNotes,
-    });
+    addActivityMutation.mutate(payload);
   };
 
   const activityIcons = {

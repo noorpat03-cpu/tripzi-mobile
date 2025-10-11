@@ -3372,19 +3372,22 @@ The Tripzi Team
       const activity = req.body;
       const userId = "anonymous";
 
+      // Extract type-specific details
+      const { type, title, date, time, location, notes, ...typeSpecificFields } = activity;
+      
       // Create activity as a travel booking
       const booking = await storage.createTravelBooking({
         userId,
         tripId,
         type: activity.type || 'activity',
         title: activity.title,
-        confirmationNumber: `ACT-${Date.now()}`,
+        confirmationNumber: activity.confirmation || `ACT-${Date.now()}`,
         startDate: activity.date,
-        endDate: activity.date,
+        endDate: activity.endDateTime || activity.arrivalDate || activity.checkOutDate || activity.date,
         startTime: activity.time || null,
-        location: activity.location || '',
+        location: activity.location || activity.address || activity.venue || '',
         notes: activity.notes || null,
-        details: {},
+        details: typeSpecificFields, // Store all type-specific fields here
         status: 'confirmed',
       });
 
