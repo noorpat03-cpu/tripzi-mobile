@@ -1,0 +1,255 @@
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { 
+  Plane, 
+  MapPin, 
+  Clock, 
+  AlertTriangle, 
+  CheckCircle,
+  XCircle,
+  Navigation,
+  Gauge
+} from "lucide-react";
+import { format } from "date-fns";
+
+interface FlightTrackingData {
+  id: number;
+  airline: string;
+  flightNumber: string;
+  departureAirport: string;
+  arrivalAirport: string;
+  flightStatus: string;
+  delayMinutes?: number;
+  gate?: string;
+  terminal?: string;
+  lastPosition?: {
+    latitude: number;
+    longitude: number;
+    altitude: number;
+    velocity: number;
+    heading: number;
+    timestamp: number;
+  };
+  scheduledDepartureUtc: string;
+  scheduledArrivalUtc: string;
+  estimatedDepartureUtc?: string;
+  estimatedArrivalUtc?: string;
+  actualDepartureUtc?: string;
+  actualArrivalUtc?: string;
+}
+
+interface FlightAlert {
+  id: number;
+  alertType: string;
+  severity: string;
+  title: string;
+  message: string;
+  aiSummary?: string;
+  createdAt: string;
+}
+
+interface FlightTrackingCardProps {
+  bookingId: number;
+}
+
+const statusColors = {
+  scheduled: "bg-blue-500",
+  delayed: "bg-yellow-500",
+  boarding: "bg-green-500",
+  departed: "bg-purple-500",
+  in_air: "bg-sky-500",
+  landed: "bg-emerald-500",
+  cancelled: "bg-red-500",
+  diverted: "bg-orange-500",
+};
+
+const severityColors = {
+  info: "border-blue-500 bg-blue-50 text-blue-900 dark:bg-blue-950 dark:text-blue-100",
+  warning: "border-yellow-500 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
+  critical: "border-red-500 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100",
+};
+
+export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
+  const { data: tracking, isLoading: trackingLoading } = useQuery<FlightTrackingData>({
+    queryKey: [`/api/bookings/${bookingId}/flight-tracking`],
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
+  const { data: alerts = [] } = useQuery<FlightAlert[]>({
+    queryKey: [`/api/bookings/${bookingId}/flight-alerts`],
+    refetchInterval: 30000,
+  });
+
+  if (trackingLoading) {
+    return (
+      <Card className="border-sky-200 dark:border-sky-800">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Plane className="h-5 w-5" />
+            Loading flight tracking...
+          </CardTitle>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  if (!tracking) {
+    return null;
+  }
+
+  const flightId = `${tracking.airline}${tracking.flightNumber}`;
+  const isInFlight = tracking.flightStatus === 'in_air' || tracking.flightStatus === 'departed';
+
+  return (
+    <Card className="border-sky-200 dark:border-sky-800" data-testid="card-flight-tracking">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            Flight {flightId}
+          </CardTitle>
+          <Badge 
+            className={`${statusColors[tracking.flightStatus as keyof typeof statusColors] || 'bg-gray-500'} text-white`}
+            data-testid="badge-flight-status"
+          >
+            {tracking.flightStatus.replace('_', ' ').toUpperCase()}
+          </Badge>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* Flight Route */}
+        <div className="flex items-center justify-between">
+          <div className="text-center">
+            <div className="text-2xl font-bold" data-testid="text-departure-airport">{tracking.departureAirport}</div>
+            <div className="text-sm text-muted-foreground">
+              {format(new Date(tracking.scheduledDepartureUtc), 'HH:mm')}
+            </div>
+          </div>
+          
+          <div className="flex-1 px-4">
+            <div className="relative">
+              <div className="h-0.5 bg-gradient-to-r from-sky-500 to-sky-600 dark:from-sky-400 dark:to-sky-500"></div>
+              <Plane className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 text-sky-600 dark:text-sky-400 rotate-90" />
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <div className="text-2xl font-bold" data-testid="text-arrival-airport">{tracking.arrivalAirport}</div>
+            <div className="text-sm text-muted-foreground">
+              {format(new Date(tracking.scheduledArrivalUtc), 'HH:mm')}
+            </div>
+          </div>
+        </div>
+
+        {/* Delay Information */}
+        {tracking.delayMinutes && tracking.delayMinutes > 0 && (
+          <Alert className="border-yellow-500 bg-yellow-50 dark:bg-yellow-950" data-testid="alert-delay">
+            <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+            <AlertDescription className="text-yellow-900 dark:text-yellow-100">
+              Delayed by {tracking.delayMinutes} minutes
+              {tracking.estimatedDepartureUtc && (
+                <span className="ml-2">
+                  • New departure: {format(new Date(tracking.estimatedDepartureUtc), 'HH:mm')}
+                </span>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Gate & Terminal */}
+        {(tracking.gate || tracking.terminal) && (
+          <div className="flex gap-4 text-sm">
+            {tracking.gate && (
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                <span data-testid="text-gate">Gate {tracking.gate}</span>
+              </div>
+            )}
+            {tracking.terminal && (
+              <div className="flex items-center gap-2">
+                <span data-testid="text-terminal">Terminal {tracking.terminal}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Live Position (if in-flight) */}
+        {isInFlight && tracking.lastPosition && (
+          <div className="bg-sky-50 dark:bg-sky-950 rounded-lg p-3 space-y-3" data-testid="div-live-position">
+            <div className="font-semibold text-sky-900 dark:text-sky-100 flex items-center gap-2">
+              <Navigation className="h-4 w-4" />
+              Live Position
+            </div>
+            
+            {/* Live Map */}
+            <div className="relative w-full h-64 rounded-lg overflow-hidden border border-sky-200 dark:border-sky-800">
+              <iframe
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${tracking.lastPosition.longitude - 0.5},${tracking.lastPosition.latitude - 0.5},${tracking.lastPosition.longitude + 0.5},${tracking.lastPosition.latitude + 0.5}&layer=mapnik&marker=${tracking.lastPosition.latitude},${tracking.lastPosition.longitude}`}
+                className="w-full h-full"
+                title="Live flight position map"
+                data-testid="iframe-live-map"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div>
+                <span className="text-muted-foreground">Altitude:</span>{' '}
+                <span className="font-medium" data-testid="text-altitude">
+                  {Math.round(tracking.lastPosition.altitude)}m
+                </span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Speed:</span>{' '}
+                <span className="font-medium" data-testid="text-speed">
+                  {Math.round(tracking.lastPosition.velocity)} m/s
+                </span>
+              </div>
+              <div className="col-span-2">
+                <span className="text-muted-foreground">Coordinates:</span>{' '}
+                <span className="font-medium" data-testid="text-coordinates">
+                  {tracking.lastPosition.latitude.toFixed(4)}, {tracking.lastPosition.longitude.toFixed(4)}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Recent Alerts */}
+        {alerts.length > 0 && (
+          <div className="space-y-2">
+            <div className="font-semibold text-sm">Recent Alerts</div>
+            {alerts.slice(0, 3).map((alert) => (
+              <Alert 
+                key={alert.id} 
+                className={severityColors[alert.severity as keyof typeof severityColors]}
+                data-testid={`alert-${alert.alertType}`}
+              >
+                {alert.severity === 'critical' ? (
+                  <XCircle className="h-4 w-4" />
+                ) : alert.severity === 'warning' ? (
+                  <AlertTriangle className="h-4 w-4" />
+                ) : (
+                  <CheckCircle className="h-4 w-4" />
+                )}
+                <AlertDescription>
+                  <div className="font-semibold">{alert.title}</div>
+                  {alert.aiSummary ? (
+                    <div className="mt-1 text-sm">{alert.aiSummary}</div>
+                  ) : (
+                    <div className="mt-1 text-sm">{alert.message}</div>
+                  )}
+                  <div className="mt-1 text-xs opacity-75">
+                    {format(new Date(alert.createdAt), 'MMM d, HH:mm')}
+                  </div>
+                </AlertDescription>
+              </Alert>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

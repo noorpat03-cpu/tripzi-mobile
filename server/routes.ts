@@ -3366,6 +3366,56 @@ The Tripzi Team
     }
   });
 
+  // Flight tracking endpoints
+  app.get("/api/bookings/:bookingId/flight-tracking", async (req, res) => {
+    try {
+      const bookingId = parseInt(req.params.bookingId);
+      const { flightTracking } = await import("../shared/schema");
+      
+      const tracking = await db.select()
+        .from(flightTracking)
+        .where(eq(flightTracking.bookingId, bookingId))
+        .limit(1);
+      
+      if (tracking.length === 0) {
+        return res.status(404).json({ message: "Flight tracking not found" });
+      }
+      
+      res.json(tracking[0]);
+    } catch (error) {
+      console.error("Error fetching flight tracking:", error);
+      res.status(500).json({ message: "Failed to fetch flight tracking" });
+    }
+  });
+
+  app.get("/api/bookings/:bookingId/flight-alerts", async (req, res) => {
+    try {
+      const bookingId = parseInt(req.params.bookingId);
+      const { flightTracking, flightAlerts } = await import("../shared/schema");
+      
+      // First get the flight tracking record
+      const tracking = await db.select()
+        .from(flightTracking)
+        .where(eq(flightTracking.bookingId, bookingId))
+        .limit(1);
+      
+      if (tracking.length === 0) {
+        return res.json([]);
+      }
+      
+      // Then get all alerts for this flight
+      const alerts = await db.select()
+        .from(flightAlerts)
+        .where(eq(flightAlerts.flightTrackingId, tracking[0].id))
+        .orderBy(desc(flightAlerts.createdAt));
+      
+      res.json(alerts);
+    } catch (error) {
+      console.error("Error fetching flight alerts:", error);
+      res.status(500).json({ message: "Failed to fetch flight alerts" });
+    }
+  });
+
   app.post("/api/trips/:id/activities", async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);
