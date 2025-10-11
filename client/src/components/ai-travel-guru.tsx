@@ -1036,6 +1036,19 @@ What can I help you explore today?`,
     setMessages(prev => [...prev, userMessage]);
     setSuggestions([]); // Clear suggestions when user sends message
     
+    // Get user's timezone and current local time
+    const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const userLocalTime = new Date().toLocaleString('en-US', { 
+      timeZone: userTimezone,
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      weekday: 'long'
+    });
+    
     chatMutation.mutate({ 
       message: messageText,
       context: {
@@ -1044,7 +1057,9 @@ What can I help you explore today?`,
         guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
         currentPage: window.location.pathname,
         conversationHistory: messages.slice(-8), // Send more context for better personalization
-        detectedLanguage: activeResponseLanguage // Pass active language to backend
+        detectedLanguage: activeResponseLanguage, // Pass active language to backend
+        timezone: userTimezone,
+        localTime: userLocalTime,
       }
     });
   };

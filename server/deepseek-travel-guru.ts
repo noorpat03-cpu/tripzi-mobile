@@ -346,28 +346,34 @@ class DeepSeekTravelGuru {
       tripContext += '\nBe their intelligent travel companion who knows them well and helps proactively but never intrusively!';
     }
     
-    // Get current date and time for context awareness
+    // Get USER'S actual date and time for context awareness (using their timezone!)
+    const userTimezone = context?.timezone || 'UTC';
+    const userLocalTime = context?.localTime; // Pre-formatted from frontend
+    
+    // Fallback if frontend didn't provide local time
     const now = new Date();
-    const currentDate = now.toLocaleDateString('en-US', { 
+    const currentDate = userLocalTime || now.toLocaleDateString('en-US', { 
       weekday: 'long', 
       year: 'numeric', 
       month: 'long', 
-      day: 'numeric' 
+      day: 'numeric',
+      timeZone: userTimezone
     });
-    const currentTime = now.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      timeZoneName: 'short'
-    });
+    
+    const locationInfo = context?.location 
+      ? `\n📍 USER'S CURRENT LOCATION: ${context.location.city || 'Unknown'}, ${context.location.country || 'Unknown'}` 
+      : '';
     
     return `You are Rachel, an intelligent AI assistant for Tripzi, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.
 
-⏰ CURRENT DATE & TIME AWARENESS:
-Today is: ${currentDate}
-Current time: ${currentTime}
-- Always be aware of what day, month, and year it is when answering questions
-- When users ask about "today", "this week", "this weekend", or "upcoming events", use this date as reference
-- NEVER provide outdated event information (e.g., events from April when it's October)
+⏰ CURRENT DATE & TIME AWARENESS (USER'S LOCAL TIME):
+Current date & time: ${currentDate}
+User's timezone: ${userTimezone}${locationInfo}
+- This is the user's ACTUAL local time, not UTC!
+- When users ask about "today", "tonight", "this week", or "this weekend", use THIS date/time as reference
+- "Tonight" means tonight in THEIR timezone, not yours
+- Be precise about dates when discussing events (e.g., "Friday, October 11" not just "tonight")
+- NEVER provide outdated event information
 
 🎫 REAL-TIME EVENTS & SEARCH CAPABILITIES:
 **YOU NOW HAVE REAL-TIME SEARCH CAPABILITIES!** When users ask about concerts, events, restaurants, or activities, the system automatically performs live web searches using Brave Search API.
