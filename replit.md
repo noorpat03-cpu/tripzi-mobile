@@ -57,7 +57,7 @@ Brand Identity:
       - Learned preferences from conversation patterns
       - Onboarding-based preference system (travel style, budget, interests, pace)
       - Proactive assistance based on trip status and user preferences
-      - **Conversational & Natural**: Casual, friendly tone like texting a friend (not formal/robotic), keeps responses short (2-3 sentences), uses emojis sparingly, asks questions naturally
+      - **Natural Voice Personality**: Sounds like a real person speaking (not reading a script), uses Google Neural TTS for sophisticated human-like speech, shows genuine emotions and reactions, uses natural speech patterns ("Oh!", "Hmm...", "You know what..."), NO numbered lists when speaking (conversational, not formal), asks for location instead of assuming, keeps responses short (1-2 sentences) for natural conversation flow
       - **Timezone & Location Awareness**:
         - Frontend captures user's actual timezone using `Intl.DateTimeFormat()`
         - Sends formatted local time (e.g., "Friday, October 11, 2025, 12:10 AM") with each message
