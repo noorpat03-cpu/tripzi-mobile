@@ -324,6 +324,19 @@ export const flightAlerts = pgTable("flight_alerts", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  subscription: jsonb("subscription").notNull().$type<{
+    endpoint: string;
+    keys: {
+      p256dh: string;
+      auth: string;
+    };
+  }>(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const currencyRates = pgTable("currency_rates", {
   id: serial("id").primaryKey(),
   baseCurrency: text("base_currency").notNull(),

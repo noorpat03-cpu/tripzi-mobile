@@ -3416,6 +3416,73 @@ The Tripzi Team
     }
   });
 
+  // Push notification endpoints
+  app.get("/api/push/vapid-public-key", async (req, res) => {
+    const { pushNotificationService } = await import("./push-notification-service");
+    const publicKey = pushNotificationService.getVapidPublicKey();
+    
+    if (!publicKey) {
+      return res.status(503).json({ message: "Push notifications not configured" });
+    }
+    
+    res.json({ publicKey });
+  });
+
+  app.post("/api/push/subscribe", async (req, res) => {
+    try {
+      const userId = "anonymous"; // Will be updated with real auth
+      const { subscription } = req.body;
+      
+      if (!subscription || !subscription.endpoint) {
+        return res.status(400).json({ message: "Invalid subscription data" });
+      }
+      
+      const { pushSubscriptions } = await import("../shared/schema");
+      
+      // Check if subscription already exists
+      const existing = await db.select()
+        .from(pushSubscriptions)
+        .where(sql`subscription->>'endpoint' = ${subscription.endpoint}`)
+        .limit(1);
+      
+      if (existing.length > 0) {
+        return res.json({ message: "Subscription already exists" });
+      }
+      
+      // Save subscription
+      await db.insert(pushSubscriptions).values({
+        userId,
+        subscription
+      });
+      
+      console.log(`✅ Push subscription saved for user ${userId}`);
+      res.json({ message: "Subscription saved successfully" });
+    } catch (error) {
+      console.error("Error saving push subscription:", error);
+      res.status(500).json({ message: "Failed to save subscription" });
+    }
+  });
+
+  app.post("/api/push/unsubscribe", async (req, res) => {
+    try {
+      const { endpoint } = req.body;
+      
+      if (!endpoint) {
+        return res.status(400).json({ message: "Endpoint required" });
+      }
+      
+      const { pushSubscriptions } = await import("../shared/schema");
+      
+      await db.delete(pushSubscriptions)
+        .where(sql`subscription->>'endpoint' = ${endpoint}`);
+      
+      res.json({ message: "Unsubscribed successfully" });
+    } catch (error) {
+      console.error("Error unsubscribing:", error);
+      res.status(500).json({ message: "Failed to unsubscribe" });
+    }
+  });
+
   app.post("/api/trips/:id/activities", async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);

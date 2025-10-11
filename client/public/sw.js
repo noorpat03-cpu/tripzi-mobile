@@ -45,3 +45,45 @@ self.addEventListener('fetch', function(event) {
       })
   );
 });
+
+// Push notification handler
+self.addEventListener('push', function(event) {
+  console.log('[SW] Push notification received:', event);
+  
+  if (!event.data) {
+    return;
+  }
+
+  const data = event.data.json();
+  const options = {
+    body: data.body || data.message || 'New flight update',
+    icon: '/icons/icon-192x192.png',
+    badge: '/icons/icon-72x72.png',
+    vibrate: [200, 100, 200],
+    tag: data.tag || 'flight-alert',
+    data: data,
+    requireInteraction: data.severity === 'critical',
+    actions: [
+      { action: 'view', title: 'View Details' },
+      { action: 'dismiss', title: 'Dismiss' }
+    ]
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Flight Alert', options)
+  );
+});
+
+// Notification click handler
+self.addEventListener('notificationclick', function(event) {
+  console.log('[SW] Notification clicked:', event);
+  
+  event.notification.close();
+
+  if (event.action === 'view') {
+    // Open the app to view details
+    event.waitUntil(
+      clients.openWindow('/')
+    );
+  }
+});

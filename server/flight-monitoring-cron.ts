@@ -1,5 +1,10 @@
 import cron from 'node-cron';
 import { flightTrackingService } from './flight-tracking-service';
+import { pushNotificationService } from './push-notification-service';
+import { db } from './db';
+import { flightAlerts } from '../shared/schema';
+import { eq } from 'drizzle-orm';
+import sgMail from '@sendgrid/mail';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
@@ -40,6 +45,11 @@ class FlightMonitoringCron {
         try {
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - Date.now()) / (1000 * 60 * 60);
           
+          // Send check-in reminder at 24 hours before departure
+          if (hoursUntilDeparture > 23.5 && hoursUntilDeparture < 24.5) {
+            await flightTrackingService.createCheckInReminder(flight.id);
+          }
+          
           if (hoursUntilDeparture < 0 && hoursUntilDeparture > -6) {
             await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
             successCount++;
@@ -61,8 +71,83 @@ class FlightMonitoringCron {
       }
 
       console.log(`✅ Flight check complete: ${successCount} successful, ${errorCount} errors`);
+      
+      // Send notifications for unsent alerts
+      await this.sendPendingNotifications();
     } catch (error) {
       console.error('❌ Error in flight monitoring cron:', error);
+    }
+  }
+
+  private async sendPendingNotifications(): Promise<void> {
+    try {
+      // Get all unsent alerts
+      const pendingAlerts = await db.select()
+        .from(flightAlerts)
+        .where(eq(flightAlerts.notificationSent, false))
+        .limit(50);
+
+      if (pendingAlerts.length === 0) {
+        return;
+      }
+
+      console.log(`📬 Sending ${pendingAlerts.length} pending notifications...`);
+
+      for (const alert of pendingAlerts) {
+        try {
+          const payload = {
+            title: alert.title,
+            body: alert.aiSummary || alert.message,
+            message: alert.message,
+            tag: `flight-alert-${alert.id}`,
+            severity: alert.severity,
+            data: alert.alertData
+          };
+
+          // Send push notification
+          const pushSent = await pushNotificationService.sendToUser(alert.userId, payload);
+
+          // Send email if configured
+          let emailSent = false;
+          if (process.env.SENDGRID_API_KEY) {
+            try {
+              sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+              await sgMail.send({
+                to: alert.userId, // Will be replaced with actual email from user profile
+                from: 'alerts@tripzi.app',
+                subject: alert.title,
+                text: alert.aiSummary || alert.message,
+                html: `
+                  <h2>${alert.title}</h2>
+                  <p>${alert.aiSummary || alert.message}</p>
+                  <p><em>Stay updated with Tripzi Flight Tracking</em></p>
+                `
+              });
+              emailSent = true;
+              console.log(`📧 Email sent for alert ${alert.id}`);
+            } catch (emailError) {
+              console.error(`❌ Email failed for alert ${alert.id}:`, emailError);
+            }
+          }
+
+          // Update alert notification status
+          await db.update(flightAlerts)
+            .set({
+              notificationSent: true,
+              pushSent: pushSent > 0,
+              emailSent
+            })
+            .where(eq(flightAlerts.id, alert.id));
+
+          console.log(`✅ Notification sent for alert ${alert.id}`);
+        } catch (error) {
+          console.error(`❌ Failed to send notification for alert ${alert.id}:`, error);
+        }
+      }
+
+      console.log(`✅ Notification sending complete`);
+    } catch (error) {
+      console.error('❌ Error sending pending notifications:', error);
     }
   }
 

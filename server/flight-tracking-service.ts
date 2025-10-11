@@ -295,7 +295,7 @@ export class FlightTrackingService {
       const aiSummary = await generateEmergencyAlertSummary(
         tracking.airline,
         tracking.flightNumber,
-        position.squawk,
+        position.squawk || '',
         emergencyType,
         {
           latitude: position.latitude,
@@ -391,6 +391,60 @@ export class FlightTrackingService {
       console.log(`⏱️ Created delay alert for ${tracking.airline}${tracking.flightNumber}: ${delayMinutes} minutes`);
     } catch (error) {
       console.error('❌ Error creating delay alert:', error);
+    }
+  }
+
+  async createCheckInReminder(trackingId: number): Promise<void> {
+    try {
+      const [tracking] = await db.select()
+        .from(flightTracking)
+        .where(eq(flightTracking.id, trackingId))
+        .limit(1);
+
+      if (!tracking) {
+        console.error(`❌ Flight tracking not found for ID: ${trackingId}`);
+        return;
+      }
+
+      // Check if reminder already sent
+      const alertKey = 'check_in_reminder';
+      if (tracking.alertsSent?.includes(alertKey)) {
+        console.log(`⚠️ Check-in reminder already sent`);
+        return;
+      }
+
+      const departureTime = tracking.scheduledDepartureUtc.toLocaleString('en-US', {
+        timeZone: tracking.departureTimezone || 'UTC',
+        dateStyle: 'full',
+        timeStyle: 'short'
+      });
+
+      await db.insert(flightAlerts).values({
+        flightTrackingId: trackingId,
+        userId: tracking.userId,
+        alertType: 'check_in_reminder',
+        severity: 'info',
+        title: `Check-in Reminder: ${tracking.airline}${tracking.flightNumber}`,
+        message: `Your flight ${tracking.airline}${tracking.flightNumber} departs in 24 hours. Check-in now to secure your seat!`,
+        aiSummary: `Time to check in! Your flight ${tracking.airline}${tracking.flightNumber} departs tomorrow at ${departureTime}. Most airlines allow online check-in 24 hours before departure.`,
+        alertData: {
+          departureTime: tracking.scheduledDepartureUtc,
+          gate: tracking.gate,
+          terminal: tracking.terminal
+        },
+        notificationSent: false
+      });
+
+      await db.update(flightTracking)
+        .set({
+          alertsSent: [...(tracking.alertsSent || []), alertKey],
+          lastAlertSentAt: new Date()
+        })
+        .where(eq(flightTracking.id, trackingId));
+
+      console.log(`✈️ Check-in reminder created for ${tracking.airline}${tracking.flightNumber}`);
+    } catch (error) {
+      console.error('❌ Error creating check-in reminder:', error);
     }
   }
 }
