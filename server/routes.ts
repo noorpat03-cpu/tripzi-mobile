@@ -3504,7 +3504,7 @@ The Tripzi Team
 
   app.post("/api/tripit/import", async (req, res) => {
     try {
-      const { fileContent } = req.body;
+      const { fileContent, userEmail } = req.body;
       const userId = "anonymous"; // Will be updated with real auth
       
       if (!fileContent) {
@@ -3525,6 +3525,21 @@ The Tripzi Team
       
       // Import to database
       const result = await tripItImportService.importToDatabase(userId, bookings);
+      
+      // Send confirmation email if user email provided
+      if (userEmail && result.success) {
+        const { sendImportConfirmation } = await import("./resend-email-service");
+        const duplicatesSkipped = result.errors.find(e => e.includes('Skipped'))
+          ? parseInt(result.errors.find(e => e.includes('Skipped'))?.match(/\d+/)?.[0] || '0')
+          : 0;
+        
+        await sendImportConfirmation(
+          userEmail,
+          result.tripsCreated,
+          result.bookingsCreated,
+          duplicatesSkipped
+        ).catch(err => console.error('Failed to send confirmation email:', err));
+      }
       
       res.json(result);
     } catch (error) {

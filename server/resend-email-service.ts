@@ -158,6 +158,71 @@ function formatContentForEmail(content: string): string {
   return formatted;
 }
 
+// Send import confirmation email
+export async function sendImportConfirmation(
+  toEmail: string, 
+  tripsCreated: number, 
+  bookingsCreated: number,
+  duplicatesSkipped: number = 0
+): Promise<boolean> {
+  const { client, fromEmail } = await getUncachableResendClient();
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; }
+        .header { background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: white; padding: 30px 20px; text-align: center; }
+        .content { padding: 30px 20px; max-width: 600px; margin: 0 auto; }
+        .summary { background: #F0F9FF; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .footer { background-color: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>🎉 Import Successful!</h1>
+      </div>
+      <div class="content">
+        <p>Your TripIt data has been successfully imported to Tripzi.</p>
+        <div class="summary">
+          <p style="margin: 0 0 10px 0;"><strong>Import Summary:</strong></p>
+          <ul style="margin: 0;">
+            <li>${tripsCreated} trip${tripsCreated !== 1 ? 's' : ''} created</li>
+            <li>${bookingsCreated} booking${bookingsCreated !== 1 ? 's' : ''} added</li>
+            ${duplicatesSkipped > 0 ? `<li>${duplicatesSkipped} duplicate${duplicatesSkipped !== 1 ? 's' : ''} skipped</li>` : ''}
+          </ul>
+        </div>
+        <p>You can now view and manage your trips at <a href="https://tripzi.app" style="color: #0EA5E9;">tripzi.app</a></p>
+      </div>
+      <div class="footer">
+        <p>Happy travels! ✈️<br>The Tripzi Team</p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  try {
+    const { data, error } = await client.emails.send({
+      from: fromEmail,
+      to: toEmail,
+      subject: '✅ TripIt Import Complete - Tripzi',
+      html
+    });
+
+    if (error) {
+      console.error('Resend confirmation error:', error);
+      return false;
+    }
+
+    console.log(`✅ Confirmation email sent to ${toEmail}:`, data?.id);
+    return true;
+  } catch (error: any) {
+    console.error('Error sending confirmation email:', error);
+    return false;
+  }
+}
+
 // Email forwarding for trip automation (trip@tripzi.app)
 export async function forwardBookingEmail(
   tripId: number,

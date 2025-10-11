@@ -33,6 +33,7 @@ export default function TripItImportPage() {
   const { toast } = useToast();
   const [fileContent, setFileContent] = useState<string>("");
   const [fileName, setFileName] = useState<string>("");
+  const [userEmail, setUserEmail] = useState<string>("");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -60,17 +61,17 @@ export default function TripItImportPage() {
       // Preview the import
       setIsLoading(true);
       try {
-        const result = await apiRequest("/api/tripit/import/preview", {
-          method: "POST",
-          body: JSON.stringify({ fileContent: content })
+        const response = await apiRequest("POST", "/api/tripit/import/preview", {
+          fileContent: content
         });
+        const result = await response.json() as ImportPreview;
         
-        setPreview(result as ImportPreview);
+        setPreview(result);
         
-        if ((result as ImportPreview).errors && (result as ImportPreview).errors.length > 0) {
+        if (result.errors && result.errors.length > 0) {
           toast({
             title: "Preview warning",
-            description: `Some items couldn't be parsed: ${(result as ImportPreview).errors.length} errors`,
+            description: `Some items couldn't be parsed: ${result.errors.length} errors`,
             variant: "destructive"
           });
         }
@@ -93,12 +94,11 @@ export default function TripItImportPage() {
 
     setIsImporting(true);
     try {
-      const result = await apiRequest("/api/tripit/import", {
-        method: "POST",
-        body: JSON.stringify({ fileContent })
+      const response = await apiRequest("POST", "/api/tripit/import", {
+        fileContent,
+        userEmail: userEmail || undefined
       });
-
-      const importResult = result as ImportPreview;
+      const importResult = await response.json() as ImportPreview;
       
       if (importResult.success) {
         toast({
@@ -254,6 +254,21 @@ export default function TripItImportPage() {
               </div>
             </Card>
 
+            <Card className="p-6 mb-6">
+              <h3 className="text-lg font-semibold mb-3">Email Confirmation (Optional)</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Enter your email to receive a confirmation when the import is complete
+              </p>
+              <Input
+                type="email"
+                placeholder="your@email.com"
+                value={userEmail}
+                onChange={(e) => setUserEmail(e.target.value)}
+                className="max-w-md"
+                data-testid="input-user-email"
+              />
+            </Card>
+
             <div className="flex gap-4 justify-end">
               <Button
                 variant="outline"
@@ -261,6 +276,7 @@ export default function TripItImportPage() {
                   setPreview(null);
                   setFileContent("");
                   setFileName("");
+                  setUserEmail("");
                 }}
                 data-testid="button-cancel-import"
               >
