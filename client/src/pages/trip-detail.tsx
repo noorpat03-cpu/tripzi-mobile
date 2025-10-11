@@ -470,51 +470,6 @@ export default function TripDetail() {
                   </div>
                 </div>
 
-                <Input
-                  placeholder="Activity title"
-                  value={activityTitle}
-                  onChange={(e) => setActivityTitle(e.target.value)}
-                  data-testid="input-activity-title"
-                />
-
-                <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    type="date"
-                    value={activityDate}
-                    onChange={(e) => setActivityDate(e.target.value)}
-                    data-testid="input-activity-date"
-                  />
-                  <Input
-                    type="time"
-                    value={activityTime}
-                    onChange={(e) => setActivityTime(e.target.value)}
-                    data-testid="input-activity-time"
-                  />
-                </div>
-
-                <Input
-                  placeholder="Location (optional)"
-                  value={activityLocation}
-                  onChange={(e) => setActivityLocation(e.target.value)}
-                  data-testid="input-activity-location"
-                />
-
-                <Textarea
-                  placeholder="Notes (optional)"
-                  value={activityNotes}
-                  onChange={(e) => setActivityNotes(e.target.value)}
-                  rows={3}
-                  data-testid="textarea-activity-notes"
-                />
-
-                <Button
-                  onClick={handleAddActivity}
-                  className="w-full bg-sky-500 hover:bg-sky-600"
-                  disabled={addActivityMutation.isPending}
-                  data-testid="button-save-activity"
-                >
-                  {addActivityMutation.isPending ? "Adding..." : "Add Activity"}
-                </Button>
               </div>
             </DialogContent>
           </Dialog>
