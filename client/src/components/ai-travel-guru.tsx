@@ -786,12 +786,21 @@ What can I help you explore today?`,
   });
 
   const sendMessage = (messageText: string) => {
+    console.log('📨 sendMessage called:', { 
+      messageText: messageText.substring(0, 50), 
+      isPlayingAudio, 
+      isSpeaking,
+      isPending: chatMutation.isPending 
+    });
+    
     if (!messageText.trim()) return;
     
     // STOP any currently playing audio when sending a new message
     if (isPlayingAudio || isSpeaking) {
-      console.log('🛑 Auto-stopping speech for new message');
+      console.log('🛑 Auto-stopping speech for new message (isPlayingAudio:', isPlayingAudio, ', isSpeaking:', isSpeaking, ')');
       stopSpeaking();
+    } else {
+      console.log('ℹ️ No audio playing, proceeding with message');
     }
     
     // Prevent duplicate sends - check if already pending

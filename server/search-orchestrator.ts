@@ -180,21 +180,32 @@ export class SearchOrchestrator {
       // For event/concert queries, search Ticketmaster first (more accurate and real-time)
       if (request.category === 'events' || request.category === 'concerts') {
         try {
-          // Extract just the artist/event name for Ticketmaster (they prefer simple keywords)
+          // Extract ONLY the artist/event name for Ticketmaster (they're very picky!)
           let ticketmasterKeyword = searchQuery;
           
-          // Remove date references, location, and query words from keyword for Ticketmaster
+          // Aggressively remove ALL filler words - keep only names
           ticketmasterKeyword = ticketmasterKeyword
-            .replace(/\b(check|if|is|are|can|you|find|search|look|for|about|in|at|the)\b/gi, '') // Question words
-            .replace(/\b(concert|show|performance|tonight|today|this weekend|performing|playing)\b/gi, '') // Event words
+            .replace(/\b(is|are|can|you|find|search|look|check|for|about|in|at|the|a|an|if|when|where|who|what|tonight|today|this weekend|performing|playing)\b/gi, '')
+            .replace(/\b(concert|show|performance|event|tour|date|schedule)\b/gi, '')
             .replace(/\b\d{4}\b/g, '') // Remove years
             .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(,?\s+\d{4})?\b/gi, '') // Dates
-            .replace(/\b(SF|san francisco|new york|NYC|LA|los angeles|chicago|seattle|boston)\b/gi, '') // Cities (we pass separately)
-            .replace(/[,;]/g, '') // Remove punctuation
+            .replace(/\b(san francisco|new york|los angeles|chicago|seattle|boston|SF|NYC|LA)\b/gi, '') // Cities
+            .replace(/[,;!?]/g, '') // Remove punctuation
             .replace(/\s+/g, ' ') // Normalize whitespace
             .trim();
 
-          const ticketmasterResults = await ticketmasterAPI.searchEvents({
+          // If we stripped everything, use just the main words from the original
+          if (ticketmasterKeyword.length < 2) {
+            // Extract proper nouns (capitalized words) from original query
+            const words = request.query.split(/\s+/);
+            const properNouns = words.filter(w => /^[A-Z][a-z]+/.test(w));
+            if (properNouns.length > 0) {
+              ticketmasterKeyword = properNouns.join(' ');
+            }
+          }
+
+          // Try with date filter first
+          let ticketmasterResults = await ticketmasterAPI.searchEvents({
             keyword: ticketmasterKeyword,
             city: request.city,
             stateCode: request.city?.toLowerCase().includes('san francisco') ? 'CA' : undefined,
@@ -203,6 +214,16 @@ export class SearchOrchestrator {
             classificationName: 'music',
             size: 10
           });
+
+          // If no results with date filter, try without date restrictions (broaden search)
+          if (ticketmasterResults.events.length === 0 && ticketmasterKeyword) {
+            console.log('🎫 No results with date filter, trying broader search...');
+            ticketmasterResults = await ticketmasterAPI.searchEvents({
+              keyword: ticketmasterKeyword,
+              classificationName: 'music',
+              size: 20
+            });
+          }
 
           console.log(`🎫 Ticketmaster: ${ticketmasterResults.events.length} events found`);
 
@@ -352,7 +373,7 @@ export class SearchOrchestrator {
     const eventKeywords = [
       'concert', 'show', 'performance', 'event', 'happening', 'festival',
       'tour', 'live', 'playing', 'performing', 'coming to', 'schedule',
-      'when is', 'what time', 'tickets', 'venue', 'program'
+      'when is', 'what time', 'tickets', 'venue', 'program', 'find', 'search for'
     ];
     
     // Restaurant/Activity keywords
