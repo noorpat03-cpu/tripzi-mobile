@@ -119,6 +119,22 @@ export default function TripDetail() {
   const [pickupLocation, setPickupLocation] = useState("");
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [pickupTime, setPickupTime] = useState("");
+  
+  // Common fields across types
+  const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState("");
+  const [email, setEmail] = useState("");
+  const [totalCost, setTotalCost] = useState("");
+  const [carrierName, setCarrierName] = useState("");
+  const [departureStation, setDepartureStation] = useState("");
+  const [departureAddress, setDepartureAddress] = useState("");
+  const [arrivalStation, setArrivalStation] = useState("");
+  const [arrivalAddress, setArrivalAddress] = useState("");
+  const [eventName, setEventName] = useState("");
+  const [startDateTime, setStartDateTime] = useState("");
+  const [endDateTime, setEndDateTime] = useState("");
+  const [venue, setVenue] = useState("");
+  const [address, setAddress] = useState("");
 
   const { data: trip, isLoading } = useQuery<Trip>({
     queryKey: [`/api/trips/${tripId}`],
@@ -221,6 +237,39 @@ export default function TripDetail() {
     setActivityTime("");
     setActivityLocation("");
     setActivityNotes("");
+    setAirline("");
+    setFlightNumber("");
+    setDepartureAirport("");
+    setArrivalAirport("");
+    setDepartureTime("");
+    setArrivalDate("");
+    setArrivalTime("");
+    setConfirmationNumber("");
+    setCheckInDate("");
+    setCheckInTime("");
+    setCheckOutDate("");
+    setCheckOutTime("");
+    setHotelAddress("");
+    setReservationTime("");
+    setPartySize("");
+    setTransportType("");
+    setPickupLocation("");
+    setDropoffLocation("");
+    setPickupTime("");
+    setPhone("");
+    setWebsite("");
+    setEmail("");
+    setTotalCost("");
+    setCarrierName("");
+    setDepartureStation("");
+    setDepartureAddress("");
+    setArrivalStation("");
+    setArrivalAddress("");
+    setEventName("");
+    setStartDateTime("");
+    setEndDateTime("");
+    setVenue("");
+    setAddress("");
   };
 
   const copyShareUrl = () => {
@@ -236,13 +285,52 @@ export default function TripDetail() {
   };
 
   const handleAddActivity = () => {
-    if (!activityTitle || !activityDate) {
-      toast({
-        title: "Missing information",
-        description: "Please provide at least a title and date.",
-        variant: "destructive",
-      });
-      return;
+    // Type-specific validation
+    if (activityType === 'flight') {
+      if (!airline || !flightNumber || !activityDate) {
+        toast({
+          title: "Missing information",
+          description: "Please provide airline, flight number, and departure date.",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (activityType === 'hotel') {
+      if (!activityTitle || !checkInDate) {
+        toast({
+          title: "Missing information",
+          description: "Please provide lodging name and check-in date.",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (activityType === 'restaurant') {
+      if (!activityTitle || !activityDate) {
+        toast({
+          title: "Missing information",
+          description: "Please provide restaurant name and date.",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (activityType === 'activity') {
+      if (!eventName || !activityDate) {
+        toast({
+          title: "Missing information",
+          description: "Please provide event name and start date.",
+          variant: "destructive",
+        });
+        return;
+      }
+    } else if (activityType === 'transport') {
+      if (!activityDate) {
+        toast({
+          title: "Missing information",
+          description: "Please provide departure date.",
+          variant: "destructive",
+        });
+        return;
+      }
     }
 
     addActivityMutation.mutate({
@@ -469,6 +557,374 @@ export default function TripDetail() {
                     ))}
                   </div>
                 </div>
+
+                {/* Type-Specific Forms */}
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {activityType === 'flight' && (
+                    <>
+                      <Input
+                        placeholder="Departure Date*"
+                        type="date"
+                        value={activityDate}
+                        onChange={(e) => setActivityDate(e.target.value)}
+                        data-testid="input-departure-date"
+                      />
+                      <Input
+                        placeholder="Airline*"
+                        value={airline}
+                        onChange={(e) => setAirline(e.target.value)}
+                        data-testid="input-airline"
+                      />
+                      <Input
+                        placeholder="Flight Number*"
+                        value={flightNumber}
+                        onChange={(e) => setFlightNumber(e.target.value)}
+                        data-testid="input-flight-number"
+                      />
+                      <Input
+                        placeholder="Confirmation"
+                        value={confirmationNumber}
+                        onChange={(e) => setConfirmationNumber(e.target.value)}
+                        data-testid="input-confirmation"
+                      />
+                    </>
+                  )}
+
+                  {activityType === 'hotel' && (
+                    <>
+                      <Input
+                        placeholder="Lodging Name*"
+                        value={activityTitle}
+                        onChange={(e) => setActivityTitle(e.target.value)}
+                        data-testid="input-lodging-name"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-xs text-gray-500 dark:text-gray-400">Check In Date and Time</label>
+                          <Input
+                            type="date"
+                            value={checkInDate}
+                            onChange={(e) => setCheckInDate(e.target.value)}
+                            data-testid="input-checkin-date"
+                          />
+                        </div>
+                        <Input
+                          type="time"
+                          value={checkInTime}
+                          onChange={(e) => setCheckInTime(e.target.value)}
+                          className="mt-5"
+                          data-testid="input-checkin-time"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-xs text-gray-500 dark:text-gray-400">Checkout Date and Time</label>
+                          <Input
+                            type="date"
+                            value={checkOutDate}
+                            onChange={(e) => setCheckOutDate(e.target.value)}
+                            data-testid="input-checkout-date"
+                          />
+                        </div>
+                        <Input
+                          type="time"
+                          value={checkOutTime}
+                          onChange={(e) => setCheckOutTime(e.target.value)}
+                          className="mt-5"
+                          data-testid="input-checkout-time"
+                        />
+                      </div>
+                      <Input
+                        placeholder="Address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        data-testid="input-address"
+                      />
+                      <Input
+                        placeholder="Phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        data-testid="input-phone"
+                      />
+                      <Input
+                        placeholder="Website"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        data-testid="input-website"
+                      />
+                      <Input
+                        placeholder="Email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        data-testid="input-email"
+                      />
+                      <Input
+                        placeholder="Confirmation"
+                        value={confirmationNumber}
+                        onChange={(e) => setConfirmationNumber(e.target.value)}
+                        data-testid="input-confirmation"
+                      />
+                      <Input
+                        placeholder="Total Cost"
+                        value={totalCost}
+                        onChange={(e) => setTotalCost(e.target.value)}
+                        data-testid="input-total-cost"
+                      />
+                    </>
+                  )}
+
+                  {activityType === 'restaurant' && (
+                    <>
+                      <Input
+                        placeholder="Restaurant*"
+                        value={activityTitle}
+                        onChange={(e) => setActivityTitle(e.target.value)}
+                        data-testid="input-restaurant-name"
+                      />
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={activityDate}
+                            onChange={(e) => setActivityDate(e.target.value)}
+                            data-testid="input-restaurant-date"
+                          />
+                          <Input
+                            type="time"
+                            value={activityTime}
+                            onChange={(e) => setActivityTime(e.target.value)}
+                            data-testid="input-restaurant-time"
+                          />
+                        </div>
+                      </div>
+                      <Input
+                        placeholder="Address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        data-testid="input-address"
+                      />
+                      <Input
+                        placeholder="Phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        data-testid="input-phone"
+                      />
+                      <Input
+                        placeholder="Website"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        data-testid="input-website"
+                      />
+                      <Input
+                        placeholder="Email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        data-testid="input-email"
+                      />
+                      <Input
+                        placeholder="Confirmation"
+                        value={confirmationNumber}
+                        onChange={(e) => setConfirmationNumber(e.target.value)}
+                        data-testid="input-confirmation"
+                      />
+                      <Input
+                        placeholder="Total Cost"
+                        value={totalCost}
+                        onChange={(e) => setTotalCost(e.target.value)}
+                        data-testid="input-total-cost"
+                      />
+                    </>
+                  )}
+
+                  {activityType === 'activity' && (
+                    <>
+                      <Input
+                        placeholder="Event Name*"
+                        value={eventName}
+                        onChange={(e) => setEventName(e.target.value)}
+                        data-testid="input-event-name"
+                      />
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">Start Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={activityDate}
+                            onChange={(e) => setActivityDate(e.target.value)}
+                            data-testid="input-start-date"
+                          />
+                          <Input
+                            type="time"
+                            value={activityTime}
+                            onChange={(e) => setActivityTime(e.target.value)}
+                            data-testid="input-start-time"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">End Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={endDateTime}
+                            onChange={(e) => setEndDateTime(e.target.value)}
+                            data-testid="input-end-date"
+                          />
+                          <Input
+                            type="time"
+                            value={pickupTime}
+                            onChange={(e) => setPickupTime(e.target.value)}
+                            data-testid="input-end-time"
+                          />
+                        </div>
+                      </div>
+                      <Input
+                        placeholder="Venue"
+                        value={venue}
+                        onChange={(e) => setVenue(e.target.value)}
+                        data-testid="input-venue"
+                      />
+                      <Input
+                        placeholder="Address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        data-testid="input-address"
+                      />
+                      <Input
+                        placeholder="Phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        data-testid="input-phone"
+                      />
+                      <Input
+                        placeholder="Website"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        data-testid="input-website"
+                      />
+                      <Input
+                        placeholder="Email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        data-testid="input-email"
+                      />
+                      <Input
+                        placeholder="Confirmation"
+                        value={confirmationNumber}
+                        onChange={(e) => setConfirmationNumber(e.target.value)}
+                        data-testid="input-confirmation"
+                      />
+                      <Input
+                        placeholder="Total Cost"
+                        value={totalCost}
+                        onChange={(e) => setTotalCost(e.target.value)}
+                        data-testid="input-total-cost"
+                      />
+                    </>
+                  )}
+
+                  {activityType === 'transport' && (
+                    <>
+                      <Input
+                        placeholder="Carrier Name"
+                        value={carrierName}
+                        onChange={(e) => setCarrierName(e.target.value)}
+                        data-testid="input-carrier-name"
+                      />
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">Departure Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={activityDate}
+                            onChange={(e) => setActivityDate(e.target.value)}
+                            data-testid="input-departure-date"
+                          />
+                          <Input
+                            type="time"
+                            value={departureTime}
+                            onChange={(e) => setDepartureTime(e.target.value)}
+                            data-testid="input-departure-time"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">Arrival Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={arrivalDate}
+                            onChange={(e) => setArrivalDate(e.target.value)}
+                            data-testid="input-arrival-date"
+                          />
+                          <Input
+                            type="time"
+                            value={arrivalTime}
+                            onChange={(e) => setArrivalTime(e.target.value)}
+                            data-testid="input-arrival-time"
+                          />
+                        </div>
+                      </div>
+                      <Input
+                        placeholder="Confirmation"
+                        value={confirmationNumber}
+                        onChange={(e) => setConfirmationNumber(e.target.value)}
+                        data-testid="input-confirmation"
+                      />
+                      <Input
+                        placeholder="Total Cost"
+                        value={totalCost}
+                        onChange={(e) => setTotalCost(e.target.value)}
+                        data-testid="input-total-cost"
+                      />
+                      <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <h4 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">DEPARTURE STATION</h4>
+                        <Input
+                          placeholder="Departure Station"
+                          value={departureStation}
+                          onChange={(e) => setDepartureStation(e.target.value)}
+                          data-testid="input-departure-station"
+                        />
+                        <Input
+                          placeholder="Departure Address"
+                          value={departureAddress}
+                          onChange={(e) => setDepartureAddress(e.target.value)}
+                          className="mt-2"
+                          data-testid="input-departure-address"
+                        />
+                      </div>
+                      <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <h4 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">ARRIVAL STATION</h4>
+                        <Input
+                          placeholder="Arrival Station"
+                          value={arrivalStation}
+                          onChange={(e) => setArrivalStation(e.target.value)}
+                          data-testid="input-arrival-station"
+                        />
+                        <Input
+                          placeholder="Arrival Address"
+                          value={arrivalAddress}
+                          onChange={(e) => setArrivalAddress(e.target.value)}
+                          className="mt-2"
+                          data-testid="input-arrival-address"
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <Button
+                  onClick={handleAddActivity}
+                  className="w-full bg-sky-500 hover:bg-sky-600"
+                  disabled={addActivityMutation.isPending}
+                  data-testid="button-save-activity"
+                >
+                  {addActivityMutation.isPending ? "Adding..." : "Add to Itinerary"}
+                </Button>
 
               </div>
             </DialogContent>
