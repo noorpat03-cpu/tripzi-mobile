@@ -3483,6 +3483,59 @@ The Tripzi Team
     }
   });
 
+  // TripIt Import endpoints
+  app.post("/api/tripit/import/preview", async (req, res) => {
+    try {
+      const { fileContent } = req.body;
+      
+      if (!fileContent) {
+        return res.status(400).json({ message: "iCalendar file content required" });
+      }
+      
+      const { tripItImportService } = await import("./tripit-import-service");
+      const preview = await tripItImportService.previewImport(fileContent);
+      
+      res.json(preview);
+    } catch (error) {
+      console.error("Error previewing TripIt import:", error);
+      res.status(500).json({ message: "Failed to preview import" });
+    }
+  });
+
+  app.post("/api/tripit/import", async (req, res) => {
+    try {
+      const { fileContent } = req.body;
+      const userId = "anonymous"; // Will be updated with real auth
+      
+      if (!fileContent) {
+        return res.status(400).json({ message: "iCalendar file content required" });
+      }
+      
+      const { tripItImportService } = await import("./tripit-import-service");
+      
+      // Parse iCalendar file
+      const bookings = await tripItImportService.parseICalFile(fileContent);
+      
+      if (bookings.length === 0) {
+        return res.status(400).json({ 
+          message: "No bookings found in iCalendar file",
+          success: false
+        });
+      }
+      
+      // Import to database
+      const result = await tripItImportService.importToDatabase(userId, bookings);
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error importing from TripIt:", error);
+      res.status(500).json({ 
+        message: "Failed to import from TripIt",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   app.post("/api/trips/:id/activities", async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);
