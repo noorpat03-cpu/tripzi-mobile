@@ -1,0 +1,272 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { 
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  Calendar,
+  Plane,
+  Hotel
+} from "lucide-react";
+import { format, parseISO } from "date-fns";
+import { EnhancedFlightCard } from "./enhanced-flight-card";
+import { EnhancedHotelCard } from "./enhanced-hotel-card";
+
+interface Journey {
+  id: number;
+  name: string;
+  description: string | null;
+  startDate: string;
+  endDate: string;
+  heroImageUrl: string | null;
+  heroImageAuthor: string | null;
+}
+
+interface TripSegment {
+  id: number;
+  name: string;
+  cityName: string | null;
+  startDate: string;
+  endDate: string;
+  imageUrl: string | null;
+  bookings: any[];
+}
+
+interface JourneyData {
+  journey: Journey;
+  segments: TripSegment[];
+}
+
+interface JourneyParentCardProps {
+  journeyData: JourneyData;
+}
+
+export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const { journey, segments } = journeyData;
+
+  // Calculate journey stats
+  const allBookings = segments.flatMap(s => s.bookings);
+  const totalFlights = allBookings.filter(b => b.type === 'flight').length;
+  const totalHotels = allBookings.filter(b => b.type === 'hotel').length;
+  const cities = Array.from(new Set(segments.map(s => s.cityName).filter(Boolean)));
+
+  return (
+    <div className="space-y-4">
+      {/* Parent Journey Card - Prominent with Hero Image */}
+      <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-2xl">
+        {/* Hero Image with Overlay */}
+        {journey.heroImageUrl ? (
+          <div className="relative h-48 overflow-hidden">
+            <img 
+              src={journey.heroImageUrl} 
+              alt={journey.name}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+            
+            {/* Journey Title on Image */}
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <h2 className="text-3xl font-bold text-white mb-2">
+                {journey.name}
+              </h2>
+              {journey.description && (
+                <p className="text-sky-100 text-sm">{journey.description}</p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="h-3 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600" />
+        )}
+        
+        <CardHeader className="pb-4">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              {!journey.heroImageUrl && (
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-900">
+                    <MapPin className="h-6 w-6 text-sky-600 dark:text-sky-400" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                      {journey.name}
+                    </h2>
+                    {journey.description && (
+                      <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                        {journey.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+              
+              {/* Journey Dates */}
+              <div className="flex items-center gap-2 mb-3 text-sm text-gray-700 dark:text-gray-200">
+                <Calendar className="h-4 w-4" />
+                <span className="font-medium">
+                  {journey.startDate && journey.endDate ? (
+                    `${format(parseISO(journey.startDate), 'MMM d')} - ${format(parseISO(journey.endDate), 'MMM d, yyyy')}`
+                  ) : (
+                    'Dates not set'
+                  )}
+                </span>
+              </div>
+              
+              {/* Journey Stats */}
+              <div className="flex gap-3 flex-wrap">
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800">
+                  <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <span className="text-sm font-medium">{cities.length} cities</span>
+                </div>
+                {totalFlights > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
+                    <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <span className="text-sm font-medium">{totalFlights} flights</span>
+                  </div>
+                )}
+                {totalHotels > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                    <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-sm font-medium">{totalHotels} hotels</span>
+                  </div>
+                )}
+              </div>
+              
+              {/* Cities Visited */}
+              <div className="mt-4">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase tracking-wide">Journey Route:</p>
+                <div className="flex flex-wrap gap-2">
+                  {cities.map((city, idx) => (
+                    <div key={idx} className="flex items-center gap-1">
+                      <Badge variant="secondary" className="text-xs font-medium">
+                        {city}
+                      </Badge>
+                      {idx < cities.length - 1 && (
+                        <span className="text-gray-400">→</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="ml-4 flex items-center gap-2"
+              data-testid="button-toggle-journey"
+            >
+              <span className="text-sm text-gray-600 dark:text-gray-300 font-medium">
+                {isExpanded ? 'Hide Details' : 'View Details'}
+              </span>
+              {isExpanded ? (
+                <ChevronUp className="h-5 w-5" />
+              ) : (
+                <ChevronDown className="h-5 w-5" />
+              )}
+            </Button>
+          </div>
+        </CardHeader>
+      </Card>
+      
+      {/* Child City Segment Cards */}
+      {isExpanded && (
+        <div className="space-y-4 ml-6 border-l-4 border-sky-300 dark:border-sky-700 pl-6">
+          {segments.map((segment) => (
+            <CitySegmentCard key={segment.id} segment={segment} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CitySegmentCard({ segment }: { segment: TripSegment }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  
+  return (
+    <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden">
+      {/* City Segment Header with Image */}
+      {segment.imageUrl && (
+        <div className="relative h-32 overflow-hidden">
+          <img 
+            src={segment.imageUrl} 
+            alt={segment.cityName || segment.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+          
+          {/* City Name on Image */}
+          <div className="absolute bottom-0 left-0 right-0 p-4">
+            <h3 className="text-xl font-bold text-white">
+              {segment.cityName || segment.name}
+            </h3>
+          </div>
+        </div>
+      )}
+      
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          {!segment.imageUrl && (
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 rounded-full bg-sky-500" />
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {segment.cityName || segment.name}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {segment.startDate && format(parseISO(segment.startDate), 'MMM d')}
+                  {segment.endDate && segment.endDate !== segment.startDate && ` - ${format(parseISO(segment.endDate), 'MMM d')}`}
+                </p>
+              </div>
+            </div>
+          )}
+          
+          {segment.imageUrl && (
+            <div className="text-sm text-gray-600 dark:text-gray-300">
+              {segment.startDate && format(parseISO(segment.startDate), 'MMM d')}
+              {segment.endDate && segment.endDate !== segment.startDate && ` - ${format(parseISO(segment.endDate), 'MMM d')}`}
+            </div>
+          )}
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(!isExpanded)}
+            data-testid={`button-toggle-segment-${segment.id}`}
+          >
+            {isExpanded ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      </CardHeader>
+      
+      {isExpanded && segment.bookings.length > 0 && (
+        <CardContent className="space-y-3">
+          {segment.bookings.map((booking) => (
+            <div key={booking.id}>
+              {booking.type === 'flight' ? (
+                <EnhancedFlightCard bookingId={booking.id} />
+              ) : booking.type === 'hotel' ? (
+                <EnhancedHotelCard bookingId={booking.id} />
+              ) : (
+                <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+                  <p className="font-medium">{booking.title}</p>
+                  <p className="text-sm text-gray-500">{booking.location}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </CardContent>
+      )}
+    </Card>
+  );
+}

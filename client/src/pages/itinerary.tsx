@@ -14,6 +14,7 @@ import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Sh
 import type { TravelBooking } from "@shared/schema";
 import TravelStatsDashboard from "@/components/travel-stats-dashboard";
 import { TripziHeader } from "@/components/tripzi-header";
+import { JourneyParentCard } from "@/components/journey-parent-card";
 
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
@@ -490,6 +491,13 @@ export default function ItineraryPage() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Fetch journeys (parent trips with nested city segments)
+  const { data: journeys = [] } = useQuery<any[]>({
+    queryKey: ['/api/journeys'],
+    enabled: isAuthenticated,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   // Add booking mutation
   const addBookingMutation = useMutation({
     mutationFn: async (booking: any) => {
@@ -648,16 +656,34 @@ export default function ItineraryPage() {
   const today = new Date();
   today.setHours(0, 0, 0, 0); // Normalize to start of day for accurate comparison
   
-  const upcomingTrips = trips.filter((trip: any) => {
-    const endDate = new Date(trip.endDate);
+  // Filter journeys based on end date
+  const upcomingJourneys = journeys.filter((journeyData: any) => {
+    const journey = journeyData.journey;
+    const endDate = new Date(journey.endDate);
     endDate.setHours(0, 0, 0, 0);
-    return endDate >= today; // Trip is upcoming if it ends today or in future
+    return endDate >= today;
   });
   
-  const pastTrips = trips.filter((trip: any) => {
+  const pastJourneys = journeys.filter((journeyData: any) => {
+    const journey = journeyData.journey;
+    const endDate = new Date(journey.endDate);
+    endDate.setHours(0, 0, 0, 0);
+    return endDate < today;
+  });
+
+  // Filter standalone trips (not part of any journey) for backward compatibility
+  const standaloneTrips = trips.filter((trip: any) => !trip.journeyId);
+  
+  const upcomingTrips = standaloneTrips.filter((trip: any) => {
     const endDate = new Date(trip.endDate);
     endDate.setHours(0, 0, 0, 0);
-    return endDate < today; // Trip is past if it ended before today
+    return endDate >= today;
+  });
+  
+  const pastTrips = standaloneTrips.filter((trip: any) => {
+    const endDate = new Date(trip.endDate);
+    endDate.setHours(0, 0, 0, 0);
+    return endDate < today;
   });
 
   const tripGroups = groupBookingsByTrip(sortedBookings);
@@ -835,7 +861,7 @@ export default function ItineraryPage() {
         </TabsContent>
 
         <TabsContent value="trips">
-          {trips.length === 0 ? (
+          {journeys.length === 0 && standaloneTrips.length === 0 ? (
             <Card className="p-8 text-center">
               <h3 className="text-lg font-medium mb-2">No trips yet</h3>
               <p className="text-muted-foreground mb-4">Create your first trip to start planning your journey</p>
@@ -847,8 +873,16 @@ export default function ItineraryPage() {
               </Link>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {trips.map((trip: any) => {
+            <div className="space-y-6">
+              {/* Journey Parent Cards */}
+              {journeys.map((journeyData: any) => (
+                <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
+              ))}
+              
+              {/* Standalone Trips (not part of any journey) - backward compatibility */}
+              {standaloneTrips.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                  {standaloneTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
                 const today = new Date();
@@ -952,6 +986,8 @@ export default function ItineraryPage() {
                   </div>
                 );
               })}
+                </div>
+              )}
             </div>
           )}
         </TabsContent>
