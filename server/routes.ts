@@ -2047,11 +2047,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fromAirport = flight.location.match(/([A-Z]{3})\s*→/)?.[1];
         const toAirport = flight.location.match(/→\s*([A-Z]{3})/)?.[1];
         
+        console.log(`🔍 Trying to assign flight ${flight.title} (${fromAirport} → ${toAirport})`);
+        
         let assigned = false;
         
         // Try to assign to a city group
         for (const [cityKey, group] of cityGroups) {
           const cityAirport = group.cityInfo.airportCode;
+          console.log(`  Checking ${group.cityInfo.name}: airport=${cityAirport}, dates=${group.startDate.toISOString().split('T')[0]} to ${group.endDate.toISOString().split('T')[0]}`);
           
           // Arrival flight: arrives at this city's airport before/during stay
           const arrivesHere = toAirport === cityAirport;

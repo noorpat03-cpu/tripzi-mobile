@@ -94,8 +94,11 @@ export function extractCitiesFromBookings(bookings: any[]): CityInfo[] {
     let nearbyAirport: string | undefined;
     
     if (booking.type === 'flight') {
-      // Extract from airport codes (arrival airport is the destination)
+      // Extract cities from BOTH departure and arrival airports
+      const fromAirportMatch = booking.location.match(/([A-Z]{3})\s*→/);
       const toAirportMatch = booking.location.match(/→\s*([A-Z]{3})/);
+      
+      // Process arrival airport (destination)
       if (toAirportMatch) {
         const airportCode = toAirportMatch[1];
         const airportMapping = getCityFromAirport(airportCode);
@@ -107,6 +110,27 @@ export function extractCitiesFromBookings(bookings: any[]): CityInfo[] {
             countryCode: COUNTRY_TO_CODE[airportMapping.country] || airportCode.slice(0, 2),
             airportCode: airportCode
           };
+        }
+      }
+      
+      // Also process departure airport (for cities with only departure flights)
+      if (fromAirportMatch) {
+        const airportCode = fromAirportMatch[1];
+        const airportMapping = getCityFromAirport(airportCode);
+        
+        if (airportMapping) {
+          const normalizedCountry = normalizeCountryName(airportMapping.country);
+          const key = `${airportMapping.city}-${normalizedCountry}`;
+          
+          // Add departure city if not already in set
+          if (!citiesSet.has(key)) {
+            citiesSet.set(key, {
+              name: airportMapping.city,
+              country: normalizedCountry,
+              countryCode: COUNTRY_TO_CODE[normalizedCountry] || airportCode.slice(0, 2),
+              airportCode: airportCode
+            });
+          }
         }
       }
     } else if (booking.type === 'hotel') {
