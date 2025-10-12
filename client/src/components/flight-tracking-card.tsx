@@ -72,6 +72,11 @@ const severityColors = {
 };
 
 export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
+  // Fetch the booking data to show basic flight info
+  const { data: booking } = useQuery<any>({
+    queryKey: [`/api/travel-bookings/${bookingId}`],
+  });
+
   const { data: tracking, isLoading: trackingLoading } = useQuery<FlightTrackingData>({
     queryKey: [`/api/bookings/${bookingId}/flight-tracking`],
     refetchInterval: 30000, // Refetch every 30 seconds
@@ -91,6 +96,37 @@ export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
             Loading flight tracking...
           </CardTitle>
         </CardHeader>
+      </Card>
+    );
+  }
+
+  // If no tracking data, show basic flight card from booking info
+  if (!tracking && booking) {
+    return (
+      <Card className="border-sky-200 dark:border-sky-800">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2">
+            <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            {booking.title}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <MapPin className="h-4 w-4" />
+              <span>{booking.location}</span>
+            </div>
+            {booking.startDate && (
+              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                <Clock className="h-4 w-4" />
+                <span>{format(new Date(booking.startDate), "MMM d, yyyy")}</span>
+              </div>
+            )}
+            <Badge variant="outline" className="mt-2">
+              Tracking not available
+            </Badge>
+          </div>
+        </CardContent>
       </Card>
     );
   }
