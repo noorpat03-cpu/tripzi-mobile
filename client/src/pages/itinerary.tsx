@@ -12,7 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2 } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
-import TravelStatsDashboard from "@/components/travel-stats-dashboard";
 import { TripziHeader } from "@/components/tripzi-header";
 import { JourneyParentCard } from "@/components/journey-parent-card";
 
@@ -822,11 +821,6 @@ export default function ItineraryPage() {
             </DialogContent>
           </Dialog>
         </div>
-      </div>
-
-      {/* Travel Stats Dashboard */}
-      <div className="mb-8">
-        <TravelStatsDashboard onStatClick={(view) => setSelectedView(view)} />
       </div>
 
       {/* View Toggle */}
