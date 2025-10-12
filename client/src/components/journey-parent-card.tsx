@@ -189,16 +189,6 @@ function CitySegmentCard({ segment }: { segment: TripSegment }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [imageError, setImageError] = useState(false);
   
-  // Debug: Log segment data
-  useEffect(() => {
-    console.log(`🔍 Segment data for ${segment.cityName}:`, {
-      id: segment.id,
-      cityName: segment.cityName,
-      imageUrl: segment.imageUrl,
-      hasImageUrl: !!segment.imageUrl
-    });
-  }, [segment]);
-  
   // Reset image error if imageUrl changes
   useEffect(() => {
     setImageError(false);
