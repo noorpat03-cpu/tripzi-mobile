@@ -2,6 +2,7 @@ import { TravelBooking } from "@shared/schema";
 import { TurkishAirlinesParser } from "./turkish-airlines-parser";
 import { EgyptAirParser } from "./egyptair-parser";
 import { RyanairParser } from "./ryanair-parser";
+import { TripItEnhancedParser } from "./tripit-enhanced-parser";
 
 interface ParsedBooking {
   type: 'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport';
@@ -42,6 +43,10 @@ export class BookingParser {
     } else if (this.isRyanairFormat(content)) {
       console.log('Detected Ryanair email format');
       const extractedBookings = RyanairParser.parse(content);
+      bookings.push(...extractedBookings);
+    } else if (this.isEnhancedTripItFormat(content)) {
+      console.log('Detected Enhanced TripIt format (modern app format)');
+      const extractedBookings = TripItEnhancedParser.parse(content);
       bookings.push(...extractedBookings);
     } else if (BookingParser.isTripItFormat(lines)) {
       console.log('Detected TripIt format');
@@ -95,6 +100,20 @@ export class BookingParser {
     
     const matchCount = ryanairIndicators.filter(Boolean).length;
     return matchCount >= 2;
+  }
+
+  private static isEnhancedTripItFormat(content: string): boolean {
+    // Detect modern TripIt app export format
+    const enhancedIndicators = [
+      /[A-Z]{3}\s*(?:→|->)\s*[A-Z]{3}/.test(content), // Airport route like "SVQ → IST"
+      /(TK|MS|FR|UA|EK|AA|DL)\s+\d+\s*\([^)]*Airlines?\)/i.test(content), // "TK 1300 (Turkish Airlines)"
+      /Confirmation\s+[A-Z0-9]{6,}/i.test(content), // "Confirmation T4LWS8"
+      /Depart\s+[A-Za-z\s]+\s+[A-Za-z]+\s+\d+/i.test(content), // "Depart Sevilla Jan 4"
+      /Arrive\s+[A-Za-z\s]+\s+[A-Za-z]+\s+\d+/i.test(content), // "Arrive Istanbul Jan 5"
+    ];
+    
+    const matchCount = enhancedIndicators.filter(Boolean).length;
+    return matchCount >= 3; // Require at least 3 indicators for high confidence
   }
   
   private static isTripItFormat(lines: string[]): boolean {
