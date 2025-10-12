@@ -1949,59 +1949,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Create a trip for each city with its bookings
+      // Group bookings by destination city using intelligent city extraction
       const createdTrips = [];
       const allSavedBookings = [];
       
-      for (const cityInfo of citiesInfo) {
+      // Import utilities for proper hotel-to-city matching
+      const { extractCityFromLocation, getCityFromAirport } = await import('./city-extractor');
+      const { normalizeAddress } = await import('./address-normalizer');
+      
+      // Separate bookings by type
+      const hotelBookings = parsedBookings.filter(b => b.type === 'hotel');
+      const flightBookings = parsedBookings.filter(b => b.type === 'flight');
+      
+      // Build city groups: each hotel seeds a city stay
+      const cityGroups = new Map<string, {
+        cityInfo: typeof citiesInfo[0];
+        hotels: typeof hotelBookings;
+        flights: typeof flightBookings;
+        startDate: Date;
+        endDate: Date;
+      }>();
+      
+      // Process each hotel to seed city groups
+      for (const hotel of hotelBookings) {
+        // Extract city from hotel address using the proper normalizer
+        const nearbyFlight = flightBookings.find(f => 
+          Math.abs(new Date(f.startDate).getTime() - new Date(hotel.startDate).getTime()) < 2 * 24 * 60 * 60 * 1000
+        );
+        const nearbyAirport = nearbyFlight?.location.match(/→\s*([A-Z]{3})/)?.[1];
+        
+        const hotelCity = extractCityFromLocation(hotel.location, nearbyAirport);
+        
+        if (hotelCity) {
+          // Find matching city in our extracted cities list
+          const cityMatch = citiesInfo.find(c => 
+            c.name.toLowerCase() === hotelCity.name.toLowerCase() &&
+            c.country.toLowerCase() === hotelCity.country.toLowerCase()
+          );
+          
+          if (cityMatch) {
+            const cityKey = `${cityMatch.name}-${cityMatch.country}`;
+            
+            if (!cityGroups.has(cityKey)) {
+              cityGroups.set(cityKey, {
+                cityInfo: cityMatch,
+                hotels: [],
+                flights: [],
+                startDate: new Date(hotel.startDate),
+                endDate: new Date(hotel.endDate || hotel.startDate)
+              });
+            }
+            
+            const group = cityGroups.get(cityKey)!;
+            group.hotels.push(hotel);
+            
+            // Expand date range to cover all hotels in this city
+            const hotelStart = new Date(hotel.startDate);
+            const hotelEnd = new Date(hotel.endDate || hotel.startDate);
+            if (hotelStart < group.startDate) group.startDate = hotelStart;
+            if (hotelEnd > group.endDate) group.endDate = hotelEnd;
+            
+            console.log(`✅ Matched hotel "${hotel.title}" to ${cityMatch.name}, ${cityMatch.country}`);
+          } else {
+            console.log(`⚠️ Hotel "${hotel.title}" city "${hotelCity.name}" not in extracted cities`);
+          }
+        } else {
+          console.log(`❌ Could not extract city from hotel: "${hotel.title}" at "${hotel.location}"`);
+        }
+      }
+      
+      // Assign flights to city groups based on airport codes and stay timing
+      for (const flight of flightBookings) {
+        const flightDate = new Date(flight.startDate);
+        const fromAirport = flight.location.match(/([A-Z]{3})\s*→/)?.[1];
+        const toAirport = flight.location.match(/→\s*([A-Z]{3})/)?.[1];
+        
+        let assigned = false;
+        
+        // Try to assign to a city group
+        for (const [cityKey, group] of cityGroups) {
+          const cityAirport = group.cityInfo.airportCode;
+          
+          // Arrival flight: arrives at this city's airport before/during stay
+          const arrivesHere = toAirport === cityAirport;
+          const beforeOrDuringStay = flightDate <= group.endDate && 
+            Math.abs(group.startDate.getTime() - flightDate.getTime()) < 2 * 24 * 60 * 60 * 1000;
+          
+          // Departure flight: departs from this city's airport during/after stay
+          const departsHere = fromAirport === cityAirport;
+          const duringOrAfterStay = flightDate >= group.startDate && 
+            Math.abs(flightDate.getTime() - group.endDate.getTime()) < 2 * 24 * 60 * 60 * 1000;
+          
+          if ((arrivesHere && beforeOrDuringStay) || (departsHere && duringOrAfterStay)) {
+            group.flights.push(flight);
+            assigned = true;
+            console.log(`✈️ Assigned flight ${flight.title} to ${group.cityInfo.name}`);
+            break; // Only assign to one city
+          }
+        }
+        
+        if (!assigned) {
+          console.log(`⚠️ Flight ${flight.title} not assigned to any city group`);
+        }
+      }
+      
+      // Create trips for each city group
+      for (const [cityKey, group] of cityGroups) {
         try {
-          console.log(`\n🏙️ Processing city: ${cityInfo.name}, ${cityInfo.country}`);
+          console.log(`\n🏙️ Creating trip for: ${group.cityInfo.name}, ${group.cityInfo.country}`);
           
           // Find or create city in database (with Unsplash image)
-          const city = await findOrCreateCity(cityInfo);
+          const city = await findOrCreateCity(group.cityInfo);
           
-          // Filter bookings for this city
-          const cityBookings = parsedBookings.filter(booking => {
-            // Check if booking is associated with this city
-            if (booking.type === 'flight') {
-              const toAirport = booking.location.match(/→\s*([A-Z]{3})/)?.[1];
-              return toAirport && cityInfo.airportCode === toAirport;
-            } else if (booking.type === 'hotel') {
-              return booking.location.toLowerCase().includes(cityInfo.name.toLowerCase());
-            }
-            return false;
-          });
+          const allBookings = [...group.flights, ...group.hotels].sort((a, b) => 
+            new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+          );
           
-          console.log(`📦 Found ${cityBookings.length} bookings for ${cityInfo.name}`);
+          console.log(`📦 ${allBookings.length} bookings (${group.flights.length} flights, ${group.hotels.length} hotels)`);
           
-          if (cityBookings.length === 0) {
-            console.log(`⏭️ Skipping ${cityInfo.name} - no bookings`);
+          if (allBookings.length === 0) {
+            console.log(`⏭️ Skipping ${group.cityInfo.name} - no bookings`);
             continue;
           }
-          
-          // Calculate date range for this city
-          const dates = cityBookings.map(b => new Date(b.startDate));
-          const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
-          const maxDates = cityBookings.map(b => new Date(b.endDate || b.startDate));
-          const maxDate = new Date(Math.max(...maxDates.map(d => d.getTime())));
           
           // Create trip for this city
           const trip = await storage.createTrip({
             userId,
-            name: `${cityInfo.name} Trip`,
-            description: `Trip to ${cityInfo.name}, ${cityInfo.country}`,
+            name: `${group.cityInfo.name} Trip`,
+            description: `Trip to ${group.cityInfo.name}, ${group.cityInfo.country}`,
             cityId: city.id,
-            cityName: cityInfo.name,
-            startDate: minDate.toISOString().split('T')[0],
-            endDate: maxDate.toISOString().split('T')[0],
-            imageUrl: city.imageUrl, // Use city's Unsplash image
+            cityName: group.cityInfo.name,
+            startDate: group.startDate.toISOString().split('T')[0],
+            endDate: group.endDate.toISOString().split('T')[0],
+            imageUrl: city.imageUrl,
           });
           
-          console.log(`✅ Created trip: ${trip.name} (ID: ${trip.id})`);
+          console.log(`✅ Created trip: ${trip.name}`);
           createdTrips.push(trip);
           
           // Save bookings for this city
-          for (const booking of cityBookings) {
+          for (const booking of allBookings) {
             try {
               const savedBooking = await storage.createTravelBooking({
                 ...booking,
@@ -2015,7 +2102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
         } catch (error) {
-          console.error(`Error processing city ${cityInfo.name}:`, error);
+          console.error(`Error processing city ${cityKey}:`, error);
         }
       }
 
