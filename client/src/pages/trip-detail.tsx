@@ -1080,9 +1080,10 @@ export default function TripDetail() {
                         className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
                       >
                         <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900 flex items-center justify-center">
-                          {activityIcons[booking.type as keyof typeof activityIcons] && (
-                            <>{activityIcons[booking.type as keyof typeof activityIcons]({ className: "h-5 w-5 text-sky-600" })}</>
-                          )}
+                          {(() => {
+                            const IconComponent = activityIcons[booking.type as keyof typeof activityIcons];
+                            return IconComponent && <IconComponent className="h-5 w-5 text-sky-600" />;
+                          })()}
                         </div>
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900 dark:text-white">{booking.title}</h3>
