@@ -993,7 +993,7 @@ export default function ItineraryPage() {
         </TabsContent>
 
         <TabsContent value="upcoming" className="space-y-4">
-          {upcomingJourneys.length === 0 && upcomingStandaloneTrips.length === 0 ? (
+          {upcomingJourneys.length === 0 && upcomingTrips.length === 0 ? (
             <Card className="p-8 text-center">
               <h3 className="text-lg font-medium mb-2">No upcoming trips</h3>
               <p className="text-muted-foreground">Your future trips will appear here</p>
@@ -1006,9 +1006,9 @@ export default function ItineraryPage() {
               ))}
               
               {/* Upcoming Standalone Trips */}
-              {upcomingStandaloneTrips.length > 0 && (
+              {upcomingTrips.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                  {upcomingStandaloneTrips.map((trip: any) => {
+                  {upcomingTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
                 const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
@@ -1102,7 +1102,7 @@ export default function ItineraryPage() {
         </TabsContent>
 
         <TabsContent value="past" className="space-y-4">
-          {pastJourneys.length === 0 && pastStandaloneTrips.length === 0 ? (
+          {pastJourneys.length === 0 && pastTrips.length === 0 ? (
             <Card className="p-8 text-center">
               <h3 className="text-lg font-medium mb-2">No past trips</h3>
               <p className="text-muted-foreground">Your travel history will appear here</p>
@@ -1115,9 +1115,9 @@ export default function ItineraryPage() {
               ))}
               
               {/* Past Standalone Trips */}
-              {pastStandaloneTrips.length > 0 && (
+              {pastTrips.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                  {pastStandaloneTrips.map((trip: any) => {
+                  {pastTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
                 const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
