@@ -1,5 +1,7 @@
 import { TravelBooking } from "@shared/schema";
 import { TurkishAirlinesParser } from "./turkish-airlines-parser";
+import { EgyptAirParser } from "./egyptair-parser";
+import { RyanairParser } from "./ryanair-parser";
 
 interface ParsedBooking {
   type: 'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport';
@@ -33,6 +35,14 @@ export class BookingParser {
       console.log('Detected Turkish Airlines email format');
       const extractedBookings = TurkishAirlinesParser.parse(content);
       bookings.push(...extractedBookings);
+    } else if (this.isEgyptAirFormat(content)) {
+      console.log('Detected EgyptAir email format');
+      const extractedBookings = EgyptAirParser.parse(content);
+      bookings.push(...extractedBookings);
+    } else if (this.isRyanairFormat(content)) {
+      console.log('Detected Ryanair email format');
+      const extractedBookings = RyanairParser.parse(content);
+      bookings.push(...extractedBookings);
     } else if (BookingParser.isTripItFormat(lines)) {
       console.log('Detected TripIt format');
       const extractedBookings = this.parseGeneric(lines);
@@ -58,6 +68,32 @@ export class BookingParser {
     ];
     
     const matchCount = turkishIndicators.filter(Boolean).length;
+    return matchCount >= 2;
+  }
+
+  private static isEgyptAirFormat(content: string): boolean {
+    const egyptIndicators = [
+      content.includes('Egyptair'),
+      content.includes('EgyptAir'),
+      /MS\s*\d{2,4}/.test(content),
+      content.includes('Airline Confirmation:'),
+      content.includes('Cairo International Airport') || content.includes('CAI'),
+    ];
+    
+    const matchCount = egyptIndicators.filter(Boolean).length;
+    return matchCount >= 2;
+  }
+
+  private static isRyanairFormat(content: string): boolean {
+    const ryanairIndicators = [
+      content.includes('Ryanair'),
+      content.includes('ryanair.com'),
+      /FR\d{4,}/.test(content),
+      content.includes('Reservation:'),
+      content.includes('myRyanair'),
+    ];
+    
+    const matchCount = ryanairIndicators.filter(Boolean).length;
     return matchCount >= 2;
   }
   
