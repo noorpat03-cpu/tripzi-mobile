@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
+import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
 
 interface Trip {
   id: number;
@@ -1075,6 +1076,8 @@ export default function TripDetail() {
                   <div key={booking.id}>
                     {booking.type === 'flight' ? (
                       <EnhancedFlightCard bookingId={booking.id} />
+                    ) : booking.type === 'hotel' ? (
+                      <EnhancedHotelCard bookingId={booking.id} />
                     ) : (
                       <div
                         className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"

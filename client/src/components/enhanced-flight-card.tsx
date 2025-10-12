@@ -241,6 +241,40 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
           {isExpanded && (
             <div className="mt-3 space-y-3 text-sm">
+              {/* Airline & Flight Number (always show) */}
+              {(airline || flightNumber) && (
+                <div className="flex items-center gap-2">
+                  <Plane className="h-4 w-4 text-gray-400" />
+                  <span className="text-gray-700 dark:text-gray-200">
+                    {airline} {flightNumber}
+                  </span>
+                </div>
+              )}
+
+              {/* Route */}
+              {(departureAirport || arrivalAirport) && (
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-gray-400" />
+                  <a 
+                    href={`https://www.google.com/maps/search/${departureAirport}+airport`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-600 dark:text-sky-400 hover:underline"
+                  >
+                    {departureAirport}
+                  </a>
+                  <span className="text-gray-400">→</span>
+                  <a 
+                    href={`https://www.google.com/maps/search/${arrivalAirport}+airport`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-600 dark:text-sky-400 hover:underline"
+                  >
+                    {arrivalAirport}
+                  </a>
+                </div>
+              )}
+
               {/* Gate & Terminal */}
               {(details.gate || details.terminal) && (
                 <div className="flex items-center gap-4">
@@ -271,6 +305,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 <div className="flex items-center gap-2">
                   <User className="h-4 w-4 text-gray-400" />
                   <span>{details.class}</span>
+                </div>
+              )}
+
+              {/* Duration if available */}
+              {duration && (
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-gray-400" />
+                  <span>Flight time: {duration}</span>
                 </div>
               )}
             </div>
