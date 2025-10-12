@@ -34,12 +34,20 @@ const STREET_PREFIXES = [
   /^Street\s+/i,
   /^Road\s+/i,
   /^Boulevard\s+/i,
-  /^Place\s+/i,
+  /^Place\s+(du\s+)?/i,  // "Place" or "Place du"
   /^Plaza\s+/i,
   /^Angle\s+/i,
   /^Corniche\s+/i,
   /^Av\.\s+/i,
   /^Rue\s+/i,
+];
+
+// Airport and terminal patterns to remove
+const AIRPORT_PATTERNS = [
+  /\bInternational\s+Airport\b/gi,
+  /\bAirport\b/gi,
+  /\bTerminal\s+\d+\b/gi,  // Terminal 3
+  /\bTerminal\b/gi,
 ];
 
 const NEIGHBORHOOD_PATTERNS = [
@@ -165,30 +173,56 @@ export function normalizeAddress(rawAddress: string, nearbyAirport?: string): No
     cleaned = cleaned.replace(pattern, '').trim();
   });
 
-  // Step 7: Remove street prefixes
-  STREET_PREFIXES.forEach(pattern => {
+  // Step 7: Remove airport/terminal patterns
+  AIRPORT_PATTERNS.forEach(pattern => {
     cleaned = cleaned.replace(pattern, '').trim();
   });
 
-  // Step 8: Split by comma and take the last meaningful part (usually city)
-  const parts = cleaned.split(',').map(p => p.trim()).filter(Boolean);
+  // Step 7.5: Remove street prefixes
+  STREET_PREFIXES.forEach(pattern => {
+    cleaned = cleaned.replace(pattern, '').trim();
+  });
   
-  // If we have multiple parts, the city is usually the last or second-to-last
-  let city = parts[parts.length - 1] || cleaned;
-  
-  // Check if last part is a country name (common pattern)
-  if (parts.length > 1) {
-    const potentialCountry = parts[parts.length - 1];
-    const knownCountries = Object.values(COUNTRY_CODE_MAP);
-    
-    if (knownCountries.includes(potentialCountry)) {
-      country = potentialCountry;
-      city = parts[parts.length - 2] || parts[0];
+  // Step 7.6: Remove "Ville" suffix (French for "city")
+  cleaned = cleaned.replace(/\s+Ville\s+/gi, ' ').trim();
+
+  // Step 8: Check if a known city name appears in the address
+  let cityFromKnownList: string | null = null;
+  for (const [knownCity, knownCountry] of Object.entries(CITY_TO_COUNTRY)) {
+    // Check if the known city appears as a standalone word
+    const regex = new RegExp(`\\b${knownCity}\\b`, 'i');
+    if (regex.test(cleaned)) {
+      cityFromKnownList = knownCity;
+      country = knownCountry;
       confidence = 'high';
+      break;
     }
   }
 
-  // Step 9: Clean up city name - remove leading numbers, special chars
+  // Step 9: If we found a known city, use it
+  let city = cityFromKnownList || '';
+  
+  // Step 10: Otherwise, split by comma and take the last meaningful part (usually city)
+  if (!city) {
+    const parts = cleaned.split(',').map(p => p.trim()).filter(Boolean);
+    
+    // If we have multiple parts, the city is usually the last or second-to-last
+    city = parts[parts.length - 1] || cleaned;
+    
+    // Check if last part is a country name (common pattern)
+    if (parts.length > 1) {
+      const potentialCountry = parts[parts.length - 1];
+      const knownCountries = Object.values(COUNTRY_CODE_MAP);
+      
+      if (knownCountries.includes(potentialCountry)) {
+        country = potentialCountry;
+        city = parts[parts.length - 2] || parts[0];
+        confidence = 'high';
+      }
+    }
+  }
+
+  // Step 11: Clean up city name - remove leading numbers, special chars
   city = city
     .replace(/^[^a-zA-Zá-úÁ-Úà-ùÀ-Ùâ-ûÂ-Ûä-üÄ-Üç-ÿÇ-ŸœŒæÆøØåÅñÑğĞıİşŞ\u0600-\u06FF]+/, '')
     .replace(/\s+/g, ' ')
