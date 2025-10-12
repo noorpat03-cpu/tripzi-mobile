@@ -993,14 +993,22 @@ export default function ItineraryPage() {
         </TabsContent>
 
         <TabsContent value="upcoming" className="space-y-4">
-          {upcomingTrips.length === 0 ? (
+          {upcomingJourneys.length === 0 && upcomingStandaloneTrips.length === 0 ? (
             <Card className="p-8 text-center">
               <h3 className="text-lg font-medium mb-2">No upcoming trips</h3>
               <p className="text-muted-foreground">Your future trips will appear here</p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {upcomingTrips.map((trip: any) => {
+            <div className="space-y-6">
+              {/* Upcoming Journey Parent Cards */}
+              {upcomingJourneys.map((journeyData: any) => (
+                <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
+              ))}
+              
+              {/* Upcoming Standalone Trips */}
+              {upcomingStandaloneTrips.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                  {upcomingStandaloneTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
                 const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
@@ -1087,19 +1095,29 @@ export default function ItineraryPage() {
                   </div>
                 );
               })}
+                </div>
+              )}
             </div>
           )}
         </TabsContent>
 
         <TabsContent value="past" className="space-y-4">
-          {pastTrips.length === 0 ? (
+          {pastJourneys.length === 0 && pastStandaloneTrips.length === 0 ? (
             <Card className="p-8 text-center">
               <h3 className="text-lg font-medium mb-2">No past trips</h3>
               <p className="text-muted-foreground">Your travel history will appear here</p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pastTrips.map((trip: any) => {
+            <div className="space-y-6">
+              {/* Past Journey Parent Cards */}
+              {pastJourneys.map((journeyData: any) => (
+                <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
+              ))}
+              
+              {/* Past Standalone Trips */}
+              {pastStandaloneTrips.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                  {pastStandaloneTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
                 const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
@@ -1186,6 +1204,8 @@ export default function ItineraryPage() {
                   </div>
                 );
               })}
+                </div>
+              )}
             </div>
           )}
         </TabsContent>
