@@ -106,7 +106,9 @@ export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking?.tripId}/bookings`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
       refetchBooking();
       setIsEditing(false);
     },
@@ -324,6 +326,65 @@ export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
               <div className="flex items-center gap-2">
                 <span data-testid="text-terminal">Terminal {tracking.terminal}</span>
               </div>
+            )}
+          </div>
+        )}
+
+        {/* Confirmation Number (with tracking) */}
+        {booking && (
+          <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                Confirmation Number
+              </div>
+              {!isEditing && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={startEditing}
+                  className="h-6 px-2"
+                  data-testid="button-edit-confirmation-tracking"
+                >
+                  <Edit2 className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
+            {isEditing ? (
+              <div className="flex gap-2">
+                <Input
+                  value={editedConfirmation}
+                  onChange={(e) => setEditedConfirmation(e.target.value.toUpperCase())}
+                  placeholder="Enter confirmation number"
+                  className="font-mono h-8"
+                  data-testid="input-confirmation-number-tracking"
+                />
+                <Button 
+                  size="sm" 
+                  onClick={handleSaveConfirmation}
+                  disabled={updateConfirmationMutation.isPending}
+                  className="h-8"
+                  data-testid="button-save-confirmation-tracking"
+                >
+                  <Save className="h-3 w-3" />
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="ghost" 
+                  onClick={() => setIsEditing(false)}
+                  className="h-8"
+                  data-testid="button-cancel-edit-tracking"
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </div>
+            ) : (
+              <code className={`text-xs font-mono px-2 py-1 rounded inline-block ${
+                booking.confirmationNumber?.startsWith('CONF')
+                  ? 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200' 
+                  : 'bg-sky-100 dark:bg-sky-900/20 text-sky-800 dark:text-sky-200'
+              }`}>
+                {booking.confirmationNumber}
+              </code>
             )}
           </div>
         )}
