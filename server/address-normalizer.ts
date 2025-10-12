@@ -263,7 +263,7 @@ export function normalizeAddress(rawAddress: string, nearbyAirport?: string): No
  */
 export function extractCityFromFlightRoute(route: string): NormalizedAddress | null {
   // Match patterns like "SFO → IST" or "IST → CAI"
-  const match = route.match(/([A-Z]{3})\s*[→->]\s*([A-Z]{3})/);
+  const match = route.match(/([A-Z]{3})\s*(?:→|->|>)\s*([A-Z]{3})/);
   
   if (match) {
     const destination = match[2];
