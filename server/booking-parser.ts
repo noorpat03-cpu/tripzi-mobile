@@ -448,12 +448,24 @@ export class BookingParser {
   private static extractHotelsFromTripIt(lines: string[]): ParsedBooking[] {
     const hotels: ParsedBooking[] = [];
     
-    // Look for hotel names
+    console.log(`[Hotel Parser] Processing ${lines.length} lines for hotels`);
+    console.log('[Hotel Parser] Lines:', lines.join(' | '));
+    
+    // Look for hotel check-in patterns
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       
-      if (line.includes('Marriott') || line.includes('Airbnb') || line.includes('Homevy')) {
-        let hotelName = line;
+      // Debug: Log lines being checked
+      if (line.toLowerCase().includes('check')) {
+        console.log(`[Hotel Parser] Found 'check' in line: "${line}"`);
+      }
+      
+      // Match "Check In <Hotel Name>" pattern
+      const checkInMatch = line.match(/Check In\s+(.+)/i);
+      
+      if (checkInMatch) {
+        console.log(`✓ Matched Check In pattern: ${checkInMatch[1]}`);
+        const hotelName = checkInMatch[1];
         let confirmation = '';
         let address = '';
         let checkIn = '';
@@ -463,19 +475,9 @@ export class BookingParser {
         let hotelDate = '';
         let checkInTime = '';
         
-        for (let j = i; j <= Math.min(lines.length - 1, i + 5); j++) {
+        // Check previous lines for date/time
+        for (let j = Math.max(0, i - 3); j < i; j++) {
           const checkLine = lines[j];
-          
-          // Confirmation number pattern
-          const confMatch = checkLine.match(/CONF[A-Z0-9]+/);
-          if (confMatch) {
-            confirmation = confMatch[0];
-          }
-          
-          // Address patterns
-          if (checkLine.includes('Dubai') || checkLine.includes('UAE') || checkLine.includes('Emirates')) {
-            address = checkLine;
-          }
           
           // Enhanced date/time extraction
           const dateInfo = this.extractDateInfo(j > 0 ? lines[j-1] : '', checkLine, j < lines.length - 1 ? lines[j+1] : '');
@@ -484,6 +486,27 @@ export class BookingParser {
           }
           if (dateInfo.time && !checkInTime) {
             checkInTime = dateInfo.time;
+          }
+        }
+        
+        // Look ahead for address and details
+        for (let j = i + 1; j <= Math.min(lines.length - 1, i + 3); j++) {
+          const checkLine = lines[j];
+          
+          // Stop if we hit another booking type
+          if (checkLine.match(/→/) || checkLine.match(/Check In/i)) {
+            break;
+          }
+          
+          // Confirmation number pattern
+          const confMatch = checkLine.match(/CONF[A-Z0-9]+/);
+          if (confMatch) {
+            confirmation = confMatch[0];
+          }
+          
+          // Capture address (any line that looks like a location)
+          if (!address && checkLine.match(/[,]|Terminal|Airport|Street|Mahallesi|Road|Avenue/i)) {
+            address = checkLine;
           }
           
           // Additional details
@@ -501,18 +524,18 @@ export class BookingParser {
           startDate: hotelDate || this.generateFallbackDate(1),
           endDate: hotelDate ? BookingParser.generateNextDay(hotelDate) : this.generateFallbackDate(2),
           startTime: checkIn || '3:00 PM',
-          location: address || 'Dubai, UAE',
+          location: address || hotelName,
           notes: details || 'Imported from TripIt',
           details: {
             address: address,
             checkInTime: checkIn || '3:00 PM',
-            propertyType: line.includes('Airbnb') ? 'Airbnb' : 'Hotel'
+            propertyType: hotelName.toLowerCase().includes('airbnb') ? 'Airbnb' : 'Hotel'
           },
           status: 'confirmed'
         };
         
         hotels.push(hotel);
-        console.log(`Created hotel: ${hotel.title}`);
+        console.log(`Created hotel: ${hotel.title} at ${address || hotelName}`);
       }
     }
     
