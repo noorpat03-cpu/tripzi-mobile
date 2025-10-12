@@ -44,11 +44,18 @@ export class BookingParser {
   }
   
   private static isTripItFormat(lines: string[]): boolean {
-    return lines.some(line => 
-      line.toLowerCase().includes('tripit') ||
-      line.includes('→') ||
-      /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \w{3} \d{1,2}$/.test(line)
-    );
+    // More specific TripIt detection - requires multiple TripIt-specific patterns
+    const tripitIndicators = [
+      lines.some(line => line.toLowerCase().includes('tripit')),
+      lines.some(line => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \w{3} \d{1,2}$/.test(line)),
+      lines.some(line => /\d+ hr \d+ min layover/i.test(line)),
+      lines.some(line => /^(Check In|Check Out)/i.test(line))
+    ];
+    
+    // Require at least 2 TripIt-specific indicators
+    const matchCount = tripitIndicators.filter(Boolean).length;
+    console.log(`TripIt detection - indicators: ${JSON.stringify(tripitIndicators)}, match count: ${matchCount}`);
+    return matchCount >= 2;
   }
 
   private static parseUniversalFormat(lines: string[]): ParsedBooking[] {
@@ -76,7 +83,11 @@ export class BookingParser {
     const flightPatterns = [
       /flight\s*(?:number|#)?\s*:?\s*([A-Z]{2}\s*\d+)/i,
       /([A-Z]{2}\s*\d+)\s*\([^)]*airlines?\)/i,
-      /\b([A-Z]{2}\s*\d+)\b.*(?:depart|departure|flight)/i
+      /\b([A-Z]{2}\s*\d+)\b.*(?:depart|departure|flight)/i,
+      // Flexible patterns for airline emails
+      /^([A-Z]{2}\s+\d+)\s*[-–]\s*\w+.*(?:airlines?)/i,
+      /^([A-Z]{2}\s+\d+)\s*\(?\w+.*(?:airlines?)\)?/i,
+      /\b([A-Z]{2}\s+\d{2,4})\b(?!.*terminal|gate|confirmation)/i
     ];
     
     const airportPatterns = [
@@ -160,18 +171,64 @@ export class BookingParser {
           }
         }
         
-        // Extract confirmation number
+        // Extract confirmation number from airline emails
         let confirmationNumber = '';
         const confirmationPatterns = [
-          /confirmation.*?(?:number|#).*?([A-Z0-9]{6,})/i,
-          /(?:confirmation|record|booking).*?([A-Z0-9]{6,})/i,
-          /([A-Z0-9]{6,}).*confirmation/i
+          // Airline-specific patterns (most specific first)
+          /(?:booking\s*reference|confirmation\s*code|confirmation\s*number|record\s*locator|PNR):\s*([A-Z0-9]{5,8})/i,
+          /(?:booking\s*reference|confirmation\s*code|confirmation\s*number|record\s*locator|PNR)\s+([A-Z0-9]{5,8})/i,
+          /confirmation.*?(?:number|code|#).*?([A-Z0-9]{5,8})/i,
+          /(?:confirmation|record|booking|PNR).*?:\s*([A-Z0-9]{5,8})/i,
+          /([A-Z0-9]{6}).*?(?:confirmation|booking)/i,
+          // E-ticket patterns
+          /e-ticket.*?(?:number)?.*?(\d{3}-\d{10})/i,
         ];
         
+        // Search in wider context for confirmation numbers
+        const widerContext = lines.slice(Math.max(0, i - 5), i + 6).join('\n');
+        
         for (const pattern of confirmationPatterns) {
-          const match = contextLines.match(pattern);
-          if (match) {
-            confirmationNumber = match[1];
+          const match = widerContext.match(pattern);
+          if (match && match[1]) {
+            // Validate it's not a date or flight number
+            const value = match[1].toUpperCase();
+            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value) && 
+                !value.match(/^(TK|UA|EK|AA|DL|BA)\s*\d+$/i)) {
+              confirmationNumber = value;
+              console.log(`✓ Found confirmation number: ${confirmationNumber}`);
+              break;
+            }
+          }
+        }
+        
+        // Extract gate and terminal information
+        let gate = '';
+        let terminal = '';
+        
+        const gatePatterns = [
+          /gate\s*:?\s*([A-Z]?\d{1,3}[A-Z]?)/i,
+          /boarding\s*gate\s*:?\s*([A-Z]?\d{1,3}[A-Z]?)/i,
+        ];
+        
+        const terminalPatterns = [
+          /terminal\s*:?\s*([A-Z0-9]+(?:\s+[A-Z0-9]+)?)/i,
+          /depart.*?terminal\s*:?\s*([A-Z0-9]+)/i,
+        ];
+        
+        for (const pattern of gatePatterns) {
+          const match = widerContext.match(pattern);
+          if (match && match[1]) {
+            gate = match[1].toUpperCase();
+            console.log(`✓ Found gate: ${gate}`);
+            break;
+          }
+        }
+        
+        for (const pattern of terminalPatterns) {
+          const match = widerContext.match(pattern);
+          if (match && match[1]) {
+            terminal = match[1].trim();
+            console.log(`✓ Found terminal: ${terminal}`);
             break;
           }
         }
@@ -191,7 +248,9 @@ export class BookingParser {
             flightNumber,
             fromAirport,
             toAirport,
-            airline: flightNumber.split(' ')[0]
+            airline: flightNumber.split(' ')[0],
+            gate: gate || undefined,
+            terminal: terminal || undefined,
           },
           status: 'confirmed'
         };
