@@ -59,7 +59,10 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
   };
 
   return (
-    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-hotel-${bookingId}`}>
+    <Card className="border-sky-200 dark:border-sky-800 overflow-hidden" data-testid={`card-hotel-${bookingId}`}>
+      {/* Hotel Brand Bar */}
+      <div className="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-600" />
+      
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">

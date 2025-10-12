@@ -61,6 +61,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const airline = details.airline || '';
   const flightNumber = details.flightNumber || '';
   
+  // Airline branding colors
+  const airlineColors: { [key: string]: string } = {
+    'Turkish Airlines': 'from-red-600 to-red-700',
+    'EgyptAir': 'from-blue-600 to-indigo-700',
+    'Ryanair': 'from-blue-500 to-sky-600',
+    'United': 'from-blue-600 to-blue-700',
+    'Emirates': 'from-red-500 to-red-600',
+    'default': 'from-sky-500 to-blue-600',
+  };
+  
+  const gradientClass = airlineColors[airline] || airlineColors['default'];
+  
   // Calculate duration if we have both times
   const calculateDuration = () => {
     if (!departureTime || !arrivalTime || !booking.startDate) return null;
@@ -97,13 +109,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   };
 
   return (
-    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-flight-${bookingId}`}>
+    <Card className="border-sky-200 dark:border-sky-800 overflow-hidden" data-testid={`card-flight-${bookingId}`}>
+      {/* Airline Brand Bar */}
+      <div className={`h-1.5 bg-gradient-to-r ${gradientClass}`} />
+      
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            {/* Route Header */}
+            {/* Route Header with Animated Plane */}
             <div className="flex items-center gap-2 mb-1">
-              <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <div className="relative">
+                <Plane className={`h-5 w-5 text-sky-600 dark:text-sky-400 transform rotate-45 transition-transform hover:translate-x-1 hover:-translate-y-1`} />
+              </div>
               <h3 className="text-xl font-bold">
                 {departureAirport} → {arrivalAirport}
               </h3>
