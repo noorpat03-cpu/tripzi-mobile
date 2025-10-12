@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -187,17 +187,31 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
 
 function CitySegmentCard({ segment }: { segment: TripSegment }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  
+  // Reset image error if imageUrl changes
+  useEffect(() => {
+    setImageError(false);
+  }, [segment.imageUrl]);
   
   return (
     <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full">
       {/* City Segment Header with Image */}
-      {segment.imageUrl && (
-        <div className="relative h-40 overflow-hidden">
+      {segment.imageUrl && !imageError ? (
+        <div className="relative h-40 overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600">
           <img 
             src={segment.imageUrl} 
             alt={segment.cityName || segment.name}
             className="w-full h-full object-cover"
-            loading="lazy"
+            loading="eager"
+            onLoad={() => {
+              console.log(`✅ Image loaded for ${segment.cityName}: ${segment.imageUrl}`);
+            }}
+            onError={(e) => {
+              console.error(`❌ Failed to load image for ${segment.cityName}:`, segment.imageUrl);
+              console.error('Error details:', e);
+              setImageError(true);
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           
@@ -208,7 +222,17 @@ function CitySegmentCard({ segment }: { segment: TripSegment }) {
             </h3>
           </div>
         </div>
-      )}
+      ) : segment.imageUrl && imageError ? (
+        <div className="relative h-40 overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-4 pb-5">
+            <h3 className="text-xl font-bold text-white truncate">
+              {segment.cityName || segment.name}
+            </h3>
+            <p className="text-xs text-white/70 mt-1">Image failed to load</p>
+          </div>
+        </div>
+      ) : null}
       
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
