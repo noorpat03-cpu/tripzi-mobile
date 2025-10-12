@@ -1896,17 +1896,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('Processing TripIt import...');
       
+      // Parse the content using BookingParser (handles TripIt plain text format)
+      const parsedBookings = BookingParser.parseContent(content, importType || 'tripit');
+      console.log(`Parsed ${parsedBookings.length} bookings from uploaded content`);
+      
+      if (parsedBookings.length === 0) {
+        console.log('No bookings found in uploaded content');
+      }
+      
       // Create a trip first if tripName is provided
       let tripId = null;
       if (tripName?.trim()) {
         try {
           console.log(`Creating trip with name: "${tripName}"`);
+          
+          // Extract date range from parsed bookings if available
+          let startDate = '2025-01-01';
+          let endDate = '2025-01-01';
+          
+          if (parsedBookings.length > 0) {
+            const dates = parsedBookings.map(b => new Date(b.startDate));
+            const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
+            const maxDates = parsedBookings.map(b => new Date(b.endDate || b.startDate));
+            const maxDate = new Date(Math.max(...maxDates.map(d => d.getTime())));
+            
+            startDate = minDate.toISOString().split('T')[0];
+            endDate = maxDate.toISOString().split('T')[0];
+          }
+          
           const trip = await storage.createTrip({
             userId,
             name: tripName.trim(),
             description: 'Imported from travel booking file',
-            startDate: '2025-06-21',
-            endDate: '2025-06-23'
+            startDate,
+            endDate
           });
           tripId = trip.id;
           console.log(`Successfully created trip: "${tripName}" with ID: ${tripId}`);
@@ -1918,104 +1941,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('No trip name provided, creating bookings without trip association');
       }
       
-      // Create hardcoded bookings based on the TripIt content structure
+      // Save each parsed booking to the database
       const savedBookings = [];
-      
-      if (content.includes('SFO → IST') && content.includes('TK 80')) {
-        const flight1 = await storage.createTravelBooking({
-          userId,
-          tripId,
-          type: 'flight',
-          title: 'Turkish Airlines TK 80',
-          confirmationNumber: 'TK80-' + Date.now(),
-          startDate: '2025-06-21',
-          endDate: '2025-06-21',
-          startTime: '6:45 PM',
-          location: 'SFO → IST',
-          notes: 'Imported from TripIt',
-          details: {
-            airline: 'Turkish Airlines',
-            flightNumber: 'TK 80',
-            departure: { airport: 'SFO', time: '6:45 PM PDT' },
-            arrival: { airport: 'IST', time: '5:45 PM GMT+3' }
-          } as Record<string, any>,
-          status: 'confirmed'
-        });
-        savedBookings.push(flight1);
-      }
-      
-      if (content.includes('IST → KHI') && content.includes('TK 708')) {
-        const flight2 = await storage.createTravelBooking({
-          userId,
-          tripId,
-          type: 'flight',
-          title: 'Turkish Airlines TK 708',
-          confirmationNumber: 'TK708-' + Date.now(),
-          startDate: '2025-06-22',
-          endDate: '2025-06-23',
-          startTime: '9:10 PM',
-          location: 'IST → KHI',
-          notes: 'Imported from TripIt',
-          details: {
-            airline: 'Turkish Airlines',
-            flightNumber: 'TK 708',
-            departure: { airport: 'IST', time: '9:10 PM GMT+3' },
-            arrival: { airport: 'KHI', time: '1:30 AM PKT' }
-          } as Record<string, any>,
-          status: 'confirmed'
-        });
-        savedBookings.push(flight2);
-      }
-      
-      if (content.includes('Marriott Marquis Dubai')) {
-        const hotel1 = await storage.createTravelBooking({
-          userId,
-          tripId,
-          type: 'hotel',
-          title: 'Marriott Marquis Dubai',
-          confirmationNumber: 'CONFRXSDSR',
-          startDate: '2025-06-21',
-          endDate: '2025-06-22',
-          startTime: '3:00 PM',
-          location: 'Jewel of the Creek, Port Saeed, Dubai',
-          notes: 'Imported from TripIt',
-          details: {
-            address: 'Jewel of the Creek, Port Saeed, P.O. Box 25113 Dubai United Arab Emirates',
-            checkInTime: '3:00 PM',
-            propertyType: 'Hotel'
-          } as Record<string, any>,
-          status: 'confirmed'
-        });
-        savedBookings.push(hotel1);
-      }
-      
-      if (content.includes('Airbnb - Homevy')) {
-        const hotel2 = await storage.createTravelBooking({
-          userId,
-          tripId,
-          type: 'hotel',
-          title: 'Airbnb - Homevy',
-          confirmationNumber: 'CONF1J4O6W',
-          startDate: '2025-06-21',
-          endDate: '2025-06-22',
-          startTime: '3:00 PM',
-          location: "Za'abeel - Al Kifaf - Dubai",
-          notes: "41st-Floor 2BR with World's Highest Running Track",
-          details: {
-            address: "Za'abeel - Al Kifaf - Dubai - United Arab Emirates",
-            checkInTime: '3:00 PM',
-            propertyType: 'Airbnb'
-          } as Record<string, any>,
-          status: 'confirmed'
-        });
-        savedBookings.push(hotel2);
+      for (const booking of parsedBookings) {
+        try {
+          const savedBooking = await storage.createTravelBooking({
+            ...booking,
+            userId,
+            tripId // Associate with the created trip
+          });
+          savedBookings.push(savedBooking);
+          console.log(`Saved booking: ${booking.type} - ${booking.title}`);
+        } catch (error) {
+          console.error(`Error saving booking ${booking.title}:`, error);
+        }
       }
 
       console.log(`Successfully imported ${savedBookings.length} bookings`);
       res.json({
         bookings: savedBookings,
         count: savedBookings.length,
-        tripName: tripName || 'Dubai Trip June 2025'
+        tripName: tripName || 'Imported Trip'
       });
     } catch (error) {
       console.error("Error importing bookings:", error);
