@@ -1,0 +1,219 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { 
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  Calendar,
+  Plane,
+  Hotel,
+  Activity
+} from "lucide-react";
+import { format, parseISO } from "date-fns";
+import { EnhancedFlightCard } from "./enhanced-flight-card";
+import { EnhancedHotelCard } from "./enhanced-hotel-card";
+
+interface TripParentCardProps {
+  tripId: number;
+  tripName: string;
+  startDate: string;
+  endDate: string;
+  bookings: any[];
+}
+
+interface CityGroup {
+  cityName: string;
+  startDate: string;
+  endDate: string;
+  bookings: any[];
+}
+
+export function TripParentCard({ tripId, tripName, startDate, endDate, bookings }: TripParentCardProps) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  
+  // Group bookings by city and dates
+  const groupBookingsByCity = (): CityGroup[] => {
+    const cityGroups: { [key: string]: CityGroup } = {};
+    
+    bookings.forEach((booking) => {
+      // Extract city from location or notes
+      let cityName = 'Unknown';
+      
+      if (booking.type === 'hotel') {
+        // Hotels define the city
+        cityName = booking.location?.split(',')[0] || booking.title;
+      } else if (booking.type === 'flight') {
+        // Use destination airport city
+        const toAirport = booking.details?.toAirport || booking.details?.arrival?.airport || '';
+        cityName = toAirport || 'In Transit';
+      }
+      
+      const bookingDate = booking.startDate;
+      const key = `${cityName}-${bookingDate}`;
+      
+      if (!cityGroups[key]) {
+        cityGroups[key] = {
+          cityName,
+          startDate: bookingDate,
+          endDate: booking.endDate || bookingDate,
+          bookings: [],
+        };
+      }
+      
+      cityGroups[key].bookings.push(booking);
+    });
+    
+    // Sort by start date
+    return Object.values(cityGroups).sort((a, b) => 
+      new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+    );
+  };
+  
+  const cityGroups = groupBookingsByCity();
+  const totalFlights = bookings.filter(b => b.type === 'flight').length;
+  const totalHotels = bookings.filter(b => b.type === 'hotel').length;
+  const totalActivities = bookings.filter(b => !['flight', 'hotel'].includes(b.type)).length;
+  
+  return (
+    <div className="space-y-4">
+      {/* Parent Trip Card */}
+      <Card className="border-2 border-sky-300 dark:border-sky-700 overflow-hidden shadow-lg">
+        {/* Trip Header Gradient */}
+        <div className="h-2 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600" />
+        
+        <CardHeader>
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-900">
+                  <MapPin className="h-6 w-6 text-sky-600 dark:text-sky-400" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {tripName}
+                  </h2>
+                  <div className="flex items-center gap-2 mt-1 text-sm text-gray-600 dark:text-gray-300">
+                    <Calendar className="h-4 w-4" />
+                    <span>
+                      {format(parseISO(startDate), 'MMM d')} - {format(parseISO(endDate), 'MMM d, yyyy')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Trip Stats */}
+              <div className="flex gap-4 mt-3">
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20">
+                  <Plane className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <span className="text-sm font-medium">{totalFlights} flights</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20">
+                  <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-sm font-medium">{totalHotels} hotels</span>
+                </div>
+                {totalActivities > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20">
+                    <Activity className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                    <span className="text-sm font-medium">{totalActivities} activities</span>
+                  </div>
+                )}
+              </div>
+              
+              {/* Cities Visited */}
+              <div className="mt-3">
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Cities:</p>
+                <div className="flex flex-wrap gap-2">
+                  {Array.from(new Set(cityGroups.map(g => g.cityName))).map((city) => (
+                    <Badge key={city} variant="secondary" className="text-xs">
+                      {city}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="ml-4"
+            >
+              {isExpanded ? (
+                <ChevronUp className="h-5 w-5" />
+              ) : (
+                <ChevronDown className="h-5 w-5" />
+              )}
+            </Button>
+          </div>
+        </CardHeader>
+      </Card>
+      
+      {/* Child City Cards */}
+      {isExpanded && (
+        <div className="space-y-6 ml-6 border-l-2 border-sky-200 dark:border-sky-800 pl-6">
+          {cityGroups.map((group, index) => (
+            <CityDateCard key={`${group.cityName}-${index}`} group={group} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CityDateCard({ group }: { group: CityGroup }) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  
+  return (
+    <Card className="border-sky-200 dark:border-sky-800">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-sky-500" />
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                {group.cityName}
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {format(parseISO(group.startDate), 'MMM d')}
+                {group.endDate !== group.startDate && ` - ${format(parseISO(group.endDate), 'MMM d')}`}
+              </p>
+            </div>
+          </div>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            {isExpanded ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      </CardHeader>
+      
+      {isExpanded && (
+        <CardContent className="space-y-3">
+          {group.bookings.map((booking) => (
+            <div key={booking.id}>
+              {booking.type === 'flight' ? (
+                <EnhancedFlightCard bookingId={booking.id} />
+              ) : booking.type === 'hotel' ? (
+                <EnhancedHotelCard bookingId={booking.id} />
+              ) : (
+                <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+                  <p className="font-medium">{booking.title}</p>
+                  <p className="text-sm text-gray-500">{booking.location}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </CardContent>
+      )}
+    </Card>
+  );
+}

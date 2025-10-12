@@ -36,7 +36,8 @@ Brand Identity:
     - All interactive elements have `data-testid` attributes.
     - Consistent `TripziHeader` and `MobileNavigation`.
     - Trip Detail View with city/date selection, Unsplash image integration, AI/Manual choices, activity management, document uploads, email forwarding for booking imports, and collaboration features.
-    - **Flight Cards**: TripIt-style enhanced flight cards with timeline view, flight duration display, status badges, expandable details (baggage, class, passenger info), and clickable map links for airports.
+    - **Flight Cards**: TripIt-style enhanced flight cards with timeline view, flight duration display, status badges, expandable details (baggage, class, passenger info), clickable map links for airports, airline-branded gradient bars, and animated plane icons.
+    - **Hierarchical Trip Cards**: Parent trip card showing overall summary (dates, cities, stats) with child city/date cards containing activities. Each card has visual branding and expandable sections.
     - Unsplash Image Optimization: 400px width, WebP support, `q=85`, pre-cached `urls.small`, hardcoded landmark images, loading animations, and rate limit protection.
     - Guest Permissions: Three-tier system (view_only, can_edit, admin) with Zod validation.
     - Zero-Cost City Search: OpenStreetMap Nominatim primary, database-first, auto-creates and saves new cities with Unsplash images.
@@ -58,7 +59,7 @@ Brand Identity:
         - **Voice System**: Three-tier options (Rachel via Google Cloud TTS, Rachel Premium via ElevenLabs, System Voice fallback). Google Cloud TTS offers 4M free Neural2 characters/month, multi-language support, and voice matches detected language.
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, dining, activity interests, pace, and planning style.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, and conditional AdSense.
-    - **Booking Import**: Intelligent multi-format parser with airline-specific extraction (Turkish Airlines, United, Emirates) for confirmation codes, flight details, baggage, and class information.
+    - **Booking Import**: Intelligent multi-format parser with airline-specific extraction (Turkish Airlines, EgyptAir, Ryanair, United, Emirates) for confirmation codes, flight details, baggage, and class information. Parsers auto-detect email format and extract all booking details including seats, aircraft type, and duration.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
 
