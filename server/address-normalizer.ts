@@ -190,7 +190,7 @@ export function normalizeAddress(rawAddress: string, nearbyAirport?: string): No
 
   // Step 9: Clean up city name - remove leading numbers, special chars
   city = city
-    .replace(/^[^a-zA-Zá-úÁ-Úà-ùÀ-Ùâ-ûÂ-Ûä-üÄ-Üç-ÿÇ-Ÿœ-Œæ-Æø-Øå-ÅñÑğĞıİşŞ\u0600-\u06FF]+/, '')
+    .replace(/^[^a-zA-Zá-úÁ-Úà-ùÀ-Ùâ-ûÂ-Ûä-üÄ-Üç-ÿÇ-ŸœŒæÆøØåÅñÑğĞıİşŞ\u0600-\u06FF]+/, '')
     .replace(/\s+/g, ' ')
     .trim();
 
