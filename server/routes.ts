@@ -1970,7 +1970,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         endDate: Date;
       }>();
       
-      // Process each hotel to seed city groups
+      // Process each hotel to seed city groups (with date-aware grouping)
+      const DATE_GAP_THRESHOLD_DAYS = 7; // Split trips if >7 days gap between visits
+      
       for (const hotel of hotelBookings) {
         // Extract city from hotel address using the proper normalizer
         const nearbyFlight = flightBookings.find(f => 
@@ -1988,28 +1990,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
           );
           
           if (cityMatch) {
-            const cityKey = `${cityMatch.name}-${cityMatch.country}`;
+            const hotelStart = new Date(hotel.startDate);
+            const hotelEnd = new Date(hotel.endDate || hotel.startDate);
             
-            if (!cityGroups.has(cityKey)) {
-              cityGroups.set(cityKey, {
+            // Find if there's an existing group for this city with overlapping or nearby dates
+            let assignedGroup: string | null = null;
+            
+            for (const [existingKey, existingGroup] of cityGroups) {
+              if (existingGroup.cityInfo.name !== cityMatch.name) continue;
+              
+              // Check if this hotel's dates are close to the existing group
+              const daysBefore = (hotelStart.getTime() - existingGroup.endDate.getTime()) / (24 * 60 * 60 * 1000);
+              const daysAfter = (existingGroup.startDate.getTime() - hotelEnd.getTime()) / (24 * 60 * 60 * 1000);
+              
+              // If hotel overlaps or is within threshold, add to this group
+              if (daysBefore <= DATE_GAP_THRESHOLD_DAYS && daysAfter <= DATE_GAP_THRESHOLD_DAYS) {
+                assignedGroup = existingKey;
+                break;
+              }
+            }
+            
+            // Create new group if no nearby group found
+            if (!assignedGroup) {
+              // Create unique key with date range to avoid collisions
+              const dateKey = hotelStart.toISOString().split('T')[0];
+              assignedGroup = `${cityMatch.name}-${cityMatch.country}-${dateKey}`;
+              
+              cityGroups.set(assignedGroup, {
                 cityInfo: cityMatch,
                 hotels: [],
                 flights: [],
-                startDate: new Date(hotel.startDate),
-                endDate: new Date(hotel.endDate || hotel.startDate)
+                startDate: hotelStart,
+                endDate: hotelEnd
               });
             }
             
-            const group = cityGroups.get(cityKey)!;
+            const group = cityGroups.get(assignedGroup)!;
             group.hotels.push(hotel);
             
-            // Expand date range to cover all hotels in this city
-            const hotelStart = new Date(hotel.startDate);
-            const hotelEnd = new Date(hotel.endDate || hotel.startDate);
+            // Expand date range to cover this hotel
             if (hotelStart < group.startDate) group.startDate = hotelStart;
             if (hotelEnd > group.endDate) group.endDate = hotelEnd;
             
-            console.log(`✅ Matched hotel "${hotel.title}" to ${cityMatch.name}, ${cityMatch.country}`);
+            console.log(`✅ Matched hotel "${hotel.title}" to ${cityMatch.name}, ${cityMatch.country} (${assignedGroup})`);
           } else {
             console.log(`⚠️ Hotel "${hotel.title}" city "${hotelCity.name}" not in extracted cities`);
           }
