@@ -42,7 +42,7 @@ import {
   Check,
 } from "lucide-react";
 import { format } from "date-fns";
-import { FlightTrackingCard } from "@/components/flight-tracking-card";
+import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
 
 interface Trip {
   id: number;
@@ -1074,7 +1074,7 @@ export default function TripDetail() {
                 {bookings.map((booking: any) => (
                   <div key={booking.id}>
                     {booking.type === 'flight' ? (
-                      <FlightTrackingCard bookingId={booking.id} />
+                      <EnhancedFlightCard bookingId={booking.id} />
                     ) : (
                       <div
                         className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"

@@ -1,4 +1,5 @@
 import { TravelBooking } from "@shared/schema";
+import { TurkishAirlinesParser } from "./turkish-airlines-parser";
 
 interface ParsedBooking {
   type: 'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport';
@@ -28,7 +29,11 @@ export class BookingParser {
     console.log('Processing', lines.length, 'lines');
     
     // Detect format and parse accordingly
-    if (BookingParser.isTripItFormat(lines)) {
+    if (this.isTurkishAirlinesFormat(content)) {
+      console.log('Detected Turkish Airlines email format');
+      const extractedBookings = TurkishAirlinesParser.parse(content);
+      bookings.push(...extractedBookings);
+    } else if (BookingParser.isTripItFormat(lines)) {
       console.log('Detected TripIt format');
       const extractedBookings = this.parseGeneric(lines);
       bookings.push(...extractedBookings);
@@ -41,6 +46,19 @@ export class BookingParser {
     console.log('Successfully extracted', bookings.length, 'bookings');
     
     return bookings;
+  }
+  
+  private static isTurkishAirlinesFormat(content: string): boolean {
+    const turkishIndicators = [
+      content.includes('Turkish Airlines'),
+      content.includes('turkishairlines.com'),
+      /Reservation code[:\s]+[A-Z0-9]{6}/i.test(content),
+      content.includes('Economy Class'),
+      /TK\s*\d{2,4}/.test(content),
+    ];
+    
+    const matchCount = turkishIndicators.filter(Boolean).length;
+    return matchCount >= 2;
   }
   
   private static isTripItFormat(lines: string[]): boolean {
