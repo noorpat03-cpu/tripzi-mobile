@@ -3573,6 +3573,109 @@ The Tripzi Team
     }
   });
 
+  // Debug endpoint to show OAuth configuration
+  app.get("/api/gmail/oauth/debug", async (req, res) => {
+    res.send(`
+      <html>
+        <head>
+          <title>Gmail OAuth Debug</title>
+          <style>
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              max-width: 800px;
+              margin: 50px auto;
+              padding: 20px;
+              background: #f5f5f5;
+            }
+            .debug {
+              background: white;
+              border-radius: 8px;
+              padding: 30px;
+              box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            }
+            code {
+              background: #f4f4f4;
+              padding: 4px 8px;
+              border-radius: 4px;
+              font-size: 14px;
+              word-break: break-all;
+              display: inline-block;
+              max-width: 100%;
+            }
+            .info-row {
+              margin: 15px 0;
+              padding: 10px;
+              background: #f8f8f8;
+              border-radius: 4px;
+            }
+            .label {
+              font-weight: bold;
+              color: #333;
+              margin-bottom: 5px;
+            }
+            .warning {
+              background: #fef3c7;
+              padding: 15px;
+              border-radius: 4px;
+              margin: 20px 0;
+            }
+            button {
+              background: #0ea5e9;
+              color: white;
+              border: none;
+              padding: 12px 24px;
+              border-radius: 6px;
+              font-size: 16px;
+              cursor: pointer;
+              margin-top: 20px;
+            }
+            button:hover {
+              background: #0284c7;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="debug">
+            <h1>🔍 Gmail OAuth Configuration Debug</h1>
+            
+            <div class="info-row">
+              <div class="label">Client ID:</div>
+              <code>${process.env.GOOGLE_CLOUD_CLIENT_ID || 'NOT SET'}</code>
+            </div>
+            
+            <div class="info-row">
+              <div class="label">Redirect URI (must match EXACTLY in Google Cloud Console):</div>
+              <code>${process.env.GOOGLE_CLOUD_REDIRECT_URI || 'NOT SET'}</code>
+            </div>
+            
+            <div class="info-row">
+              <div class="label">Pub/Sub Topic:</div>
+              <code>${process.env.GOOGLE_CLOUD_PUBSUB_TOPIC || 'NOT SET'}</code>
+            </div>
+            
+            <div class="warning">
+              <strong>⚠️ Verification Steps:</strong>
+              <ol>
+                <li>Go to <a href="https://console.cloud.google.com/apis/credentials?project=tough-muse-461822-e0" target="_blank">Google Cloud Console - Credentials</a></li>
+                <li>Click on your OAuth 2.0 Client ID</li>
+                <li>Under "Authorized redirect URIs", verify this EXACT URL is listed:<br>
+                    <code style="margin-top: 10px;">${process.env.GOOGLE_CLOUD_REDIRECT_URI}</code>
+                </li>
+                <li>Make sure there are NO extra spaces or characters</li>
+                <li>Click SAVE if you added/changed it</li>
+                <li>Also add your test user at <a href="https://console.cloud.google.com/apis/credentials/consent?project=tough-muse-461822-e0" target="_blank">OAuth Consent Screen</a></li>
+              </ol>
+            </div>
+            
+            <button onclick="window.location.href='/api/gmail/oauth/authorize'">
+              ✅ Configuration looks good - Proceed to OAuth
+            </button>
+          </div>
+        </body>
+      </html>
+    `);
+  });
+
   // Google Cloud OAuth flow
   app.get("/api/gmail/oauth/authorize", async (req, res) => {
     try {
