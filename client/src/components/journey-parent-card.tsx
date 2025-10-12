@@ -54,9 +54,9 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const cities = Array.from(new Set(segments.map(s => s.cityName).filter(Boolean)));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-full">
       {/* Parent Journey Card - Prominent with Hero Image */}
-      <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-2xl">
+      <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-2xl max-w-full">
         {/* Hero Image with Overlay */}
         {journey.heroImageUrl ? (
           <div className="relative h-48 overflow-hidden">
@@ -136,16 +136,16 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               </div>
               
               {/* Cities Visited */}
-              <div className="mt-4">
+              <div className="mt-4 max-w-full overflow-x-auto">
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase tracking-wide">Journey Route:</p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 max-w-full">
                   {cities.map((city, idx) => (
-                    <div key={idx} className="flex items-center gap-1">
-                      <Badge variant="secondary" className="text-xs font-medium">
+                    <div key={idx} className="flex items-center gap-1 flex-shrink-0">
+                      <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">
                         {city}
                       </Badge>
                       {idx < cities.length - 1 && (
-                        <span className="text-gray-400">→</span>
+                        <span className="text-gray-400 flex-shrink-0">→</span>
                       )}
                     </div>
                   ))}
@@ -175,7 +175,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       
       {/* Child City Segment Cards */}
       {isExpanded && (
-        <div className="space-y-4 ml-6 border-l-4 border-sky-300 dark:border-sky-700 pl-6">
+        <div className="space-y-4 ml-4 sm:ml-6 border-l-4 border-sky-300 dark:border-sky-700 pl-3 sm:pl-6 max-w-full">
           {segments.map((segment) => (
             <CitySegmentCard key={segment.id} segment={segment} />
           ))}
@@ -189,7 +189,7 @@ function CitySegmentCard({ segment }: { segment: TripSegment }) {
   const [isExpanded, setIsExpanded] = useState(false);
   
   return (
-    <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden">
+    <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full">
       {/* City Segment Header with Image */}
       {segment.imageUrl && (
         <div className="relative h-40 overflow-hidden">

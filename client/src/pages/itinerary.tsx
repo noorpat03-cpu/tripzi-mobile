@@ -752,7 +752,7 @@ export default function ItineraryPage() {
   return (
     <>
       <TripziHeader />
-      <div className="container mx-auto p-4">
+      <div className="container mx-auto p-4 max-w-full overflow-x-hidden">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
