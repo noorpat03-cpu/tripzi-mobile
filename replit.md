@@ -42,7 +42,7 @@ Brand Identity:
         - **City Segment Cards**: Mid-level cards within journeys showing city-specific GIF, dates, activities count. Also collapsed by default.
         - **Booking Cards**: Bottom level showing flights, hotels, activities within each city segment.
         - **Selective Sharing**: Ability to choose which journey segments to share (parent or specific cities).
-        - **Smart Filtering**: Upcoming/Past tabs use journey-level dates for accurate categorization.
+        - **Clean TripIt-Style Layout**: Simplified two-section design - "Trips" section at top, "Past Trips" section below. NO tab navigation (removed Timeline/Trips/Upcoming/Past tabs). NO travel stats dashboard for minimal clutter.
         - **Backward Compatibility**: Standalone trips (not in journeys) display alongside journeys.
     - Unsplash Image Optimization: 400px width, WebP support, `q=85`, pre-cached `urls.small`, hardcoded landmark images, loading animations, and rate limit protection.
     - Guest Permissions: Three-tier system (view_only, can_edit, admin) with Zod validation.

@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2 } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
@@ -452,7 +451,6 @@ export default function ItineraryPage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
-  const [selectedView, setSelectedView] = useState('timeline');
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location] = useLocation();
