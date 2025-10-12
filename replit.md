@@ -37,7 +37,13 @@ Brand Identity:
     - Consistent `TripziHeader` and `MobileNavigation`.
     - Trip Detail View with city/date selection, Unsplash image integration, AI/Manual choices, activity management, document uploads, email forwarding for booking imports, and collaboration features.
     - **Flight Cards**: TripIt-style enhanced flight cards with timeline view, flight duration display, status badges, expandable details (baggage, class, passenger info), clickable map links for airports, airline-branded gradient bars, and animated plane icons.
-    - **Hierarchical Trip Cards**: Parent trip card showing overall summary (dates, cities, stats) with child city/date cards containing activities. Each card has visual branding and expandable sections.
+    - **Journey Hierarchy System**: Multi-level trip organization matching TripIt Pro:
+        - **Journey Parent Card**: Top-level card with GIF/image, journey name, total duration, cities visited count. Collapsed by default, click to expand.
+        - **City Segment Cards**: Mid-level cards within journeys showing city-specific GIF, dates, activities count. Also collapsed by default.
+        - **Booking Cards**: Bottom level showing flights, hotels, activities within each city segment.
+        - **Selective Sharing**: Ability to choose which journey segments to share (parent or specific cities).
+        - **Smart Filtering**: Upcoming/Past tabs use journey-level dates for accurate categorization.
+        - **Backward Compatibility**: Standalone trips (not in journeys) display alongside journeys.
     - Unsplash Image Optimization: 400px width, WebP support, `q=85`, pre-cached `urls.small`, hardcoded landmark images, loading animations, and rate limit protection.
     - Guest Permissions: Three-tier system (view_only, can_edit, admin) with Zod validation.
     - Zero-Cost City Search: OpenStreetMap Nominatim primary, database-first, auto-creates and saves new cities with Unsplash images.
@@ -66,6 +72,10 @@ Brand Identity:
 ### Database Schema
 - **Core Data**: Cities, Destinations, Restaurants.
 - **User Data**: User Preferences, Itineraries, Travel Memories.
+- **Journey Hierarchy**: 
+  - `tripJourneys` table: Parent journey records (name, dates, image, description)
+  - `trips` table: City segment records with `journeyId` foreign key (ON DELETE SET NULL)
+  - Supports multi-level organization: Journey → City Segments → Bookings
 
 ## External Dependencies
 
