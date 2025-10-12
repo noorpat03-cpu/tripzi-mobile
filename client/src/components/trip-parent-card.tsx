@@ -97,7 +97,11 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                   <div className="flex items-center gap-2 mt-1 text-sm text-gray-600 dark:text-gray-300">
                     <Calendar className="h-4 w-4" />
                     <span>
-                      {format(parseISO(startDate), 'MMM d')} - {format(parseISO(endDate), 'MMM d, yyyy')}
+                      {startDate && endDate ? (
+                        `${format(parseISO(startDate), 'MMM d')} - ${format(parseISO(endDate), 'MMM d, yyyy')}`
+                      ) : (
+                        'Dates not set'
+                      )}
                     </span>
                   </div>
                 </div>

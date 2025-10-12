@@ -44,6 +44,7 @@ import {
 import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
 import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
+import { TripParentCard } from "@/components/trip-parent-card";
 
 interface Trip {
   id: number;
@@ -1071,33 +1072,13 @@ export default function TripDetail() {
                 Start organizing your itinerary
               </button>
             ) : (
-              <div className="space-y-4">
-                {bookings.map((booking: any) => (
-                  <div key={booking.id}>
-                    {booking.type === 'flight' ? (
-                      <EnhancedFlightCard bookingId={booking.id} />
-                    ) : booking.type === 'hotel' ? (
-                      <EnhancedHotelCard bookingId={booking.id} />
-                    ) : (
-                      <div
-                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
-                      >
-                        <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900 flex items-center justify-center">
-                          {(() => {
-                            const IconComponent = activityIcons[booking.type as keyof typeof activityIcons];
-                            return IconComponent && <IconComponent className="h-5 w-5 text-sky-600" />;
-                          })()}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-medium text-gray-900 dark:text-white">{booking.title}</h3>
-                          <p className="text-sm text-gray-500">{booking.location}</p>
-                        </div>
-                        <ChevronRight className="h-5 w-5 text-gray-400" />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <TripParentCard 
+                tripId={trip.id}
+                tripName={trip.name}
+                startDate={trip.startDate || ""}
+                endDate={trip.endDate || ""}
+                bookings={bookings}
+              />
             )}
 
             {bookings.length > 0 && (
