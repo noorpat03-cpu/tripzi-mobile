@@ -2,6 +2,8 @@
 import { db } from './db';
 import { cities } from '../shared/schema';
 import { eq, or } from 'drizzle-orm';
+import { getCityFromAirport, findCityByAlternateName } from './airport-city-mapping';
+import { normalizeAddress, extractCityFromFlightRoute } from './address-normalizer';
 
 interface CityInfo {
   name: string;
@@ -10,41 +12,61 @@ interface CityInfo {
   airportCode?: string;
 }
 
-// Airport code to city mapping
-const AIRPORT_CITIES: Record<string, CityInfo> = {
-  // Major airports
-  'SFO': { name: 'San Francisco', country: 'United States', countryCode: 'US' },
-  'IST': { name: 'Istanbul', country: 'Turkey', countryCode: 'TR' },
-  'CAI': { name: 'Cairo', country: 'Egypt', countryCode: 'EG' },
-  'DXB': { name: 'Dubai', country: 'United Arab Emirates', countryCode: 'AE' },
-  'LHR': { name: 'London', country: 'United Kingdom', countryCode: 'GB' },
-  'CDG': { name: 'Paris', country: 'France', countryCode: 'FR' },
-  'JFK': { name: 'New York', country: 'United States', countryCode: 'US' },
-  'LAX': { name: 'Los Angeles', country: 'United States', countryCode: 'US' },
-  'ORD': { name: 'Chicago', country: 'United States', countryCode: 'US' },
-  'BCN': { name: 'Barcelona', country: 'Spain', countryCode: 'ES' },
-  'MAD': { name: 'Madrid', country: 'Spain', countryCode: 'ES' },
-  'FCO': { name: 'Rome', country: 'Italy', countryCode: 'IT' },
-  'HND': { name: 'Tokyo', country: 'Japan', countryCode: 'JP' },
-  'SIN': { name: 'Singapore', country: 'Singapore', countryCode: 'SG' },
-  'BKK': { name: 'Bangkok', country: 'Thailand', countryCode: 'TH' },
-  'DEL': { name: 'Delhi', country: 'India', countryCode: 'IN' },
-  'SYD': { name: 'Sydney', country: 'Australia', countryCode: 'AU' },
-  'CMN': { name: 'Casablanca', country: 'Morocco', countryCode: 'MA' },
-  'RAK': { name: 'Marrakech', country: 'Morocco', countryCode: 'MA' },
+// Country to ISO code mapping for database consistency
+const COUNTRY_TO_CODE: Record<string, string> = {
+  'United States': 'US',
+  'Turkey': 'TR',
+  'Egypt': 'EG',
+  'Morocco': 'MA',
+  'Spain': 'ES',
+  'United Kingdom': 'GB',
+  'France': 'FR',
+  'Germany': 'DE',
+  'Italy': 'IT',
+  'Netherlands': 'NL',
+  'United Arab Emirates': 'AE',
+  'China': 'CN',
+  'Japan': 'JP',
+  'Singapore': 'SG',
+  'Australia': 'AU',
+  'Canada': 'CA',
+  'Mexico': 'MX',
+  'Brazil': 'BR',
+  'Argentina': 'AR',
+  'India': 'IN',
+  'Thailand': 'TH',
 };
 
-// Extract city from location text
-function extractCityFromLocation(location: string): CityInfo | null {
-  // Split address by commas
-  const parts = location.split(',').map(p => p.trim()).filter(p => p);
-  
-  if (parts.length === 0) {
+// Extract city from location text using intelligent address normalization
+function extractCityFromLocation(location: string, nearbyAirport?: string): CityInfo | null {
+  if (!location || location.trim().length === 0) {
     return null;
   }
   
-  // Country code mapping (includes regions that should map to countries)
-  const countryCodeMap: Record<string, { country: string; code: string }> = {
+  // Use the new intelligent address normalizer
+  const normalized = normalizeAddress(location, nearbyAirport);
+  
+  // Only return high/medium confidence results
+  if (normalized.confidence === 'low') {
+    console.log(`⚠️ Low confidence city extraction from: ${location}`);
+    return null;
+  }
+  
+  // Guard against empty country strings
+  if (!normalized.city || !normalized.country) {
+    console.log(`⚠️ Missing city or country from: ${location}`);
+    return null;
+  }
+  
+  return {
+    name: normalized.city,
+    country: normalized.country,
+    countryCode: COUNTRY_TO_CODE[normalized.country] || (normalized.country.length >= 2 ? normalized.country.slice(0, 2).toUpperCase() : 'XX'),
+  };
+}
+
+// Legacy country code mapping - no longer used but kept for reference
+const OLD_countryCodeMap: Record<string, { country: string; code: string }> = {
     // North America
     'United States': { country: 'United States', code: 'US' },
     'USA': { country: 'United States', code: 'US' },
@@ -284,20 +306,40 @@ export function extractCitiesFromBookings(bookings: any[]): CityInfo[] {
   
   for (const booking of bookings) {
     let cityInfo: CityInfo | null = null;
+    let nearbyAirport: string | undefined;
     
     if (booking.type === 'flight') {
       // Extract from airport codes (arrival airport is the destination)
       const toAirportMatch = booking.location.match(/→\s*([A-Z]{3})/);
       if (toAirportMatch) {
         const airportCode = toAirportMatch[1];
-        cityInfo = AIRPORT_CITIES[airportCode];
-        if (cityInfo) {
-          cityInfo.airportCode = airportCode;
+        const airportMapping = getCityFromAirport(airportCode);
+        
+        if (airportMapping) {
+          cityInfo = {
+            name: airportMapping.city,
+            country: airportMapping.country,
+            countryCode: COUNTRY_TO_CODE[airportMapping.country] || airportCode.slice(0, 2),
+            airportCode: airportCode
+          };
         }
       }
     } else if (booking.type === 'hotel') {
-      // Extract from hotel location
-      cityInfo = extractCityFromLocation(booking.location);
+      // For hotels, check if there's a nearby flight to get airport context
+      const nearbyFlight = bookings.find(b => 
+        b.type === 'flight' && 
+        Math.abs(new Date(b.startDate).getTime() - new Date(booking.startDate).getTime()) < 2 * 24 * 60 * 60 * 1000
+      );
+      
+      if (nearbyFlight) {
+        const airportMatch = nearbyFlight.location.match(/→\s*([A-Z]{3})/);
+        if (airportMatch) {
+          nearbyAirport = airportMatch[1];
+        }
+      }
+      
+      // Extract from hotel location with nearby airport context
+      cityInfo = extractCityFromLocation(booking.location, nearbyAirport);
     }
     
     if (cityInfo) {
