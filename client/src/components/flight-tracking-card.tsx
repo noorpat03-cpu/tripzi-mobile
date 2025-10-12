@@ -1,7 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   Plane, 
   MapPin, 
@@ -10,9 +12,14 @@ import {
   CheckCircle,
   XCircle,
   Navigation,
-  Gauge
+  Gauge,
+  Edit2,
+  Save,
+  X
 } from "lucide-react";
 import { format } from "date-fns";
+import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface FlightTrackingData {
   id: number;
@@ -72,8 +79,11 @@ const severityColors = {
 };
 
 export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedConfirmation, setEditedConfirmation] = useState("");
+
   // Fetch the booking data to show basic flight info
-  const { data: booking } = useQuery<any>({
+  const { data: booking, refetch: refetchBooking } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
   });
 
@@ -86,6 +96,32 @@ export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
     queryKey: [`/api/bookings/${bookingId}/flight-alerts`],
     refetchInterval: 30000,
   });
+
+  const updateConfirmationMutation = useMutation({
+    mutationFn: async (confirmationNumber: string) => {
+      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ confirmationNumber }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking?.tripId}/bookings`] });
+      refetchBooking();
+      setIsEditing(false);
+    },
+  });
+
+  const handleSaveConfirmation = () => {
+    if (editedConfirmation.trim()) {
+      updateConfirmationMutation.mutate(editedConfirmation.trim());
+    }
+  };
+
+  const startEditing = () => {
+    setEditedConfirmation(booking?.confirmationNumber || "");
+    setIsEditing(true);
+  };
 
   if (trackingLoading) {
     return (
@@ -102,26 +138,106 @@ export function FlightTrackingCard({ bookingId }: FlightTrackingCardProps) {
 
   // If no tracking data, show basic flight card from booking info
   if (!tracking && booking) {
+    const isGeneratedConfirmation = booking.confirmationNumber?.startsWith('CONF');
+    const flightDetails = booking.details || {};
+    
     return (
       <Card className="border-sky-200 dark:border-sky-800">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2">
-            <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400" />
-            {booking.title}
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              {booking.title}
+            </CardTitle>
+            {!isEditing && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={startEditing}
+                data-testid="button-edit-confirmation"
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2">
+          <div className="space-y-3">
+            {/* Flight Route */}
             <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
               <MapPin className="h-4 w-4" />
               <span>{booking.location}</span>
             </div>
+            
+            {/* Departure Time */}
             {booking.startDate && (
               <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                 <Clock className="h-4 w-4" />
-                <span>{format(new Date(booking.startDate), "MMM d, yyyy")}</span>
+                <span>
+                  {format(new Date(booking.startDate), "MMM d, yyyy")}
+                  {booking.startTime && ` at ${booking.startTime}`}
+                </span>
               </div>
             )}
+
+            {/* Confirmation Number */}
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                Confirmation Number
+              </div>
+              {isEditing ? (
+                <div className="flex gap-2">
+                  <Input
+                    value={editedConfirmation}
+                    onChange={(e) => setEditedConfirmation(e.target.value.toUpperCase())}
+                    placeholder="Enter confirmation number"
+                    className="font-mono"
+                    data-testid="input-confirmation-number"
+                  />
+                  <Button 
+                    size="sm" 
+                    onClick={handleSaveConfirmation}
+                    disabled={updateConfirmationMutation.isPending}
+                    data-testid="button-save-confirmation"
+                  >
+                    <Save className="h-4 w-4" />
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    onClick={() => setIsEditing(false)}
+                    data-testid="button-cancel-edit"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <code className={`text-sm font-mono px-2 py-1 rounded ${
+                    isGeneratedConfirmation 
+                      ? 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200' 
+                      : 'bg-sky-100 dark:bg-sky-900/20 text-sky-800 dark:text-sky-200'
+                  }`}>
+                    {booking.confirmationNumber}
+                  </code>
+                  {isGeneratedConfirmation && (
+                    <Badge variant="outline" className="text-xs">
+                      Add real confirmation
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Flight Details */}
+            {flightDetails.airline && (
+              <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                <div className="text-xs text-gray-500 dark:text-gray-400">
+                  {flightDetails.airline} {flightDetails.flightNumber}
+                </div>
+              </div>
+            )}
+
             <Badge variant="outline" className="mt-2">
               Tracking not available
             </Badge>
