@@ -1884,7 +1884,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Import bookings endpoint (parses and saves bookings)
+  // Import bookings endpoint (parses and saves bookings with city cards)
   app.post("/api/bookings/import", async (req, res) => {
     try {
       const { content, tripName, importType } = req.body;
@@ -1894,74 +1894,139 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Content is required" });
       }
 
-      console.log('Processing TripIt import...');
+      console.log('🚀 Processing TripIt import with city extraction...');
       
       // Parse the content using BookingParser (handles TripIt plain text format)
       const parsedBookings = BookingParser.parseContent(content, importType || 'tripit');
-      console.log(`Parsed ${parsedBookings.length} bookings from uploaded content`);
+      console.log(`📋 Parsed ${parsedBookings.length} bookings from uploaded content`);
       
       if (parsedBookings.length === 0) {
-        console.log('No bookings found in uploaded content');
+        console.log('⚠️ No bookings found in uploaded content');
+        return res.json({
+          trips: [],
+          bookings: [],
+          count: 0,
+          message: 'No bookings found in the uploaded file'
+        });
       }
       
-      // Create a trip first if tripName is provided
-      let tripId = null;
-      if (tripName?.trim()) {
-        try {
-          console.log(`Creating trip with name: "${tripName}"`);
-          
-          // Extract date range from parsed bookings if available
-          let startDate = '2025-01-01';
-          let endDate = '2025-01-01';
-          
-          if (parsedBookings.length > 0) {
-            const dates = parsedBookings.map(b => new Date(b.startDate));
-            const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
-            const maxDates = parsedBookings.map(b => new Date(b.endDate || b.startDate));
-            const maxDate = new Date(Math.max(...maxDates.map(d => d.getTime())));
-            
-            startDate = minDate.toISOString().split('T')[0];
-            endDate = maxDate.toISOString().split('T')[0];
-          }
-          
-          const trip = await storage.createTrip({
-            userId,
-            name: tripName.trim(),
-            description: 'Imported from travel booking file',
-            startDate,
-            endDate
-          });
-          tripId = trip.id;
-          console.log(`Successfully created trip: "${tripName}" with ID: ${tripId}`);
-        } catch (error) {
-          console.error('Error creating trip:', error);
-          console.error('Trip creation failed for:', tripName);
-        }
-      } else {
-        console.log('No trip name provided, creating bookings without trip association');
-      }
+      // Extract cities from bookings
+      const { extractCitiesFromBookings, findOrCreateCity } = await import('./city-extractor');
+      const citiesInfo = extractCitiesFromBookings(parsedBookings);
+      console.log(`🌍 Extracted ${citiesInfo.length} cities:`, citiesInfo.map(c => c.name).join(', '));
       
-      // Save each parsed booking to the database
-      const savedBookings = [];
-      for (const booking of parsedBookings) {
-        try {
-          const savedBooking = await storage.createTravelBooking({
+      if (citiesInfo.length === 0) {
+        // Fallback: create one trip without city association
+        console.log('⚠️ No cities extracted, creating single trip');
+        const dates = parsedBookings.map(b => new Date(b.startDate));
+        const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
+        const maxDates = parsedBookings.map(b => new Date(b.endDate || b.startDate));
+        const maxDate = new Date(Math.max(...maxDates.map(d => d.getTime())));
+        
+        const trip = await storage.createTrip({
+          userId,
+          name: tripName?.trim() || 'Imported Trip',
+          description: 'Imported from travel booking file',
+          startDate: minDate.toISOString().split('T')[0],
+          endDate: maxDate.toISOString().split('T')[0]
+        });
+        
+        const savedBookings = [];
+        for (const booking of parsedBookings) {
+          const saved = await storage.createTravelBooking({
             ...booking,
             userId,
-            tripId // Associate with the created trip
+            tripId: trip.id
           });
-          savedBookings.push(savedBooking);
-          console.log(`Saved booking: ${booking.type} - ${booking.title}`);
+          savedBookings.push(saved);
+        }
+        
+        return res.json({
+          trips: [trip],
+          bookings: savedBookings,
+          count: savedBookings.length,
+          message: `Created 1 trip with ${savedBookings.length} bookings`
+        });
+      }
+      
+      // Create a trip for each city with its bookings
+      const createdTrips = [];
+      const allSavedBookings = [];
+      
+      for (const cityInfo of citiesInfo) {
+        try {
+          console.log(`\n🏙️ Processing city: ${cityInfo.name}, ${cityInfo.country}`);
+          
+          // Find or create city in database (with Unsplash image)
+          const city = await findOrCreateCity(cityInfo);
+          
+          // Filter bookings for this city
+          const cityBookings = parsedBookings.filter(booking => {
+            // Check if booking is associated with this city
+            if (booking.type === 'flight') {
+              const toAirport = booking.location.match(/→\s*([A-Z]{3})/)?.[1];
+              return toAirport && cityInfo.airportCode === toAirport;
+            } else if (booking.type === 'hotel') {
+              return booking.location.toLowerCase().includes(cityInfo.name.toLowerCase());
+            }
+            return false;
+          });
+          
+          console.log(`📦 Found ${cityBookings.length} bookings for ${cityInfo.name}`);
+          
+          if (cityBookings.length === 0) {
+            console.log(`⏭️ Skipping ${cityInfo.name} - no bookings`);
+            continue;
+          }
+          
+          // Calculate date range for this city
+          const dates = cityBookings.map(b => new Date(b.startDate));
+          const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
+          const maxDates = cityBookings.map(b => new Date(b.endDate || b.startDate));
+          const maxDate = new Date(Math.max(...maxDates.map(d => d.getTime())));
+          
+          // Create trip for this city
+          const trip = await storage.createTrip({
+            userId,
+            name: `${cityInfo.name} Trip`,
+            description: `Trip to ${cityInfo.name}, ${cityInfo.country}`,
+            cityId: city.id,
+            cityName: cityInfo.name,
+            startDate: minDate.toISOString().split('T')[0],
+            endDate: maxDate.toISOString().split('T')[0],
+            imageUrl: city.imageUrl, // Use city's Unsplash image
+          });
+          
+          console.log(`✅ Created trip: ${trip.name} (ID: ${trip.id})`);
+          createdTrips.push(trip);
+          
+          // Save bookings for this city
+          for (const booking of cityBookings) {
+            try {
+              const savedBooking = await storage.createTravelBooking({
+                ...booking,
+                userId,
+                tripId: trip.id
+              });
+              allSavedBookings.push(savedBooking);
+              console.log(`  ✓ Saved: ${booking.type} - ${booking.title}`);
+            } catch (error) {
+              console.error(`  ✗ Error saving booking ${booking.title}:`, error);
+            }
+          }
         } catch (error) {
-          console.error(`Error saving booking ${booking.title}:`, error);
+          console.error(`Error processing city ${cityInfo.name}:`, error);
         }
       }
 
-      console.log(`Successfully imported ${savedBookings.length} bookings`);
+      console.log(`\n🎉 Import complete: ${createdTrips.length} trips, ${allSavedBookings.length} bookings`);
+      
       res.json({
-        bookings: savedBookings,
-        count: savedBookings.length,
-        tripName: tripName || 'Imported Trip'
+        trips: createdTrips,
+        bookings: allSavedBookings,
+        count: allSavedBookings.length,
+        tripsCount: createdTrips.length,
+        message: `Successfully created ${createdTrips.length} city trips with ${allSavedBookings.length} bookings`
       });
     } catch (error) {
       console.error("Error importing bookings:", error);
