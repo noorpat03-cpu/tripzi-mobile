@@ -761,7 +761,7 @@ export default function ItineraryPage() {
             <h1 className="text-2xl sm:text-3xl font-bold">My Trips</h1>
             <p className="text-muted-foreground text-sm sm:text-base">Manage your travel bookings and itineraries</p>
           </div>
-        <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <Button variant="outline" className="gap-2 text-xs sm:text-sm" onClick={() => {
             // Generate a public share URL with user's trip data
             const shareUrl = `${window.location.origin}/shared-itinerary?user=${user?.uid}&trips=public`;
@@ -823,39 +823,9 @@ export default function ItineraryPage() {
         </div>
       </div>
 
-      {/* View Toggle */}
-      <Tabs value={selectedView} onValueChange={setSelectedView} className="mb-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="timeline">Timeline</TabsTrigger>
-          <TabsTrigger value="trips">Trips</TabsTrigger>
-          <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-          <TabsTrigger value="past">Past</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="timeline" className="space-y-4">
-          {sortedBookings.length === 0 ? (
-            <Card className="p-8 text-center">
-              <h3 className="text-lg font-medium mb-2">No bookings yet</h3>
-              <p className="text-muted-foreground mb-4">Start by adding a booking or importing your travel plans</p>
-              <div className="flex gap-3 justify-center">
-                <Button onClick={() => setShowAddDialog(true)}>Add Booking</Button>
-                <Button variant="outline" onClick={() => setShowImportDialog(true)}>Import Bookings</Button>
-              </div>
-            </Card>
-          ) : (
-            sortedBookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-                onEdit={handleEditBooking}
-                onDelete={handleDeleteBooking}
-              />
-            ))
-          )}
-        </TabsContent>
-
-        <TabsContent value="trips">
-          {journeys.length === 0 && standaloneTrips.length === 0 ? (
+      {/* Upcoming Trips Section */}
+      <div className="space-y-6">
+        {upcomingJourneys.length === 0 && upcomingTrips.length === 0 ? (
             <Card className="p-8 text-center">
               <h3 className="text-lg font-medium mb-2">No trips yet</h3>
               <p className="text-muted-foreground mb-4">Create your first trip to start planning your journey</p>
@@ -868,15 +838,15 @@ export default function ItineraryPage() {
             </Card>
           ) : (
             <div className="space-y-6">
-              {/* Journey Parent Cards */}
-              {journeys.map((journeyData: any) => (
+              {/* Upcoming Journey Parent Cards */}
+              {upcomingJourneys.map((journeyData: any) => (
                 <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
               ))}
               
-              {/* Standalone Trips (not part of any journey) - backward compatibility */}
-              {standaloneTrips.length > 0 && (
+              {/* Upcoming Standalone Trips */}
+              {upcomingTrips.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                  {standaloneTrips.map((trip: any) => {
+                  {upcomingTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
                 const today = new Date();
@@ -984,30 +954,29 @@ export default function ItineraryPage() {
               )}
             </div>
           )}
-        </TabsContent>
+        </div>
 
-        <TabsContent value="upcoming" className="space-y-4">
-          {upcomingJourneys.length === 0 && upcomingTrips.length === 0 ? (
-            <Card className="p-8 text-center">
-              <h3 className="text-lg font-medium mb-2">No upcoming trips</h3>
-              <p className="text-muted-foreground">Your future trips will appear here</p>
-            </Card>
-          ) : (
+        {/* Past Trips Section */}
+        {(pastJourneys.length > 0 || pastTrips.length > 0) && (
+          <div className="mt-12">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold">Past Trips</h2>
+            </div>
             <div className="space-y-6">
-              {/* Upcoming Journey Parent Cards */}
-              {upcomingJourneys.map((journeyData: any) => (
+              {/* Past Journey Parent Cards */}
+              {pastJourneys.map((journeyData: any) => (
                 <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
               ))}
               
-              {/* Upcoming Standalone Trips */}
-              {upcomingTrips.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                  {upcomingTrips.map((trip: any) => {
+              {/* Past Standalone Trips */}
+              {pastTrips.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {pastTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
-                const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
                 
-                const dateLabel = daysUntil === 1 ? 'Tomorrow' : daysUntil === 0 ? 'Today' : `in ${daysUntil} days`;
+                const dateLabel = daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`;
 
                 const formatDate = (date: Date) => {
                   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -1049,7 +1018,7 @@ export default function ItineraryPage() {
                             )}
                           </div>
 
-                          <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm bg-blue-500/90 text-white" data-testid={`badge-upcoming-trip-status-${trip.id}`}>
+                          <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm bg-gray-500/90 text-white" data-testid={`badge-past-trip-status-${trip.id}`}>
                             {dateLabel}
                           </div>
                         </div>
@@ -1082,115 +1051,6 @@ export default function ItineraryPage() {
                           deleteTripMutation.mutate(trip.id);
                         }
                       }}
-                      data-testid={`button-delete-upcoming-trip-${trip.id}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                );
-              })}
-                </div>
-              )}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="past" className="space-y-4">
-          {pastJourneys.length === 0 && pastTrips.length === 0 ? (
-            <Card className="p-8 text-center">
-              <h3 className="text-lg font-medium mb-2">No past trips</h3>
-              <p className="text-muted-foreground">Your travel history will appear here</p>
-            </Card>
-          ) : (
-            <div className="space-y-6">
-              {/* Past Journey Parent Cards */}
-              {pastJourneys.map((journeyData: any) => (
-                <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
-              ))}
-              
-              {/* Past Standalone Trips */}
-              {pastTrips.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                  {pastTrips.map((trip: any) => {
-                const tripStart = new Date(trip.startDate);
-                const tripEnd = new Date(trip.endDate);
-                const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
-                
-                const dateLabel = daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`;
-
-                const formatDate = (date: Date) => {
-                  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                };
-
-                return (
-                  <div key={trip.id} className="relative group">
-                    <Link href={`/trips/${trip.id}`} data-testid={`link-past-trip-${trip.id}`}>
-                      <Card 
-                        className="overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
-                        data-testid={`card-past-trip-${trip.id}`}
-                      >
-                        <div className="relative h-48 overflow-hidden">
-                          {trip.imageUrl ? (
-                            <>
-                              <img 
-                                src={trip.imageUrl} 
-                                alt={trip.name}
-                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                            </>
-                          ) : (
-                            <>
-                              <div className="w-full h-full bg-gradient-to-br from-sky-400 to-blue-600" />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                            </>
-                          )}
-                          
-                          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                            <h3 className="text-xl font-bold mb-1" data-testid={`text-past-trip-name-${trip.id}`}>
-                              {trip.name}
-                            </h3>
-                            {trip.cityName && (
-                              <div className="flex items-center gap-1 text-sm opacity-90">
-                                <MapPin className="h-3 w-3" />
-                                <span data-testid={`text-past-trip-city-${trip.id}`}>{trip.cityName}</span>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm bg-gray-500/90 text-white" data-testid={`badge-past-trip-status-${trip.id}`}>
-                            {dateLabel}
-                          </div>
-                        </div>
-
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            <span data-testid={`text-past-trip-dates-${trip.id}`}>
-                              {formatDate(tripStart)} - {formatDate(tripEnd)}
-                            </span>
-                          </div>
-                        </div>
-                        {trip.imageAuthor && (
-                          <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-past-photographer-${trip.id}`}>
-                            Photo by {trip.imageAuthor}
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </Link>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (confirm(`Are you sure you want to delete "${trip.name}"?`)) {
-                          deleteTripMutation.mutate(trip.id);
-                        }
-                      }}
                       data-testid={`button-delete-past-trip-${trip.id}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -1201,9 +1061,9 @@ export default function ItineraryPage() {
                 </div>
               )}
             </div>
-          )}
-        </TabsContent>
-      </Tabs>
+          </div>
+        )}
+      </div>
     </div>
     </>
   );
