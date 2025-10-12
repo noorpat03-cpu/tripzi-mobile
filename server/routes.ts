@@ -3519,6 +3519,26 @@ The Tripzi Team
     }
   });
 
+  // Test endpoint for TripIt parsing
+  app.post("/api/test/tripit-parse", async (req, res) => {
+    try {
+      const { content } = req.body;
+      const parsedBookings = BookingParser.parseContent(content, 'tripit');
+      
+      res.json({
+        bookingsCount: parsedBookings.length,
+        bookings: parsedBookings,
+        cities: [...new Set(parsedBookings.map(b => {
+          // Extract city from location
+          const match = b.location.match(/([A-Z]{3})/g);
+          return match ? match.join(', ') : b.location;
+        }))]
+      });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   // Debug endpoint to show OAuth configuration
   app.get("/api/gmail/oauth/debug", async (req, res) => {
     res.send(`
