@@ -3382,6 +3382,117 @@ The Tripzi Team
     }
   });
 
+  // Journey API endpoints - Parent trips with nested city segments
+  app.get("/api/journeys", async (req, res) => {
+    try {
+      const userId = "anonymous";
+      const journeysWithSegments = await storage.getJourneysByUserWithSegments(userId);
+      res.json(journeysWithSegments);
+    } catch (error) {
+      console.error("Error fetching journeys:", error);
+      res.status(500).json({ message: "Failed to fetch journeys" });
+    }
+  });
+
+  app.get("/api/journeys/:id", async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const journeyData = await storage.getJourneyWithSegments(journeyId);
+      
+      if (!journeyData) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      res.json(journeyData);
+    } catch (error) {
+      console.error("Error fetching journey:", error);
+      res.status(500).json({ message: "Failed to fetch journey" });
+    }
+  });
+
+  app.post("/api/journeys", async (req, res) => {
+    try {
+      const userId = "anonymous";
+      const { insertTripJourneySchema } = await import("@shared/schema");
+      
+      // Validate and ensure userId is from session
+      const validationResult = insertTripJourneySchema.safeParse({
+        ...req.body,
+        userId // Override any userId from request body
+      });
+      
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid journey data", 
+          errors: validationResult.error.errors 
+        });
+      }
+      
+      const journey = await storage.createJourney(validationResult.data);
+      res.json(journey);
+    } catch (error) {
+      console.error("Error creating journey:", error);
+      res.status(500).json({ message: "Failed to create journey" });
+    }
+  });
+
+  app.patch("/api/journeys/:id", async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const { insertTripJourneySchema } = await import("@shared/schema");
+      
+      // Validate update data (partial schema, exclude userId modification)
+      const updateSchema = insertTripJourneySchema.partial().omit({ userId: true });
+      const validationResult = updateSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid journey update data", 
+          errors: validationResult.error.errors 
+        });
+      }
+      
+      const journey = await storage.updateJourney(journeyId, validationResult.data);
+      
+      if (!journey) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      res.json(journey);
+    } catch (error) {
+      console.error("Error updating journey:", error);
+      res.status(500).json({ message: "Failed to update journey" });
+    }
+  });
+
+  app.delete("/api/journeys/:id", async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const deleted = await storage.deleteJourney(journeyId);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting journey:", error);
+      res.status(500).json({ message: "Failed to delete journey" });
+    }
+  });
+
+  app.post("/api/journeys/:id/assign-trip", async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const { tripId } = req.body;
+      const trip = await storage.assignTripToJourney(tripId, journeyId);
+      res.json(trip);
+    } catch (error) {
+      console.error("Error assigning trip to journey:", error);
+      res.status(500).json({ message: "Failed to assign trip" });
+    }
+  });
+
   // Trip management routes
   app.get("/api/trips", async (req, res) => {
     try {

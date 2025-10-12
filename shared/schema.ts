@@ -184,16 +184,34 @@ export const imageAssets = pgTable("image_assets", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Trip Journeys - Parent container for multi-city trips
+export const tripJourneys = pgTable("trip_journeys", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().default("anonymous"),
+  name: text("name").notNull(), // e.g., "Turkey & Egypt Adventure"
+  description: text("description"),
+  startDate: text("start_date"), // Journey-wide start date
+  endDate: text("end_date"), // Journey-wide end date
+  heroImageUrl: text("hero_image_url"), // Overall journey GIF/image
+  heroImageAuthor: text("hero_image_author"), // Photo credit
+  isShared: boolean("is_shared").notNull().default(false), // Sharing enabled
+  shareableSegments: jsonb("shareable_segments").$type<number[]>().notNull().default([]), // Trip IDs that can be shared
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Trips - Now represents city segments within a journey
 export const trips = pgTable("trips", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().default("anonymous"),
+  journeyId: integer("journey_id").references(() => tripJourneys.id, { onDelete: 'set null' }), // Link to parent journey (nullable for backward compatibility)
   name: text("name").notNull(),
   description: text("description"),
   cityId: integer("city_id").references(() => cities.id),
   cityName: text("city_name"), // Store city name for display
   startDate: text("start_date"),
   endDate: text("end_date"),
-  imageUrl: text("image_url"), // Beautiful background image (Unsplash)
+  imageUrl: text("image_url"), // City-specific GIF/image
   imageAuthor: text("image_author"), // Photo credit
   aiGenerated: boolean("ai_generated").notNull().default(false), // AI vs manual planning
   destinations: jsonb("destinations").$type<string[]>().notNull().default([]),
@@ -515,6 +533,7 @@ export const insertTravelMemorySchema = createInsertSchema(travelMemories).omit(
 export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit({ id: true, createdAt: true });
 export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
 export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertTripJourneySchema = createInsertSchema(tripJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: true, createdAt: true, invitedAt: true });
 export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
@@ -542,6 +561,7 @@ export type MemoryComment = typeof memoryComments.$inferSelect;
 export type MemoryLike = typeof memoryLikes.$inferSelect;
 export type ImageAsset = typeof imageAssets.$inferSelect;
 export type TravelBooking = typeof travelBookings.$inferSelect;
+export type TripJourney = typeof tripJourneys.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripGuest = typeof tripGuests.$inferSelect;
 export type FlightTracking = typeof flightTracking.$inferSelect;
@@ -562,6 +582,7 @@ export type InsertTravelMemory = z.infer<typeof insertTravelMemorySchema>;
 export type InsertMemoryComment = z.infer<typeof insertMemoryCommentSchema>;
 export type InsertMemoryLike = z.infer<typeof insertMemoryLikeSchema>;
 export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
+export type InsertTripJourney = z.infer<typeof insertTripJourneySchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
 export type InsertTripGuest = z.infer<typeof insertTripGuestSchema>;
 export type InsertFlightTracking = z.infer<typeof insertFlightTrackingSchema>;

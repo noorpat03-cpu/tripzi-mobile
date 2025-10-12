@@ -4,6 +4,7 @@ import {
   restaurants,
   userPreferences,
   itineraries,
+  tripJourneys,
   trips,
   tripGuests,
   currencyRates,
@@ -36,6 +37,8 @@ import {
   type InsertMemoryLike,
   type InsertTravelBooking,
   type TravelBooking,
+  type InsertTripJourney,
+  type TripJourney,
   type InsertTrip,
   type Trip,
   type TripGuest,
@@ -145,9 +148,21 @@ export interface IStorage {
   getMemoryLikes(memoryId: number): Promise<MemoryLike[]>;
   toggleMemoryLike(memoryId: number, userId: string): Promise<boolean>;
 
-  // Trips
+  // Trip Journeys (Parent trips with nested city segments)
+  getJourneysByUser(userId: string): Promise<TripJourney[]>;
+  getJourneyById(id: number): Promise<TripJourney | undefined>;
+  getJourneyWithSegments(id: number): Promise<{ journey: TripJourney, segments: (Trip & { bookings: TravelBooking[] })[] } | undefined>;
+  getJourneysByUserWithSegments(userId: string): Promise<{ journey: TripJourney, segments: (Trip & { bookings: TravelBooking[] })[] }[]>;
+  createJourney(journey: InsertTripJourney): Promise<TripJourney>;
+  updateJourney(id: number, journey: Partial<InsertTripJourney>): Promise<TripJourney | undefined>;
+  deleteJourney(id: number): Promise<boolean>;
+  assignTripToJourney(tripId: number, journeyId: number): Promise<Trip | undefined>;
+  removeTripFromJourney(tripId: number): Promise<Trip | undefined>;
+
+  // Trips (now represents city segments within a journey)
   getTripsByUser(userId: string): Promise<Trip[]>;
   getTripById(id: number): Promise<Trip | undefined>;
+  getTripsByJourney(journeyId: number): Promise<Trip[]>;
   createTrip(trip: InsertTrip): Promise<Trip>;
   updateTrip(id: number, trip: Partial<InsertTrip>): Promise<Trip | undefined>;
   deleteTrip(id: number): Promise<boolean>;
@@ -1037,6 +1052,100 @@ export class DatabaseStorage implements IStorage {
   async deleteTravelBooking(id: number): Promise<boolean> {
     const result = await db.delete(travelBookings).where(eq(travelBookings.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Journey Management
+  async getJourneysByUser(userId: string): Promise<TripJourney[]> {
+    return await db.select().from(tripJourneys).where(eq(tripJourneys.userId, userId));
+  }
+
+  async getJourneyById(id: number): Promise<TripJourney | undefined> {
+    const [journey] = await db.select().from(tripJourneys).where(eq(tripJourneys.id, id));
+    return journey;
+  }
+
+  async getJourneyWithSegments(id: number): Promise<{ journey: TripJourney, segments: (Trip & { bookings: TravelBooking[] })[] } | undefined> {
+    const journey = await this.getJourneyById(id);
+    if (!journey) return undefined;
+
+    const segments = await db.select().from(trips).where(eq(trips.journeyId, id));
+    
+    if (segments.length === 0) {
+      return { journey, segments: [] };
+    }
+    
+    // Batch load all bookings for all segments in one query
+    const tripIds = segments.map(s => s.id);
+    const allBookings = await db.select().from(travelBookings).where(inArray(travelBookings.tripId, tripIds));
+    
+    // Group bookings by tripId
+    const bookingsByTrip: Record<number, TravelBooking[]> = {};
+    allBookings.forEach(booking => {
+      if (!bookingsByTrip[booking.tripId!]) {
+        bookingsByTrip[booking.tripId!] = [];
+      }
+      bookingsByTrip[booking.tripId!].push(booking);
+    });
+    
+    // Attach bookings to segments
+    const segmentsWithBookings = segments.map(segment => ({
+      ...segment,
+      bookings: bookingsByTrip[segment.id] || []
+    }));
+
+    return { journey, segments: segmentsWithBookings };
+  }
+
+  async getJourneysByUserWithSegments(userId: string): Promise<{ journey: TripJourney, segments: (Trip & { bookings: TravelBooking[] })[] }[]> {
+    const journeys = await this.getJourneysByUser(userId);
+    
+    return await Promise.all(
+      journeys.map(async (journey) => {
+        const data = await this.getJourneyWithSegments(journey.id);
+        return data || { journey, segments: [] };
+      })
+    );
+  }
+
+  async createJourney(journey: InsertTripJourney): Promise<TripJourney> {
+    const [newJourney] = await db.insert(tripJourneys).values(journey).returning();
+    return newJourney;
+  }
+
+  async updateJourney(id: number, journey: Partial<InsertTripJourney>): Promise<TripJourney | undefined> {
+    const [updatedJourney] = await db
+      .update(tripJourneys)
+      .set({ ...journey, updatedAt: new Date() })
+      .where(eq(tripJourneys.id, id))
+      .returning();
+    return updatedJourney;
+  }
+
+  async deleteJourney(id: number): Promise<boolean> {
+    const result = await db.delete(tripJourneys).where(eq(tripJourneys.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async assignTripToJourney(tripId: number, journeyId: number): Promise<Trip | undefined> {
+    const [updatedTrip] = await db
+      .update(trips)
+      .set({ journeyId, updatedAt: new Date() })
+      .where(eq(trips.id, tripId))
+      .returning();
+    return updatedTrip;
+  }
+
+  async removeTripFromJourney(tripId: number): Promise<Trip | undefined> {
+    const [updatedTrip] = await db
+      .update(trips)
+      .set({ journeyId: null, updatedAt: new Date() })
+      .where(eq(trips.id, tripId))
+      .returning();
+    return updatedTrip;
+  }
+
+  async getTripsByJourney(journeyId: number): Promise<Trip[]> {
+    return await db.select().from(trips).where(eq(trips.journeyId, journeyId));
   }
 
   // Trip Management
