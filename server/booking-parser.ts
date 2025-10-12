@@ -447,20 +447,33 @@ export class BookingParser {
 
   private static extractHotelsFromTripIt(lines: string[]): ParsedBooking[] {
     const hotels: ParsedBooking[] = [];
+    const checkOuts = new Map<string, string>(); // hotelName -> checkout date
     
     console.log(`[Hotel Parser] Processing ${lines.length} lines for hotels`);
-    console.log('[Hotel Parser] Lines:', lines.join(' | '));
     
-    // Look for hotel check-in patterns
+    // First pass: collect check-out dates
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
+      const checkOutMatch = line.match(/Check Out\s+(.+)/i);
       
-      // Debug: Log lines being checked
-      if (line.toLowerCase().includes('check')) {
-        console.log(`[Hotel Parser] Found 'check' in line: "${line}"`);
+      if (checkOutMatch) {
+        const hotelName = checkOutMatch[1];
+        
+        // Look for date in previous lines
+        for (let j = Math.max(0, i - 3); j < i; j++) {
+          const dateInfo = this.extractDateInfo(j > 0 ? lines[j-1] : '', lines[j], j < lines.length - 1 ? lines[j+1] : '');
+          if (dateInfo.date) {
+            checkOuts.set(hotelName, dateInfo.date);
+            console.log(`[Hotel Parser] Found check-out: ${hotelName} on ${dateInfo.date}`);
+            break;
+          }
+        }
       }
-      
-      // Match "Check In <Hotel Name>" pattern
+    }
+    
+    // Second pass: extract check-in hotels
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       const checkInMatch = line.match(/Check In\s+(.+)/i);
       
       if (checkInMatch) {
@@ -468,18 +481,12 @@ export class BookingParser {
         const hotelName = checkInMatch[1];
         let confirmation = '';
         let address = '';
-        let checkIn = '';
-        let details = '';
-        
-        // Look for confirmation number and details nearby
         let hotelDate = '';
         let checkInTime = '';
         
         // Check previous lines for date/time
         for (let j = Math.max(0, i - 3); j < i; j++) {
           const checkLine = lines[j];
-          
-          // Enhanced date/time extraction
           const dateInfo = this.extractDateInfo(j > 0 ? lines[j-1] : '', checkLine, j < lines.length - 1 ? lines[j+1] : '');
           if (dateInfo.date && !hotelDate) {
             hotelDate = dateInfo.date;
@@ -490,11 +497,11 @@ export class BookingParser {
         }
         
         // Look ahead for address and details
-        for (let j = i + 1; j <= Math.min(lines.length - 1, i + 3); j++) {
+        for (let j = i + 1; j <= Math.min(lines.length - 1, i + 5); j++) {
           const checkLine = lines[j];
           
           // Stop if we hit another booking type
-          if (checkLine.match(/→/) || checkLine.match(/Check In/i)) {
+          if (checkLine.match(/→/) || checkLine.match(/Check (In|Out)/i)) {
             break;
           }
           
@@ -505,43 +512,74 @@ export class BookingParser {
           }
           
           // Capture address (any line that looks like a location)
-          // Skip lines that are dates (e.g., "Mon, Dec 29" or "Thu, Jan 15")
           const isDate = checkLine.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*\w+\s+\d+/i);
-          if (!address && !isDate && checkLine.match(/[,]|Terminal|Airport|Street|Mahallesi|Road|Avenue/i)) {
-            address = checkLine;
-          }
+          const hasLocationKeyword = checkLine.match(/[,]|Terminal|Airport|Street|Mahallesi|Road|Avenue|Place|Avenida|Av\.|Cd\.|Corniche|شارع/i);
+          const isBookingSource = checkLine.match(/^(Expedia|Booking\.com|Hotels\.com|Airbnb|Total Points)/i);
           
-          // Additional details
-          if (checkLine.includes('Floor') || checkLine.includes('rules') || checkLine.includes('guests')) {
-            details = checkLine;
+          if (!address && !isDate && !isBookingSource && (hasLocationKeyword || checkLine.includes(hotelName))) {
+            // If this line doesn't have proper location info, extract city from hotel name
+            if (!hasLocationKeyword) {
+              address = this.extractCityFromHotelName(hotelName);
+            } else {
+              address = checkLine;
+            }
           }
         }
         
-        checkIn = checkInTime;
+        // Get check-out date or default to next day
+        const checkOutDate = checkOuts.get(hotelName);
+        const endDate = checkOutDate || (hotelDate ? BookingParser.generateNextDay(hotelDate) : this.generateFallbackDate(2));
         
         const hotel: ParsedBooking = {
           type: 'hotel',
           title: hotelName,
           confirmationNumber: confirmation || this.generateFallbackConfirmation(),
           startDate: hotelDate || this.generateFallbackDate(1),
-          endDate: hotelDate ? BookingParser.generateNextDay(hotelDate) : this.generateFallbackDate(2),
-          startTime: checkIn || '3:00 PM',
+          endDate: endDate,
+          startTime: checkInTime || '3:00 PM',
           location: address || hotelName,
-          notes: details || 'Imported from TripIt',
+          notes: 'Imported from TripIt',
           details: {
-            address: address,
-            checkInTime: checkIn || '3:00 PM',
+            address: address || hotelName,
+            checkInTime: checkInTime || '3:00 PM',
             propertyType: hotelName.toLowerCase().includes('airbnb') ? 'Airbnb' : 'Hotel'
           },
           status: 'confirmed'
         };
         
         hotels.push(hotel);
-        console.log(`Created hotel: ${hotel.title} at ${address || hotelName}`);
+        console.log(`Created hotel: ${hotel.title} (${hotel.startDate} to ${endDate}) at ${address || hotelName}`);
       }
     }
     
     return hotels;
+  }
+  
+  private static extractCityFromHotelName(hotelName: string): string {
+    // Extract city from hotel names like "Hilton Garden Inn Tanger City Center"
+    const cityPatterns = [
+      /Tanger|Tangier/i,
+      /Madrid/i,
+      /Sevilla|Seville/i,
+      /Istanbul/i,
+      /Cairo/i,
+      /Paris/i,
+      /London/i,
+      /Barcelona/i,
+      /Rome/i,
+      /Dubai/i,
+      /Tokyo/i,
+      /New York/i
+    ];
+    
+    for (const pattern of cityPatterns) {
+      const match = hotelName.match(pattern);
+      if (match) {
+        return match[0];
+      }
+    }
+    
+    return hotelName; // Fallback to hotel name if no city found
   }
 
   private static matchesPattern(text: string, patterns: RegExp[]): boolean {

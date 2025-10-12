@@ -38,7 +38,7 @@ const COUNTRY_TO_CODE: Record<string, string> = {
 };
 
 // Extract city from location text using intelligent address normalization
-function extractCityFromLocation(location: string, nearbyAirport?: string): CityInfo | null {
+export function extractCityFromLocation(location: string, nearbyAirport?: string): CityInfo | null {
   if (!location || location.trim().length === 0) {
     return null;
   }
