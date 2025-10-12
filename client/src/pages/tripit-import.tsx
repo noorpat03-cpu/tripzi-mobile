@@ -42,51 +42,76 @@ export default function TripItImportPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.name.endsWith('.ics')) {
+    const allowedExtensions = ['.ics', '.pdf', '.txt'];
+    const hasValidExtension = allowedExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+    
+    if (!hasValidExtension) {
       toast({
         title: "Invalid file",
-        description: "Please upload an iCalendar (.ics) file",
+        description: "Please upload a .ics, .pdf, or .txt file",
         variant: "destructive"
       });
       return;
     }
 
     setFileName(file.name);
-    const reader = new FileReader();
+    setIsLoading(true);
     
-    reader.onload = async (event) => {
-      const content = event.target?.result as string;
+    try {
+      let content: string;
+      
+      // For PDF files, use the text extraction endpoint
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const extractResponse = await fetch('/api/bookings/extract-text', {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!extractResponse.ok) {
+          throw new Error('Failed to extract text from PDF');
+        }
+        
+        const extractResult = await extractResponse.json();
+        content = extractResult.text;
+      } else {
+        // For .ics and .txt files, read as text directly
+        content = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (event) => resolve(event.target?.result as string);
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsText(file);
+        });
+      }
+      
       setFileContent(content);
       
       // Preview the import
-      setIsLoading(true);
-      try {
-        const response = await apiRequest("POST", "/api/tripit/import/preview", {
-          fileContent: content
-        });
-        const result = await response.json() as ImportPreview;
-        
-        setPreview(result);
-        
-        if (result.errors && result.errors.length > 0) {
-          toast({
-            title: "Preview warning",
-            description: `Some items couldn't be parsed: ${result.errors.length} errors`,
-            variant: "destructive"
-          });
-        }
-      } catch (error) {
+      const response = await apiRequest("POST", "/api/tripit/import/preview", {
+        fileContent: content
+      });
+      const result = await response.json() as ImportPreview;
+      
+      setPreview(result);
+      
+      if (result.errors && result.errors.length > 0) {
         toast({
-          title: "Preview failed",
-          description: error instanceof Error ? error.message : "Failed to preview import",
+          title: "Preview warning",
+          description: `Some items couldn't be parsed: ${result.errors.length} errors`,
           variant: "destructive"
         });
-      } finally {
-        setIsLoading(false);
       }
-    };
-    
-    reader.readAsText(file);
+    } catch (error) {
+      toast({
+        title: "Processing failed",
+        description: error instanceof Error ? error.message : "Failed to process file",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleImport = async () => {
@@ -149,7 +174,7 @@ export default function TripItImportPage() {
             Import from TripIt
           </h1>
           <p className="text-muted-foreground">
-            Upload your TripIt iCalendar (.ics) export to import all your trips
+            Upload your TripIt data (.ics, .pdf, or .txt) to import all your trips
           </p>
         </div>
 
@@ -167,12 +192,12 @@ export default function TripItImportPage() {
             </div>
 
             <div>
-              <h2 className="text-xl font-semibold mb-4">Step 2: Upload iCalendar File</h2>
+              <h2 className="text-xl font-semibold mb-4">Step 2: Upload Your Trip Data</h2>
               <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-8 text-center">
                 <Upload className="h-12 w-12 mx-auto mb-4 text-gray-400" />
                 <Input
                   type="file"
-                  accept=".ics"
+                  accept=".ics,.pdf,.txt"
                   onChange={handleFileChange}
                   className="max-w-md mx-auto"
                   data-testid="input-tripit-file"
