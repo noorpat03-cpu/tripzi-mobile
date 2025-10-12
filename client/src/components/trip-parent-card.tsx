@@ -31,7 +31,7 @@ interface CityGroup {
 }
 
 export function TripParentCard({ tripId, tripName, startDate, endDate, bookings }: TripParentCardProps) {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   
   // Group bookings by city and dates
   const groupBookingsByCity = (): CityGroup[] => {
@@ -78,10 +78,10 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
   
   return (
     <div className="space-y-4">
-      {/* Parent Trip Card */}
-      <Card className="border-2 border-sky-300 dark:border-sky-700 overflow-hidden shadow-lg">
+      {/* Parent Trip Card - Prominent Summary */}
+      <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-xl bg-gradient-to-br from-white to-sky-50 dark:from-slate-800 dark:to-slate-900">
         {/* Trip Header Gradient */}
-        <div className="h-2 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600" />
+        <div className="h-3 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600" />
         
         <CardHeader>
           <div className="flex items-start justify-between">
@@ -142,8 +142,11 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
               variant="ghost"
               size="sm"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="ml-4"
+              className="ml-4 flex items-center gap-2"
             >
+              <span className="text-sm text-gray-600 dark:text-gray-300">
+                {isExpanded ? 'Hide Details' : 'View Details'}
+              </span>
               {isExpanded ? (
                 <ChevronUp className="h-5 w-5" />
               ) : (
