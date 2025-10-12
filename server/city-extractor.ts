@@ -169,7 +169,10 @@ function extractCityFromLocation(location: string): CityInfo | null {
     }
     
     // Get the city name (or fall back to first valid segment)
-    const cityName = cityIndex >= 0 ? parts[cityIndex] : parts[0];
+    let cityName = cityIndex >= 0 ? parts[cityIndex] : parts[0];
+    
+    // Strip leading ZIP codes from city names (e.g., "34000 Arnavutköy/İstanbul" → "Arnavutköy/İstanbul")
+    cityName = cityName.replace(/^\d{4,6}\s+/, '');
     
     // Extract country info from last segment
     const country = countryInfo ? countryInfo.country : lastPart;
@@ -193,6 +196,9 @@ function extractCityFromLocation(location: string): CityInfo | null {
         cityName = cityMatch[1];
       }
     }
+    
+    // Strip leading ZIP codes from city names
+    cityName = cityName.replace(/^\d{4,6}\s+/, '');
     
     // Check if cityName is a hyphenated region (like "Dubrovnik-Neretva")
     // If so, return null - can't reliably extract city

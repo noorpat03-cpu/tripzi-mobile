@@ -505,7 +505,9 @@ export class BookingParser {
           }
           
           // Capture address (any line that looks like a location)
-          if (!address && checkLine.match(/[,]|Terminal|Airport|Street|Mahallesi|Road|Avenue/i)) {
+          // Skip lines that are dates (e.g., "Mon, Dec 29" or "Thu, Jan 15")
+          const isDate = checkLine.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*\w+\s+\d+/i);
+          if (!address && !isDate && checkLine.match(/[,]|Terminal|Airport|Street|Mahallesi|Road|Avenue/i)) {
             address = checkLine;
           }
           
