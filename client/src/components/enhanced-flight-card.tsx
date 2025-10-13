@@ -146,10 +146,17 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const searchFlightsMutation = useMutation({
     mutationFn: async (searchData: any) => {
+      console.log("🔍 Flight search request:", searchData);
       return await apiRequest('POST', '/api/flights/search', searchData);
     },
     onSuccess: (data) => {
+      console.log("✅ Flight search response:", data);
+      console.log("✈️ Flights received:", data.flights?.length || 0);
       setSearchResults(data.flights || []);
+      console.log("📊 Search results state updated");
+    },
+    onError: (error) => {
+      console.error("❌ Flight search error:", error);
     },
   });
 
