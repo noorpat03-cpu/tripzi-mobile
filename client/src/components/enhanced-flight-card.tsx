@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   Plane, 
   Clock, 
@@ -13,8 +14,29 @@ import {
   Save,
   X,
   Luggage,
-  User
+  User,
+  Trash2,
+  Pencil
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
 import { format, parseISO, differenceInMinutes } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -27,6 +49,22 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedConfirmation, setEditedConfirmation] = useState("");
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [editForm, setEditForm] = useState({
+    confirmationNumber: "",
+    airline: "",
+    flightNumber: "",
+    departureAirport: "",
+    arrivalAirport: "",
+    departureTime: "",
+    arrivalTime: "",
+    baggage: "",
+    class: "",
+    gate: "",
+    terminal: "",
+    notes: "",
+  });
 
   const { data: booking } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
@@ -45,6 +83,56 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       setIsEditing(false);
+    },
+  });
+
+  const updateFlightMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          confirmationNumber: data.confirmationNumber,
+          startTime: data.departureTime,
+          notes: data.notes,
+          details: {
+            airline: data.airline,
+            flightNumber: data.flightNumber,
+            departure: {
+              airport: data.departureAirport,
+              time: data.departureTime,
+            },
+            arrival: {
+              airport: data.arrivalAirport,
+              time: data.arrivalTime,
+            },
+            baggage: data.baggage,
+            class: data.class,
+            gate: data.gate,
+            terminal: data.terminal,
+          },
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      setShowEditDialog(false);
+    },
+  });
+
+  const deleteBookingMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
     },
   });
 
@@ -185,10 +273,46 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </div>
           </div>
 
-          {/* Status Badge */}
-          <Badge className={statusColors[booking.status as keyof typeof statusColors] || statusColors.scheduled}>
-            {booking.status === 'confirmed' ? 'Scheduled' : booking.status}
-          </Badge>
+          {/* Status Badge and Actions */}
+          <div className="flex items-center gap-2">
+            <Badge className={statusColors[booking.status as keyof typeof statusColors] || statusColors.scheduled}>
+              {booking.status === 'confirmed' ? 'Scheduled' : booking.status}
+            </Badge>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setEditForm({
+                  confirmationNumber: booking.confirmationNumber || "",
+                  airline: details.airline || "",
+                  flightNumber: details.flightNumber || "",
+                  departureAirport: departureAirport,
+                  arrivalAirport: arrivalAirport,
+                  departureTime: departureTime,
+                  arrivalTime: arrivalTime,
+                  baggage: details.baggage || "",
+                  class: details.class || "",
+                  gate: details.gate || "",
+                  terminal: details.terminal || "",
+                  notes: booking.notes || "",
+                });
+                setShowEditDialog(true);
+              }}
+              className="h-8 px-2"
+              data-testid={`button-edit-flight-${bookingId}`}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowDeleteDialog(true)}
+              className="h-8 px-2 text-red-600 hover:text-red-700"
+              data-testid={`button-delete-flight-${bookingId}`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </CardHeader>
 
@@ -335,7 +459,208 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </div>
           )}
         </div>
+
+        {/* Notes Section */}
+        {booking.notes && (
+          <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-md">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              <strong>Notes:</strong> {booking.notes}
+            </p>
+          </div>
+        )}
       </CardContent>
+
+      {/* Edit Flight Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Flight Details</DialogTitle>
+            <DialogDescription>
+              Update flight information and add notes
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            {/* Confirmation Number */}
+            <div className="grid gap-2">
+              <Label htmlFor="confirmation">Confirmation Number</Label>
+              <Input
+                id="confirmation"
+                value={editForm.confirmationNumber}
+                onChange={(e) => setEditForm({ ...editForm, confirmationNumber: e.target.value.toUpperCase() })}
+                placeholder="ABC123"
+                data-testid="input-edit-confirmation"
+              />
+            </div>
+
+            {/* Airline and Flight Number */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="airline">Airline</Label>
+                <Input
+                  id="airline"
+                  value={editForm.airline}
+                  onChange={(e) => setEditForm({ ...editForm, airline: e.target.value })}
+                  placeholder="Turkish Airlines"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="flightNumber">Flight Number</Label>
+                <Input
+                  id="flightNumber"
+                  value={editForm.flightNumber}
+                  onChange={(e) => setEditForm({ ...editForm, flightNumber: e.target.value.toUpperCase() })}
+                  placeholder="TK 290"
+                />
+              </div>
+            </div>
+
+            {/* Airports */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="departureAirport">Departure Airport</Label>
+                <Input
+                  id="departureAirport"
+                  value={editForm.departureAirport}
+                  onChange={(e) => setEditForm({ ...editForm, departureAirport: e.target.value.toUpperCase() })}
+                  placeholder="SFO"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="arrivalAirport">Arrival Airport</Label>
+                <Input
+                  id="arrivalAirport"
+                  value={editForm.arrivalAirport}
+                  onChange={(e) => setEditForm({ ...editForm, arrivalAirport: e.target.value.toUpperCase() })}
+                  placeholder="IST"
+                />
+              </div>
+            </div>
+
+            {/* Times */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="departureTime">Departure Time</Label>
+                <Input
+                  id="departureTime"
+                  value={editForm.departureTime}
+                  onChange={(e) => setEditForm({ ...editForm, departureTime: e.target.value })}
+                  placeholder="1:10 PM"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="arrivalTime">Arrival Time</Label>
+                <Input
+                  id="arrivalTime"
+                  value={editForm.arrivalTime}
+                  onChange={(e) => setEditForm({ ...editForm, arrivalTime: e.target.value })}
+                  placeholder="11:10 AM"
+                />
+              </div>
+            </div>
+
+            {/* Baggage and Class */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="baggage">Baggage Allowance</Label>
+                <Input
+                  id="baggage"
+                  value={editForm.baggage}
+                  onChange={(e) => setEditForm({ ...editForm, baggage: e.target.value })}
+                  placeholder="2 pieces x 23 kg"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="class">Class</Label>
+                <Input
+                  id="class"
+                  value={editForm.class}
+                  onChange={(e) => setEditForm({ ...editForm, class: e.target.value })}
+                  placeholder="Economy Class (H)"
+                />
+              </div>
+            </div>
+
+            {/* Gate and Terminal */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="gate">Gate</Label>
+                <Input
+                  id="gate"
+                  value={editForm.gate}
+                  onChange={(e) => setEditForm({ ...editForm, gate: e.target.value.toUpperCase() })}
+                  placeholder="B22"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="terminal">Terminal</Label>
+                <Input
+                  id="terminal"
+                  value={editForm.terminal}
+                  onChange={(e) => setEditForm({ ...editForm, terminal: e.target.value.toUpperCase() })}
+                  placeholder="International"
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div className="grid gap-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                value={editForm.notes}
+                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                placeholder="Add any additional notes about this flight..."
+                rows={3}
+                data-testid="input-edit-notes"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowEditDialog(false)}
+              disabled={updateFlightMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => updateFlightMutation.mutate(editForm)}
+              disabled={updateFlightMutation.isPending}
+              data-testid="button-save-flight"
+            >
+              {updateFlightMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Flight Booking?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this flight ({departureAirport} → {arrivalAirport})? 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteBookingMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteBookingMutation.mutate()}
+              disabled={deleteBookingMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="button-confirm-delete-flight"
+            >
+              {deleteBookingMutation.isPending ? "Deleting..." : "Delete Flight"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
