@@ -69,6 +69,7 @@ Brand Identity:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, dining, activity interests, pace, and planning style.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, and conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser with airline-specific extraction (Turkish Airlines, EgyptAir, Ryanair, United, Emirates) for confirmation codes, flight details, baggage, and class information. Parsers auto-detect email format and extract all booking details including seats, aircraft type, and duration.
+    - **Real-Time Flight Search**: AeroDataBox API integration for searching live flights by route (departure/arrival cities, date, optional airline filter). Auto-fills flight details (flight number, airports, times, aircraft) when user selects from search results. Cost-optimized at 300-600 free calls/month, then $5/month.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
 
@@ -93,6 +94,7 @@ Brand Identity:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network, AviationStack
+- **Real-Time Flight Search**: AeroDataBox API (300-600 free calls/month, $5/month after)
 - **Event Data**: Ticketmaster Discovery API
 - **Web Search**: Brave Search API
 - **Text-to-Speech**: Google Cloud TTS, ElevenLabs
