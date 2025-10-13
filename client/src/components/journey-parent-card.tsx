@@ -60,7 +60,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [expandedSegmentIds, setExpandedSegmentIds] = useState<number[]>([]);
-  const [selectedCityName, setSelectedCityName] = useState<string | null>(null);
+  const [selectedCityNames, setSelectedCityNames] = useState<string[]>([]); // Multi-select support
   const [showFlightsSummary, setShowFlightsSummary] = useState(false);
   const [showHotelsSummary, setShowHotelsSummary] = useState(false);
   const [pendingScrollTarget, setPendingScrollTarget] = useState<{ segmentId: number; cityName: string } | null>(null);
@@ -92,7 +92,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
     },
   });
 
-  // Handler to scroll to and expand/collapse a city card
+  // Handler to scroll to and expand/collapse a city card (multi-select support)
   const handleCityClick = useCallback((cityName: string) => {
     // Find the FIRST segment with this city name (chronologically)
     const targetSegment = segments.find(s => s.cityName === cityName);
@@ -100,17 +100,22 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
     if (!targetSegment) return;
     
     const segmentId = targetSegment.id;
+    const isCurrentlySelected = selectedCityNames.includes(cityName);
     
-    // Toggle selection
-    if (selectedCityName === cityName) {
-      // Clicking again - collapse all segments with this city name
-      setSelectedCityName(null);
+    // Toggle selection (multi-select)
+    if (isCurrentlySelected) {
+      // Clicking again - deselect and collapse segments with this city name
+      setSelectedCityNames(prev => prev.filter(name => name !== cityName));
       const segmentsToCollapse = segments.filter(s => s.cityName === cityName).map(s => s.id);
       setExpandedSegmentIds(prev => prev.filter(id => !segmentsToCollapse.includes(id)));
-      setPendingScrollTarget(null);
+      
+      // Clear pending scroll if it was for this city
+      if (pendingScrollTarget?.cityName === cityName) {
+        setPendingScrollTarget(null);
+      }
     } else {
-      // New selection - expand and scroll
-      setSelectedCityName(cityName);
+      // New selection - add to selected cities and expand
+      setSelectedCityNames(prev => [...prev, cityName]);
       
       // Hide summary views (will trigger re-render)
       const summaryViewActive = showFlightsSummary || showHotelsSummary;
@@ -119,7 +124,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       
       // Expand all segments with this city name
       const segmentsToExpand = segments.filter(s => s.cityName === cityName).map(s => s.id);
-      setExpandedSegmentIds(segmentsToExpand);
+      setExpandedSegmentIds(prev => [...prev, ...segmentsToExpand]);
       
       // Check if refs exist and we can scroll immediately
       const segmentRef = segmentRefs.current[segmentId];
@@ -150,7 +155,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
         }, 100);
       }
     }
-  }, [segments, isExpanded, selectedCityName, showFlightsSummary, showHotelsSummary]);
+  }, [segments, isExpanded, selectedCityNames, showFlightsSummary, showHotelsSummary, pendingScrollTarget]);
 
   // Effect to handle pending scroll after journey expands
   useEffect(() => {
@@ -199,6 +204,35 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const allHotels = allBookings
     .filter(b => b.type === 'hotel')
     .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
+  
+  // Type priority for combined view sorting
+  const getTypePriorityForCombined = (type: string) => {
+    const priorities: Record<string, number> = {
+      flight: 1,
+      hotel: 2,
+      car: 3,
+      transport: 4,
+      activity: 5,
+      restaurant: 6
+    };
+    return priorities[type] || 99;
+  };
+
+  // Get combined flights and hotels chronologically (for when both summaries are active)
+  const allCombinedBookings = allBookings
+    .filter(b => b.type === 'flight' || b.type === 'hotel')
+    .sort((a, b) => {
+      const timeA = getChronologicalTimestamp(a);
+      const timeB = getChronologicalTimestamp(b);
+      
+      // First compare by timestamp
+      if (timeA !== timeB) {
+        return timeA - timeB;
+      }
+      
+      // If timestamps are equal, sort by type priority (flights before hotels)
+      return getTypePriorityForCombined(a.type) - getTypePriorityForCombined(b.type);
+    });
 
   return (
     <div className="space-y-4 max-w-full">
@@ -272,13 +306,16 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                   <button
                     onClick={() => {
                       setShowFlightsSummary(!showFlightsSummary);
-                      setShowHotelsSummary(false);
                       if (!isExpanded) setIsExpanded(true);
                     }}
-                    className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition-colors cursor-pointer"
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                      showFlightsSummary 
+                        ? 'bg-indigo-500 text-white border-indigo-600 dark:bg-indigo-600' 
+                        : 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30'
+                    }`}
                     data-testid="button-show-flights-summary"
                   >
-                    <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <Plane className={`h-4 w-4 ${showFlightsSummary ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`} />
                     <span className="text-sm font-medium">{totalFlights} flights</span>
                   </button>
                 )}
@@ -286,13 +323,16 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                   <button
                     onClick={() => {
                       setShowHotelsSummary(!showHotelsSummary);
-                      setShowFlightsSummary(false);
                       if (!isExpanded) setIsExpanded(true);
                     }}
-                    className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer"
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                      showHotelsSummary 
+                        ? 'bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-600' 
+                        : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
+                    }`}
                     data-testid="button-show-hotels-summary"
                   >
-                    <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <Hotel className={`h-4 w-4 ${showHotelsSummary ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
                     <span className="text-sm font-medium">{totalHotels} hotels</span>
                   </button>
                 )}
@@ -303,7 +343,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase tracking-wide">Journey Route:</p>
                 <div className="flex flex-wrap gap-2 max-w-full">
                   {cities.map((city, idx) => {
-                    const isSelected = selectedCityName === city;
+                    const isSelected = selectedCityNames.includes(city);
                     return (
                       <div key={idx} className="flex items-center gap-1 flex-shrink-0">
                         <Badge 
@@ -387,8 +427,35 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
         </div>
       )}
 
-      {/* All Flights Summary View */}
-      {isExpanded && showFlightsSummary && (
+      {/* Combined Flights + Hotels Summary View (when both are active) */}
+      {isExpanded && showFlightsSummary && showHotelsSummary && (
+        <div className="ml-4 sm:ml-6 border-l-4 border-purple-300 dark:border-purple-700 pl-3 sm:pl-6 max-w-full">
+          <Card className="border-purple-200 dark:border-purple-800">
+            <CardHeader>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <Plane className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                  <Hotel className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                All Flights & Hotels ({totalFlights + totalHotels})
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Chronological view of all bookings</p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {allCombinedBookings.map((booking) => (
+                booking.type === 'flight' ? (
+                  <EnhancedFlightCard key={booking.id} bookingId={booking.id} />
+                ) : (
+                  <EnhancedHotelCard key={booking.id} bookingId={booking.id} />
+                )
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* All Flights Summary View (flights only) */}
+      {isExpanded && showFlightsSummary && !showHotelsSummary && (
         <div className="ml-4 sm:ml-6 border-l-4 border-indigo-300 dark:border-indigo-700 pl-3 sm:pl-6 max-w-full">
           <Card className="border-indigo-200 dark:border-indigo-800">
             <CardHeader>
@@ -406,8 +473,8 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
         </div>
       )}
 
-      {/* All Hotels Summary View */}
-      {isExpanded && showHotelsSummary && (
+      {/* All Hotels Summary View (hotels only) */}
+      {isExpanded && showHotelsSummary && !showFlightsSummary && (
         <div className="ml-4 sm:ml-6 border-l-4 border-emerald-300 dark:border-emerald-700 pl-3 sm:pl-6 max-w-full">
           <Card className="border-emerald-200 dark:border-emerald-800">
             <CardHeader>
@@ -479,10 +546,32 @@ const CitySegmentCard = React.forwardRef<
     return date.getTime();
   };
   
-  // Sort bookings chronologically by year-month-date-time
-  const sortedBookings = [...segment.bookings].sort((a, b) => 
-    getChronologicalTimestamp(a) - getChronologicalTimestamp(b)
-  );
+  // Type priority for stable sorting when times are equal (flights first, then hotels, etc.)
+  const getTypePriority = (type: string) => {
+    const priorities: Record<string, number> = {
+      flight: 1,
+      hotel: 2,
+      car: 3,
+      transport: 4,
+      activity: 5,
+      restaurant: 6
+    };
+    return priorities[type] || 99;
+  };
+  
+  // Sort bookings chronologically by year-month-date-time, then by type priority
+  const sortedBookings = [...segment.bookings].sort((a, b) => {
+    const timeA = getChronologicalTimestamp(a);
+    const timeB = getChronologicalTimestamp(b);
+    
+    // First compare by timestamp
+    if (timeA !== timeB) {
+      return timeA - timeB;
+    }
+    
+    // If timestamps are equal, sort by type priority (flights before hotels)
+    return getTypePriority(a.type) - getTypePriority(b.type);
+  });
   
   // Expose element and expand function to parent
   React.useImperativeHandle(ref, () => ({
