@@ -820,22 +820,27 @@ export default function ItineraryPage() {
             <p className="text-muted-foreground text-sm sm:text-base">Manage your travel bookings and itineraries</p>
           </div>
           <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
-          <Button variant="outline" className="gap-2 text-xs sm:text-sm" onClick={() => {
-            // Generate a public share URL with user's trip data
-            const shareUrl = `${window.location.origin}/shared-itinerary?user=${user?.uid}&trips=public`;
-            navigator.clipboard.writeText(shareUrl).then(() => {
-              toast({ 
-                title: "Itinerary Link Copied!",
-                description: "Anyone with this link can view your trips. Share away!"
+          <Button 
+            variant="outline" 
+            className="gap-2 text-xs sm:text-sm" 
+            onClick={() => {
+              // Copy current page URL to clipboard
+              const shareUrl = window.location.href;
+              navigator.clipboard.writeText(shareUrl).then(() => {
+                toast({ 
+                  title: "Link Copied!",
+                  description: "Share this link with others to view your trips"
+                });
+              }).catch(() => {
+                toast({ 
+                  title: "Error",
+                  description: "Failed to copy link",
+                  variant: "destructive"
+                });
               });
-            }).catch(() => {
-              toast({ 
-                title: "Error",
-                description: "Failed to copy link",
-                variant: "destructive"
-              });
-            });
-          }}>
+            }}
+            data-testid="button-share-trips"
+          >
             <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Share</span>
             <span className="sm:hidden">Share</span>
