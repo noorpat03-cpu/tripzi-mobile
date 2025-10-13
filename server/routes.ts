@@ -1791,7 +1791,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/travel-bookings", async (req, res) => {
     try {
       const userId = "anonymous"; // For now, use anonymous user
-      const bookingData = { ...req.body, userId };
+      let bookingData = { ...req.body, userId };
+      
+      // Auto-detect trip for flights based on destination city and date
+      if (bookingData.type === 'flight' && !bookingData.tripId && bookingData.details?.arrival?.airport && bookingData.startDate) {
+        // Airport to city mapping
+        const airportToCity: { [key: string]: string } = {
+          'LXR': 'Luxor', 'CAI': 'Cairo', 'IST': 'Istanbul', 'BOS': 'Boston',
+          'ASW': 'Aswan', 'SSH': 'Sharm El Sheikh', 'HRG': 'Hurghada',
+          'AUH': 'Abu Dhabi', 'DXB': 'Dubai', 'JFK': 'New York',
+          'LAX': 'Los Angeles', 'LHR': 'London', 'CDG': 'Paris',
+          'FCO': 'Rome', 'BCN': 'Barcelona', 'AMS': 'Amsterdam',
+          'FRA': 'Frankfurt', 'MUC': 'Munich', 'ZRH': 'Zurich',
+          'VIE': 'Vienna', 'SIN': 'Singapore', 'HKG': 'Hong Kong',
+          'NRT': 'Tokyo', 'MAD': 'Madrid', 'SVQ': 'Sevilla',
+          'TNG': 'Tangier', 'CMN': 'Casablanca'
+        };
+        
+        const arrivalAirport = bookingData.details.arrival.airport;
+        const destinationCity = airportToCity[arrivalAirport] || arrivalAirport;
+        const flightDate = new Date(bookingData.startDate);
+        
+        // Find matching trips
+        const allTrips = await storage.getTrips(userId);
+        const matchingTrip = allTrips.find(trip => {
+          if (!trip.cityName && !trip.name) return false;
+          
+          const tripCity = trip.cityName || trip.name;
+          const cityMatch = tripCity.toLowerCase().includes(destinationCity.toLowerCase()) || 
+                           destinationCity.toLowerCase().includes(tripCity.toLowerCase());
+          
+          if (!cityMatch) return false;
+          
+          const tripStart = new Date(trip.startDate);
+          const tripEnd = new Date(trip.endDate);
+          
+          return flightDate >= tripStart && flightDate <= tripEnd;
+        });
+        
+        if (matchingTrip) {
+          bookingData.tripId = matchingTrip.id;
+          console.log(`[Auto-detect] ✅ Linked flight to trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
+        } else {
+          console.log(`[Auto-detect] ℹ️ No matching trip found for ${destinationCity} on ${bookingData.startDate}`);
+        }
+      }
+      
       const booking = await storage.createTravelBooking(bookingData);
       res.json(booking);
     } catch (error) {
