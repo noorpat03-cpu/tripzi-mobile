@@ -16,7 +16,8 @@ import {
   Luggage,
   User,
   Trash2,
-  Pencil
+  Pencil,
+  Search
 } from "lucide-react";
 import {
   Dialog,
@@ -51,6 +52,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [editedConfirmation, setEditedConfirmation] = useState("");
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showFlightSearchDialog, setShowFlightSearchDialog] = useState(false);
+  const [searchForm, setSearchForm] = useState({
+    departureCity: "",
+    arrivalCity: "",
+    date: "",
+    airline: "",
+  });
+  const [searchResults, setSearchResults] = useState<any[]>([]);
   const [editForm, setEditForm] = useState({
     confirmationNumber: "",
     airline: "",
@@ -134,6 +143,29 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
     },
   });
+
+  const searchFlightsMutation = useMutation({
+    mutationFn: async (searchData: any) => {
+      return await apiRequest('POST', '/api/flights/search', searchData);
+    },
+    onSuccess: (data) => {
+      setSearchResults(data.flights || []);
+    },
+  });
+
+  const handleFlightSelect = (flight: any) => {
+    setEditForm({
+      ...editForm,
+      airline: flight.airline || "",
+      flightNumber: flight.flightNumber || "",
+      departureAirport: flight.departureAirport?.iata || "",
+      arrivalAirport: flight.arrivalAirport?.iata || "",
+      departureTime: flight.departureTime ? format(parseISO(flight.departureTime), 'h:mm a') : "",
+      arrivalTime: flight.arrivalTime ? format(parseISO(flight.arrivalTime), 'h:mm a') : "",
+    });
+    setShowFlightSearchDialog(false);
+    setSearchResults([]);
+  };
 
   if (!booking) return null;
 
@@ -479,6 +511,25 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </DialogDescription>
           </DialogHeader>
 
+          {/* Flight Search Button */}
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSearchForm({
+                departureCity: "",
+                arrivalCity: "",
+                date: booking.startDate || "",
+                airline: "",
+              });
+              setShowFlightSearchDialog(true);
+            }}
+            className="w-full mb-2"
+            data-testid="button-search-flights"
+          >
+            <Search className="h-4 w-4 mr-2" />
+            Search Real-Time Flights
+          </Button>
+
           <div className="grid gap-4 py-4">
             {/* Confirmation Number */}
             <div className="grid gap-2">
@@ -663,6 +714,151 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Flight Search Dialog */}
+      <Dialog open={showFlightSearchDialog} onOpenChange={setShowFlightSearchDialog}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Search Real-Time Flights</DialogTitle>
+            <DialogDescription>
+              Search for flights by route and select one to auto-fill details
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            {/* Search Form */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="search-departure">Departure City</Label>
+                <Input
+                  id="search-departure"
+                  value={searchForm.departureCity}
+                  onChange={(e) => setSearchForm({ ...searchForm, departureCity: e.target.value })}
+                  placeholder="Cairo"
+                  data-testid="input-search-departure-city"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="search-arrival">Arrival City</Label>
+                <Input
+                  id="search-arrival"
+                  value={searchForm.arrivalCity}
+                  onChange={(e) => setSearchForm({ ...searchForm, arrivalCity: e.target.value })}
+                  placeholder="Luxor"
+                  data-testid="input-search-arrival-city"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="search-date">Date</Label>
+                <Input
+                  id="search-date"
+                  type="date"
+                  value={searchForm.date}
+                  onChange={(e) => setSearchForm({ ...searchForm, date: e.target.value })}
+                  data-testid="input-search-date"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="search-airline">Airline (Optional)</Label>
+                <Input
+                  id="search-airline"
+                  value={searchForm.airline}
+                  onChange={(e) => setSearchForm({ ...searchForm, airline: e.target.value })}
+                  placeholder="EgyptAir"
+                  data-testid="input-search-airline"
+                />
+              </div>
+            </div>
+
+            <Button
+              onClick={() => searchFlightsMutation.mutate(searchForm)}
+              disabled={searchFlightsMutation.isPending || !searchForm.departureCity || !searchForm.arrivalCity || !searchForm.date}
+              className="w-full"
+              data-testid="button-execute-search"
+            >
+              <Search className="h-4 w-4 mr-2" />
+              {searchFlightsMutation.isPending ? "Searching..." : "Search Flights"}
+            </Button>
+
+            {/* Search Results */}
+            {searchResults.length > 0 && (
+              <div className="mt-4">
+                <h3 className="font-semibold mb-3">Available Flights ({searchResults.length})</h3>
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {searchResults.map((flight, index) => (
+                    <Card
+                      key={index}
+                      className="p-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      onClick={() => handleFlightSelect(flight)}
+                      data-testid={`flight-result-${index}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Plane className="h-4 w-4 text-sky-600" />
+                            <span className="font-semibold">
+                              {flight.airline} {flight.flightNumber}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                            <span>{flight.departureAirport?.iata || 'N/A'}</span>
+                            <span>→</span>
+                            <span>{flight.arrivalAirport?.iata || 'N/A'}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm">
+                            {flight.departureTime ? format(parseISO(flight.departureTime), 'h:mm a') : 'N/A'}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {flight.arrivalTime ? format(parseISO(flight.arrivalTime), 'h:mm a') : 'N/A'}
+                          </div>
+                        </div>
+                      </div>
+                      {flight.aircraft && (
+                        <div className="text-xs text-gray-500 mt-2">
+                          Aircraft: {flight.aircraft}
+                        </div>
+                      )}
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {searchFlightsMutation.isError && (
+              <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+                <p className="text-sm text-red-600 dark:text-red-400">
+                  Failed to search flights. Please try again.
+                </p>
+              </div>
+            )}
+
+            {searchResults.length === 0 && !searchFlightsMutation.isPending && !searchFlightsMutation.isError && searchFlightsMutation.isSuccess && (
+              <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
+                <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                  No flights found for this route on the selected date. Try a different date or route.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowFlightSearchDialog(false);
+                setSearchResults([]);
+              }}
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
