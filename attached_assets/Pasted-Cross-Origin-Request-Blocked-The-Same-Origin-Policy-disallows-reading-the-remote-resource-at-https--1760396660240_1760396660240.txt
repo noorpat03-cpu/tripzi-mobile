@@ -1,0 +1,89 @@
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+The resource at “<URL>” was blocked because Enhanced Tracking Protection is enabled. 3
+The script from “https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/static/devtools/injected.js” was loaded even though its MIME type (“text/plain”) is not a valid JavaScript MIME type.
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+<script> source URI is not allowed in this document: “https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210”. 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev:56:34
+Partitioned cookie or storage access was provided to “https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+v2:4:6644
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie warnings 9
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga” has been rejected for invalid domain. 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga_4KSFFQT8T4” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+[vite] connecting... injected.js:27:27
+unreachable code after return statement
+ai-travel-guru.tsx:3154:3
+[vite] connected. injected.js:27:27
+=== SETTING UP AUTH LISTENER === 4 injected.js:27:27
+=== CHECKING REDIRECT RESULT === injected.js:27:27
+Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ injected.js:27:27
+Auth state before getRedirectResult: null injected.js:27:27
+=== SETTING UP AUTH LISTENER === injected.js:27:27
+Cookie warnings 2
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210. (Reason: CORS request did not succeed). Status code: (null).
+
+<script> source URI is not allowed in this document: “https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6416425673924210”. 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev:1:1
+🔥 Auth state changed: User logged in injected.js:27:27
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+injected.js:27:27
+🔥 Auth state changed: User logged in injected.js:27:27
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+injected.js:27:27
+🔥 Auth state changed: User logged in injected.js:27:27
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+injected.js:27:27
+🔥 Auth state changed: User logged in injected.js:27:27
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+injected.js:27:27
+🔥 Auth state changed: User logged in injected.js:27:27
+User details: 
+Object { uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", email: "noorpat01@gmail.com", displayName: "Noor Patel", photoURL: "https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c", emailVerified: true }
+injected.js:27:27
+Redirect result: null injected.js:27:27
+No redirect result found injected.js:27:27
+Current auth user after check: 
+Object { providerId: "firebase", proactiveRefresh: {…}, reloadUserInfo: {…}, reloadListener: null, uid: "nTmdQdCIK8TfrfGzVG2dg9u3U7C3", auth: {…}, stsTokenManager: {…}, accessToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE1YTAwNWU5N2NiMWU0MjczMDBlNTJjZGQ1MGYwYjM2Y2Q4MDYyOWIiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTm9vciBQYXRlbCIsInBpY3R1cmUiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NMLUNEbk9SZ0FSUTNZaTdMT3VabGYzeEhoWUZsVUN4UTdUVkpHRWtQT0R0QzdWNVE9czk2LWMiLCJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vcHVydmljZS10cmF2ZWwiLCJhdWQiOiJwdXJ2aWNlLXRyYXZlbCIsImF1dGhfdGltZSI6MTc2MDIwODI5MSwidXNlcl9pZCI6Im5UbWRRZENJSzhUZnJmR3pWRzJkZzl1M1U3QzMiLCJzdWIiOiJuVG1kUWRDSUs4VGZyZkd6VkcyZGc5dTNVN0MzIiwiaWF0IjoxNzYwMzk0NjUzLCJleHAiOjE3NjAzOTgyNTMsImVtYWlsIjoibm9vcnBhdDAxQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJmaXJlYmFzZSI6eyJpZGVudGl0aWVzIjp7Imdvb2dsZS5jb20iOlsiMTEwNzQ5MTQ4MTE2NzkwNjg2NjY4Il0sImVtYWlsIjpbIm5vb3JwYXQwMUBnbWFpbC5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.q87skq0YrYlCZGLsLwrBH_7-evkiK9tVxgFU9ikJcvt2CNhEVf_3w128DhphrUC6ALxNLAlXmFt2fjDbX8yyVuRjS3ypaofHC5saF7VvbwcoVEAm4F0XdljMV3IDi3oeHaweMUoFtNKO0GshkKbG7JLXG4ljPJ3vahBSI8UiVdO83S_z7X9DSiKIJsmFYA79YwMQ47fId82GHSYT8CHqgdjBGAYGpVm0cPdnPyO_uYmgBCvWOTJqx8NAbEYfbWXG-xsbzjBtYFiy0EUosF_goA3S_oTbZIluuSon4prQlLZCTSZgQ1ifA6e9bH01RugpksTbp6XVdzNbmKJFLYPzCA", displayName: "Noor Patel", email: "noorpat01@gmail.com", … }
+injected.js:27:27
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga_0EMH57YR6J” has been rejected for invalid domain. 2 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+Cookie “_ga” has been rejected for invalid domain. 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+[vite] hot updated: /src/components/trip-parent-card.tsx injected.js:27:27
+[vite] hot updated: /src/index.css?v=ti96NLGuHkQzz2Muq4W8f injected.js:27:27
+[vite] hot updated: /src/components/trip-parent-card.tsx injected.js:27:27
+[vite] hot updated: /src/index.css?v=ti96NLGuHkQzz2Muq4W8f injected.js:27:27
+[vite] hot updated: /src/components/trip-parent-card.tsx injected.js:27:27
+[vite] hot updated: /src/index.css?v=ti96NLGuHkQzz2Muq4W8f injected.js:27:27
+Feature Policy: Skipping unsupported feature name “accelerometer”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “ambient-light-sensor”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “autoplay”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “battery”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “encrypted-media”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “execution-while-not-rendered”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “execution-while-out-of-viewport”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “gyroscope”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “layout-animations”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “legacy-image-formats”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “magnetometer”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “midi”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “navigation-override”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “oversized-images”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “payment”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “picture-in-picture”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “publickey-credentials”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “sync-xhr”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “unoptimized-images”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “unsized-media”. workspace_iframe.html
+Feature Policy: Skipping unsupported feature name “usb”. workspace_iframe.html
+Mixed Content: Upgrading insecure display request ‘http://img.wway.io/pics/root/FR@png?exar=1&rs=fit:100:100’ to use ‘https’
+FR@png
+
+​
+

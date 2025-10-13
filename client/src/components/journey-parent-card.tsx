@@ -227,8 +227,16 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   // Helper function for proper chronological sorting using year-month-date-time
   const getChronologicalTimestamp = (booking: any) => {
     const date = new Date(booking.startDate);
-    const { hours, minutes } = parseTimeString(booking.startTime, booking.type, false);
-    date.setHours(hours, minutes, 0, 0);
+    
+    // For flights, use arrival time since they're grouped by destination city
+    if (booking.type === 'flight' && booking.details?.arrival?.time) {
+      const { hours, minutes } = parseTimeString(booking.details.arrival.time, booking.type, false);
+      date.setHours(hours, minutes, 0, 0);
+    } else {
+      const { hours, minutes } = parseTimeString(booking.startTime, booking.type, false);
+      date.setHours(hours, minutes, 0, 0);
+    }
+    
     return date.getTime();
   };
 
@@ -578,8 +586,16 @@ const CitySegmentCard = React.forwardRef<
   // Helper function for proper chronological sorting using year-month-date-time
   const getChronologicalTimestamp = (booking: any) => {
     const date = new Date(booking.startDate);
-    const { hours, minutes } = parseTimeString(booking.startTime, booking.type, false);
-    date.setHours(hours, minutes, 0, 0);
+    
+    // For flights, use arrival time since they're grouped by destination city
+    if (booking.type === 'flight' && booking.details?.arrival?.time) {
+      const { hours, minutes } = parseTimeString(booking.details.arrival.time, booking.type, false);
+      date.setHours(hours, minutes, 0, 0);
+    } else {
+      const { hours, minutes } = parseTimeString(booking.startTime, booking.type, false);
+      date.setHours(hours, minutes, 0, 0);
+    }
+    
     return date.getTime();
   };
   
