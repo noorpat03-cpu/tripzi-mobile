@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,10 @@ interface JourneyParentCardProps {
 export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [showFlightsSummary, setShowFlightsSummary] = useState(false);
+  const [showHotelsSummary, setShowHotelsSummary] = useState(false);
+  const cityRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const { journey, segments: unsortedSegments } = journeyData;
 
   // Sort city segments chronologically by start date
@@ -85,6 +89,62 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
     },
   });
+
+  // Handler to scroll to and expand a city card
+  const scrollToCity = useCallback((cityName: string) => {
+    const cityRef = cityRefs.current[cityName];
+    if (cityRef) {
+      // Expand the parent journey if collapsed
+      if (!isExpanded) {
+        setIsExpanded(true);
+      }
+      
+      // Scroll to the city card with smooth animation
+      setTimeout(() => {
+        cityRef.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+        
+        // Add visual highlight
+        cityRef.classList.add('ring-4', 'ring-sky-400', 'ring-offset-2');
+        setTimeout(() => {
+          cityRef.classList.remove('ring-4', 'ring-sky-400', 'ring-offset-2');
+        }, 2000);
+      }, 100);
+    }
+  }, [isExpanded]);
+
+  // Handler for city selection/multi-select
+  const handleCityClick = (cityName: string, isMultiSelect: boolean = false) => {
+    if (isMultiSelect) {
+      setSelectedCities(prev => 
+        prev.includes(cityName) 
+          ? prev.filter(c => c !== cityName)
+          : [...prev, cityName]
+      );
+    } else {
+      scrollToCity(cityName);
+    }
+  };
+
+  // Get all flights chronologically
+  const allFlights = allBookings
+    .filter(b => b.type === 'flight')
+    .sort((a, b) => {
+      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+      return dateA.getTime() - dateB.getTime();
+    });
+
+  // Get all hotels chronologically
+  const allHotels = allBookings
+    .filter(b => b.type === 'hotel')
+    .sort((a, b) => {
+      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+      return dateA.getTime() - dateB.getTime();
+    });
 
   return (
     <div className="space-y-4 max-w-full">
@@ -148,33 +208,54 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 </span>
               </div>
               
-              {/* Journey Stats */}
+              {/* Journey Stats - Clickable Buttons */}
               <div className="flex gap-3 flex-wrap">
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800">
                   <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <span className="text-sm font-medium">{cities.length} cities</span>
                 </div>
                 {totalFlights > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
+                  <button
+                    onClick={() => {
+                      setShowFlightsSummary(!showFlightsSummary);
+                      setShowHotelsSummary(false);
+                      if (!isExpanded) setIsExpanded(true);
+                    }}
+                    className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition-colors cursor-pointer"
+                    data-testid="button-show-flights-summary"
+                  >
                     <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     <span className="text-sm font-medium">{totalFlights} flights</span>
-                  </div>
+                  </button>
                 )}
                 {totalHotels > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                  <button
+                    onClick={() => {
+                      setShowHotelsSummary(!showHotelsSummary);
+                      setShowFlightsSummary(false);
+                      if (!isExpanded) setIsExpanded(true);
+                    }}
+                    className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer"
+                    data-testid="button-show-hotels-summary"
+                  >
                     <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-sm font-medium">{totalHotels} hotels</span>
-                  </div>
+                  </button>
                 )}
               </div>
               
-              {/* Cities Visited */}
+              {/* Cities Visited - Clickable Journey Route */}
               <div className="mt-4 max-w-full overflow-x-auto">
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase tracking-wide">Journey Route:</p>
                 <div className="flex flex-wrap gap-2 max-w-full">
                   {cities.map((city, idx) => (
                     <div key={idx} className="flex items-center gap-1 flex-shrink-0">
-                      <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">
+                      <Badge 
+                        variant="secondary" 
+                        className="text-xs font-medium whitespace-nowrap cursor-pointer hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors"
+                        onClick={() => scrollToCity(city)}
+                        data-testid={`badge-city-${city.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
                         {city}
                       </Badge>
                       {idx < cities.length - 1 && (
@@ -218,11 +299,57 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       </Card>
       
       {/* Child City Segment Cards */}
-      {isExpanded && (
+      {isExpanded && !showFlightsSummary && !showHotelsSummary && (
         <div className="space-y-4 ml-4 sm:ml-6 border-l-4 border-sky-300 dark:border-sky-700 pl-3 sm:pl-6 max-w-full">
           {segments.map((segment) => (
-            <CitySegmentCard key={segment.id} segment={segment} />
+            <CitySegmentCard 
+              key={segment.id} 
+              segment={segment}
+              ref={(el) => {
+                if (segment.cityName) {
+                  cityRefs.current[segment.cityName] = el;
+                }
+              }}
+            />
           ))}
+        </div>
+      )}
+
+      {/* All Flights Summary View */}
+      {isExpanded && showFlightsSummary && (
+        <div className="ml-4 sm:ml-6 border-l-4 border-indigo-300 dark:border-indigo-700 pl-3 sm:pl-6 max-w-full">
+          <Card className="border-indigo-200 dark:border-indigo-800">
+            <CardHeader>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Plane className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                All Flights ({totalFlights})
+              </h3>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {allFlights.map((booking) => (
+                <EnhancedFlightCard key={booking.id} bookingId={booking.id} />
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* All Hotels Summary View */}
+      {isExpanded && showHotelsSummary && (
+        <div className="ml-4 sm:ml-6 border-l-4 border-emerald-300 dark:border-emerald-700 pl-3 sm:pl-6 max-w-full">
+          <Card className="border-emerald-200 dark:border-emerald-800">
+            <CardHeader>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Hotel className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                All Hotels ({totalHotels})
+              </h3>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {allHotels.map((booking) => (
+                <EnhancedHotelCard key={booking.id} bookingId={booking.id} />
+              ))}
+            </CardContent>
+          </Card>
         </div>
       )}
 
@@ -265,24 +392,26 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   );
 }
 
-function CitySegmentCard({ segment }: { segment: TripSegment }) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [imageError, setImageError] = useState(false);
-  
-  // Sort bookings chronologically by date and time
-  const sortedBookings = [...segment.bookings].sort((a, b) => {
-    const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
-    const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
-    return dateA.getTime() - dateB.getTime();
-  });
-  
-  // Reset image error if imageUrl changes
-  useEffect(() => {
-    setImageError(false);
-  }, [segment.imageUrl]);
-  
-  return (
-    <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full">
+const CitySegmentCard = React.forwardRef<HTMLDivElement, { segment: TripSegment }>(
+  ({ segment }, ref) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [imageError, setImageError] = useState(false);
+    
+    // Sort bookings chronologically by date and time
+    const sortedBookings = [...segment.bookings].sort((a, b) => {
+      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+      return dateA.getTime() - dateB.getTime();
+    });
+    
+    // Reset image error if imageUrl changes
+    useEffect(() => {
+      setImageError(false);
+    }, [segment.imageUrl]);
+    
+    return (
+      <div ref={ref}>
+        <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full transition-all duration-300">
       {/* City Segment Header with Image */}
       {segment.imageUrl && !imageError ? (
         <div className="relative h-40 overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600">
@@ -378,6 +507,10 @@ function CitySegmentCard({ segment }: { segment: TripSegment }) {
           ))}
         </CardContent>
       )}
-    </Card>
-  );
-}
+        </Card>
+      </div>
+    );
+  }
+);
+
+CitySegmentCard.displayName = 'CitySegmentCard';
