@@ -10,11 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
-import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2, Search } from "lucide-react";
+import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2, Search, GitMerge } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 import { TripziHeader } from "@/components/tripzi-header";
 import { JourneyParentCard } from "@/components/journey-parent-card";
 import { FlightSearchDialog } from "@/components/flight-search-dialog";
+import { MergeTripDialog } from "@/components/merge-trip-dialog";
 
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
@@ -470,6 +471,8 @@ export default function ItineraryPage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [showMergeDialog, setShowMergeDialog] = useState(false);
+  const [selectedTripForMerge, setSelectedTripForMerge] = useState<any>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location] = useLocation();
@@ -582,6 +585,80 @@ export default function ItineraryPage() {
       toast({ 
         title: "Error",
         description: "Failed to delete trip",
+        variant: "destructive" 
+      });
+    },
+  });
+
+  // Merge trip into existing journey mutation
+  const mergeIntoExistingMutation = useMutation({
+    mutationFn: async ({ journeyId, tripId }: { journeyId: number; tripId: number }) => {
+      const response = await fetch(`/api/journeys/${journeyId}/assign-trip`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tripId }),
+      });
+      if (!response.ok) throw new Error('Failed to merge trip');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowMergeDialog(false);
+      setSelectedTripForMerge(null);
+      toast({ 
+        title: "Success",
+        description: "Trip merged into journey successfully!" 
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error",
+        description: "Failed to merge trip into journey",
+        variant: "destructive" 
+      });
+    },
+  });
+
+  // Create new journey and merge trip mutation
+  const mergeIntoNewMutation = useMutation({
+    mutationFn: async ({ journeyData, tripId }: { journeyData: any; tripId: number }) => {
+      // First, create the journey
+      const journeyResponse = await fetch('/api/journeys', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...journeyData,
+          startDate: new Date().toISOString().split('T')[0],
+          endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 days from now
+        }),
+      });
+      if (!journeyResponse.ok) throw new Error('Failed to create journey');
+      const journey = await journeyResponse.json();
+
+      // Then, assign the trip to the journey
+      const assignResponse = await fetch(`/api/journeys/${journey.id}/assign-trip`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tripId }),
+      });
+      if (!assignResponse.ok) throw new Error('Failed to assign trip to journey');
+      return assignResponse.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowMergeDialog(false);
+      setSelectedTripForMerge(null);
+      toast({ 
+        title: "Success",
+        description: "New journey created and trip merged successfully!" 
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error",
+        description: "Failed to create journey and merge trip",
         variant: "destructive" 
       });
     },
@@ -1026,6 +1103,21 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
+                    {/* Merge button - appears on hover */}
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-white dark:bg-gray-800"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setSelectedTripForMerge(trip);
+                        setShowMergeDialog(true);
+                      }}
+                      data-testid={`button-merge-trip-${trip.id}`}
+                    >
+                      <GitMerge className="h-4 w-4" />
+                    </Button>
                     {/* Delete button - appears on hover */}
                     <Button
                       variant="destructive"
@@ -1135,6 +1227,21 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
+                    {/* Merge button for past trips */}
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-white dark:bg-gray-800"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setSelectedTripForMerge(trip);
+                        setShowMergeDialog(true);
+                      }}
+                      data-testid={`button-merge-past-trip-${trip.id}`}
+                    >
+                      <GitMerge className="h-4 w-4" />
+                    </Button>
                     <Button
                       variant="destructive"
                       size="icon"
@@ -1159,6 +1266,35 @@ export default function ItineraryPage() {
           </div>
         )}
       </div>
+
+      {/* Merge Trip Dialog */}
+      {selectedTripForMerge && (
+        <MergeTripDialog
+          open={showMergeDialog}
+          onOpenChange={setShowMergeDialog}
+          tripId={selectedTripForMerge.id}
+          tripName={selectedTripForMerge.name}
+          existingJourneys={journeys.map((j: any) => ({
+            id: j.journey.id,
+            name: j.journey.name,
+            startDate: j.journey.startDate,
+            endDate: j.journey.endDate
+          }))}
+          onMergeIntoExisting={(journeyId) => {
+            mergeIntoExistingMutation.mutate({ 
+              journeyId, 
+              tripId: selectedTripForMerge.id 
+            });
+          }}
+          onMergeIntoNew={(journeyData) => {
+            mergeIntoNewMutation.mutate({ 
+              journeyData, 
+              tripId: selectedTripForMerge.id 
+            });
+          }}
+          isLoading={mergeIntoExistingMutation.isPending || mergeIntoNewMutation.isPending}
+        />
+      )}
     </>
   );
 }
