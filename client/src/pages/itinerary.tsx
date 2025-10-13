@@ -7,12 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
-import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2 } from "lucide-react";
+import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2, Search } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 import { TripziHeader } from "@/components/tripzi-header";
 import { JourneyParentCard } from "@/components/journey-parent-card";
+import { FlightSearchDialog } from "@/components/flight-search-dialog";
 
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
@@ -860,20 +862,52 @@ export default function ItineraryPage() {
 
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
             <DialogTrigger asChild>
-              <Button className="gap-2 text-xs sm:text-sm">
+              <Button className="gap-2 text-xs sm:text-sm" data-testid="button-add-booking">
                 <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">Add Booking</span>
                 <span className="sm:hidden">Add</span>
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl mx-4">
+            <DialogContent className="max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add New Booking</DialogTitle>
+                <DialogDescription>
+                  Search for real-time flights or manually add any booking type
+                </DialogDescription>
               </DialogHeader>
-              <AddBookingForm
-                onSubmit={(data) => addBookingMutation.mutate(data)}
-                isLoading={addBookingMutation.isPending}
-              />
+              
+              <Tabs defaultValue="search" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="search" data-testid="tab-search-flights">
+                    <Search className="h-4 w-4 mr-2" />
+                    Search Flights
+                  </TabsTrigger>
+                  <TabsTrigger value="manual" data-testid="tab-manual-add">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Manually
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="search" className="mt-4">
+                  <FlightSearchDialog
+                    onFlightSelect={(flightData) => {
+                      addBookingMutation.mutate(flightData);
+                      setShowAddDialog(false);
+                    }}
+                    isLoading={addBookingMutation.isPending}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="manual" className="mt-4">
+                  <AddBookingForm
+                    onSubmit={(data) => {
+                      addBookingMutation.mutate(data);
+                      setShowAddDialog(false);
+                    }}
+                    isLoading={addBookingMutation.isPending}
+                  />
+                </TabsContent>
+              </Tabs>
             </DialogContent>
           </Dialog>
         </div>
