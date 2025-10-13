@@ -33,6 +33,44 @@ interface CityGroup {
 export function TripParentCard({ tripId, tripName, startDate, endDate, bookings }: TripParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   
+  // Helper to extract city name from location string
+  const extractCityName = (location: string): string => {
+    if (!location) return 'Unknown';
+    
+    // Split by comma and look for city name (usually appears after address details)
+    const parts = location.split(',').map(p => p.trim());
+    
+    // Common patterns: "Address, City, State/Province, Country" or "Address, City"
+    // City names are usually NOT numeric/alphanumeric codes and have reasonable length
+    for (const part of parts) {
+      // Skip parts that look like addresses (contain digits, special chars at start)
+      if (/^[A-Z0-9+]/.test(part)) continue;
+      // Skip very short parts (country codes) or very long parts (full addresses)
+      if (part.length < 3 || part.length > 30) continue;
+      // This is likely the city name
+      return part;
+    }
+    
+    return parts[0];
+  };
+
+  // Helper to map airport codes to city names
+  const airportToCity: { [key: string]: string } = {
+    'LXR': 'Luxor',
+    'CAI': 'Cairo',
+    'IST': 'Istanbul',
+    'BOS': 'Boston',
+    'ASW': 'Aswan',
+    'SSH': 'Sharm El Sheikh',
+    'HRG': 'Hurghada',
+    'AUH': 'Abu Dhabi',
+    'DXB': 'Dubai',
+    'JFK': 'New York',
+    'LAX': 'Los Angeles',
+    'LHR': 'London',
+    'CDG': 'Paris',
+  };
+
   // Group bookings by city and dates
   const groupBookingsByCity = (): CityGroup[] => {
     const cityGroups: { [key: string]: CityGroup } = {};
@@ -43,11 +81,11 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
       
       if (booking.type === 'hotel') {
         // Hotels define the city
-        cityName = booking.location?.split(',')[0] || booking.title;
+        cityName = extractCityName(booking.location || booking.title);
       } else if (booking.type === 'flight') {
-        // Use destination airport city
+        // Use destination airport city, map to city name
         const toAirport = booking.details?.toAirport || booking.details?.arrival?.airport || '';
-        cityName = toAirport || 'In Transit';
+        cityName = airportToCity[toAirport] || toAirport || 'In Transit';
       }
       
       const bookingDate = booking.startDate;
