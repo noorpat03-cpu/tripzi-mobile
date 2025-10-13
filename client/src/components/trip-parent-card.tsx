@@ -172,6 +172,30 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
 function CityDateCard({ group }: { group: CityGroup }) {
   const [isExpanded, setIsExpanded] = useState(true);
   
+  // Sort bookings chronologically with logical travel order
+  const sortedBookings = [...group.bookings].sort((a, b) => {
+    const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+    const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+    
+    // If same date, prioritize by type (flights before hotels)
+    if (a.startDate === b.startDate) {
+      const typePriority: { [key: string]: number } = {
+        'flight': 1,
+        'hotel': 2,
+        'activity': 3,
+        'restaurant': 4
+      };
+      const priorityA = typePriority[a.type] || 99;
+      const priorityB = typePriority[b.type] || 99;
+      
+      if (priorityA !== priorityB) {
+        return priorityA - priorityB;
+      }
+    }
+    
+    return dateA.getTime() - dateB.getTime();
+  });
+  
   return (
     <Card className="border-sky-200 dark:border-sky-800">
       <CardHeader className="pb-3">
@@ -205,7 +229,7 @@ function CityDateCard({ group }: { group: CityGroup }) {
       
       {isExpanded && (
         <CardContent className="space-y-3">
-          {group.bookings.map((booking) => (
+          {sortedBookings.map((booking) => (
             <div key={booking.id}>
               {booking.type === 'flight' ? (
                 <EnhancedFlightCard bookingId={booking.id} />
