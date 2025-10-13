@@ -168,6 +168,22 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     return airportToCityMap[code] || airportCode;
   };
 
+  // Extract local time from timezone-aware datetime string (e.g., "2025-12-23 06:15+02:00" → "6:15 AM")
+  const formatFlightTime = (timeString: string): string => {
+    if (!timeString) return 'N/A';
+    
+    // Extract time portion (HH:MM) from formats like "2025-12-23 06:15+02:00" or "06:15+02:00"
+    const timeMatch = timeString.match(/(\d{2}):(\d{2})/);
+    if (!timeMatch) return 'N/A';
+    
+    const [, hours, minutes] = timeMatch;
+    const hour = parseInt(hours);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    
+    return `${displayHour}:${minutes} ${period}`;
+  };
+
   const handleFlightSelect = (flight: any) => {
     setEditForm({
       ...editForm,
@@ -175,8 +191,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       flightNumber: flight.flightNumber || "",
       departureAirport: flight.departureAirport?.iata || "",
       arrivalAirport: flight.arrivalAirport?.iata || "",
-      departureTime: flight.departureTime ? format(parseISO(flight.departureTime), 'h:mm a') : "",
-      arrivalTime: flight.arrivalTime ? format(parseISO(flight.arrivalTime), 'h:mm a') : "",
+      departureTime: formatFlightTime(flight.departureTime),
+      arrivalTime: formatFlightTime(flight.arrivalTime),
     });
     setShowFlightSearchDialog(false);
     setSearchResults([]);
@@ -534,7 +550,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 departureCity: getAirportCity(departureAirport),
                 arrivalCity: getAirportCity(arrivalAirport),
                 date: booking.startDate || "",
-                airline: airline || "",
+                airline: "",
               });
               setShowFlightSearchDialog(true);
             }}
@@ -826,10 +842,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                         </div>
                         <div className="text-right">
                           <div className="text-sm">
-                            {flight.departureTime ? format(parseISO(flight.departureTime), 'h:mm a') : 'N/A'}
+                            {formatFlightTime(flight.departureTime)}
                           </div>
                           <div className="text-sm text-gray-500">
-                            {flight.arrivalTime ? format(parseISO(flight.arrivalTime), 'h:mm a') : 'N/A'}
+                            {formatFlightTime(flight.arrivalTime)}
                           </div>
                         </div>
                       </div>
