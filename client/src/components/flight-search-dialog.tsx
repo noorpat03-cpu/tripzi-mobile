@@ -60,10 +60,7 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
     setSearchPerformed(false);
 
     try {
-      const response = await apiRequest<{ flights: FlightResult[], searchDetails: any }>('/api/flights/search', {
-        method: 'POST',
-        body: searchParams
-      });
+      const response = await apiRequest('POST', '/api/flights/search', searchParams) as { flights: FlightResult[], searchDetails: any };
 
       setSearchResults(response.flights || []);
       setSearchPerformed(true);
