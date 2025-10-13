@@ -88,37 +88,44 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const updateFlightMutation = useMutation({
     mutationFn: async (data: any) => {
+      console.log("🟢 updateFlightMutation starting, data:", data);
+      const payload = {
+        confirmationNumber: data.confirmationNumber,
+        startTime: data.departureTime,
+        notes: data.notes,
+        details: {
+          airline: data.airline,
+          flightNumber: data.flightNumber,
+          departure: {
+            airport: data.departureAirport,
+            time: data.departureTime,
+          },
+          arrival: {
+            airport: data.arrivalAirport,
+            time: data.arrivalTime,
+          },
+          baggage: data.baggage,
+          class: data.class,
+          gate: data.gate,
+          terminal: data.terminal,
+        },
+      };
+      console.log("🟢 Sending PUT request with payload:", payload);
       return await apiRequest(`/api/travel-bookings/${bookingId}`, {
         method: 'PUT',
-        body: JSON.stringify({
-          confirmationNumber: data.confirmationNumber,
-          startTime: data.departureTime,
-          notes: data.notes,
-          details: {
-            airline: data.airline,
-            flightNumber: data.flightNumber,
-            departure: {
-              airport: data.departureAirport,
-              time: data.departureTime,
-            },
-            arrival: {
-              airport: data.arrivalAirport,
-              time: data.arrivalTime,
-            },
-            baggage: data.baggage,
-            class: data.class,
-            gate: data.gate,
-            terminal: data.terminal,
-          },
-        }),
+        body: JSON.stringify(payload),
       });
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("✅ updateFlightMutation success:", data);
       queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       setShowEditDialog(false);
+    },
+    onError: (error) => {
+      console.error("❌ updateFlightMutation error:", error);
     },
   });
 
@@ -626,7 +633,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               Cancel
             </Button>
             <Button
-              onClick={() => updateFlightMutation.mutate(editForm)}
+              onClick={() => {
+                console.log("🔵 Save button clicked, editForm:", editForm);
+                updateFlightMutation.mutate(editForm);
+              }}
               disabled={updateFlightMutation.isPending}
               data-testid="button-save-flight"
             >
