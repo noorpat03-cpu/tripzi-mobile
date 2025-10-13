@@ -599,31 +599,62 @@ const CitySegmentCard = React.forwardRef<
     return date.getTime();
   };
   
-  // Type priority for stable sorting when times are equal (flights first, then hotels, etc.)
-  const getTypePriority = (type: string) => {
-    const priorities: Record<string, number> = {
-      flight: 1,
-      hotel: 2,
-      car: 3,
-      transport: 4,
-      activity: 5,
-      restaurant: 6
-    };
-    return priorities[type] || 99;
+  // Airport to city mapping
+  const airportToCity: { [key: string]: string } = {
+    'LXR': 'Luxor', 'CAI': 'Cairo', 'IST': 'Istanbul', 'BOS': 'Boston',
+    'ASW': 'Aswan', 'SSH': 'Sharm El Sheikh', 'HRG': 'Hurghada',
+    'AUH': 'Abu Dhabi', 'DXB': 'Dubai', 'JFK': 'New York',
+    'LAX': 'Los Angeles', 'LHR': 'London', 'CDG': 'Paris',
+  };
+
+  // Smart travel flow priority: arrival flights → hotel check-in → activities → hotel check-out → departure flights
+  const getTravelFlowPriority = (booking: any) => {
+    if (booking.type === 'flight') {
+      const arrivalAirport = booking.details?.arrival?.airport;
+      const departureAirport = booking.details?.departure?.airport;
+      const arrivalCity = arrivalAirport ? airportToCity[arrivalAirport] || arrivalAirport : null;
+      const departureCity = departureAirport ? airportToCity[departureAirport] || departureAirport : null;
+      
+      // Check if this flight arrives to this segment's city (arrival flight)
+      if (arrivalCity && segment.cityName?.toLowerCase().includes(arrivalCity.toLowerCase())) {
+        return 1; // Arrival flight to this city - FIRST
+      }
+      // Check if this flight departs from this segment's city (departure flight)
+      if (departureCity && segment.cityName?.toLowerCase().includes(departureCity.toLowerCase())) {
+        return 5; // Departure flight from this city - LAST
+      }
+      
+      // Default for flights
+      return 1;
+    }
+    
+    if (booking.type === 'hotel') {
+      return 2; // Hotel check-in - AFTER arrival flight
+    }
+    
+    // Activities, restaurants, etc in the middle
+    if (booking.type === 'activity') return 3;
+    if (booking.type === 'restaurant') return 3;
+    if (booking.type === 'car' || booking.type === 'transport') return 3;
+    
+    return 4; // Other types
   };
   
-  // Sort bookings chronologically by year-month-date-time, then by type priority
+  // Sort bookings by travel flow logic
   const sortedBookings = [...segment.bookings].sort((a, b) => {
+    // First, apply travel flow priority (arrival → check-in → activities → departure)
+    const priorityA = getTravelFlowPriority(a);
+    const priorityB = getTravelFlowPriority(b);
+    
+    if (priorityA !== priorityB) {
+      return priorityA - priorityB;
+    }
+    
+    // Within same priority, sort by timestamp
     const timeA = getChronologicalTimestamp(a);
     const timeB = getChronologicalTimestamp(b);
     
-    // First compare by timestamp
-    if (timeA !== timeB) {
-      return timeA - timeB;
-    }
-    
-    // If timestamps are equal, sort by type priority (flights before hotels)
-    return getTypePriority(a.type) - getTypePriority(b.type);
+    return timeA - timeB;
   });
   
   // Expose element and expand function to parent
