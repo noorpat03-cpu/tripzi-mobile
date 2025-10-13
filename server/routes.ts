@@ -4919,22 +4919,40 @@ The Tripzi Team
           const arrivalIata = arrivalAirport.iata;
 
           // Step 3: Get flights from departure airport on specified date
-          const flightsResponse = await fetch(
-            `${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T00:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
+          // Note: AeroDataBox limits queries to 12-hour windows, so we make two requests
+          const morningResponse = await fetch(
+            `${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T00:00/${date}T11:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
             { headers: provider.headers }
           );
 
-          if (!flightsResponse.ok) {
-            const errorText = await flightsResponse.text();
-            throw new Error(`${provider.name} flights fetch failed: ${flightsResponse.status} - ${errorText}`);
+          if (!morningResponse.ok) {
+            const errorText = await morningResponse.text();
+            throw new Error(`${provider.name} flights fetch failed: ${morningResponse.status} - ${errorText}`);
           }
 
-          const flightsData = await flightsResponse.json();
+          const afternoonResponse = await fetch(
+            `${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T12:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
+            { headers: provider.headers }
+          );
+
+          if (!afternoonResponse.ok) {
+            const errorText = await afternoonResponse.text();
+            throw new Error(`${provider.name} flights fetch failed (afternoon): ${afternoonResponse.status} - ${errorText}`);
+          }
+
+          const morningData = await morningResponse.json();
+          const afternoonData = await afternoonResponse.json();
+          
+          // Combine morning and afternoon flights
+          const allDepartures = [
+            ...(morningData?.departures || []),
+            ...(afternoonData?.departures || [])
+          ];
           
           // Step 4: Filter flights going to arrival airport
-          let flights = flightsData?.departures?.filter((flight: any) => 
+          let flights = allDepartures.filter((flight: any) => 
             flight.arrival?.airport?.iata === arrivalIata
-          ) || [];
+          );
 
           // Step 5: Filter by airline if specified
           if (airline) {
