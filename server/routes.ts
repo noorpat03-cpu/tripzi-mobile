@@ -4956,26 +4956,17 @@ The Tripzi Team
 
           // Step 5: Filter by airline if specified
           if (airline && airline.trim()) {
-            const airlineFilter = airline.toLowerCase().trim();
-            console.log(`[Flight Search] Filtering by airline: "${airlineFilter}"`);
-            console.log(`[Flight Search] Sample flight airline: "${flights[0]?.airline?.name}"`);
+            const airlineFilter = airline.toLowerCase().trim().replace(/\s+/g, '');
             
             flights = flights.filter((flight: any) => {
-              const airlineName = flight.airline?.name?.toLowerCase() || '';
-              const flightNumber = flight.number?.toLowerCase() || '';
-              const airlineIata = flight.airline?.iata?.toLowerCase() || '';
+              const airlineName = (flight.airline?.name?.toLowerCase() || '').replace(/\s+/g, '');
+              const flightNumber = (flight.number?.toLowerCase() || '').replace(/\s+/g, '');
+              const airlineIata = (flight.airline?.iata?.toLowerCase() || '').replace(/\s+/g, '');
               
-              const matches = airlineName.includes(airlineFilter) || 
-                             flightNumber.includes(airlineFilter) ||
-                             airlineIata.includes(airlineFilter);
-              
-              if (!matches) {
-                console.log(`[Flight Search] Filtered out: ${flight.airline?.name} ${flight.number} (looking for "${airlineFilter}")`);
-              }
-              return matches;
+              return airlineName.includes(airlineFilter) || 
+                     flightNumber.includes(airlineFilter) ||
+                     airlineIata.includes(airlineFilter);
             });
-            
-            console.log(`[Flight Search] After airline filter: ${flights.length} flights remain`);
           }
 
           // Step 6: Format response
