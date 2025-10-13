@@ -3591,7 +3591,32 @@ The Tripzi Team
     try {
       const tripId = parseInt(req.params.id);
       const bookings = await storage.getTravelBookingsByTrip(tripId);
-      res.json(bookings);
+      
+      // Sort bookings chronologically with logical travel order
+      const sortedBookings = bookings.sort((a, b) => {
+        const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+        const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+        
+        // If same date, prioritize by type (flights before hotels)
+        if (a.startDate === b.startDate) {
+          const typePriority: { [key: string]: number } = {
+            'flight': 1,
+            'hotel': 2,
+            'activity': 3,
+            'restaurant': 4
+          };
+          const priorityA = typePriority[a.type] || 99;
+          const priorityB = typePriority[b.type] || 99;
+          
+          if (priorityA !== priorityB) {
+            return priorityA - priorityB;
+          }
+        }
+        
+        return dateA.getTime() - dateB.getTime();
+      });
+      
+      res.json(sortedBookings);
     } catch (error) {
       console.error("Error fetching trip bookings:", error);
       res.status(500).json({ message: "Failed to fetch trip bookings" });
