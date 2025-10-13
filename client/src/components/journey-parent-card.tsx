@@ -27,6 +27,43 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
 
+// Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
+const parseTimeString = (timeStr: string | null | undefined, bookingType?: string, isEndTime: boolean = false): { hours: number; minutes: number } => {
+  // Smart defaults based on booking type
+  if (!timeStr) {
+    if (bookingType === 'hotel') {
+      // Hotels: check-in defaults to 3 PM (15:00), check-out to 11 AM (11:00)
+      return isEndTime ? { hours: 11, minutes: 0 } : { hours: 15, minutes: 0 };
+    }
+    // Other types default to midnight
+    return { hours: 0, minutes: 0 };
+  }
+
+  const trimmed = timeStr.trim();
+  
+  // Check if it's 12-hour format (contains AM/PM)
+  const isPM = /PM/i.test(trimmed);
+  const isAM = /AM/i.test(trimmed);
+  
+  // Extract time parts (remove AM/PM)
+  const cleanTime = trimmed.replace(/\s*(AM|PM)/gi, '').trim();
+  const [hourStr, minuteStr] = cleanTime.split(':');
+  
+  let hours = parseInt(hourStr, 10) || 0;
+  const minutes = parseInt(minuteStr, 10) || 0;
+  
+  // Convert 12-hour to 24-hour format
+  if (isAM || isPM) {
+    if (isPM && hours !== 12) {
+      hours += 12; // 1 PM = 13, 2 PM = 14, etc.
+    } else if (isAM && hours === 12) {
+      hours = 0; // 12 AM = 0 (midnight)
+    }
+  }
+  
+  return { hours, minutes };
+};
+
 interface Journey {
   id: number;
   name: string;
@@ -190,7 +227,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   // Helper function for proper chronological sorting using year-month-date-time
   const getChronologicalTimestamp = (booking: any) => {
     const date = new Date(booking.startDate);
-    const [hours, minutes] = (booking.startTime || '00:00').split(':').map(Number);
+    const { hours, minutes } = parseTimeString(booking.startTime, booking.type, false);
     date.setHours(hours, minutes, 0, 0);
     return date.getTime();
   };
@@ -541,7 +578,7 @@ const CitySegmentCard = React.forwardRef<
   // Helper function for proper chronological sorting using year-month-date-time
   const getChronologicalTimestamp = (booking: any) => {
     const date = new Date(booking.startDate);
-    const [hours, minutes] = (booking.startTime || '00:00').split(':').map(Number);
+    const { hours, minutes } = parseTimeString(booking.startTime, booking.type, false);
     date.setHours(hours, minutes, 0, 0);
     return date.getTime();
   };
