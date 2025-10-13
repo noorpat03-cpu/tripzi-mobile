@@ -94,7 +94,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const updateFlightMutation = useMutation({
     mutationFn: async (data: any) => {
-      console.log("🟢 updateFlightMutation starting, data:", data);
       const payload = {
         confirmationNumber: data.confirmationNumber,
         startTime: data.departureTime,
@@ -116,19 +115,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           terminal: data.terminal,
         },
       };
-      console.log("🟢 Sending PUT request with payload:", payload);
       return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, payload);
     },
-    onSuccess: (data) => {
-      console.log("✅ updateFlightMutation success:", data);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       setShowEditDialog(false);
-    },
-    onError: (error) => {
-      console.error("❌ updateFlightMutation error:", error);
     },
   });
 
@@ -146,19 +140,33 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const searchFlightsMutation = useMutation({
     mutationFn: async (searchData: any) => {
-      console.log("🔍 Flight search request:", searchData);
       return await apiRequest('POST', '/api/flights/search', searchData);
     },
     onSuccess: (data) => {
-      console.log("✅ Flight search response:", data);
-      console.log("✈️ Flights received:", data.flights?.length || 0);
-      setSearchResults(data.flights || []);
-      console.log("📊 Search results state updated");
-    },
-    onError: (error) => {
-      console.error("❌ Flight search error:", error);
+      // Sort flights chronologically by departure time
+      const sortedFlights = (data.flights || []).sort((a: any, b: any) => {
+        if (!a.departureTime || !b.departureTime) return 0;
+        return new Date(a.departureTime).getTime() - new Date(b.departureTime).getTime();
+      });
+      
+      setSearchResults(sortedFlights);
     },
   });
+
+  // Map common airport codes to city names for auto-fill
+  const airportToCityMap: { [key: string]: string } = {
+    'CAI': 'Cairo', 'LXR': 'Luxor', 'SSH': 'Sharm El Sheikh', 'HRG': 'Hurghada',
+    'IST': 'Istanbul', 'SAW': 'Istanbul', 'ESB': 'Ankara', 'AYT': 'Antalya',
+    'DXB': 'Dubai', 'AUH': 'Abu Dhabi', 'DOH': 'Doha', 'JED': 'Jeddah',
+    'LHR': 'London', 'LGW': 'London', 'CDG': 'Paris', 'ORY': 'Paris',
+    'JFK': 'New York', 'LAX': 'Los Angeles', 'SFO': 'San Francisco',
+    'FRA': 'Frankfurt', 'MUC': 'Munich', 'FCO': 'Rome', 'BCN': 'Barcelona',
+  };
+
+  const getAirportCity = (airportCode: string): string => {
+    const code = airportCode.trim().toUpperCase();
+    return airportToCityMap[code] || airportCode;
+  };
 
   const handleFlightSelect = (flight: any) => {
     setEditForm({
@@ -523,10 +531,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             variant="outline"
             onClick={() => {
               setSearchForm({
-                departureCity: "",
-                arrivalCity: "",
+                departureCity: getAirportCity(departureAirport),
+                arrivalCity: getAirportCity(arrivalAirport),
                 date: booking.startDate || "",
-                airline: "",
+                airline: airline || "",
               });
               setShowFlightSearchDialog(true);
             }}
