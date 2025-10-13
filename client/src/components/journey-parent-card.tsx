@@ -269,6 +269,13 @@ function CitySegmentCard({ segment }: { segment: TripSegment }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [imageError, setImageError] = useState(false);
   
+  // Sort bookings chronologically by date and time
+  const sortedBookings = [...segment.bookings].sort((a, b) => {
+    const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+    const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
+    return dateA.getTime() - dateB.getTime();
+  });
+  
   // Reset image error if imageUrl changes
   useEffect(() => {
     setImageError(false);
@@ -353,9 +360,9 @@ function CitySegmentCard({ segment }: { segment: TripSegment }) {
         </div>
       </CardHeader>
       
-      {isExpanded && segment.bookings.length > 0 && (
+      {isExpanded && sortedBookings.length > 0 && (
         <CardContent className="space-y-3">
-          {segment.bookings.map((booking) => (
+          {sortedBookings.map((booking) => (
             <div key={booking.id}>
               {booking.type === 'flight' ? (
                 <EnhancedFlightCard bookingId={booking.id} />
