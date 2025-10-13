@@ -73,6 +73,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     gate: "",
     terminal: "",
     notes: "",
+    airlineIata: "",
+    aircraft: "",
   });
 
   const { data: booking } = useQuery<any>({
@@ -101,6 +103,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
         details: {
           airline: data.airline,
           flightNumber: data.flightNumber,
+          airlineIata: data.airlineIata,
+          aircraft: data.aircraft,
           departure: {
             airport: data.departureAirport,
             time: data.departureTime,
@@ -193,6 +197,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       arrivalAirport: flight.arrivalAirport?.iata || "",
       departureTime: formatFlightTime(flight.departureTime),
       arrivalTime: formatFlightTime(flight.arrivalTime),
+      airlineIata: flight.airlineIata || "", // Store airline IATA for logo
+      aircraft: flight.aircraft || "", // Store aircraft info
     });
     setShowFlightSearchDialog(false);
     setSearchResults([]);
@@ -210,6 +216,13 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const arrivalTime = details.arrival?.time || '';
   const airline = details.airline || '';
   const flightNumber = details.flightNumber || '';
+  const airlineIata = details.airlineIata || '';
+  const aircraft = details.aircraft || '';
+  
+  // Airline logo URL (Travelpayouts free API)
+  const airlineLogoUrl = airlineIata 
+    ? `http://img.wway.io/pics/root/${airlineIata}@png?exar=1&rs=fit:100:100`
+    : null;
   
   // Airline branding colors
   const airlineColors: { [key: string]: string } = {
@@ -277,9 +290,22 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </div>
             
             {/* Airline and Flight Number */}
-            <p className="text-sm text-gray-600 dark:text-gray-300">
-              {flightNumber} {airline && `(${airline})`}
-            </p>
+            <div className="flex items-center gap-2">
+              {airlineLogoUrl && (
+                <img 
+                  src={airlineLogoUrl} 
+                  alt={airline || 'Airline'} 
+                  className="h-6 w-auto object-contain"
+                  onError={(e) => {
+                    // Hide image if it fails to load
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              )}
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                {flightNumber} {airline && `(${airline})`}
+              </p>
+            </div>
             
             {/* Confirmation Number */}
             <div className="mt-2 flex items-center gap-2">
@@ -357,6 +383,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   gate: details.gate || "",
                   terminal: details.terminal || "",
                   notes: booking.notes || "",
+                  airlineIata: airlineIata,
+                  aircraft: aircraft,
                 });
                 setShowEditDialog(true);
               }}
