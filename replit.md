@@ -39,8 +39,10 @@ Brand Identity:
     - **Flight Cards**: TripIt-style enhanced flight cards with timeline view, flight duration display, status badges, expandable details (baggage, class, passenger info), clickable map links for airports, airline-branded gradient bars, and animated plane icons.
     - **Journey Hierarchy System**: Multi-level trip organization matching TripIt Pro:
         - **Journey Parent Card**: Top-level card with GIF/image, journey name, total duration, cities visited count. Collapsed by default, click to expand. Delete button with cascade warning.
+        - **Interactive Journey Route**: Clickable city badges that scroll to and highlight respective city segment cards with smooth animation.
+        - **Summary Views**: Clickable flights/hotels buttons show chronological "All Flights" or "All Hotels" views across entire journey, replacing city cards when active.
         - **City Segment Cards**: Mid-level cards within journeys showing city-specific GIF, dates, activities count. Also collapsed by default. **Chronologically sorted by start date.**
-        - **Booking Cards**: Bottom level showing flights, hotels, activities within each city segment. **Edit/delete functionality with confirmation dialogs.**
+        - **Booking Cards**: Bottom level showing flights, hotels, activities within each city segment. **Edit/delete functionality with confirmation dialogs. Sorted chronologically by date AND time.**
         - **Selective Sharing**: Ability to choose which journey segments to share (parent or specific cities).
         - **Clean TripIt-Style Layout**: Simplified two-section design - "Trips" section at top, "Past Trips" section below. NO tab navigation (removed Timeline/Trips/Upcoming/Past tabs). NO travel stats dashboard for minimal clutter. **All cards sorted chronologically (upcoming: earliest first, past: most recent first).**
         - **Backward Compatibility**: Standalone trips (not in journeys) display alongside journeys, also chronologically sorted.
