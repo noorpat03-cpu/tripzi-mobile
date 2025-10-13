@@ -41,17 +41,20 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
     const parts = location.split(',').map(p => p.trim());
     
     // Common patterns: "Address, City, State/Province, Country" or "Address, City"
-    // City names are usually NOT numeric/alphanumeric codes and have reasonable length
+    // City names are simple words, addresses contain numbers/symbols
     for (const part of parts) {
-      // Skip parts that look like addresses (contain digits, special chars at start)
-      if (/^[A-Z0-9+]/.test(part)) continue;
-      // Skip very short parts (country codes) or very long parts (full addresses)
-      if (part.length < 3 || part.length > 30) continue;
+      // Skip parts with numbers or symbols (these are addresses or postal codes)
+      if (/[0-9+،]/.test(part)) continue;
+      // Skip very short parts (country codes)
+      if (part.length < 3) continue;
+      // Skip parts that are clearly not cities (Governorate, State, etc)
+      if (/Governorate|Province|State|County/i.test(part)) continue;
       // This is likely the city name
       return part;
     }
     
-    return parts[0];
+    // Fallback to second part (often city) or first part
+    return parts[1] || parts[0];
   };
 
   // Helper to map airport codes to city names
