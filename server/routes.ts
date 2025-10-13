@@ -4853,11 +4853,10 @@ The Tripzi Team
 
       // Step 1: Search for departure airport
       const departureSearchResponse = await fetch(
-        `https://aerodatabox.p.rapidapi.com/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`,
+        `https://api.magicapi.dev/v1/aedbx/aerodatabox/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`,
         {
           headers: {
-            'X-RapidAPI-Key': AERODATABOX_API_KEY,
-            'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
+            'x-magicapi-key': AERODATABOX_API_KEY
           }
         }
       );
@@ -4876,11 +4875,10 @@ The Tripzi Team
 
       // Step 2: Search for arrival airport
       const arrivalSearchResponse = await fetch(
-        `https://aerodatabox.p.rapidapi.com/airports/search/term?q=${encodeURIComponent(arrivalCity)}&limit=5`,
+        `https://api.magicapi.dev/v1/aedbx/aerodatabox/airports/search/term?q=${encodeURIComponent(arrivalCity)}&limit=5`,
         {
           headers: {
-            'X-RapidAPI-Key': AERODATABOX_API_KEY,
-            'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
+            'x-magicapi-key': AERODATABOX_API_KEY
           }
         }
       );
@@ -4899,11 +4897,10 @@ The Tripzi Team
 
       // Step 3: Get flights from departure airport on specified date
       const flightsResponse = await fetch(
-        `https://aerodatabox.p.rapidapi.com/flights/airports/iata/${departureIata}/${date}T00:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
+        `https://api.magicapi.dev/v1/aedbx/aerodatabox/flights/airports/iata/${departureIata}/${date}T00:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
         {
           headers: {
-            'X-RapidAPI-Key': AERODATABOX_API_KEY,
-            'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
+            'x-magicapi-key': AERODATABOX_API_KEY
           }
         }
       );
