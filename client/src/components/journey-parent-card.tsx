@@ -8,9 +8,22 @@ import {
   MapPin,
   Calendar,
   Plane,
-  Hotel
+  Hotel,
+  Trash2
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { format, parseISO } from "date-fns";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
 
@@ -45,6 +58,7 @@ interface JourneyParentCardProps {
 
 export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const { journey, segments } = journeyData;
 
   // Calculate journey stats
@@ -52,6 +66,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const totalFlights = allBookings.filter(b => b.type === 'flight').length;
   const totalHotels = allBookings.filter(b => b.type === 'hotel').length;
   const cities = Array.from(new Set(segments.map(s => s.cityName).filter(Boolean)));
+
+  const deleteJourneyMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(`/api/journeys/${journey.id}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+    },
+  });
 
   return (
     <div className="space-y-4 max-w-full">
@@ -153,22 +179,33 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               </div>
             </div>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="ml-4 flex items-center gap-2"
-              data-testid="button-toggle-journey"
-            >
-              <span className="text-sm text-gray-600 dark:text-gray-300 font-medium">
-                {isExpanded ? 'Hide Details' : 'View Details'}
-              </span>
-              {isExpanded ? (
-                <ChevronUp className="h-5 w-5" />
-              ) : (
-                <ChevronDown className="h-5 w-5" />
-              )}
-            </Button>
+            <div className="ml-4 flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowDeleteDialog(true)}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                data-testid="button-delete-journey"
+              >
+                <Trash2 className="h-5 w-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="flex items-center gap-2"
+                data-testid="button-toggle-journey"
+              >
+                <span className="text-sm text-gray-600 dark:text-gray-300 font-medium">
+                  {isExpanded ? 'Hide Details' : 'View Details'}
+                </span>
+                {isExpanded ? (
+                  <ChevronUp className="h-5 w-5" />
+                ) : (
+                  <ChevronDown className="h-5 w-5" />
+                )}
+              </Button>
+            </div>
           </div>
         </CardHeader>
       </Card>
@@ -181,6 +218,42 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
           ))}
         </div>
       )}
+
+      {/* Delete Journey Dialog with Cascade Warning */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Journey: {journey.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <div className="space-y-3">
+                <p className="font-semibold text-red-600 dark:text-red-400">
+                  ⚠️ Warning: This will permanently delete ALL trip data including:
+                </p>
+                <ul className="list-disc list-inside space-y-1 text-sm">
+                  <li>{segments.length} city segments ({cities.join(', ')})</li>
+                  <li>{totalFlights} flight bookings</li>
+                  <li>{totalHotels} hotel reservations</li>
+                  <li>All activities and notes</li>
+                </ul>
+                <p className="text-sm font-medium">This action cannot be undone.</p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteJourneyMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteJourneyMutation.mutate()}
+              disabled={deleteJourneyMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="button-confirm-delete-journey"
+            >
+              {deleteJourneyMutation.isPending ? "Deleting..." : "Delete Everything"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
