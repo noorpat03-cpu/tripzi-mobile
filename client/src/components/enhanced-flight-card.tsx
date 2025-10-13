@@ -295,7 +295,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 <img 
                   src={airlineLogoUrl} 
                   alt={airline || 'Airline'} 
-                  className="h-6 w-auto object-contain"
+                  className="h-10 w-auto object-contain"
                   onError={(e) => {
                     // Hide image if it fails to load
                     (e.target as HTMLImageElement).style.display = 'none';
@@ -427,9 +427,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 Depart {departureAirport} {booking.startDate && format(parseISO(booking.startDate), 'MMM d')}
               </div>
               <div className="text-2xl font-bold">{departureTime || '—'}</div>
-              <button className="text-sm text-sky-600 dark:text-sky-400 hover:underline mt-1">
+              <a 
+                href={`https://www.google.com/maps/search/${departureAirport}+airport`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-sky-600 dark:text-sky-400 hover:underline mt-1 inline-block"
+              >
                 Show {departureAirport} map
-              </button>
+              </a>
             </div>
             {duration && (
               <div className="text-sm text-gray-500 dark:text-gray-400">
@@ -450,9 +455,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   {booking.endDate !== booking.startDate && ' (+1 day)'}
                 </div>
                 <div className="text-2xl font-bold">{arrivalTime}</div>
-                <button className="text-sm text-sky-600 dark:text-sky-400 hover:underline mt-1">
+                <a 
+                  href={`https://www.google.com/maps/search/${arrivalAirport}+airport`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-sky-600 dark:text-sky-400 hover:underline mt-1 inline-block"
+                >
                   Show {arrivalAirport} map
-                </button>
+                </a>
               </div>
             </div>
           )}
