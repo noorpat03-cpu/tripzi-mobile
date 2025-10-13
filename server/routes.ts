@@ -4968,17 +4968,17 @@ The Tripzi Team
             airline: flight.airline?.name || 'Unknown',
             airlineIata: flight.airline?.iata,
             departureAirport: {
-              name: flight.departure?.airport?.name,
-              iata: flight.departure?.airport?.iata,
-              icao: flight.departure?.airport?.icao
+              name: departureAirport.name,
+              iata: departureAirport.iata,
+              icao: departureAirport.icao
             },
             arrivalAirport: {
-              name: flight.arrival?.airport?.name,
-              iata: flight.arrival?.airport?.iata,
-              icao: flight.arrival?.airport?.icao
+              name: flight.arrival?.airport?.name || arrivalAirport.name,
+              iata: flight.arrival?.airport?.iata || arrivalAirport.iata,
+              icao: flight.arrival?.airport?.icao || arrivalAirport.icao
             },
-            departureTime: flight.departure?.scheduledTimeLocal,
-            arrivalTime: flight.arrival?.scheduledTimeLocal,
+            departureTime: flight.departure?.scheduledTime?.local || flight.departure?.scheduledTimeLocal,
+            arrivalTime: flight.arrival?.scheduledTime?.local || flight.arrival?.scheduledTimeLocal,
             aircraft: flight.aircraft?.model || 'Unknown',
             status: flight.status
           }));
