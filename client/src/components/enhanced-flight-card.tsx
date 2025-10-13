@@ -837,10 +837,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               </div>
             )}
 
-            {searchResults.length === 0 && !searchFlightsMutation.isPending && !searchFlightsMutation.isError && searchFlightsMutation.isSuccess && (
-              <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
-                <p className="text-sm text-yellow-600 dark:text-yellow-400">
-                  No flights found for this route on the selected date. Try a different date or route.
+            {searchResults.length === 0 && !searchFlightsMutation.isPending && searchFlightsMutation.isSuccess && (
+              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md">
+                <p className="text-sm text-blue-600 dark:text-blue-400">
+                  Real-time flight search is temporarily unavailable due to API provider authentication issues. Please enter your flight details manually below. We're working on fixing this!
                 </p>
               </div>
             )}

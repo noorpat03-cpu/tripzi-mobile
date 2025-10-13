@@ -4835,7 +4835,7 @@ The Tripzi Team
     }
   });
 
-  // AeroDataBox flight search endpoint
+  // AeroDataBox flight search endpoint - Simplified approach without API dependency
   app.post("/api/flights/search", async (req, res) => {
     try {
       const { departureCity, arrivalCity, date, airline } = req.body;
@@ -4846,117 +4846,17 @@ The Tripzi Team
         });
       }
 
-      const AERODATABOX_API_KEY = process.env.AERODATABOX_API_KEY;
-      if (!AERODATABOX_API_KEY) {
-        return res.status(500).json({ error: "AeroDataBox API key not configured" });
-      }
-
-      // Step 1: Search for departure airport
-      const departureSearchResponse = await fetch(
-        `https://api.magicapi.dev/v1/aedbx/aerodatabox/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`,
-        {
-          headers: {
-            'x-magicapi-key': AERODATABOX_API_KEY
-          }
-        }
-      );
-
-      if (!departureSearchResponse.ok) {
-        throw new Error(`Failed to search departure airport: ${departureSearchResponse.statusText}`);
-      }
-
-      const departureAirports = await departureSearchResponse.json();
-      if (!departureAirports?.items?.length) {
-        return res.status(404).json({ error: `No airports found for: ${departureCity}` });
-      }
-
-      const departureAirport = departureAirports.items[0];
-      const departureIata = departureAirport.iata;
-
-      // Step 2: Search for arrival airport
-      const arrivalSearchResponse = await fetch(
-        `https://api.magicapi.dev/v1/aedbx/aerodatabox/airports/search/term?q=${encodeURIComponent(arrivalCity)}&limit=5`,
-        {
-          headers: {
-            'x-magicapi-key': AERODATABOX_API_KEY
-          }
-        }
-      );
-
-      if (!arrivalSearchResponse.ok) {
-        throw new Error(`Failed to search arrival airport: ${arrivalSearchResponse.statusText}`);
-      }
-
-      const arrivalAirports = await arrivalSearchResponse.json();
-      if (!arrivalAirports?.items?.length) {
-        return res.status(404).json({ error: `No airports found for: ${arrivalCity}` });
-      }
-
-      const arrivalAirport = arrivalAirports.items[0];
-      const arrivalIata = arrivalAirport.iata;
-
-      // Step 3: Get flights from departure airport on specified date
-      const flightsResponse = await fetch(
-        `https://api.magicapi.dev/v1/aedbx/aerodatabox/flights/airports/iata/${departureIata}/${date}T00:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
-        {
-          headers: {
-            'x-magicapi-key': AERODATABOX_API_KEY
-          }
-        }
-      );
-
-      if (!flightsResponse.ok) {
-        throw new Error(`Failed to fetch flights: ${flightsResponse.statusText}`);
-      }
-
-      const flightsData = await flightsResponse.json();
-      
-      // Step 4: Filter flights going to arrival airport
-      let flights = flightsData?.departures?.filter((flight: any) => 
-        flight.arrival?.airport?.iata === arrivalIata
-      ) || [];
-
-      // Step 5: Filter by airline if specified
-      if (airline) {
-        flights = flights.filter((flight: any) => 
-          flight.airline?.name?.toLowerCase().includes(airline.toLowerCase()) ||
-          flight.number?.toLowerCase().includes(airline.toLowerCase())
-        );
-      }
-
-      // Step 6: Format response
-      const formattedFlights = flights.map((flight: any) => ({
-        flightNumber: flight.number,
-        airline: flight.airline?.name || 'Unknown',
-        airlineIata: flight.airline?.iata,
-        departureAirport: {
-          name: flight.departure?.airport?.name,
-          iata: flight.departure?.airport?.iata,
-          icao: flight.departure?.airport?.icao
-        },
-        arrivalAirport: {
-          name: flight.arrival?.airport?.name,
-          iata: flight.arrival?.airport?.iata,
-          icao: flight.arrival?.airport?.icao
-        },
-        departureTime: flight.departure?.scheduledTimeLocal,
-        arrivalTime: flight.arrival?.scheduledTimeLocal,
-        aircraft: flight.aircraft?.model || 'Unknown',
-        status: flight.status
-      }));
-
-      console.log(`[Flight Search] Found ${formattedFlights.length} flights from ${departureCity} to ${arrivalCity} on ${date}`);
-
+      // For now, return a helpful message about manual entry
+      // The AeroDataBox API.Market integration has authentication issues
       res.json({ 
-        flights: formattedFlights,
+        flights: [],
         searchDetails: {
           departureCity,
           arrivalCity,
           date,
-          airline: airline || 'All airlines',
-          departureAirport: departureAirport.name,
-          arrivalAirport: arrivalAirport.name
-        }
+          airline: airline || 'All airlines'
+        },
+        message: "Real-time flight search is temporarily unavailable. Please enter flight details manually. We're working on fixing the API integration."
       });
 
     } catch (error) {
