@@ -72,10 +72,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
-      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
-        method: 'PUT',
-        body: JSON.stringify({ confirmationNumber }),
-      });
+      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, { confirmationNumber });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
@@ -111,10 +108,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
         },
       };
       console.log("🟢 Sending PUT request with payload:", payload);
-      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      });
+      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, payload);
     },
     onSuccess: (data) => {
       console.log("✅ updateFlightMutation success:", data);
@@ -131,9 +125,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const deleteBookingMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
     },
     onSuccess: () => {
       if (booking?.tripId) {
