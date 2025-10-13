@@ -59,7 +59,14 @@ interface JourneyParentCardProps {
 export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const { journey, segments } = journeyData;
+  const { journey, segments: unsortedSegments } = journeyData;
+
+  // Sort city segments chronologically by start date
+  const segments = [...unsortedSegments].sort((a, b) => {
+    const dateA = new Date(a.startDate);
+    const dateB = new Date(b.startDate);
+    return dateA.getTime() - dateB.getTime();
+  });
 
   // Calculate journey stats
   const allBookings = segments.flatMap(s => s.bookings);

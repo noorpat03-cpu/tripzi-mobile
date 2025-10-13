@@ -653,35 +653,59 @@ export default function ItineraryPage() {
   const today = new Date();
   today.setHours(0, 0, 0, 0); // Normalize to start of day for accurate comparison
   
-  // Filter journeys based on end date
-  const upcomingJourneys = journeys.filter((journeyData: any) => {
-    const journey = journeyData.journey;
-    const endDate = new Date(journey.endDate);
-    endDate.setHours(0, 0, 0, 0);
-    return endDate >= today;
-  });
+  // Filter and sort journeys chronologically by start date
+  const upcomingJourneys = journeys
+    .filter((journeyData: any) => {
+      const journey = journeyData.journey;
+      const endDate = new Date(journey.endDate);
+      endDate.setHours(0, 0, 0, 0);
+      return endDate >= today;
+    })
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.journey.startDate);
+      const dateB = new Date(b.journey.startDate);
+      return dateA.getTime() - dateB.getTime();
+    });
   
-  const pastJourneys = journeys.filter((journeyData: any) => {
-    const journey = journeyData.journey;
-    const endDate = new Date(journey.endDate);
-    endDate.setHours(0, 0, 0, 0);
-    return endDate < today;
-  });
+  const pastJourneys = journeys
+    .filter((journeyData: any) => {
+      const journey = journeyData.journey;
+      const endDate = new Date(journey.endDate);
+      endDate.setHours(0, 0, 0, 0);
+      return endDate < today;
+    })
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.journey.startDate);
+      const dateB = new Date(b.journey.startDate);
+      return dateB.getTime() - dateA.getTime(); // Reverse order for past (most recent first)
+    });
 
-  // Filter standalone trips (not part of any journey) for backward compatibility
+  // Filter and sort standalone trips (not part of any journey) for backward compatibility
   const standaloneTrips = trips.filter((trip: any) => !trip.journeyId);
   
-  const upcomingTrips = standaloneTrips.filter((trip: any) => {
-    const endDate = new Date(trip.endDate);
-    endDate.setHours(0, 0, 0, 0);
-    return endDate >= today;
-  });
+  const upcomingTrips = standaloneTrips
+    .filter((trip: any) => {
+      const endDate = new Date(trip.endDate);
+      endDate.setHours(0, 0, 0, 0);
+      return endDate >= today;
+    })
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.startDate);
+      const dateB = new Date(b.startDate);
+      return dateA.getTime() - dateB.getTime();
+    });
   
-  const pastTrips = standaloneTrips.filter((trip: any) => {
-    const endDate = new Date(trip.endDate);
-    endDate.setHours(0, 0, 0, 0);
-    return endDate < today;
-  });
+  const pastTrips = standaloneTrips
+    .filter((trip: any) => {
+      const endDate = new Date(trip.endDate);
+      endDate.setHours(0, 0, 0, 0);
+      return endDate < today;
+    })
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.startDate);
+      const dateB = new Date(b.startDate);
+      return dateB.getTime() - dateA.getTime(); // Reverse order for past (most recent first)
+    });
 
   const tripGroups = groupBookingsByTrip(sortedBookings);
 
