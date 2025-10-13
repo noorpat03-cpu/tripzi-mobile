@@ -59,10 +59,12 @@ interface JourneyParentCardProps {
 export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [expandedSegmentIds, setExpandedSegmentIds] = useState<number[]>([]);
+  const [selectedCityName, setSelectedCityName] = useState<string | null>(null);
   const [showFlightsSummary, setShowFlightsSummary] = useState(false);
   const [showHotelsSummary, setShowHotelsSummary] = useState(false);
-  const cityRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<{ segmentId: number; cityName: string } | null>(null);
+  const segmentRefs = useRef<Record<number, { element: HTMLDivElement | null, expand: () => void }>>({});
   const { journey, segments: unsortedSegments } = journeyData;
 
   // Sort city segments chronologically by start date
@@ -90,61 +92,113 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
     },
   });
 
-  // Handler to scroll to and expand a city card
-  const scrollToCity = useCallback((cityName: string) => {
-    const cityRef = cityRefs.current[cityName];
-    if (cityRef) {
-      // Expand the parent journey if collapsed
-      if (!isExpanded) {
-        setIsExpanded(true);
-      }
-      
-      // Scroll to the city card with smooth animation
-      setTimeout(() => {
-        cityRef.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center' 
-        });
-        
-        // Add visual highlight
-        cityRef.classList.add('ring-4', 'ring-sky-400', 'ring-offset-2');
-        setTimeout(() => {
-          cityRef.classList.remove('ring-4', 'ring-sky-400', 'ring-offset-2');
-        }, 2000);
-      }, 100);
-    }
-  }, [isExpanded]);
-
-  // Handler for city selection/multi-select
-  const handleCityClick = (cityName: string, isMultiSelect: boolean = false) => {
-    if (isMultiSelect) {
-      setSelectedCities(prev => 
-        prev.includes(cityName) 
-          ? prev.filter(c => c !== cityName)
-          : [...prev, cityName]
-      );
+  // Handler to scroll to and expand/collapse a city card
+  const handleCityClick = useCallback((cityName: string) => {
+    // Find the FIRST segment with this city name (chronologically)
+    const targetSegment = segments.find(s => s.cityName === cityName);
+    
+    if (!targetSegment) return;
+    
+    const segmentId = targetSegment.id;
+    
+    // Toggle selection
+    if (selectedCityName === cityName) {
+      // Clicking again - collapse all segments with this city name
+      setSelectedCityName(null);
+      const segmentsToCollapse = segments.filter(s => s.cityName === cityName).map(s => s.id);
+      setExpandedSegmentIds(prev => prev.filter(id => !segmentsToCollapse.includes(id)));
+      setPendingScrollTarget(null);
     } else {
-      scrollToCity(cityName);
+      // New selection - expand and scroll
+      setSelectedCityName(cityName);
+      
+      // Hide summary views (will trigger re-render)
+      const summaryViewActive = showFlightsSummary || showHotelsSummary;
+      setShowFlightsSummary(false);
+      setShowHotelsSummary(false);
+      
+      // Expand all segments with this city name
+      const segmentsToExpand = segments.filter(s => s.cityName === cityName).map(s => s.id);
+      setExpandedSegmentIds(segmentsToExpand);
+      
+      // Check if refs exist and we can scroll immediately
+      const segmentRef = segmentRefs.current[segmentId];
+      const canScrollImmediately = isExpanded && !summaryViewActive && segmentRef?.element;
+      
+      if (!isExpanded || summaryViewActive || !canScrollImmediately) {
+        // Need to wait for DOM: either journey is collapsed, summary view is active, or refs don't exist yet
+        if (!isExpanded) {
+          setIsExpanded(true);
+        }
+        setPendingScrollTarget({ segmentId, cityName });
+      } else {
+        // Journey already expanded and refs exist - scroll immediately
+        setTimeout(() => {
+          segmentRef.element?.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center' 
+          });
+          
+          // Add visual highlight
+          segmentRef.element?.classList.add('ring-4', 'ring-sky-400', 'ring-offset-2');
+          setTimeout(() => {
+            segmentRef.element?.classList.remove('ring-4', 'ring-sky-400', 'ring-offset-2');
+          }, 2000);
+          
+          // Trigger expand
+          segmentRef.expand?.();
+        }, 100);
+      }
     }
+  }, [segments, isExpanded, selectedCityName, showFlightsSummary, showHotelsSummary]);
+
+  // Effect to handle pending scroll after journey expands
+  useEffect(() => {
+    if (isExpanded && pendingScrollTarget && !showFlightsSummary && !showHotelsSummary) {
+      const { segmentId } = pendingScrollTarget;
+      const segmentRef = segmentRefs.current[segmentId];
+      
+      if (segmentRef?.element) {
+        // Wait for DOM to fully render
+        setTimeout(() => {
+          segmentRef.element?.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center' 
+          });
+          
+          // Add visual highlight
+          segmentRef.element?.classList.add('ring-4', 'ring-sky-400', 'ring-offset-2');
+          setTimeout(() => {
+            segmentRef.element?.classList.remove('ring-4', 'ring-sky-400', 'ring-offset-2');
+          }, 2000);
+          
+          // Trigger expand
+          segmentRef.expand?.();
+          
+          // Clear pending target
+          setPendingScrollTarget(null);
+        }, 150);
+      }
+    }
+  }, [isExpanded, pendingScrollTarget, showFlightsSummary, showHotelsSummary]);
+
+  // Helper function for proper chronological sorting using year-month-date-time
+  const getChronologicalTimestamp = (booking: any) => {
+    const date = new Date(booking.startDate);
+    const [hours, minutes] = (booking.startTime || '00:00').split(':').map(Number);
+    date.setHours(hours, minutes, 0, 0);
+    return date.getTime();
   };
 
-  // Get all flights chronologically
+  // Get all flights chronologically using year-month-date-time logic
   const allFlights = allBookings
     .filter(b => b.type === 'flight')
-    .sort((a, b) => {
-      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
-      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
-      return dateA.getTime() - dateB.getTime();
-    });
+    .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
 
-  // Get all hotels chronologically
+  // Get all hotels chronologically using year-month-date-time logic
   const allHotels = allBookings
     .filter(b => b.type === 'hotel')
-    .sort((a, b) => {
-      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
-      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
-      return dateA.getTime() - dateB.getTime();
-    });
+    .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
 
   return (
     <div className="space-y-4 max-w-full">
@@ -248,21 +302,28 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               <div className="mt-4 max-w-full overflow-x-auto">
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase tracking-wide">Journey Route:</p>
                 <div className="flex flex-wrap gap-2 max-w-full">
-                  {cities.map((city, idx) => (
-                    <div key={idx} className="flex items-center gap-1 flex-shrink-0">
-                      <Badge 
-                        variant="secondary" 
-                        className="text-xs font-medium whitespace-nowrap cursor-pointer hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors"
-                        onClick={() => scrollToCity(city)}
-                        data-testid={`badge-city-${city.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        {city}
-                      </Badge>
-                      {idx < cities.length - 1 && (
-                        <span className="text-gray-400 flex-shrink-0">→</span>
-                      )}
-                    </div>
-                  ))}
+                  {cities.map((city, idx) => {
+                    const isSelected = selectedCityName === city;
+                    return (
+                      <div key={idx} className="flex items-center gap-1 flex-shrink-0">
+                        <Badge 
+                          variant={isSelected ? "default" : "secondary"}
+                          className={`text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                            isSelected 
+                              ? 'bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-600 dark:hover:bg-sky-700' 
+                              : 'hover:bg-sky-100 dark:hover:bg-sky-900/40'
+                          }`}
+                          onClick={() => handleCityClick(city)}
+                          data-testid={`badge-city-${city.toLowerCase().replace(/\s+/g, '-')}`}
+                        >
+                          {city}
+                        </Badge>
+                        {idx < cities.length - 1 && (
+                          <span className="text-gray-400 flex-shrink-0">→</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -305,9 +366,20 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
             <CitySegmentCard 
               key={segment.id} 
               segment={segment}
+              isExpanded={expandedSegmentIds.includes(segment.id)}
+              onExpandChange={(expand) => {
+                if (expand) {
+                  setExpandedSegmentIds(prev => [...prev, segment.id]);
+                } else {
+                  setExpandedSegmentIds(prev => prev.filter(id => id !== segment.id));
+                }
+              }}
               ref={(el) => {
-                if (segment.cityName) {
-                  cityRefs.current[segment.cityName] = el;
+                if (el) {
+                  segmentRefs.current[segment.id] = {
+                    element: el.element,
+                    expand: el.expand
+                  };
                 }
               }}
             />
@@ -392,26 +464,40 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   );
 }
 
-const CitySegmentCard = React.forwardRef<HTMLDivElement, { segment: TripSegment }>(
-  ({ segment }, ref) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [imageError, setImageError] = useState(false);
-    
-    // Sort bookings chronologically by date and time
-    const sortedBookings = [...segment.bookings].sort((a, b) => {
-      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
-      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
-      return dateA.getTime() - dateB.getTime();
-    });
-    
-    // Reset image error if imageUrl changes
-    useEffect(() => {
-      setImageError(false);
-    }, [segment.imageUrl]);
-    
-    return (
-      <div ref={ref}>
-        <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full transition-all duration-300">
+const CitySegmentCard = React.forwardRef<
+  { element: HTMLDivElement | null; expand: () => void },
+  { segment: TripSegment; isExpanded: boolean; onExpandChange: (expand: boolean) => void }
+>(({ segment, isExpanded, onExpandChange }, ref) => {
+  const [imageError, setImageError] = useState(false);
+  const divRef = useRef<HTMLDivElement>(null);
+  
+  // Helper function for proper chronological sorting using year-month-date-time
+  const getChronologicalTimestamp = (booking: any) => {
+    const date = new Date(booking.startDate);
+    const [hours, minutes] = (booking.startTime || '00:00').split(':').map(Number);
+    date.setHours(hours, minutes, 0, 0);
+    return date.getTime();
+  };
+  
+  // Sort bookings chronologically by year-month-date-time
+  const sortedBookings = [...segment.bookings].sort((a, b) => 
+    getChronologicalTimestamp(a) - getChronologicalTimestamp(b)
+  );
+  
+  // Expose element and expand function to parent
+  React.useImperativeHandle(ref, () => ({
+    element: divRef.current,
+    expand: () => onExpandChange(true)
+  }));
+  
+  // Reset image error if imageUrl changes
+  useEffect(() => {
+    setImageError(false);
+  }, [segment.imageUrl]);
+  
+  return (
+    <div ref={divRef}>
+      <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full transition-all duration-300">
       {/* City Segment Header with Image */}
       {segment.imageUrl && !imageError ? (
         <div className="relative h-40 overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600">
@@ -477,7 +563,7 @@ const CitySegmentCard = React.forwardRef<HTMLDivElement, { segment: TripSegment 
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={() => onExpandChange(!isExpanded)}
             data-testid={`button-toggle-segment-${segment.id}`}
           >
             {isExpanded ? (
