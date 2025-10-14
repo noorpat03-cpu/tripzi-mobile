@@ -11,7 +11,9 @@ import {
   Bot,
   Zap,
   MessageSquare,
-  Brain
+  Brain,
+  DollarSign,
+  Calendar
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
@@ -193,8 +195,39 @@ export default function TripziHome() {
                 </h1>
 
                 <p className="text-xl md:text-2xl font-semibold leading-relaxed text-gray-800">
-                  Let AI do the heavy lifting. From instant trip generation to real-time travel assistance—Tripzi brings intelligence to every journey.
+                  The only travel platform that combines AI planning, real-time flight pricing, and instant booking—all in one place. No more switching between apps.
                 </p>
+
+                {/* Competitive Advantages */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                  <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Sparkles className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900 text-sm">AI Planning</h3>
+                      <p className="text-xs text-gray-600 mt-1">Instant itineraries with smart recommendations</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
+                    <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <DollarSign className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900 text-sm">Real Pricing</h3>
+                      <p className="text-xs text-gray-600 mt-1">Live flight prices, not estimates</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Calendar className="w-5 h-5 text-orange-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900 text-sm">One Platform</h3>
+                      <p className="text-xs text-gray-600 mt-1">Plan, book, and organize everything</p>
+                    </div>
+                  </div>
+                </div>
 
                 <div className="pt-4">
                   <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>

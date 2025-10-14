@@ -49,6 +49,7 @@ import { restaurantIngestionService } from "./services/restaurant-ingestion";
 import { restaurantQueryService } from "./services/restaurant-query-service";
 import { elevenLabsTTS } from "./elevenlabs-tts";
 import { googleCloudTTS } from "./google-cloud-tts";
+import { kiwiSearchService } from "./kiwi-search-service";
 
 import express from "express";
 import path from "path";
@@ -4940,10 +4941,10 @@ The Tripzi Team
     }
   });
 
-  // Dual-provider flight search: RapidAPI (primary) + API.Market (fallback)
+  // Hybrid flight search: RapidAPI schedules + Kiwi.com real pricing
   app.post("/api/flights/search", async (req, res) => {
     try {
-      const { departureCity, arrivalCity, date, airline } = req.body;
+      const { departureCity, arrivalCity, date, airline, passengers } = req.body;
 
       if (!departureCity || !arrivalCity || !date) {
         return res.status(400).json({ 
@@ -5204,8 +5205,64 @@ The Tripzi Team
 
           console.log(`[Flight Search] ✓ ${provider.name} SUCCESS - Found ${formattedFlights.length} flights from ${departureCity} to ${arrivalCity} on ${date}`);
 
+          // Step 7: Fetch real pricing from Kiwi.com for all flights
+          console.log(`[Hybrid Search] Fetching Kiwi.com pricing for ${departureIata} → ${arrivalIata}...`);
+          const kiwiResults = await kiwiSearchService.searchFlights({
+            flyFrom: departureIata,
+            flyTo: arrivalIata,
+            dateFrom: date,
+            dateTo: date,
+            adults: passengers || 1
+          });
+
+          // Step 8: Match Kiwi.com pricing to flights and generate affiliate links
+          const flightsWithPricing = await Promise.all(formattedFlights.map(async (flight: any) => {
+            // Try to match exact flight in Kiwi.com results
+            const flightNumeric = flight.flightNumber?.replace(/\D/g, '');
+            const kiwiMatch = kiwiResults.find(k => 
+              k.route.some(r => String(r.flight_no) === flightNumeric)
+            );
+
+            // Generate affiliate links for this specific flight
+            const { flightAffiliateService } = await import('./flight-affiliate-service');
+            const affiliateLinks = flightAffiliateService.generateAllAffiliateLinks({
+              departureAirport: departureIata,
+              arrivalAirport: arrivalIata,
+              date,
+              passengers: passengers || 1,
+              tripType: 'one-way',
+              flightNumber: flight.flightNumber
+            });
+
+            return {
+              ...flight,
+              pricing: {
+                kiwi: kiwiMatch ? {
+                  price: kiwiMatch.price,
+                  currency: 'USD',
+                  deepLink: kiwiMatch.deep_link,
+                  found: true
+                } : {
+                  price: null,
+                  currency: 'USD',
+                  deepLink: affiliateLinks.kiwi?.url || '',
+                  found: false
+                },
+                expedia: {
+                  price: null, // Expedia doesn't provide API pricing
+                  currency: 'USD',
+                  deepLink: affiliateLinks.expedia?.url || '',
+                  estimated: true
+                }
+              },
+              affiliateLinks
+            };
+          }));
+
+          console.log(`[Hybrid Search] ✓ Combined ${flightsWithPricing.length} flights with pricing data`);
+
           return res.json({ 
-            flights: formattedFlights,
+            flights: flightsWithPricing,
             searchDetails: {
               departureCity,
               arrivalCity,
@@ -5213,7 +5270,12 @@ The Tripzi Team
               airline: airline || 'All airlines',
               departureAirport: departureAirport.name,
               arrivalAirport: arrivalAirport.name,
-              provider: provider.name
+              provider: provider.name,
+              pricingProvider: 'Kiwi.com'
+            },
+            pricingInfo: {
+              kiwiResultsFound: kiwiResults.length,
+              matchedFlights: flightsWithPricing.filter(f => f.pricing?.kiwi?.found).length
             }
           });
 

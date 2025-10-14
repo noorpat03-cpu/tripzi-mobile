@@ -12,6 +12,7 @@ import { DynamicExclusiveDeals } from "@/components/dynamic-exclusive-deals";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import { useAuth } from "@/hooks/useAuth";
 import { ComprehensiveBookingPlatform } from "@/components/comprehensive-booking-platform";
+import { TripziHeader } from "@/components/tripzi-header";
 
 interface BookingOption {
   id: string;
@@ -526,17 +527,32 @@ import React from "react";
 
 export default function Book() {
   const { isAuthenticated, user } = useAuth();
+  const [showAIAssistant, setShowAIAssistant] = useState(false);
   
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+      {/* AI Support Assistant */}
+      <SupportAIAgent 
+        isOpen={showAIAssistant}
+        onClose={() => setShowAIAssistant(false)}
+      />
+
+      {/* Header */}
+      <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
+
+      {/* Hero Banner */}
+      <section className="relative bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 text-white py-16">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">Book Your Next Adventure</h1>
+          <p className="text-xl md:text-2xl opacity-90 max-w-3xl mx-auto">
+            Compare real-time prices from top travel partners. Find flights, hotels, cars, and activities - all in one place.
+          </p>
+        </div>
+      </section>
+
+      {/* Comprehensive Booking Platform */}
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Comprehensive Booking Platform with Flights, Hotels, Cars, Activities, Packages */}
         <ComprehensiveBookingPlatform />
-        
-        {/* Optional: Keep legacy mobile wizard below for backwards compatibility */}
-        {/* <div className="mt-16">
-          <MobileBookingWizard />
-        </div> */}
       </div>
     </div>
   );
