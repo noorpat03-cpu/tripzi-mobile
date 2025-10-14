@@ -57,8 +57,10 @@ export class OpenSkyAPI {
     this.username = credentials?.username;
     this.password = credentials?.password;
     
-    if (!this.username || !this.password) {
-      console.log('ℹ️ OpenSky API running in anonymous mode (4,000 requests/day limit)');
+    if (this.username && this.password) {
+      console.log('✅ OpenSky API authenticated - 4,000 API credits/day (120,000/month)');
+    } else {
+      console.log('ℹ️ OpenSky API running in anonymous mode (400 requests/day limit)');
     }
   }
 
@@ -250,4 +252,12 @@ export class OpenSkyAPI {
   }
 }
 
-export const openskyAPI = new OpenSkyAPI();
+// Initialize with credentials from environment if available
+const openskyCredentials = process.env.OPENSKY_CLIENT_ID && process.env.OPENSKY_CLIENT_SECRET
+  ? {
+      username: process.env.OPENSKY_CLIENT_ID,
+      password: process.env.OPENSKY_CLIENT_SECRET
+    }
+  : undefined;
+
+export const openskyAPI = new OpenSkyAPI(openskyCredentials);
