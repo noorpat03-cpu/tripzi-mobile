@@ -4999,14 +4999,99 @@ The Tripzi Team
               const apiKey = (provider as any).apiKey || AVIATIONSTACK_KEY;
               if (apiKey) {
                 const separator = endpoint.includes('?') ? '&' : '?';
-                const finalUrl = `${endpoint}${separator}access_key=${apiKey}`;
-                console.log(`[AviationStack] Built URL: ${finalUrl.substring(0, 80)}...`);
-                return finalUrl;
+                return `${endpoint}${separator}access_key=${apiKey}`;
               }
             }
             return endpoint;
           };
 
+          // AviationStack has different API structure
+          if (provider.type === 'aviationstack') {
+            // Step 1: Search for departure airport using city name
+            const depAirportResponse = await fetch(
+              buildUrl(`${provider.baseUrl}/airports?search=${encodeURIComponent(departureCity)}&limit=5`)
+            );
+
+            if (!depAirportResponse.ok) {
+              const errorText = await depAirportResponse.text();
+              throw new Error(`${provider.name} departure airport search failed: ${depAirportResponse.status} - ${errorText}`);
+            }
+
+            const depAirportData = await depAirportResponse.json();
+            if (!depAirportData?.data?.length) {
+              throw new Error(`No airports found for: ${departureCity}`);
+            }
+
+            const departureIata = depAirportData.data[0].iata_code;
+
+            // Step 2: Search for arrival airport
+            const arrAirportResponse = await fetch(
+              buildUrl(`${provider.baseUrl}/airports?search=${encodeURIComponent(arrivalCity)}&limit=5`)
+            );
+
+            if (!arrAirportResponse.ok) {
+              const errorText = await arrAirportResponse.text();
+              throw new Error(`${provider.name} arrival airport search failed: ${arrAirportResponse.status} - ${errorText}`);
+            }
+
+            const arrAirportData = await arrAirportResponse.json();
+            if (!arrAirportData?.data?.length) {
+              throw new Error(`No airports found for: ${arrivalCity}`);
+            }
+
+            const arrivalIata = arrAirportData.data[0].iata_code;
+
+            // Step 3: Get flights using dep_iata and arr_iata filters
+            const flightsResponse = await fetch(
+              buildUrl(`${provider.baseUrl}/flights?flight_date=${date}&dep_iata=${departureIata}&arr_iata=${arrivalIata}&limit=50`)
+            );
+
+            if (!flightsResponse.ok) {
+              const errorText = await flightsResponse.text();
+              throw new Error(`${provider.name} flights fetch failed: ${flightsResponse.status} - ${errorText}`);
+            }
+
+            const flightsData = await flightsResponse.json();
+            const flights = flightsData?.data || [];
+
+            if (flights.length === 0) {
+              throw new Error(`No flights found from ${departureCity} to ${arrivalCity} on ${date}`);
+            }
+
+            // Format AviationStack response to match expected format
+            const formattedFlights = flights.map((flight: any) => ({
+              flightNumber: flight.flight?.iata || flight.flight?.number,
+              airline: flight.airline?.name || 'Unknown',
+              airlineIata: flight.airline?.iata,
+              departureAirport: {
+                name: flight.departure?.airport || departureCity,
+                iata: flight.departure?.iata || departureIata,
+              },
+              arrivalAirport: {
+                name: flight.arrival?.airport || arrivalCity,
+                iata: flight.arrival?.iata || arrivalIata,
+              },
+              departureTime: flight.departure?.scheduled || new Date(date).toISOString(),
+              arrivalTime: flight.arrival?.scheduled || new Date(date).toISOString(),
+              status: flight.flight_status,
+              stops: 0 // AviationStack doesn't provide this
+            }));
+
+            console.log(`[Flight Search] ✓ ${provider.name} SUCCESS - Found ${formattedFlights.length} flights from ${departureCity} to ${arrivalCity} on ${date}`);
+
+            return res.json({ 
+              flights: formattedFlights,
+              searchDetails: {
+                departureCity,
+                arrivalCity,
+                date,
+                airline: airline || 'All airlines',
+                provider: provider.name
+              }
+            });
+          }
+
+          // For AeroDataBox-style APIs (RapidAPI, API.Market)
           // Step 1: Search for departure airport
           const departureSearchResponse = await fetch(
             buildUrl(`${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`),
