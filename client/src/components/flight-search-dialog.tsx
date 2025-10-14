@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { Plane, Search, Loader2, Clock, MapPin, Check, ChevronsUpDown } from "lucide-react";
+import { Plane, Search, Loader2, Clock, MapPin, Check, ChevronsUpDown, ExternalLink, TrendingUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -45,6 +45,7 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<FlightResult[]>([]);
   const [searchPerformed, setSearchPerformed] = useState(false);
+  const [affiliateLinks, setAffiliateLinks] = useState<any>(null);
   const { toast } = useToast();
 
   // City autocomplete state
@@ -118,6 +119,16 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
       setSearchResults(response.flights || []);
       setSearchPerformed(true);
 
+      // Fetch affiliate links after successful search
+      if (response.flights && response.flights.length > 0) {
+        const firstFlight = response.flights[0];
+        fetchAffiliateLinks(
+          firstFlight.departureAirport.iata,
+          firstFlight.arrivalAirport.iata,
+          searchParams.date
+        );
+      }
+
       if (response.flights && response.flights.length === 0) {
         toast({
           title: "No Flights Found",
@@ -134,6 +145,21 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
       setSearchPerformed(true);
     } finally {
       setSearching(false);
+    }
+  };
+
+  const fetchAffiliateLinks = async (departureAirport: string, arrivalAirport: string, date: string) => {
+    try {
+      const response = await apiRequest('POST', '/api/flights/affiliate-links', {
+        departureAirport,
+        arrivalAirport,
+        date,
+        passengers: 1,
+        tripType: 'one-way'
+      });
+      setAffiliateLinks(response);
+    } catch (error) {
+      console.error('Error fetching affiliate links:', error);
     }
   };
 
@@ -420,6 +446,39 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
                   )}
                 </Button>
               </div>
+
+              {/* Affiliate Booking Options - White-Labeled */}
+              {affiliateLinks && (
+                <div className="mt-4 pt-4 border-t border-dashed">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">
+                    ✨ Want to book this flight?
+                  </p>
+                  <div className="flex gap-2">
+                    {affiliateLinks.affiliateLinks?.map((link: any, linkIndex: number) => {
+                      const isKayak = link.provider === 'kayak';
+                      const isExpedia = link.provider === 'expedia';
+                      
+                      return (
+                        <Button
+                          key={linkIndex}
+                          variant={isKayak ? "default" : "outline"}
+                          size="sm"
+                          className={isKayak ? "bg-sky-600 hover:bg-sky-700" : ""}
+                          onClick={() => window.open(link.url, '_blank')}
+                          data-testid={`button-affiliate-${link.provider}-${index}`}
+                        >
+                          {isKayak && <TrendingUp className="h-3 w-3 mr-1" />}
+                          {isExpedia && <ExternalLink className="h-3 w-3 mr-1" />}
+                          {link.displayText}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-muted-foreground mt-2">
+                    {affiliateLinks.attribution?.kayak} • {affiliateLinks.attribution?.expedia}
+                  </p>
+                </div>
+              )}
             </Card>
           ))}
         </div>

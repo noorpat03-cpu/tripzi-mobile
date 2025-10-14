@@ -4905,6 +4905,41 @@ The Tripzi Team
     }
   });
 
+  // Generate affiliate deep-links for flight booking (white-labeled)
+  app.post("/api/flights/affiliate-links", async (req, res) => {
+    try {
+      const { flightAffiliateService } = await import("./flight-affiliate-service");
+      const { departureAirport, arrivalAirport, date, passengers, tripType } = req.body;
+
+      if (!departureAirport || !arrivalAirport || !date) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      const affiliateLinks = flightAffiliateService.generateAllAffiliateLinks({
+        departureAirport,
+        arrivalAirport,
+        date,
+        passengers: passengers || 1,
+        tripType: tripType || 'one-way'
+      });
+
+      const status = flightAffiliateService.getAffiliateStatus();
+
+      res.json({ 
+        success: true,
+        affiliateLinks,
+        affiliateStatus: status,
+        attribution: {
+          kayak: flightAffiliateService.getAttributionText('kayak'),
+          expedia: flightAffiliateService.getAttributionText('expedia')
+        }
+      });
+    } catch (error) {
+      console.error("Affiliate links error:", error);
+      res.status(500).json({ error: "Failed to generate affiliate links" });
+    }
+  });
+
   // Dual-provider flight search: RapidAPI (primary) + API.Market (fallback)
   app.post("/api/flights/search", async (req, res) => {
     try {
@@ -4918,8 +4953,9 @@ The Tripzi Team
 
       const RAPIDAPI_KEY = process.env.RAPIDAPI_API_KEY;
       const APIMARKET_KEY = process.env.AERODATABOX_API_KEY;
+      const AVIATIONSTACK_KEY = process.env.AVIATIONSTACK_API_KEY;
 
-      // Provider configurations
+      // Provider configurations (Priority order: RapidAPI → API.Market → AviationStack)
       const providers = [
         {
           name: 'RapidAPI',
@@ -4935,6 +4971,14 @@ The Tripzi Team
           headers: APIMARKET_KEY ? {
             'x-magicapi-key': APIMARKET_KEY
           } : null
+        },
+        {
+          name: 'AviationStack',
+          baseUrl: 'https://api.aviationstack.com/v1',
+          headers: AVIATIONSTACK_KEY ? {
+            'access_key': AVIATIONSTACK_KEY
+          } : null,
+          type: 'aviationstack' // Flag for different API format
         }
       ];
 

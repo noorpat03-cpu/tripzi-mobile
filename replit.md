@@ -69,7 +69,13 @@ Brand Identity:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, dining, activity interests, pace, and planning style.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, and conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser with airline-specific extraction (Turkish Airlines, EgyptAir, Ryanair, United, Emirates) for confirmation codes, flight details, baggage, and class information. Parsers auto-detect email format and extract all booking details including seats, aircraft type, and duration.
-    - **Real-Time Flight Search**: AeroDataBox API integration for searching live flights by route (departure/arrival cities, date, optional airline filter). Auto-fills flight details (flight number, airports, times, aircraft) when user selects from search results. Cost-optimized at 300-600 free calls/month, then $5/month.
+    - **Real-Time Flight Search**: Multi-tier API fallback system (RapidAPI AeroDataBox → API.Market → AviationStack). Cost-optimized with AeroDataBox (300-600 free/month), API.Market fallback, and AviationStack (100 free/month) as 3rd tier. White-labeled search results display Tripzi branding with affiliate deep-linking for revenue generation.
+    - **Real-Time Flight Tracking & Alerts**: FlightAware AeroAPI integration (500 free calls/month) for live flight status, delay alerts, gate changes, and emergency notifications. Includes OpenSky Network (4,000 free/day) for ADS-B position tracking. Competes directly with TripIt Pro flight monitoring.
+    - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy for flight bookings:
+        - **KAYAK Integration**: 50% revenue share on flight bookings. "Compare Prices" button with deep-linking to KAYAK search results.
+        - **Expedia Integration**: 3-6% commission on flights, up to 10% on vacation packages. "Book on Expedia" button using Partnerize Publisher ID (11011401014).
+        - **FTC Compliance**: Attribution footer ("Search results powered by KAYAK / Booking powered by Expedia") for legal compliance.
+        - **Revenue Model**: Users see Tripzi-branded search results, click to book on affiliate platforms, Tripzi earns commission without handling payments or bookings.
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching. When new flight bookings are added, system automatically assigns them to matching trips. Uses airport-to-city mapping (LXR→Luxor, CAI→Cairo, ASW→Aswan, IST→Istanbul, etc.) for accurate destination matching.
     - **Trip Merge Functionality**: Users can merge standalone trips into existing journeys or create new journeys. Merge button appears on hover for all standalone trip cards. Dialog offers two options: merge into existing journey (select from dropdown) or create new journey (provide name and description). All bookings within merged trip are automatically reassigned to the target journey.
     - **Intelligent Travel Flow Sorting**: Bookings sorted by travel logic that supersedes timestamps: Arrival flights (priority 1) → Hotel check-in (priority 2) → Activities (priority 3) → Hotel check-out (priority 5) → Departure flights (priority 6). Flight type (arrival/departure) determined by comparing airport location to trip destination city.
@@ -96,8 +102,9 @@ Brand Identity:
 - **Booking Partners**: Booking.com, Expedia, Skyscanner, Viator, GetYourGuide, Klook, TripAdvisor
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
-- **Flight Tracking**: OpenSky Network, AviationStack
-- **Real-Time Flight Search**: AeroDataBox API (300-600 free calls/month, $5/month after)
+- **Flight Tracking**: FlightAware AeroAPI (500 free/month), OpenSky Network (4,000 free/day), AviationStack (100 free/month)
+- **Real-Time Flight Search**: AeroDataBox API (300-600 free/month), API.Market (fallback), AviationStack (100 free/month as 3rd tier)
+- **Affiliate Programs**: KAYAK (50% revenue share), Expedia Partnerize (Publisher ID: 11011401014, 3-6% commission)
 - **Event Data**: Ticketmaster Discovery API
 - **Web Search**: Brave Search API
 - **Text-to-Speech**: Google Cloud TTS, ElevenLabs
