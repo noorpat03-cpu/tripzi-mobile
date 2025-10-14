@@ -206,6 +206,18 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
               : 'No flights found'}
           </h3>
           
+          {searchResults.length === 0 && (
+            <div className="text-sm text-muted-foreground bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-800">
+              <p className="mb-2">Flight schedule data is typically available only for the <strong>next 30-90 days</strong>.</p>
+              <p className="mb-2">Try searching for:</p>
+              <ul className="list-disc list-inside space-y-1 ml-2">
+                <li>A date closer to today</li>
+                <li>A different route (some routes may have limited data)</li>
+                <li>Or use "Add Manually" to enter your flight details</li>
+              </ul>
+            </div>
+          )}
+          
           {searchResults.map((flight, index) => (
             <Card key={index} className="p-4 hover:border-sky-500 transition-colors">
               <div className="flex items-start justify-between gap-4">
