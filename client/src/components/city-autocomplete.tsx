@@ -63,8 +63,13 @@ export function CityAutocomplete({
 
   const handleSelect = (city: City) => {
     const cityName = city.name || city.display_name.split(',')[0];
-    onChange(cityName);
-    setSearchQuery(cityName);
+    const countryName = city.country || city.display_name.split(',').slice(-1)[0]?.trim();
+    
+    // Show "City, Country" format to avoid confusion
+    const displayValue = countryName ? `${cityName}, ${countryName}` : cityName;
+    
+    onChange(displayValue);
+    setSearchQuery(displayValue);
     setOpen(false);
   };
 
