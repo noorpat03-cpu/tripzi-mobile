@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { Plane, Search, Loader2, Clock, MapPin } from "lucide-react";
+import { Plane, Search, Loader2, Clock, MapPin, Check, ChevronsUpDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 
 interface FlightResult {
   flightNumber: string;
@@ -43,6 +46,56 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
   const [searchResults, setSearchResults] = useState<FlightResult[]>([]);
   const [searchPerformed, setSearchPerformed] = useState(false);
   const { toast } = useToast();
+
+  // City autocomplete state
+  const [departureCities, setDepartureCities] = useState<any[]>([]);
+  const [arrivalCities, setArrivalCities] = useState<any[]>([]);
+  const [departureOpen, setDepartureOpen] = useState(false);
+  const [arrivalOpen, setArrivalOpen] = useState(false);
+  const [departureSearch, setDepartureSearch] = useState('');
+  const [arrivalSearch, setArrivalSearch] = useState('');
+
+  // Fetch departure cities
+  useEffect(() => {
+    if (departureSearch.length < 2) {
+      setDepartureCities([]);
+      return;
+    }
+    
+    const fetchCities = async () => {
+      try {
+        const response = await fetch(`/api/search/cities?q=${encodeURIComponent(departureSearch)}`);
+        const data = await response.json();
+        setDepartureCities(data);
+      } catch (error) {
+        console.error('Error fetching departure cities:', error);
+      }
+    };
+
+    const timeoutId = setTimeout(fetchCities, 300);
+    return () => clearTimeout(timeoutId);
+  }, [departureSearch]);
+
+  // Fetch arrival cities
+  useEffect(() => {
+    if (arrivalSearch.length < 2) {
+      setArrivalCities([]);
+      return;
+    }
+    
+    const fetchCities = async () => {
+      try {
+        const response = await fetch(`/api/search/cities?q=${encodeURIComponent(arrivalSearch)}`);
+        const data = await response.json();
+        setArrivalCities(data);
+      } catch (error) {
+        console.error('Error fetching arrival cities:', error);
+      }
+    };
+
+    const timeoutId = setTimeout(fetchCities, 300);
+    return () => clearTimeout(timeoutId);
+  }, [arrivalSearch]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,23 +187,103 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label htmlFor="departureCity">From City</Label>
-            <Input
-              id="departureCity"
-              placeholder="e.g., Cairo, New York"
-              value={searchParams.departureCity}
-              onChange={(e) => setSearchParams({ ...searchParams, departureCity: e.target.value })}
-              data-testid="input-departure-city"
-            />
+            <Popover open={departureOpen} onOpenChange={setDepartureOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={departureOpen}
+                  className="w-full justify-between"
+                  data-testid="input-departure-city"
+                >
+                  {searchParams.departureCity || "Select departure city..."}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[300px] p-0">
+                <Command>
+                  <CommandInput 
+                    placeholder="Search city..." 
+                    value={departureSearch}
+                    onValueChange={setDepartureSearch}
+                  />
+                  <CommandList>
+                    <CommandEmpty>No city found. Type to search...</CommandEmpty>
+                    <CommandGroup>
+                      {departureCities.map((city: any) => (
+                        <CommandItem
+                          key={city.id}
+                          value={city.name}
+                          onSelect={() => {
+                            setSearchParams({ ...searchParams, departureCity: city.name });
+                            setDepartureOpen(false);
+                            setDepartureSearch('');
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              searchParams.departureCity === city.name ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                          {city.name}, {city.country}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
           <div>
             <Label htmlFor="arrivalCity">To City</Label>
-            <Input
-              id="arrivalCity"
-              placeholder="e.g., Luxor, London"
-              value={searchParams.arrivalCity}
-              onChange={(e) => setSearchParams({ ...searchParams, arrivalCity: e.target.value })}
-              data-testid="input-arrival-city"
-            />
+            <Popover open={arrivalOpen} onOpenChange={setArrivalOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={arrivalOpen}
+                  className="w-full justify-between"
+                  data-testid="input-arrival-city"
+                >
+                  {searchParams.arrivalCity || "Select arrival city..."}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[300px] p-0">
+                <Command>
+                  <CommandInput 
+                    placeholder="Search city..." 
+                    value={arrivalSearch}
+                    onValueChange={setArrivalSearch}
+                  />
+                  <CommandList>
+                    <CommandEmpty>No city found. Type to search...</CommandEmpty>
+                    <CommandGroup>
+                      {arrivalCities.map((city: any) => (
+                        <CommandItem
+                          key={city.id}
+                          value={city.name}
+                          onSelect={() => {
+                            setSearchParams({ ...searchParams, arrivalCity: city.name });
+                            setArrivalOpen(false);
+                            setArrivalSearch('');
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              searchParams.arrivalCity === city.name ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                          {city.name}, {city.country}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
 
