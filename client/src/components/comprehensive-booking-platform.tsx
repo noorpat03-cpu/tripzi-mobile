@@ -55,7 +55,7 @@ export function ComprehensiveBookingPlatform() {
 
   // Flight search state
   const [flightSearch, setFlightSearch] = useState({
-    tripType: 'return' as 'one-way' | 'return',
+    tripType: 'return' as 'one-way' | 'return' | 'multi-city',
     from: '',
     to: '',
     departureDate: '',
@@ -63,6 +63,12 @@ export function ComprehensiveBookingPlatform() {
     passengers: 1,
     cabinClass: 'economy' as 'economy' | 'premium_economy' | 'business' | 'first'
   });
+
+  // Multi-city flights
+  const [multiCityFlights, setMultiCityFlights] = useState([
+    { from: '', to: '', date: '' },
+    { from: '', to: '', date: '' }
+  ]);
 
   // Hotel search state
   const [hotelSearch, setHotelSearch] = useState({
@@ -430,8 +436,9 @@ export function ComprehensiveBookingPlatform() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="return">Return</SelectItem>
+                          <SelectItem value="return">Round-trip</SelectItem>
                           <SelectItem value="one-way">One-way</SelectItem>
+                          <SelectItem value="multi-city">Multi-city</SelectItem>
                         </SelectContent>
                       </Select>
 
@@ -518,6 +525,85 @@ export function ComprehensiveBookingPlatform() {
                         </div>
                       )}
                     </div>
+
+                    {/* Multi-city Flights */}
+                    {flightSearch.tripType === 'multi-city' && (
+                      <div className="space-y-3 border-t pt-4">
+                        <Label className="text-sm font-medium">Flight Segments</Label>
+                        {multiCityFlights.map((flight, index) => (
+                          <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-3 bg-gray-50 rounded-lg">
+                            <div>
+                              <Label className="text-xs text-muted-foreground mb-1">From</Label>
+                              <Input
+                                placeholder="City or airport"
+                                value={flight.from}
+                                onChange={(e) => {
+                                  const updated = [...multiCityFlights];
+                                  updated[index].from = e.target.value;
+                                  setMultiCityFlights(updated);
+                                }}
+                                className="h-10"
+                                data-testid={`input-multi-city-from-${index}`}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-muted-foreground mb-1">To</Label>
+                              <Input
+                                placeholder="City or airport"
+                                value={flight.to}
+                                onChange={(e) => {
+                                  const updated = [...multiCityFlights];
+                                  updated[index].to = e.target.value;
+                                  setMultiCityFlights(updated);
+                                }}
+                                className="h-10"
+                                data-testid={`input-multi-city-to-${index}`}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-muted-foreground mb-1">Departure</Label>
+                              <Input
+                                type="date"
+                                value={flight.date}
+                                onChange={(e) => {
+                                  const updated = [...multiCityFlights];
+                                  updated[index].date = e.target.value;
+                                  setMultiCityFlights(updated);
+                                }}
+                                className="h-10"
+                                data-testid={`input-multi-city-date-${index}`}
+                              />
+                            </div>
+                            <div className="flex items-end">
+                              {index > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setMultiCityFlights(multiCityFlights.filter((_, i) => i !== index))}
+                                  className="h-10"
+                                  data-testid={`button-remove-flight-${index}`}
+                                >
+                                  Remove
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                        {multiCityFlights.length < 6 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setMultiCityFlights([...multiCityFlights, { from: '', to: '', date: '' }])}
+                            className="w-full"
+                            data-testid="button-add-flight"
+                          >
+                            + Add Another Flight
+                          </Button>
+                        )}
+                      </div>
+                    )}
 
                     {/* Search Button */}
                     <div className="flex items-center justify-between">
