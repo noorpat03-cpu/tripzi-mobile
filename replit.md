@@ -77,7 +77,7 @@ Brand Identity:
         - **FTC Compliance**: Attribution footer ("Search results powered by Kiwi.com / Booking powered by Expedia") for legal compliance.
         - **Revenue Model**: Users see Tripzi-branded search results, click to book on affiliate platforms, Tripzi earns commission without handling payments or bookings.
     - **White-Label Flight Booking Interface** (`/book` page): Comprehensive, authentic booking experience combining Kiwi.com + Expedia features:
-        - **Advanced Search Form**: Trip type toggle (one-way/round-trip), passenger count, cabin class selection (Economy, Premium Economy, Business, First), city autocomplete with OpenStreetMap integration.
+        - **Advanced Search Form**: Trip type toggle (Round-trip/One-way/Multi-city), passenger count, cabin class selection (Economy, Premium Economy, Business, First), city autocomplete with OpenStreetMap integration. Multi-city supports up to 6 flight segments with add/remove functionality.
         - **Advanced Filters**: Flexible dates (±3 days), maximum stops slider (0-2), departure/arrival time ranges, price range controls.
         - **Rich Flight Result Cards**: Airline-branded gradient bars, professional logos, visual flight timeline with duration display, nonstop/layover badges, amenity icons (WiFi, meals, baggage), seats-left alerts, carbon emissions data.
         - **Side-by-Side Price Comparison**: Kiwi.com vs Expedia prices displayed in dual columns with "Best Price" badges, clear per-person pricing, dedicated booking buttons for each provider.
