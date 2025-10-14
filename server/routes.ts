@@ -4930,7 +4930,7 @@ The Tripzi Team
         affiliateLinks,
         affiliateStatus: status,
         attribution: {
-          kayak: flightAffiliateService.getAttributionText('kayak'),
+          kiwi: flightAffiliateService.getAttributionText('kiwi'),
           expedia: flightAffiliateService.getAttributionText('expedia')
         }
       });
