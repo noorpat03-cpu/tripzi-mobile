@@ -5012,10 +5012,10 @@ The Tripzi Team
     }
   });
 
-  // Hybrid flight search: RapidAPI schedules + Kiwi.com real pricing
+  // Amadeus flight search with real pricing and affiliate links
   app.post("/api/flights/search", async (req, res) => {
     try {
-      const { departureCity, arrivalCity, date, airline, passengers } = req.body;
+      const { departureCity, arrivalCity, date, returnDate, airline, passengers } = req.body;
 
       if (!departureCity || !arrivalCity || !date) {
         return res.status(400).json({ 
@@ -5023,353 +5023,139 @@ The Tripzi Team
         });
       }
 
-      const RAPIDAPI_KEY = process.env.RAPIDAPI_API_KEY;
-      const APIMARKET_KEY = process.env.AERODATABOX_API_KEY;
-      const AVIATIONSTACK_KEY = process.env.AVIATIONSTACK_API_KEY;
+      // Initialize Amadeus service
+      const { AmadeusService } = await import('./amadeus-service');
+      const amadeusService = new AmadeusService();
 
-      // Provider configurations (Priority order: RapidAPI → API.Market → AviationStack)
-      const providers = [
-        {
-          name: 'RapidAPI',
-          baseUrl: 'https://aerodatabox.p.rapidapi.com',
-          headers: RAPIDAPI_KEY ? {
-            'X-RapidAPI-Key': RAPIDAPI_KEY,
-            'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
-          } : null
-        },
-        {
-          name: 'API.Market',
-          baseUrl: 'https://api.market/api/v1/aedbx/aerodatabox',
-          headers: APIMARKET_KEY ? {
-            'x-magicapi-key': APIMARKET_KEY
-          } : null
-        },
-        {
-          name: 'AviationStack',
-          baseUrl: 'https://api.aviationstack.com/v1',
-          apiKey: AVIATIONSTACK_KEY, // Store API key separately for query param
-          headers: AVIATIONSTACK_KEY ? {} : null, // Empty headers object to mark as configured
-          type: 'aviationstack' // Flag for different API format
-        }
-      ];
+      // Step 1: Convert city names to airport codes
+      console.log(`[Amadeus Search] Converting cities to airport codes: ${departureCity} → ${arrivalCity}`);
+      
+      const departureIata = await amadeusService.getAirportCode(departureCity);
+      const arrivalIata = await amadeusService.getAirportCode(arrivalCity);
 
-      let lastError: any = null;
+      console.log(`[Amadeus Search] Airport codes: ${departureIata} → ${arrivalIata}`);
 
-      // Try each provider in order
-      for (const provider of providers) {
-        if (!provider.headers) {
-          console.log(`[Flight Search] Skipping ${provider.name} - no API key configured`);
-          continue;
-        }
+      // Step 2: Search flights with Amadeus
+      const amadeusFlights = await amadeusService.searchFlights({
+        originLocationCode: departureIata,
+        destinationLocationCode: arrivalIata,
+        departureDate: date,
+        returnDate,
+        adults: passengers || 1
+      });
 
-        try {
-          console.log(`[Flight Search] Trying ${provider.name}...`);
-
-          // Build URL with API key for AviationStack (uses query params instead of headers)
-          const buildUrl = (endpoint: string) => {
-            if (provider.type === 'aviationstack') {
-              const apiKey = (provider as any).apiKey || AVIATIONSTACK_KEY;
-              if (apiKey) {
-                const separator = endpoint.includes('?') ? '&' : '?';
-                return `${endpoint}${separator}access_key=${apiKey}`;
-              }
-            }
-            return endpoint;
-          };
-
-          // AviationStack has different API structure
-          if (provider.type === 'aviationstack') {
-            // Step 1: Search for departure airport using city name
-            const depAirportResponse = await fetch(
-              buildUrl(`${provider.baseUrl}/airports?search=${encodeURIComponent(departureCity)}&limit=5`)
-            );
-
-            if (!depAirportResponse.ok) {
-              const errorText = await depAirportResponse.text();
-              throw new Error(`${provider.name} departure airport search failed: ${depAirportResponse.status} - ${errorText}`);
-            }
-
-            const depAirportData = await depAirportResponse.json();
-            if (!depAirportData?.data?.length) {
-              throw new Error(`No airports found for: ${departureCity}`);
-            }
-
-            const departureIata = depAirportData.data[0].iata_code;
-
-            // Step 2: Search for arrival airport
-            const arrAirportResponse = await fetch(
-              buildUrl(`${provider.baseUrl}/airports?search=${encodeURIComponent(arrivalCity)}&limit=5`)
-            );
-
-            if (!arrAirportResponse.ok) {
-              const errorText = await arrAirportResponse.text();
-              throw new Error(`${provider.name} arrival airport search failed: ${arrAirportResponse.status} - ${errorText}`);
-            }
-
-            const arrAirportData = await arrAirportResponse.json();
-            if (!arrAirportData?.data?.length) {
-              throw new Error(`No airports found for: ${arrivalCity}`);
-            }
-
-            const arrivalIata = arrAirportData.data[0].iata_code;
-
-            // Step 3: Get flights using dep_iata and arr_iata filters
-            const flightsResponse = await fetch(
-              buildUrl(`${provider.baseUrl}/flights?flight_date=${date}&dep_iata=${departureIata}&arr_iata=${arrivalIata}&limit=50`)
-            );
-
-            if (!flightsResponse.ok) {
-              const errorText = await flightsResponse.text();
-              throw new Error(`${provider.name} flights fetch failed: ${flightsResponse.status} - ${errorText}`);
-            }
-
-            const flightsData = await flightsResponse.json();
-            const flights = flightsData?.data || [];
-
-            if (flights.length === 0) {
-              throw new Error(`No flights found from ${departureCity} to ${arrivalCity} on ${date}`);
-            }
-
-            // Format AviationStack response to match expected format
-            const formattedFlights = flights.map((flight: any) => ({
-              flightNumber: flight.flight?.iata || flight.flight?.number,
-              airline: flight.airline?.name || 'Unknown',
-              airlineIata: flight.airline?.iata,
-              departureAirport: {
-                name: flight.departure?.airport || departureCity,
-                iata: flight.departure?.iata || departureIata,
-              },
-              arrivalAirport: {
-                name: flight.arrival?.airport || arrivalCity,
-                iata: flight.arrival?.iata || arrivalIata,
-              },
-              departureTime: flight.departure?.scheduled || new Date(date).toISOString(),
-              arrivalTime: flight.arrival?.scheduled || new Date(date).toISOString(),
-              status: flight.flight_status,
-              stops: 0 // AviationStack doesn't provide this
-            }));
-
-            console.log(`[Flight Search] ✓ ${provider.name} SUCCESS - Found ${formattedFlights.length} flights from ${departureCity} to ${arrivalCity} on ${date}`);
-
-            return res.json({ 
-              flights: formattedFlights,
-              searchDetails: {
-                departureCity,
-                arrivalCity,
-                date,
-                airline: airline || 'All airlines',
-                provider: provider.name
-              }
-            });
+      if (amadeusFlights.length === 0) {
+        return res.json({ 
+          flights: [],
+          searchDetails: {
+            departureCity,
+            arrivalCity,
+            date,
+            airline: airline || 'All airlines',
+            provider: 'Amadeus',
+            message: 'No flights found for this route'
           }
-
-          // For AeroDataBox-style APIs (RapidAPI, API.Market)
-          // Step 1: Search for departure airport
-          const departureSearchResponse = await fetch(
-            buildUrl(`${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`),
-            { headers: provider.headers }
-          );
-
-          if (!departureSearchResponse.ok) {
-            const errorText = await departureSearchResponse.text();
-            throw new Error(`${provider.name} departure search failed: ${departureSearchResponse.status} - ${errorText}`);
-          }
-
-          const departureAirports = await departureSearchResponse.json();
-          if (!departureAirports?.items?.length) {
-            throw new Error(`No airports found for: ${departureCity}`);
-          }
-
-          const departureAirport = departureAirports.items[0];
-          const departureIata = departureAirport.iata;
-
-          // Step 2: Search for arrival airport
-          const arrivalSearchResponse = await fetch(
-            buildUrl(`${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(arrivalCity)}&limit=5`),
-            { headers: provider.headers }
-          );
-
-          if (!arrivalSearchResponse.ok) {
-            const errorText = await arrivalSearchResponse.text();
-            throw new Error(`${provider.name} arrival search failed: ${arrivalSearchResponse.status} - ${errorText}`);
-          }
-
-          const arrivalAirports = await arrivalSearchResponse.json();
-          if (!arrivalAirports?.items?.length) {
-            throw new Error(`No airports found for: ${arrivalCity}`);
-          }
-
-          const arrivalAirport = arrivalAirports.items[0];
-          const arrivalIata = arrivalAirport.iata;
-
-          // Step 3: Get flights from departure airport on specified date
-          // Note: AeroDataBox limits queries to 12-hour windows, so we make two requests
-          const morningResponse = await fetch(
-            buildUrl(`${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T00:00/${date}T11:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`),
-            { headers: provider.headers }
-          );
-
-          if (!morningResponse.ok) {
-            const errorText = await morningResponse.text();
-            throw new Error(`${provider.name} flights fetch failed: ${morningResponse.status} - ${errorText}`);
-          }
-
-          const afternoonResponse = await fetch(
-            buildUrl(`${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T12:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`),
-            { headers: provider.headers }
-          );
-
-          if (!afternoonResponse.ok) {
-            const errorText = await afternoonResponse.text();
-            throw new Error(`${provider.name} flights fetch failed (afternoon): ${afternoonResponse.status} - ${errorText}`);
-          }
-
-          const morningData = await morningResponse.json();
-          const afternoonData = await afternoonResponse.json();
-          
-          // Combine morning and afternoon flights
-          const allDepartures = [
-            ...(morningData?.departures || []),
-            ...(afternoonData?.departures || [])
-          ];
-          
-          // Step 4: Filter flights going to arrival airport
-          let flights = allDepartures.filter((flight: any) => 
-            flight.arrival?.airport?.iata === arrivalIata
-          );
-
-          // Step 5: Filter by airline if specified
-          if (airline && airline.trim()) {
-            const airlineFilter = airline.toLowerCase().trim().replace(/\s+/g, '');
-            
-            flights = flights.filter((flight: any) => {
-              const airlineName = (flight.airline?.name?.toLowerCase() || '').replace(/\s+/g, '');
-              const flightNumber = (flight.number?.toLowerCase() || '').replace(/\s+/g, '');
-              const airlineIata = (flight.airline?.iata?.toLowerCase() || '').replace(/\s+/g, '');
-              
-              return airlineName.includes(airlineFilter) || 
-                     flightNumber.includes(airlineFilter) ||
-                     airlineIata.includes(airlineFilter);
-            });
-          }
-
-          // Step 6: Format response
-          const formattedFlights = flights.map((flight: any) => ({
-            flightNumber: flight.number,
-            airline: flight.airline?.name || 'Unknown',
-            airlineIata: flight.airline?.iata,
-            departureAirport: {
-              name: departureAirport.name,
-              iata: departureAirport.iata,
-              icao: departureAirport.icao
-            },
-            arrivalAirport: {
-              name: flight.arrival?.airport?.name || arrivalAirport.name,
-              iata: flight.arrival?.airport?.iata || arrivalAirport.iata,
-              icao: flight.arrival?.airport?.icao || arrivalAirport.icao
-            },
-            departureTime: flight.departure?.scheduledTime?.local || flight.departure?.scheduledTimeLocal,
-            arrivalTime: flight.arrival?.scheduledTime?.local || flight.arrival?.scheduledTimeLocal,
-            aircraft: flight.aircraft?.model || 'Unknown',
-            status: flight.status
-          }));
-
-          console.log(`[Flight Search] ✓ ${provider.name} SUCCESS - Found ${formattedFlights.length} flights from ${departureCity} to ${arrivalCity} on ${date}`);
-
-          // Step 7: Fetch real pricing from Kiwi.com for all flights
-          console.log(`[Hybrid Search] Fetching Kiwi.com pricing for ${departureIata} → ${arrivalIata}...`);
-          const kiwiResults = await kiwiSearchService.searchFlights({
-            flyFrom: departureIata,
-            flyTo: arrivalIata,
-            dateFrom: date,
-            dateTo: date,
-            adults: passengers || 1
-          });
-
-          // Step 8: Match Kiwi.com pricing to flights and generate affiliate links
-          const flightsWithPricing = await Promise.all(formattedFlights.map(async (flight: any) => {
-            // Try to match exact flight in Kiwi.com results
-            const flightNumeric = flight.flightNumber?.replace(/\D/g, '');
-            const kiwiMatch = kiwiResults.find(k => 
-              k.route.some(r => String(r.flight_no) === flightNumeric)
-            );
-
-            // Generate affiliate links for this specific flight
-            const { flightAffiliateService } = await import('./flight-affiliate-service');
-            const affiliateLinks = flightAffiliateService.generateAllAffiliateLinks({
-              departureAirport: departureIata,
-              arrivalAirport: arrivalIata,
-              date,
-              passengers: passengers || 1,
-              tripType: 'one-way',
-              flightNumber: flight.flightNumber
-            });
-
-            return {
-              ...flight,
-              pricing: {
-                kiwi: kiwiMatch ? {
-                  price: kiwiMatch.price,
-                  currency: 'USD',
-                  deepLink: kiwiMatch.deep_link,
-                  found: true
-                } : {
-                  price: null,
-                  currency: 'USD',
-                  deepLink: affiliateLinks.kiwi?.url || '',
-                  found: false
-                },
-                expedia: {
-                  price: null, // Expedia doesn't provide API pricing
-                  currency: 'USD',
-                  deepLink: affiliateLinks.expedia?.url || '',
-                  estimated: true
-                }
-              },
-              affiliateLinks
-            };
-          }));
-
-          console.log(`[Hybrid Search] ✓ Combined ${flightsWithPricing.length} flights with pricing data`);
-
-          return res.json({ 
-            flights: flightsWithPricing,
-            searchDetails: {
-              departureCity,
-              arrivalCity,
-              date,
-              airline: airline || 'All airlines',
-              departureAirport: departureAirport.name,
-              arrivalAirport: arrivalAirport.name,
-              provider: provider.name,
-              pricingProvider: 'Kiwi.com'
-            },
-            pricingInfo: {
-              kiwiResultsFound: kiwiResults.length,
-              matchedFlights: flightsWithPricing.filter(f => f.pricing?.kiwi?.found).length
-            }
-          });
-
-        } catch (error) {
-          console.error(`[Flight Search] ✗ ${provider.name} failed:`, error instanceof Error ? error.message : error);
-          lastError = error;
-          continue;
-        }
+        });
       }
 
-      // All providers failed
-      console.error("[Flight Search] All providers failed. Last error:", lastError);
-      res.status(500).json({ 
-        error: "Failed to search flights - all providers unavailable",
-        details: lastError instanceof Error ? lastError.message : 'Unknown error',
-        message: "Please try again later or enter flight details manually"
+      // Step 3: Transform Amadeus flights to our format and add affiliate links
+      const { flightAffiliateService } = await import('./flight-affiliate-service');
+      
+      const formattedFlights = await Promise.all(amadeusFlights.map(async (offer: any) => {
+        const outboundSegment = offer.itineraries[0].segments[0];
+        const lastOutboundSegment = offer.itineraries[0].segments[offer.itineraries[0].segments.length - 1];
+        
+        // Calculate duration in minutes
+        const durationMatch = offer.itineraries[0].duration.match(/PT(\d+H)?(\d+M)?/);
+        let totalMinutes = 0;
+        if (durationMatch) {
+          const hours = durationMatch[1] ? parseInt(durationMatch[1]) : 0;
+          const minutes = durationMatch[2] ? parseInt(durationMatch[2]) : 0;
+          totalMinutes = hours * 60 + minutes;
+        }
+
+        // Generate affiliate links
+        const affiliateLinks = flightAffiliateService.generateAllAffiliateLinks({
+          departureAirport: departureIata,
+          arrivalAirport: arrivalIata,
+          date,
+          passengers: passengers || 1,
+          tripType: returnDate ? 'round-trip' : 'one-way',
+          returnDate
+        });
+
+        const flight = {
+          flightNumber: `${outboundSegment.carrierCode}${outboundSegment.number}`,
+          airline: offer.validatingAirlineCodes[0],
+          airlineIata: outboundSegment.carrierCode,
+          departureAirport: {
+            name: departureCity,
+            iata: outboundSegment.departure.iataCode
+          },
+          arrivalAirport: {
+            name: arrivalCity,
+            iata: lastOutboundSegment.arrival.iataCode
+          },
+          departureTime: outboundSegment.departure.at,
+          arrivalTime: lastOutboundSegment.arrival.at,
+          duration: totalMinutes,
+          stops: offer.itineraries[0].segments.length - 1,
+          price: parseFloat(offer.price.total),
+          currency: offer.price.currency,
+          pricing: {
+            amadeus: {
+              price: parseFloat(offer.price.total),
+              currency: offer.price.currency,
+              found: true
+            }
+          },
+          affiliateLinks
+        };
+
+        // Filter by airline if specified
+        if (airline && airline.trim()) {
+          const airlineFilter = airline.toLowerCase().trim();
+          const airlineName = (flight.airline?.toLowerCase() || '');
+          const flightNumber = (flight.flightNumber?.toLowerCase() || '');
+          
+          if (!airlineName.includes(airlineFilter) && !flightNumber.includes(airlineFilter)) {
+            return null;
+          }
+        }
+
+        return flight;
+      }));
+
+      // Remove null entries (filtered out flights)
+      const filteredFlights = formattedFlights.filter(f => f !== null);
+
+      console.log(`[Amadeus Search] ✓ Found ${filteredFlights.length} flights with real pricing`);
+
+      res.json({ 
+        flights: filteredFlights,
+        searchDetails: {
+          departureCity,
+          arrivalCity,
+          date,
+          returnDate,
+          airline: airline || 'All airlines',
+          departureAirport: departureCity,
+          arrivalAirport: arrivalCity,
+          provider: 'Amadeus',
+          pricingProvider: 'Amadeus'
+        },
+        pricingInfo: {
+          totalResults: filteredFlights.length,
+          currency: 'USD'
+        }
       });
 
     } catch (error) {
-      console.error("Flight search error:", error);
+      console.error("[Amadeus Flight Search] Error:", error);
       res.status(500).json({ 
         error: "Failed to search flights",
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: error instanceof Error ? error.message : 'Unknown error',
+        message: "Please try again later or enter flight details manually"
       });
     }
   });
