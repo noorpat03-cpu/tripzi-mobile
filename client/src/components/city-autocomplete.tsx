@@ -115,11 +115,11 @@ export function CityAutocomplete({
                       onSelect={() => handleSelect(city)}
                       className="cursor-pointer"
                     >
-                      <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <div className="flex flex-col">
+                      <MapPin className="h-4 w-4 mr-2 text-muted-foreground flex-shrink-0" />
+                      <div className="flex items-baseline gap-2 min-w-0">
                         <span className="font-medium">{cityName}</span>
                         {countryName && (
-                          <span className="text-xs text-muted-foreground">{countryName}</span>
+                          <span className="text-sm text-muted-foreground truncate">• {countryName}</span>
                         )}
                       </div>
                     </CommandItem>
