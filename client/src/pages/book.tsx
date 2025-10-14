@@ -74,13 +74,6 @@ export default function Book() {
                   AI Planner
                 </Link>
                 <Link 
-                  href="/book"
-                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-book"
-                >
-                  Book my Trip
-                </Link>
-                <Link 
                   href="/add-trip"
                   className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
                   data-testid="link-footer-add-trip"
