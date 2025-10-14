@@ -5,12 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Hotel, Plane, Car, MapPin, Star, ExternalLink, 
-  Percent, Clock, DollarSign, Users, Camera, Utensils, Calendar
+  Percent, Clock, DollarSign, Users, Camera, Utensils, Calendar, Search, TrendingUp
 } from "lucide-react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { DynamicExclusiveDeals } from "@/components/dynamic-exclusive-deals";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import { useAuth } from "@/hooks/useAuth";
+import { FlightSearchDialog } from "@/components/flight-search-dialog";
 
 interface BookingOption {
   id: string;
@@ -525,8 +526,68 @@ import React from "react";
 
 export default function Book() {
   const { isAuthenticated, user } = useAuth();
+  const [showFlightSearch, setShowFlightSearch] = useState(false);
   
   return (
-    <MobileBookingWizard />
+    <div className="min-h-screen bg-netflix-black">
+      {/* Featured White-Labeled Flight Search */}
+      <div className="bg-gradient-to-br from-sky-600 via-blue-600 to-cyan-600 p-6 pb-8">
+        <div className="container-mobile max-w-2xl mx-auto">
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
+              <Plane className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-fluid-2xl font-bold text-white mb-2">
+              ✈️ Book Your Flight
+            </h1>
+            <p className="text-fluid-base text-white/90 max-w-md mx-auto">
+              Search and compare flights instantly. We'll help you find the best deals.
+            </p>
+          </div>
+
+          {!showFlightSearch ? (
+            <Button
+              onClick={() => setShowFlightSearch(true)}
+              className="w-full bg-white text-blue-600 hover:bg-white/90 h-14 text-fluid-lg font-semibold shadow-xl"
+              data-testid="button-start-flight-search"
+            >
+              <Search className="w-5 h-5 mr-2" />
+              Search Flights Now
+            </Button>
+          ) : (
+            <div className="bg-white rounded-2xl shadow-2xl p-6">
+              <FlightSearchDialog 
+                onFlightSelect={(flight) => {
+                  console.log('Flight selected:', flight);
+                  setShowFlightSearch(false);
+                }}
+              />
+            </div>
+          )}
+
+          {/* White-label partnership badges */}
+          <div className="mt-6 flex items-center justify-center gap-4 text-white/80 text-fluid-xs">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4" />
+              <span>Powered by Kiwi.com & Expedia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="bg-gray-800 py-4 px-6">
+        <div className="container-mobile max-w-2xl mx-auto">
+          <div className="flex items-center gap-4">
+            <div className="flex-1 h-px bg-gray-600"></div>
+            <span className="text-gray-400 text-fluid-sm">Or explore more options</span>
+            <div className="flex-1 h-px bg-gray-600"></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Existing Mobile Booking Wizard for Hotels, Cars, Activities */}
+      <MobileBookingWizard />
+    </div>
   );
 }

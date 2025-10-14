@@ -12,6 +12,7 @@ interface TripziHeaderProps {
 
 export const navLinks = [
   { href: "/", label: "Home", icon: "🏠" },
+  { href: "/book", label: "Book my Trip", icon: "🎫" },
   { href: "/ai-travel-agent", label: "AI Planner", icon: "✨" },
   { href: "/add-trip", label: "Add Trip", icon: "➕" },
   { href: "/itinerary", label: "My Trips", icon: "✈️" },
