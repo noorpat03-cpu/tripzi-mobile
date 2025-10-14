@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { ComprehensiveBookingPlatform } from "@/components/comprehensive-booking-platform";
-import { TripziHeader } from "@/components/tripzi-header";
 import { TripziLogo } from "@/components/tripzi-logo";
-import { Link } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { MessageSquare, Menu } from "lucide-react";
 
 export default function Book() {
   const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const { user } = useAuth();
   
   return (
     <div className="min-h-screen bg-white">
@@ -16,10 +18,48 @@ export default function Book() {
         onClose={() => setShowAIAssistant(false)}
       />
 
-      {/* Header - Same as home page */}
-      <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
+      {/* Simplified Header - Just logo and user info */}
+      <div className="bg-white border-b border-gray-200 py-4">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <TripziLogo size="md" />
+            
+            {/* Right side - User and AI Assistant */}
+            <div className="flex items-center gap-3">
+              {user && (
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center text-white font-semibold">
+                    {user.displayName?.charAt(0) || 'N'}
+                  </div>
+                  <span className="hidden md:block text-sm font-medium text-gray-700">
+                    {user.displayName?.split(' ')[0] || 'Noor'} {user.displayName?.split(' ')[1] || 'Patel'}
+                  </span>
+                </div>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowAIAssistant(true)}
+                className="text-gray-700"
+                data-testid="button-ai-assistant"
+              >
+                <MessageSquare className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-700"
+                data-testid="button-menu"
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      {/* Hero Banner with integrated search - Matching screenshot design */}
+      {/* Hero Banner with integrated search */}
       <section className="relative bg-gradient-to-br from-gray-700 via-gray-600 to-gray-700 text-white">
         {/* Background image overlay */}
         <div 
@@ -46,64 +86,6 @@ export default function Book() {
           </div>
         </div>
       </section>
-
-      {/* Footer - Same as home page */}
-      <footer className="border-t border-gray-100 bg-white">
-        <div className="container mx-auto px-6 py-12">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-              {/* Logo */}
-              <div className="flex items-center gap-2">
-                <TripziLogo size="sm" />
-              </div>
-
-              {/* Navigation Links */}
-              <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-                <Link 
-                  href="/purvice"
-                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-home"
-                >
-                  Home
-                </Link>
-                <Link 
-                  href="/ai-travel-agent"
-                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-ai-planner"
-                >
-                  AI Planner
-                </Link>
-                <Link 
-                  href="/add-trip"
-                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-add-trip"
-                >
-                  Add Trip
-                </Link>
-                <Link 
-                  href="/itinerary"
-                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-trips"
-                >
-                  My Trips
-                </Link>
-                <Link 
-                  href="/pricing"
-                  className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
-                  data-testid="link-footer-pricing"
-                >
-                  Pricing
-                </Link>
-              </nav>
-
-              {/* Copyright */}
-              <div className="text-gray-500 text-sm">
-                © 2025 Tripzi
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

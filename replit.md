@@ -49,7 +49,7 @@ Testing Notes:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details (confirmation codes, flight info, baggage, class).
-    - **Real-Time Flight Search**: Multi-tier API fallback (RapidAPI AeroDataBox → API.Market → AviationStack). White-labeled search results with affiliate deep-linking.
+    - **Real-Time Flight Search**: Multi-tier API fallback (RapidAPI AeroDataBox Pro → API.Market → AviationStack). White-labeled search results with affiliate deep-linking. Current plan: **RapidAPI Pro (3,000 requests/month, $30/mo)**.
     - **Real-Time Flight Tracking & Alerts**: **Primary: OpenSky Network (FREE - 4,000 credits/day OAuth2 authenticated = 120,000/month)** for ADS-B position tracking. Secondary: FlightAware AeroAPI (500 free/month) for commercial flight status and delay alerts.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia for flight bookings, including FTC compliance attribution.
     - **White-Label Flight Booking Interface** (`/book` page): Combines Kiwi.com + Expedia features. Includes advanced search form, filters, rich flight result cards, side-by-side price comparison, white-label trust elements, sorting, and multi-category tabs (Flights, Stays, Cars, Activities, Packages).
