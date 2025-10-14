@@ -49,7 +49,7 @@ Testing Notes:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details (confirmation codes, flight info, baggage, class).
-    - **Real-Time Flight Search**: Multi-tier API fallback (RapidAPI AeroDataBox Pro → API.Market → AviationStack). White-labeled search results with affiliate deep-linking. Current plan: **RapidAPI Pro (3,000 requests/month, $30/mo)**.
+    - **Real-Time Flight Search**: **Amadeus Self-Service API** (2,000 free searches/month, then $0.05/search). Provides real flight data with live pricing in USD, airport code resolution, and multi-segment itineraries. White-labeled results with Kiwi.com and Expedia affiliate deep-linking for booking.
     - **Real-Time Flight Tracking & Alerts**: **Primary: OpenSky Network (FREE - 4,000 credits/day OAuth2 authenticated = 120,000/month)** for ADS-B position tracking. Secondary: FlightAware AeroAPI (500 free/month) for commercial flight status and delay alerts.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia for flight bookings, including FTC compliance attribution.
     - **White-Label Flight Booking Interface** (`/book` page): Combines Kiwi.com + Expedia features. Includes advanced search form, filters, rich flight result cards, side-by-side price comparison, white-label trust elements, sorting, and multi-category tabs (Flights, Stays, Cars, Activities, Packages).
@@ -83,7 +83,7 @@ Testing Notes:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network (OAuth2 - 4,000 credits/day = 120k/month FREE), FlightAware AeroAPI (500 free/month backup)
-- **Real-Time Flight Search**: RapidAPI AeroDataBox Ultra, API.Market, AviationStack
+- **Real-Time Flight Search**: Amadeus Self-Service API (2,000 free/month)
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API
 - **Web Search**: Brave Search API
