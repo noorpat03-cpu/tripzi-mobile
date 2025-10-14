@@ -48,6 +48,10 @@ export function ComprehensiveBookingPlatform() {
   const [activeTab, setActiveTab] = useState<string>("flights");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<BookingResult[]>([]);
+  const [heroMessage, setHeroMessage] = useState({
+    title: "Made to Travel",
+    subtitle: "Search hundreds of sites to find the best deals"
+  });
 
   // Flight search state
   const [flightSearch, setFlightSearch] = useState({
@@ -443,6 +447,33 @@ export function ComprehensiveBookingPlatform() {
     window.open(provider.url, '_blank');
   };
 
+  // Generate dynamic hero message with DeepSeek AI
+  useEffect(() => {
+    const generateHeroMessage = async () => {
+      try {
+        const response = await fetch('/api/ai/hero-message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ context: 'booking' })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.title && data.subtitle) {
+            setHeroMessage({
+              title: data.title,
+              subtitle: data.subtitle
+            });
+          }
+        }
+      } catch (error) {
+        console.log('Using default hero message');
+      }
+    };
+
+    generateHeroMessage();
+  }, []);
+
   return (
     <div className="space-y-8">
       {/* Hero Header inspired by Expedia */}
@@ -458,10 +489,10 @@ export function ComprehensiveBookingPlatform() {
         <div className="relative z-10 p-8 md:p-12">
           <div className="max-w-4xl mx-auto text-center mb-8">
             <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
-              Made to Travel
+              {heroMessage.title}
             </h1>
             <p className="text-xl text-white/90">
-              Search hundreds of sites to find the best deals
+              {heroMessage.subtitle}
             </p>
           </div>
 

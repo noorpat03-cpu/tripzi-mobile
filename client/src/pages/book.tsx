@@ -31,14 +31,7 @@ export default function Book() {
         
         {/* Content */}
         <div className="relative z-10 container mx-auto px-4 py-12">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl md:text-5xl font-bold mb-3">Made to Travel</h1>
-            <p className="text-lg md:text-xl opacity-90">
-              Search hundreds of sites to find the best deals
-            </p>
-          </div>
-
-          {/* Search Platform */}
+          {/* Search Platform with dynamic hero message */}
           <div className="max-w-4xl mx-auto">
             <ComprehensiveBookingPlatform />
           </div>

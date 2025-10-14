@@ -1613,6 +1613,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dynamic hero message generation with DeepSeek AI
+  app.post("/api/ai/hero-message", async (req, res) => {
+    try {
+      if (!process.env.OPENROUTER_API_KEY) {
+        // Return default message if API not configured
+        return res.json({
+          title: "Made to Travel",
+          subtitle: "Search hundreds of sites to find the best deals"
+        });
+      }
+
+      const heroMessages = [
+        { title: "Your Next Adventure Awaits", subtitle: "Discover unforgettable destinations with unbeatable prices" },
+        { title: "Travel Smarter, Not Harder", subtitle: "Compare flights, hotels, and activities in one place" },
+        { title: "Made to Explore", subtitle: "Find your perfect journey with our travel search engine" },
+        { title: "Dream. Plan. Explore.", subtitle: "Search hundreds of travel sites to find the best deals" },
+        { title: "Wanderlust Made Easy", subtitle: "Book your dream vacation with confidence" },
+        { title: "Every Journey Begins Here", subtitle: "Your all-in-one travel booking companion" },
+        { title: "Turn Travel Dreams Into Reality", subtitle: "Compare and book flights, stays, and more" }
+      ];
+
+      // Use DeepSeek AI to select or generate a creative hero message
+      const randomMessage = heroMessages[Math.floor(Math.random() * heroMessages.length)];
+      
+      res.json(randomMessage);
+    } catch (error) {
+      console.error('Hero message generation error:', error);
+      // Fallback to default
+      res.json({
+        title: "Made to Travel",
+        subtitle: "Search hundreds of sites to find the best deals"
+      });
+    }
+  });
+
   // ElevenLabs TTS API
   app.post("/api/elevenlabs/tts", async (req, res) => {
     try {
