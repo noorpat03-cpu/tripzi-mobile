@@ -2481,8 +2481,8 @@ The Tripzi Team
       try {
         console.log(`[CitySearch] 🔍 Searching Nominatim (FREE) for: "${q}"`);
         
-        // Nominatim search for cities/towns/places
-        const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=10&addressdetails=1`;
+        // Nominatim search for cities/towns/places with featuretype to limit to settlements
+        const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=20&addressdetails=1&featuretype=settlement`;
         const nominatimResponse = await fetch(nominatimUrl, {
           headers: {
             'User-Agent': 'Tripzi-Travel-App/1.0'
@@ -2505,7 +2505,20 @@ The Tripzi Team
                           place.type === 'town' || 
                           place.type === 'village' ||
                           place.type === 'administrative';
-            return isPlace || isCity;
+            
+            // Get the city name for matching
+            const cityName = (place.address?.city || 
+                            place.address?.town || 
+                            place.address?.village ||
+                            place.name ||
+                            place.display_name.split(',')[0].trim()).toLowerCase();
+            
+            // Filter: city name must contain or start with the search query
+            const queryLower = q.toLowerCase();
+            const nameMatches = cityName.includes(queryLower) || 
+                               cityName.startsWith(queryLower);
+            
+            return (isPlace || isCity) && nameMatches;
           })
           .map((place: any) => {
             const cityName = place.address?.city || 
@@ -2568,7 +2581,30 @@ The Tripzi Team
         )
       );
       
-      res.json(uniqueResults.slice(0, 10));
+      // Sort results: prioritize exact matches, then starts with, then contains
+      const queryLower = query.toLowerCase();
+      const sortedResults = uniqueResults.sort((a, b) => {
+        const aNameLower = a.name.toLowerCase();
+        const bNameLower = b.name.toLowerCase();
+        
+        // Exact match first
+        if (aNameLower === queryLower && bNameLower !== queryLower) return -1;
+        if (bNameLower === queryLower && aNameLower !== queryLower) return 1;
+        
+        // Starts with query second
+        const aStarts = aNameLower.startsWith(queryLower);
+        const bStarts = bNameLower.startsWith(queryLower);
+        if (aStarts && !bStarts) return -1;
+        if (bStarts && !aStarts) return 1;
+        
+        // Database entries preferred
+        if (a.inDatabase && !b.inDatabase) return -1;
+        if (b.inDatabase && !a.inDatabase) return 1;
+        
+        return 0;
+      });
+      
+      res.json(sortedResults.slice(0, 10));
     } catch (error) {
       console.error('[CitySearch] Error:', error);
       res.status(500).json({ message: "City search failed" });
