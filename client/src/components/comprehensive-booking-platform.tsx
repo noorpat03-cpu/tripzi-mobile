@@ -132,10 +132,13 @@ export function ComprehensiveBookingPlatform() {
 
     setSearching(true);
     try {
+      // Extract city names only (remove ", Country" suffix for API compatibility)
+      const extractCityName = (cityString: string) => cityString.split(',')[0].trim();
+      
       // Hybrid search: RapidAPI schedules + Kiwi.com real pricing
       const searchResponse = await apiRequest('POST', '/api/flights/search', {
-        departureCity: flightSearch.from,
-        arrivalCity: flightSearch.to,
+        departureCity: extractCityName(flightSearch.from),
+        arrivalCity: extractCityName(flightSearch.to),
         date: flightSearch.departureDate,
         airline: '',
         passengers: flightSearch.passengers
