@@ -75,8 +75,14 @@ export function CityAutocomplete({
           <Input
             value={searchQuery}
             onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setOpen(true);
+              const newValue = e.target.value;
+              setSearchQuery(newValue);
+              // Only open dropdown when there are 3+ characters
+              if (newValue.length >= 3) {
+                setOpen(true);
+              } else {
+                setOpen(false);
+              }
             }}
             onFocus={() => searchQuery.length >= 3 && setOpen(true)}
             placeholder={placeholder}
