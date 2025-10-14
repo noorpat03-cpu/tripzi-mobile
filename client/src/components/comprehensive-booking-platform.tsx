@@ -226,12 +226,61 @@ export function ComprehensiveBookingPlatform() {
       });
     } catch (error: any) {
       console.error('Flight search error:', error);
-      toast({ 
-        title: "Search Failed", 
-        description: error.message || "Failed to search flights. Please try again.",
-        variant: "destructive" 
-      });
-      setResults([]);
+      
+      // Even if search fails, generate affiliate links so users can book directly
+      try {
+        const affiliateResponse = await apiRequest('POST', '/api/flights/affiliate-links', {
+          departureAirport: flightSearch.from,
+          arrivalAirport: flightSearch.to,
+          date: flightSearch.departureDate,
+          passengers: flightSearch.passengers,
+          tripType: flightSearch.tripType,
+          ...(flightSearch.tripType === 'return' && flightSearch.returnDate ? { returnDate: flightSearch.returnDate } : {})
+        });
+
+        const kiwiLink = affiliateResponse.affiliateLinks?.find((l: any) => l.provider === 'kiwi');
+        const expediaLink = affiliateResponse.affiliateLinks?.find((l: any) => l.provider === 'expedia');
+
+        // Show affiliate booking options as fallback
+        const fallbackResults: BookingResult[] = [{
+          id: 'affiliate-search',
+          title: `${flightSearch.from} → ${flightSearch.to}`,
+          description: 'Search and book directly with our travel partners',
+          category: 'flight' as const,
+          prices: [
+            {
+              provider: 'Kiwi.com',
+              price: 0,
+              currency: 'USD',
+              url: kiwiLink?.url || '#',
+              features: ['Virtual interlining', 'Unique routes', 'Kiwi.com Guarantee']
+            },
+            {
+              provider: 'Expedia',
+              price: 0,
+              currency: 'USD',
+              url: expediaLink?.url || '#',
+              features: ['Bundle & save', 'Rewards points', '24/7 support']
+            }
+          ]
+        }];
+
+        setResults(fallbackResults);
+        
+        toast({ 
+          title: "Flight search temporarily unavailable", 
+          description: "You can search and book directly with Kiwi.com or Expedia using the buttons below",
+          variant: "default"
+        });
+      } catch (affiliateError) {
+        console.error('Affiliate link generation failed:', affiliateError);
+        toast({ 
+          title: "Search Failed", 
+          description: "Please try again later or visit kiwi.com or expedia.com directly",
+          variant: "destructive" 
+        });
+        setResults([]);
+      }
     } finally {
       setSearching(false);
     }
@@ -941,12 +990,20 @@ export function ComprehensiveBookingPlatform() {
                           </div>
                           <div className="flex items-baseline justify-between mb-3">
                             <div>
-                              <span className="text-2xl font-bold">
-                                ${price.price}
-                              </span>
-                              <span className="text-sm text-muted-foreground ml-1">
-                                total
-                              </span>
+                              {price.price > 0 ? (
+                                <>
+                                  <span className="text-2xl font-bold">
+                                    ${price.price}
+                                  </span>
+                                  <span className="text-sm text-muted-foreground ml-1">
+                                    total
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="text-lg font-semibold text-blue-600">
+                                  Search directly on {price.provider}
+                                </span>
+                              )}
                             </div>
                           </div>
                           {price.features && (
@@ -963,7 +1020,7 @@ export function ComprehensiveBookingPlatform() {
                             )}
                             data-testid={`button-book-${price.provider.toLowerCase().replace(/\./g, '')}-${result.id}`}
                           >
-                            Book on {price.provider}
+                            {price.price > 0 ? `Book on ${price.provider}` : `Search on ${price.provider}`}
                             <ExternalLink className="h-4 w-4 ml-2" />
                           </Button>
                         </div>
