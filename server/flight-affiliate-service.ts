@@ -1,6 +1,6 @@
 /**
  * Flight Affiliate Deep-Linking Service
- * Generates white-labeled affiliate links for KAYAK and Expedia
+ * Generates white-labeled affiliate links for Kiwi.com (via AWIN) and Expedia
  * Tracks clicks and potential commission revenue
  */
 
@@ -8,53 +8,67 @@ interface FlightSearchParams {
   departureAirport: string;
   arrivalAirport: string;
   date: string;
+  returnDate?: string;
   passengers?: number;
   tripType?: 'one-way' | 'round-trip';
 }
 
 interface AffiliateLink {
-  provider: 'kayak' | 'expedia';
+  provider: 'kiwi' | 'expedia';
   url: string;
   displayText: string;
   commission: string;
 }
 
 class FlightAffiliateService {
-  private kayakAffiliateId: string | undefined;
+  private awinPublisherId: string | undefined;
+  private kiwiAwinMerchantId: string = '19856'; // Kiwi.com US merchant ID on AWIN
   private expediaPublisherId: string | undefined;
 
   constructor() {
-    this.kayakAffiliateId = process.env.KAYAK_AFFILIATE_ID;
-    this.expediaPublisherId = process.env.EXPEDIA_AFFILIATE_ID || '11011401014'; // From your screenshot
+    this.awinPublisherId = process.env.AWIN_PUBLISHER_ID;
+    this.expediaPublisherId = process.env.EXPEDIA_AFFILIATE_ID || '11011401014';
   }
 
   /**
-   * Generate KAYAK affiliate deep-link for flight search
-   * Commission: 50% revenue share
+   * Generate Kiwi.com affiliate deep-link via AWIN
+   * Commission: 2-4% on bookings
    */
-  generateKayakLink(params: FlightSearchParams): AffiliateLink | null {
-    if (!this.kayakAffiliateId) {
-      console.warn('[Affiliate] KAYAK affiliate ID not configured - using non-affiliate link');
+  generateKiwiLink(params: FlightSearchParams): AffiliateLink | null {
+    if (!this.awinPublisherId) {
+      console.warn('[Affiliate] AWIN Publisher ID not configured - using non-affiliate link');
     }
 
-    // KAYAK deep-link format
-    const baseUrl = 'https://www.kayak.com/flights';
-    const searchUrl = `${params.departureAirport}-${params.arrivalAirport}/${params.date}`;
-    
-    const urlParams = new URLSearchParams({
-      sort: 'bestflight_a',
-      aff: this.kayakAffiliateId || 'tripzi',
-      sid: 'tripzi_flight_search',
-      utm_source: 'tripzi',
-      utm_medium: 'affiliate',
-      utm_campaign: 'flight_search'
+    // Step 1: Build Kiwi.com deep link
+    const kiwiDeepLinkParams = new URLSearchParams({
+      from: params.departureAirport,
+      to: params.arrivalAirport,
+      departure: params.date,
+    });
+
+    // Add return date for round-trip
+    if (params.tripType === 'round-trip' && params.returnDate) {
+      kiwiDeepLinkParams.append('return', params.returnDate);
+    }
+
+    const kiwiDeepLink = `https://www.kiwi.com/deep?${kiwiDeepLinkParams.toString()}`;
+
+    // Step 2: URL-encode the Kiwi.com deep link
+    const encodedKiwiUrl = encodeURIComponent(kiwiDeepLink);
+
+    // Step 3: Build AWIN tracking link
+    const awinParams = new URLSearchParams({
+      awinmid: this.kiwiAwinMerchantId,
+      awinaffid: this.awinPublisherId || 'tripzi',
+      clickref: 'tripzi_flight_search',
+      ued: encodedKiwiUrl
     });
 
     return {
-      provider: 'kayak',
-      url: `${baseUrl}/${searchUrl}?${urlParams.toString()}`,
-      displayText: 'Compare Prices on KAYAK',
-      commission: '50% revenue share'
+      provider: 'kiwi',
+      url: `https://www.awin1.com/cread.php?${awinParams.toString()}`,
+      displayText: 'Search on Kiwi.com',
+      commission: '2-4% on bookings'
     };
   }
 
@@ -94,10 +108,10 @@ class FlightAffiliateService {
   generateAllAffiliateLinks(params: FlightSearchParams): AffiliateLink[] {
     const links: AffiliateLink[] = [];
 
-    // Add KAYAK link (50% commission)
-    const kayakLink = this.generateKayakLink(params);
-    if (kayakLink) {
-      links.push(kayakLink);
+    // Add Kiwi.com link (2-4% commission via AWIN)
+    const kiwiLink = this.generateKiwiLink(params);
+    if (kiwiLink) {
+      links.push(kiwiLink);
     }
 
     // Add Expedia link (3-6% commission)
@@ -111,7 +125,7 @@ class FlightAffiliateService {
    * Track affiliate click for analytics
    */
   async trackAffiliateClick(
-    provider: 'kayak' | 'expedia',
+    provider: 'kiwi' | 'expedia',
     userId: string | null,
     searchParams: FlightSearchParams
   ): Promise<void> {
@@ -137,9 +151,9 @@ class FlightAffiliateService {
   /**
    * Get attribution text for FTC compliance
    */
-  getAttributionText(provider: 'kayak' | 'expedia'): string {
+  getAttributionText(provider: 'kiwi' | 'expedia'): string {
     const attributions = {
-      kayak: 'Search results powered by KAYAK',
+      kiwi: 'Search results powered by Kiwi.com',
       expedia: 'Booking powered by Expedia'
     };
 
@@ -150,15 +164,15 @@ class FlightAffiliateService {
    * Check if affiliate programs are configured
    */
   getAffiliateStatus(): {
-    kayak: { configured: boolean; status: string };
+    kiwi: { configured: boolean; status: string };
     expedia: { configured: boolean; status: string };
   } {
     return {
-      kayak: {
-        configured: !!this.kayakAffiliateId,
-        status: this.kayakAffiliateId 
-          ? 'Active - 50% revenue share' 
-          : 'Pending approval'
+      kiwi: {
+        configured: !!this.awinPublisherId,
+        status: this.awinPublisherId 
+          ? 'Active - 2-4% commission via AWIN' 
+          : 'AWIN Publisher ID not configured'
       },
       expedia: {
         configured: !!this.expediaPublisherId,
