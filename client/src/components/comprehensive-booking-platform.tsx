@@ -19,6 +19,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { CityAutocomplete } from "@/components/city-autocomplete";
 
 interface PriceComparison {
   provider: string;
@@ -47,11 +48,6 @@ export function ComprehensiveBookingPlatform() {
   const [activeTab, setActiveTab] = useState<string>("flights");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<BookingResult[]>([]);
-
-  // City autocomplete
-  const [cities, setCities] = useState<any[]>([]);
-  const [citySearch, setCitySearch] = useState('');
-  const [cityOpen, setCityOpen] = useState(false);
 
   // Flight search state
   const [flightSearch, setFlightSearch] = useState({
@@ -99,27 +95,6 @@ export function ComprehensiveBookingPlatform() {
     travelers: 2,
     category: 'all' as 'all' | 'tours' | 'attractions' | 'food' | 'outdoor'
   });
-
-  // Fetch cities
-  useEffect(() => {
-    if (citySearch.length < 2) {
-      setCities([]);
-      return;
-    }
-    
-    const fetchCities = async () => {
-      try {
-        const response = await fetch(`/api/search/cities?q=${encodeURIComponent(citySearch)}`);
-        const data = await response.json();
-        setCities(data);
-      } catch (error) {
-        console.error('Error fetching cities:', error);
-      }
-    };
-
-    const timeoutId = setTimeout(fetchCities, 300);
-    return () => clearTimeout(timeoutId);
-  }, [citySearch]);
 
   const handleFlightSearch = async () => {
     if (!flightSearch.from || !flightSearch.to || !flightSearch.departureDate) {
@@ -306,24 +281,43 @@ export function ComprehensiveBookingPlatform() {
 
     setSearching(true);
     try {
-      const mockResults: BookingResult[] = [
-        {
-          id: '1',
-          title: 'Luxury Resort & Spa',
-          description: 'Beachfront property with spa and pool',
-          category: 'hotel',
-          rating: 4.7,
-          reviewCount: 1248,
-          location: hotelSearch.destination,
-          prices: [
-            { provider: 'Booking.com', price: 180, currency: 'USD', url: '#', features: ['Free cancellation'], isBestPrice: true },
-            { provider: 'Expedia', price: 195, currency: 'USD', url: '#', features: ['Rewards points'] }
-          ],
-          amenities: ['Pool', 'Spa', 'WiFi', 'Restaurant']
-        }
-      ];
-      setResults(mockResults);
-      toast({ title: "Search Complete", description: `Found ${mockResults.length} hotel options` });
+      const response = await apiRequest('POST', '/api/hotels/search', {
+        destination: hotelSearch.destination,
+        checkIn: hotelSearch.checkIn,
+        checkOut: hotelSearch.checkOut,
+        rooms: hotelSearch.rooms,
+        guests: hotelSearch.guests
+      });
+
+      const hotels = response.hotels || [];
+      
+      const hotelResults: BookingResult[] = hotels.map((hotel: any) => ({
+        id: hotel.id,
+        title: hotel.name,
+        description: hotel.description || '',
+        category: 'hotel' as const,
+        rating: hotel.rating,
+        reviewCount: hotel.reviewCount,
+        location: hotel.location,
+        image: hotel.image,
+        amenities: hotel.amenities || [],
+        prices: [
+          {
+            provider: 'Expedia',
+            price: hotel.price,
+            currency: hotel.currency || 'USD',
+            url: hotel.deepLink,
+            features: hotel.isAffiliate ? ['Search & Book on Expedia'] : ['Real-time pricing', 'Rewards points'],
+            isBestPrice: true
+          }
+        ]
+      }));
+
+      setResults(hotelResults);
+      toast({ 
+        title: "Search Complete", 
+        description: `Found ${hotelResults.length} hotel option${hotelResults.length !== 1 ? 's' : ''}`
+      });
     } catch (error: any) {
       toast({ title: "Search Failed", description: error.message, variant: "destructive" });
     } finally {
@@ -343,22 +337,42 @@ export function ComprehensiveBookingPlatform() {
 
     setSearching(true);
     try {
-      const mockResults: BookingResult[] = [
-        {
-          id: '1',
-          title: 'Toyota Camry or Similar',
-          description: 'Full-size sedan · Automatic · 5 seats',
-          category: 'car',
-          rating: 4.5,
-          prices: [
-            { provider: 'RentalCars.com', price: 45, currency: 'USD', url: '#', features: ['Free cancellation'], isBestPrice: true },
-            { provider: 'Expedia', price: 52, currency: 'USD', url: '#', features: ['Bundle & save'] }
-          ],
-          amenities: ['A/C', 'Unlimited mileage']
-        }
-      ];
-      setResults(mockResults);
-      toast({ title: "Search Complete", description: `Found ${mockResults.length} car rental options` });
+      const response = await apiRequest('POST', '/api/cars/search', {
+        pickupLocation: carSearch.pickupLocation,
+        dropoffLocation: carSearch.sameLocation ? carSearch.pickupLocation : carSearch.dropoffLocation,
+        pickupDate: carSearch.pickupDate,
+        pickupTime: carSearch.pickupTime,
+        dropoffDate: carSearch.dropoffDate,
+        dropoffTime: carSearch.dropoffTime
+      });
+
+      const cars = response.cars || [];
+      
+      const carResults: BookingResult[] = cars.map((car: any) => ({
+        id: car.id,
+        title: car.name,
+        description: car.description,
+        category: 'car' as const,
+        rating: 4.5,
+        image: car.image,
+        amenities: car.features || [],
+        prices: [
+          {
+            provider: 'Expedia',
+            price: car.price,
+            currency: car.currency || 'USD',
+            url: car.deepLink,
+            features: car.isAffiliate ? ['Search & Book on Expedia'] : ['Real-time pricing', 'Bundle & save'],
+            isBestPrice: true
+          }
+        ]
+      }));
+
+      setResults(carResults);
+      toast({ 
+        title: "Search Complete", 
+        description: `Found ${carResults.length} car rental option${carResults.length !== 1 ? 's' : ''}`
+      });
     } catch (error: any) {
       toast({ title: "Search Failed", description: error.message, variant: "destructive" });
     } finally {
@@ -378,24 +392,42 @@ export function ComprehensiveBookingPlatform() {
 
     setSearching(true);
     try {
-      const mockResults: BookingResult[] = [
-        {
-          id: '1',
-          title: 'City Walking Tour',
-          description: '3-hour guided walking tour of historic sites',
-          category: 'activity',
-          rating: 4.8,
-          reviewCount: 532,
-          location: activitySearch.destination,
-          prices: [
-            { provider: 'Viator', price: 35, currency: 'USD', url: '#', isBestPrice: true },
-            { provider: 'GetYourGuide', price: 38, currency: 'USD', url: '#' }
-          ],
-          amenities: ['Guide included', 'Skip-the-line']
-        }
-      ];
-      setResults(mockResults);
-      toast({ title: "Search Complete", description: `Found ${mockResults.length} activity options` });
+      const response = await apiRequest('POST', '/api/activities/search', {
+        destination: activitySearch.destination,
+        date: activitySearch.date,
+        travelers: activitySearch.travelers,
+        category: activitySearch.category
+      });
+
+      const activities = response.activities || [];
+      
+      const activityResults: BookingResult[] = activities.map((activity: any) => ({
+        id: activity.id,
+        title: activity.name,
+        description: activity.description,
+        category: 'activity' as const,
+        rating: activity.rating,
+        reviewCount: activity.reviewCount,
+        location: activitySearch.destination,
+        image: activity.image,
+        amenities: [activity.duration, activity.category].filter(Boolean),
+        prices: [
+          {
+            provider: 'Viator',
+            price: activity.price,
+            currency: activity.currency || 'USD',
+            url: activity.bookingUrl,
+            features: activity.isAffiliate ? ['Search & Book on Viator'] : ['Instant confirmation', 'Free cancellation'],
+            isBestPrice: true
+          }
+        ]
+      }));
+
+      setResults(activityResults);
+      toast({ 
+        title: "Search Complete", 
+        description: `Found ${activityResults.length} activity option${activityResults.length !== 1 ? 's' : ''}`
+      });
     } catch (error: any) {
       toast({ title: "Search Failed", description: error.message, variant: "destructive" });
     } finally {
@@ -538,23 +570,21 @@ export function ComprehensiveBookingPlatform() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <div>
                         <Label className="text-sm font-medium mb-2">From</Label>
-                        <Input
-                          placeholder="City, airport or place"
+                        <CityAutocomplete
                           value={flightSearch.from}
-                          onChange={(e) => setFlightSearch({ ...flightSearch, from: e.target.value })}
-                          className="h-12"
-                          data-testid="input-flight-from"
+                          onChange={(value) => setFlightSearch({ ...flightSearch, from: value })}
+                          placeholder="City, airport or place"
+                          testId="input-flight-from"
                         />
                       </div>
 
                       <div>
                         <Label className="text-sm font-medium mb-2">To</Label>
-                        <Input
-                          placeholder="City, airport or place"
+                        <CityAutocomplete
                           value={flightSearch.to}
-                          onChange={(e) => setFlightSearch({ ...flightSearch, to: e.target.value })}
-                          className="h-12"
-                          data-testid="input-flight-to"
+                          onChange={(value) => setFlightSearch({ ...flightSearch, to: value })}
+                          placeholder="City, airport or place"
+                          testId="input-flight-to"
                         />
                       </div>
 
@@ -591,30 +621,30 @@ export function ComprehensiveBookingPlatform() {
                           <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-3 bg-gray-50 rounded-lg">
                             <div>
                               <Label className="text-xs text-muted-foreground mb-1">From</Label>
-                              <Input
-                                placeholder="City or airport"
+                              <CityAutocomplete
                                 value={flight.from}
-                                onChange={(e) => {
+                                onChange={(value) => {
                                   const updated = [...multiCityFlights];
-                                  updated[index].from = e.target.value;
+                                  updated[index].from = value;
                                   setMultiCityFlights(updated);
                                 }}
+                                placeholder="City or airport"
                                 className="h-10"
-                                data-testid={`input-multi-city-from-${index}`}
+                                testId={`input-multi-city-from-${index}`}
                               />
                             </div>
                             <div>
                               <Label className="text-xs text-muted-foreground mb-1">To</Label>
-                              <Input
-                                placeholder="City or airport"
+                              <CityAutocomplete
                                 value={flight.to}
-                                onChange={(e) => {
+                                onChange={(value) => {
                                   const updated = [...multiCityFlights];
-                                  updated[index].to = e.target.value;
+                                  updated[index].to = value;
                                   setMultiCityFlights(updated);
                                 }}
+                                placeholder="City or airport"
                                 className="h-10"
-                                data-testid={`input-multi-city-to-${index}`}
+                                testId={`input-multi-city-to-${index}`}
                               />
                             </div>
                             <div>
@@ -701,12 +731,11 @@ export function ComprehensiveBookingPlatform() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <div className="md:col-span-2">
                         <Label className="text-sm font-medium mb-2">Where to?</Label>
-                        <Input
-                          placeholder="Search destinations"
+                        <CityAutocomplete
                           value={hotelSearch.destination}
-                          onChange={(e) => setHotelSearch({ ...hotelSearch, destination: e.target.value })}
-                          className="h-12"
-                          data-testid="input-hotel-destination"
+                          onChange={(value) => setHotelSearch({ ...hotelSearch, destination: value })}
+                          placeholder="Search destinations"
+                          testId="input-hotel-destination"
                         />
                       </div>
 
@@ -768,24 +797,22 @@ export function ComprehensiveBookingPlatform() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label className="text-sm font-medium mb-2">Pick-up location</Label>
-                        <Input
-                          placeholder="City, airport or address"
+                        <CityAutocomplete
                           value={carSearch.pickupLocation}
-                          onChange={(e) => setCarSearch({ ...carSearch, pickupLocation: e.target.value })}
-                          className="h-12"
-                          data-testid="input-pickup-location"
+                          onChange={(value) => setCarSearch({ ...carSearch, pickupLocation: value })}
+                          placeholder="City, airport or address"
+                          testId="input-pickup-location"
                         />
                       </div>
 
                       {!carSearch.sameLocation && (
                         <div>
                           <Label className="text-sm font-medium mb-2">Drop-off location</Label>
-                          <Input
-                            placeholder="City, airport or address"
+                          <CityAutocomplete
                             value={carSearch.dropoffLocation}
-                            onChange={(e) => setCarSearch({ ...carSearch, dropoffLocation: e.target.value })}
-                            className="h-12"
-                            data-testid="input-dropoff-location"
+                            onChange={(value) => setCarSearch({ ...carSearch, dropoffLocation: value })}
+                            placeholder="City, airport or address"
+                            testId="input-dropoff-location"
                           />
                         </div>
                       )}
@@ -866,12 +893,11 @@ export function ComprehensiveBookingPlatform() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="md:col-span-2">
                         <Label className="text-sm font-medium mb-2">Where?</Label>
-                        <Input
-                          placeholder="Search destinations"
+                        <CityAutocomplete
                           value={activitySearch.destination}
-                          onChange={(e) => setActivitySearch({ ...activitySearch, destination: e.target.value })}
-                          className="h-12"
-                          data-testid="input-activity-destination"
+                          onChange={(value) => setActivitySearch({ ...activitySearch, destination: value })}
+                          placeholder="Search destinations"
+                          testId="input-activity-destination"
                         />
                       </div>
 

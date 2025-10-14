@@ -5303,6 +5303,108 @@ The Tripzi Team
     }
   });
 
+  // Hotel search with Expedia API
+  app.post("/api/hotels/search", async (req, res) => {
+    try {
+      const { expediaService } = await import("./expedia-service");
+      const { destination, checkIn, checkOut, rooms, guests } = req.body;
+
+      if (!destination || !checkIn || !checkOut) {
+        return res.status(400).json({ 
+          error: "Missing required fields: destination, checkIn, checkOut" 
+        });
+      }
+
+      const hotels = await expediaService.searchHotels({
+        destination,
+        checkIn,
+        checkOut,
+        rooms: rooms || 1,
+        guests: guests || 2
+      });
+
+      res.json({ 
+        success: true, 
+        hotels,
+        count: hotels.length
+      });
+    } catch (error) {
+      console.error("Hotel search error:", error);
+      res.status(500).json({ 
+        error: "Failed to search hotels",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Car rental search with Expedia API
+  app.post("/api/cars/search", async (req, res) => {
+    try {
+      const { expediaService } = await import("./expedia-service");
+      const { pickupLocation, dropoffLocation, pickupDate, pickupTime, dropoffDate, dropoffTime } = req.body;
+
+      if (!pickupLocation || !pickupDate || !dropoffDate) {
+        return res.status(400).json({ 
+          error: "Missing required fields: pickupLocation, pickupDate, dropoffDate" 
+        });
+      }
+
+      const cars = await expediaService.searchCars({
+        pickupLocation,
+        dropoffLocation: dropoffLocation || pickupLocation,
+        pickupDate,
+        pickupTime: pickupTime || '10:00',
+        dropoffDate,
+        dropoffTime: dropoffTime || '10:00'
+      });
+
+      res.json({ 
+        success: true, 
+        cars,
+        count: cars.length
+      });
+    } catch (error) {
+      console.error("Car search error:", error);
+      res.status(500).json({ 
+        error: "Failed to search car rentals",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Activities search with Viator API
+  app.post("/api/activities/search", async (req, res) => {
+    try {
+      const { viatorService } = await import("./viator-service");
+      const { destination, date, travelers, category } = req.body;
+
+      if (!destination) {
+        return res.status(400).json({ 
+          error: "Missing required field: destination" 
+        });
+      }
+
+      const activities = await viatorService.searchActivities({
+        destination,
+        date,
+        travelers: travelers || 2,
+        category: category || 'all'
+      });
+
+      res.json({ 
+        success: true, 
+        activities,
+        count: activities.length
+      });
+    } catch (error) {
+      console.error("Activities search error:", error);
+      res.status(500).json({ 
+        error: "Failed to search activities",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
