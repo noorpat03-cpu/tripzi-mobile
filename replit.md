@@ -72,7 +72,7 @@ Brand Identity:
     - **Real-Time Flight Search**: Multi-tier API fallback system (RapidAPI AeroDataBox → API.Market → AviationStack). Cost-optimized with AeroDataBox (300-600 free/month), API.Market fallback, and AviationStack (100 free/month) as 3rd tier. White-labeled search results display Tripzi branding with affiliate deep-linking for revenue generation.
     - **Real-Time Flight Tracking & Alerts**: FlightAware AeroAPI integration (500 free calls/month) for live flight status, delay alerts, gate changes, and emergency notifications. Includes OpenSky Network (4,000 free/day) for ADS-B position tracking. Competes directly with TripIt Pro flight monitoring.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy for flight bookings:
-        - **Kiwi.com Integration (via AWIN)**: 2-4% commission on bookings. "Search on Kiwi.com" button with AWIN deep-linking (Publisher ID tracked via AWIN_PUBLISHER_ID). Uses AWIN merchant ID 19856 for US market.
+        - **Kiwi.com Integration**: 2-4% commission on bookings. "Search on Kiwi.com" button with direct affiliate tracking using KIWI_AFFILIATE_ID. Generates unique syndic_visitor_id for each search to track conversions.
         - **Expedia Integration**: 3-6% commission on flights, up to 10% on vacation packages. "Book on Expedia" button using Partnerize Publisher ID (11011401014).
         - **FTC Compliance**: Attribution footer ("Search results powered by Kiwi.com / Booking powered by Expedia") for legal compliance.
         - **Revenue Model**: Users see Tripzi-branded search results, click to book on affiliate platforms, Tripzi earns commission without handling payments or bookings.
@@ -104,7 +104,7 @@ Brand Identity:
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: FlightAware AeroAPI (500 free/month), OpenSky Network (4,000 free/day), AviationStack (100 free/month)
 - **Real-Time Flight Search**: AeroDataBox API (300-600 free/month), API.Market (fallback), AviationStack (100 free/month as 3rd tier)
-- **Affiliate Programs**: Kiwi.com via AWIN (2-4% commission, merchant ID: 19856), Expedia Partnerize (Publisher ID: 11011401014, 3-6% commission)
+- **Affiliate Programs**: Kiwi.com direct affiliate (2-4% commission), Expedia Partnerize (Publisher ID: 11011401014, 3-6% commission)
 - **Event Data**: Ticketmaster Discovery API
 - **Web Search**: Brave Search API
 - **Text-to-Speech**: Google Cloud TTS, ElevenLabs

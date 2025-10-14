@@ -21,52 +21,49 @@ interface AffiliateLink {
 }
 
 class FlightAffiliateService {
-  private awinPublisherId: string | undefined;
-  private kiwiAwinMerchantId: string = '19856'; // Kiwi.com US merchant ID on AWIN
+  private kiwiAffiliateId: string | undefined;
   private expediaPublisherId: string | undefined;
 
   constructor() {
-    this.awinPublisherId = process.env.AWIN_PUBLISHER_ID;
+    this.kiwiAffiliateId = process.env.KIWI_AFFILIATE_ID;
     this.expediaPublisherId = process.env.EXPEDIA_AFFILIATE_ID || '11011401014';
   }
 
   /**
-   * Generate Kiwi.com affiliate deep-link via AWIN
+   * Generate Kiwi.com direct affiliate link
    * Commission: 2-4% on bookings
+   * Uses Kiwi.com's direct affiliate program with affilid and syndic_visitor_id
    */
   generateKiwiLink(params: FlightSearchParams): AffiliateLink | null {
-    if (!this.awinPublisherId) {
-      console.warn('[Affiliate] AWIN Publisher ID not configured - using non-affiliate link');
+    if (!this.kiwiAffiliateId) {
+      console.warn('[Affiliate] Kiwi.com affiliate ID not configured - using non-affiliate link');
     }
 
-    // Step 1: Build Kiwi.com deep link
-    const kiwiDeepLinkParams = new URLSearchParams({
-      from: params.departureAirport,
-      to: params.arrivalAirport,
-      departure: params.date,
+    // Generate unique visitor ID for tracking (format: D-[timestamp]-[random])
+    const timestamp = Date.now();
+    const randomPart = Math.random().toString(36).substring(2, 15).toUpperCase();
+    const syndicVisitorId = `D-${timestamp}-${randomPart}`;
+
+    // Build Kiwi.com search URL with flight parameters
+    const searchParams = new URLSearchParams({
+      flyFrom: params.departureAirport,
+      flyTo: params.arrivalAirport,
+      dateFrom: params.date.split('T')[0],
+      dateTo: params.date.split('T')[0],
+      adults: (params.passengers || 1).toString(),
+      affilid: this.kiwiAffiliateId || 'syndic',
+      syndic_visitor_id: syndicVisitorId
     });
 
     // Add return date for round-trip
     if (params.tripType === 'round-trip' && params.returnDate) {
-      kiwiDeepLinkParams.append('return', params.returnDate);
+      searchParams.set('returnFrom', params.returnDate.split('T')[0]);
+      searchParams.set('returnTo', params.returnDate.split('T')[0]);
     }
-
-    const kiwiDeepLink = `https://www.kiwi.com/deep?${kiwiDeepLinkParams.toString()}`;
-
-    // Step 2: URL-encode the Kiwi.com deep link
-    const encodedKiwiUrl = encodeURIComponent(kiwiDeepLink);
-
-    // Step 3: Build AWIN tracking link
-    const awinParams = new URLSearchParams({
-      awinmid: this.kiwiAwinMerchantId,
-      awinaffid: this.awinPublisherId || 'tripzi',
-      clickref: 'tripzi_flight_search',
-      ued: encodedKiwiUrl
-    });
 
     return {
       provider: 'kiwi',
-      url: `https://www.awin1.com/cread.php?${awinParams.toString()}`,
+      url: `https://www.kiwi.com/en/search/results?${searchParams.toString()}`,
       displayText: 'Search on Kiwi.com',
       commission: '2-4% on bookings'
     };
@@ -169,10 +166,10 @@ class FlightAffiliateService {
   } {
     return {
       kiwi: {
-        configured: !!this.awinPublisherId,
-        status: this.awinPublisherId 
-          ? 'Active - 2-4% commission via AWIN' 
-          : 'AWIN Publisher ID not configured'
+        configured: !!this.kiwiAffiliateId,
+        status: this.kiwiAffiliateId 
+          ? 'Active - 2-4% commission (direct affiliate)' 
+          : 'Kiwi.com affiliate ID not configured'
       },
       expedia: {
         configured: !!this.expediaPublisherId,
