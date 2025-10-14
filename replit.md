@@ -50,7 +50,7 @@ Testing Notes:
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details (confirmation codes, flight info, baggage, class).
     - **Real-Time Flight Search**: Multi-tier API fallback (RapidAPI AeroDataBox → API.Market → AviationStack). White-labeled search results with affiliate deep-linking.
-    - **Real-Time Flight Tracking & Alerts**: OpenSky Network (primary, free) with FlightAware AeroAPI (secondary) for status and delay alerts.
+    - **Real-Time Flight Tracking & Alerts**: **Primary: OpenSky Network (FREE - 4,000 credits/day OAuth2 authenticated = 120,000/month)** for ADS-B position tracking. Secondary: FlightAware AeroAPI (500 free/month) for commercial flight status and delay alerts.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia for flight bookings, including FTC compliance attribution.
     - **White-Label Flight Booking Interface** (`/book` page): Combines Kiwi.com + Expedia features. Includes advanced search form, filters, rich flight result cards, side-by-side price comparison, white-label trust elements, sorting, and multi-category tabs (Flights, Stays, Cars, Activities, Packages).
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching using airport-to-city mapping.
@@ -76,7 +76,7 @@ Testing Notes:
 - **Booking Partners**: Booking.com, Expedia, Skyscanner, Viator, GetYourGuide, Klook, TripAdvisor
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
-- **Flight Tracking**: OpenSky Network, FlightAware AeroAPI
+- **Flight Tracking**: OpenSky Network (OAuth2 - 4,000 credits/day = 120k/month FREE), FlightAware AeroAPI (500 free/month backup)
 - **Real-Time Flight Search**: RapidAPI AeroDataBox Ultra, API.Market, AviationStack
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API

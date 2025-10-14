@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 const BASE_URL = 'https://opensky-network.org/api';
+const AUTH_URL = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
 
 export interface OpenSkyStateVector {
   icao24: string;
@@ -20,6 +21,12 @@ export interface OpenSkyStateVector {
   squawk: string | null;
   spi: boolean;
   position_source: number;
+}
+
+interface OAuth2Token {
+  access_token: string;
+  expires_in: number;
+  token_type: string;
 }
 
 export interface OpenSkyFlightPosition {
@@ -50,29 +57,72 @@ export interface OpenSkySearchParams {
 }
 
 export class OpenSkyAPI {
-  private username?: string;
-  private password?: string;
+  private clientId?: string;
+  private clientSecret?: string;
+  private accessToken?: string;
+  private tokenExpiry?: number;
 
   constructor(credentials?: { username: string; password: string }) {
-    this.username = credentials?.username;
-    this.password = credentials?.password;
+    // OAuth2 client credentials (new accounts use client_id as username)
+    this.clientId = credentials?.username;
+    this.clientSecret = credentials?.password;
     
-    if (this.username && this.password) {
-      console.log('✅ OpenSky API authenticated - 4,000 API credits/day (120,000/month)');
+    if (this.clientId && this.clientSecret) {
+      console.log('✅ OpenSky API authenticated (OAuth2) - 4,000 API credits/day (120,000/month)');
     } else {
       console.log('ℹ️ OpenSky API running in anonymous mode (400 requests/day limit)');
     }
+  }
+
+  private async getAccessToken(): Promise<string | null> {
+    if (!this.clientId || !this.clientSecret) {
+      return null;
+    }
+
+    // Return cached token if still valid (with 60s buffer)
+    if (this.accessToken && this.tokenExpiry && Date.now() < this.tokenExpiry - 60000) {
+      return this.accessToken;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: this.clientId,
+        client_secret: this.clientSecret
+      });
+
+      const response = await axios.post<OAuth2Token>(AUTH_URL, params.toString(), {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        timeout: 10000
+      });
+
+      this.accessToken = response.data.access_token;
+      this.tokenExpiry = Date.now() + (response.data.expires_in * 1000);
+      
+      console.log('✅ OpenSky OAuth2 token obtained (expires in 30 minutes)');
+      return this.accessToken;
+    } catch (error: any) {
+      console.error('❌ Failed to obtain OpenSky OAuth2 token:', error.message);
+      return null;
+    }
+  }
+
+  private async getAuthHeaders(): Promise<Record<string, string>> {
+    const token = await this.getAccessToken();
+    if (token) {
+      return { 'Authorization': `Bearer ${token}` };
+    }
+    return {};
   }
 
   async getFlightByIcao24(icao24: string): Promise<OpenSkyFlightPosition | null> {
     try {
       console.log(`✈️ OpenSky API: Fetching flight data for ICAO24 ${icao24}`);
 
+      const authHeaders = await this.getAuthHeaders();
       const response = await axios.get(`${BASE_URL}/states/all`, {
         params: { icao24 },
-        auth: this.username && this.password
-          ? { username: this.username, password: this.password }
-          : undefined,
+        headers: authHeaders,
         timeout: 10000
       });
 
@@ -102,10 +152,9 @@ export class OpenSkyAPI {
     try {
       console.log(`✈️ OpenSky API: Fetching flight data for callsign ${callsign}`);
 
+      const authHeaders = await this.getAuthHeaders();
       const response = await axios.get(`${BASE_URL}/states/all`, {
-        auth: this.username && this.password
-          ? { username: this.username, password: this.password }
-          : undefined,
+        headers: authHeaders,
         timeout: 10000
       });
 
@@ -143,10 +192,9 @@ export class OpenSkyAPI {
       const callsign = `${airline.toUpperCase()}${flightNumber}`.trim();
       console.log(`✈️ OpenSky API: Searching for flight ${airline} ${flightNumber} (callsign: ${callsign})`);
 
+      const authHeaders = await this.getAuthHeaders();
       const response = await axios.get(`${BASE_URL}/states/all`, {
-        auth: this.username && this.password
-          ? { username: this.username, password: this.password }
-          : undefined,
+        headers: authHeaders,
         timeout: 10000
       });
 
