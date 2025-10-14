@@ -53,7 +53,9 @@ Testing Notes:
     - **Real-Time Flight Tracking & Alerts**: **Primary: OpenSky Network (FREE - 4,000 credits/day OAuth2 authenticated = 120,000/month)** for ADS-B position tracking. Secondary: FlightAware AeroAPI (500 free/month) for commercial flight status and delay alerts.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia for flight bookings, including FTC compliance attribution.
     - **White-Label Flight Booking Interface** (`/book` page): Combines Kiwi.com + Expedia features. Includes advanced search form, filters, rich flight result cards, side-by-side price comparison, white-label trust elements, sorting, and multi-category tabs (Flights, Stays, Cars, Activities, Packages).
-    - **City Autocomplete**: OSM Nominatim-powered autocomplete for all destination/city fields across flights, hotels, cars, and activities to prevent typos.
+    - **Dynamic AI Hero Messages**: DeepSeek-powered rotating hero messages (7 variations) on the booking platform for engaging user experience.
+    - **City Autocomplete**: OSM Nominatim-powered autocomplete with 3-character minimum for all destination/city fields across flights, hotels, cars, and activities to prevent typos and improve search accuracy.
+    - **Smart Date Selection**: Intelligent date pickers with local timezone support, prevents past date selection (min=today), auto-syncs end dates when start dates change (return dates, check-out dates, drop-off dates), and cascading date minimums for multi-city flights.
     - **Expedia Hotels**: Lodging Listings API integration with affiliate deep links (Affiliate ID: AzQC32k).
     - **Expedia Car Rentals**: Car rental search with affiliate deep links.
     - **Viator Activities**: Tours and activities search with free affiliate tier integration.
