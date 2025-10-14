@@ -83,7 +83,13 @@ Brand Identity:
         - **Side-by-Side Price Comparison**: Kiwi.com vs Expedia prices displayed in dual columns with "Best Price" badges, clear per-person pricing, dedicated booking buttons for each provider.
         - **White-Label Trust Elements**: Real-time price indicators, secure booking badges, best price guarantee messaging, professional gradient hero design.
         - **Sorting & Organization**: Sort by price/duration/departure time, expandable flight details with baggage allowances and aircraft info.
-        - **Mobile Booking Wizard**: Existing 3-step wizard for hotels, cars, and activities booking (Step 1: Category selection, Step 2: Provider choice, Step 3: Booking confirmation).
+        - **Multi-Category Tabs**: Flights, Stays, Cars, Things to do, Packages - all with affiliate revenue tracking.
+        - **Production Data Integration**: 
+            - ✅ Flights: Connected to real-time API (AeroDataBox → API.Market → AviationStack) with affiliate link generation
+            - ⏳ Hotels/Stays: Mock data with affiliate links (Booking.com, Expedia) - awaiting real hotel API integration
+            - ⏳ Cars: Mock data with affiliate links (RentalCars.com, Expedia) - awaiting real car rental API integration
+            - ⏳ Activities: Mock data with affiliate links (Viator, GetYourGuide) - awaiting real activity API integration
+            - ⏳ Packages: Mock data with affiliate links - awaiting real package deal API integration
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching. When new flight bookings are added, system automatically assigns them to matching trips. Uses airport-to-city mapping (LXR→Luxor, CAI→Cairo, ASW→Aswan, IST→Istanbul, etc.) for accurate destination matching.
     - **Trip Merge Functionality**: Users can merge standalone trips into existing journeys or create new journeys. Merge button appears on hover for all standalone trip cards. Dialog offers two options: merge into existing journey (select from dropdown) or create new journey (provide name and description). All bookings within merged trip are automatically reassigned to the target journey.
     - **Intelligent Travel Flow Sorting**: Bookings sorted by travel logic that supersedes timestamps: Arrival flights (priority 1) → Hotel check-in (priority 2) → Activities (priority 3) → Hotel check-out (priority 5) → Departure flights (priority 6). Flight type (arrival/departure) determined by comparing airport location to trip destination city.
