@@ -22,6 +22,8 @@ import PurviceLogo from "@/components/purvice-logo";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
+import { TripziHeader } from "@/components/tripzi-header";
+import { SupportAIAgent } from "@/components/support-ai-agent";
 
 interface Feature {
   name: string;
@@ -132,6 +134,7 @@ export default function PricingPage() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [showAIAssistant, setShowAIAssistant] = useState(false);
 
   const handlePlanSelection = async (planName: string, priceId?: string | null) => {
     console.log('Button clicked:', planName, priceId);
@@ -195,6 +198,15 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+      {/* AI Support Assistant */}
+      <SupportAIAgent 
+        isOpen={showAIAssistant}
+        onClose={() => setShowAIAssistant(false)}
+      />
+
+      {/* Standard Tripzi Header */}
+      <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
+
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-red-900/30 to-orange-900/30 border-b border-red-800/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
