@@ -11,7 +11,7 @@ import { SupportAIAgent } from "@/components/support-ai-agent";
 import { DynamicExclusiveDeals } from "@/components/dynamic-exclusive-deals";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import { useAuth } from "@/hooks/useAuth";
-import { WhiteLabelFlightBooking } from "@/components/white-label-flight-booking";
+import { ComprehensiveBookingPlatform } from "@/components/comprehensive-booking-platform";
 
 interface BookingOption {
   id: string;
@@ -529,57 +529,15 @@ export default function Book() {
   
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
-      {/* White-Labeled Flight Booking Section */}
-      <div className="container-mobile max-w-6xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-sky-500 to-blue-600 rounded-3xl mb-4 shadow-xl">
-            <Plane className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent mb-3">
-            Book Your Perfect Flight
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Search hundreds of airlines and travel sites to find the best deals. 
-            Compare prices instantly and book with confidence.
-          </p>
-          
-          {/* Trust Badges */}
-          <div className="flex items-center justify-center gap-6 mt-6 text-sm text-gray-500">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span>Real-time prices</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-blue-600" />
-              <span>Secure booking</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-sky-600" />
-              <span>Best price guarantee</span>
-            </div>
-          </div>
-        </div>
-
-        {/* White-Label Booking Interface */}
-        <WhiteLabelFlightBooking />
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        {/* Comprehensive Booking Platform with Flights, Hotels, Cars, Activities, Packages */}
+        <ComprehensiveBookingPlatform />
+        
+        {/* Optional: Keep legacy mobile wizard below for backwards compatibility */}
+        {/* <div className="mt-16">
+          <MobileBookingWizard />
+        </div> */}
       </div>
-
-      {/* Divider */}
-      <div className="bg-gray-200 dark:bg-gray-700 py-8">
-        <div className="container-mobile max-w-6xl mx-auto px-4">
-          <div className="flex items-center gap-4">
-            <div className="flex-1 h-px bg-gray-400 dark:bg-gray-600"></div>
-            <span className="text-gray-600 dark:text-gray-400 font-medium">
-              Or explore more booking options
-            </span>
-            <div className="flex-1 h-px bg-gray-400 dark:bg-gray-600"></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Existing Mobile Booking Wizard for Hotels, Cars, Activities */}
-      <MobileBookingWizard />
     </div>
   );
 }

@@ -1,0 +1,832 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { 
+  Plane, Search, Hotel, Car, MapPin, Calendar, Users, 
+  Package, Sparkles, TrendingUp, Shield, Clock, Star,
+  Wifi, Utensils, Building2, ParkingCircle, Camera,
+  ExternalLink, ChevronDown, Check, DollarSign, Info
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
+
+interface PriceComparison {
+  provider: string;
+  price: number;
+  currency: string;
+  url: string;
+  features?: string[];
+  isBestPrice?: boolean;
+}
+
+interface BookingResult {
+  id: string;
+  title: string;
+  description: string;
+  image?: string;
+  rating?: number;
+  reviewCount?: number;
+  prices: PriceComparison[];
+  amenities?: string[];
+  location?: string;
+  category: 'flight' | 'hotel' | 'car' | 'activity' | 'package';
+}
+
+export function ComprehensiveBookingPlatform() {
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState<string>("flights");
+  const [searching, setSearching] = useState(false);
+  const [results, setResults] = useState<BookingResult[]>([]);
+
+  // City autocomplete
+  const [cities, setCities] = useState<any[]>([]);
+  const [citySearch, setCitySearch] = useState('');
+  const [cityOpen, setCityOpen] = useState(false);
+
+  // Flight search state
+  const [flightSearch, setFlightSearch] = useState({
+    tripType: 'return' as 'one-way' | 'return',
+    from: '',
+    to: '',
+    departureDate: '',
+    returnDate: '',
+    passengers: 1,
+    cabinClass: 'economy' as 'economy' | 'premium_economy' | 'business' | 'first'
+  });
+
+  // Hotel search state
+  const [hotelSearch, setHotelSearch] = useState({
+    destination: '',
+    checkIn: '',
+    checkOut: '',
+    rooms: 1,
+    guests: 2,
+    addFlight: false
+  });
+
+  // Car search state
+  const [carSearch, setCarSearch] = useState({
+    pickupLocation: '',
+    dropoffLocation: '',
+    pickupDate: '',
+    pickupTime: '10:00',
+    dropoffDate: '',
+    dropoffTime: '10:00',
+    sameLocation: true,
+    driverAge: '30-65'
+  });
+
+  // Activity search state
+  const [activitySearch, setActivitySearch] = useState({
+    destination: '',
+    date: '',
+    travelers: 2,
+    category: 'all' as 'all' | 'tours' | 'attractions' | 'food' | 'outdoor'
+  });
+
+  // Fetch cities
+  useEffect(() => {
+    if (citySearch.length < 2) {
+      setCities([]);
+      return;
+    }
+    
+    const fetchCities = async () => {
+      try {
+        const response = await fetch(`/api/search/cities?q=${encodeURIComponent(citySearch)}`);
+        const data = await response.json();
+        setCities(data);
+      } catch (error) {
+        console.error('Error fetching cities:', error);
+      }
+    };
+
+    const timeoutId = setTimeout(fetchCities, 300);
+    return () => clearTimeout(timeoutId);
+  }, [citySearch]);
+
+  const handleFlightSearch = async () => {
+    if (!flightSearch.from || !flightSearch.to || !flightSearch.departureDate) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (flightSearch.tripType === 'return' && !flightSearch.returnDate) {
+      toast({
+        title: "Missing Return Date",
+        description: "Please select a return date",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSearching(true);
+    try {
+      // Mock results for demonstration
+      const mockResults: BookingResult[] = [
+        {
+          id: '1',
+          title: `${flightSearch.from} → ${flightSearch.to}`,
+          description: 'Nonstop · 5h 30m · EgyptAir',
+          category: 'flight',
+          rating: 4.2,
+          prices: [
+            { provider: 'Kiwi.com', price: 450, currency: 'USD', url: '#', isBestPrice: true },
+            { provider: 'Expedia', price: 475, currency: 'USD', url: '#' }
+          ],
+          amenities: ['WiFi', 'Meals', 'Entertainment']
+        }
+      ];
+      setResults(mockResults);
+      toast({ title: "Search Complete", description: `Found ${mockResults.length} flight options` });
+    } catch (error: any) {
+      toast({ title: "Search Failed", description: error.message, variant: "destructive" });
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleHotelSearch = async () => {
+    if (!hotelSearch.destination || !hotelSearch.checkIn || !hotelSearch.checkOut) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in destination and dates",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSearching(true);
+    try {
+      const mockResults: BookingResult[] = [
+        {
+          id: '1',
+          title: 'Luxury Resort & Spa',
+          description: 'Beachfront property with spa and pool',
+          category: 'hotel',
+          rating: 4.7,
+          reviewCount: 1248,
+          location: hotelSearch.destination,
+          prices: [
+            { provider: 'Booking.com', price: 180, currency: 'USD', url: '#', features: ['Free cancellation'], isBestPrice: true },
+            { provider: 'Expedia', price: 195, currency: 'USD', url: '#', features: ['Rewards points'] }
+          ],
+          amenities: ['Pool', 'Spa', 'WiFi', 'Restaurant']
+        }
+      ];
+      setResults(mockResults);
+      toast({ title: "Search Complete", description: `Found ${mockResults.length} hotel options` });
+    } catch (error: any) {
+      toast({ title: "Search Failed", description: error.message, variant: "destructive" });
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleCarSearch = async () => {
+    if (!carSearch.pickupLocation || !carSearch.pickupDate) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in pickup location and date",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSearching(true);
+    try {
+      const mockResults: BookingResult[] = [
+        {
+          id: '1',
+          title: 'Toyota Camry or Similar',
+          description: 'Full-size sedan · Automatic · 5 seats',
+          category: 'car',
+          rating: 4.5,
+          prices: [
+            { provider: 'RentalCars.com', price: 45, currency: 'USD', url: '#', features: ['Free cancellation'], isBestPrice: true },
+            { provider: 'Expedia', price: 52, currency: 'USD', url: '#', features: ['Bundle & save'] }
+          ],
+          amenities: ['A/C', 'Unlimited mileage']
+        }
+      ];
+      setResults(mockResults);
+      toast({ title: "Search Complete", description: `Found ${mockResults.length} car rental options` });
+    } catch (error: any) {
+      toast({ title: "Search Failed", description: error.message, variant: "destructive" });
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleActivitySearch = async () => {
+    if (!activitySearch.destination) {
+      toast({
+        title: "Missing Information",
+        description: "Please select a destination",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSearching(true);
+    try {
+      const mockResults: BookingResult[] = [
+        {
+          id: '1',
+          title: 'City Walking Tour',
+          description: '3-hour guided walking tour of historic sites',
+          category: 'activity',
+          rating: 4.8,
+          reviewCount: 532,
+          location: activitySearch.destination,
+          prices: [
+            { provider: 'Viator', price: 35, currency: 'USD', url: '#', isBestPrice: true },
+            { provider: 'GetYourGuide', price: 38, currency: 'USD', url: '#' }
+          ],
+          amenities: ['Guide included', 'Skip-the-line']
+        }
+      ];
+      setResults(mockResults);
+      toast({ title: "Search Complete", description: `Found ${mockResults.length} activity options` });
+    } catch (error: any) {
+      toast({ title: "Search Failed", description: error.message, variant: "destructive" });
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleBooking = async (result: BookingResult, provider: PriceComparison) => {
+    toast({
+      title: "Redirecting...",
+      description: `Opening ${provider.provider} to complete your booking`,
+    });
+    window.open(provider.url, '_blank');
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Hero Header inspired by Expedia */}
+      <div 
+        className="relative rounded-3xl overflow-hidden bg-cover bg-center"
+        style={{
+          backgroundImage: 'url(https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1200&auto=format&fit=crop)',
+          minHeight: '400px'
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+        
+        <div className="relative z-10 p-8 md:p-12">
+          <div className="max-w-4xl mx-auto text-center mb-8">
+            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+              Made to Travel
+            </h1>
+            <p className="text-xl text-white/90">
+              Search hundreds of sites to find the best deals
+            </p>
+          </div>
+
+          {/* Tab Navigation - Expedia Style */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-5xl mx-auto">
+            <TabsList className="grid grid-cols-5 gap-2 bg-white/10 backdrop-blur-sm p-2 rounded-xl mb-6">
+              <TabsTrigger 
+                value="flights" 
+                className="flex flex-col items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 text-white"
+                data-testid="tab-flights"
+              >
+                <Plane className="h-5 w-5" />
+                <span className="text-sm font-medium">Flights</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="stays" 
+                className="flex flex-col items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 text-white"
+                data-testid="tab-stays"
+              >
+                <Hotel className="h-5 w-5" />
+                <span className="text-sm font-medium">Stays</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="cars" 
+                className="flex flex-col items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 text-white"
+                data-testid="tab-cars"
+              >
+                <Car className="h-5 w-5" />
+                <span className="text-sm font-medium">Cars</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="things" 
+                className="flex flex-col items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 text-white"
+                data-testid="tab-activities"
+              >
+                <Camera className="h-5 w-5" />
+                <span className="text-sm font-medium">Things to do</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="packages" 
+                className="flex flex-col items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 text-white"
+                data-testid="tab-packages"
+              >
+                <Package className="h-5 w-5" />
+                <span className="text-sm font-medium">Packages</span>
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Flights Search Form */}
+            <TabsContent value="flights" className="mt-0">
+              <Card className="bg-white shadow-2xl">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    {/* Trip Type & Class */}
+                    <div className="flex items-center gap-4">
+                      <Select 
+                        value={flightSearch.tripType} 
+                        onValueChange={(v: any) => setFlightSearch({ ...flightSearch, tripType: v })}
+                      >
+                        <SelectTrigger className="w-[150px]" data-testid="select-trip-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="return">Return</SelectItem>
+                          <SelectItem value="one-way">One-way</SelectItem>
+                        </SelectContent>
+                      </Select>
+
+                      <Select 
+                        value={flightSearch.cabinClass} 
+                        onValueChange={(v: any) => setFlightSearch({ ...flightSearch, cabinClass: v })}
+                      >
+                        <SelectTrigger className="w-[150px]" data-testid="select-cabin-class">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="economy">Economy</SelectItem>
+                          <SelectItem value="premium_economy">Premium Economy</SelectItem>
+                          <SelectItem value="business">Business</SelectItem>
+                          <SelectItem value="first">First Class</SelectItem>
+                        </SelectContent>
+                      </Select>
+
+                      <Select 
+                        value={flightSearch.passengers.toString()} 
+                        onValueChange={(v) => setFlightSearch({ ...flightSearch, passengers: parseInt(v) })}
+                      >
+                        <SelectTrigger className="w-[150px]" data-testid="select-passengers">
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4" />
+                            <SelectValue />
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[1, 2, 3, 4, 5, 6].map(num => (
+                            <SelectItem key={num} value={num.toString()}>
+                              {num} {num === 1 ? 'Passenger' : 'Passengers'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Route & Dates */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div>
+                        <Label className="text-sm font-medium mb-2">From</Label>
+                        <Input
+                          placeholder="City, airport or place"
+                          value={flightSearch.from}
+                          onChange={(e) => setFlightSearch({ ...flightSearch, from: e.target.value })}
+                          className="h-12"
+                          data-testid="input-flight-from"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-2">To</Label>
+                        <Input
+                          placeholder="City, airport or place"
+                          value={flightSearch.to}
+                          onChange={(e) => setFlightSearch({ ...flightSearch, to: e.target.value })}
+                          className="h-12"
+                          data-testid="input-flight-to"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-2">Departure</Label>
+                        <Input
+                          type="date"
+                          value={flightSearch.departureDate}
+                          onChange={(e) => setFlightSearch({ ...flightSearch, departureDate: e.target.value })}
+                          className="h-12"
+                          data-testid="input-departure-date"
+                        />
+                      </div>
+
+                      {flightSearch.tripType === 'return' && (
+                        <div>
+                          <Label className="text-sm font-medium mb-2">Return</Label>
+                          <Input
+                            type="date"
+                            value={flightSearch.returnDate}
+                            onChange={(e) => setFlightSearch({ ...flightSearch, returnDate: e.target.value })}
+                            className="h-12"
+                            data-testid="input-return-date"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Search Button */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Checkbox id="add-hotel" />
+                        <label htmlFor="add-hotel" className="text-sm text-muted-foreground cursor-pointer">
+                          Check accommodation with Booking.com
+                        </label>
+                      </div>
+                      
+                      <Button
+                        onClick={handleFlightSearch}
+                        disabled={searching}
+                        size="lg"
+                        className="bg-blue-600 hover:bg-blue-700 px-8"
+                        data-testid="button-search-flights"
+                      >
+                        {searching ? (
+                          <>Searching...</>
+                        ) : (
+                          <>
+                            <Search className="h-5 w-5 mr-2" />
+                            Search
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Hotels Search Form */}
+            <TabsContent value="stays" className="mt-0">
+              <Card className="bg-white shadow-2xl">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className="md:col-span-2">
+                        <Label className="text-sm font-medium mb-2">Where to?</Label>
+                        <Input
+                          placeholder="Search destinations"
+                          value={hotelSearch.destination}
+                          onChange={(e) => setHotelSearch({ ...hotelSearch, destination: e.target.value })}
+                          className="h-12"
+                          data-testid="input-hotel-destination"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-2">Check-in</Label>
+                        <Input
+                          type="date"
+                          value={hotelSearch.checkIn}
+                          onChange={(e) => setHotelSearch({ ...hotelSearch, checkIn: e.target.value })}
+                          className="h-12"
+                          data-testid="input-checkin-date"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-2">Check-out</Label>
+                        <Input
+                          type="date"
+                          value={hotelSearch.checkOut}
+                          onChange={(e) => setHotelSearch({ ...hotelSearch, checkOut: e.target.value })}
+                          className="h-12"
+                          data-testid="input-checkout-date"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="add-flight-hotel"
+                          checked={hotelSearch.addFlight}
+                          onCheckedChange={(checked) => setHotelSearch({ ...hotelSearch, addFlight: checked as boolean })}
+                        />
+                        <label htmlFor="add-flight-hotel" className="text-sm text-muted-foreground cursor-pointer">
+                          Add a flight to Bundle & Save*
+                        </label>
+                      </div>
+                      
+                      <Button
+                        onClick={handleHotelSearch}
+                        disabled={searching}
+                        size="lg"
+                        className="bg-blue-600 hover:bg-blue-700 px-8"
+                        data-testid="button-search-hotels"
+                      >
+                        {searching ? <>Searching...</> : <><Search className="h-5 w-5 mr-2" />Search</>}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Cars Search Form */}
+            <TabsContent value="cars" className="mt-0">
+              <Card className="bg-white shadow-2xl">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm font-medium mb-2">Pick-up location</Label>
+                        <Input
+                          placeholder="City, airport or address"
+                          value={carSearch.pickupLocation}
+                          onChange={(e) => setCarSearch({ ...carSearch, pickupLocation: e.target.value })}
+                          className="h-12"
+                          data-testid="input-pickup-location"
+                        />
+                      </div>
+
+                      {!carSearch.sameLocation && (
+                        <div>
+                          <Label className="text-sm font-medium mb-2">Drop-off location</Label>
+                          <Input
+                            placeholder="City, airport or address"
+                            value={carSearch.dropoffLocation}
+                            onChange={(e) => setCarSearch({ ...carSearch, dropoffLocation: e.target.value })}
+                            className="h-12"
+                            data-testid="input-dropoff-location"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm font-medium mb-2">Pick-up date & time</Label>
+                        <div className="flex gap-2">
+                          <Input
+                            type="date"
+                            value={carSearch.pickupDate}
+                            onChange={(e) => setCarSearch({ ...carSearch, pickupDate: e.target.value })}
+                            className="h-12 flex-1"
+                            data-testid="input-pickup-date"
+                          />
+                          <Input
+                            type="time"
+                            value={carSearch.pickupTime}
+                            onChange={(e) => setCarSearch({ ...carSearch, pickupTime: e.target.value })}
+                            className="h-12 w-32"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-2">Drop-off date & time</Label>
+                        <div className="flex gap-2">
+                          <Input
+                            type="date"
+                            value={carSearch.dropoffDate}
+                            onChange={(e) => setCarSearch({ ...carSearch, dropoffDate: e.target.value })}
+                            className="h-12 flex-1"
+                            data-testid="input-dropoff-date"
+                          />
+                          <Input
+                            type="time"
+                            value={carSearch.dropoffTime}
+                            onChange={(e) => setCarSearch({ ...carSearch, dropoffTime: e.target.value })}
+                            className="h-12 w-32"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="same-location"
+                          checked={carSearch.sameLocation}
+                          onCheckedChange={(checked) => setCarSearch({ ...carSearch, sameLocation: checked as boolean })}
+                        />
+                        <label htmlFor="same-location" className="text-sm text-muted-foreground cursor-pointer">
+                          Return to same location
+                        </label>
+                      </div>
+                      
+                      <Button
+                        onClick={handleCarSearch}
+                        disabled={searching}
+                        size="lg"
+                        className="bg-blue-600 hover:bg-blue-700 px-8"
+                        data-testid="button-search-cars"
+                      >
+                        {searching ? <>Searching...</> : <><Search className="h-5 w-5 mr-2" />Search</>}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Activities Search Form */}
+            <TabsContent value="things" className="mt-0">
+              <Card className="bg-white shadow-2xl">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="md:col-span-2">
+                        <Label className="text-sm font-medium mb-2">Where?</Label>
+                        <Input
+                          placeholder="Search destinations"
+                          value={activitySearch.destination}
+                          onChange={(e) => setActivitySearch({ ...activitySearch, destination: e.target.value })}
+                          className="h-12"
+                          data-testid="input-activity-destination"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-2">When?</Label>
+                        <Input
+                          type="date"
+                          value={activitySearch.date}
+                          onChange={(e) => setActivitySearch({ ...activitySearch, date: e.target.value })}
+                          className="h-12"
+                          data-testid="input-activity-date"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end">
+                      <Button
+                        onClick={handleActivitySearch}
+                        disabled={searching}
+                        size="lg"
+                        className="bg-blue-600 hover:bg-blue-700 px-8"
+                        data-testid="button-search-activities"
+                      >
+                        {searching ? <>Searching...</> : <><Search className="h-5 w-5 mr-2" />Explore</>}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Packages Tab */}
+            <TabsContent value="packages" className="mt-0">
+              <Card className="bg-white shadow-2xl">
+                <CardContent className="p-6">
+                  <div className="text-center py-8">
+                    <Package className="h-16 w-16 mx-auto mb-4 text-blue-600" />
+                    <h3 className="text-xl font-semibold mb-2">Bundle & Save</h3>
+                    <p className="text-muted-foreground mb-4">
+                      Combine flights, hotels, and cars for even better deals
+                    </p>
+                    <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
+                      <Sparkles className="h-5 w-5 mr-2" />
+                      Find Package Deals
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+
+      {/* Results Section with Price Comparison */}
+      {results.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold">
+              {results.length} result{results.length !== 1 ? 's' : ''} found
+            </h2>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Info className="h-4 w-4" />
+              <span>Prices include all taxes and fees</span>
+            </div>
+          </div>
+
+          {results.map((result) => (
+            <Card key={result.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex flex-col md:flex-row gap-6">
+                  {/* Result Info */}
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="text-xl font-semibold mb-1">{result.title}</h3>
+                        <p className="text-muted-foreground">{result.description}</p>
+                      </div>
+                      {result.rating && (
+                        <div className="flex items-center gap-1 bg-blue-600 text-white px-2 py-1 rounded">
+                          <Star className="h-4 w-4 fill-current" />
+                          <span className="font-semibold">{result.rating}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {result.amenities && (
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {result.amenities.map((amenity, idx) => (
+                          <Badge key={idx} variant="secondary" className="text-xs">
+                            {amenity}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Price Comparison - Side by Side */}
+                  <div className="md:w-96">
+                    <div className="space-y-2">
+                      {result.prices.map((price, idx) => (
+                        <div
+                          key={idx}
+                          className={cn(
+                            "p-4 rounded-lg border-2 transition-all",
+                            price.isBestPrice 
+                              ? "border-green-500 bg-green-50 dark:bg-green-900/20" 
+                              : "border-gray-200"
+                          )}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              <div className={cn(
+                                "w-2 h-2 rounded-full",
+                                idx === 0 ? "bg-sky-500" : "bg-yellow-500"
+                              )} />
+                              <span className="font-medium text-sm">{price.provider}</span>
+                            </div>
+                            {price.isBestPrice && (
+                              <Badge className="bg-green-600">
+                                <Star className="h-3 w-3 mr-1" />
+                                Best Price
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex items-baseline justify-between mb-3">
+                            <div>
+                              <span className="text-2xl font-bold">
+                                ${price.price}
+                              </span>
+                              <span className="text-sm text-muted-foreground ml-1">
+                                total
+                              </span>
+                            </div>
+                          </div>
+                          {price.features && (
+                            <div className="text-xs text-muted-foreground mb-3">
+                              {price.features.join(' · ')}
+                            </div>
+                          )}
+                          <Button
+                            onClick={() => handleBooking(result, price)}
+                            variant={price.isBestPrice ? "default" : "outline"}
+                            className={cn(
+                              "w-full",
+                              price.isBestPrice && "bg-blue-600 hover:bg-blue-700"
+                            )}
+                            data-testid={`button-book-${price.provider.toLowerCase().replace(/\./g, '')}-${result.id}`}
+                          >
+                            Book on {price.provider}
+                            <ExternalLink className="h-4 w-4 ml-2" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          {/* FTC Compliance Attribution */}
+          <div className="text-center text-xs text-muted-foreground p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+            <p>
+              Search results powered by our travel partners including Kiwi.com, Expedia, Booking.com, RentalCars.com, Viator, and GetYourGuide.
+              Tripzi may earn affiliate commissions from bookings made through these links.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
