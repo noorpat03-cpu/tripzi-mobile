@@ -455,19 +455,19 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
                   </p>
                   <div className="flex gap-2">
                     {affiliateLinks.affiliateLinks?.map((link: any, linkIndex: number) => {
-                      const isKayak = link.provider === 'kayak';
+                      const isKiwi = link.provider === 'kiwi';
                       const isExpedia = link.provider === 'expedia';
                       
                       return (
                         <Button
                           key={linkIndex}
-                          variant={isKayak ? "default" : "outline"}
+                          variant={isKiwi ? "default" : "outline"}
                           size="sm"
-                          className={isKayak ? "bg-sky-600 hover:bg-sky-700" : ""}
+                          className={isKiwi ? "bg-sky-600 hover:bg-sky-700" : ""}
                           onClick={() => window.open(link.url, '_blank')}
                           data-testid={`button-affiliate-${link.provider}-${index}`}
                         >
-                          {isKayak && <TrendingUp className="h-3 w-3 mr-1" />}
+                          {isKiwi && <TrendingUp className="h-3 w-3 mr-1" />}
                           {isExpedia && <ExternalLink className="h-3 w-3 mr-1" />}
                           {link.displayText}
                         </Button>
@@ -475,7 +475,7 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
                     })}
                   </div>
                   <p className="text-[10px] text-muted-foreground mt-2">
-                    {affiliateLinks.attribution?.kayak} • {affiliateLinks.attribution?.expedia}
+                    {affiliateLinks.attribution?.kiwi} • {affiliateLinks.attribution?.expedia}
                   </p>
                 </div>
               )}
