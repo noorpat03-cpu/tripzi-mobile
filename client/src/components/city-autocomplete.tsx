@@ -38,7 +38,7 @@ export function CityAutocomplete({
   }, [value]);
 
   useEffect(() => {
-    if (searchQuery.length < 2) {
+    if (searchQuery.length < 3) {
       setCities([]);
       return;
     }
@@ -78,7 +78,7 @@ export function CityAutocomplete({
               setSearchQuery(e.target.value);
               setOpen(true);
             }}
-            onFocus={() => searchQuery.length >= 2 && setOpen(true)}
+            onFocus={() => searchQuery.length >= 3 && setOpen(true)}
             placeholder={placeholder}
             className={cn("h-12", className)}
             data-testid={testId}
@@ -94,8 +94,8 @@ export function CityAutocomplete({
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span className="ml-2 text-sm text-muted-foreground">Searching cities...</span>
               </div>
-            ) : cities.length === 0 && searchQuery.length >= 2 ? (
-              <CommandEmpty>No cities found.</CommandEmpty>
+            ) : cities.length === 0 && searchQuery.length >= 3 ? (
+              <CommandEmpty>No cities found. Type at least 3 characters to search.</CommandEmpty>
             ) : (
               <CommandGroup>
                 {cities.map((city, index) => {
