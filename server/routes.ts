@@ -4975,9 +4975,8 @@ The Tripzi Team
         {
           name: 'AviationStack',
           baseUrl: 'https://api.aviationstack.com/v1',
-          headers: AVIATIONSTACK_KEY ? {
-            'access_key': AVIATIONSTACK_KEY
-          } : null,
+          apiKey: AVIATIONSTACK_KEY, // Store API key separately for query param
+          headers: AVIATIONSTACK_KEY ? {} : null, // Empty headers object to mark as configured
           type: 'aviationstack' // Flag for different API format
         }
       ];
@@ -4994,9 +4993,23 @@ The Tripzi Team
         try {
           console.log(`[Flight Search] Trying ${provider.name}...`);
 
+          // Build URL with API key for AviationStack (uses query params instead of headers)
+          const buildUrl = (endpoint: string) => {
+            if (provider.type === 'aviationstack') {
+              const apiKey = (provider as any).apiKey || AVIATIONSTACK_KEY;
+              if (apiKey) {
+                const separator = endpoint.includes('?') ? '&' : '?';
+                const finalUrl = `${endpoint}${separator}access_key=${apiKey}`;
+                console.log(`[AviationStack] Built URL: ${finalUrl.substring(0, 80)}...`);
+                return finalUrl;
+              }
+            }
+            return endpoint;
+          };
+
           // Step 1: Search for departure airport
           const departureSearchResponse = await fetch(
-            `${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`,
+            buildUrl(`${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(departureCity)}&limit=5`),
             { headers: provider.headers }
           );
 
@@ -5015,7 +5028,7 @@ The Tripzi Team
 
           // Step 2: Search for arrival airport
           const arrivalSearchResponse = await fetch(
-            `${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(arrivalCity)}&limit=5`,
+            buildUrl(`${provider.baseUrl}/airports/search/term?q=${encodeURIComponent(arrivalCity)}&limit=5`),
             { headers: provider.headers }
           );
 
@@ -5035,7 +5048,7 @@ The Tripzi Team
           // Step 3: Get flights from departure airport on specified date
           // Note: AeroDataBox limits queries to 12-hour windows, so we make two requests
           const morningResponse = await fetch(
-            `${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T00:00/${date}T11:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
+            buildUrl(`${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T00:00/${date}T11:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`),
             { headers: provider.headers }
           );
 
@@ -5045,7 +5058,7 @@ The Tripzi Team
           }
 
           const afternoonResponse = await fetch(
-            `${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T12:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`,
+            buildUrl(`${provider.baseUrl}/flights/airports/iata/${departureIata}/${date}T12:00/${date}T23:59?withLeg=true&direction=Departure&withCancelled=false&withCodeshared=false`),
             { headers: provider.headers }
           );
 
