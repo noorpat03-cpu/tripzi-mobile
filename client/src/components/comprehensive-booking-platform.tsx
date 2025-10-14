@@ -53,6 +53,17 @@ export function ComprehensiveBookingPlatform() {
     subtitle: "Search hundreds of sites to find the best deals"
   });
 
+  // Get today's date in YYYY-MM-DD format for min date (using local timezone)
+  const getTodayDate = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const minDate = getTodayDate();
+
   // Flight search state
   const [flightSearch, setFlightSearch] = useState({
     tripType: 'return' as 'one-way' | 'return' | 'multi-city',
@@ -624,7 +635,18 @@ export function ComprehensiveBookingPlatform() {
                         <Input
                           type="date"
                           value={flightSearch.departureDate}
-                          onChange={(e) => setFlightSearch({ ...flightSearch, departureDate: e.target.value })}
+                          onChange={(e) => {
+                            const newDate = e.target.value;
+                            setFlightSearch({ 
+                              ...flightSearch, 
+                              departureDate: newDate,
+                              // If return date is before new departure date, update it
+                              returnDate: flightSearch.returnDate && flightSearch.returnDate < newDate 
+                                ? newDate 
+                                : flightSearch.returnDate
+                            });
+                          }}
+                          min={minDate}
                           className="h-12"
                           data-testid="input-departure-date"
                         />
@@ -637,6 +659,7 @@ export function ComprehensiveBookingPlatform() {
                             type="date"
                             value={flightSearch.returnDate}
                             onChange={(e) => setFlightSearch({ ...flightSearch, returnDate: e.target.value })}
+                            min={flightSearch.departureDate || minDate}
                             className="h-12"
                             data-testid="input-return-date"
                           />
@@ -688,6 +711,7 @@ export function ComprehensiveBookingPlatform() {
                                   updated[index].date = e.target.value;
                                   setMultiCityFlights(updated);
                                 }}
+                                min={index === 0 ? minDate : multiCityFlights[index - 1]?.date || minDate}
                                 className="h-10"
                                 data-testid={`input-multi-city-date-${index}`}
                               />
@@ -775,7 +799,18 @@ export function ComprehensiveBookingPlatform() {
                         <Input
                           type="date"
                           value={hotelSearch.checkIn}
-                          onChange={(e) => setHotelSearch({ ...hotelSearch, checkIn: e.target.value })}
+                          onChange={(e) => {
+                            const newDate = e.target.value;
+                            setHotelSearch({ 
+                              ...hotelSearch, 
+                              checkIn: newDate,
+                              // If check-out is before new check-in, update it
+                              checkOut: hotelSearch.checkOut && hotelSearch.checkOut < newDate 
+                                ? newDate 
+                                : hotelSearch.checkOut
+                            });
+                          }}
+                          min={minDate}
                           className="h-12"
                           data-testid="input-checkin-date"
                         />
@@ -787,6 +822,7 @@ export function ComprehensiveBookingPlatform() {
                           type="date"
                           value={hotelSearch.checkOut}
                           onChange={(e) => setHotelSearch({ ...hotelSearch, checkOut: e.target.value })}
+                          min={hotelSearch.checkIn || minDate}
                           className="h-12"
                           data-testid="input-checkout-date"
                         />
@@ -856,7 +892,18 @@ export function ComprehensiveBookingPlatform() {
                           <Input
                             type="date"
                             value={carSearch.pickupDate}
-                            onChange={(e) => setCarSearch({ ...carSearch, pickupDate: e.target.value })}
+                            onChange={(e) => {
+                              const newDate = e.target.value;
+                              setCarSearch({ 
+                                ...carSearch, 
+                                pickupDate: newDate,
+                                // If drop-off is before new pick-up, update it
+                                dropoffDate: carSearch.dropoffDate && carSearch.dropoffDate < newDate 
+                                  ? newDate 
+                                  : carSearch.dropoffDate
+                              });
+                            }}
+                            min={minDate}
                             className="h-12 flex-1"
                             data-testid="input-pickup-date"
                           />
@@ -876,6 +923,7 @@ export function ComprehensiveBookingPlatform() {
                             type="date"
                             value={carSearch.dropoffDate}
                             onChange={(e) => setCarSearch({ ...carSearch, dropoffDate: e.target.value })}
+                            min={carSearch.pickupDate || minDate}
                             className="h-12 flex-1"
                             data-testid="input-dropoff-date"
                           />
@@ -938,6 +986,7 @@ export function ComprehensiveBookingPlatform() {
                           type="date"
                           value={activitySearch.date}
                           onChange={(e) => setActivitySearch({ ...activitySearch, date: e.target.value })}
+                          min={minDate}
                           className="h-12"
                           data-testid="input-activity-date"
                         />
