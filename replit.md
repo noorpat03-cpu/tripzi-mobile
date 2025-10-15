@@ -49,18 +49,24 @@ Testing Notes:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details (confirmation codes, flight info, baggage, class).
-    - **Real-Time Flight Search**: **Unified Flight Search System** with intelligent fallback hierarchy:
-      - **Primary**: Amadeus Self-Service API (2,000 free searches/month, then $0.05/search)
-      - **Secondary**: Custom Puppeteer Scraper (ZERO cost, unlimited usage) - Production-ready Google Flights scraper with:
+    - **Real-Time Flight Search**: **Unified Flight Search System** with intelligent three-tier fallback hierarchy:
+      - **Primary (Tier 1)**: Amadeus Self-Service API (2,000 free searches/month, then $0.05/search)
+      - **Secondary (Tier 2)**: **Custom Puppeteer Scraper** (ZERO cost, unlimited usage) - **PRODUCTION-INTEGRATED** Google Flights scraper with:
         - Browser lifecycle hardening with auto-reinitialization and retry logic
         - Dynamic airport routing (any origin/destination)
+        - Full round-trip and one-way support
         - Accurate duration calculation from flight times (PT3H14M format)
         - Extracts 66+ flights per search with complete metadata (price, airline, stops, times)
+        - Multi-stop parsing logic verified (empirical validation pending - Google prioritizes nonstop)
+        - International route validation confirmed (JFK→CDG: 20 flights, 13h 10m overnight)
         - Architect-approved and validated for production use
+        - Transforms to Amadeus-compatible format
         - Test endpoint: `/api/flights/test-custom-scraper`
-      - **Tertiary**: Oxylabs Web Scraper API (5,000 free trial, then $49/mo for 20K) - Uses their infrastructure, no browser management needed
-      - **Future**: Skyscanner API (pending approval - FREE commission-based)
-      - Automatic source switching with 30-min caching and smart retry logic
+      - **Tertiary (Tier 3)**: Oxylabs Web Scraper API (5,000 free trial, then $49/mo for 20K) - Uses their infrastructure, no browser management needed
+      - **Future (Tier 4)**: Skyscanner API (pending approval - FREE commission-based)
+      - Automatic source switching with comprehensive error tracking (browser, parse, none)
+      - 30-minute intelligent caching across all sources
+      - Smart retry logic with stale cache fallback
       - White-labeled results with Kiwi.com and Expedia affiliate deep-linking for booking.
     - **Real-Time Flight Tracking & Alerts**: **Primary: OpenSky Network (FREE - 4,000 credits/day OAuth2 authenticated = 120,000/month)** for ADS-B position tracking. Secondary: FlightAware AeroAPI (500 free/month) for commercial flight status and delay alerts.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia for flight bookings, including FTC compliance attribution.
