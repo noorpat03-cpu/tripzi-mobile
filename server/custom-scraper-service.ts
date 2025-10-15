@@ -1,6 +1,7 @@
 import puppeteer, { Browser, Page } from 'puppeteer';
 import * as cheerio from 'cheerio';
 import * as fs from 'fs';
+import { scraperHealthMonitor } from './scraper-health-monitor';
 
 interface ScraperConfig {
   headless: boolean;
@@ -140,9 +141,20 @@ export class CustomScraperService {
       
       console.log(`[Custom Scraper] ✓ Extracted ${flights.length} flights`);
       
+      // Record health metrics
+      scraperHealthMonitor.recordSuccess(flights.length);
+      
       return flights;
     } catch (error: any) {
       console.error('[Custom Scraper] Scraping failed:', error.message);
+      
+      // Determine error type for health monitoring
+      if (error.message.includes('browser') || error.message.includes('page') || error.message.includes('timeout')) {
+        scraperHealthMonitor.recordBrowserError(error.message);
+      } else {
+        scraperHealthMonitor.recordParseError(error.message);
+      }
+      
       throw new Error('Failed to scrape Google Flights');
     } finally {
       await page.close();

@@ -5375,6 +5375,43 @@ The Tripzi Team
     }
   });
 
+  // Custom scraper health monitoring endpoint (AI-powered)
+  app.get("/api/flights/scraper-health", async (req, res) => {
+    try {
+      const { scraperHealthMonitor } = await import('./scraper-health-monitor');
+      const useAI = req.query.ai === 'true'; // Enable AI analysis with ?ai=true
+      
+      const metrics = scraperHealthMonitor.getMetrics();
+      const healthScore = scraperHealthMonitor.getHealthScore();
+      const alerts = scraperHealthMonitor.getAlerts(10);
+      
+      let aiAnalysis = null;
+      if (useAI) {
+        console.log('[Scraper Health] Requesting AI analysis from DeepSeek...');
+        aiAnalysis = await scraperHealthMonitor.getAIHealthAnalysis();
+      }
+      
+      res.json({
+        success: true,
+        healthScore,
+        status: healthScore >= 80 ? 'healthy' : healthScore >= 50 ? 'degraded' : 'critical',
+        metrics,
+        alerts,
+        aiAnalysis,
+        message: useAI 
+          ? 'AI-powered health analysis complete' 
+          : 'Health metrics retrieved (add ?ai=true for DeepSeek analysis)'
+      });
+    } catch (error) {
+      console.error("[Scraper Health] Error:", error);
+      res.status(500).json({ 
+        success: false,
+        error: "Failed to get scraper health status",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Hotel search with Expedia API
   app.post("/api/hotels/search", async (req, res) => {
     try {
