@@ -12,11 +12,24 @@ import {
   Save,
   X,
   Calendar,
-  Clock
+  Clock,
+  Trash2,
+  Pencil
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { format, parseISO } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface EnhancedHotelCardProps {
   bookingId: number;
@@ -26,6 +39,24 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedConfirmation, setEditedConfirmation] = useState("");
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: "",
+    location: "",
+    startDate: "",
+    endDate: "",
+    confirmationNumber: "",
+    roomType: "",
+    guests: "",
+    checkInTime: "",
+    checkOutTime: "",
+    amenities: "",
+    notes: "",
+  });
+  
+  const { toast } = useToast();
 
   const { data: booking } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
@@ -44,6 +75,87 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       setIsEditing(false);
+    },
+  });
+  
+  const updateBookingMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowEditDialog(false);
+      toast({
+        title: "Success",
+        description: "Hotel booking updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update failed",
+        description: error.message || "Failed to update hotel booking. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteBookingMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowDeleteDialog(false);
+      toast({
+        title: "Success",
+        description: "Hotel booking deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Delete failed",
+        description: error.message || "Failed to delete hotel booking. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const decoupleBookingMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowDecoupleDialog(false);
+      toast({
+        title: "Success",
+        description: "Hotel removed from trip successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Decouple failed",
+        description: error.message || "Failed to remove hotel from trip. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -227,7 +339,259 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
             </div>
           )}
         </div>
+
+        {/* Action Buttons */}
+        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex gap-1.5 justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setEditForm({
+                title: booking.title || "",
+                location: booking.location || "",
+                startDate: booking.startDate || "",
+                endDate: booking.endDate || "",
+                confirmationNumber: booking.confirmationNumber || "",
+                roomType: details.roomType || "",
+                guests: details.guests || "",
+                checkInTime: details.checkInTime || "",
+                checkOutTime: details.checkOutTime || "",
+                amenities: details.amenities || "",
+                notes: booking.notes || "",
+              });
+              setShowEditDialog(true);
+            }}
+            className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+            data-testid={`button-edit-hotel-${bookingId}`}
+          >
+            <Pencil className="h-4 w-4 sm:h-5 sm:w-5" />
+          </Button>
+          {booking.tripId && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowDecoupleDialog(true)}
+              className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
+              data-testid={`button-decouple-hotel-${bookingId}`}
+              title="Remove from this trip"
+            >
+              <X className="h-4 w-4 sm:h-5 sm:w-5" />
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowDeleteDialog(true)}
+            className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-700 text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900"
+            data-testid={`button-delete-hotel-${bookingId}`}
+          >
+            <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
+          </Button>
+        </div>
       </CardContent>
+
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Hotel Booking</DialogTitle>
+            <DialogDescription>
+              Update hotel booking details
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-title">Hotel Name</Label>
+              <Input
+                id="edit-title"
+                value={editForm.title}
+                onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                placeholder="Hotel name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-location">Location</Label>
+              <Input
+                id="edit-location"
+                value={editForm.location}
+                onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                placeholder="Hotel address"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-start-date">Check-in Date</Label>
+                <Input
+                  id="edit-start-date"
+                  type="date"
+                  value={editForm.startDate}
+                  onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-check-in-time">Check-in Time</Label>
+                <Input
+                  id="edit-check-in-time"
+                  type="time"
+                  value={editForm.checkInTime}
+                  onChange={(e) => setEditForm({ ...editForm, checkInTime: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-end-date">Check-out Date</Label>
+                <Input
+                  id="edit-end-date"
+                  type="date"
+                  value={editForm.endDate}
+                  onChange={(e) => setEditForm({ ...editForm, endDate: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-check-out-time">Check-out Time</Label>
+                <Input
+                  id="edit-check-out-time"
+                  type="time"
+                  value={editForm.checkOutTime}
+                  onChange={(e) => setEditForm({ ...editForm, checkOutTime: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-confirmation">Confirmation Number</Label>
+              <Input
+                id="edit-confirmation"
+                value={editForm.confirmationNumber}
+                onChange={(e) => setEditForm({ ...editForm, confirmationNumber: e.target.value.toUpperCase() })}
+                placeholder="Confirmation number"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-room-type">Room Type</Label>
+              <Input
+                id="edit-room-type"
+                value={editForm.roomType}
+                onChange={(e) => setEditForm({ ...editForm, roomType: e.target.value })}
+                placeholder="e.g., Deluxe King Room"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-guests">Number of Guests</Label>
+              <Input
+                id="edit-guests"
+                value={editForm.guests}
+                onChange={(e) => setEditForm({ ...editForm, guests: e.target.value })}
+                placeholder="e.g., 2 adults"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-amenities">Amenities</Label>
+              <Input
+                id="edit-amenities"
+                value={editForm.amenities}
+                onChange={(e) => setEditForm({ ...editForm, amenities: e.target.value })}
+                placeholder="e.g., Free WiFi, Pool, Breakfast"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-notes">Notes</Label>
+              <Textarea
+                id="edit-notes"
+                value={editForm.notes}
+                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                placeholder="Additional notes"
+                rows={3}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                updateBookingMutation.mutate({
+                  title: editForm.title,
+                  location: editForm.location,
+                  startDate: editForm.startDate,
+                  endDate: editForm.endDate,
+                  confirmationNumber: editForm.confirmationNumber,
+                  notes: editForm.notes,
+                  details: {
+                    ...details,
+                    roomType: editForm.roomType,
+                    guests: editForm.guests,
+                    checkInTime: editForm.checkInTime,
+                    checkOutTime: editForm.checkOutTime,
+                    amenities: editForm.amenities,
+                  },
+                });
+              }}
+              disabled={updateBookingMutation.isPending}
+            >
+              {updateBookingMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Hotel Booking?</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to permanently delete this hotel booking? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteBookingMutation.mutate()}
+              disabled={deleteBookingMutation.isPending}
+            >
+              {deleteBookingMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Decouple Dialog */}
+      <Dialog open={showDecoupleDialog} onOpenChange={setShowDecoupleDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove Hotel from Trip?</DialogTitle>
+            <DialogDescription>
+              This will remove the hotel from your trip but keep it in your bookings for later reassignment.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDecoupleDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => decoupleBookingMutation.mutate()}
+              disabled={decoupleBookingMutation.isPending}
+            >
+              {decoupleBookingMutation.isPending ? "Removing..." : "Remove from Trip"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

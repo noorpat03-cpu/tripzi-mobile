@@ -14,6 +14,7 @@ import {
 import { format, parseISO } from "date-fns";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
+import { EnhancedActivityCard } from "./enhanced-activity-card";
 
 interface TripParentCardProps {
   tripId: number;
@@ -298,10 +299,7 @@ function CityDateCard({ group }: { group: CityGroup }) {
               ) : booking.type === 'hotel' ? (
                 <EnhancedHotelCard bookingId={booking.id} />
               ) : (
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
-                  <p className="font-medium">{booking.title}</p>
-                  <p className="text-sm text-gray-500">{booking.location}</p>
-                </div>
+                <EnhancedActivityCard bookingId={booking.id} />
               )}
             </div>
           ))}
