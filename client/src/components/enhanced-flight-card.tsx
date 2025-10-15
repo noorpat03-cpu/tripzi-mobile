@@ -143,6 +143,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       return await apiRequest('DELETE', `/api/travel-bookings/${bookingId}`);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
