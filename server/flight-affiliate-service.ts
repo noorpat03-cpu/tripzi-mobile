@@ -4,6 +4,8 @@
  * Tracks clicks and potential commission revenue
  */
 
+import { getCityFromAirport } from './airport-city-mapping';
+
 interface FlightSearchParams {
   departureAirport: string;
   arrivalAirport: string;
@@ -27,6 +29,51 @@ class FlightAffiliateService {
   constructor() {
     this.kiwiAffiliateId = process.env.KIWI_AFFILIATE_ID;
     this.expediaPublisherId = process.env.EXPEDIA_AFFILIATE_ID || '11011401014';
+  }
+
+  /**
+   * Smart route coverage detection for Kiwi.com
+   * Returns true if Kiwi is likely to have this route in their system
+   * Returns false for domestic/regional routes they don't support
+   */
+  private isKiwiRouteLikelySupported(departureAirport: string, arrivalAirport: string): boolean {
+    const departure = getCityFromAirport(departureAirport);
+    const arrival = getCityFromAirport(arrivalAirport);
+
+    // If we can't determine country (unknown airports), show Kiwi link anyway
+    if (!departure || !arrival) {
+      console.log(`[Affiliate] Unknown airport codes, showing Kiwi link: ${departureAirport} → ${arrivalAirport}`);
+      return true;
+    }
+
+    // International routes: Always show Kiwi (they excel at these)
+    if (departure.country !== arrival.country) {
+      console.log(`[Affiliate] International route detected (${departure.country} → ${arrival.country}), showing Kiwi link`);
+      return true;
+    }
+
+    // Domestic routes: Check if Kiwi likely supports this country
+    const domesticRoutesSupportedCountries = [
+      'United States',
+      'United Kingdom',
+      'Germany',
+      'France',
+      'Spain',
+      'Italy',
+      'Australia',
+      'Canada'
+      // Major markets where Kiwi has good domestic coverage
+    ];
+
+    const isSupported = domesticRoutesSupportedCountries.includes(departure.country);
+    
+    if (!isSupported) {
+      console.log(`[Affiliate] Domestic route in ${departure.country} (${departureAirport} → ${arrivalAirport}) - Kiwi likely doesn't support, hiding link`);
+    } else {
+      console.log(`[Affiliate] Domestic route in ${departure.country} - Kiwi likely supports, showing link`);
+    }
+
+    return isSupported;
   }
 
   /**
@@ -104,17 +151,20 @@ class FlightAffiliateService {
 
   /**
    * Generate both affiliate links for white-labeled search results
+   * Smart filtering: Only shows Kiwi for routes they likely support
    */
   generateAllAffiliateLinks(params: FlightSearchParams): AffiliateLink[] {
     const links: AffiliateLink[] = [];
 
-    // Add Kiwi.com link (2-4% commission via AWIN)
-    const kiwiLink = this.generateKiwiLink(params);
-    if (kiwiLink) {
-      links.push(kiwiLink);
+    // Smart Kiwi.com link: Only add if route is likely supported
+    if (this.isKiwiRouteLikelySupported(params.departureAirport, params.arrivalAirport)) {
+      const kiwiLink = this.generateKiwiLink(params);
+      if (kiwiLink) {
+        links.push(kiwiLink);
+      }
     }
 
-    // Add Expedia link (3-6% commission)
+    // Always add Expedia link (broader coverage, 3-6% commission)
     const expediaLink = this.generateExpediaLink(params);
     links.push(expediaLink);
 
