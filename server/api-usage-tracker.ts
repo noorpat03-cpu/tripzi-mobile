@@ -7,11 +7,12 @@ interface ApiUsageLimits {
 }
 
 const API_LIMITS: ApiUsageLimits = {
-  'amadeus': 2000,        // 2,000 free searches/month
-  'kiwi': 50000,          // Generous limit (no official limit)
-  'expedia': 50000,       // Generous limit (no official limit)
-  'opensky': 120000,      // 4,000 credits/day * 30 days
-  'flightaware': 500,     // 500 free/month
+  'amadeus': 2000,                    // 2,000 free searches/month
+  'rapidapi_aerodatabox': 100000,     // RapidAPI Pro: 100k requests/month
+  'kiwi': 50000,                      // Generous limit (no official limit)
+  'expedia': 50000,                   // Generous limit (no official limit)
+  'opensky': 120000,                  // 4,000 credits/day * 30 days
+  'flightaware': 500,                 // 500 free/month
 };
 
 const THRESHOLD_WARNINGS = {

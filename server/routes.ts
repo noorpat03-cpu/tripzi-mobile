@@ -5040,15 +5040,18 @@ The Tripzi Team
         });
       }
 
-      // Initialize Amadeus service
+      // Initialize services
       const { AmadeusService } = await import('./amadeus-service');
-      const amadeusService = new AmadeusService();
-
-      // Step 1: Convert city names to airport codes
-      console.log(`[Amadeus Search] Converting cities to airport codes: ${departureCity} → ${arrivalCity}`);
+      const { AirportSearchService } = await import('./airport-search-service');
       
-      const departureIata = await amadeusService.getAirportCode(departureCity);
-      const arrivalIata = await amadeusService.getAirportCode(arrivalCity);
+      const amadeusService = new AmadeusService();
+      const airportSearchService = new AirportSearchService();
+
+      // Step 1: Convert city names to airport codes (RapidAPI → Amadeus fallback)
+      console.log(`[Flight Search] Converting cities to airport codes: ${departureCity} → ${arrivalCity}`);
+      
+      const departureIata = await airportSearchService.getAirportCode(departureCity);
+      const arrivalIata = await airportSearchService.getAirportCode(arrivalCity);
 
       console.log(`[Amadeus Search] Airport codes: ${departureIata} → ${arrivalIata}`);
 
