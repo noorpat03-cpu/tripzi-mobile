@@ -78,14 +78,28 @@ export class AmadeusService {
   }
 
   async searchFlights(params: AmadeusFlightSearchParams): Promise<AmadeusFlightOffer[]> {
+    const tracker = new ApiUsageTracker('amadeus');
+    
     try {
       // Check API usage before making the call
-      const tracker = new ApiUsageTracker('amadeus');
       const usageCheck = await tracker.checkUsageBeforeCall();
       
       if (!usageCheck.allowed) {
         console.error('[Amadeus Search] ❌ API limit reached:', usageCheck.message);
         throw new Error(usageCheck.message || 'Amadeus API limit exceeded');
+      }
+
+      // Increment usage BEFORE making the API call to track all attempts
+      const usageResult = await tracker.incrementUsage();
+      
+      // Check if the increment was allowed (prevents race conditions at limit boundary)
+      if (!usageResult.allowed) {
+        console.error('[Amadeus Search] ❌ API limit exceeded during increment:', usageResult.warning);
+        throw new Error(usageResult.warning || 'Amadeus API limit exceeded');
+      }
+      
+      if (usageResult.warning) {
+        console.warn(`[Amadeus Search] ${usageResult.warning}`);
       }
 
       const token = await this.getAccessToken();
@@ -116,12 +130,6 @@ export class AmadeusService {
           timeout: 15000
         }
       );
-
-      // Track successful API call
-      const usageResult = await tracker.incrementUsage();
-      if (usageResult.warning) {
-        console.warn(`[Amadeus Search] ${usageResult.warning}`);
-      }
 
       console.log(`[Amadeus Search] ✓ Found ${response.data.data?.length || 0} flights`);
       

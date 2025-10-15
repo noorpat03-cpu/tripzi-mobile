@@ -5012,6 +5012,23 @@ The Tripzi Team
     }
   });
 
+  // API Usage Statistics Endpoint
+  app.get("/api/usage/stats", async (req, res) => {
+    try {
+      const { ApiUsageTracker } = await import('./api-usage-tracker');
+      const stats = await ApiUsageTracker.getAllUsageStats();
+      
+      res.json({ 
+        success: true,
+        stats,
+        month: new Date().toISOString().slice(0, 7)
+      });
+    } catch (error) {
+      console.error("Usage stats error:", error);
+      res.status(500).json({ error: "Failed to fetch usage stats" });
+    }
+  });
+
   // Amadeus flight search with real pricing and affiliate links
   app.post("/api/flights/search", async (req, res) => {
     try {

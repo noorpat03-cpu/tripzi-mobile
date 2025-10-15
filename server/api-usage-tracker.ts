@@ -1,6 +1,6 @@
-import { db } from '../db';
+import { db } from './db';
 import { apiUsageTracking } from '@shared/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql, lt } from 'drizzle-orm';
 
 interface ApiUsageLimits {
   [key: string]: number;
@@ -60,57 +60,48 @@ export class ApiUsageTracker {
   async incrementUsage(): Promise<{ allowed: boolean; usage: any; warning?: string }> {
     const monthYear = this.getCurrentMonthYear();
     
-    // Get or create usage record for this month
-    const existing = await db
-      .select()
-      .from(apiUsageTracking)
+    // First, ensure a record exists for this month (idempotent upsert with count=0)
+    await db
+      .insert(apiUsageTracking)
+      .values({
+        apiProvider: this.provider,
+        monthYear,
+        callCount: 0,
+        limit: this.limit,
+        lastCallAt: new Date()
+      })
+      .onConflictDoNothing();
+
+    // Atomic increment: only succeeds if call_count < limit
+    // This prevents race conditions and ensures we never exceed the limit
+    const updated = await db
+      .update(apiUsageTracking)
+      .set({
+        callCount: sql`${apiUsageTracking.callCount} + 1`,
+        lastCallAt: new Date(),
+        updatedAt: new Date()
+      })
       .where(
         and(
           eq(apiUsageTracking.apiProvider, this.provider),
-          eq(apiUsageTracking.monthYear, monthYear)
+          eq(apiUsageTracking.monthYear, monthYear),
+          lt(apiUsageTracking.callCount, this.limit) // Only increment if below limit
         )
       )
-      .limit(1);
+      .returning();
 
-    let currentCount = 0;
-    
-    if (existing.length > 0) {
-      currentCount = existing[0].callCount;
-      
-      // Check if we've exceeded the limit
-      if (currentCount >= this.limit) {
-        console.error(`[API Usage] ❌ ${this.provider.toUpperCase()} LIMIT EXCEEDED: ${currentCount}/${this.limit}`);
-        return {
-          allowed: false,
-          usage: { count: currentCount, limit: this.limit, percentage: 100 },
-          warning: `API limit exceeded for ${this.provider}: ${currentCount}/${this.limit} calls this month`
-        };
-      }
-
-      // Increment the count
-      await db
-        .update(apiUsageTracking)
-        .set({ 
-          callCount: currentCount + 1,
-          lastCallAt: new Date(),
-          updatedAt: new Date()
-        })
-        .where(eq(apiUsageTracking.id, existing[0].id));
-      
-      currentCount = currentCount + 1;
-    } else {
-      // Create new record for this month
-      await db.insert(apiUsageTracking).values({
-        apiProvider: this.provider,
-        monthYear,
-        callCount: 1,
-        limit: this.limit,
-        lastCallAt: new Date()
-      });
-      
-      currentCount = 1;
+    // If no rows were updated, we've hit the limit
+    if (updated.length === 0) {
+      const current = await this.getCurrentUsage();
+      console.error(`[API Usage] ❌ ${this.provider.toUpperCase()} LIMIT EXCEEDED: ${current.count}/${this.limit}`);
+      return {
+        allowed: false,
+        usage: { count: current.count, limit: this.limit, percentage: 100 },
+        warning: `API limit exceeded for ${this.provider}: ${current.count}/${this.limit} calls this month`
+      };
     }
 
+    const currentCount = updated[0].callCount;
     const percentage = (currentCount / this.limit) * 100;
     const usage = { count: currentCount, limit: this.limit, percentage };
 

@@ -8,7 +8,8 @@ import {
   real, 
   timestamp, 
   jsonb,
-  index 
+  index,
+  unique
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -581,7 +582,10 @@ export const apiUsageTracking = pgTable("api_usage_tracking", {
   lastCallAt: timestamp("last_call_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => [
+  // Unique constraint to ensure one row per provider per month
+  unique("api_usage_provider_month_unique").on(table.apiProvider, table.monthYear)
+]);
 
 export const insertApiUsageTrackingSchema = createInsertSchema(apiUsageTracking);
 
