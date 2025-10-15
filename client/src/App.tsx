@@ -32,12 +32,43 @@ import TripItImport from "./pages/tripit-import";
 import NotFound from "./pages/not-found";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
     handleRedirectResult();
   }, []);
+
+  // Migrate anonymous data when user logs in
+  useEffect(() => {
+    const migrateData = async () => {
+      if (isAuthenticated && user) {
+        try {
+          const idToken = await user.getIdToken();
+          const response = await fetch('/api/user/migrate-anonymous', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${idToken}`,
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            if (data.bookingsMigrated > 0 || data.tripsMigrated > 0) {
+              console.log(`✅ Migrated ${data.bookingsMigrated} bookings and ${data.tripsMigrated} trips`);
+              // Refresh the page to show migrated data
+              queryClient.invalidateQueries();
+            }
+          }
+        } catch (error) {
+          console.error('Migration error:', error);
+        }
+      }
+    };
+    
+    migrateData();
+  }, [isAuthenticated, user]);
 
   return (
     <Switch>
