@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["chromium", "glib"]
+packages = ["chromium", "glib", "nss"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -32,10 +32,6 @@ localPort = 40007
 externalPort = 5173
 
 [[ports]]
-localPort = 40121
-externalPort = 8008
-
-[[ports]]
 localPort = 40173
 externalPort = 3000
 
@@ -54,6 +50,10 @@ externalPort = 6800
 [[ports]]
 localPort = 44131
 externalPort = 3003
+
+[[ports]]
+localPort = 45725
+externalPort = 8008
 
 [[ports]]
 localPort = 46651
