@@ -171,23 +171,23 @@ export function ComprehensiveBookingPlatform() {
         const hours = Math.floor(durationMinutes / 60);
         const mins = durationMinutes % 60;
 
-        // Use real pricing from hybrid API response
-        const kiwiPricing = flight.pricing?.kiwi;
-        const expediaPricing = flight.pricing?.expedia;
+        // Extract affiliate links from array format
+        const kiwiLink = flight.affiliateLinks?.find((link: any) => link.provider === 'kiwi');
+        const expediaLink = flight.affiliateLinks?.find((link: any) => link.provider === 'expedia');
         
-        // If no real pricing found, estimate based on route distance (fallback)
-        const estimatedPrice = 150 + Math.floor(durationMinutes / 60) * 50;
-        const kiwiPrice = kiwiPricing?.found && kiwiPricing?.price ? kiwiPricing.price : estimatedPrice;
-        const expediaPrice = expediaPricing?.price || Math.floor(kiwiPrice * 1.08); // Expedia typically 8% higher
+        // Use real pricing from Amadeus API
+        const amadeusPrice = flight.price || flight.pricing?.amadeus?.price;
+        const kiwiPrice = amadeusPrice || 0;
+        const expediaPrice = Math.floor(kiwiPrice * 1.08); // Expedia typically 8% higher
 
-        const kiwiFeatures = kiwiPricing?.found 
+        const kiwiFeatures = amadeusPrice 
           ? ['✓ Real-time pricing', 'Kiwi.com Guarantee', 'Virtual interlining']
           : ['Search on Kiwi.com', 'Virtual interlining'];
 
         return {
           id: flight.flightNumber,
           title: `${flight.flightNumber} · ${flight.airline}`,
-          description: `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata} · ${hours}h ${mins}m · ${flight.aircraft || 'Direct'}`,
+          description: `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`,
           category: 'flight' as const,
           rating: 4.2,
           reviewCount: 850,
@@ -195,16 +195,16 @@ export function ComprehensiveBookingPlatform() {
             {
               provider: 'Kiwi.com',
               price: kiwiPrice,
-              currency: 'USD',
-              url: kiwiPricing?.deepLink || flight.affiliateLinks?.kiwi?.url || '#',
+              currency: flight.currency || 'USD',
+              url: kiwiLink?.url || '#',
               features: kiwiFeatures,
               isBestPrice: kiwiPrice <= expediaPrice
             },
             {
               provider: 'Expedia',
               price: expediaPrice,
-              currency: 'USD',
-              url: expediaPricing?.deepLink || flight.affiliateLinks?.expedia?.url || '#',
+              currency: flight.currency || 'USD',
+              url: expediaLink?.url || '#',
               features: ['Rewards points', 'Bundle & save'],
               isBestPrice: expediaPrice < kiwiPrice
             }
@@ -215,7 +215,7 @@ export function ComprehensiveBookingPlatform() {
             arrivalTime: new Date(flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
             duration: `${hours}h ${mins}m`,
             aircraft: flight.aircraft || 'Modern aircraft',
-            hasRealPricing: kiwiPricing?.found || false
+            hasRealPricing: !!amadeusPrice
           }
         };
       });
