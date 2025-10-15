@@ -54,6 +54,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [editedConfirmation, setEditedConfirmation] = useState("");
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
   const [showFlightSearchDialog, setShowFlightSearchDialog] = useState(false);
   const [searchForm, setSearchForm] = useState({
     departureCity: "",
@@ -159,6 +160,33 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       toast({
         title: "Delete failed",
         description: error.message || "Failed to delete flight booking. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const decoupleBookingMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowDecoupleDialog(false);
+      toast({
+        title: "Flight decoupled",
+        description: "The flight has been removed from this trip but is still saved in your account.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Decouple failed",
+        description: error.message || "Failed to decouple flight from trip. Please try again.",
         variant: "destructive",
       });
     },
@@ -442,6 +470,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             >
               <Pencil className="h-5 w-5" />
             </Button>
+            {booking.tripId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowDecoupleDialog(true)}
+                className="h-9 w-9 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
+                data-testid={`button-decouple-flight-${bookingId}`}
+                title="Remove from this trip"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -828,6 +868,32 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               data-testid="button-confirm-delete-flight"
             >
               {deleteBookingMutation.isPending ? "Deleting..." : "Delete Flight"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Decouple Confirmation Dialog */}
+      <AlertDialog open={showDecoupleDialog} onOpenChange={setShowDecoupleDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Flight from Trip?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove the flight ({departureAirport} → {arrivalAirport}) from this trip, 
+              but it will still be saved in your account. You can add it to another trip later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={decoupleBookingMutation.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => decoupleBookingMutation.mutate()}
+              disabled={decoupleBookingMutation.isPending}
+              className="bg-orange-600 hover:bg-orange-700"
+              data-testid="button-confirm-decouple-flight"
+            >
+              {decoupleBookingMutation.isPending ? "Removing..." : "Remove from Trip"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

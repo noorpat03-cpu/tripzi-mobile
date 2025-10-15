@@ -240,7 +240,7 @@ export default function TripDetail() {
     return () => clearInterval(interval);
   }, [cityInfo?.timezone]);
 
-  // Smart matching logic: Find best matching trip/journey based on date and location
+  // Smart matching logic: Find best matching trip/journey based on date, time, and location
   useEffect(() => {
     if (!activityDate) {
       setSelectedTripIdForBooking(tripId);
@@ -248,24 +248,99 @@ export default function TripDetail() {
     }
     
     const bookingDate = new Date(activityDate);
+    const bookingTime = activityTime || departureTime || checkInTime || '00:00';
+    const bookingLocation = activityLocation || departureAirport || arrivalAirport || address || trip?.cityName || '';
     
-    // Check if current trip matches
-    if (trip?.startDate && trip?.endDate) {
-      const tripStart = new Date(trip.startDate);
-      const tripEnd = new Date(trip.endDate);
+    // IATA code to city mapping for better location matching
+    const iataToCity: { [key: string]: string } = {
+      'CAI': 'Cairo', 'LXR': 'Luxor', 'SSH': 'Sharm El Sheikh', 'HRG': 'Hurghada', 'ASW': 'Aswan',
+      'IST': 'Istanbul', 'SAW': 'Istanbul', 'ESB': 'Ankara', 'AYT': 'Antalya',
+      'DXB': 'Dubai', 'AUH': 'Abu Dhabi', 'DOH': 'Doha', 'JED': 'Jeddah', 'RUH': 'Riyadh',
+      'LHR': 'London', 'LGW': 'London', 'CDG': 'Paris', 'ORY': 'Paris',
+      'JFK': 'New York', 'LAX': 'Los Angeles', 'SFO': 'San Francisco', 'ORD': 'Chicago',
+      'FRA': 'Frankfurt', 'MUC': 'Munich', 'FCO': 'Rome', 'BCN': 'Barcelona', 'MAD': 'Madrid',
+      'AMS': 'Amsterdam', 'ZRH': 'Zurich', 'VIE': 'Vienna', 'ATH': 'Athens',
+      'DEL': 'Delhi', 'BOM': 'Mumbai', 'BLR': 'Bangalore', 'HYD': 'Hyderabad',
+      'HKG': 'Hong Kong', 'SIN': 'Singapore', 'NRT': 'Tokyo', 'ICN': 'Seoul',
+      'SYD': 'Sydney', 'MEL': 'Melbourne', 'AKL': 'Auckland',
+    };
+    
+    // Helper function to check if dates match
+    const isDateInRange = (start: string, end: string) => {
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+      return bookingDate >= startDate && bookingDate <= endDate;
+    };
+    
+    // Helper function to check location match (country or city) with IATA support
+    const isLocationMatch = (location1: string, location2: string) => {
+      if (!location1 || !location2) return false;
       
-      if (bookingDate >= tripStart && bookingDate <= tripEnd) {
-        setSelectedTripIdForBooking(tripId);
-        return;
+      // Normalize locations: convert IATA codes to city names
+      let loc1 = location1.toUpperCase().trim();
+      let loc2 = location2.toUpperCase().trim();
+      
+      // Convert IATA codes to city names
+      if (loc1.length === 3 && iataToCity[loc1]) loc1 = iataToCity[loc1].toUpperCase();
+      if (loc2.length === 3 && iataToCity[loc2]) loc2 = iataToCity[loc2].toUpperCase();
+      
+      // Check for match
+      return loc1.includes(loc2) || loc2.includes(loc1);
+    };
+    
+    // Step 1: Check journeys first (they group multiple trips)
+    for (const journey of allJourneys) {
+      // Get all trips in this journey
+      const journeyTrips = journey.trips || [];
+      
+      for (const jTrip of journeyTrips) {
+        if (!jTrip.startDate || !jTrip.endDate) continue;
+        
+        // Check date match
+        if (isDateInRange(jTrip.startDate, jTrip.endDate)) {
+          // Check location match - for flights, check both departure AND arrival
+          const tripLocation = jTrip.cityName || jTrip.name || '';
+          
+          // For flights, check if either departure or arrival matches the trip location
+          if (activityType === 'flight' && (departureAirport || arrivalAirport)) {
+            const departureMatch = departureAirport && isLocationMatch(departureAirport, tripLocation);
+            const arrivalMatch = arrivalAirport && isLocationMatch(arrivalAirport, tripLocation);
+            
+            if (departureMatch || arrivalMatch) {
+              setSelectedTripIdForBooking(jTrip.id);
+              return;
+            }
+          } else if (bookingLocation && tripLocation && isLocationMatch(bookingLocation, tripLocation)) {
+            // For other activities, check general location
+            setSelectedTripIdForBooking(jTrip.id);
+            return;
+          }
+        }
       }
     }
     
-    // Find matching trips from other trips
+    // Step 2: Check if current trip matches
+    if (trip?.startDate && trip?.endDate && isDateInRange(trip.startDate, trip.endDate)) {
+      setSelectedTripIdForBooking(tripId);
+      return;
+    }
+    
+    // Step 3: Find matching standalone trips
     const matchingTrip = allTrips.find((t: any) => {
       if (!t.startDate || !t.endDate) return false;
-      const tStart = new Date(t.startDate);
-      const tEnd = new Date(t.endDate);
-      return bookingDate >= tStart && bookingDate <= tEnd;
+      if (!isDateInRange(t.startDate, t.endDate)) return false;
+      
+      // Check location match - for flights, check both departure AND arrival
+      const tripLocation = t.cityName || t.name || '';
+      
+      if (activityType === 'flight' && (departureAirport || arrivalAirport)) {
+        const departureMatch = departureAirport && isLocationMatch(departureAirport, tripLocation);
+        const arrivalMatch = arrivalAirport && isLocationMatch(arrivalAirport, tripLocation);
+        return departureMatch || arrivalMatch;
+      } else if (bookingLocation && tripLocation) {
+        return isLocationMatch(bookingLocation, tripLocation);
+      }
+      return true;
     });
     
     if (matchingTrip) {
@@ -274,7 +349,7 @@ export default function TripDetail() {
       // Default to current trip
       setSelectedTripIdForBooking(tripId);
     }
-  }, [activityDate, trip, allTrips, tripId]);
+  }, [activityDate, activityTime, activityLocation, departureTime, departureAirport, arrivalAirport, checkInTime, address, trip, allTrips, allJourneys, tripId]);
 
   const addActivityMutation = useMutation({
     mutationFn: async (activity: any) => {
@@ -287,9 +362,22 @@ export default function TripDetail() {
         title: "Activity added!",
         description: "Your activity has been added to the itinerary.",
       });
+      
+      // Invalidate current trip
       queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/bookings`] });
+      
+      // Invalidate selected trip if different
+      if (selectedTripIdForBooking && selectedTripIdForBooking !== tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${selectedTripIdForBooking}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${selectedTripIdForBooking}/bookings`] });
+      }
+      
+      // Invalidate all trips and journeys to refresh hierarchy
       queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      
       setShowActivityDialog(false);
       resetActivityForm();
     },
@@ -684,21 +772,34 @@ export default function TripDetail() {
                 {/* Trip/Journey Selector */}
                 <div>
                   <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
-                    Add to Trip
+                    Add to Trip or Journey
                   </label>
                   <Select 
                     value={selectedTripIdForBooking?.toString() || tripId?.toString() || ""} 
                     onValueChange={(value) => setSelectedTripIdForBooking(parseInt(value))}
                   >
                     <SelectTrigger data-testid="select-trip">
-                      <SelectValue placeholder="Select a trip" />
+                      <SelectValue placeholder="Select a trip or journey" />
                     </SelectTrigger>
                     <SelectContent>
+                      {/* Current Trip */}
                       <SelectItem value={tripId?.toString() || ""}>
                         {trip?.cityName || trip?.name} (Current)
                       </SelectItem>
+                      
+                      {/* Journeys with their trips */}
+                      {allJourneys.map((journey: any) => {
+                        const journeyTrips = journey.trips || [];
+                        return journeyTrips.map((jTrip: any) => (
+                          <SelectItem key={jTrip.id} value={jTrip.id.toString()}>
+                            🗺️ {journey.name} → {jTrip.cityName || jTrip.name} ({jTrip.startDate ? new Date(jTrip.startDate).toLocaleDateString() : 'No date'})
+                          </SelectItem>
+                        ));
+                      })}
+                      
+                      {/* Standalone Trips */}
                       {allTrips
-                        .filter((t: any) => t.id !== tripId)
+                        .filter((t: any) => t.id !== tripId && !t.journeyId) // Only standalone trips
                         .map((t: any) => (
                           <SelectItem key={t.id} value={t.id.toString()}>
                             {t.cityName || t.name} ({t.startDate ? new Date(t.startDate).toLocaleDateString() : 'No date'})
@@ -708,7 +809,7 @@ export default function TripDetail() {
                   </Select>
                   {selectedTripIdForBooking !== tripId && (
                     <p className="text-xs text-sky-600 dark:text-sky-400 mt-1">
-                      ✓ This booking will be added to a different trip based on the date
+                      ✓ Smart match: This booking will be added based on date and location
                     </p>
                   )}
                 </div>
