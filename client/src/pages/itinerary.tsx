@@ -522,10 +522,23 @@ export default function ItineraryPage() {
   // Add booking mutation
   const addBookingMutation = useMutation({
     mutationFn: async (booking: any) => {
-      return await apiRequest('POST', '/api/travel-bookings', booking);
+      // First create the trip
+      const tripResponse = await apiRequest('POST', '/api/trips', {
+        cityName: booking.location || 'New Trip',
+        startDate: booking.startDate,
+        endDate: booking.endDate || booking.startDate,
+        imageUrl: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800',
+      });
+      
+      // Then create the booking linked to the trip
+      return await apiRequest('POST', '/api/travel-bookings', {
+        ...booking,
+        tripId: tripResponse.id,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
       setShowAddDialog(false);
       toast({ 
         title: "Success",
