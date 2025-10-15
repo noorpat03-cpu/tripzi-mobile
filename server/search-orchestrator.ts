@@ -1,5 +1,8 @@
 import axios from 'axios';
 import { ticketmasterAPI, TicketmasterEvent } from './ticketmaster-api';
+import { UnifiedFlightSearch } from './unified-flight-search';
+import { ExpediaService } from './expedia-service';
+import { viatorService } from './viator-service';
 
 interface SearchResult {
   title: string;
@@ -16,11 +19,22 @@ interface SearchResult {
 interface SearchRequest {
   query: string;
   city?: string;
-  category?: 'events' | 'concerts' | 'restaurants' | 'activities' | 'general';
+  category?: 'events' | 'concerts' | 'restaurants' | 'activities' | 'general' | 'flights' | 'hotels' | 'cars';
   dateRange?: {
     start?: string;
     end?: string;
   };
+}
+
+interface TravelSearchParams {
+  origin?: string;
+  destination?: string;
+  departDate?: string;
+  returnDate?: string;
+  checkIn?: string;
+  checkOut?: string;
+  travelers?: number;
+  rooms?: number;
 }
 
 interface SearchResponse {
@@ -122,6 +136,43 @@ export class SearchOrchestrator {
       return cachedResult;
     }
 
+    // Handle travel-specific searches
+    if (request.category === 'flights') {
+      const flightResults = await this.searchFlights(request.query);
+      const response: SearchResponse = {
+        results: flightResults,
+        totalResults: flightResults.length,
+        searchedAt: new Date().toISOString(),
+        cached: false
+      };
+      this.setCachedResult(cacheKey, response);
+      return response;
+    }
+
+    if (request.category === 'hotels') {
+      const hotelResults = await this.searchHotels(request.query);
+      const response: SearchResponse = {
+        results: hotelResults,
+        totalResults: hotelResults.length,
+        searchedAt: new Date().toISOString(),
+        cached: false
+      };
+      this.setCachedResult(cacheKey, response);
+      return response;
+    }
+
+    if (request.category === 'cars') {
+      const carResults = await this.searchCars(request.query);
+      const response: SearchResponse = {
+        results: carResults,
+        totalResults: carResults.length,
+        searchedAt: new Date().toISOString(),
+        cached: false
+      };
+      this.setCachedResult(cacheKey, response);
+      return response;
+    }
+
     // Clean and optimize the search query
     let searchQuery = this.cleanSearchQuery(request.query, request.category);
     
@@ -177,6 +228,12 @@ export class SearchOrchestrator {
     const results: SearchResult[] = [];
 
     try {
+      // For activity queries, search Viator for tours/experiences
+      if (request.category === 'activities') {
+        const viatorResults = await this.searchActivitiesViator(request.query);
+        results.push(...viatorResults);
+      }
+
       // For event/concert queries, search Ticketmaster first (more accurate and real-time)
       if (request.category === 'events' || request.category === 'concerts') {
         try {
@@ -365,9 +422,440 @@ export class SearchOrchestrator {
     }
   }
 
+  // Parse natural language travel queries
+  private parseTravelQuery(query: string): TravelSearchParams {
+    const lowerQuery = query.toLowerCase();
+    const params: TravelSearchParams = {
+      travelers: 1,
+      rooms: 1
+    };
+
+    // Temporal keywords that mark the end of location extraction
+    const months = 'january|february|march|april|may|june|july|august|september|october|november|december';
+    // Include all temporal patterns: "on June 1", "in April", "in April 2025", "tomorrow", etc.
+    const temporalKeywords = `(?:tomorrow|today|tonight|next\\s+week|next\\s+month|on\\s+(?:${months}\\s+\\d{1,2}(?:st|nd|rd|th)?)?|in\\s+(?:${months}(?:\\s+\\d{4})?)|from\\s+(?:${months}|\\d)|returning|\\d{1,2}/\\d)`;
+
+    // Extract origin and destination from "from X to Y" pattern (only if NOT a date range)
+    // Include all temporal guards: "on", "in <Month>", "from", "tomorrow", etc.
+    const fromToMatch = lowerQuery.match(new RegExp(`from\\s+([a-z\\s]+?)\\s+to\\s+([a-z\\s]+?)(?:\\s+(?:on|in|from|returning|tomorrow|today|next|${months}|\\d)|\\s*$)`, 'i'));
+    if (fromToMatch) {
+      const origin = fromToMatch[1].trim();
+      const destination = fromToMatch[2].trim();
+      
+      // Check if this is actually a date range (origin starts with month or number)
+      const isDateRange = new RegExp(`^(${months}|\\d)`, 'i').test(origin);
+      
+      if (!isDateRange) {
+        params.origin = origin;
+        params.destination = destination;
+      }
+    }
+
+    // Alternative: "flights to Paris" or "hotels in Tokyo" - STOP at temporal keywords
+    if (!params.destination) {
+      const toMatch = lowerQuery.match(new RegExp(`(?:to|in)\\s+([a-z\\s]+?)(?:\\s+${temporalKeywords}|\\s+for\\s+\\d|\\s*$)`, 'i'));
+      if (toMatch) {
+        params.destination = toMatch[1].trim();
+      }
+    }
+
+    // Extract location from "car rental in X" or "rental in X" patterns
+    if (!params.destination && !params.origin) {
+      const rentalMatch = lowerQuery.match(new RegExp(`(?:rental|rent|hire).*?\\s+(?:in|at)\\s+([a-z\\s]+?)(?:\\s+${temporalKeywords}|\\s*$)`, 'i'));
+      if (rentalMatch) {
+        params.origin = rentalMatch[1].trim();
+        params.destination = rentalMatch[1].trim(); // Same location for pickup/dropoff
+      }
+    }
+
+    // Extract dates
+    const today = new Date();
+    
+    // Check for relative dates
+    if (lowerQuery.includes('tomorrow')) {
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      params.departDate = tomorrow.toISOString().split('T')[0];
+    } else if (lowerQuery.includes('next week')) {
+      const nextWeek = new Date(today);
+      nextWeek.setDate(today.getDate() + 7);
+      params.departDate = nextWeek.toISOString().split('T')[0];
+    } else if (lowerQuery.includes('next month')) {
+      const nextMonth = new Date(today);
+      nextMonth.setMonth(today.getMonth() + 1);
+      params.departDate = nextMonth.toISOString().split('T')[0];
+    }
+    
+    // Check for explicit month/day patterns
+    const monthDayMatch = lowerQuery.match(/on\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?/i);
+    if (monthDayMatch) {
+      const months: Record<string, number> = {
+        january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+        july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+      };
+      const month = months[monthDayMatch[1].toLowerCase()];
+      const day = parseInt(monthDayMatch[2]);
+      const year = monthDayMatch[3] ? parseInt(monthDayMatch[3]) : today.getFullYear();
+      
+      const date = new Date(year, month, day);
+      params.departDate = date.toISOString().split('T')[0];
+    }
+    
+    // Check for spelled-out date range: "from June 1 to June 5"
+    const spelledDateRangeMatch = lowerQuery.match(/from\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\s+to\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?/i);
+    if (spelledDateRangeMatch) {
+      const months: Record<string, number> = {
+        january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+        july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+      };
+      
+      const startMonth = months[spelledDateRangeMatch[1].toLowerCase()];
+      const startDay = parseInt(spelledDateRangeMatch[2]);
+      const startYear = today.getFullYear();
+      params.departDate = new Date(startYear, startMonth, startDay).toISOString().split('T')[0];
+      
+      const endMonth = months[spelledDateRangeMatch[3].toLowerCase()];
+      const endDay = parseInt(spelledDateRangeMatch[4]);
+      const endYear = today.getFullYear();
+      params.returnDate = new Date(endYear, endMonth, endDay).toISOString().split('T')[0];
+    }
+    // Check for numeric date range: "from 5/20 to 5/25"
+    else {
+      const dateRangeMatch = lowerQuery.match(/from\s+(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s+to\s+(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/i);
+      if (dateRangeMatch) {
+      // Parse start date
+      const startParts = dateRangeMatch[1].split('/');
+      const startMonth = parseInt(startParts[0]) - 1;
+      const startDay = parseInt(startParts[1]);
+      const startYear = startParts[2] ? 
+        (startParts[2].length === 2 ? 2000 + parseInt(startParts[2]) : parseInt(startParts[2])) : 
+        today.getFullYear();
+      params.departDate = new Date(startYear, startMonth, startDay).toISOString().split('T')[0];
+      
+      // Parse end date
+      const endParts = dateRangeMatch[2].split('/');
+      const endMonth = parseInt(endParts[0]) - 1;
+      const endDay = parseInt(endParts[1]);
+      const endYear = endParts[2] ? 
+        (endParts[2].length === 2 ? 2000 + parseInt(endParts[2]) : parseInt(endParts[2])) : 
+        today.getFullYear();
+      params.returnDate = new Date(endYear, endMonth, endDay).toISOString().split('T')[0];
+      } 
+      // Check for single MM/DD/YYYY or MM/DD format (if no range found)
+      else {
+        const slashDateMatch = lowerQuery.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+        if (slashDateMatch) {
+          const month = parseInt(slashDateMatch[1]) - 1; // 0-indexed
+          const day = parseInt(slashDateMatch[2]);
+          const year = slashDateMatch[3] ? 
+            (slashDateMatch[3].length === 2 ? 2000 + parseInt(slashDateMatch[3]) : parseInt(slashDateMatch[3])) : 
+            today.getFullYear();
+          
+          const date = new Date(year, month, day);
+          params.departDate = date.toISOString().split('T')[0];
+        }
+      }
+    }
+    
+    // Extract return date (for round trips)
+    const returnMatch = lowerQuery.match(/return(?:ing)?\s+on\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})/i);
+    if (returnMatch) {
+      const months: Record<string, number> = {
+        january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+        july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+      };
+      const month = months[returnMatch[1].toLowerCase()];
+      const day = parseInt(returnMatch[2]);
+      const year = today.getFullYear();
+      
+      const date = new Date(year, month, day);
+      params.returnDate = date.toISOString().split('T')[0];
+    }
+    
+    // For hotel searches, extract check-in/check-out
+    if (lowerQuery.includes('hotel') || lowerQuery.includes('stay')) {
+      if (params.departDate) {
+        params.checkIn = params.departDate;
+      }
+      if (params.returnDate) {
+        params.checkOut = params.returnDate;
+      }
+      // If no return/checkout, default to 2 nights
+      if (params.checkIn && !params.checkOut) {
+        const checkInDate = new Date(params.checkIn);
+        checkInDate.setDate(checkInDate.getDate() + 2);
+        params.checkOut = checkInDate.toISOString().split('T')[0];
+      }
+    }
+
+    // Extract traveler count
+    const travelerMatch = lowerQuery.match(/(\d+)\s+(?:people|travelers|passengers|guests)/i);
+    if (travelerMatch) {
+      params.travelers = parseInt(travelerMatch[1]);
+      params.rooms = Math.ceil(params.travelers / 2); // Estimate rooms
+    }
+
+    return params;
+  }
+
+  // Map city/airport names to IATA codes
+  private async resolveIATACode(location: string): Promise<string | null> {
+    // Common city-to-IATA mappings
+    const iataMap: Record<string, string> = {
+      'new york': 'JFK',
+      'nyc': 'JFK',
+      'los angeles': 'LAX',
+      'la': 'LAX',
+      'san francisco': 'SFO',
+      'sf': 'SFO',
+      'chicago': 'ORD',
+      'boston': 'BOS',
+      'miami': 'MIA',
+      'seattle': 'SEA',
+      'atlanta': 'ATL',
+      'dallas': 'DFW',
+      'houston': 'IAH',
+      'washington': 'DCA',
+      'dc': 'DCA',
+      'denver': 'DEN',
+      'las vegas': 'LAS',
+      'vegas': 'LAS',
+      'orlando': 'MCO',
+      'phoenix': 'PHX',
+      'paris': 'CDG',
+      'london': 'LHR',
+      'tokyo': 'NRT',
+      'dubai': 'DXB',
+      'singapore': 'SIN',
+      'hong kong': 'HKG',
+      'sydney': 'SYD',
+      'toronto': 'YYZ',
+      'vancouver': 'YVR',
+      'mexico city': 'MEX',
+      'barcelona': 'BCN',
+      'madrid': 'MAD',
+      'rome': 'FCO',
+      'milan': 'MXP',
+      'amsterdam': 'AMS',
+      'frankfurt': 'FRA',
+      'munich': 'MUC',
+      'zurich': 'ZRH',
+      'vienna': 'VIE',
+      'istanbul': 'IST',
+      'cairo': 'CAI',
+      'johannesburg': 'JNB',
+      'sao paulo': 'GRU',
+      'rio': 'GIG',
+      'buenos aires': 'EZE',
+      'delhi': 'DEL',
+      'mumbai': 'BOM',
+      'bangkok': 'BKK',
+      'seoul': 'ICN',
+      'beijing': 'PEK',
+      'shanghai': 'PVG'
+    };
+
+    const normalized = location.toLowerCase().trim();
+    
+    // Check if it's already a valid IATA code (3 letters uppercase)
+    if (/^[A-Z]{3}$/.test(location.toUpperCase())) {
+      return location.toUpperCase();
+    }
+
+    // Check mapping
+    if (iataMap[normalized]) {
+      return iataMap[normalized];
+    }
+
+    // If no match found, return first 3 letters as fallback (will likely fail but at least try)
+    console.warn(`⚠️ Could not resolve IATA code for "${location}", using fallback`);
+    return location.toUpperCase().substring(0, 3);
+  }
+
+  // Search for flights using natural language
+  async searchFlights(query: string): Promise<SearchResult[]> {
+    const params = this.parseTravelQuery(query);
+    const results: SearchResult[] = [];
+
+    if (!params.origin || !params.destination) {
+      return results;
+    }
+
+    try {
+      // Resolve IATA codes
+      const originCode = await this.resolveIATACode(params.origin);
+      const destCode = await this.resolveIATACode(params.destination);
+
+      if (!originCode || !destCode) {
+        console.error('Could not resolve IATA codes');
+        return results;
+      }
+
+      const unifiedSearch = new UnifiedFlightSearch();
+      const flightResults = await unifiedSearch.searchFlights({
+        origin: originCode,
+        destination: destCode,
+        departureDate: params.departDate || new Date().toISOString().split('T')[0],
+        returnDate: params.returnDate,
+        adults: params.travelers || 1
+      });
+
+      if (flightResults.flights && flightResults.flights.length > 0) {
+        for (const flight of flightResults.flights.slice(0, 10)) {
+          results.push({
+            title: `${flight.airline} - ${flight.origin} to ${flight.destination}`,
+            url: flight.bookingUrl || '',
+            description: `${flight.duration} • ${flight.stops === 0 ? 'Nonstop' : `${flight.stops} stop(s)`} • Departs ${flight.departureTime}`,
+            price: flight.price ? `$${flight.price}` : undefined,
+            source: `Flight Search - ${flightResults.source}`,
+            confidence: 0.95,
+            retrievedAt: new Date().toISOString()
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Flight search error:', error);
+    }
+
+    return results;
+  }
+
+  // Search for hotels using natural language
+  async searchHotels(query: string): Promise<SearchResult[]> {
+    const params = this.parseTravelQuery(query);
+    const results: SearchResult[] = [];
+    const expediaService = new ExpediaService();
+
+    if (!params.destination) {
+      return results;
+    }
+
+    try {
+      const today = new Date();
+      const checkIn = params.checkIn || params.departDate || new Date(today.setDate(today.getDate() + 7)).toISOString().split('T')[0];
+      const checkOut = params.checkOut || params.returnDate || new Date(today.setDate(today.getDate() + 2)).toISOString().split('T')[0];
+
+      const hotels = await expediaService.searchHotels({
+        destination: params.destination,
+        checkIn,
+        checkOut,
+        rooms: params.rooms || 1,
+        guests: params.travelers || 1
+      });
+
+      for (const hotel of hotels.slice(0, 10)) {
+        results.push({
+          title: hotel.name,
+          url: hotel.deepLink,
+          description: `${hotel.rating}-star • ${hotel.reviewScore}/10 rating • ${hotel.amenities.slice(0, 3).join(', ')}`,
+          price: hotel.price ? `$${hotel.price}` : undefined,
+          source: 'Hotel Search - Expedia',
+          confidence: 0.9,
+          retrievedAt: new Date().toISOString()
+        });
+      }
+    } catch (error) {
+      console.error('Hotel search error:', error);
+    }
+
+    return results;
+  }
+
+  // Search for car rentals using natural language
+  async searchCars(query: string): Promise<SearchResult[]> {
+    const params = this.parseTravelQuery(query);
+    const results: SearchResult[] = [];
+    const expediaService = new ExpediaService();
+
+    if (!params.destination && !params.origin) {
+      return results;
+    }
+
+    try {
+      const location = params.destination || params.origin || '';
+      const today = new Date();
+      const pickupDate = params.departDate || new Date(today.setDate(today.getDate() + 7)).toISOString().split('T')[0];
+      const dropoffDate = params.returnDate || new Date(today.setDate(today.getDate() + 2)).toISOString().split('T')[0];
+
+      const cars = await expediaService.searchCars({
+        pickupLocation: location,
+        dropoffLocation: location,
+        pickupDate,
+        dropoffDate,
+        pickupTime: '10:00',
+        dropoffTime: '10:00'
+      });
+
+      for (const car of cars.slice(0, 10)) {
+        results.push({
+          title: car.name,
+          url: car.deepLink,
+          description: car.description,
+          price: car.price ? `$${car.price}` : undefined,
+          source: 'Car Rental - Expedia',
+          confidence: 0.9,
+          retrievedAt: new Date().toISOString()
+        });
+      }
+    } catch (error) {
+      console.error('Car rental search error:', error);
+    }
+
+    return results;
+  }
+
+  // Search for activities using natural language
+  async searchActivitiesViator(query: string): Promise<SearchResult[]> {
+    const params = this.parseTravelQuery(query);
+    const results: SearchResult[] = [];
+
+    if (!params.destination) {
+      return results;
+    }
+
+    try {
+      const activities = await viatorService.searchActivities({
+        destination: params.destination,
+        date: params.departDate,
+        travelers: params.travelers
+      });
+
+      for (const activity of activities.slice(0, 10)) {
+        results.push({
+          title: activity.name,
+          url: activity.bookingUrl,
+          description: `${activity.duration} • ${activity.rating}/5 rating (${activity.reviewCount} reviews)`,
+          price: activity.price ? `$${activity.price}` : undefined,
+          source: 'Activities - Viator',
+          confidence: 0.9,
+          retrievedAt: new Date().toISOString()
+        });
+      }
+    } catch (error) {
+      console.error('Viator activity search error:', error);
+    }
+
+    return results;
+  }
+
   // Helper method to detect if a query needs real-time search
   static shouldSearch(query: string): { needsSearch: boolean; category?: string } {
     const lowerQuery = query.toLowerCase();
+    
+    // Flight keywords
+    const flightKeywords = [
+      'flight', 'fly', 'flying', 'airplane', 'plane', 'airfare', 'airline'
+    ];
+    
+    // Hotel keywords
+    const hotelKeywords = [
+      'hotel', 'stay', 'accommodation', 'lodging', 'resort', 'check in', 'book a room'
+    ];
+    
+    // Car rental keywords
+    const carKeywords = [
+      'car rental', 'rent a car', 'hire a car', 'rental car', 'vehicle rental'
+    ];
     
     // Event/Concert keywords
     const eventKeywords = [
@@ -382,8 +870,23 @@ export class SearchOrchestrator {
     ];
     
     const activityKeywords = [
-      'activity', 'activities', 'things to do', 'attractions', 'visit', 'see', 'explore'
+      'activity', 'activities', 'things to do', 'attractions', 'visit', 'see', 'explore', 'tour'
     ];
+
+    // Check for flight queries
+    if (flightKeywords.some(keyword => lowerQuery.includes(keyword))) {
+      return { needsSearch: true, category: 'flights' };
+    }
+
+    // Check for hotel queries
+    if (hotelKeywords.some(keyword => lowerQuery.includes(keyword))) {
+      return { needsSearch: true, category: 'hotels' };
+    }
+
+    // Check for car rental queries
+    if (carKeywords.some(keyword => lowerQuery.includes(keyword))) {
+      return { needsSearch: true, category: 'cars' };
+    }
 
     // Check for event/concert queries
     if (eventKeywords.some(keyword => lowerQuery.includes(keyword))) {
