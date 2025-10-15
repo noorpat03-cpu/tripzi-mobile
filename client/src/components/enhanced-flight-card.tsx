@@ -329,8 +329,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               </h3>
             </div>
             
-            {/* Airline and Flight Number */}
-            <div className="flex items-center gap-2">
+            {/* Airline, Flight Number, and Status Badge */}
+            <div className="flex items-center gap-2 flex-wrap">
               {airlineLogoUrl && (
                 <img 
                   src={airlineLogoUrl} 
@@ -345,6 +345,16 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 {flightNumber} {airline && `(${airline})`}
               </p>
+              <Badge className={statusColors[booking.status as keyof typeof statusColors] || statusColors.scheduled}>
+                {booking.status === 'confirmed' ? 'Scheduled' : booking.status}
+              </Badge>
+              {isActivelyTracked && (
+                <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
+                  <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
+                  <div className="h-2 w-2 bg-white rounded-full mr-1" />
+                  Live
+                </Badge>
+              )}
             </div>
             
             {/* Confirmation Number */}
@@ -401,18 +411,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </div>
           </div>
 
-          {/* Status Badge and Actions */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {isActivelyTracked && (
-              <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative hidden sm:flex">
-                <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
-                <div className="h-2 w-2 bg-white rounded-full mr-1" />
-                Live Tracking
-              </Badge>
-            )}
-            <Badge className={statusColors[booking.status as keyof typeof statusColors] || statusColors.scheduled}>
-              {booking.status === 'confirmed' ? 'Scheduled' : booking.status}
-            </Badge>
+          {/* Action Buttons Only - Always Visible */}
+          <div className="flex items-start gap-2 flex-shrink-0">
             <Button
               variant="ghost"
               size="sm"
