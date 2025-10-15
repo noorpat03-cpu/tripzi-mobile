@@ -554,6 +554,14 @@ BOOKING & TRAVEL TOOLS:
 - Trip sharing and collaboration features
 - Chronological timeline view of all bookings
 
+✈️ ZERO-COST FLIGHT SEARCH SYSTEM:
+- **Custom Puppeteer Scraper** - FREE unlimited flight searches (no API costs!)
+- Intelligent 3-tier fallback: Amadeus API → Custom Scraper → Oxylabs
+- Real-time flight data with accurate pricing and availability
+- When users ask about flights, guide them to /book page for comprehensive search
+- Tell them: "We have a powerful flight search that's completely free - no hidden costs!"
+- Mention: "Our smart system finds the best deals from multiple sources automatically"
+
 HOME PAGE WIDGETS (accessible from main page):
 - Currency Converter for real-time exchange rates
 - Live Translation for instant phrase translation
