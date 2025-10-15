@@ -1813,9 +1813,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Travel Bookings API routes
-  app.get("/api/travel-bookings", async (req, res) => {
+  app.get("/api/travel-bookings", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous"; // For now, use anonymous user
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const bookings = await storage.getTravelBookingsByUser(userId);
       res.json(bookings);
     } catch (error) {
@@ -1824,9 +1824,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/travel-bookings", async (req, res) => {
+  app.post("/api/travel-bookings", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous"; // For now, use anonymous user
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       let bookingData = { ...req.body, userId };
       
       // Auto-detect trip for flights based on destination city and date
@@ -1920,6 +1920,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting travel booking:", error);
       res.status(500).json({ message: "Failed to delete travel booking" });
+    }
+  });
+
+  // Migrate anonymous data to authenticated user
+  app.post("/api/user/migrate-anonymous", optionalFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const { db } = await import("./db");
+      const { travelBookings, trips } = await import("../shared/schema");
+      const { eq } = await import("drizzle-orm");
+
+      // Migrate travel bookings
+      const bookingsResult = await db
+        .update(travelBookings)
+        .set({ userId, updatedAt: new Date() })
+        .where(eq(travelBookings.userId, 'anonymous'))
+        .returning();
+
+      // Migrate trips
+      const tripsResult = await db
+        .update(trips)
+        .set({ userId, updatedAt: new Date() })
+        .where(eq(trips.userId, 'anonymous'))
+        .returning();
+
+      console.log(`✅ Migrated ${bookingsResult.length} bookings and ${tripsResult.length} trips to user ${userId}`);
+
+      res.json({
+        success: true,
+        bookingsMigrated: bookingsResult.length,
+        tripsMigrated: tripsResult.length,
+      });
+    } catch (error) {
+      console.error("Error migrating anonymous data:", error);
+      res.status(500).json({ message: "Failed to migrate data" });
     }
   });
 
@@ -4244,11 +4283,11 @@ The Tripzi Team
     }
   });
 
-  app.post("/api/trips/:id/activities", async (req, res) => {
+  app.post("/api/trips/:id/activities", optionalFirebaseAuth, async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);
       const activity = req.body;
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
 
       // Extract type-specific details
       const { type, title, date, time, location, notes, ...typeSpecificFields } = activity;
