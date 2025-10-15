@@ -41,12 +41,14 @@ import { Label } from "@/components/ui/label";
 import { format, parseISO, differenceInMinutes, addDays } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface EnhancedFlightCardProps {
   bookingId: number;
 }
 
 export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
+  const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedConfirmation, setEditedConfirmation] = useState("");
@@ -145,6 +147,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      setShowDeleteDialog(false);
+      toast({
+        title: "Flight deleted",
+        description: "The flight booking has been removed from your itinerary.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Delete failed",
+        description: error.message || "Failed to delete flight booking. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
