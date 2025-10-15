@@ -224,6 +224,11 @@ export class AirlineDataService {
 
 export class DateTimeUtils {
   static convertDurationToISO(duration: string): string {
+    // If already in ISO format (PT3H14M), return as-is
+    if (duration.startsWith('PT') && duration.includes('H') && duration.includes('M')) {
+      return duration;
+    }
+    
     // Handle: "6 hr 3 min", "1 day 3 hr 40 min", "45 min", "2 hr"
     let totalMinutes = 0;
     
@@ -254,8 +259,16 @@ export class DateTimeUtils {
       const actualYear = year || new Date().getFullYear();
       const dateStr = `${date} ${actualYear} ${time}`;
       const parsedDate = new Date(dateStr);
+      
+      // Check if date is valid
+      if (isNaN(parsedDate.getTime())) {
+        console.warn(`[DateTimeUtils] Invalid date parsed: "${dateStr}" - falling back to current time`);
+        return new Date().toISOString();
+      }
+      
       return parsedDate.toISOString();
-    } catch {
+    } catch (error) {
+      console.warn(`[DateTimeUtils] Error parsing date "${date}" and time "${time}":`, error);
       return new Date().toISOString();
     }
   }
