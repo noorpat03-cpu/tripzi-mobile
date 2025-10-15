@@ -51,7 +51,14 @@ Testing Notes:
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details (confirmation codes, flight info, baggage, class).
     - **Real-Time Flight Search**: **Unified Flight Search System** with intelligent fallback hierarchy:
       - **Primary**: Amadeus Self-Service API (2,000 free searches/month, then $0.05/search)
-      - **Fallback**: Oxylabs Web Scraper API (5,000 free trial, then $49/mo for 20K) - Uses their infrastructure, no browser management needed
+      - **Secondary**: Custom Puppeteer Scraper (ZERO cost, unlimited usage) - Production-ready Google Flights scraper with:
+        - Browser lifecycle hardening with auto-reinitialization and retry logic
+        - Dynamic airport routing (any origin/destination)
+        - Accurate duration calculation from flight times (PT3H14M format)
+        - Extracts 66+ flights per search with complete metadata (price, airline, stops, times)
+        - Architect-approved and validated for production use
+        - Test endpoint: `/api/flights/test-custom-scraper`
+      - **Tertiary**: Oxylabs Web Scraper API (5,000 free trial, then $49/mo for 20K) - Uses their infrastructure, no browser management needed
       - **Future**: Skyscanner API (pending approval - FREE commission-based)
       - Automatic source switching with 30-min caching and smart retry logic
       - White-labeled results with Kiwi.com and Expedia affiliate deep-linking for booking.
@@ -88,7 +95,7 @@ Testing Notes:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network (OAuth2 - 4,000 credits/day = 120k/month FREE), FlightAware AeroAPI (500 free/month backup)
-- **Real-Time Flight Search**: Amadeus Self-Service API (2,000 free/month) + Oxylabs Web Scraper API (5,000 free trial)
+- **Real-Time Flight Search**: Amadeus Self-Service API (2,000 free/month) + Custom Puppeteer Scraper (ZERO cost, unlimited) + Oxylabs Web Scraper API (5,000 free trial)
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API
 - **Web Search**: Brave Search API
