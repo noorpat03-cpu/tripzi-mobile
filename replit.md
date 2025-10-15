@@ -45,7 +45,13 @@ Testing Notes:
 - **Email Service**: SendGrid
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
-    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with trip awareness, preference learning, proactive assistance, natural voice personality (Google Neural TTS). Features smart text cleaning, timezone/location awareness, dual real-time search (Ticketmaster, Brave Search), intelligent language detection (franc-min), and a three-tier voice system.
+    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with **full journey context awareness**, preference learning, proactive assistance, natural voice personality (Google Neural TTS). Features:
+      - **Journey-Aware Intelligence**: Knows user's complete journey hierarchy (multi-city trips, standalone trips, detailed bookings)
+      - **Proactive Timeline Assistance**: Provides context-aware help based on trip proximity (>2 weeks, <2 weeks, <3 days away)
+      - **Detailed Booking Context**: Understands flight details (airlines, times, airports, confirmations) and hotel bookings (check-in/out, locations)
+      - **Travel Logistics Support**: Recommends restaurants near hotels, considers flight times for activities, helps with airport transfers
+      - **Complete User Privacy**: Each user completely siloed - never mixes data between users
+      - Smart text cleaning, timezone/location awareness, dual real-time search (Ticketmaster, Brave Search), intelligent language detection (franc-min), and a three-tier voice system.
     - **Rachel Travel Search Integration**: Expert travel agent capabilities with real-time search for flights, hotels, car rentals, and activities. Features:
       - **Natural Language Processing**: Comprehensive query parser extracting origin, destination, dates, and traveler count from conversational queries
       - **IATA Code Resolution**: Automatic mapping of 40+ major cities/airports to valid IATA codes (JFK, LAX, CDG, LHR, etc.)
@@ -86,6 +92,15 @@ Testing Notes:
     - **Viator Activities**: Tours and activities search with free affiliate tier integration.
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching using airport-to-city mapping.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys or create new ones.
+    - **Smart Journey/Trip Assignment**: Intelligent booking assignment system with:
+      - **Smart Default Matching**: Auto-selects best matching journey/trip based on date and location
+      - **Journey-First Priority**: Checks journeys before standalone trips for better organization
+      - **IATA Code Support**: Maps 40+ airport codes (CAI→Cairo, JFK→New York, etc.) to cities
+      - **Arrival Airport Matching**: For flights, checks both departure AND arrival airports
+      - **Flexible Selector**: Users can override auto-selection and choose any trip/journey
+      - **Complete Cache Invalidation**: Updates both source and destination hierarchies
+    - **Booking Decouple Functionality**: Remove bookings from trips while keeping them in account for reassignment (sets tripId=null, booking persists)
+    - **Mobile-Optimized Booking Cards**: Responsive button sizing (h-8 w-8 on mobile, h-9 w-9 on desktop) with reduced gaps for better visibility
     - **Intelligent Travel Flow Sorting**: Bookings sorted by logical travel priority (Arrival flights → Hotel check-in → Activities → Hotel check-out → Departure flights).
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
