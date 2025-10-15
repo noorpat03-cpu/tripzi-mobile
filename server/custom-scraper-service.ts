@@ -1,5 +1,6 @@
 import puppeteer, { Browser, Page } from 'puppeteer';
 import * as cheerio from 'cheerio';
+import * as fs from 'fs';
 
 interface ScraperConfig {
   headless: boolean;
@@ -83,15 +84,36 @@ export class CustomScraperService {
         timeout: this.config.timeout
       });
 
-      // Wait for flight results to load
-      await page.waitForSelector('[role="link"][aria-label*="flight"]', {
-        timeout: this.config.timeout
+      console.log('[Custom Scraper] Page loaded, waiting for flight cards...');
+
+      // Wait for initial content
+      await new Promise(resolve => setTimeout(resolve, 3000));
+
+      // Scroll down to trigger lazy loading
+      await page.evaluate(() => {
+        window.scrollTo(0, document.body.scrollHeight / 2);
       });
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // Scroll down more
+      await page.evaluate(() => {
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       // Get page HTML
       const html = await page.content();
       
       console.log('[Custom Scraper] Page loaded, HTML length:', html.length);
+
+      // Debug: Save HTML and screenshot
+      try {
+        fs.writeFileSync('/tmp/google-flights-debug.html', html);
+        await page.screenshot({ path: '/tmp/google-flights-debug.png', fullPage: false });
+        console.log('[Custom Scraper] Saved debug files: /tmp/google-flights-debug.html and .png');
+      } catch (err) {
+        console.log('[Custom Scraper] Could not save debug files:', err);
+      }
 
       // Parse flights using Cheerio
       const flights = this.parseGoogleFlightsHTML(html);
@@ -116,20 +138,13 @@ export class CustomScraperService {
   }): string {
     const { origin, destination, departureDate, returnDate, adults } = params;
     
-    const baseUrl = 'https://www.google.com/travel/flights';
-    const searchParams = new URLSearchParams({
-      hl: 'en',
-      curr: 'USD'
-    });
+    // Use simpler Google search format
+    const baseUrl = 'https://www.google.com/search';
+    const query = returnDate
+      ? `flights from ${origin} to ${destination} ${departureDate} return ${returnDate}`
+      : `flights from ${origin} to ${destination} ${departureDate}`;
     
-    // Build flight search string
-    if (returnDate) {
-      searchParams.append('q', `Flights from ${origin} to ${destination} departing ${departureDate} returning ${returnDate} ${adults} passenger${adults > 1 ? 's' : ''}`);
-    } else {
-      searchParams.append('q', `Flights from ${origin} to ${destination} on ${departureDate} ${adults} passenger${adults > 1 ? 's' : ''}`);
-    }
-    
-    return `${baseUrl}?${searchParams.toString()}`;
+    return `${baseUrl}?q=${encodeURIComponent(query)}`;
   }
 
   private parseGoogleFlightsHTML(html: string): any[] {
@@ -138,21 +153,72 @@ export class CustomScraperService {
 
     console.log('[Custom Scraper] Parsing HTML with Cheerio...');
 
-    // Find all flight cards by aria-label pattern
-    $('[aria-label*="From"][aria-label*="dollars"]').each((index, element) => {
-      const ariaLabel = $(element).attr('aria-label');
-      
-      if (!ariaLabel) return;
-
-      try {
-        const flight = this.parseFlightAriaLabel(ariaLabel);
-        if (flight) {
-          flights.push(flight);
+    // Debug: Log all unique aria-label patterns
+    const ariaLabels = new Set<string>();
+    const fullAriaLabels: string[] = [];
+    $('[aria-label]').each((i, el) => {
+      const label = $(el).attr('aria-label');
+      if (label) {
+        // Collect full labels for detailed analysis
+        if (label.toLowerCase().includes('leave') || label.toLowerCase().includes('depart') || 
+            (label.includes('dollar') && label.length > 50)) {
+          fullAriaLabels.push(label);
         }
-      } catch (error: any) {
-        console.warn('[Custom Scraper] Failed to parse flight:', error.message);
+        // Collect summary labels
+        if (label.includes('flight') || label.includes('Flight') || label.includes('dollar') || label.includes('$')) {
+          ariaLabels.add(label.substring(0, 150)); // First 150 chars
+        }
       }
     });
+    
+    if (fullAriaLabels.length > 0) {
+      console.log('[Custom Scraper] Found FULL flight aria-labels:');
+      fullAriaLabels.slice(0, 3).forEach((label, i) => {
+        console.log(`  [${i+1}] ${label.substring(0, 300)}${label.length > 300 ? '...' : ''}`);
+      });
+    } else if (ariaLabels.size > 0) {
+      console.log('[Custom Scraper] Found aria-labels with flight/price keywords (but no full details):');
+      Array.from(ariaLabels).slice(0, 5).forEach(label => {
+        console.log('  ->', label);
+      });
+    } else {
+      console.log('[Custom Scraper] No aria-labels with flight/price keywords found');
+    }
+
+    // Try multiple selector patterns
+    const selectors = [
+      '[aria-label*="From"][aria-label*="dollars"]',
+      '[aria-label*="flight"]',
+      '[role="link"][aria-label*="$"]',
+      'li[role="listitem"]',
+      '.pIav2d', // Common Google Flights class
+      '[jsname]' // Google's internal attribute
+    ];
+
+    for (const selector of selectors) {
+      const elements = $(selector);
+      if (elements.length > 0) {
+        console.log(`[Custom Scraper] Selector "${selector}" found ${elements.length} elements`);
+        
+        // Try parsing with this selector
+        elements.slice(0, 10).each((index, element) => {
+          const ariaLabel = $(element).attr('aria-label');
+          
+          if (!ariaLabel) return;
+
+          try {
+            const flight = this.parseFlightAriaLabel(ariaLabel);
+            if (flight) {
+              flights.push(flight);
+            }
+          } catch (error: any) {
+            // Silent - only warn on first selector
+          }
+        });
+        
+        if (flights.length > 0) break;
+      }
+    }
 
     return flights;
   }
