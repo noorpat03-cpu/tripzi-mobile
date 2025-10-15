@@ -46,6 +46,13 @@ Testing Notes:
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
     - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with trip awareness, preference learning, proactive assistance, natural voice personality (Google Neural TTS). Features smart text cleaning, timezone/location awareness, dual real-time search (Ticketmaster, Brave Search), intelligent language detection (franc-min), and a three-tier voice system.
+    - **Rachel Travel Search Integration**: Expert travel agent capabilities with real-time search for flights, hotels, car rentals, and activities. Features:
+      - **Natural Language Processing**: Comprehensive query parser extracting origin, destination, dates, and traveler count from conversational queries
+      - **IATA Code Resolution**: Automatic mapping of 40+ major cities/airports to valid IATA codes (JFK, LAX, CDG, LHR, etc.)
+      - **Advanced Date Parsing**: Supports relative dates ("tomorrow", "next week"), explicit dates ("on May 12", "in April 2025"), numeric ranges ("5/20 to 5/25"), and spelled-out ranges ("from June 1 to June 5")
+      - **Intelligent Location Extraction**: Temporal keyword guards prevent greedy capture - correctly handles "hotels in Tokyo tomorrow", "flights to Paris in April", "from Los Angeles to Tokyo in December"
+      - **Multi-Category Search**: Integrated with UnifiedFlightSearch (3-tier fallback), Expedia Hotels/Cars, and Viator Activities
+      - **Expert Presentation**: Rachel presents results naturally as a travel expert without exposing technical implementation (no mention of APIs, scrapers, or backend tools)
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details (confirmation codes, flight info, baggage, class).
