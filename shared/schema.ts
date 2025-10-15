@@ -571,6 +571,23 @@ export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
 export type RestaurantSnapshot = typeof restaurantSnapshots.$inferSelect;
 export type RestaurantCuration = typeof restaurantCurations.$inferSelect;
 
+// API Usage Tracking Table
+export const apiUsageTracking = pgTable("api_usage_tracking", {
+  id: serial("id").primaryKey(),
+  apiProvider: varchar("api_provider").notNull(), // amadeus, kiwi, expedia, etc.
+  monthYear: varchar("month_year").notNull(), // Format: YYYY-MM
+  callCount: integer("call_count").notNull().default(0),
+  limit: integer("limit").notNull(), // Monthly limit for this API
+  lastCallAt: timestamp("last_call_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertApiUsageTrackingSchema = createInsertSchema(apiUsageTracking);
+
+export type ApiUsageTracking = typeof apiUsageTracking.$inferSelect;
+export type InsertApiUsageTracking = z.infer<typeof insertApiUsageTrackingSchema>;
+
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;
