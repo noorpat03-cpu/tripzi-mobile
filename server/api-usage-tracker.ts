@@ -13,6 +13,7 @@ const API_LIMITS: ApiUsageLimits = {
   'expedia': 50000,                   // Generous limit (no official limit)
   'opensky': 120000,                  // 4,000 credits/day * 30 days
   'flightaware': 500,                 // 500 free/month
+  'oxylabs': 5000,                    // Free trial: 5,000 results/week (update to 20000 for Micro plan)
 };
 
 const THRESHOLD_WARNINGS = {

@@ -5094,7 +5094,7 @@ The Tripzi Team
     }
   });
 
-  // Amadeus flight search with real pricing and affiliate links
+  // Unified flight search with automatic Amadeus → Oxylabs fallback
   app.post("/api/flights/search", async (req, res) => {
     try {
       const { departureCity, arrivalCity, date, returnDate, airline, passengers } = req.body;
@@ -5106,10 +5106,10 @@ The Tripzi Team
       }
 
       // Initialize services
-      const { AmadeusService } = await import('./amadeus-service');
+      const { UnifiedFlightSearch } = await import('./unified-flight-search');
       const { AirportSearchService } = await import('./airport-search-service');
       
-      const amadeusService = new AmadeusService();
+      const unifiedSearch = new UnifiedFlightSearch();
       const airportSearchService = new AirportSearchService();
 
       // Step 1: Convert city names to airport codes (RapidAPI → Amadeus fallback)
@@ -5118,10 +5118,10 @@ The Tripzi Team
       const departureIata = await airportSearchService.getAirportCode(departureCity);
       const arrivalIata = await airportSearchService.getAirportCode(arrivalCity);
 
-      console.log(`[Amadeus Search] Airport codes: ${departureIata} → ${arrivalIata}`);
+      console.log(`[Flight Search] Airport codes: ${departureIata} → ${arrivalIata}`);
 
-      // Step 2: Search flights with Amadeus
-      const amadeusFlights = await amadeusService.searchFlights({
+      // Step 2: Search flights with unified service (Amadeus → Oxylabs fallback)
+      const searchResult = await unifiedSearch.searchFlights({
         originLocationCode: departureIata,
         destinationLocationCode: arrivalIata,
         departureDate: date,
@@ -5129,7 +5129,13 @@ The Tripzi Team
         adults: passengers || 1
       });
 
-      if (amadeusFlights.length === 0) {
+      if (searchResult.flights.length === 0) {
+        // Provide detailed error information when no flights found
+        let message = 'No flights found for this route';
+        if (searchResult.error) {
+          message = searchResult.error;
+        }
+        
         return res.json({ 
           flights: [],
           searchDetails: {
@@ -5137,16 +5143,19 @@ The Tripzi Team
             arrivalCity,
             date,
             airline: airline || 'All airlines',
-            provider: 'Amadeus',
-            message: 'No flights found for this route'
+            provider: searchResult.source,
+            cached: searchResult.cached || false,
+            amadeusStatus: searchResult.amadeusError || 'unknown',
+            oxylabsStatus: searchResult.oxylabsError || 'unknown',
+            message
           }
         });
       }
 
-      // Step 3: Transform Amadeus flights to our format and add affiliate links
+      // Step 3: Transform flights to our format and add affiliate links
       const { flightAffiliateService } = await import('./flight-affiliate-service');
       
-      const formattedFlights = await Promise.all(amadeusFlights.map(async (offer: any) => {
+      const formattedFlights = await Promise.all(searchResult.flights.map(async (offer: any) => {
         const outboundSegment = offer.itineraries[0].segments[0];
         const lastOutboundSegment = offer.itineraries[0].segments[offer.itineraries[0].segments.length - 1];
         
@@ -5214,7 +5223,7 @@ The Tripzi Team
       // Remove null entries (filtered out flights)
       const filteredFlights = formattedFlights.filter(f => f !== null);
 
-      console.log(`[Amadeus Search] ✓ Found ${filteredFlights.length} flights with real pricing`);
+      console.log(`[Flight Search] ✓ Found ${filteredFlights.length} flights (source: ${searchResult.source}${searchResult.cached ? ' - cached' : ''})`);
 
       res.json({ 
         flights: filteredFlights,
@@ -5226,8 +5235,11 @@ The Tripzi Team
           airline: airline || 'All airlines',
           departureAirport: departureCity,
           arrivalAirport: arrivalCity,
-          provider: 'Amadeus',
-          pricingProvider: 'Amadeus'
+          provider: searchResult.source,
+          cached: searchResult.cached || false,
+          pricingProvider: searchResult.source,
+          amadeusStatus: searchResult.amadeusError || 'success',
+          oxylabsStatus: searchResult.oxylabsError || (searchResult.source === 'oxylabs' ? 'success' : 'not-tried')
         },
         pricingInfo: {
           totalResults: filteredFlights.length,
@@ -5236,11 +5248,52 @@ The Tripzi Team
       });
 
     } catch (error) {
-      console.error("[Amadeus Flight Search] Error:", error);
+      console.error("[Flight Search] Error:", error);
       res.status(500).json({ 
         error: "Failed to search flights",
         details: error instanceof Error ? error.message : 'Unknown error',
         message: "Please try again later or enter flight details manually"
+      });
+    }
+  });
+
+  // Test flight search services (Amadeus + Oxylabs)
+  app.get("/api/flights/test-services", async (req, res) => {
+    try {
+      console.log('[Flight Services Test] Testing all flight search services...');
+      const { UnifiedFlightSearch } = await import('./unified-flight-search');
+      const unifiedSearch = new UnifiedFlightSearch();
+      
+      const serviceStatus = await unifiedSearch.testAllServices();
+      
+      res.json({
+        success: true,
+        services: {
+          amadeus: {
+            name: 'Amadeus Flight Search API',
+            status: serviceStatus.amadeus ? 'connected' : 'failed',
+            connected: serviceStatus.amadeus,
+            description: 'Primary flight search (2,000 free/month)'
+          },
+          oxylabs: {
+            name: 'Oxylabs Google Flights Scraper',
+            status: serviceStatus.oxylabs ? 'connected' : 'failed',
+            connected: serviceStatus.oxylabs,
+            description: 'Fallback scraper (5,000 free trial, then $49/mo for 20K)'
+          }
+        },
+        message: serviceStatus.amadeus && serviceStatus.oxylabs 
+          ? 'All flight search services operational' 
+          : serviceStatus.amadeus || serviceStatus.oxylabs
+          ? 'Partial service availability' 
+          : 'All flight search services unavailable'
+      });
+    } catch (error) {
+      console.error("[Flight Services Test] Error:", error);
+      res.status(500).json({ 
+        success: false,
+        error: "Failed to test flight services",
+        details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
