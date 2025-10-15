@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -521,13 +522,7 @@ export default function ItineraryPage() {
   // Add booking mutation
   const addBookingMutation = useMutation({
     mutationFn: async (booking: any) => {
-      const response = await fetch('/api/travel-bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(booking),
-      });
-      if (!response.ok) throw new Error('Failed to add booking');
-      return response.json();
+      return await apiRequest('POST', '/api/travel-bookings', booking);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
