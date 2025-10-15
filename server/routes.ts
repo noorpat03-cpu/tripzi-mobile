@@ -3547,9 +3547,9 @@ The Tripzi Team
   });
 
   // Journey API endpoints - Parent trips with nested city segments
-  app.get("/api/journeys", async (req, res) => {
+  app.get("/api/journeys", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const journeysWithSegments = await storage.getJourneysByUserWithSegments(userId);
       res.json(journeysWithSegments);
     } catch (error) {
@@ -3574,9 +3574,9 @@ The Tripzi Team
     }
   });
 
-  app.post("/api/journeys", async (req, res) => {
+  app.post("/api/journeys", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const { insertTripJourneySchema } = await import("@shared/schema");
       
       // Validate and ensure userId is from session
