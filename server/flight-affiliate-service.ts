@@ -44,26 +44,29 @@ class FlightAffiliateService {
     const randomPart = Math.random().toString(36).substring(2, 15).toUpperCase();
     const syndicVisitorId = `D-${timestamp}-${randomPart}`;
 
-    // Build Kiwi.com search URL with flight parameters
-    const searchParams = new URLSearchParams({
-      flyFrom: params.departureAirport,
-      flyTo: params.arrivalAirport,
-      dateFrom: params.date.split('T')[0],
-      dateTo: params.date.split('T')[0],
+    // Extract date from ISO string and format as YYYY-MM-DD
+    const departureDate = params.date.split('T')[0];
+    const returnDate = params.returnDate ? params.returnDate.split('T')[0] : departureDate;
+
+    // Build Kiwi.com path-based URL: /results/FROM/TO/DATERANGE
+    // Format: https://www.kiwi.com/en/search/results/SVQ/SFO/2026-01-05_2026-01-05
+    const dateRange = params.tripType === 'round-trip' && params.returnDate
+      ? `${departureDate}_${returnDate}`
+      : `${departureDate}_${departureDate}`;
+
+    // Build base path URL
+    const basePath = `https://www.kiwi.com/en/search/results/${params.departureAirport}/${params.arrivalAirport}/${dateRange}`;
+
+    // Add query parameters for adults and affiliate tracking
+    const queryParams = new URLSearchParams({
       adults: (params.passengers || 1).toString(),
-      affilid: this.kiwiAffiliateId || 'syndic',
+      affilid: (this.kiwiAffiliateId || 'syndic').trim(), // Trim to remove any spaces
       syndic_visitor_id: syndicVisitorId
     });
 
-    // Add return date for round-trip
-    if (params.tripType === 'round-trip' && params.returnDate) {
-      searchParams.set('returnFrom', params.returnDate.split('T')[0]);
-      searchParams.set('returnTo', params.returnDate.split('T')[0]);
-    }
-
     return {
       provider: 'kiwi',
-      url: `https://www.kiwi.com/en/search/results?${searchParams.toString()}`,
+      url: `${basePath}?${queryParams.toString()}`,
       displayText: 'Search on Kiwi.com',
       commission: '2-4% on bookings'
     };
