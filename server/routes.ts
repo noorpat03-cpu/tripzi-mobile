@@ -5341,18 +5341,27 @@ The Tripzi Team
             name: 'Amadeus Flight Search API',
             status: serviceStatus.amadeus ? 'connected' : 'failed',
             connected: serviceStatus.amadeus,
-            description: 'Primary flight search (2,000 free/month)'
+            description: 'Primary flight search (2,000 free/month)',
+            order: 1
+          },
+          customScraper: {
+            name: 'Custom Puppeteer Scraper',
+            status: serviceStatus.customScraper ? 'connected' : 'failed',
+            connected: serviceStatus.customScraper,
+            description: 'Secondary scraper (ZERO cost, unlimited usage)',
+            order: 2
           },
           oxylabs: {
             name: 'Oxylabs Google Flights Scraper',
             status: serviceStatus.oxylabs ? 'connected' : 'failed',
             connected: serviceStatus.oxylabs,
-            description: 'Fallback scraper (5,000 free trial, then $49/mo for 20K)'
+            description: 'Tertiary scraper (5,000 free trial, then $49/mo for 20K)',
+            order: 3
           }
         },
-        message: serviceStatus.amadeus && serviceStatus.oxylabs 
+        message: serviceStatus.amadeus && serviceStatus.customScraper && serviceStatus.oxylabs 
           ? 'All flight search services operational' 
-          : serviceStatus.amadeus || serviceStatus.oxylabs
+          : serviceStatus.amadeus || serviceStatus.customScraper || serviceStatus.oxylabs
           ? 'Partial service availability' 
           : 'All flight search services unavailable'
       });

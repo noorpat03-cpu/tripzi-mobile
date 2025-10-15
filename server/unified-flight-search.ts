@@ -13,10 +13,11 @@ interface FlightSearchParams {
 
 interface FlightSearchResult {
   flights: any[];
-  source: 'amadeus' | 'oxylabs' | 'cached' | 'none';
+  source: 'amadeus' | 'custom-scraper' | 'oxylabs' | 'cached' | 'none';
   cached?: boolean;
   error?: string;
   amadeusError?: 'quota' | 'transient' | 'none';
+  customScraperError?: 'browser' | 'parse' | 'none';
   oxylabsError?: 'quota' | 'auth' | 'parse' | 'none';
 }
 
@@ -70,17 +71,55 @@ export class UnifiedFlightSearch {
       }
     }
 
-    // Fallback to Oxylabs
+    // Fallback to Custom Scraper (ZERO cost, unlimited)
+    let customScraperErrorType: 'browser' | 'parse' | 'none' = 'none';
+    
+    try {
+      console.log('[Unified Search] Trying Custom Scraper (secondary, zero-cost)...');
+      const scrapedFlights = await this.customScraper.scrapeGoogleFlights({
+        origin: params.originLocationCode,
+        destination: params.destinationLocationCode,
+        departureDate: params.departureDate,
+        returnDate: params.returnDate,
+        adults: params.adults
+      });
+      
+      if (scrapedFlights && scrapedFlights.length > 0) {
+        // Transform to Amadeus format
+        const searchYear = FlightDataTransformer.extractSearchYear(params.departureDate);
+        const flights = FlightDataTransformer.transformToAmadeusFormat(scrapedFlights, searchYear);
+        
+        console.log(`[Unified Search] ✓ Custom Scraper returned ${flights.length} flights`);
+        this.saveToCache(cacheKey, flights);
+        return { flights, source: 'custom-scraper', amadeusError: amadeusErrorType, customScraperError: 'none' };
+      }
+      
+      console.warn('[Unified Search] ⚠️ Custom Scraper returned 0 flights');
+      customScraperErrorType = 'parse';
+    } catch (error: any) {
+      console.error('[Unified Search] Custom Scraper failed:', error.message);
+      
+      // Categorize scraper errors
+      if (error.message?.includes('browser') || error.message?.includes('Browser')) {
+        customScraperErrorType = 'browser';
+        console.error('[Unified Search] ❌ Custom Scraper browser error');
+      } else {
+        customScraperErrorType = 'parse';
+        console.error('[Unified Search] ❌ Custom Scraper parsing failed');
+      }
+    }
+
+    // Tertiary fallback to Oxylabs
     let oxylabsErrorType: 'quota' | 'auth' | 'parse' | 'none' = 'none';
     
     try {
-      console.log('[Unified Search] Trying Oxylabs (fallback)...');
+      console.log('[Unified Search] Trying Oxylabs (tertiary)...');
       const flights = await this.oxylabsService.searchFlights(params);
       
       if (flights && flights.length > 0) {
         console.log(`[Unified Search] ✓ Oxylabs returned ${flights.length} flights`);
         this.saveToCache(cacheKey, flights);
-        return { flights, source: 'oxylabs', amadeusError: amadeusErrorType, oxylabsError: 'none' };
+        return { flights, source: 'oxylabs', amadeusError: amadeusErrorType, customScraperError: customScraperErrorType, oxylabsError: 'none' };
       }
       
       // If Oxylabs returns 0 flights, it's a parsing issue (couldn't extract data)
@@ -102,7 +141,7 @@ export class UnifiedFlightSearch {
       }
     }
 
-    // If both failed, check cache again (even if expired)
+    // If all three failed, check cache again (even if expired)
     const expiredCache = this.cache.get(cacheKey);
     if (expiredCache) {
       console.log('[Unified Search] ⚠️ Returning expired cache as last resort');
@@ -111,6 +150,7 @@ export class UnifiedFlightSearch {
         source: 'cached', 
         cached: true,
         amadeusError: amadeusErrorType,
+        customScraperError: customScraperErrorType,
         oxylabsError: oxylabsErrorType,
         error: 'All sources failed, returning stale cache'
       };
@@ -121,8 +161,9 @@ export class UnifiedFlightSearch {
       flights: [], 
       source: 'none',
       amadeusError: amadeusErrorType,
+      customScraperError: customScraperErrorType,
       oxylabsError: oxylabsErrorType,
-      error: `Amadeus: ${amadeusErrorType}, Oxylabs: ${oxylabsErrorType}`
+      error: `Amadeus: ${amadeusErrorType}, Custom: ${customScraperErrorType}, Oxylabs: ${oxylabsErrorType}`
     };
   }
 
@@ -158,12 +199,14 @@ export class UnifiedFlightSearch {
 
   async testAllServices(): Promise<{
     amadeus: boolean;
+    customScraper: boolean;
     oxylabs: boolean;
   }> {
     console.log('[Unified Search] Testing all flight search services...');
     
     const results = {
       amadeus: false,
+      customScraper: false,
       oxylabs: false
     };
 
@@ -174,6 +217,15 @@ export class UnifiedFlightSearch {
       console.log('[Unified Search] ✓ Amadeus connection OK');
     } catch (error) {
       console.error('[Unified Search] ✗ Amadeus connection failed');
+    }
+
+    // Test Custom Scraper
+    try {
+      const status = await this.customScraper.getHealthStatus();
+      results.customScraper = status.healthy;
+      console.log('[Unified Search] ✓ Custom Scraper connection OK');
+    } catch (error) {
+      console.error('[Unified Search] ✗ Custom Scraper connection failed');
     }
 
     // Test Oxylabs
