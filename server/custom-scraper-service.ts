@@ -1,10 +1,5 @@
 import puppeteer, { Browser, Page } from 'puppeteer';
-import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import * as cheerio from 'cheerio';
-
-// Puppeteer Extra with Stealth (avoids bot detection)
-const puppeteerExtra = require('puppeteer-extra');
-puppeteerExtra.use(StealthPlugin());
 
 interface ScraperConfig {
   headless: boolean;
@@ -32,10 +27,10 @@ export class CustomScraperService {
       return;
     }
 
-    console.log('[Custom Scraper] Initializing Puppeteer with stealth mode...');
+    console.log('[Custom Scraper] Initializing Puppeteer...');
     
     try {
-      this.browser = await puppeteerExtra.launch({
+      this.browser = await puppeteer.launch({
         headless: this.config.headless,
         args: [
           '--no-sandbox',
