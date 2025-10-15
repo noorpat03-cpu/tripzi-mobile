@@ -51,12 +51,18 @@ class FlightMonitoringCron {
           }
           
           if (hoursUntilDeparture < 0 && hoursUntilDeparture > -6) {
+            // Flight in progress - use OpenSky for real-time position tracking
             await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
             successCount++;
           } else if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
+            // Pre-departure - try AviationStack for status, fallback to OpenSky
             const status = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
             
-            if (status && status.delayMinutes && status.delayMinutes >= 30) {
+            if (!status) {
+              // AviationStack failed (no API key), try OpenSky as fallback
+              console.log(`ℹ️  Falling back to OpenSky for ${flight.airline}${flight.flightNumber}`);
+              await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
+            } else if (status.delayMinutes && status.delayMinutes >= 30) {
               await flightTrackingService.createDelayAlert(flight.id, status.delayMinutes);
             }
             

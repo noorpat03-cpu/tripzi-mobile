@@ -5071,6 +5071,29 @@ The Tripzi Team
     }
   });
 
+  // Manual trigger for flight monitoring (testing purposes)
+  app.post("/api/flights/tracking/check-now", async (req, res) => {
+    try {
+      console.log('🔧 Manual flight monitoring check triggered');
+      const { flightMonitoringCron } = await import('./flight-monitoring-cron');
+      await flightMonitoringCron.runNow();
+      
+      // Return updated tracking status
+      const trackingRecords = await db.query.flightTracking.findMany({
+        orderBy: (flightTracking, { desc }) => [desc(flightTracking.lastCheckedAt)]
+      });
+
+      res.json({
+        success: true,
+        message: 'Flight monitoring check completed',
+        tracking: trackingRecords
+      });
+    } catch (error: any) {
+      console.error("Manual flight monitoring check error:", error);
+      res.status(500).json({ error: error.message || "Failed to check flights" });
+    }
+  });
+
   // Amadeus flight search with real pricing and affiliate links
   app.post("/api/flights/search", async (req, res) => {
     try {
