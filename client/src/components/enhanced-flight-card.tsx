@@ -441,8 +441,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </div>
           </div>
 
-          {/* Action Buttons Only - Always Visible */}
-          <div className="flex items-start gap-2 flex-shrink-0">
+          {/* Action Buttons Only - Always Visible with Mobile Optimization */}
+          <div className="flex items-start gap-1.5 sm:gap-2 flex-shrink-0 pr-1 sm:pr-0">
             <Button
               variant="ghost"
               size="sm"
@@ -465,31 +465,31 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 });
                 setShowEditDialog(true);
               }}
-              className="h-9 w-9 p-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
               data-testid={`button-edit-flight-${bookingId}`}
             >
-              <Pencil className="h-5 w-5" />
+              <Pencil className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
             {booking.tripId && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowDecoupleDialog(true)}
-                className="h-9 w-9 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
+                className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
                 data-testid={`button-decouple-flight-${bookingId}`}
                 title="Remove from this trip"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
             )}
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowDeleteDialog(true)}
-              className="h-9 w-9 p-0 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-700 text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900"
+              className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-700 text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900"
               data-testid={`button-delete-flight-${bookingId}`}
             >
-              <Trash2 className="h-5 w-5" />
+              <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </div>
         </div>
