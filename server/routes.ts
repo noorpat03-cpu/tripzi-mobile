@@ -1388,7 +1388,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         location: req.body.context?.location?.city
       });
 
-      // Fetch user's trip history for personalization with FULL DETAILS
+      // Fetch user's journey and trip history for personalization with FULL DETAILS
+      let journeyHistory: Array<{
+        id: number;
+        name: string;
+        description?: string;
+        trips: Array<{
+          id: number;
+          name: string;
+          cityName: string;
+          startDate: string;
+          endDate: string;
+        }>;
+      }> = [];
+      
       let tripHistory: Array<{
         id: number;
         name: string;
@@ -1396,18 +1409,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         startDate: string;
         endDate: string;
         description?: string;
+        journeyId?: number;
         bookings: {
-          flights: Array<{ title: string; date: string; time?: string; location?: string }>;
-          hotels: Array<{ title: string; date: string; location?: string }>;
-          restaurants: Array<{ title: string; date: string; time?: string; location?: string }>;
-          transport: Array<{ title: string; date: string; time?: string }>;
-          activities: Array<{ title: string; date: string; time?: string; location?: string }>;
+          flights: Array<{ 
+            title: string; 
+            confirmationNumber?: string;
+            airline?: string;
+            flightNumber?: string;
+            departure: { airport: string; time: string };
+            arrival: { airport: string; time: string };
+          }>;
+          hotels: Array<{ 
+            title: string; 
+            checkIn: string; 
+            checkOut: string;
+            location?: string;
+          }>;
         };
         hasFlights: boolean;
         hasHotels: boolean;
-        hasRestaurants: boolean;
-        hasTransport: boolean;
-        hasActivities: boolean;
       }> = [];
       
       let userPreferences = null;
@@ -1454,18 +1474,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
 
-        // Fetch user's trips with FULL DETAILS for context-aware AI
+        // Fetch user's journeys for context-aware AI
+        try {
+          const userJourneys = await storage.getJourneysByUserWithSegments(userId);
+          journeyHistory = userJourneys.slice(0, 10).map((j: any) => ({
+            id: j.journey.id,
+            name: j.journey.name,
+            description: j.journey.description,
+            trips: (j.trips || []).map((t: any) => ({
+              id: t.id,
+              name: t.name,
+              cityName: t.cityName,
+              startDate: t.startDate,
+              endDate: t.endDate
+            }))
+          }));
+        } catch (err) {
+          console.error('Error fetching journey history for AI:', err);
+        }
+        
+        // Fetch user's trips and travel bookings with FULL DETAILS for context-aware AI
         try {
           const userTrips = await storage.getTripsByUser(userId);
+          const userBookings = await storage.getTravelBookingsByUser(userId);
           
           // Transform to include detailed context for AI with trip completeness analysis
-          tripHistory = userTrips.slice(0, 5).map((trip: any) => {
-            const activities = trip.activities || [];
-            const flights = activities.filter((a: any) => a.type === 'flight');
-            const hotels = activities.filter((a: any) => a.type === 'hotel');
-            const restaurants = activities.filter((a: any) => a.type === 'restaurant');
-            const transport = activities.filter((a: any) => a.type === 'transport');
-            const otherActivities = activities.filter((a: any) => a.type === 'activity');
+          tripHistory = userTrips.slice(0, 10).map((trip: any) => {
+            // Get travel bookings for this trip
+            const tripBookings = userBookings.filter((b: any) => b.tripId === trip.id);
+            const flights = tripBookings.filter((b: any) => b.type === 'flight');
+            const hotels = tripBookings.filter((b: any) => b.type === 'hotel');
             
             return {
               id: trip.id,
@@ -1474,20 +1512,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
               startDate: trip.startDate,
               endDate: trip.endDate,
               description: trip.description,
+              journeyId: trip.journeyId,
               // Detailed booking status
               bookings: {
-                flights: flights.map((f: any) => ({ title: f.title, date: f.date, time: f.time, location: f.location })),
-                hotels: hotels.map((h: any) => ({ title: h.title, date: h.date, location: h.location })),
-                restaurants: restaurants.map((r: any) => ({ title: r.title, date: r.date, time: r.time, location: r.location })),
-                transport: transport.map((t: any) => ({ title: t.title, date: t.date, time: t.time })),
-                activities: otherActivities.map((a: any) => ({ title: a.title, date: a.date, time: a.time, location: a.location }))
+                flights: flights.map((f: any) => {
+                  const details = f.details || {};
+                  return {
+                    title: f.title || `${details.flightNumber || 'Flight'}`,
+                    confirmationNumber: f.confirmationNumber,
+                    airline: details.airline,
+                    flightNumber: details.flightNumber,
+                    departure: {
+                      airport: details.departure?.airport || '',
+                      time: details.departure?.time || f.startTime || ''
+                    },
+                    arrival: {
+                      airport: details.arrival?.airport || '',
+                      time: details.arrival?.time || ''
+                    }
+                  };
+                }),
+                hotels: hotels.map((h: any) => {
+                  const details = h.details || {};
+                  return {
+                    title: h.title || details.hotelName || 'Hotel',
+                    checkIn: h.startTime || details.checkIn || '',
+                    checkOut: details.checkOut || '',
+                    location: h.location || details.address
+                  };
+                })
               },
               // Trip completeness indicators
               hasFlights: flights.length > 0,
-              hasHotels: hotels.length > 0,
-              hasRestaurants: restaurants.length > 0,
-              hasTransport: transport.length > 0,
-              hasActivities: otherActivities.length > 0
+              hasHotels: hotels.length > 0
             };
           });
         } catch (err) {
@@ -1528,11 +1585,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }
 
-      // Enhance request with trip history, user preferences, and profile
+      // Enhance request with journey history, trip history, user preferences, and profile
       const enhancedRequest = {
         ...req.body,
         context: {
           ...req.body.context,
+          journeyHistory,
           tripHistory,
           userPreferences,
           userProfile

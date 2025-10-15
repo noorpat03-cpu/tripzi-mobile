@@ -296,54 +296,82 @@ class DeepSeekTravelGuru {
       preferenceProfile += `\n\nUSE THESE: Always align recommendations with their stated preferences!`;
     }
     
-    // Build personalized trip context with FULL DETAILS
+    // Build journey and trip context with FULL DETAILS
+    const journeys = context?.journeyHistory || [];
     let tripContext = '';
+    
+    // Add journey overview first
+    if (journeys.length > 0) {
+      tripContext = '\n\n🌍 USER\'S JOURNEYS (Multi-City Adventures):';
+      journeys.forEach((journey: any) => {
+        tripContext += `\n\n🗺️ ${journey.name}`;
+        if (journey.description) tripContext += `\n   ${journey.description}`;
+        if (journey.trips?.length) {
+          tripContext += `\n   Route: ${journey.trips.map((t: any) => t.cityName).join(' → ')}`;
+          tripContext += `\n   Duration: ${journey.trips[0]?.startDate} to ${journey.trips[journey.trips.length - 1]?.endDate}`;
+        }
+      });
+    }
+    
+    // Add detailed trip context
     if (recentTrips.length > 0) {
-      tripContext = '\n\n🗺️ USER\'S TRIPS - FULL CONTEXT (Be Subtly Aware & Proactively Helpful):';
+      tripContext += '\n\n📍 DETAILED TRIP BREAKDOWN (Be Subtly Aware & Proactively Helpful):';
       
       recentTrips.forEach((trip: any) => {
-        tripContext += `\n\n📍 ${trip.name} - ${trip.cityName}`;
+        const isPartOfJourney = trip.journeyId ? `(part of journey)` : '(standalone trip)';
+        tripContext += `\n\n📌 ${trip.name} - ${trip.cityName} ${isPartOfJourney}`;
         tripContext += `\n   Dates: ${trip.startDate} to ${trip.endDate}`;
         if (trip.description) tripContext += `\n   Notes: ${trip.description}`;
         
-        // Trip completeness analysis
+        // Detailed flight information
         const bookings = trip.bookings || {};
-        const missing = [];
+        if (bookings.flights?.length) {
+          tripContext += '\n   ✈️ Flights:';
+          bookings.flights.forEach((f: any) => {
+            tripContext += `\n      • ${f.airline || ''} ${f.flightNumber || ''}: ${f.departure?.airport} → ${f.arrival?.airport}`;
+            if (f.departure?.time) tripContext += ` (Departs: ${f.departure.time})`;
+            if (f.confirmationNumber) tripContext += ` [${f.confirmationNumber}]`;
+          });
+        }
         
+        // Detailed hotel information
+        if (bookings.hotels?.length) {
+          tripContext += '\n   🏨 Hotels:';
+          bookings.hotels.forEach((h: any) => {
+            tripContext += `\n      • ${h.title}`;
+            if (h.checkIn) tripContext += ` (Check-in: ${h.checkIn}${h.checkOut ? `, Check-out: ${h.checkOut}` : ''})`;
+            if (h.location) tripContext += ` - ${h.location}`;
+          });
+        }
+        
+        // Trip completeness check
+        const missing = [];
         if (!trip.hasFlights) missing.push('flights');
         if (!trip.hasHotels) missing.push('accommodation');
-        if (!trip.hasRestaurants) missing.push('dining');
-        if (!trip.hasTransport) missing.push('local transport');
-        if (!trip.hasActivities) missing.push('activities/attractions');
         
-        // What's booked
-        tripContext += '\n   ✅ Booked:';
-        if (bookings.flights?.length) tripContext += `\n      • ${bookings.flights.length} flight(s): ${bookings.flights.map((f: any) => f.title).join(', ')}`;
-        if (bookings.hotels?.length) tripContext += `\n      • ${bookings.hotels.length} hotel(s): ${bookings.hotels.map((h: any) => h.title).join(', ')}`;
-        if (bookings.restaurants?.length) tripContext += `\n      • ${bookings.restaurants.length} restaurant(s): ${bookings.restaurants.map((r: any) => r.title).join(', ')}`;
-        if (bookings.transport?.length) tripContext += `\n      • ${bookings.transport.length} transport(s): ${bookings.transport.map((t: any) => t.title).join(', ')}`;
-        if (bookings.activities?.length) tripContext += `\n      • ${bookings.activities.length} activity/activities: ${bookings.activities.map((a: any) => a.title).join(', ')}`;
-        
-        // What's missing
         if (missing.length > 0) {
-          tripContext += `\n   ⚠️ Not Yet Planned: ${missing.join(', ')}`;
+          tripContext += `\n   ⚠️ Still Needed: ${missing.join(', ')}`;
         }
       });
       
-      tripContext += '\n\n💡 INTELLIGENT ASSISTANCE RULES:\n';
-      tripContext += '1. SUBTLY AWARE: Know their trips without being pushy. Reference naturally when relevant.\n';
-      tripContext += '2. PROACTIVELY HELPFUL: If they have upcoming trips with missing bookings, gently offer help:\n';
-      tripContext += '   - "I see you\'re going to Dubai soon! Have you sorted out your hotel yet? I can help find great options."\n';
-      tripContext += '   - "Your Seattle trip is coming up! Need help with local transport or restaurant recommendations?"\n';
-      tripContext += '3. CONTEXT-AWARE: Use their trip details to give better recommendations:\n';
-      tripContext += '   - Reference their booked hotels when suggesting nearby restaurants\n';
-      tripContext += '   - Consider their flight times when planning activities\n';
-      tripContext += '   - Compare cities they\'ve visited to suggest similar destinations\n';
-      tripContext += '4. LEARN & ADAPT: Notice patterns in their bookings to understand preferences:\n';
-      tripContext += '   - Do they prefer luxury or budget hotels?\n';
-      tripContext += '   - What type of restaurants do they book?\n';
-      tripContext += '   - What activities interest them?\n';
-      tripContext += '\nBe their intelligent travel companion who knows them well and helps proactively but never intrusively!';
+      tripContext += '\n\n💡 INTELLIGENT TRAVEL COMPANION RULES:\n';
+      tripContext += '1. 🎯 CONTEXTUAL AWARENESS: Understand their full journey (multi-city or standalone trips)\n';
+      tripContext += '2. ⏰ PROACTIVE ASSISTANCE: Help with upcoming trips based on timeline:\n';
+      tripContext += '   - If trip is >2 weeks away: "Your Egypt trip is coming up! Let me know if you need help with activities or restaurants."\n';
+      tripContext += '   - If trip is <2 weeks away: "Your Cairo trip is in 10 days! Have you packed yet? Need any last-minute tips?"\n';
+      tripContext += '   - If trip is <3 days away: "You\'re flying to Dubai in 2 days! Excited? Let me know if you need any urgent help."\n';
+      tripContext += '3. 🧳 TRAVEL LOGISTICS: Use flight times and hotel locations for smart recommendations:\n';
+      tripContext += '   - Consider arrival/departure times when suggesting activities\n';
+      tripContext += '   - Recommend restaurants near their hotel\n';
+      tripContext += '   - Help with airport transfers based on flight schedules\n';
+      tripContext += '4. 🌟 LEARNING PATTERNS: Adapt based on their booking patterns:\n';
+      tripContext += '   - Notice their preferred airlines, hotel types, dining styles\n';
+      tripContext += '   - Use past trips to suggest similar destinations\n';
+      tripContext += '   - Understand their travel pace and budget preferences\n';
+      tripContext += '5. 🔒 USER PRIVACY: Each user is completely siloed - NEVER mix data between users\n';
+      tripContext += '   - Never reference trips/bookings that aren\'t in THIS user\'s context\n';
+      tripContext += '   - All assistance is personalized to THIS specific user only\n';
+      tripContext += '\nBe their intelligent, proactive travel companion who knows them well and helps naturally!';
     }
     
     // Get USER'S actual date and time for context awareness (using their timezone!)
