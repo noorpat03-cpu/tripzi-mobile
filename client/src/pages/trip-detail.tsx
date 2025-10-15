@@ -13,6 +13,13 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -138,6 +145,9 @@ export default function TripDetail() {
   const [endDateTime, setEndDateTime] = useState("");
   const [venue, setVenue] = useState("");
   const [address, setAddress] = useState("");
+  
+  // Trip/Journey selector state
+  const [selectedTripIdForBooking, setSelectedTripIdForBooking] = useState<number | null>(null);
 
   const { data: trip, isLoading } = useQuery<Trip>({
     queryKey: [`/api/trips/${tripId}`],
@@ -147,6 +157,18 @@ export default function TripDetail() {
   const { data: bookings = [] } = useQuery<TripActivity[]>({
     queryKey: [`/api/trips/${tripId}/bookings`],
     enabled: !!tripId,
+  });
+  
+  // Fetch all trips for trip selector
+  const { data: allTrips = [] } = useQuery<any[]>({
+    queryKey: ['/api/trips'],
+    enabled: !!user,
+  });
+  
+  // Fetch all journeys for journey selector
+  const { data: allJourneys = [] } = useQuery<any[]>({
+    queryKey: ['/api/journeys'],
+    enabled: !!user,
   });
 
   // Fetch city weather and info
@@ -218,9 +240,47 @@ export default function TripDetail() {
     return () => clearInterval(interval);
   }, [cityInfo?.timezone]);
 
+  // Smart matching logic: Find best matching trip/journey based on date and location
+  useEffect(() => {
+    if (!activityDate) {
+      setSelectedTripIdForBooking(tripId);
+      return;
+    }
+    
+    const bookingDate = new Date(activityDate);
+    
+    // Check if current trip matches
+    if (trip?.startDate && trip?.endDate) {
+      const tripStart = new Date(trip.startDate);
+      const tripEnd = new Date(trip.endDate);
+      
+      if (bookingDate >= tripStart && bookingDate <= tripEnd) {
+        setSelectedTripIdForBooking(tripId);
+        return;
+      }
+    }
+    
+    // Find matching trips from other trips
+    const matchingTrip = allTrips.find((t: any) => {
+      if (!t.startDate || !t.endDate) return false;
+      const tStart = new Date(t.startDate);
+      const tEnd = new Date(t.endDate);
+      return bookingDate >= tStart && bookingDate <= tEnd;
+    });
+    
+    if (matchingTrip) {
+      setSelectedTripIdForBooking(matchingTrip.id);
+    } else {
+      // Default to current trip
+      setSelectedTripIdForBooking(tripId);
+    }
+  }, [activityDate, trip, allTrips, tripId]);
+
   const addActivityMutation = useMutation({
     mutationFn: async (activity: any) => {
-      return apiRequest("POST", `/api/trips/${tripId}/activities`, activity);
+      // Use the selected trip ID instead of current trip ID
+      const targetTripId = selectedTripIdForBooking || tripId;
+      return apiRequest("POST", `/api/trips/${targetTripId}/activities`, activity);
     },
     onSuccess: () => {
       toast({
@@ -229,6 +289,7 @@ export default function TripDetail() {
       });
       queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/bookings`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
       setShowActivityDialog(false);
       resetActivityForm();
     },
@@ -618,6 +679,38 @@ export default function TripDetail() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Trip/Journey Selector */}
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                    Add to Trip
+                  </label>
+                  <Select 
+                    value={selectedTripIdForBooking?.toString() || tripId?.toString() || ""} 
+                    onValueChange={(value) => setSelectedTripIdForBooking(parseInt(value))}
+                  >
+                    <SelectTrigger data-testid="select-trip">
+                      <SelectValue placeholder="Select a trip" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={tripId?.toString() || ""}>
+                        {trip?.cityName || trip?.name} (Current)
+                      </SelectItem>
+                      {allTrips
+                        .filter((t: any) => t.id !== tripId)
+                        .map((t: any) => (
+                          <SelectItem key={t.id} value={t.id.toString()}>
+                            {t.cityName || t.name} ({t.startDate ? new Date(t.startDate).toLocaleDateString() : 'No date'})
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedTripIdForBooking !== tripId && (
+                    <p className="text-xs text-sky-600 dark:text-sky-400 mt-1">
+                      ✓ This booking will be added to a different trip based on the date
+                    </p>
+                  )}
                 </div>
 
                 {/* Type-Specific Forms */}

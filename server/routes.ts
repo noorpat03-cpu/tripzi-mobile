@@ -1923,6 +1923,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Move booking to a different trip or decouple from journey
+  app.patch("/api/travel-bookings/:id/trip", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { tripId } = req.body;
+      
+      // tripId can be a number (move to trip) or null (decouple)
+      const booking = await storage.updateTravelBooking(id, { tripId });
+      
+      if (!booking) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      
+      res.json(booking);
+    } catch (error) {
+      console.error("Error moving travel booking:", error);
+      res.status(500).json({ message: "Failed to move travel booking" });
+    }
+  });
+
   // Migrate anonymous data to authenticated user
   app.post("/api/user/migrate-anonymous", optionalFirebaseAuth, async (req, res) => {
     try {
