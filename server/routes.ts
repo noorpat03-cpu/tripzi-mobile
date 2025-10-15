@@ -1753,10 +1753,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Trips API routes
-  app.get("/api/trips", async (req, res) => {
+  // Trips API routes  
+  app.get("/api/trips", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const trips = await storage.getTripsByUser(userId);
       res.json(trips);
     } catch (error) {
@@ -3611,9 +3611,9 @@ The Tripzi Team
   });
 
   // Trip management routes
-  app.get("/api/trips", async (req, res) => {
+  app.get("/api/trips", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const trips = await storage.getTripsByUser(userId);
       res.json(trips);
     } catch (error) {
@@ -3638,9 +3638,9 @@ The Tripzi Team
     }
   });
 
-  app.post("/api/trips", async (req, res) => {
+  app.post("/api/trips", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const trip = await storage.createTrip({ ...req.body, userId });
       res.json(trip);
     } catch (error) {
