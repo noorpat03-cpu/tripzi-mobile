@@ -90,9 +90,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     refetchInterval: 60000, // Refresh every minute
   });
 
-  // If booking was deleted (404) or doesn't exist, don't render anything
-  if (error || !booking) return null;
-
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
       return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, { confirmationNumber });
@@ -181,6 +178,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       setSearchResults(sortedFlights);
     },
   });
+
+  // If booking was deleted (404) or doesn't exist, don't render anything
+  if (error || !booking) return null;
 
   // Map common airport codes to city names for auto-fill
   const airportToCityMap: { [key: string]: string } = {
