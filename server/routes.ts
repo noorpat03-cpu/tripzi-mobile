@@ -5029,6 +5029,48 @@ The Tripzi Team
     }
   });
 
+  // Initialize Flight Tracking for Journey
+  app.post("/api/flights/tracking/initialize-journey", async (req, res) => {
+    try {
+      const { journeyId } = req.body;
+
+      if (!journeyId) {
+        return res.status(400).json({ error: "Missing journeyId" });
+      }
+
+      const { initializeJourneyFlightTracking } = await import('./initialize-flight-tracking');
+      const results = await initializeJourneyFlightTracking(journeyId);
+
+      res.json({
+        success: true,
+        message: `Initialized tracking for ${results.length} flights`,
+        trackingRecords: results
+      });
+    } catch (error: any) {
+      console.error("Flight tracking initialization error:", error);
+      res.status(500).json({ error: error.message || "Failed to initialize flight tracking" });
+    }
+  });
+
+  // Get Flight Tracking Status
+  app.get("/api/flights/tracking/status", async (req, res) => {
+    try {
+      const trackingRecords = await db.query.flightTracking.findMany({
+        orderBy: (flightTracking, { desc }) => [desc(flightTracking.scheduledDepartureUtc)]
+      });
+
+      res.json({
+        success: true,
+        total: trackingRecords.length,
+        active: trackingRecords.filter(t => t.trackingEnabled).length,
+        tracking: trackingRecords
+      });
+    } catch (error) {
+      console.error("Flight tracking status error:", error);
+      res.status(500).json({ error: "Failed to fetch flight tracking status" });
+    }
+  });
+
   // Amadeus flight search with real pricing and affiliate links
   app.post("/api/flights/search", async (req, res) => {
     try {

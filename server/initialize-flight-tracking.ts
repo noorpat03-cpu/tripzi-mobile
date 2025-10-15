@@ -1,0 +1,172 @@
+import { db } from './db';
+import { trips, travelBookings, flightTracking } from '@shared/schema';
+import { eq, and, isNull, inArray } from 'drizzle-orm';
+import { FlightTrackingService } from './flight-tracking-service';
+
+/**
+ * Initialize flight tracking for bookings with nested time structure
+ * Handles flights with departure.time/arrival.time instead of full timestamps
+ */
+export async function initializeFlightTrackingForBooking(bookingId: number): Promise<any> {
+  try {
+    // Get the booking
+    const booking = await db.query.travelBookings.findFirst({
+      where: eq(travelBookings.id, bookingId)
+    });
+
+    if (!booking || booking.type !== 'flight') {
+      console.error(`❌ Booking ${bookingId} is not a flight booking`);
+      return null;
+    }
+
+    // Check if already tracking
+    const existing = await db.query.flightTracking.findFirst({
+      where: eq(flightTracking.bookingId, bookingId)
+    });
+
+    if (existing) {
+      console.log(`ℹ️ Flight ${bookingId} already being tracked`);
+      return existing;
+    }
+
+    const details = booking.details as any;
+    
+    // Handle nested time structure (departure.time, arrival.time)
+    if (!details?.flightNumber) {
+      console.error(`❌ Flight booking ${bookingId} missing flight number`);
+      return null;
+    }
+
+    // Get trip to construct full timestamps
+    const trip = booking.tripId ? await db.query.trips.findFirst({
+      where: eq(trips.id, booking.tripId)
+    }) : null;
+
+    if (!trip) {
+      console.error(`❌ Flight booking ${bookingId} has no associated trip`);
+      return null;
+    }
+
+    // Parse departure and arrival times
+    const departureAirport = details.departure?.airport || details.from || '';
+    const arrivalAirport = details.arrival?.airport || details.to || '';
+    const departureTimeStr = details.departure?.time || '';
+    const arrivalTimeStr = details.arrival?.time || '';
+
+    if (!departureTimeStr || !arrivalTimeStr) {
+      console.error(`❌ Flight booking ${bookingId} missing departure/arrival times`);
+      return null;
+    }
+
+    // Construct full timestamps using trip dates
+    const tripStartDate = new Date(trip.startDate);
+    const scheduledDepartureUtc = parseTimeWithDate(departureTimeStr, tripStartDate);
+    
+    // Arrival might be next day
+    let scheduledArrivalUtc = parseTimeWithDate(arrivalTimeStr, tripStartDate);
+    if (scheduledArrivalUtc < scheduledDepartureUtc) {
+      // Arrival is next day
+      scheduledArrivalUtc = new Date(scheduledArrivalUtc.getTime() + 24 * 60 * 60 * 1000);
+    }
+
+    const service = new FlightTrackingService();
+    const shouldTrack = await service.shouldTrackFlight(scheduledDepartureUtc);
+    const nextCheckAt = service.calculateNextCheckTime(scheduledDepartureUtc);
+
+    const [trackingRecord] = await db.insert(flightTracking).values({
+      bookingId,
+      userId: booking.userId,
+      tripId: booking.tripId,
+      airline: details.airline || 'Unknown',
+      flightNumber: details.flightNumber.replace(/\s+/g, ''), // Remove spaces: "TK 290" -> "TK290"
+      departureAirport,
+      arrivalAirport,
+      scheduledDepartureUtc,
+      scheduledArrivalUtc,
+      departureTimezone: null,
+      arrivalTimezone: null,
+      flightStatus: 'scheduled',
+      trackingEnabled: shouldTrack,
+      nextCheckAt,
+      checkCount: 0,
+      dataSourceHistory: [],
+      lastApiPayload: {}
+    }).returning();
+
+    console.log(`✅ Initialized tracking: ${details.flightNumber} (${departureAirport}→${arrivalAirport}) on ${scheduledDepartureUtc.toISOString()}`);
+    
+    return trackingRecord;
+  } catch (error: any) {
+    console.error(`❌ Error initializing flight tracking for booking ${bookingId}:`, error.message);
+    return null;
+  }
+}
+
+function parseTimeWithDate(timeStr: string, baseDate: Date): Date {
+  // Parse time like "1:25 PM" or "11:10 AM"
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  
+  if (!match) {
+    throw new Error(`Invalid time format: ${timeStr}`);
+  }
+
+  let hours = parseInt(match[1]);
+  const minutes = parseInt(match[2]);
+  const period = match[3].toUpperCase();
+
+  // Convert to 24-hour format
+  if (period === 'PM' && hours !== 12) {
+    hours += 12;
+  } else if (period === 'AM' && hours === 12) {
+    hours = 0;
+  }
+
+  const result = new Date(baseDate);
+  result.setUTCHours(hours, minutes, 0, 0);
+  
+  return result;
+}
+
+/**
+ * Initialize tracking for all flights in a journey
+ */
+export async function initializeJourneyFlightTracking(journeyId: number): Promise<any[]> {
+  console.log(`\n🛫 Initializing flight tracking for journey ${journeyId}...\n`);
+
+  // Get all trips in the journey
+  const journeyTrips = await db.query.trips.findMany({
+    where: eq(trips.journeyId, journeyId)
+  });
+
+  console.log(`Found ${journeyTrips.length} trips in journey ${journeyId}`);
+
+  // Get all flight bookings for these trips
+  const tripIds = journeyTrips.map(t => t.id);
+  
+  if (tripIds.length === 0) {
+    console.log('No trips found in journey');
+    return [];
+  }
+  
+  const relevantBookings = await db.query.travelBookings.findMany({
+    where: and(
+      eq(travelBookings.type, 'flight'),
+      inArray(travelBookings.tripId, tripIds)
+    )
+  });
+
+  console.log(`Found ${relevantBookings.length} flight bookings to track\n`);
+
+  const results = [];
+  
+  for (const booking of relevantBookings) {
+    const result = await initializeFlightTrackingForBooking(booking.id);
+    if (result) {
+      results.push(result);
+    }
+  }
+
+  console.log(`\n✅ Initialized tracking for ${results.length}/${relevantBookings.length} flights\n`);
+  
+  return results;
+}
