@@ -38,7 +38,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
-import { format, parseISO, differenceInMinutes } from "date-fns";
+import { format, parseISO, differenceInMinutes, addDays } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -79,6 +79,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   const { data: booking } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
+  });
+
+  // Query flight tracking status
+  const { data: trackingData } = useQuery<any>({
+    queryKey: ['/api/flights/tracking/status'],
+    refetchInterval: 60000, // Refresh every minute
   });
 
   const updateConfirmationMutation = useMutation({
@@ -236,14 +242,33 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   
   const gradientClass = airlineColors[airline] || airlineColors['default'];
   
+  // Check if this flight is being actively tracked
+  const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
+  const isActivelyTracked = flightTracking?.trackingEnabled === true;
+  
   // Calculate duration if we have both times
   const calculateDuration = () => {
     if (!departureTime || !arrivalTime || !booking.startDate) return null;
     
     try {
       const depDateTime = parseISO(`${booking.startDate}T${convertTo24Hour(departureTime)}`);
-      const arrDateTime = parseISO(`${booking.endDate || booking.startDate}T${convertTo24Hour(arrivalTime)}`);
+      
+      // Use endDate if available, otherwise use startDate
+      let arrivalDate = booking.endDate || booking.startDate;
+      let arrDateTime = parseISO(`${arrivalDate}T${convertTo24Hour(arrivalTime)}`);
+      
+      // If arrival is before departure on the same day, it must be the next day
+      if (!booking.endDate && arrDateTime <= depDateTime) {
+        arrDateTime = addDays(arrDateTime, 1);
+      }
+      
       const minutes = differenceInMinutes(arrDateTime, depDateTime);
+      
+      // Handle negative durations (shouldn't happen but safety check)
+      if (minutes < 0) {
+        return null;
+      }
+      
       const hours = Math.floor(minutes / 60);
       const mins = minutes % 60;
       return `${hours}h ${mins}m`;
@@ -363,6 +388,13 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
           {/* Status Badge and Actions */}
           <div className="flex items-center gap-2">
+            {isActivelyTracked && (
+              <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
+                <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
+                <div className="h-2 w-2 bg-white rounded-full mr-1" />
+                Live Tracking
+              </Badge>
+            )}
             <Badge className={statusColors[booking.status as keyof typeof statusColors] || statusColors.scheduled}>
               {booking.status === 'confirmed' ? 'Scheduled' : booking.status}
             </Badge>
