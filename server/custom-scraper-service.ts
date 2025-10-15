@@ -255,6 +255,7 @@ export class CustomScraperService {
           // Extract stop count - look for text like "Nonstop", "1 stop", "2 stops"
           const stopText = $element.find('div.Ir0Voe').find('div.BbR8Ec').find('span').first().text().trim();
           const stops = this.parseStops(stopText);
+          if (index < 3) console.log(`[Custom Scraper] Flight ${index} stopText: "${stopText}" → stops: ${stops}`);
           
           const flight = {
             price: this.parsePrice(priceText),

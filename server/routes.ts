@@ -5260,27 +5260,41 @@ The Tripzi Team
   // Test custom scraper endpoint
   app.get('/api/flights/test-custom-scraper', async (req, res) => {
     try {
-      console.log('[Custom Scraper Test] Testing custom scraper...');
+      // Allow custom params via query string (origin, destination, date)
+      const origin = (req.query.origin as string) || 'JFK';
+      const destination = (req.query.destination as string) || 'LAX';
+      const date = (req.query.date as string) || '2025-11-20';
+      const adults = parseInt(req.query.adults as string) || 1;
+      
+      console.log(`[Custom Scraper Test] Testing ${origin} → ${destination} on ${date}...`);
       
       const { getCustomScraper } = await import('./custom-scraper-service');
       const { FlightDataTransformer } = await import('./flight-data-transformer');
       
       const scraper = getCustomScraper();
       
-      // Test JFK → LAX
+      // Test with provided params
       const scrapedFlights = await scraper.scrapeGoogleFlights({
-        origin: 'JFK',
-        destination: 'LAX',
-        departureDate: '2025-11-20',
-        adults: 1
+        origin,
+        destination,
+        departureDate: date,
+        adults
       });
       
       // Transform to Amadeus format
-      const searchYear = FlightDataTransformer.extractSearchYear('2025-11-20');
+      const searchYear = FlightDataTransformer.extractSearchYear(date);
       const transformedFlights = FlightDataTransformer.transformToAmadeusFormat(
         scrapedFlights,
         searchYear
       );
+      
+      // Group flights by stop count for validation
+      const flightsByStops = transformedFlights.reduce((acc: any, flight: any) => {
+        const stops = flight.itineraries[0]?.segments[0]?.numberOfStops || 0;
+        if (!acc[stops]) acc[stops] = [];
+        acc[stops].push(flight);
+        return acc;
+      }, {});
       
       res.json({
         success: true,
@@ -5290,11 +5304,16 @@ The Tripzi Team
           description: 'Zero-cost multi-domain scraper with Rachel integration'
         },
         testResults: {
-          route: 'JFK → LAX',
-          date: '2025-11-20',
+          route: `${origin} → ${destination}`,
+          date,
           scrapedFlights: scrapedFlights.length,
           transformedFlights: transformedFlights.length,
-          sampleFlight: transformedFlights[0] || null
+          sampleFlight: transformedFlights[0] || null,
+          stopDistribution: Object.keys(flightsByStops).reduce((acc: any, stops: string) => {
+            acc[`${stops}_stops`] = flightsByStops[stops].length;
+            return acc;
+          }, {}),
+          multiStopSample: flightsByStops[1]?.[0] || flightsByStops[2]?.[0] || null
         }
       });
     } catch (error: any) {
