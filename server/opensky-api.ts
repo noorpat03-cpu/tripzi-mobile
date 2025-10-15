@@ -189,7 +189,7 @@ export class OpenSkyAPI {
 
   async searchFlightsByAirlineAndNumber(airline: string, flightNumber: string): Promise<OpenSkyFlightPosition[]> {
     try {
-      const callsign = `${airline.toUpperCase()}${flightNumber}`.trim();
+      const callsign = flightNumber.toUpperCase().replace(/\s+/g, '');
       console.log(`✈️ OpenSky API: Searching for flight ${airline} ${flightNumber} (callsign: ${callsign})`);
 
       const authHeaders = await this.getAuthHeaders();
