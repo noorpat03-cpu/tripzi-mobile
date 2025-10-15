@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ApiUsageTracker } from './api-usage-tracker';
 
 interface AmadeusFlightSearchParams {
   originLocationCode: string;
@@ -78,6 +79,15 @@ export class AmadeusService {
 
   async searchFlights(params: AmadeusFlightSearchParams): Promise<AmadeusFlightOffer[]> {
     try {
+      // Check API usage before making the call
+      const tracker = new ApiUsageTracker('amadeus');
+      const usageCheck = await tracker.checkUsageBeforeCall();
+      
+      if (!usageCheck.allowed) {
+        console.error('[Amadeus Search] ❌ API limit reached:', usageCheck.message);
+        throw new Error(usageCheck.message || 'Amadeus API limit exceeded');
+      }
+
       const token = await this.getAccessToken();
       
       const queryParams: any = {
@@ -106,6 +116,12 @@ export class AmadeusService {
           timeout: 15000
         }
       );
+
+      // Track successful API call
+      const usageResult = await tracker.incrementUsage();
+      if (usageResult.warning) {
+        console.warn(`[Amadeus Search] ${usageResult.warning}`);
+      }
 
       console.log(`[Amadeus Search] ✓ Found ${response.data.data?.length || 0} flights`);
       
