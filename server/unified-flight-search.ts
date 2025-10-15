@@ -1,5 +1,7 @@
 import { AmadeusService } from './amadeus-service';
 import { OxylabsService } from './oxylabs-service';
+import { getCustomScraper } from './custom-scraper-service';
+import { FlightDataTransformer } from './flight-data-transformer';
 
 interface FlightSearchParams {
   originLocationCode: string;
@@ -21,6 +23,7 @@ interface FlightSearchResult {
 export class UnifiedFlightSearch {
   private amadeusService: AmadeusService;
   private oxylabsService: OxylabsService;
+  private customScraper = getCustomScraper();
   private cache: Map<string, { flights: any[]; timestamp: number }> = new Map();
   private readonly CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
 

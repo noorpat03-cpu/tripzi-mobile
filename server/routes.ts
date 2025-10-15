@@ -5257,6 +5257,55 @@ The Tripzi Team
     }
   });
 
+  // Test custom scraper endpoint
+  app.get('/api/flights/test-custom-scraper', async (req, res) => {
+    try {
+      console.log('[Custom Scraper Test] Testing custom scraper...');
+      
+      const { getCustomScraper } = await import('./custom-scraper-service');
+      const { FlightDataTransformer } = await import('./flight-data-transformer');
+      
+      const scraper = getCustomScraper();
+      
+      // Test JFK → LAX
+      const scrapedFlights = await scraper.scrapeGoogleFlights({
+        origin: 'JFK',
+        destination: 'LAX',
+        departureDate: '2025-11-20',
+        adults: 1
+      });
+      
+      // Transform to Amadeus format
+      const searchYear = FlightDataTransformer.extractSearchYear('2025-11-20');
+      const transformedFlights = FlightDataTransformer.transformToAmadeusFormat(
+        scrapedFlights,
+        searchYear
+      );
+      
+      res.json({
+        success: true,
+        scraper: {
+          name: 'Custom Puppeteer Scraper',
+          status: 'working',
+          description: 'Zero-cost multi-domain scraper with Rachel integration'
+        },
+        testResults: {
+          route: 'JFK → LAX',
+          date: '2025-11-20',
+          scrapedFlights: scrapedFlights.length,
+          transformedFlights: transformedFlights.length,
+          sampleFlight: transformedFlights[0] || null
+        }
+      });
+    } catch (error: any) {
+      console.error('[Custom Scraper Test] Failed:', error.message);
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  });
+
   // Test flight search services (Amadeus + Oxylabs)
   app.get("/api/flights/test-services", async (req, res) => {
     try {
