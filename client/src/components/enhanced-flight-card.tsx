@@ -79,8 +79,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     aircraft: "",
   });
 
-  const { data: booking } = useQuery<any>({
+  const { data: booking, error } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
+    retry: false, // Don't retry on 404
   });
 
   // Query flight tracking status
@@ -88,6 +89,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     queryKey: ['/api/flights/tracking/status'],
     refetchInterval: 60000, // Refresh every minute
   });
+
+  // If booking was deleted (404) or doesn't exist, don't render anything
+  if (error || !booking) return null;
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
@@ -224,8 +228,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     setShowFlightSearchDialog(false);
     setSearchResults([]);
   };
-
-  if (!booking) return null;
 
   const details = booking.details || {};
   const isGeneratedConfirmation = booking.confirmationNumber?.startsWith('CONF');

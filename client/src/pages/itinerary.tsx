@@ -109,6 +109,7 @@ function updateSEOMetadata(isTripsPage: boolean) {
 
 // Simple booking form component
 function AddBookingForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void; isLoading: boolean }) {
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     type: 'flight' as const,
     title: '',
@@ -125,7 +126,7 @@ function AddBookingForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void
     e.preventDefault();
     onSubmit({
       ...formData,
-      userId: 'anonymous',
+      userId: user?.uid || 'anonymous',
       status: 'confirmed',
       details: {}
     });
