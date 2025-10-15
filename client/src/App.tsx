@@ -55,8 +55,8 @@ function Router() {
           
           if (response.ok) {
             const data = await response.json();
-            if (data.bookingsMigrated > 0 || data.tripsMigrated > 0) {
-              console.log(`✅ Migrated ${data.bookingsMigrated} bookings and ${data.tripsMigrated} trips`);
+            if (data.bookingsMigrated > 0 || data.tripsMigrated > 0 || data.journeysMigrated > 0) {
+              console.log(`✅ Migrated ${data.bookingsMigrated} bookings, ${data.tripsMigrated} trips, and ${data.journeysMigrated} journeys`);
               // Refresh the page to show migrated data
               queryClient.invalidateQueries();
             }

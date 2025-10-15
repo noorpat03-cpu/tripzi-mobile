@@ -1932,7 +1932,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { db } = await import("./db");
-      const { travelBookings, trips } = await import("../shared/schema");
+      const { travelBookings, trips, tripJourneys } = await import("../shared/schema");
       const { eq } = await import("drizzle-orm");
 
       // Migrate travel bookings
@@ -1949,12 +1949,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(trips.userId, 'anonymous'))
         .returning();
 
-      console.log(`✅ Migrated ${bookingsResult.length} bookings and ${tripsResult.length} trips to user ${userId}`);
+      // Migrate journeys
+      const journeysResult = await db
+        .update(tripJourneys)
+        .set({ userId, updatedAt: new Date() })
+        .where(eq(tripJourneys.userId, 'anonymous'))
+        .returning();
+
+      console.log(`✅ Migrated ${bookingsResult.length} bookings, ${tripsResult.length} trips, and ${journeysResult.length} journeys to user ${userId}`);
 
       res.json({
         success: true,
         bookingsMigrated: bookingsResult.length,
         tripsMigrated: tripsResult.length,
+        journeysMigrated: journeysResult.length,
       });
     } catch (error) {
       console.error("Error migrating anonymous data:", error);
