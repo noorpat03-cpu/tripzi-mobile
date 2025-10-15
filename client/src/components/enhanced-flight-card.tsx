@@ -401,9 +401,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           </div>
 
           {/* Status Badge and Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             {isActivelyTracked && (
-              <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
+              <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative hidden sm:flex">
                 <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
                 <div className="h-2 w-2 bg-white rounded-full mr-1" />
                 Live Tracking
@@ -434,7 +434,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 });
                 setShowEditDialog(true);
               }}
-              className="h-8 px-2"
+              className="h-8 px-1 sm:px-2"
               data-testid={`button-edit-flight-${bookingId}`}
             >
               <Pencil className="h-4 w-4" />
@@ -443,7 +443,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               variant="ghost"
               size="sm"
               onClick={() => setShowDeleteDialog(true)}
-              className="h-8 px-2 text-red-600 hover:text-red-700"
+              className="h-8 px-1 sm:px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
               data-testid={`button-delete-flight-${bookingId}`}
             >
               <Trash2 className="h-4 w-4" />

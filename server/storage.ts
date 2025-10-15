@@ -1050,6 +1050,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteTravelBooking(id: number): Promise<boolean> {
+    // First, delete any associated flight tracking records
+    const { flightTracking } = await import("@shared/schema");
+    await db.delete(flightTracking).where(eq(flightTracking.bookingId, id));
+    
+    // Then delete the booking
     const result = await db.delete(travelBookings).where(eq(travelBookings.id, id));
     return (result.rowCount ?? 0) > 0;
   }
