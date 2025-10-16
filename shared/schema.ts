@@ -127,6 +127,7 @@ export const userPreferences = pgTable("user_preferences", {
   
   // Passport/Nationality for visa requirements
   passportCountry: text("passport_country"), // ISO country name (e.g., "United States", "United Kingdom", "India")
+  passportExpiryDate: text("passport_expiry_date"), // ISO date string (YYYY-MM-DD) for passport expiry tracking
   
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
