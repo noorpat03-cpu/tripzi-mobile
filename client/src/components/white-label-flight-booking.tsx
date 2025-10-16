@@ -249,7 +249,7 @@ export function WhiteLabelFlightBooking() {
 
   const formatTime = (dateTimeString: string) => {
     // Parse ISO datetime string and format as time
-    // Input: "2025-12-23T06:15:00.000Z" or "6:15 AM"
+    // Input: "2025-12-23T06:15:00.000Z" or "2025-12-23T06:15:00" or "6:15 AM"
     // Output: "6:15 AM"
     
     try {
@@ -258,16 +258,20 @@ export function WhiteLabelFlightBooking() {
         return dateTimeString;
       }
       
-      // Parse ISO datetime
-      const date = new Date(dateTimeString);
+      // Parse time directly from ISO string to avoid timezone conversion
+      // Match HH:MM from ISO datetime (e.g., "2025-12-23T06:15:00")
+      const timeMatch = dateTimeString.match(/T(\d{2}):(\d{2})/);
+      if (timeMatch) {
+        const hours = parseInt(timeMatch[1]);
+        const minutes = parseInt(timeMatch[2]);
+        const period = hours >= 12 ? 'PM' : 'AM';
+        const displayHours = hours % 12 || 12;
+        
+        return `${displayHours}:${String(minutes).padStart(2, '0')} ${period}`;
+      }
       
-      // Format as time with AM/PM
-      const hours = date.getUTCHours();
-      const minutes = date.getUTCMinutes();
-      const period = hours >= 12 ? 'PM' : 'AM';
-      const displayHours = hours % 12 || 12;
-      
-      return `${displayHours}:${String(minutes).padStart(2, '0')} ${period}`;
+      // Fallback: return the original string
+      return dateTimeString;
     } catch (error) {
       // Fallback: return the original string
       return dateTimeString;
