@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,6 +119,9 @@ export function ComprehensiveBookingPlatform() {
     title: "Made to Travel",
     subtitle: "Search hundreds of sites to find the best deals"
   });
+  
+  // Ref for return date input to auto-focus
+  const returnDateRef = useRef<HTMLInputElement>(null);
 
   // Get today's date in YYYY-MM-DD format for min date (using local timezone)
   const getTodayDate = () => {
@@ -754,6 +757,14 @@ export function ComprehensiveBookingPlatform() {
                                 ? newDate 
                                 : flightSearch.returnDate
                             });
+                            
+                            // Auto-focus return date for round-trip
+                            if (flightSearch.tripType === 'return' && newDate) {
+                              setTimeout(() => {
+                                returnDateRef.current?.focus();
+                                returnDateRef.current?.showPicker?.();
+                              }, 100);
+                            }
                           }}
                           min={minDate}
                           className="h-12"
@@ -765,6 +776,7 @@ export function ComprehensiveBookingPlatform() {
                         <div>
                           <Label className="text-sm font-medium mb-2">Return</Label>
                           <Input
+                            ref={returnDateRef}
                             type="date"
                             value={flightSearch.returnDate}
                             onChange={(e) => setFlightSearch({ ...flightSearch, returnDate: e.target.value })}
