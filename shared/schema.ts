@@ -572,6 +572,30 @@ export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
 export type RestaurantSnapshot = typeof restaurantSnapshots.$inferSelect;
 export type RestaurantCuration = typeof restaurantCurations.$inferSelect;
 
+// Visa Requirements Cache Table
+export const visaRequirements = pgTable("visa_requirements", {
+  id: serial("id").primaryKey(),
+  passportCountry: varchar("passport_country", { length: 100 }).notNull(),
+  destinationCountry: varchar("destination_country", { length: 100 }).notNull(),
+  visaRequired: text("visa_required").notNull(), // "not_required", "visa_required", "eta_required", "visa_on_arrival", etc.
+  allowedStay: text("allowed_stay"), // "90 days", "30 days", etc.
+  visaFreeStay: text("visa_free_stay"), // Additional info about visa-free duration
+  requirements: text("requirements"), // Additional requirements text
+  processingTime: text("processing_time"), // "1-5 days", "instant", etc.
+  eVisaUrl: text("e_visa_url"), // Official eVisa application URL
+  additionalInfo: text("additional_info"), // Any extra notes
+  color: varchar("color", { length: 50 }), // "green", "yellow", "red" for UI
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  unique("visa_passport_destination_unique").on(table.passportCountry, table.destinationCountry)
+]);
+
+export const insertVisaRequirementsSchema = createInsertSchema(visaRequirements);
+
+export type VisaRequirement = typeof visaRequirements.$inferSelect;
+export type InsertVisaRequirement = z.infer<typeof insertVisaRequirementsSchema>;
+
 // API Usage Tracking Table
 export const apiUsageTracking = pgTable("api_usage_tracking", {
   id: serial("id").primaryKey(),
