@@ -193,7 +193,22 @@ export class AirlineDataService {
     'Aeromexico': 'AM',
     'Copa Airlines': 'CM',
     'Avianca': 'AV',
-    'Air India': 'AI'
+    'Air India': 'AI',
+    // Middle East & Africa Airlines
+    'EgyptAir': 'MS',
+    'Egypt Air': 'MS',
+    'Nile Air': 'NP',
+    'Air Cairo': 'SM',
+    'Saudi Arabian Airlines': 'SV',
+    'Saudia': 'SV',
+    'Royal Jordanian': 'RJ',
+    'Kuwait Airways': 'KU',
+    'Gulf Air': 'GF',
+    'Oman Air': 'WY',
+    'Ethiopian Airlines': 'ET',
+    'Kenya Airways': 'KQ',
+    'South African Airways': 'SA',
+    'Royal Air Maroc': 'AT'
   };
 
   static getAirlineCode(airlineName: string): string {
