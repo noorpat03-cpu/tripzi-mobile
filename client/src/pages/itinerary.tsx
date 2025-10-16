@@ -1027,6 +1027,34 @@ export default function ItineraryPage() {
               {/* Upcoming Standalone Trips */}
               {upcomingTrips.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                  {/* Detect duplicate cities for merge suggestions */}
+                  {(() => {
+                    const cityCounts = upcomingTrips.reduce((acc: Record<string, number>, trip: any) => {
+                      const cityName = trip.cityName || trip.name;
+                      acc[cityName] = (acc[cityName] || 0) + 1;
+                      return acc;
+                    }, {});
+                    const hasDuplicates = Object.values(cityCounts).some(count => count > 1);
+                    
+                    if (hasDuplicates) {
+                      return (
+                        <div className="col-span-full mb-2">
+                          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex items-start gap-3">
+                            <GitMerge className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
+                                Multiple trips to the same city detected
+                              </p>
+                              <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                Use the merge button <GitMerge className="h-3 w-3 inline" /> on each card to combine trips into a journey for better organization
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
                   {upcomingTrips.map((trip: any) => {
                 const tripStart = new Date(trip.startDate);
                 const tripEnd = new Date(trip.endDate);
@@ -1112,11 +1140,12 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
-                    {/* Merge button - appears on hover */}
+                    {/* Merge button - always visible with tooltip */}
                     <Button
                       variant="outline"
                       size="icon"
-                      className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-white dark:bg-gray-800"
+                      className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
+                      title="Merge trip into journey"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1125,7 +1154,7 @@ export default function ItineraryPage() {
                       }}
                       data-testid={`button-merge-trip-${trip.id}`}
                     >
-                      <GitMerge className="h-4 w-4" />
+                      <GitMerge className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     </Button>
                     {/* Delete button - appears on hover */}
                     <Button
@@ -1236,11 +1265,12 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
-                    {/* Merge button for past trips */}
+                    {/* Merge button for past trips - always visible */}
                     <Button
                       variant="outline"
                       size="icon"
-                      className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-white dark:bg-gray-800"
+                      className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
+                      title="Merge trip into journey"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1249,7 +1279,7 @@ export default function ItineraryPage() {
                       }}
                       data-testid={`button-merge-past-trip-${trip.id}`}
                     >
-                      <GitMerge className="h-4 w-4" />
+                      <GitMerge className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     </Button>
                     <Button
                       variant="destructive"
