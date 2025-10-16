@@ -127,7 +127,11 @@ Testing Notes:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network (OAuth2 - 4,000 credits/day = 120k/month FREE), FlightAware AeroAPI (500 free/month backup)
-- **Visa Requirements**: Travel Buddy AI Visa API (120 free requests/month) for real-time visa checks, passport validity rules, and eVisa links
+- **Visa Requirements**: Travel Buddy AI Visa API (120 free requests/month) with local PostgreSQL caching:
+  - Database-first approach: checks local cache before calling external API
+  - Automatic weekly refresh via cron job (Sundays at 2 AM UTC)
+  - 7-day cache freshness with automatic updates
+  - Real-time visa checks, passport validity rules, and eVisa links
 - **Real-Time Flight Search**: Amadeus Self-Service API (2,000 free/month) + Custom Puppeteer Scraper (ZERO cost, unlimited) + Oxylabs Web Scraper API (5,000 free trial)
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API
