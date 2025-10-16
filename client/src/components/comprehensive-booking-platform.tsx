@@ -123,6 +123,7 @@ export function ComprehensiveBookingPlatform() {
   const [activeTab, setActiveTab] = useState<string>("flights");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<BookingResult[]>([]);
+  const [sortBy, setSortBy] = useState<string>("recommended");
   const [heroMessage, setHeroMessage] = useState({
     title: "Made to Travel",
     subtitle: "Search hundreds of sites to find the best deals"
@@ -295,6 +296,93 @@ export function ComprehensiveBookingPlatform() {
         }
       };
     });
+  };
+
+  // Sorting function for flight results
+  const sortResults = (resultsToSort: BookingResult[], sortOption: string): BookingResult[] => {
+    const sorted = [...resultsToSort];
+    
+    switch (sortOption) {
+      case 'price-low':
+        return sorted.sort((a, b) => {
+          const priceA = a.sortMetadata?.lowestPrice || 0;
+          const priceB = b.sortMetadata?.lowestPrice || 0;
+          return priceA - priceB;
+        });
+      
+      case 'price-high':
+        return sorted.sort((a, b) => {
+          const priceA = a.sortMetadata?.lowestPrice || 0;
+          const priceB = b.sortMetadata?.lowestPrice || 0;
+          return priceB - priceA;
+        });
+      
+      case 'departure-earliest':
+        return sorted.sort((a, b) => {
+          const timeA = a.sortMetadata?.departureTimeValue || 0;
+          const timeB = b.sortMetadata?.departureTimeValue || 0;
+          return timeA - timeB;
+        });
+      
+      case 'departure-latest':
+        return sorted.sort((a, b) => {
+          const timeA = a.sortMetadata?.departureTimeValue || 0;
+          const timeB = b.sortMetadata?.departureTimeValue || 0;
+          return timeB - timeA;
+        });
+      
+      case 'arrival-earliest':
+        return sorted.sort((a, b) => {
+          const timeA = a.sortMetadata?.arrivalTimeValue || 0;
+          const timeB = b.sortMetadata?.arrivalTimeValue || 0;
+          return timeA - timeB;
+        });
+      
+      case 'arrival-latest':
+        return sorted.sort((a, b) => {
+          const timeA = a.sortMetadata?.arrivalTimeValue || 0;
+          const timeB = b.sortMetadata?.arrivalTimeValue || 0;
+          return timeB - timeA;
+        });
+      
+      case 'duration-shortest':
+        return sorted.sort((a, b) => {
+          const durA = a.sortMetadata?.durationMinutes || 0;
+          const durB = b.sortMetadata?.durationMinutes || 0;
+          return durA - durB;
+        });
+      
+      case 'duration-longest':
+        return sorted.sort((a, b) => {
+          const durA = a.sortMetadata?.durationMinutes || 0;
+          const durB = b.sortMetadata?.durationMinutes || 0;
+          return durB - durA;
+        });
+      
+      case 'stops-fewest':
+        return sorted.sort((a, b) => {
+          const stopsA = a.sortMetadata?.stops || 0;
+          const stopsB = b.sortMetadata?.stops || 0;
+          // If stops are equal, sort by price
+          if (stopsA === stopsB) {
+            return (a.sortMetadata?.lowestPrice || 0) - (b.sortMetadata?.lowestPrice || 0);
+          }
+          return stopsA - stopsB;
+        });
+      
+      case 'recommended':
+      default:
+        // Recommended: Sort by a combination of factors (price + stops + duration)
+        return sorted.sort((a, b) => {
+          const scoreA = (a.sortMetadata?.stops || 0) * 100 + 
+                        (a.sortMetadata?.durationMinutes || 0) / 10 + 
+                        (a.sortMetadata?.lowestPrice || 0) / 10;
+          const scoreB = (b.sortMetadata?.stops || 0) * 100 + 
+                        (b.sortMetadata?.durationMinutes || 0) / 10 + 
+                        (b.sortMetadata?.lowestPrice || 0) / 10;
+          return scoreA - scoreB;
+        });
+    }
   };
 
   const handleFlightSearch = async () => {
@@ -1366,17 +1454,42 @@ export function ComprehensiveBookingPlatform() {
       {/* Results Section with Price Comparison */}
       {results.length > 0 && !searching && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <h2 className="text-2xl font-bold">
               {results.length} result{results.length !== 1 ? 's' : ''} found
             </h2>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Info className="h-4 w-4" />
-              <span>Prices include all taxes and fees</span>
+            
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full sm:w-auto">
+              {/* Sort Dropdown */}
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">Sort by</span>
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-full sm:w-[240px] border-2 hover:border-blue-500 transition-colors" data-testid="select-sort">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="recommended" data-testid="option-sort-recommended">Recommended</SelectItem>
+                    <SelectItem value="price-low" data-testid="option-sort-price-low">Price (lowest to highest)</SelectItem>
+                    <SelectItem value="price-high" data-testid="option-sort-price-high">Price (highest to lowest)</SelectItem>
+                    <SelectItem value="departure-earliest" data-testid="option-sort-departure-earliest">Departure (earliest)</SelectItem>
+                    <SelectItem value="departure-latest" data-testid="option-sort-departure-latest">Departure (latest)</SelectItem>
+                    <SelectItem value="arrival-earliest" data-testid="option-sort-arrival-earliest">Arrival (earliest)</SelectItem>
+                    <SelectItem value="arrival-latest" data-testid="option-sort-arrival-latest">Arrival (latest)</SelectItem>
+                    <SelectItem value="duration-shortest" data-testid="option-sort-duration-shortest">Duration (shortest)</SelectItem>
+                    <SelectItem value="duration-longest" data-testid="option-sort-duration-longest">Duration (longest)</SelectItem>
+                    <SelectItem value="stops-fewest" data-testid="option-sort-stops-fewest">Stops (fewest)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
+                <Info className="h-4 w-4" />
+                <span className="whitespace-nowrap">Prices include all taxes and fees</span>
+              </div>
             </div>
           </div>
 
-          {results.map((result) => (
+          {sortResults(results, sortBy).map((result) => (
             <Card key={result.id} className="overflow-hidden hover:shadow-lg transition-shadow">
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row gap-6">
