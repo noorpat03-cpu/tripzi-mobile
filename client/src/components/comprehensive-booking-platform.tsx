@@ -245,7 +245,7 @@ export function ComprehensiveBookingPlatform() {
             arrivalTime: new Date(flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
             duration: `${hours}h ${mins}m`,
             aircraft: flight.aircraft || 'Modern aircraft',
-            hasRealPricing: !!amadeusPrice
+            hasRealPricing: !!basePrice
           }
         };
       });
