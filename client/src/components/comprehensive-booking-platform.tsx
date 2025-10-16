@@ -280,11 +280,15 @@ export function ComprehensiveBookingPlatform() {
   const handleFlightSearch = async () => {
     // Validate based on trip type
     if (flightSearch.tripType === 'multi-city') {
+      console.log('🔍 Multi-city search - All segments:', multiCityFlights);
+      
       // Filter out completely empty segments (all fields empty)
       const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to || leg.date);
+      console.log('✅ Filled segments:', filledSegments);
       
       // Need at least 2 segments for multi-city
       if (filledSegments.length < 2) {
+        console.log('❌ Not enough segments:', filledSegments.length);
         toast({
           title: "Not Enough Segments",
           description: "Multi-city requires at least 2 flight segments",
@@ -296,6 +300,7 @@ export function ComprehensiveBookingPlatform() {
       // Validate that filled segments have all required fields
       const invalidLeg = filledSegments.find(leg => !leg.from || !leg.to || !leg.date);
       if (invalidLeg) {
+        console.log('❌ Invalid segment found:', invalidLeg);
         toast({
           title: "Missing Information",
           description: "Please complete all filled flight segments",
@@ -303,6 +308,8 @@ export function ComprehensiveBookingPlatform() {
         });
         return;
       }
+      
+      console.log('✅ Validation passed! Starting search...');
     } else {
       // Validate regular flight search
       if (!flightSearch.from || !flightSearch.to || !flightSearch.departureDate) {
