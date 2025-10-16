@@ -73,8 +73,8 @@ function SearchingMessages({ category }: { category: string }) {
   
   return (
     <div className="flex items-center gap-3">
-      <Search className="h-5 w-5 animate-pulse text-blue-600" />
-      <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 animate-pulse">
+      <Search className="h-5 w-5 animate-pulse text-blue-700" />
+      <span className="text-lg font-semibold text-blue-700 dark:text-blue-300 animate-pulse">
         {categoryMessages[messageIndex]}
       </span>
     </div>
