@@ -50,6 +50,7 @@ import { restaurantQueryService } from "./services/restaurant-query-service";
 import { elevenLabsTTS } from "./elevenlabs-tts";
 import { googleCloudTTS } from "./google-cloud-tts";
 import { kiwiSearchService } from "./kiwi-search-service";
+import { visaAPIService } from "./visa-api";
 
 import express from "express";
 import path from "path";
@@ -1703,6 +1704,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: "Made to Travel",
         subtitle: "Search hundreds of sites to find the best deals"
       });
+    }
+  });
+
+  // Visa Requirements API
+  app.post("/api/visa/check", async (req, res) => {
+    try {
+      const { passportCountry, destinationCountry } = req.body;
+      
+      if (!passportCountry || !destinationCountry) {
+        return res.status(400).json({ error: "Both passportCountry and destinationCountry are required" });
+      }
+
+      const visaData = await visaAPIService.checkVisaRequirements(passportCountry, destinationCountry);
+      res.json(visaData);
+    } catch (error) {
+      console.error('Visa check error:', error);
+      res.status(500).json({ error: "Failed to check visa requirements" });
+    }
+  });
+
+  app.post("/api/visa/summary", async (req, res) => {
+    try {
+      const { passportCountry, destinationCountry } = req.body;
+      
+      if (!passportCountry || !destinationCountry) {
+        return res.status(400).json({ error: "Both passportCountry and destinationCountry are required" });
+      }
+
+      const summary = await visaAPIService.getVisaSummary(passportCountry, destinationCountry);
+      res.json({ summary });
+    } catch (error) {
+      console.error('Visa summary error:', error);
+      res.status(500).json({ error: "Failed to get visa summary" });
+    }
+  });
+
+  app.get("/api/visa/usage", async (req, res) => {
+    try {
+      const usage = visaAPIService.getUsageStats();
+      res.json(usage);
+    } catch (error) {
+      console.error('Visa usage stats error:', error);
+      res.status(500).json({ error: "Failed to get usage stats" });
     }
   });
 

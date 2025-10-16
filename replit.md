@@ -51,6 +51,10 @@ Testing Notes:
       - **Detailed Booking Context**: Understands flight details (airlines, times, airports, confirmations) and hotel bookings (check-in/out, locations)
       - **Travel Logistics Support**: Recommends restaurants near hotels, considers flight times for activities, helps with airport transfers
       - **Complete User Privacy**: Each user completely siloed - never mixes data between users
+      - **International Travel & Visa Expert**: Comprehensive knowledge of visa requirements, passport validity rules (6-month rule), vaccination requirements, customs regulations, and entry documentation for 195+ countries
+      - **Proactive Visa Assistance**: Automatically detects international travel and provides visa guidance including processing timelines (eVisa: 1-5 days, ESTA: 72 hours, Embassy visas: 5-15 days)
+      - **Passport Validity Monitoring**: Reminds travelers about 6-month/3-month passport validity rules, blank page requirements, and dual citizenship entry requirements
+      - **Travel Documentation Intelligence**: Knows common visa patterns by nationality (US: visa-free to 186 countries, UK: 191 countries, Indian: 60 countries), eVisa links, transit visa requirements
       - Smart text cleaning, timezone/location awareness, dual real-time search (Ticketmaster, Brave Search), intelligent language detection (franc-min), and a three-tier voice system.
     - **Rachel Travel Search Integration**: Expert travel agent capabilities with real-time search for flights, hotels, car rentals, and activities. Features:
       - **Natural Language Processing**: Comprehensive query parser extracting origin, destination, dates, and traveler count from conversational queries
@@ -123,6 +127,7 @@ Testing Notes:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network (OAuth2 - 4,000 credits/day = 120k/month FREE), FlightAware AeroAPI (500 free/month backup)
+- **Visa Requirements**: Travel Buddy AI Visa API (120 free requests/month) for real-time visa checks, passport validity rules, and eVisa links
 - **Real-Time Flight Search**: Amadeus Self-Service API (2,000 free/month) + Custom Puppeteer Scraper (ZERO cost, unlimited) + Oxylabs Web Scraper API (5,000 free trial)
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API
