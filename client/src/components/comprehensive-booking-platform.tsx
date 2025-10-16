@@ -21,6 +21,63 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils";
 import { CityAutocomplete } from "@/components/city-autocomplete";
 
+// Animated searching messages component
+function SearchingMessages({ category }: { category: string }) {
+  const [messageIndex, setMessageIndex] = useState(0);
+  
+  const messages = {
+    flights: [
+      "🔍 Scanning 900+ airlines worldwide...",
+      "✈️ Comparing prices from multiple sources...",
+      "💰 Finding the best deals for you...",
+      "🌍 Checking international and domestic flights...",
+      "⏰ Analyzing flight schedules and connections...",
+      "🎯 Almost there... securing the best prices...",
+    ],
+    stays: [
+      "🏨 Searching 2M+ hotels worldwide...",
+      "⭐ Finding highly-rated accommodations...",
+      "💵 Comparing prices across booking sites...",
+      "📍 Locating hotels near your destination...",
+      "🛏️ Checking room availability...",
+      "🎁 Finding exclusive deals for you...",
+    ],
+    cars: [
+      "🚗 Searching rental car options...",
+      "💰 Comparing prices from major providers...",
+      "📍 Finding pickup locations near you...",
+      "✅ Checking vehicle availability...",
+      "🔑 Securing the best rental rates...",
+    ],
+    things: [
+      "🎭 Discovering amazing activities...",
+      "🗺️ Finding top-rated experiences...",
+      "🎟️ Checking tour availability...",
+      "⭐ Curating the best local attractions...",
+      "💫 Almost done... compiling your options...",
+    ]
+  };
+  
+  const categoryMessages = messages[category as keyof typeof messages] || messages.flights;
+  
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMessageIndex((prev) => (prev + 1) % categoryMessages.length);
+    }, 2000); // Change message every 2 seconds
+    
+    return () => clearInterval(interval);
+  }, [categoryMessages.length]);
+  
+  return (
+    <div className="flex items-center gap-3 text-muted-foreground">
+      <Search className="h-5 w-5 animate-pulse text-blue-600" />
+      <span className="text-lg font-medium animate-pulse">
+        {categoryMessages[messageIndex]}
+      </span>
+    </div>
+  );
+}
+
 interface PriceComparison {
   provider: string;
   price: number;
@@ -177,6 +234,14 @@ export function ComprehensiveBookingPlatform() {
         const durationMinutes = Math.floor((arrTime.getTime() - depTime.getTime()) / (1000 * 60));
         const hours = Math.floor(durationMinutes / 60);
         const mins = durationMinutes % 60;
+        
+        // Check if this is Amadeus data (has real flight number) or scraped data
+        const isAmadeusData = flight.source !== 'custom-scraper' && !flight.flightNumber?.includes('0615') && !flight.flightNumber?.includes('0720');
+        
+        // For Amadeus flights, show real flight number. For scraped, show airline + time
+        const displayTitle = isAmadeusData 
+          ? `${flight.flightNumber} · ${flight.airline}`
+          : `${flight.airline} Flight`;
 
         // Extract affiliate links from array format
         const kiwiLink = flight.affiliateLinks?.find((link: any) => link.provider === 'kiwi');
@@ -233,7 +298,7 @@ export function ComprehensiveBookingPlatform() {
 
         return {
           id: flight.flightNumber,
-          title: `${flight.flightNumber} · ${flight.airline}`,
+          title: displayTitle,
           description: `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`,
           category: 'flight' as const,
           rating: 4.2,
@@ -1067,10 +1132,8 @@ export function ComprehensiveBookingPlatform() {
       {/* Loading Skeleton - Only show when searching and no results yet */}
       {searching && results.length === 0 && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Search className="h-5 w-5 animate-pulse" />
-            <span className="text-lg font-medium">Searching for the best deals...</span>
-          </div>
+          <SearchingMessages category={activeTab} />
+
           
           {/* Skeleton Result Cards */}
           {[1, 2, 3].map((i) => (
