@@ -1041,8 +1041,8 @@ export function ComprehensiveBookingPlatform() {
         </div>
       </div>
 
-      {/* Loading Skeleton */}
-      {searching && (
+      {/* Loading Skeleton - Only show when searching and no results yet */}
+      {searching && results.length === 0 && (
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Search className="h-5 w-5 animate-pulse" />
