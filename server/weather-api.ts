@@ -31,6 +31,10 @@ const cityData: Record<string, CityCoordinates> = {
   "Prague": { lat: 50.0755, lon: 14.4378, timezone: "Europe/Prague" },
   "Athens": { lat: 37.9838, lon: 23.7275, timezone: "Europe/Athens" },
   "Cairo": { lat: 30.0444, lon: 31.2357, timezone: "Africa/Cairo" },
+  "Luxor": { lat: 25.6872, lon: 32.6396, timezone: "Africa/Cairo" },
+  "Aswan": { lat: 24.0889, lon: 32.8998, timezone: "Africa/Cairo" },
+  "Casablanca": { lat: 33.5731, lon: -7.5898, timezone: "Africa/Casablanca" },
+  "Tangier": { lat: 35.7595, lon: -5.8340, timezone: "Africa/Casablanca" },
   "Karachi": { lat: 24.8607, lon: 67.0011, timezone: "Asia/Karachi" },
   "Lahore": { lat: 31.5204, lon: 74.3587, timezone: "Asia/Karachi" },
   "Islamabad": { lat: 33.7380, lon: 73.0840, timezone: "Asia/Karachi" },
@@ -43,7 +47,10 @@ const cityData: Record<string, CityCoordinates> = {
 
 export async function getCurrentWeatherAndTime(cityName: string): Promise<WeatherData | null> {
   try {
-    const coordinates = cityData[cityName];
+    // Case-insensitive lookup
+    const cityKey = Object.keys(cityData).find(key => key.toLowerCase() === cityName.toLowerCase());
+    const coordinates = cityKey ? cityData[cityKey] : null;
+    
     if (!coordinates) {
       console.log(`No coordinates found for ${cityName}`);
       return null;
@@ -100,7 +107,9 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
     
   } catch (error) {
     console.error(`Error fetching weather for ${cityName}:`, error);
-    const coordinates = cityData[cityName];
+    // Use case-insensitive lookup in error handler too
+    const cityKey = Object.keys(cityData).find(key => key.toLowerCase() === cityName.toLowerCase());
+    const coordinates = cityKey ? cityData[cityKey] : null;
     if (!coordinates) return null;
     
     const now = new Date();
