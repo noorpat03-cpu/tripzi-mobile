@@ -61,12 +61,15 @@ function SearchingMessages({ category }: { category: string }) {
   const categoryMessages = messages[category as keyof typeof messages] || messages.flights;
   
   useEffect(() => {
+    // Reset message index when category changes
+    setMessageIndex(0);
+    
     const interval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % categoryMessages.length);
     }, 2000); // Change message every 2 seconds
     
     return () => clearInterval(interval);
-  }, [categoryMessages.length]);
+  }, [category, categoryMessages.length]);
   
   return (
     <div className="flex items-center gap-3 text-muted-foreground">
@@ -236,9 +239,9 @@ export function ComprehensiveBookingPlatform() {
         const mins = durationMinutes % 60;
         
         // Check if this is Amadeus data (has real flight number) or scraped data
-        const isAmadeusData = flight.source !== 'custom-scraper' && !flight.flightNumber?.includes('0615') && !flight.flightNumber?.includes('0720');
+        const isAmadeusData = flight.source === 'amadeus';
         
-        // For Amadeus flights, show real flight number. For scraped, show airline + time
+        // For Amadeus flights, show real flight number. For scraped, show airline only
         const displayTitle = isAmadeusData 
           ? `${flight.flightNumber} · ${flight.airline}`
           : `${flight.airline} Flight`;

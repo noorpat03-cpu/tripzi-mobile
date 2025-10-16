@@ -55,12 +55,13 @@ export class UnifiedFlightSearch {
       
       if (flights && flights.length > 0) {
         console.log(`[Unified Search] ✓ Amadeus returned ${flights.length} flights`);
-        amadeusFlights = flights;
+        // Add source field to Amadeus flights
+        amadeusFlights = flights.map(flight => ({ ...flight, source: 'amadeus' }));
         
         // If Amadeus returns enough flights (≥5), use them directly
         if (flights.length >= MULTI_SOURCE_THRESHOLD) {
-          this.saveToCache(cacheKey, flights);
-          return { flights, source: 'amadeus', amadeusError: 'none' };
+          this.saveToCache(cacheKey, amadeusFlights);
+          return { flights: amadeusFlights, source: 'amadeus', amadeusError: 'none' };
         }
         
         // If < 5 flights, also try scraper to get more options
