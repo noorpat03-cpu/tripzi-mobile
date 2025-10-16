@@ -38,6 +38,13 @@ Testing Notes:
     - Guest Permissions: Three-tier system (view_only, can_edit, admin) with Zod validation.
     - Zero-Cost City Search: OpenStreetMap Nominatim primary, database-first, auto-creates/saves new cities with Unsplash images.
     - Authentication UX: User avatar/name in header, clear sign-out/sign-in, trip deletion confirmation.
+    - **City Environmental Data Bar**: Live city info displayed on each city card in journeys showing:
+      - Local currency symbol and code (e.g., $ MXN, £ GBP)
+      - Real-time temperature with clickable C/F toggle
+      - Current weather conditions with icon
+      - Live local time updated every 60 seconds
+      - Robust error handling with loading states and fallback messages
+      - Data from OpenMeteo API (free, unlimited) via `/api/cities/:id/weather` endpoint
 
 ### Backend
 - **Runtime**: Node.js 20 with TypeScript, Express.js (RESTful API)
