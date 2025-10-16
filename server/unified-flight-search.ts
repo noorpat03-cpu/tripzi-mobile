@@ -13,12 +13,13 @@ interface FlightSearchParams {
 
 interface FlightSearchResult {
   flights: any[];
-  source: 'amadeus' | 'custom-scraper' | 'oxylabs' | 'cached' | 'none';
+  source: 'amadeus' | 'custom-scraper' | 'oxylabs' | 'cached' | 'combined' | 'none';
   cached?: boolean;
   error?: string;
   amadeusError?: 'quota' | 'transient' | 'none';
   customScraperError?: 'browser' | 'parse' | 'none';
   oxylabsError?: 'quota' | 'auth' | 'parse' | 'none';
+  sourcesUsed?: string[];
 }
 
 export class UnifiedFlightSearch {
@@ -45,6 +46,8 @@ export class UnifiedFlightSearch {
 
     // Try Amadeus first (primary, cheaper)
     let amadeusErrorType: 'quota' | 'transient' | 'none' = 'none';
+    let amadeusFlights: any[] = [];
+    const MULTI_SOURCE_THRESHOLD = 5; // If Amadeus returns < 5 flights, also try scraper
     
     try {
       console.log('[Unified Search] Trying Amadeus (primary)...');
@@ -52,30 +55,44 @@ export class UnifiedFlightSearch {
       
       if (flights && flights.length > 0) {
         console.log(`[Unified Search] ✓ Amadeus returned ${flights.length} flights`);
-        this.saveToCache(cacheKey, flights);
-        return { flights, source: 'amadeus', amadeusError: 'none' };
+        amadeusFlights = flights;
+        
+        // If Amadeus returns enough flights (≥5), use them directly
+        if (flights.length >= MULTI_SOURCE_THRESHOLD) {
+          this.saveToCache(cacheKey, flights);
+          return { flights, source: 'amadeus', amadeusError: 'none' };
+        }
+        
+        // If < 5 flights, also try scraper to get more options
+        console.log(`[Unified Search] ⚠️ Amadeus returned only ${flights.length} flights (< ${MULTI_SOURCE_THRESHOLD}), also trying Custom Scraper for more options...`);
+        amadeusErrorType = 'none'; // Not an error, just limited results
+      } else {
+        console.log('[Unified Search] Amadeus returned no results, trying fallback...');
+        amadeusErrorType = 'transient'; // No results = transient
       }
-      
-      console.log('[Unified Search] Amadeus returned no results, trying fallback...');
-      amadeusErrorType = 'transient'; // No results = transient
     } catch (error: any) {
       console.warn('[Unified Search] Amadeus failed:', error.message);
       
       // Differentiate quota errors from transient failures
       if (error.message?.includes('limit') || error.message?.includes('exceeded')) {
         amadeusErrorType = 'quota';
-        console.log('[Unified Search] ⚠️ Amadeus quota exceeded, switching to Oxylabs...');
+        console.log('[Unified Search] ⚠️ Amadeus quota exceeded, switching to Custom Scraper...');
       } else {
         amadeusErrorType = 'transient';
-        console.log('[Unified Search] ⚠️ Amadeus transient error, trying Oxylabs...');
+        console.log('[Unified Search] ⚠️ Amadeus transient error, trying Custom Scraper...');
       }
     }
 
-    // Fallback to Custom Scraper (ZERO cost, unlimited)
+    // Try Custom Scraper (ZERO cost, unlimited) - either as fallback or to supplement Amadeus
     let customScraperErrorType: 'browser' | 'parse' | 'none' = 'none';
+    let scraperFlights: any[] = [];
     
     try {
-      console.log('[Unified Search] Trying Custom Scraper (secondary, zero-cost)...');
+      const scraperPurpose = amadeusFlights.length > 0 && amadeusFlights.length < MULTI_SOURCE_THRESHOLD 
+        ? 'supplementing Amadeus' 
+        : 'secondary, zero-cost';
+      console.log(`[Unified Search] Trying Custom Scraper (${scraperPurpose})...`);
+      
       const scrapedFlights = await this.customScraper.scrapeGoogleFlights({
         origin: params.originLocationCode,
         destination: params.destinationLocationCode,
@@ -87,15 +104,44 @@ export class UnifiedFlightSearch {
       if (scrapedFlights && scrapedFlights.length > 0) {
         // Transform to Amadeus format
         const searchYear = FlightDataTransformer.extractSearchYear(params.departureDate);
-        const flights = FlightDataTransformer.transformToAmadeusFormat(scrapedFlights, searchYear);
+        scraperFlights = FlightDataTransformer.transformToAmadeusFormat(scrapedFlights, searchYear);
         
-        console.log(`[Unified Search] ✓ Custom Scraper returned ${flights.length} flights`);
-        this.saveToCache(cacheKey, flights);
-        return { flights, source: 'custom-scraper', amadeusError: amadeusErrorType, customScraperError: 'none' };
+        console.log(`[Unified Search] ✓ Custom Scraper returned ${scraperFlights.length} flights`);
+        
+        // If we have both Amadeus and Scraper results, combine them
+        if (amadeusFlights.length > 0 && scraperFlights.length > 0) {
+          const combinedFlights = this.combineAndDeduplicateFlights(amadeusFlights, scraperFlights);
+          console.log(`[Unified Search] ✓ Combined results: ${amadeusFlights.length} (Amadeus) + ${scraperFlights.length} (Scraper) = ${combinedFlights.length} unique flights`);
+          
+          this.saveToCache(cacheKey, combinedFlights);
+          return { 
+            flights: combinedFlights, 
+            source: 'combined', 
+            amadeusError: 'none',
+            customScraperError: 'none',
+            sourcesUsed: ['amadeus', 'custom-scraper']
+          };
+        }
+        
+        // If only scraper has results, use them
+        this.saveToCache(cacheKey, scraperFlights);
+        return { flights: scraperFlights, source: 'custom-scraper', amadeusError: amadeusErrorType, customScraperError: 'none' };
       }
       
       console.warn('[Unified Search] ⚠️ Custom Scraper returned 0 flights');
       customScraperErrorType = 'parse';
+      
+      // If Amadeus had results but scraper failed, use Amadeus results
+      if (amadeusFlights.length > 0) {
+        console.log(`[Unified Search] ✓ Falling back to ${amadeusFlights.length} Amadeus flights`);
+        this.saveToCache(cacheKey, amadeusFlights);
+        return { 
+          flights: amadeusFlights, 
+          source: 'amadeus', 
+          amadeusError: 'none',
+          customScraperError: customScraperErrorType
+        };
+      }
     } catch (error: any) {
       console.error('[Unified Search] Custom Scraper failed:', error.message);
       
@@ -106,6 +152,18 @@ export class UnifiedFlightSearch {
       } else {
         customScraperErrorType = 'parse';
         console.error('[Unified Search] ❌ Custom Scraper parsing failed');
+      }
+      
+      // If Amadeus had results but scraper errored, use Amadeus results
+      if (amadeusFlights.length > 0) {
+        console.log(`[Unified Search] ✓ Falling back to ${amadeusFlights.length} Amadeus flights`);
+        this.saveToCache(cacheKey, amadeusFlights);
+        return { 
+          flights: amadeusFlights, 
+          source: 'amadeus', 
+          amadeusError: 'none',
+          customScraperError: customScraperErrorType
+        };
       }
     }
 
@@ -195,6 +253,46 @@ export class UnifiedFlightSearch {
       const firstKey = this.cache.keys().next().value;
       this.cache.delete(firstKey);
     }
+  }
+
+  private combineAndDeduplicateFlights(amadeusFlights: any[], scraperFlights: any[]): any[] {
+    // Create a map to track unique flights
+    const flightMap = new Map<string, any>();
+    
+    // Add Amadeus flights first (they have actual pricing)
+    for (const flight of amadeusFlights) {
+      const key = this.getFlightKey(flight);
+      flightMap.set(key, flight);
+    }
+    
+    // Add scraper flights only if not duplicate
+    for (const flight of scraperFlights) {
+      const key = this.getFlightKey(flight);
+      if (!flightMap.has(key)) {
+        flightMap.set(key, flight);
+      }
+    }
+    
+    // Convert map back to array and sort by price
+    const combinedFlights = Array.from(flightMap.values());
+    return combinedFlights.sort((a, b) => {
+      const priceA = parseFloat(a.price?.total || a.price || '999999');
+      const priceB = parseFloat(b.price?.total || b.price || '999999');
+      return priceA - priceB;
+    });
+  }
+
+  private getFlightKey(flight: any): string {
+    // Create a unique key based on flight details
+    const departure = flight.itineraries?.[0]?.segments?.[0]?.departure;
+    const arrival = flight.itineraries?.[0]?.segments?.[flight.itineraries[0].segments.length - 1]?.arrival;
+    const carrierCode = flight.validatingAirlineCodes?.[0] || flight.carrierCode || 'XX';
+    
+    // Use departure time, arrival time, and carrier to identify unique flights
+    const departureTime = departure?.at || '';
+    const arrivalTime = arrival?.at || '';
+    
+    return `${carrierCode}-${departureTime}-${arrivalTime}`;
   }
 
   async testAllServices(): Promise<{
