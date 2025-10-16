@@ -160,43 +160,66 @@ export function WhiteLabelFlightBooking() {
     }
 
     setSearching(true);
+    setSearchResults([]);
 
     try {
-      // Simulate search for now - in production, this would call real flight search APIs
-      const mockResults: FlightOffer[] = [
-        {
-          id: '1',
-          airline: 'EgyptAir',
-          airlineCode: 'MS',
-          flightNumber: 'MS123',
-          departureAirport: 'CAI',
-          arrivalAirport: 'LHR',
-          departureTime: '10:00 AM',
-          arrivalTime: '3:30 PM',
-          duration: 330,
-          stops: 0,
-          aircraft: 'Boeing 787',
+      // Call real flight search API
+      const response = await fetch('/api/flights/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          departureCity: filters.departureCity,
+          arrivalCity: filters.arrivalCity,
+          date: filters.departureDate,
+          passengers: filters.passengers
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Flight search failed');
+      }
+
+      const data = await response.json();
+      
+      // Transform API response to FlightOffer format
+      const transformedResults: FlightOffer[] = data.flights.map((flight: any) => {
+        // Determine best price between Kiwi and Expedia
+        const kiwiPrice = flight.affiliateLinks?.find((l: any) => l.provider === 'kiwi')?.price || flight.price;
+        const expediaPrice = flight.affiliateLinks?.find((l: any) => l.provider === 'expedia')?.price || flight.price;
+        const bestPrice = Math.min(kiwiPrice, expediaPrice);
+
+        return {
+          id: flight.flightNumber || `flight-${Math.random()}`,
+          airline: flight.airline || 'Unknown',
+          airlineCode: flight.airlineIata || flight.airline?.substring(0, 2) || 'XX',
+          flightNumber: flight.flightNumber,
+          departureAirport: flight.departureAirport?.iata || flight.departureAirport,
+          arrivalAirport: flight.arrivalAirport?.iata || flight.arrivalAirport,
+          departureTime: flight.departureTime,
+          arrivalTime: flight.arrivalTime,
+          duration: flight.duration,
+          stops: flight.stops || 0,
+          aircraft: flight.aircraft || '',
           prices: {
-            kiwi: 450,
-            expedia: 475,
-            best: 450,
-            currency: 'USD'
+            kiwi: kiwiPrice,
+            expedia: expediaPrice,
+            best: bestPrice,
+            currency: flight.currency || 'USD'
           },
-          amenities: ['wifi', 'meals', 'entertainment'],
+          amenities: [],
           baggage: {
             carry: '7kg',
             checked: '23kg'
           },
-          seatsLeft: 12,
-          carbonEmissions: 245
-        }
-      ];
+          carbonEmissions: 0
+        };
+      });
       
-      setSearchResults(mockResults);
+      setSearchResults(transformedResults);
       
       toast({
         title: "Search Complete",
-        description: `Found ${mockResults.length} flight options`,
+        description: `Found ${transformedResults.length} flight options`,
       });
     } catch (error: any) {
       toast({
@@ -566,8 +589,62 @@ export function WhiteLabelFlightBooking() {
         </CardContent>
       </Card>
 
+      {/* Loading Skeleton */}
+      {searching && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            <span className="text-lg font-medium">Searching for the best flight deals...</span>
+          </div>
+          
+          {/* Skeleton Flight Cards */}
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="overflow-hidden border-2">
+              <div className="h-2 bg-gradient-to-r from-sky-500/30 to-blue-600/30 animate-pulse" />
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="space-y-2">
+                      <div className="h-5 w-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                      <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="text-center space-y-2">
+                    <div className="h-8 w-20 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="h-4 w-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                  </div>
+                  
+                  <div className="flex-1 relative">
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="flex-1 h-px bg-gray-300 dark:bg-gray-600" />
+                      <div className="h-4 w-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                      <div className="flex-1 h-px bg-gray-300 dark:bg-gray-600" />
+                    </div>
+                    <Plane className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 rotate-90 animate-pulse" />
+                  </div>
+                  
+                  <div className="text-center space-y-2">
+                    <div className="h-8 w-20 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="h-4 w-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                  <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
       {/* Search Results */}
-      {searchResults.length > 0 && (
+      {searchResults.length > 0 && !searching && (
         <div className="space-y-4">
           {/* Sort Options */}
           <div className="flex items-center justify-between">
