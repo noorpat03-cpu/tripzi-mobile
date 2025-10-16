@@ -1,0 +1,36 @@
+User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: _UserImpl {providerId: 'firebase', proactiveRefresh: ProactiveRefresh, reloadUserInfo: {…}, reloadListener: null, uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', …}
+queryClient.ts:51  GET https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/user/default-city 401 (Unauthorized)
+(anonymous) @ queryClient.ts:51
+await in (anonymous)
+fetchFn @ @tanstack_react-query.js?v=a23b88ec:840
+run @ @tanstack_react-query.js?v=a23b88ec:494
+start @ @tanstack_react-query.js?v=a23b88ec:536
+fetch @ @tanstack_react-query.js?v=a23b88ec:926
+executeFetch_fn @ @tanstack_react-query.js?v=a23b88ec:2211
+setOptions @ @tanstack_react-query.js?v=a23b88ec:1955
+(anonymous) @ @tanstack_react-query.js?v=a23b88ec:3032
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=a23b88ec:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=a23b88ec:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=a23b88ec:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=a23b88ec:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=a23b88ec:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=a23b88ec:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=a23b88ec:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=a23b88ec:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=a23b88ec:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=a23b88ec:19432
+commitRoot @ chunk-RPCDYKBN.js?v=a23b88ec:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=a23b88ec:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=a23b88ec:18718
+workLoop @ chunk-RPCDYKBN.js?v=a23b88ec:197
+flushWork @ chunk-RPCDYKBN.js?v=a23b88ec:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=a23b88ec:384Understand this error
+comprehensive-booking-platform.tsx:285 🔍 Filled segments for validation: 1
+comprehensive-booking-platform.tsx:289 ❌ Not enough segments: 1
+comprehensive-booking-platform.tsx:285 🔍 Filled segments for validation: 1
+comprehensive-booking-platform.tsx:289 ❌ Not enough segments: 1

@@ -280,9 +280,12 @@ export function ComprehensiveBookingPlatform() {
   const handleFlightSearch = async () => {
     // Validate based on trip type
     if (flightSearch.tripType === 'multi-city') {
+      console.log('🔍 Raw multiCityFlights array:', JSON.stringify(multiCityFlights, null, 2));
+      
       // Filter segments that have at least from/to cities selected (ignore auto-filled dates)
       const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to);
       console.log('🔍 Filled segments for validation:', filledSegments.length);
+      console.log('🔍 Filled segments details:', JSON.stringify(filledSegments, null, 2));
       
       // Need at least 2 segments for multi-city
       if (filledSegments.length < 2) {
