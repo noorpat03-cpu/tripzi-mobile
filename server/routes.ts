@@ -2780,34 +2780,70 @@ The Tripzi Team
     }
   });
 
-  // Airport search: Aerodatabox API - returns airports with IATA codes
+  // Airport search: FREE static airport database fallback
   app.get("/api/search/airports", async (req, res) => {
     try {
       const q = req.query.q as string;
       if (!q || q.length < 2) return res.json([]);
       
-      const { AerodataboxService } = await import("./aerodatabox-service");
-      const aerodatabox = new AerodataboxService();
+      console.log(`[AirportSearch] 🔍 Searching for: "${q}"`);
       
-      const airports = await aerodatabox.searchAirports(q);
+      // Try Aerodatabox if API key exists
+      const apiKey = process.env.AERODATABOX_API_KEY;
+      if (apiKey) {
+        try {
+          const { AerodataboxService } = await import("./aerodatabox-service");
+          const aerodatabox = new AerodataboxService();
+          const airports = await aerodatabox.searchAirports(q);
+          
+          console.log(`[AirportSearch] ✅ Aerodatabox returned ${airports.length} airports`);
+          
+          const results = airports
+            .filter(airport => airport.iata)
+            .map(airport => ({
+              iata: airport.iata,
+              name: airport.name,
+              city: airport.municipalityName || airport.location?.city || '',
+              country: airport.countryCode || '',
+              displayName: airport.iata 
+                ? `${airport.iata} - ${airport.name}${airport.municipalityName ? ', ' + airport.municipalityName : ''}`
+                : airport.name
+            }))
+            .slice(0, 10);
+          
+          return res.json(results);
+        } catch (aerodataboxError) {
+          console.error('[AirportSearch] Aerodatabox error:', aerodataboxError);
+          // Fall through to static database
+        }
+      }
       
-      // Map to simplified format with IATA codes prominently displayed
-      const results = airports
-        .filter(airport => airport.iata) // Only include airports with IATA codes
+      // FREE FALLBACK: Use static airport database
+      console.log(`[AirportSearch] 💡 Using FREE static airport database`);
+      const { getAirportDatabase } = await import("./airport-database");
+      const airportDb = getAirportDatabase();
+      
+      const query = q.toLowerCase();
+      const results = airportDb
+        .filter(airport => {
+          const matchesIata = airport.iata.toLowerCase().includes(query);
+          const matchesName = airport.name.toLowerCase().includes(query);
+          const matchesCity = airport.city.toLowerCase().includes(query);
+          return matchesIata || matchesName || matchesCity;
+        })
         .map(airport => ({
           iata: airport.iata,
           name: airport.name,
-          city: airport.municipalityName || airport.location?.city || '',
-          country: airport.countryCode || '',
-          displayName: airport.iata 
-            ? `${airport.iata} - ${airport.name}${airport.municipalityName ? ', ' + airport.municipalityName : ''}`
-            : airport.name
+          city: airport.city,
+          country: airport.country,
+          displayName: `${airport.iata} - ${airport.name}, ${airport.city}`
         }))
-        .slice(0, 10); // Limit to 10 results
+        .slice(0, 10);
       
+      console.log(`[AirportSearch] ✅ Static DB returned ${results.length} airports for "${q}"`);
       res.json(results);
     } catch (error) {
-      console.error('[AirportSearch] Error:', error);
+      console.error('[AirportSearch] Fatal error:', error);
       res.status(500).json({ message: "Airport search failed" });
     }
   });
