@@ -5,10 +5,13 @@ import { TripziHeader } from "@/components/tripzi-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe } from "lucide-react";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock } from "lucide-react";
+import { format } from "date-fns";
 import type { UserPreferences } from "@shared/schema";
 import { COUNTRIES } from "@shared/countries";
 
@@ -80,6 +83,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [isEditing, setIsEditing] = useState(false);
+  const [passportExpiryOpen, setPassportExpiryOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     travelStyle: "",
@@ -91,6 +95,7 @@ export default function ProfilePage() {
     planningStyle: "",
     groupPreference: "",
     passportCountry: "",
+    passportExpiryDate: undefined as Date | undefined,
   });
 
   const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
@@ -102,6 +107,7 @@ export default function ProfilePage() {
     mutationFn: async (data: typeof formData) => {
       return await apiRequest("POST", "/api/preferences", {
         ...data,
+        passportExpiryDate: data.passportExpiryDate ? format(data.passportExpiryDate, "yyyy-MM-dd") : null,
         onboardingCompleted: true,
       });
     },
@@ -140,6 +146,7 @@ export default function ProfilePage() {
         planningStyle: preferences.planningStyle || "",
         groupPreference: preferences.groupPreference || "",
         passportCountry: preferences.passportCountry || "",
+        passportExpiryDate: preferences.passportExpiryDate ? new Date(preferences.passportExpiryDate) : undefined,
       });
     }
   }, [preferences]);
@@ -228,6 +235,7 @@ export default function ProfilePage() {
                           planningStyle: preferences.planningStyle || "",
                           groupPreference: preferences.groupPreference || "",
                           passportCountry: preferences.passportCountry || "",
+                          passportExpiryDate: preferences.passportExpiryDate ? new Date(preferences.passportExpiryDate) : undefined,
                         });
                       }
                     }}
@@ -504,38 +512,79 @@ export default function ProfilePage() {
                   Passport/Nationality
                 </CardTitle>
                 <CardDescription>
-                  Help Rachel check visa requirements for your trips (optional)
+                  Help Rachel check visa requirements and passport validity for your trips (optional)
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <Select
-                  value={formData.passportCountry}
-                  onValueChange={(value) => isEditing && setFormData({ ...formData, passportCountry: value })}
-                  disabled={!isEditing}
-                >
-                  <SelectTrigger 
-                    className="w-full max-w-md"
-                    data-testid="select-passport-country"
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">Passport Country</label>
+                  <Select
+                    value={formData.passportCountry}
+                    onValueChange={(value) => isEditing && setFormData({ ...formData, passportCountry: value })}
+                    disabled={!isEditing}
                   >
-                    <SelectValue placeholder="Select your passport country" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[300px]">
-                    {COUNTRIES.map((country) => (
-                      <SelectItem 
-                        key={country} 
-                        value={country}
-                        data-testid={`option-country-${country.toLowerCase().replace(/\s+/g, '-')}`}
+                    <SelectTrigger 
+                      className="w-full max-w-md"
+                      data-testid="select-passport-country"
+                    >
+                      <SelectValue placeholder="Select your passport country" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px]">
+                      {COUNTRIES.map((country) => (
+                        <SelectItem 
+                          key={country} 
+                          value={country}
+                          data-testid={`option-country-${country.toLowerCase().replace(/\s+/g, '-')}`}
+                        >
+                          {country}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {formData.passportCountry && (
+                    <p className="text-sm text-gray-600 mt-2">
+                      🛂 Selected: <span className="font-medium">{formData.passportCountry}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">Passport Expiry Date</label>
+                  <Popover open={passportExpiryOpen} onOpenChange={setPassportExpiryOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        disabled={!isEditing}
+                        className="w-full max-w-md justify-start text-left font-normal"
+                        data-testid="button-passport-expiry-date"
                       >
-                        {country}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {formData.passportCountry && (
-                  <p className="text-sm text-gray-600 mt-3">
-                    🛂 Selected: <span className="font-medium">{formData.passportCountry}</span>
-                  </p>
-                )}
+                        <CalendarClock className="mr-2 h-4 w-4" />
+                        {formData.passportExpiryDate ? (
+                          format(formData.passportExpiryDate, "PPP")
+                        ) : (
+                          <span className="text-gray-500">Select expiry date</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={formData.passportExpiryDate}
+                        onSelect={(date) => {
+                          setFormData({ ...formData, passportExpiryDate: date });
+                          setPassportExpiryOpen(false);
+                        }}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {formData.passportExpiryDate && (
+                    <p className="text-sm text-gray-600 mt-2">
+                      📅 Expires: <span className="font-medium">{format(formData.passportExpiryDate, "MMMM d, yyyy")}</span>
+                    </p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>
