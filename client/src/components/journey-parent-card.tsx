@@ -190,7 +190,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
           
           // Trigger expand
           segmentRef.expand?.();
-        }, 100);
+        }, 50);
       }
     }
   }, [segments, isExpanded, selectedCityNames, showFlightsSummary, showHotelsSummary, pendingScrollTarget]);
@@ -220,7 +220,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
           
           // Clear pending target
           setPendingScrollTarget(null);
-        }, 150);
+        }, 75);
       }
     }
   }, [isExpanded, pendingScrollTarget, showFlightsSummary, showHotelsSummary]);
