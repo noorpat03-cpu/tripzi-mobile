@@ -68,6 +68,7 @@ Testing Notes:
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia.
     - **White-Label Flight Booking Interface** (`/book` page): Combines Kiwi.com + Expedia features, advanced search, filters, rich flight result cards, side-by-side price comparison, and multi-category tabs.
     - **Dynamic AI Hero Messages**: DeepSeek-powered rotating hero messages on the booking platform.
+    - **Comprehensive Airport Database**: 29k+ worldwide airports with IATA/ICAO codes from mwgg/Airports (GitHub). Features include intelligent search (code/city/name matching), 7-day disk caching, weekly auto-refresh (Sundays 3 AM UTC), and zero API costs. AirportAutocomplete component provides instant search across all commercial airports globally.
     - **City Autocomplete**: OSM Nominatim-powered autocomplete for all destination/city fields.
     - **Smart Date Selection**: Intelligent date pickers with local timezone support, prevents past date selection, auto-syncs end dates, and cascading date minimums.
     - **Expedia Integration**: Hotels (Lodging Listings API) and Car Rentals search with affiliate deep links.
@@ -106,3 +107,4 @@ Testing Notes:
 - **Web Search**: Brave Search API
 - **Text-to-Speech**: Google Cloud TTS, ElevenLabs
 - **Language Detection**: franc-min library
+- **Airport Database**: mwgg/Airports (GitHub, 29k+ airports, MIT license, auto-updates weekly)
