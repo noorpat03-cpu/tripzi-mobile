@@ -280,17 +280,9 @@ export function ComprehensiveBookingPlatform() {
   const handleFlightSearch = async () => {
     // Validate based on trip type
     if (flightSearch.tripType === 'multi-city') {
-      console.log('🔍 Multi-city search - All segments:', multiCityFlights);
-      console.log('🔍 Segment values:', multiCityFlights.map((seg, i) => ({
-        index: i,
-        from: seg.from,
-        to: seg.to,
-        date: seg.date
-      })));
-      
-      // Filter out completely empty segments (all fields empty)
-      const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to || leg.date);
-      console.log('✅ Filled segments:', filledSegments);
+      // Filter segments that have at least from/to cities selected (ignore auto-filled dates)
+      const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to);
+      console.log('🔍 Filled segments for validation:', filledSegments.length);
       
       // Need at least 2 segments for multi-city
       if (filledSegments.length < 2) {
@@ -311,9 +303,6 @@ export function ComprehensiveBookingPlatform() {
         if (!invalidLeg.to) missingFields.push('To');
         if (!invalidLeg.date) missingFields.push('Date');
         
-        console.log('❌ Invalid segment found:', invalidLeg);
-        console.log('❌ Missing fields:', missingFields.join(', '));
-        
         toast({
           title: "Missing Information",
           description: `Please complete: ${missingFields.join(', ')}`,
@@ -321,8 +310,6 @@ export function ComprehensiveBookingPlatform() {
         });
         return;
       }
-      
-      console.log('✅ Validation passed! Starting search...');
     } else {
       // Validate regular flight search
       if (!flightSearch.from || !flightSearch.to || !flightSearch.departureDate) {
@@ -352,8 +339,8 @@ export function ComprehensiveBookingPlatform() {
       let allResults: BookingResult[] = [];
       
       if (flightSearch.tripType === 'multi-city') {
-        // Filter out empty segments before searching
-        const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to || leg.date);
+        // Use only properly filled segments (those with cities selected)
+        const filledSegments = multiCityFlights.filter(leg => leg.from && leg.to && leg.date);
         
         // Search for each leg separately
         for (let i = 0; i < filledSegments.length; i++) {
