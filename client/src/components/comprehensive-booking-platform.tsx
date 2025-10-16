@@ -280,12 +280,25 @@ export function ComprehensiveBookingPlatform() {
   const handleFlightSearch = async () => {
     // Validate based on trip type
     if (flightSearch.tripType === 'multi-city') {
-      // Validate all multi-city legs
-      const invalidLeg = multiCityFlights.find(leg => !leg.from || !leg.to || !leg.date);
+      // Filter out completely empty segments (all fields empty)
+      const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to || leg.date);
+      
+      // Need at least 2 segments for multi-city
+      if (filledSegments.length < 2) {
+        toast({
+          title: "Not Enough Segments",
+          description: "Multi-city requires at least 2 flight segments",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Validate that filled segments have all required fields
+      const invalidLeg = filledSegments.find(leg => !leg.from || !leg.to || !leg.date);
       if (invalidLeg) {
         toast({
           title: "Missing Information",
-          description: "Please fill in all flight segments",
+          description: "Please complete all filled flight segments",
           variant: "destructive"
         });
         return;
@@ -319,9 +332,12 @@ export function ComprehensiveBookingPlatform() {
       let allResults: BookingResult[] = [];
       
       if (flightSearch.tripType === 'multi-city') {
+        // Filter out empty segments before searching
+        const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to || leg.date);
+        
         // Search for each leg separately
-        for (let i = 0; i < multiCityFlights.length; i++) {
-          const leg = multiCityFlights[i];
+        for (let i = 0; i < filledSegments.length; i++) {
+          const leg = filledSegments[i];
           const searchResponse = await apiRequest('POST', '/api/flights/search', {
             departureCity: extractCityName(leg.from),
             arrivalCity: extractCityName(leg.to),
@@ -879,6 +895,15 @@ export function ComprehensiveBookingPlatform() {
                                 onChange={(e) => {
                                   const updated = [...multiCityFlights];
                                   updated[index].date = e.target.value;
+                                  
+                                  // Smart date suggestion: auto-suggest next day for following segment
+                                  if (e.target.value && index < multiCityFlights.length - 1 && !multiCityFlights[index + 1].date) {
+                                    const currentDate = new Date(e.target.value);
+                                    currentDate.setDate(currentDate.getDate() + 1); // Next day
+                                    const nextDate = currentDate.toISOString().split('T')[0];
+                                    updated[index + 1].date = nextDate;
+                                  }
+                                  
                                   setMultiCityFlights(updated);
                                 }}
                                 min={index === 0 ? minDate : multiCityFlights[index - 1]?.date || minDate}
