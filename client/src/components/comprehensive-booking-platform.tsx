@@ -300,10 +300,17 @@ export function ComprehensiveBookingPlatform() {
       // Validate that filled segments have all required fields
       const invalidLeg = filledSegments.find(leg => !leg.from || !leg.to || !leg.date);
       if (invalidLeg) {
+        const missingFields = [];
+        if (!invalidLeg.from) missingFields.push('From');
+        if (!invalidLeg.to) missingFields.push('To');
+        if (!invalidLeg.date) missingFields.push('Date');
+        
         console.log('❌ Invalid segment found:', invalidLeg);
+        console.log('❌ Missing fields:', missingFields.join(', '));
+        
         toast({
           title: "Missing Information",
-          description: "Please complete all filled flight segments",
+          description: `Please complete: ${missingFields.join(', ')}`,
           variant: "destructive"
         });
         return;
