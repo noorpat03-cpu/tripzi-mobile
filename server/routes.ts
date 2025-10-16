@@ -2780,6 +2780,38 @@ The Tripzi Team
     }
   });
 
+  // Airport search: Aerodatabox API - returns airports with IATA codes
+  app.get("/api/search/airports", async (req, res) => {
+    try {
+      const q = req.query.q as string;
+      if (!q || q.length < 2) return res.json([]);
+      
+      const { AerodataboxService } = await import("./aerodatabox-service");
+      const aerodatabox = new AerodataboxService();
+      
+      const airports = await aerodatabox.searchAirports(q);
+      
+      // Map to simplified format with IATA codes prominently displayed
+      const results = airports
+        .filter(airport => airport.iata) // Only include airports with IATA codes
+        .map(airport => ({
+          iata: airport.iata,
+          name: airport.name,
+          city: airport.municipalityName || airport.location?.city || '',
+          country: airport.countryCode || '',
+          displayName: airport.iata 
+            ? `${airport.iata} - ${airport.name}${airport.municipalityName ? ', ' + airport.municipalityName : ''}`
+            : airport.name
+        }))
+        .slice(0, 10); // Limit to 10 results
+      
+      res.json(results);
+    } catch (error) {
+      console.error('[AirportSearch] Error:', error);
+      res.status(500).json({ message: "Airport search failed" });
+    }
+  });
+
   // Translation endpoint
   app.get("/api/translate", async (req, res) => {
     try {
