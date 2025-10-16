@@ -118,6 +118,11 @@ app.use((req, res, next) => {
     visaRefreshCron.start();
     log('Visa data refresh system activated');
     
+    // Start airport data refresh cron job
+    const { airportRefreshCron } = await import("./airport-refresh-cron");
+    airportRefreshCron.start();
+    log('Airport data refresh system activated (29k+ airports, updates weekly)');
+    
     // Initialize Gmail Watch Service (Google Cloud Pub/Sub push notifications)
     const { gmailWatchService } = await import("./gmail-watch-service");
     const { googleCloudOAuth } = await import("./google-cloud-oauth");

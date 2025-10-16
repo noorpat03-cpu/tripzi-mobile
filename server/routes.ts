@@ -2780,31 +2780,23 @@ The Tripzi Team
     }
   });
 
-  // Airport search: FREE static airport database - ZERO COST
+  // Airport search: 29k+ worldwide airports - FREE, auto-updates weekly
   app.get("/api/search/airports", async (req, res) => {
     try {
       const q = req.query.q as string;
       if (!q || q.length < 2) return res.json([]);
       
-      const { getAirportDatabase } = await import("./airport-database");
-      const airportDb = getAirportDatabase();
+      const { airportDataService } = await import("./airport-data-service");
+      const airports = await airportDataService.searchAirports(q, 10);
       
-      const query = q.toLowerCase();
-      const results = airportDb
-        .filter(airport => {
-          const matchesIata = airport.iata.toLowerCase().includes(query);
-          const matchesName = airport.name.toLowerCase().includes(query);
-          const matchesCity = airport.city.toLowerCase().includes(query);
-          return matchesIata || matchesName || matchesCity;
-        })
-        .map(airport => ({
-          iata: airport.iata,
-          name: airport.name,
-          city: airport.city,
-          country: airport.country,
-          displayName: `${airport.iata} - ${airport.name}, ${airport.city}`
-        }))
-        .slice(0, 10);
+      const results = airports.map(airport => ({
+        iata: airport.iata,
+        icao: airport.icao,
+        name: airport.name,
+        city: airport.city,
+        country: airport.country,
+        displayName: `${airport.iata} - ${airport.name}, ${airport.city}`
+      }));
       
       res.json(results);
     } catch (error) {
