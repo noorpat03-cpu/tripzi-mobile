@@ -181,23 +181,134 @@ export function ComprehensiveBookingPlatform() {
     category: 'all' as 'all' | 'tours' | 'attractions' | 'food' | 'outdoor'
   });
 
-  const handleFlightSearch = async () => {
-    if (!flightSearch.from || !flightSearch.to || !flightSearch.departureDate) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields",
-        variant: "destructive"
-      });
-      return;
-    }
+  // Helper function to transform flights to BookingResult format
+  const transformFlightsToResults = (flights: any[], legLabel?: string): BookingResult[] => {
+    return flights.map((flight: any) => {
+      // Calculate duration
+      const depTime = new Date(flight.departureTime);
+      const arrTime = new Date(flight.arrivalTime);
+      const durationMinutes = Math.floor((arrTime.getTime() - depTime.getTime()) / (1000 * 60));
+      const hours = Math.floor(durationMinutes / 60);
+      const mins = durationMinutes % 60;
+      
+      // Check if this is Amadeus data (has real flight number) or scraped data
+      const isAmadeusData = flight.source === 'amadeus';
+      
+      // For Amadeus flights, show real flight number and full airline name
+      // For scraped, show just the full airline name
+      const displayTitle = isAmadeusData 
+        ? `${flight.flightNumber} · ${flight.airline}`
+        : flight.airline;
 
-    if (flightSearch.tripType === 'return' && !flightSearch.returnDate) {
-      toast({
-        title: "Missing Return Date",
-        description: "Please select a return date",
-        variant: "destructive"
-      });
-      return;
+      // Extract affiliate links from array format
+      const kiwiLink = flight.affiliateLinks?.find((link: any) => link.provider === 'kiwi');
+      const expediaLink = flight.affiliateLinks?.find((link: any) => link.provider === 'expedia');
+      
+      // Use real pricing from Google Flights scraper or Amadeus
+      const basePrice = flight.price || flight.pricing?.amadeus?.price || 0;
+      
+      // For price comparison, show slight variations (typical market behavior)
+      // Kiwi is usually slightly cheaper, Expedia slightly higher
+      const kiwiPrice = Math.floor(basePrice * 0.95); // 5% cheaper
+      const expediaPrice = basePrice; // Base price
+
+      const kiwiFeatures = kiwiLink?.url && kiwiLink.url !== '#'
+        ? ['✓ Real-time pricing', 'Kiwi.com Guarantee', 'Virtual interlining']
+        : ['Search on Kiwi.com', 'Virtual interlining'];
+
+      // Build prices array - only include if we have a valid link
+      const prices = [];
+      
+      if (kiwiLink?.url && kiwiLink.url !== '#') {
+        prices.push({
+          provider: 'Kiwi.com',
+          price: kiwiPrice,
+          currency: flight.currency || 'USD',
+          url: kiwiLink.url,
+          features: kiwiFeatures,
+          isBestPrice: kiwiPrice < expediaPrice
+        });
+      }
+      
+      if (expediaLink?.url && expediaLink.url !== '#') {
+        prices.push({
+          provider: 'Expedia',
+          price: expediaPrice,
+          currency: flight.currency || 'USD',
+          url: expediaLink.url,
+          features: ['Rewards points', 'Bundle & save'],
+          isBestPrice: prices.length === 0 || expediaPrice < kiwiPrice
+        });
+      }
+
+      // Fallback: if no affiliate links, create search links
+      if (prices.length === 0) {
+        prices.push({
+          provider: 'Search Flights',
+          price: basePrice,
+          currency: flight.currency || 'USD',
+          url: `https://www.google.com/travel/flights?q=Flights+from+${flight.departureAirport.iata}+to+${flight.arrivalAirport.iata}`,
+          features: ['Compare all airlines', 'Best prices'],
+          isBestPrice: true
+        });
+      }
+
+      const description = legLabel 
+        ? `${legLabel} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`
+        : `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`;
+
+      return {
+        id: `${flight.flightNumber}-${legLabel || 'main'}`,
+        title: displayTitle,
+        description,
+        category: 'flight' as const,
+        rating: 4.2,
+        reviewCount: 850,
+        prices,
+        amenities: ['WiFi', 'In-flight entertainment', 'Meals included'],
+        flightDetails: {
+          departureTime: flight.departureTimeDisplay || new Date(flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          arrivalTime: flight.arrivalTimeDisplay || new Date(flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          duration: `${hours}h ${mins}m`,
+          aircraft: flight.aircraft || 'Modern aircraft',
+          hasRealPricing: !!basePrice
+        }
+      };
+    });
+  };
+
+  const handleFlightSearch = async () => {
+    // Validate based on trip type
+    if (flightSearch.tripType === 'multi-city') {
+      // Validate all multi-city legs
+      const invalidLeg = multiCityFlights.find(leg => !leg.from || !leg.to || !leg.date);
+      if (invalidLeg) {
+        toast({
+          title: "Missing Information",
+          description: "Please fill in all flight segments",
+          variant: "destructive"
+        });
+        return;
+      }
+    } else {
+      // Validate regular flight search
+      if (!flightSearch.from || !flightSearch.to || !flightSearch.departureDate) {
+        toast({
+          title: "Missing Information",
+          description: "Please fill in all required fields",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      if (flightSearch.tripType === 'return' && !flightSearch.returnDate) {
+        toast({
+          title: "Missing Return Date",
+          description: "Please select a return date",
+          variant: "destructive"
+        });
+        return;
+      }
     }
 
     setSearching(true);
@@ -205,134 +316,72 @@ export function ComprehensiveBookingPlatform() {
       // Extract city names only (remove ", Country" suffix for API compatibility)
       const extractCityName = (cityString: string) => cityString.split(',')[0].trim();
       
-      // Hybrid search: RapidAPI schedules + Kiwi.com real pricing
-      const searchResponse = await apiRequest('POST', '/api/flights/search', {
-        departureCity: extractCityName(flightSearch.from),
-        arrivalCity: extractCityName(flightSearch.to),
-        date: flightSearch.departureDate,
-        airline: '',
-        passengers: flightSearch.passengers
-      });
-
-      const flights = searchResponse.flights || [];
-
-      if (flights.length === 0) {
-        toast({
-          title: "No Flights Found",
-          description: `No direct flights available from ${flightSearch.from} to ${flightSearch.to} on ${flightSearch.departureDate}`,
+      let allResults: BookingResult[] = [];
+      
+      if (flightSearch.tripType === 'multi-city') {
+        // Search for each leg separately
+        for (let i = 0; i < multiCityFlights.length; i++) {
+          const leg = multiCityFlights[i];
+          const searchResponse = await apiRequest('POST', '/api/flights/search', {
+            departureCity: extractCityName(leg.from),
+            arrivalCity: extractCityName(leg.to),
+            date: leg.date,
+            airline: '',
+            passengers: flightSearch.passengers
+          });
+          
+          const legFlights = searchResponse.flights || [];
+          
+          // Transform and tag each flight with leg info
+          const legResults = transformFlightsToResults(legFlights, `Leg ${i + 1}: ${leg.from} → ${leg.to}`);
+          allResults = [...allResults, ...legResults];
+        }
+        
+        if (allResults.length === 0) {
+          toast({
+            title: "No Flights Found",
+            description: "No flights available for your multi-city route",
+          });
+          setResults([]);
+          setSearching(false);
+          return;
+        }
+      } else {
+        // Single or round-trip search
+        const searchResponse = await apiRequest('POST', '/api/flights/search', {
+          departureCity: extractCityName(flightSearch.from),
+          arrivalCity: extractCityName(flightSearch.to),
+          date: flightSearch.departureDate,
+          airline: '',
+          passengers: flightSearch.passengers
         });
-        setResults([]);
-        setSearching(false);
-        return;
+
+        const flights = searchResponse.flights || [];
+
+        if (flights.length === 0) {
+          toast({
+            title: "No Flights Found",
+            description: `No direct flights available from ${flightSearch.from} to ${flightSearch.to} on ${flightSearch.departureDate}`,
+          });
+          setResults([]);
+          setSearching(false);
+          return;
+        }
+        
+        allResults = transformFlightsToResults(flights);
       }
 
-      console.log('[Hybrid Search] Received flights with pricing:', {
-        totalFlights: flights.length,
-        pricingInfo: searchResponse.pricingInfo,
-        sampleFlight: flights[0]
-      });
-
-      // Transform flights to BookingResult format using REAL pricing from Kiwi.com API
-      const results: BookingResult[] = flights.map((flight: any) => {
-        // Calculate duration
-        const depTime = new Date(flight.departureTime);
-        const arrTime = new Date(flight.arrivalTime);
-        const durationMinutes = Math.floor((arrTime.getTime() - depTime.getTime()) / (1000 * 60));
-        const hours = Math.floor(durationMinutes / 60);
-        const mins = durationMinutes % 60;
-        
-        // Check if this is Amadeus data (has real flight number) or scraped data
-        const isAmadeusData = flight.source === 'amadeus';
-        
-        // For Amadeus flights, show real flight number and full airline name
-        // For scraped, show just the full airline name
-        const displayTitle = isAmadeusData 
-          ? `${flight.flightNumber} · ${flight.airline}`
-          : flight.airline;
-
-        // Extract affiliate links from array format
-        const kiwiLink = flight.affiliateLinks?.find((link: any) => link.provider === 'kiwi');
-        const expediaLink = flight.affiliateLinks?.find((link: any) => link.provider === 'expedia');
-        
-        // Use real pricing from Google Flights scraper or Amadeus
-        const basePrice = flight.price || flight.pricing?.amadeus?.price || 0;
-        
-        // For price comparison, show slight variations (typical market behavior)
-        // Kiwi is usually slightly cheaper, Expedia slightly higher
-        const kiwiPrice = Math.floor(basePrice * 0.95); // 5% cheaper
-        const expediaPrice = basePrice; // Base price
-
-        const kiwiFeatures = kiwiLink?.url && kiwiLink.url !== '#'
-          ? ['✓ Real-time pricing', 'Kiwi.com Guarantee', 'Virtual interlining']
-          : ['Search on Kiwi.com', 'Virtual interlining'];
-
-        // Build prices array - only include if we have a valid link
-        const prices = [];
-        
-        if (kiwiLink?.url && kiwiLink.url !== '#') {
-          prices.push({
-            provider: 'Kiwi.com',
-            price: kiwiPrice,
-            currency: flight.currency || 'USD',
-            url: kiwiLink.url,
-            features: kiwiFeatures,
-            isBestPrice: kiwiPrice < expediaPrice
-          });
-        }
-        
-        if (expediaLink?.url && expediaLink.url !== '#') {
-          prices.push({
-            provider: 'Expedia',
-            price: expediaPrice,
-            currency: flight.currency || 'USD',
-            url: expediaLink.url,
-            features: ['Rewards points', 'Bundle & save'],
-            isBestPrice: prices.length === 0 || expediaPrice < kiwiPrice
-          });
-        }
-
-        // Fallback: if no affiliate links, create search links
-        if (prices.length === 0) {
-          prices.push({
-            provider: 'Search Flights',
-            price: basePrice,
-            currency: flight.currency || 'USD',
-            url: `https://www.google.com/travel/flights?q=Flights+from+${flight.departureAirport.iata}+to+${flight.arrivalAirport.iata}`,
-            features: ['Compare all airlines', 'Best prices'],
-            isBestPrice: true
-          });
-        }
-
-        return {
-          id: flight.flightNumber,
-          title: displayTitle,
-          description: `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`,
-          category: 'flight' as const,
-          rating: 4.2,
-          reviewCount: 850,
-          prices,
-          amenities: ['WiFi', 'In-flight entertainment', 'Meals included'],
-          flightDetails: {
-            departureTime: flight.departureTimeDisplay || new Date(flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-            arrivalTime: flight.arrivalTimeDisplay || new Date(flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-            duration: `${hours}h ${mins}m`,
-            aircraft: flight.aircraft || 'Modern aircraft',
-            hasRealPricing: !!basePrice
-          }
-        };
-      });
-
       // Check if all results are Expedia-only (no Kiwi or other booking options)
-      const allExpediaOnly = results.every(r => 
+      const allExpediaOnly = allResults.every(r => 
         r.prices.length === 1 && r.prices[0].provider === 'Expedia'
       );
 
-      setResults(results);
+      setResults(allResults);
       toast({ 
         title: "Search Complete", 
-        description: allExpediaOnly && results.length > 1
-          ? `Found ${results.length} Expedia flights - showing unified search`
-          : `Found ${results.length} flight option${results.length !== 1 ? 's' : ''}`
+        description: allExpediaOnly && allResults.length > 1
+          ? `Found ${allResults.length} Expedia flights - showing unified search`
+          : `Found ${allResults.length} flight option${allResults.length !== 1 ? 's' : ''}`
       });
     } catch (error: any) {
       console.error('Flight search error:', error);
