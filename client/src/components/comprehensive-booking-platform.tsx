@@ -41,6 +41,13 @@ interface BookingResult {
   amenities?: string[];
   location?: string;
   category: 'flight' | 'hotel' | 'car' | 'activity' | 'package';
+  flightDetails?: {
+    departureTime: string;
+    arrivalTime: string;
+    duration: string;
+    aircraft?: string;
+    hasRealPricing?: boolean;
+  };
 }
 
 export function ComprehensiveBookingPlatform() {
@@ -1034,8 +1041,41 @@ export function ComprehensiveBookingPlatform() {
         </div>
       </div>
 
+      {/* Loading Skeleton */}
+      {searching && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Search className="h-5 w-5 animate-pulse" />
+            <span className="text-lg font-medium">Searching for the best deals...</span>
+          </div>
+          
+          {/* Skeleton Result Cards */}
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="overflow-hidden">
+              <CardContent className="p-6">
+                <div className="flex flex-col md:flex-row gap-6">
+                  <div className="flex-1 space-y-3">
+                    <div className="h-6 w-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="h-4 w-72 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="h-4 w-64 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="flex gap-2">
+                      <div className="h-6 w-20 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                      <div className="h-6 w-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    </div>
+                  </div>
+                  <div className="md:w-96 space-y-2">
+                    <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
       {/* Results Section with Price Comparison */}
-      {results.length > 0 && (
+      {results.length > 0 && !searching && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold">
@@ -1054,9 +1094,22 @@ export function ComprehensiveBookingPlatform() {
                   {/* Result Info */}
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-3">
-                      <div>
+                      <div className="flex-1">
                         <h3 className="text-xl font-semibold mb-1">{result.title}</h3>
                         <p className="text-muted-foreground">{result.description}</p>
+                        
+                        {/* Flight Times - Only show for flights with time data */}
+                        {result.category === 'flight' && result.flightDetails && (
+                          <div className="flex items-center gap-4 mt-3">
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4 text-muted-foreground" />
+                              <span className="font-semibold">{result.flightDetails.departureTime}</span>
+                              <span className="text-muted-foreground">→</span>
+                              <span className="font-semibold">{result.flightDetails.arrivalTime}</span>
+                            </div>
+                            <span className="text-sm text-muted-foreground">({result.flightDetails.duration})</span>
+                          </div>
+                        )}
                       </div>
                       {result.rating && (
                         <div className="flex items-center gap-1 bg-blue-600 text-white px-2 py-1 rounded">
