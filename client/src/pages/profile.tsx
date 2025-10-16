@@ -4,11 +4,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { TripziHeader } from "@/components/tripzi-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users } from "lucide-react";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe } from "lucide-react";
 import type { UserPreferences } from "@shared/schema";
+import { COUNTRIES } from "@shared/countries";
 
 const travelStyles = [
   { value: "adventurer", label: "Adventurer", icon: "🏔️", description: "Off the beaten path" },
@@ -88,6 +90,7 @@ export default function ProfilePage() {
     travelPace: "",
     planningStyle: "",
     groupPreference: "",
+    passportCountry: "",
   });
 
   const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
@@ -136,6 +139,7 @@ export default function ProfilePage() {
         travelPace: preferences.travelPace || "",
         planningStyle: preferences.planningStyle || "",
         groupPreference: preferences.groupPreference || "",
+        passportCountry: preferences.passportCountry || "",
       });
     }
   }, [preferences]);
@@ -223,6 +227,7 @@ export default function ProfilePage() {
                           travelPace: preferences.travelPace || "",
                           planningStyle: preferences.planningStyle || "",
                           groupPreference: preferences.groupPreference || "",
+                          passportCountry: preferences.passportCountry || "",
                         });
                       }
                     }}
@@ -491,6 +496,48 @@ export default function ProfilePage() {
                 </CardContent>
               </Card>
             </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Globe className="w-5 h-5 text-blue-600" />
+                  Passport/Nationality
+                </CardTitle>
+                <CardDescription>
+                  Help Rachel check visa requirements for your trips (optional)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Select
+                  value={formData.passportCountry}
+                  onValueChange={(value) => isEditing && setFormData({ ...formData, passportCountry: value })}
+                  disabled={!isEditing}
+                >
+                  <SelectTrigger 
+                    className="w-full max-w-md"
+                    data-testid="select-passport-country"
+                  >
+                    <SelectValue placeholder="Select your passport country" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {COUNTRIES.map((country) => (
+                      <SelectItem 
+                        key={country} 
+                        value={country}
+                        data-testid={`option-country-${country.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {country}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formData.passportCountry && (
+                  <p className="text-sm text-gray-600 mt-3">
+                    🛂 Selected: <span className="font-medium">{formData.passportCountry}</span>
+                  </p>
+                )}
+              </CardContent>
+            </Card>
           </div>
         )}
       </div>
