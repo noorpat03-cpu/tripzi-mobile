@@ -30,10 +30,12 @@ export interface AmadeusCompatibleFlight {
       departure: {
         iataCode: string;
         at: string;
+        originalTime?: string; // Preserve original time from scraper for accurate display
       };
       arrival: {
         iataCode: string;
         at: string;
+        originalTime?: string; // Preserve original time from scraper for accurate display
       };
       carrierCode: string;
       number: string;
@@ -69,7 +71,9 @@ export class FlightDataTransformer {
               flight.departure.date,
               flight.departure.time,
               searchYear
-            )
+            ),
+            // Preserve original time for display
+            originalTime: flight.departure.time
           },
           arrival: {
             iataCode: AirportDataService.getAirportCode(flight.arrival.airport),
@@ -77,7 +81,9 @@ export class FlightDataTransformer {
               flight.arrival.date,
               flight.arrival.time,
               searchYear
-            )
+            ),
+            // Preserve original time for display
+            originalTime: flight.arrival.time
           },
           carrierCode: AirlineDataService.getAirlineCode(flight.airline),
           number: this.generateFlightNumber(flight.departure.time),

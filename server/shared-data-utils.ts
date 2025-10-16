@@ -303,16 +303,53 @@ export class DateTimeUtils {
     try {
       // Use provided year or current year
       const actualYear = year || new Date().getFullYear();
-      const dateStr = `${date} ${actualYear} ${time}`;
-      const parsedDate = new Date(dateStr);
       
-      // Check if date is valid
-      if (isNaN(parsedDate.getTime())) {
-        console.warn(`[DateTimeUtils] Invalid date parsed: "${dateStr}" - falling back to current time`);
+      // Parse time (e.g., "6:15 AM")
+      const timeMatch = time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (!timeMatch) {
+        console.warn(`[DateTimeUtils] Invalid time format: "${time}"`);
         return new Date().toISOString();
       }
       
-      return parsedDate.toISOString();
+      let hours = parseInt(timeMatch[1]);
+      const minutes = parseInt(timeMatch[2]);
+      const period = timeMatch[3]?.toUpperCase();
+      
+      // Convert to 24-hour format
+      if (period === 'PM' && hours !== 12) {
+        hours += 12;
+      } else if (period === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      
+      // Parse date (e.g., "Tue, Dec 23")
+      const dateMatch = date.match(/\w+,\s*(\w+)\s*(\d+)/);
+      if (!dateMatch) {
+        console.warn(`[DateTimeUtils] Invalid date format: "${date}"`);
+        return new Date().toISOString();
+      }
+      
+      const month = dateMatch[1];
+      const day = parseInt(dateMatch[2]);
+      
+      // Create ISO string in local time format (not UTC)
+      // Format: YYYY-MM-DDTHH:mm:ss
+      const monthMap: Record<string, string> = {
+        'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+        'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+        'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+      };
+      
+      const monthNum = monthMap[month] || '01';
+      const dayStr = String(day).padStart(2, '0');
+      const hoursStr = String(hours).padStart(2, '0');
+      const minutesStr = String(minutes).padStart(2, '0');
+      
+      // Return as ISO string - this preserves the local time as-is
+      const isoString = `${actualYear}-${monthNum}-${dayStr}T${hoursStr}:${minutesStr}:00`;
+      
+      console.log(`[DateTimeUtils] Parsed "${date} ${time}" → "${isoString}"`);
+      return isoString;
     } catch (error) {
       console.warn(`[DateTimeUtils] Error parsing date "${date}" and time "${time}":`, error);
       return new Date().toISOString();

@@ -72,9 +72,9 @@ function SearchingMessages({ category }: { category: string }) {
   }, [category, categoryMessages.length]);
   
   return (
-    <div className="flex items-center gap-3 text-muted-foreground">
+    <div className="flex items-center gap-3">
       <Search className="h-5 w-5 animate-pulse text-blue-600" />
-      <span className="text-lg font-medium animate-pulse">
+      <span className="text-lg font-semibold text-blue-600 dark:text-blue-400 animate-pulse">
         {categoryMessages[messageIndex]}
       </span>
     </div>
@@ -310,8 +310,8 @@ export function ComprehensiveBookingPlatform() {
           prices,
           amenities: ['WiFi', 'In-flight entertainment', 'Meals included'],
           flightDetails: {
-            departureTime: new Date(flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-            arrivalTime: new Date(flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            departureTime: flight.departureTimeDisplay || new Date(flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            arrivalTime: flight.arrivalTimeDisplay || new Date(flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
             duration: `${hours}h ${mins}m`,
             aircraft: flight.aircraft || 'Modern aircraft',
             hasRealPricing: !!basePrice

@@ -5366,6 +5366,9 @@ The Tripzi Team
           },
           departureTime: outboundSegment.departure.at,
           arrivalTime: lastOutboundSegment.arrival.at,
+          // Use originalTime from scraper if available, otherwise format from ISO
+          departureTimeDisplay: outboundSegment.departure.originalTime || new Date(outboundSegment.departure.at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+          arrivalTimeDisplay: lastOutboundSegment.arrival.originalTime || new Date(lastOutboundSegment.arrival.at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
           duration: totalMinutes,
           stops: offer.itineraries[0].segments.length - 1,
           price: parseFloat(offer.price.total),
