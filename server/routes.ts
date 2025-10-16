@@ -5614,7 +5614,7 @@ The Tripzi Team
     }
   });
 
-  // Hotel search with Amadeus API (free!) and Expedia fallback
+  // Hotel search with multi-source aggregation (Amadeus → Google Scraper → Expedia)
   app.post("/api/hotels/search", async (req, res) => {
     try {
       const { destination, checkIn, checkOut, rooms, guests } = req.body;
@@ -5626,6 +5626,7 @@ The Tripzi Team
       }
 
       let hotels: any[] = [];
+      const THRESHOLD = 10; // If Amadeus returns < 10 hotels, supplement with scraper
       
       // Try Amadeus first (FREE hotel searches!)
       try {
@@ -5644,13 +5645,42 @@ The Tripzi Team
           console.log(`[Hotel Search] ✓ Amadeus returned ${hotels.length} hotels`);
         }
       } catch (amadeusError) {
-        console.warn('[Hotel Search] Amadeus failed, trying Expedia fallback:', amadeusError);
+        console.warn('[Hotel Search] Amadeus failed:', amadeusError);
       }
 
-      // Fallback to Expedia if Amadeus didn't return results
+      // Supplement with Google Scraper if we have < THRESHOLD results
+      if (hotels.length < THRESHOLD) {
+        try {
+          const { hotelScraperService } = await import("./hotel-scraper-service");
+          console.log(`[Hotel Search] Amadeus returned ${hotels.length} hotels (< ${THRESHOLD}), supplementing with Google scraper...`);
+          
+          await hotelScraperService.initialize();
+          
+          const scrapedHotels = await hotelScraperService.scrapeGoogleHotels({
+            destination,
+            checkIn,
+            checkOut,
+            rooms: rooms || 1,
+            guests: guests || 2
+          });
+
+          if (scrapedHotels.length > 0) {
+            // Merge results, avoiding duplicates by name
+            const existingNames = new Set(hotels.map(h => h.name.toLowerCase()));
+            const uniqueScraped = scrapedHotels.filter(h => !existingNames.has(h.name.toLowerCase()));
+            
+            hotels = [...hotels, ...uniqueScraped];
+            console.log(`[Hotel Search] ✓ Added ${uniqueScraped.length} hotels from Google scraper (total: ${hotels.length})`);
+          }
+        } catch (scraperError) {
+          console.warn('[Hotel Search] Google scraper failed:', scraperError);
+        }
+      }
+
+      // Fallback to Expedia if we still have no results
       if (hotels.length === 0) {
         const { expediaService } = await import("./expedia-service");
-        console.log('[Hotel Search] Using Expedia fallback...');
+        console.log('[Hotel Search] Using Expedia affiliate fallback...');
         
         hotels = await expediaService.searchHotels({
           destination,
@@ -5664,7 +5694,8 @@ The Tripzi Team
       res.json({ 
         success: true, 
         hotels,
-        count: hotels.length
+        count: hotels.length,
+        sources: hotels.map(h => h.source).filter((v, i, a) => a.indexOf(v) === i)
       });
     } catch (error) {
       console.error("Hotel search error:", error);
