@@ -5614,9 +5614,10 @@ The Tripzi Team
     }
   });
 
-  // Hotel search with multi-source aggregation (Amadeus → Google Scraper → Expedia)
+  // Hotel search with multi-source aggregation (Amadeus → Booking RapidAPI → Google Scraper → Expedia)
   app.post("/api/hotels/search", async (req, res) => {
     try {
+      console.log('[Hotel Search] 🏨 NEW 4-TIER SYSTEM v2.0 - Starting search...');
       const { destination, checkIn, checkOut, rooms, guests } = req.body;
 
       if (!destination || !checkIn || !checkOut) {
@@ -5626,12 +5627,12 @@ The Tripzi Team
       }
 
       let hotels: any[] = [];
-      const THRESHOLD = 10; // If Amadeus returns < 10 hotels, supplement with scraper
+      const THRESHOLD = 10; // If source returns < 10 hotels, try next source
       
-      // Try Amadeus first (FREE hotel searches!)
+      // Tier 1: Try Amadeus first (FREE hotel searches!)
       try {
         const { amadeusService } = await import("./amadeus-service");
-        console.log('[Hotel Search] Trying Amadeus API (free)...');
+        console.log('[Hotel Search] Tier 1: Trying Amadeus API (free)...');
         
         hotels = await amadeusService.searchHotels({
           destination,
@@ -5648,11 +5649,38 @@ The Tripzi Team
         console.warn('[Hotel Search] Amadeus failed:', amadeusError);
       }
 
-      // Supplement with Google Scraper if we have < THRESHOLD results
+      // Tier 2: Supplement with Booking.com RapidAPI if we have < THRESHOLD results
+      if (hotels.length < THRESHOLD) {
+        try {
+          const { bookingRapidAPIService } = await import("./booking-rapidapi-service");
+          console.log(`[Hotel Search] Tier 2: Amadeus returned ${hotels.length} hotels (< ${THRESHOLD}), trying Booking.com RapidAPI...`);
+          
+          const bookingHotels = await bookingRapidAPIService.searchHotels({
+            destination,
+            checkIn,
+            checkOut,
+            rooms: rooms || 1,
+            guests: guests || 2
+          });
+
+          if (bookingHotels.length > 0) {
+            // Merge results, avoiding duplicates by name
+            const existingNames = new Set(hotels.map(h => h.name.toLowerCase()));
+            const uniqueBooking = bookingHotels.filter(h => !existingNames.has(h.name.toLowerCase()));
+            
+            hotels = [...hotels, ...uniqueBooking];
+            console.log(`[Hotel Search] ✓ Added ${uniqueBooking.length} hotels from Booking.com (total: ${hotels.length})`);
+          }
+        } catch (bookingError) {
+          console.warn('[Hotel Search] Booking.com RapidAPI failed:', bookingError);
+        }
+      }
+
+      // Tier 3: Supplement with Google Scraper if we still have < THRESHOLD results
       if (hotels.length < THRESHOLD) {
         try {
           const { hotelScraperService } = await import("./hotel-scraper-service");
-          console.log(`[Hotel Search] Amadeus returned ${hotels.length} hotels (< ${THRESHOLD}), supplementing with Google scraper...`);
+          console.log(`[Hotel Search] Tier 3: Have ${hotels.length} hotels (< ${THRESHOLD}), supplementing with Google scraper...`);
           
           await hotelScraperService.initialize();
           
@@ -5677,10 +5705,10 @@ The Tripzi Team
         }
       }
 
-      // Fallback to Expedia if we still have no results
+      // Tier 4: Fallback to Expedia affiliate if we still have no results
       if (hotels.length === 0) {
         const { expediaService } = await import("./expedia-service");
-        console.log('[Hotel Search] Using Expedia affiliate fallback...');
+        console.log('[Hotel Search] Tier 4: Using Expedia affiliate fallback...');
         
         hotels = await expediaService.searchHotels({
           destination,
