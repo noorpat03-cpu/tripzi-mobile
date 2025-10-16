@@ -2780,46 +2780,12 @@ The Tripzi Team
     }
   });
 
-  // Airport search: FREE static airport database fallback
+  // Airport search: FREE static airport database - ZERO COST
   app.get("/api/search/airports", async (req, res) => {
     try {
       const q = req.query.q as string;
       if (!q || q.length < 2) return res.json([]);
       
-      console.log(`[AirportSearch] 🔍 Searching for: "${q}"`);
-      
-      // Try Aerodatabox if API key exists
-      const apiKey = process.env.AERODATABOX_API_KEY;
-      if (apiKey) {
-        try {
-          const { AerodataboxService } = await import("./aerodatabox-service");
-          const aerodatabox = new AerodataboxService();
-          const airports = await aerodatabox.searchAirports(q);
-          
-          console.log(`[AirportSearch] ✅ Aerodatabox returned ${airports.length} airports`);
-          
-          const results = airports
-            .filter(airport => airport.iata)
-            .map(airport => ({
-              iata: airport.iata,
-              name: airport.name,
-              city: airport.municipalityName || airport.location?.city || '',
-              country: airport.countryCode || '',
-              displayName: airport.iata 
-                ? `${airport.iata} - ${airport.name}${airport.municipalityName ? ', ' + airport.municipalityName : ''}`
-                : airport.name
-            }))
-            .slice(0, 10);
-          
-          return res.json(results);
-        } catch (aerodataboxError) {
-          console.error('[AirportSearch] Aerodatabox error:', aerodataboxError);
-          // Fall through to static database
-        }
-      }
-      
-      // FREE FALLBACK: Use static airport database
-      console.log(`[AirportSearch] 💡 Using FREE static airport database`);
       const { getAirportDatabase } = await import("./airport-database");
       const airportDb = getAirportDatabase();
       
@@ -2840,10 +2806,9 @@ The Tripzi Team
         }))
         .slice(0, 10);
       
-      console.log(`[AirportSearch] ✅ Static DB returned ${results.length} airports for "${q}"`);
       res.json(results);
     } catch (error) {
-      console.error('[AirportSearch] Fatal error:', error);
+      console.error('[AirportSearch] Error:', error);
       res.status(500).json({ message: "Airport search failed" });
     }
   });
