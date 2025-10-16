@@ -109,6 +109,13 @@ interface BookingResult {
     aircraft?: string;
     hasRealPricing?: boolean;
   };
+  sortMetadata?: {
+    stops: number;
+    durationMinutes: number;
+    lowestPrice: number;
+    departureTimeValue: number;
+    arrivalTimeValue: number;
+  };
 }
 
 export function ComprehensiveBookingPlatform() {
@@ -258,6 +265,11 @@ export function ComprehensiveBookingPlatform() {
         ? `${legLabel} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`
         : `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata} · ${hours}h ${mins}m · ${flight.stops || 0} stop${flight.stops === 1 ? '' : 's'}`;
 
+      // Calculate lowest price for sorting
+      const lowestPrice = prices.length > 0 
+        ? Math.min(...prices.map(p => p.price))
+        : basePrice;
+
       return {
         id: `${flight.flightNumber}-${legLabel || 'main'}`,
         title: displayTitle,
@@ -273,6 +285,13 @@ export function ComprehensiveBookingPlatform() {
           duration: `${hours}h ${mins}m`,
           aircraft: flight.aircraft || 'Modern aircraft',
           hasRealPricing: !!basePrice
+        },
+        sortMetadata: {
+          stops: flight.stops || 0,
+          durationMinutes,
+          lowestPrice,
+          departureTimeValue: depTime.getTime(),
+          arrivalTimeValue: arrTime.getTime()
         }
       };
     });
