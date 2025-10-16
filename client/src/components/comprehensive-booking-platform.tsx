@@ -12,7 +12,7 @@ import {
   Plane, Search, Hotel, Car, MapPin, Calendar, Users, 
   Package, Sparkles, TrendingUp, Shield, Clock, Star,
   Wifi, Utensils, Building2, ParkingCircle, Camera,
-  ExternalLink, ChevronDown, Check, DollarSign, Info
+  ExternalLink, ChevronDown, Check, DollarSign, Info, ArrowLeftRight
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -280,16 +280,11 @@ export function ComprehensiveBookingPlatform() {
   const handleFlightSearch = async () => {
     // Validate based on trip type
     if (flightSearch.tripType === 'multi-city') {
-      console.log('🔍 Raw multiCityFlights array:', JSON.stringify(multiCityFlights, null, 2));
-      
       // Filter segments that have at least from/to cities selected (ignore auto-filled dates)
       const filledSegments = multiCityFlights.filter(leg => leg.from || leg.to);
-      console.log('🔍 Filled segments for validation:', filledSegments.length);
-      console.log('🔍 Filled segments details:', JSON.stringify(filledSegments, null, 2));
       
       // Need at least 2 segments for multi-city
       if (filledSegments.length < 2) {
-        console.log('❌ Not enough segments:', filledSegments.length);
         toast({
           title: "Not Enough Segments",
           description: "Multi-city requires at least 2 flight segments",
@@ -795,80 +790,102 @@ export function ComprehensiveBookingPlatform() {
                       </Select>
                     </div>
 
-                    {/* Route & Dates */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      <div>
-                        <Label className="text-sm font-medium mb-2">From</Label>
-                        <CityAutocomplete
-                          value={flightSearch.from}
-                          onChange={(value) => setFlightSearch({ ...flightSearch, from: value })}
-                          placeholder="City, airport or place"
-                          testId="input-flight-from"
-                        />
-                      </div>
-
-                      <div>
-                        <Label className="text-sm font-medium mb-2">To</Label>
-                        <CityAutocomplete
-                          value={flightSearch.to}
-                          onChange={(value) => setFlightSearch({ ...flightSearch, to: value })}
-                          placeholder="City, airport or place"
-                          testId="input-flight-to"
-                        />
-                      </div>
-
-                      <div>
-                        <Label className="text-sm font-medium mb-2">Departure</Label>
-                        <Input
-                          type="date"
-                          value={flightSearch.departureDate}
-                          onChange={(e) => {
-                            const newDate = e.target.value;
-                            setFlightSearch({ 
-                              ...flightSearch, 
-                              departureDate: newDate,
-                              // If return date is before new departure date, update it
-                              returnDate: flightSearch.returnDate && flightSearch.returnDate < newDate 
-                                ? newDate 
-                                : flightSearch.returnDate
-                            });
-                            
-                            // Auto-focus return date for round-trip
-                            if (flightSearch.tripType === 'return' && newDate) {
-                              setTimeout(() => {
-                                returnDateRef.current?.focus();
-                                returnDateRef.current?.showPicker?.();
-                              }, 100);
-                            }
-                          }}
-                          min={minDate}
-                          className="h-12"
-                          data-testid="input-departure-date"
-                        />
-                      </div>
-
-                      {flightSearch.tripType === 'return' && (
+                    {/* Route & Dates - Hidden for multi-city */}
+                    {flightSearch.tripType !== 'multi-city' && (
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
-                          <Label className="text-sm font-medium mb-2">Return</Label>
-                          <Input
-                            ref={returnDateRef}
-                            type="date"
-                            value={flightSearch.returnDate}
-                            onChange={(e) => setFlightSearch({ ...flightSearch, returnDate: e.target.value })}
-                            min={flightSearch.departureDate || minDate}
-                            className="h-12"
-                            data-testid="input-return-date"
+                          <Label className="text-sm font-medium mb-2">From</Label>
+                          <CityAutocomplete
+                            value={flightSearch.from}
+                            onChange={(value) => setFlightSearch({ ...flightSearch, from: value })}
+                            placeholder="City, airport or place"
+                            testId="input-flight-from"
                           />
                         </div>
-                      )}
-                    </div>
+
+                        <div className="relative">
+                          <Label className="text-sm font-medium mb-2">To</Label>
+                          <div className="flex items-center gap-2">
+                            <CityAutocomplete
+                              value={flightSearch.to}
+                              onChange={(value) => setFlightSearch({ ...flightSearch, to: value })}
+                              placeholder="City, airport or place"
+                              testId="input-flight-to"
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              className="h-12 w-12 flex-shrink-0"
+                              onClick={() => {
+                                const temp = flightSearch.from;
+                                setFlightSearch({ 
+                                  ...flightSearch, 
+                                  from: flightSearch.to, 
+                                  to: temp 
+                                });
+                              }}
+                              title="Swap cities"
+                              data-testid="button-swap-cities"
+                            >
+                              <ArrowLeftRight className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <Label className="text-sm font-medium mb-2">Departure</Label>
+                          <Input
+                            type="date"
+                            value={flightSearch.departureDate}
+                            onChange={(e) => {
+                              const newDate = e.target.value;
+                              setFlightSearch({ 
+                                ...flightSearch, 
+                                departureDate: newDate,
+                                // If return date is before new departure date, update it
+                                returnDate: flightSearch.returnDate && flightSearch.returnDate < newDate 
+                                  ? newDate 
+                                  : flightSearch.returnDate
+                              });
+                              
+                              // Auto-focus return date for round-trip
+                              if (flightSearch.tripType === 'return' && newDate) {
+                                setTimeout(() => {
+                                  returnDateRef.current?.focus();
+                                  returnDateRef.current?.showPicker?.();
+                                }, 100);
+                              }
+                            }}
+                            min={minDate}
+                            className="h-12"
+                            data-testid="input-departure-date"
+                          />
+                        </div>
+
+                        {flightSearch.tripType === 'return' && (
+                          <div>
+                            <Label className="text-sm font-medium mb-2">Return</Label>
+                            <Input
+                              ref={returnDateRef}
+                              type="date"
+                              value={flightSearch.returnDate}
+                              onChange={(e) => setFlightSearch({ ...flightSearch, returnDate: e.target.value })}
+                              min={flightSearch.departureDate || minDate}
+                              className="h-12"
+                              data-testid="input-return-date"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {/* Multi-city Flights */}
                     {flightSearch.tripType === 'multi-city' && (
                       <div className="space-y-3 border-t pt-4">
                         <Label className="text-sm font-medium">Flight Segments</Label>
                         {multiCityFlights.map((flight, index) => (
-                          <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-3 bg-gray-50 rounded-lg">
+                          <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-3 bg-gray-50 rounded-lg relative">
                             <div>
                               <Label className="text-xs text-muted-foreground mb-1">From</Label>
                               <CityAutocomplete
@@ -883,19 +900,38 @@ export function ComprehensiveBookingPlatform() {
                                 testId={`input-multi-city-from-${index}`}
                               />
                             </div>
-                            <div>
+                            <div className="relative">
                               <Label className="text-xs text-muted-foreground mb-1">To</Label>
-                              <CityAutocomplete
-                                value={flight.to}
-                                onChange={(value) => {
-                                  const updated = [...multiCityFlights];
-                                  updated[index].to = value;
-                                  setMultiCityFlights(updated);
-                                }}
-                                placeholder="City or airport"
-                                className="h-10"
-                                testId={`input-multi-city-to-${index}`}
-                              />
+                              <div className="flex items-center gap-2">
+                                <CityAutocomplete
+                                  value={flight.to}
+                                  onChange={(value) => {
+                                    const updated = [...multiCityFlights];
+                                    updated[index].to = value;
+                                    setMultiCityFlights(updated);
+                                  }}
+                                  placeholder="City or airport"
+                                  className="h-10"
+                                  testId={`input-multi-city-to-${index}`}
+                                />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-10 w-10 flex-shrink-0"
+                                  onClick={() => {
+                                    const updated = [...multiCityFlights];
+                                    const temp = updated[index].from;
+                                    updated[index].from = updated[index].to;
+                                    updated[index].to = temp;
+                                    setMultiCityFlights(updated);
+                                  }}
+                                  title="Swap cities"
+                                  data-testid={`button-swap-cities-${index}`}
+                                >
+                                  <ArrowLeftRight className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </div>
                             <div>
                               <Label className="text-xs text-muted-foreground mb-1">Departure</Label>
