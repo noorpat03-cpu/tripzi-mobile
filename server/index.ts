@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { authenticDailyMarketingReporter } from "./authentic-daily-report";
 import { marketingDailyAutomation } from "./marketing-daily-automation";
 import { flightMonitoringCron } from "./flight-monitoring-cron";
+import { visaRefreshCron } from "./visa-refresh-cron";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
@@ -112,6 +113,10 @@ app.use((req, res, next) => {
     // Start flight monitoring cron job
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
+    
+    // Start visa refresh cron job
+    visaRefreshCron.start();
+    log('Visa data refresh system activated');
     
     // Initialize Gmail Watch Service (Google Cloud Pub/Sub push notifications)
     const { gmailWatchService } = await import("./gmail-watch-service");
