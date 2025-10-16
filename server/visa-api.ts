@@ -2,6 +2,10 @@
 // Free tier: 120 requests/month
 // Provides visa requirements, passport validity rules, and eVisa links
 
+import { db } from './db';
+import { visaRequirements } from '../shared/schema';
+import { eq, and } from 'drizzle-orm';
+
 interface VisaCheckRequest {
   passportCountry: string; // ISO 2-letter code (e.g., 'US', 'GB', 'IN')
   destinationCountry: string; // ISO 2-letter code
@@ -58,45 +62,180 @@ class VisaAPIService {
 
   /**
    * Check visa requirements for a specific passport-destination pair
+   * Database-first approach: checks local cache before calling external API
    */
   async checkVisaRequirements(
     passportCountry: string,
     destinationCountry: string
   ): Promise<VisaCheckResponse | null> {
-    // Use fallback data if API key not configured
-    if (!this.apiKey) {
-      return this.getFallbackVisaData(passportCountry, destinationCountry);
-    }
+    const passport = passportCountry.toUpperCase();
+    const destination = destinationCountry.toUpperCase();
 
-    // Check if we've exceeded monthly limit
-    if (this.requestCount >= this.monthlyLimit) {
-      console.warn('⚠️ Travel Buddy API monthly limit reached. Using fallback data.');
-      return this.getFallbackVisaData(passportCountry, destinationCountry);
-    }
-
+    // Step 1: Check database for existing data
     try {
-      const response = await fetch(
-        `${this.baseURL}/visa/check?passport=${passportCountry.toUpperCase()}&destination=${destinationCountry.toUpperCase()}`,
-        {
-          headers: {
-            'Authorization': `Bearer ${this.apiKey}`,
-            'Content-Type': 'application/json'
-          }
+      const cachedData = await db
+        .select()
+        .from(visaRequirements)
+        .where(
+          and(
+            eq(visaRequirements.passportCountry, passport),
+            eq(visaRequirements.destinationCountry, destination)
+          )
+        )
+        .limit(1);
+
+      if (cachedData.length > 0) {
+        const cached = cachedData[0];
+        const daysSinceUpdate = Math.floor(
+          (Date.now() - new Date(cached.lastUpdated).getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        // If data is fresh (< 7 days), return cached data
+        if (daysSinceUpdate < 7) {
+          console.log(`✅ Using cached visa data for ${passport} → ${destination} (${daysSinceUpdate} days old)`);
+          return this.transformDbToApiResponse(cached);
+        } else {
+          console.log(`⏰ Cached visa data for ${passport} → ${destination} is stale (${daysSinceUpdate} days old), refreshing...`);
         }
-      );
-
-      if (!response.ok) {
-        console.error('Visa API error:', response.status, response.statusText);
-        return this.getFallbackVisaData(passportCountry, destinationCountry);
       }
-
-      this.requestCount++;
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error checking visa requirements:', error);
-      return this.getFallbackVisaData(passportCountry, destinationCountry);
+    } catch (dbError) {
+      console.error('Database error while checking visa cache:', dbError);
+      // Continue to API call if database fails
     }
+
+    // Step 2: Fetch fresh data from API (or fallback)
+    let apiData: VisaCheckResponse | null = null;
+
+    if (!this.apiKey) {
+      console.log('⚠️ No API key configured, using fallback data');
+      apiData = this.getFallbackVisaData(passport, destination);
+    } else if (this.requestCount >= this.monthlyLimit) {
+      console.warn('⚠️ Travel Buddy API monthly limit reached. Using fallback data.');
+      apiData = this.getFallbackVisaData(passport, destination);
+    } else {
+      // Call external API
+      try {
+        const response = await fetch(
+          `${this.baseURL}/visa/check?passport=${passport}&destination=${destination}`,
+          {
+            headers: {
+              'Authorization': `Bearer ${this.apiKey}`,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+
+        if (response.ok) {
+          this.requestCount++;
+          apiData = await response.json();
+          console.log(`✅ Fetched fresh visa data from API for ${passport} → ${destination}`);
+        } else {
+          console.error('Visa API error:', response.status, response.statusText);
+          apiData = this.getFallbackVisaData(passport, destination);
+        }
+      } catch (error) {
+        console.error('Error calling visa API:', error);
+        apiData = this.getFallbackVisaData(passport, destination);
+      }
+    }
+
+    // Step 3: Store the result in database for future use
+    if (apiData) {
+      try {
+        await this.storeVisaDataInDb(passport, destination, apiData);
+      } catch (dbError) {
+        console.error('Error storing visa data in database:', dbError);
+        // Don't fail the request if database storage fails
+      }
+    }
+
+    return apiData;
+  }
+
+  /**
+   * Store visa API response in database
+   */
+  private async storeVisaDataInDb(
+    passportCountry: string,
+    destinationCountry: string,
+    apiData: VisaCheckResponse
+  ): Promise<void> {
+    const primaryRule = apiData.visa_rules.primary_rule;
+    
+    const visaData = {
+      passportCountry,
+      destinationCountry,
+      visaRequired: primaryRule.name,
+      allowedStay: primaryRule.duration || null,
+      visaFreeStay: primaryRule.duration || null,
+      requirements: apiData.visa_rules.exceptions?.join(', ') || null,
+      processingTime: primaryRule.name.includes('eVisa') ? '1-5 days' : 
+                     primaryRule.name.includes('eTA') ? 'instant' : 
+                     primaryRule.name === 'Visa Required' ? '5-15 days' : null,
+      eVisaUrl: primaryRule.link || null,
+      additionalInfo: apiData.additional_info?.embassy_url || null,
+      color: primaryRule.color,
+      lastUpdated: new Date()
+    };
+
+    // Upsert: update if exists, insert if not
+    const existing = await db
+      .select()
+      .from(visaRequirements)
+      .where(
+        and(
+          eq(visaRequirements.passportCountry, passportCountry),
+          eq(visaRequirements.destinationCountry, destinationCountry)
+        )
+      )
+      .limit(1);
+
+    if (existing.length > 0) {
+      await db
+        .update(visaRequirements)
+        .set(visaData)
+        .where(
+          and(
+            eq(visaRequirements.passportCountry, passportCountry),
+            eq(visaRequirements.destinationCountry, destinationCountry)
+          )
+        );
+      console.log(`📝 Updated visa cache for ${passportCountry} → ${destinationCountry}`);
+    } else {
+      await db.insert(visaRequirements).values(visaData);
+      console.log(`📝 Stored new visa cache for ${passportCountry} → ${destinationCountry}`);
+    }
+  }
+
+  /**
+   * Transform database record to API response format
+   */
+  private transformDbToApiResponse(dbData: typeof visaRequirements.$inferSelect): VisaCheckResponse {
+    return {
+      passport: {
+        code: dbData.passportCountry,
+        name: this.getCountryName(dbData.passportCountry)
+      },
+      destination: {
+        code: dbData.destinationCountry,
+        name: this.getCountryName(dbData.destinationCountry)
+      },
+      visa_rules: {
+        primary_rule: {
+          name: dbData.visaRequired,
+          duration: dbData.allowedStay || undefined,
+          color: (dbData.color as 'green' | 'blue' | 'yellow' | 'red') || 'yellow',
+          link: dbData.eVisaUrl || undefined
+        }
+      },
+      passport_validity: {
+        required_months: 6,
+        blank_pages: 2
+      },
+      additional_info: dbData.additionalInfo ? {
+        embassy_url: dbData.additionalInfo
+      } : undefined
+    };
   }
 
   /**
