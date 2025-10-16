@@ -58,7 +58,12 @@ Testing Notes:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details.
-    - **Real-Time Flight Search**: Unified Flight Search System with intelligent three-tier fallback hierarchy: Primary (Amadeus), Secondary (Custom Puppeteer Scraper - ZERO cost, production-integrated Google Flights scraper), Tertiary (Oxylabs Web Scraper API). Includes automatic source switching, 30-minute intelligent caching, smart retry logic, and white-labeled results with Kiwi.com and Expedia affiliate deep-linking.
+    - **Real-Time Flight Search**: Unified Flight Search System with **multi-source aggregation** and intelligent fallback:
+      - **Smart Threshold Logic**: If Amadeus returns < 5 flights, automatically queries Custom Scraper to supplement results
+      - **Result Combination**: Merges and deduplicates flights from multiple sources using carrier/time matching
+      - **Three-Tier Hierarchy**: Primary (Amadeus), Secondary (Custom Puppeteer Scraper - ZERO cost), Tertiary (Oxylabs)
+      - **Comprehensive Coverage**: Example: Cairo→Luxor yields 9 flights (1 Amadeus + 8 additional from scraper) vs. 1 flight previously
+      - Features: Automatic source switching, 30-minute intelligent caching, smart retry logic, white-labeled Kiwi.com and Expedia affiliate deep-linking
     - **Real-Time Flight Tracking & Alerts**: Primary: OpenSky Network (FREE). Secondary: FlightAware AeroAPI for commercial flight status and delay alerts.
     - **White-Labeled Affiliate Revenue System**: Dual-affiliate strategy with Kiwi.com and Expedia.
     - **White-Label Flight Booking Interface** (`/book` page): Combines Kiwi.com + Expedia features, advanced search, filters, rich flight result cards, side-by-side price comparison, and multi-category tabs.
