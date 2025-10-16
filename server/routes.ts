@@ -5614,10 +5614,9 @@ The Tripzi Team
     }
   });
 
-  // Hotel search with Expedia API
+  // Hotel search with Amadeus API (free!) and Expedia fallback
   app.post("/api/hotels/search", async (req, res) => {
     try {
-      const { expediaService } = await import("./expedia-service");
       const { destination, checkIn, checkOut, rooms, guests } = req.body;
 
       if (!destination || !checkIn || !checkOut) {
@@ -5626,13 +5625,41 @@ The Tripzi Team
         });
       }
 
-      const hotels = await expediaService.searchHotels({
-        destination,
-        checkIn,
-        checkOut,
-        rooms: rooms || 1,
-        guests: guests || 2
-      });
+      let hotels: any[] = [];
+      
+      // Try Amadeus first (FREE hotel searches!)
+      try {
+        const { amadeusService } = await import("./amadeus-service");
+        console.log('[Hotel Search] Trying Amadeus API (free)...');
+        
+        hotels = await amadeusService.searchHotels({
+          destination,
+          checkIn,
+          checkOut,
+          rooms: rooms || 1,
+          guests: guests || 2
+        });
+
+        if (hotels.length > 0) {
+          console.log(`[Hotel Search] ✓ Amadeus returned ${hotels.length} hotels`);
+        }
+      } catch (amadeusError) {
+        console.warn('[Hotel Search] Amadeus failed, trying Expedia fallback:', amadeusError);
+      }
+
+      // Fallback to Expedia if Amadeus didn't return results
+      if (hotels.length === 0) {
+        const { expediaService } = await import("./expedia-service");
+        console.log('[Hotel Search] Using Expedia fallback...');
+        
+        hotels = await expediaService.searchHotels({
+          destination,
+          checkIn,
+          checkOut,
+          rooms: rooms || 1,
+          guests: guests || 2
+        });
+      }
 
       res.json({ 
         success: true, 

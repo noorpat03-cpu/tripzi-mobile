@@ -22,10 +22,17 @@ export class ViatorService {
     }
 
     try {
-      // First, search for destination ID
-      const destResponse = await axios.post(
-        `${this.baseUrl}/destinations/search`,
-        { searchTerm: params.destination },
+      // Use /search/freetext endpoint to find destination and products in one call
+      const response = await axios.post(
+        `${this.baseUrl}/search/freetext`,
+        {
+          searchTerm: params.destination,
+          searchTypes: ['PRODUCTS'],
+          pagination: {
+            offset: 0,
+            limit: 20
+          }
+        },
         {
           headers: {
             'Accept': 'application/json',
@@ -35,42 +42,13 @@ export class ViatorService {
         }
       );
 
-      const destinationId = destResponse.data.destinations?.[0]?.destinationId;
+      const products = response.data?.products || [];
       
-      if (!destinationId) {
-        console.warn('Destination not found in Viator');
+      if (products.length === 0) {
+        console.warn('No activities found in Viator for:', params.destination);
         return this.generateAffiliateLinks(params);
       }
 
-      // Search for products/activities
-      const searchBody: any = {
-        filtering: {
-          destination: [destinationId]
-        },
-        pagination: {
-          start: 1,
-          count: 20
-        }
-      };
-
-      if (params.category && params.category !== 'all') {
-        searchBody.filtering.tags = [params.category];
-      }
-
-      const response = await axios.post(
-        `${this.baseUrl}/products/search`,
-        searchBody,
-        {
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': 'en',
-            'exp-api-key': this.apiKey
-          }
-        }
-      );
-
-      const products = response.data.products || [];
-      
       return products.map((product: any) => ({
         id: product.productCode,
         name: product.title,

@@ -172,4 +172,113 @@ export class AmadeusService {
       throw error;
     }
   }
+
+  // Hotel search with Amadeus API (FREE for hotel searches!)
+  async searchHotels(params: {
+    destination: string;
+    checkIn: string;
+    checkOut: string;
+    rooms?: number;
+    guests?: number;
+  }) {
+    const tracker = new ApiUsageTracker('amadeus');
+    
+    try {
+      console.log('[Amadeus Hotels] Searching for hotels in:', params.destination);
+      
+      const token = await this.getAccessToken();
+      
+      // Step 1: Get city code from destination
+      const cityCodeResponse = await axios.get(
+        `${this.baseUrl}/v1/reference-data/locations`,
+        {
+          params: {
+            keyword: params.destination,
+            subType: 'CITY'
+          },
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!cityCodeResponse.data.data || cityCodeResponse.data.data.length === 0) {
+        console.warn('[Amadeus Hotels] City not found:', params.destination);
+        return [];
+      }
+
+      const cityCode = cityCodeResponse.data.data[0].iataCode;
+      console.log('[Amadeus Hotels] City code:', cityCode);
+
+      // Step 2: Find hotels in the city
+      const hotelListResponse = await axios.get(
+        `${this.baseUrl}/v1/reference-data/locations/hotels/by-city`,
+        {
+          params: {
+            cityCode
+          },
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      const hotelList = hotelListResponse.data.data || [];
+      if (hotelList.length === 0) {
+        console.warn('[Amadeus Hotels] No hotels found in:', cityCode);
+        return [];
+      }
+
+      // Get first 50 hotel IDs (API limit)
+      const hotelIds = hotelList.slice(0, 50).map((h: any) => h.hotelId).join(',');
+      console.log(`[Amadeus Hotels] Found ${hotelList.length} hotels, checking offers for first 50...`);
+
+      // Step 3: Get hotel offers
+      const offersResponse = await axios.get(
+        `${this.baseUrl}/v3/shopping/hotel-offers`,
+        {
+          params: {
+            hotelIds,
+            checkInDate: params.checkIn,
+            checkOutDate: params.checkOut,
+            adults: params.guests || 2,
+            roomQuantity: params.rooms || 1,
+            currency: 'USD',
+            bestRateOnly: true
+          },
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      const hotelsWithOffers = offersResponse.data.data || [];
+      console.log(`[Amadeus Hotels] ✓ Got offers for ${hotelsWithOffers.length} hotels`);
+
+      return hotelsWithOffers.map((hotel: any) => {
+        const offer = hotel.offers?.[0];
+        return {
+          id: hotel.hotel.hotelId,
+          name: hotel.hotel.name,
+          description: offer?.room?.description?.text || '',
+          rating: parseFloat(hotel.hotel.rating) || 0,
+          reviewCount: 0,
+          price: parseFloat(offer?.price?.total || 0),
+          currency: offer?.price?.currency || 'USD',
+          image: '',
+          amenities: hotel.hotel.amenities || [],
+          location: `${hotel.hotel.cityCode}`,
+          deepLink: `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(params.destination)}`,
+          latitude: hotel.hotel.latitude,
+          longitude: hotel.hotel.longitude,
+          source: 'amadeus'
+        };
+      });
+    } catch (error: any) {
+      console.error('[Amadeus Hotels] Search error:', error.response?.data || error.message);
+      return [];
+    }
+  }
 }
+
+export const amadeusService = new AmadeusService();

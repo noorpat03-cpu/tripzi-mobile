@@ -71,8 +71,12 @@ Testing Notes:
     - **Comprehensive Airport Database**: 29k+ worldwide airports with IATA/ICAO codes from mwgg/Airports (GitHub). Features include intelligent search (code/city/name matching), 7-day disk caching, weekly auto-refresh (Sundays 3 AM UTC), and zero API costs. AirportAutocomplete component provides instant search across all commercial airports globally.
     - **City Autocomplete**: OSM Nominatim-powered autocomplete for all destination/city fields.
     - **Smart Date Selection**: Intelligent date pickers with local timezone support, prevents past date selection, auto-syncs end dates, and cascading date minimums.
-    - **Expedia Integration**: Hotels (Lodging Listings API) and Car Rentals search with affiliate deep links.
-    - **Viator Activities**: Tours and activities search with affiliate integration.
+    - **Hotel Search System**: FREE Amadeus Hotel API with intelligent fallback:
+      - **Primary**: Amadeus Hotel API (3-step process: city lookup → hotel discovery → pricing)
+      - **Fallback**: Expedia affiliate deep-links when Amadeus unavailable
+      - **Coverage**: 1600+ hotels per major city with real-time pricing
+      - **Cost**: Completely FREE using existing Amadeus key
+    - **Viator Activities**: Modern `/partner/search/freetext` endpoint with affiliate fallback integration.
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys or create new ones.
     - **Smart Journey/Trip Assignment**: Intelligent booking assignment system with smart default matching, journey-first priority, IATA code support, arrival airport matching, flexible selector, and complete cache invalidation.
