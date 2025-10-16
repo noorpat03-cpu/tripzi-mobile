@@ -235,6 +235,37 @@ export class AirlineDataService {
     console.warn(`[Shared Data] Unknown airline: ${airlineName}`);
     return 'XX';
   }
+
+  static getAirlineName(airlineCode: string): string {
+    // Find the first airline name that matches this code
+    for (const [name, code] of Object.entries(this.airlineMap)) {
+      if (code === airlineCode) {
+        // Return the most specific name (longer name is usually more specific)
+        return name;
+      }
+    }
+    
+    // If not found, return the code itself
+    return airlineCode;
+  }
+
+  // Create a reverse mapping for faster lookups
+  private static codeToNameMap: Record<string, string> | null = null;
+  
+  static getFullAirlineName(airlineCode: string): string {
+    // Build reverse map on first use
+    if (!this.codeToNameMap) {
+      this.codeToNameMap = {};
+      for (const [name, code] of Object.entries(this.airlineMap)) {
+        // Prefer longer names (more specific)
+        if (!this.codeToNameMap[code] || name.length > this.codeToNameMap[code].length) {
+          this.codeToNameMap[code] = name;
+        }
+      }
+    }
+    
+    return this.codeToNameMap[airlineCode] || airlineCode;
+  }
 }
 
 export class DateTimeUtils {

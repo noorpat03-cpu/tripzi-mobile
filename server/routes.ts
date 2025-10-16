@@ -5323,6 +5323,7 @@ The Tripzi Team
 
       // Step 3: Transform flights to our format and add affiliate links
       const { flightAffiliateService } = await import('./flight-affiliate-service');
+      const { AirlineDataService } = await import('./shared-data-utils');
       
       const formattedFlights = await Promise.all(searchResult.flights.map(async (offer: any) => {
         const outboundSegment = offer.itineraries[0].segments[0];
@@ -5347,10 +5348,14 @@ The Tripzi Team
           returnDate
         });
 
+        // Get full airline name from IATA code
+        const airlineIata = offer.validatingAirlineCodes[0];
+        const airlineName = AirlineDataService.getFullAirlineName(airlineIata);
+
         const flight = {
           flightNumber: `${outboundSegment.carrierCode}${outboundSegment.number}`,
-          airline: offer.validatingAirlineCodes[0],
-          airlineIata: outboundSegment.carrierCode,
+          airline: airlineName,  // Full airline name (e.g., "EgyptAir", "Nile Air")
+          airlineIata: airlineIata,  // IATA code (e.g., "MS", "NP")
           departureAirport: {
             name: departureCity,
             iata: outboundSegment.departure.iataCode
