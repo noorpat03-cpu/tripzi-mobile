@@ -240,7 +240,7 @@ function CityDateCard({ group }: { group: CityGroup }) {
   const [useFahrenheit, setUseFahrenheit] = useState(false);
   
   // Fetch city data to get city ID
-  const { data: cities } = useQuery<any[]>({
+  const { data: cities, isLoading: citiesLoading, isError: citiesError } = useQuery<any[]>({
     queryKey: ['/api/cities'],
   });
   
@@ -248,7 +248,7 @@ function CityDateCard({ group }: { group: CityGroup }) {
   const city = cities?.find(c => c.name === group.cityName);
   
   // Fetch weather data if we have a city ID
-  const { data: weatherData } = useQuery<{
+  const { data: weatherData, isLoading: weatherLoading, isError: weatherError } = useQuery<{
     currency: string;
     currencySymbol: string;
     temperature: number | null;
@@ -259,6 +259,7 @@ function CityDateCard({ group }: { group: CityGroup }) {
     queryKey: [`/api/cities/${city?.id}/weather`],
     enabled: !!city?.id,
     refetchInterval: 60000, // Refresh every minute for live time
+    retry: 2, // Retry failed requests
   });
   
   // Temperature conversion
@@ -313,48 +314,72 @@ function CityDateCard({ group }: { group: CityGroup }) {
             </div>
             
             {/* City Info Bar - Currency, Temperature, Weather, Time */}
-            {weatherData && (
-              <div className="mt-2 ml-5 flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                {/* Currency */}
-                <span className="font-semibold">{weatherData.currencySymbol} {weatherData.currency}</span>
-                
-                {/* Temperature (clickable to toggle C/F) */}
-                {displayTemp !== null && (
-                  <>
-                    <span className="text-gray-400">•</span>
-                    <button
-                      onClick={() => setUseFahrenheit(!useFahrenheit)}
-                      className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-medium cursor-pointer"
-                      data-testid="button-toggle-temperature"
-                    >
-                      {displayTemp}{tempUnit}
-                    </button>
-                  </>
-                )}
-                
-                {/* Weather Description */}
-                {weatherData.weatherDescription && weatherData.weatherDescription !== 'N/A' && (
-                  <>
-                    <span className="text-gray-400">•</span>
-                    <span className="flex items-center gap-1">
-                      <Cloud className="h-4 w-4" />
-                      {weatherData.weatherDescription}
-                    </span>
-                  </>
-                )}
-                
-                {/* Local Time */}
-                {weatherData.localTime && (
-                  <>
-                    <span className="text-gray-400">•</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      {weatherData.localTime}
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
+            <div className="mt-2 ml-5 flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              {(citiesLoading || weatherLoading) && (
+                <span className="text-xs text-gray-400 animate-pulse">Loading city info...</span>
+              )}
+              
+              {citiesError && !citiesLoading && (
+                <span className="text-xs text-amber-600 dark:text-amber-400">
+                  Unable to load city catalog
+                </span>
+              )}
+              
+              {!citiesLoading && !citiesError && !city && (
+                <span className="text-xs text-gray-400">
+                  City info not found
+                </span>
+              )}
+              
+              {weatherError && !weatherLoading && !citiesLoading && city && (
+                <span className="text-xs text-amber-600 dark:text-amber-400">
+                  Weather data unavailable
+                </span>
+              )}
+              
+              {weatherData && !weatherLoading && !weatherError && (
+                <>
+                  {/* Currency */}
+                  <span className="font-semibold">{weatherData.currencySymbol} {weatherData.currency}</span>
+                  
+                  {/* Temperature (clickable to toggle C/F) */}
+                  {displayTemp !== null && (
+                    <>
+                      <span className="text-gray-400">•</span>
+                      <button
+                        onClick={() => setUseFahrenheit(!useFahrenheit)}
+                        className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-medium cursor-pointer"
+                        data-testid="button-toggle-temperature"
+                      >
+                        {displayTemp}{tempUnit}
+                      </button>
+                    </>
+                  )}
+                  
+                  {/* Weather Description */}
+                  {weatherData.weatherDescription && weatherData.weatherDescription !== 'N/A' && (
+                    <>
+                      <span className="text-gray-400">•</span>
+                      <span className="flex items-center gap-1">
+                        <Cloud className="h-4 w-4" />
+                        {weatherData.weatherDescription}
+                      </span>
+                    </>
+                  )}
+                  
+                  {/* Local Time */}
+                  {weatherData.localTime && (
+                    <>
+                      <span className="text-gray-400">•</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        {weatherData.localTime}
+                      </span>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
           
           <Button
