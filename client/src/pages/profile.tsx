@@ -146,7 +146,7 @@ export default function ProfilePage() {
         planningStyle: preferences.planningStyle || "",
         groupPreference: preferences.groupPreference || "",
         passportCountry: preferences.passportCountry || "",
-        passportExpiryDate: preferences.passportExpiryDate ? new Date(preferences.passportExpiryDate) : undefined,
+        passportExpiryDate: preferences.passportExpiryDate ? new Date(`${preferences.passportExpiryDate}T00:00:00`) : undefined,
       });
     }
   }, [preferences]);
@@ -235,7 +235,7 @@ export default function ProfilePage() {
                           planningStyle: preferences.planningStyle || "",
                           groupPreference: preferences.groupPreference || "",
                           passportCountry: preferences.passportCountry || "",
-                          passportExpiryDate: preferences.passportExpiryDate ? new Date(preferences.passportExpiryDate) : undefined,
+                          passportExpiryDate: preferences.passportExpiryDate ? new Date(`${preferences.passportExpiryDate}T00:00:00`) : undefined,
                         });
                       }
                     }}
@@ -574,7 +574,6 @@ export default function ProfilePage() {
                           setFormData({ ...formData, passportExpiryDate: date });
                           setPassportExpiryOpen(false);
                         }}
-                        disabled={(date) => date < new Date()}
                         initialFocus
                       />
                     </PopoverContent>
