@@ -574,6 +574,9 @@ export default function ProfilePage() {
                           setFormData({ ...formData, passportExpiryDate: date });
                           setPassportExpiryOpen(false);
                         }}
+                        captionLayout="dropdown"
+                        fromYear={1960}
+                        toYear={2050}
                         initialFocus
                       />
                     </PopoverContent>

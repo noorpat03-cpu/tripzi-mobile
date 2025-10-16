@@ -26,6 +26,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
+import CityWeather from "./city-weather";
 
 // Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
 const parseTimeString = (timeStr: string | null | undefined, bookingType?: string, isEndTime: boolean = false): { hours: number; minutes: number } => {
@@ -695,6 +696,7 @@ const CitySegmentCard = React.forwardRef<
             <h3 className="text-xl font-bold text-white truncate">
               {segment.cityName || segment.name}
             </h3>
+            {segment.cityName && <CityWeather cityName={segment.cityName} />}
           </div>
         </div>
       ) : segment.imageUrl && imageError ? (
@@ -704,6 +706,7 @@ const CitySegmentCard = React.forwardRef<
             <h3 className="text-xl font-bold text-white truncate">
               {segment.cityName || segment.name}
             </h3>
+            {segment.cityName && <CityWeather cityName={segment.cityName} />}
             <p className="text-xs text-white/70 mt-1">Image failed to load</p>
           </div>
         </div>
@@ -722,6 +725,7 @@ const CitySegmentCard = React.forwardRef<
                   {segment.startDate && format(parseISO(segment.startDate), 'MMM d')}
                   {segment.endDate && segment.endDate !== segment.startDate && ` - ${format(parseISO(segment.endDate), 'MMM d')}`}
                 </p>
+                {segment.cityName && <CityWeather cityName={segment.cityName} />}
               </div>
             </div>
           )}
