@@ -9,9 +9,12 @@ import {
   Calendar,
   Plane,
   Hotel,
-  Activity
+  Activity,
+  Cloud,
+  Clock
 } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
 import { EnhancedActivityCard } from "./enhanced-activity-card";
@@ -234,6 +237,38 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
 
 function CityDateCard({ group }: { group: CityGroup }) {
   const [isExpanded, setIsExpanded] = useState(true);
+  const [useFahrenheit, setUseFahrenheit] = useState(false);
+  
+  // Fetch city data to get city ID
+  const { data: cities } = useQuery<any[]>({
+    queryKey: ['/api/cities'],
+  });
+  
+  // Find matching city by name
+  const city = cities?.find(c => c.name === group.cityName);
+  
+  // Fetch weather data if we have a city ID
+  const { data: weatherData } = useQuery<{
+    currency: string;
+    currencySymbol: string;
+    temperature: number | null;
+    weatherDescription: string;
+    localTime: string;
+    timezone: string;
+  }>({
+    queryKey: [`/api/cities/${city?.id}/weather`],
+    enabled: !!city?.id,
+    refetchInterval: 60000, // Refresh every minute for live time
+  });
+  
+  // Temperature conversion
+  const displayTemp = weatherData?.temperature !== null && weatherData?.temperature !== undefined
+    ? useFahrenheit 
+      ? Math.round((weatherData.temperature * 9/5) + 32)
+      : Math.round(weatherData.temperature)
+    : null;
+  
+  const tempUnit = useFahrenheit ? '°F' : '°C';
   
   // Sort bookings chronologically with logical travel order
   const sortedBookings = [...group.bookings].sort((a, b) => {
@@ -263,17 +298,63 @@ function CityDateCard({ group }: { group: CityGroup }) {
     <Card className="border-sky-200 dark:border-sky-800">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-sky-500" />
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {group.cityName}
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {format(parseISO(group.startDate), 'MMM d')}
-                {group.endDate !== group.startDate && ` - ${format(parseISO(group.endDate), 'MMM d')}`}
-              </p>
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-sky-500" />
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {group.cityName}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {format(parseISO(group.startDate), 'MMM d')}
+                  {group.endDate !== group.startDate && ` - ${format(parseISO(group.endDate), 'MMM d')}`}
+                </p>
+              </div>
             </div>
+            
+            {/* City Info Bar - Currency, Temperature, Weather, Time */}
+            {weatherData && (
+              <div className="mt-2 ml-5 flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                {/* Currency */}
+                <span className="font-semibold">{weatherData.currencySymbol} {weatherData.currency}</span>
+                
+                {/* Temperature (clickable to toggle C/F) */}
+                {displayTemp !== null && (
+                  <>
+                    <span className="text-gray-400">•</span>
+                    <button
+                      onClick={() => setUseFahrenheit(!useFahrenheit)}
+                      className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-medium cursor-pointer"
+                      data-testid="button-toggle-temperature"
+                    >
+                      {displayTemp}{tempUnit}
+                    </button>
+                  </>
+                )}
+                
+                {/* Weather Description */}
+                {weatherData.weatherDescription && weatherData.weatherDescription !== 'N/A' && (
+                  <>
+                    <span className="text-gray-400">•</span>
+                    <span className="flex items-center gap-1">
+                      <Cloud className="h-4 w-4" />
+                      {weatherData.weatherDescription}
+                    </span>
+                  </>
+                )}
+                
+                {/* Local Time */}
+                {weatherData.localTime && (
+                  <>
+                    <span className="text-gray-400">•</span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      {weatherData.localTime}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
           
           <Button
