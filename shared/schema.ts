@@ -125,6 +125,9 @@ export const userPreferences = pgTable("user_preferences", {
   // Gender preference for voice selection
   userGender: text("user_gender"), // "male", "female", null = unknown
   
+  // Passport/Nationality for visa requirements
+  passportCountry: text("passport_country"), // ISO country name (e.g., "United States", "United Kingdom", "India")
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
