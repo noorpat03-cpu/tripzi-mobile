@@ -70,9 +70,9 @@ export class ViatorService {
   }
 
   private generateAffiliateLinks(params: ViatorSearchParams) {
-    // Generate Viator search URL
-    const destination = params.destination.toLowerCase().replace(/\s+/g, '-');
-    const viatorUrl = `https://www.viator.com/${destination}/d`;
+    // Use Viator's universal search URL (works for any destination)
+    const searchTerm = encodeURIComponent(params.destination);
+    const viatorUrl = `https://www.viator.com/search?text=${searchTerm}`;
     
     return [{
       id: 'viator-affiliate',
