@@ -247,6 +247,33 @@ export function WhiteLabelFlightBooking() {
     return `${hours}h ${mins}m`;
   };
 
+  const formatTime = (dateTimeString: string) => {
+    // Parse ISO datetime string and format as time
+    // Input: "2025-12-23T06:15:00.000Z" or "6:15 AM"
+    // Output: "6:15 AM"
+    
+    try {
+      // If it's already a formatted time string (contains AM/PM), return as-is
+      if (dateTimeString.includes('AM') || dateTimeString.includes('PM')) {
+        return dateTimeString;
+      }
+      
+      // Parse ISO datetime
+      const date = new Date(dateTimeString);
+      
+      // Format as time with AM/PM
+      const hours = date.getUTCHours();
+      const minutes = date.getUTCMinutes();
+      const period = hours >= 12 ? 'PM' : 'AM';
+      const displayHours = hours % 12 || 12;
+      
+      return `${displayHours}:${String(minutes).padStart(2, '0')} ${period}`;
+    } catch (error) {
+      // Fallback: return the original string
+      return dateTimeString;
+    }
+  };
+
   const getAirlineLogoUrl = (code: string) => {
     return `https://img.wway.io/pics/root/${code}@png?exar=1&rs=fit:100:100`;
   };
@@ -607,7 +634,7 @@ export function WhiteLabelFlightBooking() {
                 {/* Flight Timeline */}
                 <div className="flex items-center gap-4 mb-6">
                   <div className="text-center">
-                    <div className="text-2xl font-bold">{flight.departureTime}</div>
+                    <div className="text-2xl font-bold">{formatTime(flight.departureTime)}</div>
                     <div className="text-sm font-medium">{flight.departureAirport}</div>
                   </div>
                   
@@ -634,7 +661,7 @@ export function WhiteLabelFlightBooking() {
                   </div>
                   
                   <div className="text-center">
-                    <div className="text-2xl font-bold">{flight.arrivalTime}</div>
+                    <div className="text-2xl font-bold">{formatTime(flight.arrivalTime)}</div>
                     <div className="text-sm font-medium">{flight.arrivalAirport}</div>
                   </div>
                 </div>
