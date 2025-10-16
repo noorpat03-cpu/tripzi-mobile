@@ -12,16 +12,14 @@ import {
   CloudFog,
   CloudLightning
 } from "lucide-react";
+import { getCurrencyForCountry } from "@shared/currency-data";
 
 interface CityEnvironmentalData {
   temperature: number | null;
   description: string;
   localTime: string;
   timezone: string;
-  currency?: {
-    symbol: string;
-    code: string;
-  };
+  country?: string;
   weatherCode?: number;
 }
 
@@ -29,34 +27,6 @@ interface CityEnvironmentalBarProps {
   cityName: string;
   variant?: "light" | "dark";
 }
-
-// City to currency mapping
-const cityCurrencyMap: Record<string, { symbol: string; code: string }> = {
-  "Cairo": { symbol: "E£", code: "EGP" },
-  "Luxor": { symbol: "E£", code: "EGP" },
-  "Aswan": { symbol: "E£", code: "EGP" },
-  "Istanbul": { symbol: "₺", code: "TRY" },
-  "Madrid": { symbol: "€", code: "EUR" },
-  "Sevilla": { symbol: "€", code: "EUR" },
-  "Seville": { symbol: "€", code: "EUR" },
-  "Barcelona": { symbol: "€", code: "EUR" },
-  "Paris": { symbol: "€", code: "EUR" },
-  "Rome": { symbol: "€", code: "EUR" },
-  "Berlin": { symbol: "€", code: "EUR" },
-  "Vienna": { symbol: "€", code: "EUR" },
-  "Prague": { symbol: "Kč", code: "CZK" },
-  "Athens": { symbol: "€", code: "EUR" },
-  "Amsterdam": { symbol: "€", code: "EUR" },
-  "London": { symbol: "£", code: "GBP" },
-  "Dubai": { symbol: "د.إ", code: "AED" },
-  "Tokyo": { symbol: "¥", code: "JPY" },
-  "New York": { symbol: "$", code: "USD" },
-  "Casablanca": { symbol: "د.م.", code: "MAD" },
-  "Tangier": { symbol: "د.م.", code: "MAD" },
-  "Karachi": { symbol: "₨", code: "PKR" },
-  "Lahore": { symbol: "₨", code: "PKR" },
-  "Islamabad": { symbol: "₨", code: "PKR" },
-};
 
 // Weather icon selector
 const getWeatherIcon = (description: string = "") => {
@@ -111,8 +81,8 @@ export default function CityEnvironmentalBar({ cityName, variant = "dark" }: Cit
     return () => clearInterval(interval);
   }, [envData?.timezone]);
 
-  // Get currency for this city
-  const currency = cityCurrencyMap[cityName];
+  // Get currency from country data (from weather API response)
+  const currency = envData?.country ? getCurrencyForCountry(envData.country) : getCurrencyForCountry(cityName);
 
   // Convert temperature
   const getTemperature = () => {

@@ -1,58 +1,72 @@
-// Weather and time data for cities using OpenWeather API
+// Weather and time data for cities using OpenWeather API with dynamic geocoding
+import { geocodingManager } from './providers/geocoding';
+import { getTimezoneFromCoordinates } from './timezone-lookup';
+
 interface WeatherData {
   temperature: number | null;
   description: string;
   localTime: string;
   timezone: string;
+  country?: string;
 }
 
 interface CityCoordinates {
   lat: number;
   lon: number;
   timezone: string;
+  country?: string;
 }
 
-// City coordinates and timezone data
-const cityData: Record<string, CityCoordinates> = {
-  "Tokyo": { lat: 35.6762, lon: 139.6503, timezone: "Asia/Tokyo" },
-  "New York": { lat: 40.7128, lon: -74.0060, timezone: "America/New_York" },
-  "Paris": { lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris" },
-  "London": { lat: 51.5074, lon: -0.1278, timezone: "Europe/London" },
-  "Dubai": { lat: 25.2048, lon: 55.2708, timezone: "Asia/Dubai" },
-  "Rome": { lat: 41.9028, lon: 12.4964, timezone: "Europe/Rome" },
-  "Barcelona": { lat: 41.3851, lon: 2.1734, timezone: "Europe/Madrid" },
-  "Amsterdam": { lat: 52.3676, lon: 4.9041, timezone: "Europe/Amsterdam" },
-  "Istanbul": { lat: 41.0082, lon: 28.9784, timezone: "Europe/Istanbul" },
-  "Madrid": { lat: 40.4168, lon: -3.7038, timezone: "Europe/Madrid" },
-  "Seville": { lat: 37.3891, lon: -5.9845, timezone: "Europe/Madrid" },
-  "Sevilla": { lat: 37.3891, lon: -5.9845, timezone: "Europe/Madrid" },
-  "Berlin": { lat: 52.5200, lon: 13.4050, timezone: "Europe/Berlin" },
-  "Vienna": { lat: 48.2082, lon: 16.3738, timezone: "Europe/Vienna" },
-  "Prague": { lat: 50.0755, lon: 14.4378, timezone: "Europe/Prague" },
-  "Athens": { lat: 37.9838, lon: 23.7275, timezone: "Europe/Athens" },
-  "Cairo": { lat: 30.0444, lon: 31.2357, timezone: "Africa/Cairo" },
-  "Luxor": { lat: 25.6872, lon: 32.6396, timezone: "Africa/Cairo" },
-  "Aswan": { lat: 24.0889, lon: 32.8998, timezone: "Africa/Cairo" },
-  "Casablanca": { lat: 33.5731, lon: -7.5898, timezone: "Africa/Casablanca" },
-  "Tangier": { lat: 35.7595, lon: -5.8340, timezone: "Africa/Casablanca" },
-  "Karachi": { lat: 24.8607, lon: 67.0011, timezone: "Asia/Karachi" },
-  "Lahore": { lat: 31.5204, lon: 74.3587, timezone: "Asia/Karachi" },
-  "Islamabad": { lat: 33.7380, lon: 73.0840, timezone: "Asia/Karachi" },
-  "Gilgit": { lat: 35.9200, lon: 74.3100, timezone: "Asia/Karachi" },
-  "Skardu": { lat: 35.2971, lon: 75.6333, timezone: "Asia/Karachi" },
-  "Hunza": { lat: 36.3167, lon: 74.6500, timezone: "Asia/Karachi" },
-  "Chitral": { lat: 35.8518, lon: 71.7864, timezone: "Asia/Karachi" },
-  "Swat": { lat: 35.2227, lon: 72.4258, timezone: "Asia/Karachi" }
-};
+// In-memory cache for city coordinates (24-hour TTL)
+const cityCoordinatesCache = new Map<string, { data: CityCoordinates; timestamp: number }>();
+const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
+
+async function getCityCoordinates(cityName: string): Promise<CityCoordinates | null> {
+  // Check cache first
+  const cached = cityCoordinatesCache.get(cityName.toLowerCase());
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    console.log(`[WeatherAPI] Using cached coordinates for ${cityName}`);
+    return cached.data;
+  }
+
+  // Use geocoding to get coordinates
+  console.log(`[WeatherAPI] Geocoding city: ${cityName}`);
+  const geocodingResult = await geocodingManager.validateCity(cityName);
+  
+  if (!geocodingResult.isValid || !geocodingResult.suggestedData) {
+    console.log(`[WeatherAPI] Geocoding failed for ${cityName}`);
+    return null;
+  }
+
+  const { latitude, longitude, country } = geocodingResult.suggestedData;
+  
+  // Get timezone for coordinates
+  const timezoneResult = await getTimezoneFromCoordinates(latitude, longitude);
+  
+  const coordinates: CityCoordinates = {
+    lat: latitude,
+    lon: longitude,
+    timezone: timezoneResult.timezone,
+    country: country
+  };
+
+  // Cache the result
+  cityCoordinatesCache.set(cityName.toLowerCase(), {
+    data: coordinates,
+    timestamp: Date.now()
+  });
+
+  console.log(`[WeatherAPI] Successfully geocoded ${cityName}: ${latitude}, ${longitude}, ${timezoneResult.timezone}`);
+  return coordinates;
+}
 
 export async function getCurrentWeatherAndTime(cityName: string): Promise<WeatherData | null> {
   try {
-    // Case-insensitive lookup
-    const cityKey = Object.keys(cityData).find(key => key.toLowerCase() === cityName.toLowerCase());
-    const coordinates = cityKey ? cityData[cityKey] : null;
+    // Get coordinates dynamically via geocoding
+    const coordinates = await getCityCoordinates(cityName);
     
     if (!coordinates) {
-      console.log(`No coordinates found for ${cityName}`);
+      console.log(`[WeatherAPI] Could not find coordinates for ${cityName}`);
       return null;
     }
 
@@ -79,7 +93,8 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
         temperature: null,
         description: localDate,
         localTime,
-        timezone: coordinates.timezone
+        timezone: coordinates.timezone,
+        country: coordinates.country
       };
     }
 
@@ -92,7 +107,8 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
         temperature: null,
         description: localDate,
         localTime,
-        timezone: coordinates.timezone
+        timezone: coordinates.timezone,
+        country: coordinates.country
       };
     }
 
@@ -102,14 +118,14 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
       temperature: Math.round(weatherData.main.temp),
       description: weatherData.weather[0].description,
       localTime,
-      timezone: coordinates.timezone
+      timezone: coordinates.timezone,
+      country: coordinates.country
     };
     
   } catch (error) {
-    console.error(`Error fetching weather for ${cityName}:`, error);
-    // Use case-insensitive lookup in error handler too
-    const cityKey = Object.keys(cityData).find(key => key.toLowerCase() === cityName.toLowerCase());
-    const coordinates = cityKey ? cityData[cityKey] : null;
+    console.error(`[WeatherAPI] Error fetching weather for ${cityName}:`, error);
+    // Try to get coordinates even on error to return timezone info
+    const coordinates = await getCityCoordinates(cityName);
     if (!coordinates) return null;
     
     const now = new Date();
@@ -131,7 +147,8 @@ export async function getCurrentWeatherAndTime(cityName: string): Promise<Weathe
       temperature: null,
       description: localDate,
       localTime,
-      timezone: coordinates.timezone
+      timezone: coordinates.timezone,
+      country: coordinates.country
     };
   }
 }
