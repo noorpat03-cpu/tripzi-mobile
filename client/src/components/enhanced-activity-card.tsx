@@ -176,7 +176,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
   };
 
   return (
-    <Card className="border-sky-200 dark:border-sky-800 overflow-hidden" data-testid={`card-${booking.type}-${bookingId}`}>
+    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-${booking.type}-${bookingId}`}>
       {/* Type Brand Bar */}
       <div className={`h-1.5 bg-gradient-to-r ${typeInfo.gradient}`} />
       

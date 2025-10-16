@@ -12,7 +12,8 @@ Development Priorities:
 - Cost optimization: Minimize operational costs using free APIs until solid revenue stream
 
 Testing Notes:
-- **Stripe Testing**: COMPLETELY DEFERRED until Phase 4 (App Store launch). DO NOT request Stripe testing secrets or attempt Stripe testing. DO NOT show Stripe testing messages. Skip all Stripe-related tests until the very last stage before app store submission. DO NOT run run_test tool until Phase 4.
+- **Stripe Testing**: COMPLETELY DEFERRED until Phase 4 (App Store launch). DO NOT request Stripe testing secrets or attempt Stripe testing. DO NOT show Stripe testing messages.
+- **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
 ## System Architecture
