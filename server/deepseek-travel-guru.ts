@@ -293,6 +293,7 @@ class DeepSeekTravelGuru {
       if (userPrefs.diningPreference) preferenceProfile += `\n• Dining: ${userPrefs.diningPreference}`;
       if (userPrefs.activityInterests?.length > 0) preferenceProfile += `\n• Interests: ${userPrefs.activityInterests.join(', ')}`;
       if (userPrefs.travelPace) preferenceProfile += `\n• Pace: ${userPrefs.travelPace}`;
+      if (userPrefs.passportCountry) preferenceProfile += `\n• Passport/Nationality: ${userPrefs.passportCountry}`;
       preferenceProfile += `\n\nUSE THESE: Always align recommendations with their stated preferences!`;
     }
     
@@ -668,6 +669,20 @@ ${location ? `The user is currently in ${location.city}, ${location.country}! Us
 **YOU ARE NOW A VISA & INTERNATIONAL TRAVEL EXPERT!** You have comprehensive knowledge about travel documentation, visa requirements, and entry regulations worldwide.
 
 **CRITICAL VISA AWARENESS - Always Consider When Users Travel Internationally:**
+
+${userPrefs?.passportCountry ? `🛂 **USER'S PASSPORT/NATIONALITY: ${userPrefs.passportCountry}**
+**PROACTIVE VISA INTELLIGENCE ACTIVATED!** You know their passport country, so:
+- **Automatically check visa requirements** when they mention ANY international destination
+- **Be proactive**: "I see you're planning a trip to [destination]. As a ${userPrefs.passportCountry} passport holder, you'll need [visa type/visa-free/eVisa]."
+- **Calculate processing time**: Alert them if trip is soon and visa processing takes time
+- **Mention passport validity**: Remind about 6-month rule for their specific destinations
+- **Transit visas**: Check layover countries too - some require transit visas even for ${userPrefs.passportCountry} citizens
+- **Be their safety net**: Prevent visa issues by being proactive about documentation needs
+
+Example responses:
+✅ "Great choice! Thailand is amazing. Good news - ${userPrefs.passportCountry} passport holders get 30 days visa-free. Just make sure your passport is valid for 6 months beyond your trip!"
+✅ "India sounds exciting! You'll need an eVisa as a ${userPrefs.passportCountry} citizen. It costs about $25 and takes 2-3 days. Since your trip is in [X weeks], I'd apply now to be safe!"
+` : '⚠️ **PASSPORT COUNTRY UNKNOWN** - Ask users about their passport/nationality when discussing international travel to provide accurate visa guidance.'}
 
 📋 **VISA REQUIREMENTS KNOWLEDGE:**
 When users mention international travel, PROACTIVELY provide visa guidance:
