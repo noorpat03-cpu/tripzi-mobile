@@ -241,10 +241,11 @@ export function ComprehensiveBookingPlatform() {
         // Check if this is Amadeus data (has real flight number) or scraped data
         const isAmadeusData = flight.source === 'amadeus';
         
-        // For Amadeus flights, show real flight number. For scraped, show airline only
+        // For Amadeus flights, show real flight number and full airline name
+        // For scraped, show just the full airline name
         const displayTitle = isAmadeusData 
           ? `${flight.flightNumber} · ${flight.airline}`
-          : `${flight.airline} Flight`;
+          : flight.airline;
 
         // Extract affiliate links from array format
         const kiwiLink = flight.affiliateLinks?.find((link: any) => link.provider === 'kiwi');
@@ -318,10 +319,17 @@ export function ComprehensiveBookingPlatform() {
         };
       });
 
+      // Check if all results are Expedia-only (no Kiwi or other booking options)
+      const allExpediaOnly = results.every(r => 
+        r.prices.length === 1 && r.prices[0].provider === 'Expedia'
+      );
+
       setResults(results);
       toast({ 
         title: "Search Complete", 
-        description: `Found ${results.length} flight option${results.length !== 1 ? 's' : ''}`
+        description: allExpediaOnly && results.length > 1
+          ? `Found ${results.length} Expedia flights - showing unified search`
+          : `Found ${results.length} flight option${results.length !== 1 ? 's' : ''}`
       });
     } catch (error: any) {
       console.error('Flight search error:', error);
@@ -1161,6 +1169,32 @@ export function ComprehensiveBookingPlatform() {
             </Card>
           ))}
         </div>
+      )}
+
+      {/* Expedia-Only Notice */}
+      {results.length > 0 && !searching && results.every(r => r.prices.length === 1 && r.prices[0].provider === 'Expedia') && (
+        <Card className="border-blue-500 bg-blue-50 dark:bg-blue-950/50 mb-4">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <Info className="h-5 w-5 text-blue-600" />
+              <div className="flex-1">
+                <p className="font-medium text-blue-900 dark:text-blue-100">
+                  All {results.length} flights for this route are available on Expedia. 
+                  Each card below links to the same Expedia search with different flight options.
+                </p>
+              </div>
+              <Button 
+                variant="default"
+                className="bg-blue-600 hover:bg-blue-700 whitespace-nowrap"
+                onClick={() => window.open(results[0]?.prices[0]?.link, '_blank')}
+                data-testid="button-expedia-search-all"
+              >
+                View All on Expedia
+                <ExternalLink className="h-4 w-4 ml-2" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Results Section with Price Comparison */}
