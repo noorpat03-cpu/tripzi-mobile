@@ -1440,7 +1440,7 @@ export function ComprehensiveBookingPlatform() {
               <Button 
                 variant="default"
                 className="bg-blue-600 hover:bg-blue-700 whitespace-nowrap"
-                onClick={() => window.open(results[0]?.prices[0]?.link, '_blank')}
+                onClick={() => window.open(results[0]?.prices[0]?.url, '_blank')}
                 data-testid="button-expedia-search-all"
               >
                 View All on Expedia
@@ -1462,10 +1462,10 @@ export function ComprehensiveBookingPlatform() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full sm:w-auto">
               {/* Sort Dropdown */}
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">Sort by</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">Sort by</span>
                 <Select value={sortBy} onValueChange={setSortBy}>
                   <SelectTrigger className="w-full sm:w-[240px] border-2 hover:border-blue-500 transition-colors" data-testid="select-sort">
-                    <SelectValue />
+                    <SelectValue placeholder="Recommended" className="text-gray-900 dark:text-gray-100" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="recommended" data-testid="option-sort-recommended">Recommended</SelectItem>
