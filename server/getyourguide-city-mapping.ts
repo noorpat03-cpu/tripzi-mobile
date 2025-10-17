@@ -2057,16 +2057,38 @@ export const GETYOURGUIDE_CITY_MAPPING: Record<string, string> = {
 
 /**
  * Normalize city name for matching
- * Converts: "Aswan, Egypt" -> "aswan"
- *          "New York City" -> "new-york-city"
+ * Converts: "Aswan, Egypt" -> ["aswan", "aswan-egypt"]
+ *          "New York City" -> ["new-york-city"]
+ *          "Mexico City, Mexico" -> ["mexico-city", "mexico-city-mexico"]
  */
-function normalizeCityName(cityName: string): string {
-  return cityName
+function normalizeCityName(cityName: string): string[] {
+  const normalized = cityName
     .toLowerCase()
-    .split(',')[0]  // Remove country part: "Aswan, Egypt" -> "Aswan"
     .trim()
     .replace(/\s+/g, '-')  // Replace spaces with hyphens
     .replace(/[^a-z-]/g, '');  // Remove special characters
+  
+  const variants: string[] = [];
+  
+  // Try bare city name (everything before first comma)
+  const cityPart = cityName.split(',')[0].trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z-]/g, '');
+  variants.push(cityPart);
+  
+  // Try city + country (full normalized form)
+  if (normalized !== cityPart) {
+    variants.push(normalized);
+  }
+  
+  // Try city + region if comma-separated
+  const parts = cityName.split(',').map(p => p.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z-]/g, ''));
+  if (parts.length >= 2) {
+    variants.push(`${parts[0]}-${parts[1]}`);
+  }
+  
+  return [...new Set(variants)]; // Remove duplicates
 }
 
 /**
@@ -2074,20 +2096,24 @@ function normalizeCityName(cityName: string): string {
  * Returns the full slug (e.g., "cairo-l92") or null if not found
  */
 export function findCitySlug(cityName: string): string | null {
-  const normalized = normalizeCityName(cityName);
+  const normalizedVariants = normalizeCityName(cityName);
   
-  // Direct match
-  if (GETYOURGUIDE_CITY_MAPPING[normalized]) {
-    return GETYOURGUIDE_CITY_MAPPING[normalized];
+  // Try direct match with all variants
+  for (const variant of normalizedVariants) {
+    if (GETYOURGUIDE_CITY_MAPPING[variant]) {
+      return GETYOURGUIDE_CITY_MAPPING[variant];
+    }
   }
   
-  // Try partial match (e.g., "New York" matches "new-york-l123")
-  const partialMatch = Object.keys(GETYOURGUIDE_CITY_MAPPING).find(key => 
-    key.startsWith(normalized) || normalized.startsWith(key)
-  );
-  
-  if (partialMatch) {
-    return GETYOURGUIDE_CITY_MAPPING[partialMatch];
+  // Try partial match (e.g., "New York" matches "new-york-city")
+  for (const variant of normalizedVariants) {
+    const partialMatch = Object.keys(GETYOURGUIDE_CITY_MAPPING).find(key => 
+      key.startsWith(variant) || variant.startsWith(key)
+    );
+    
+    if (partialMatch) {
+      return GETYOURGUIDE_CITY_MAPPING[partialMatch];
+    }
   }
   
   return null;

@@ -21,11 +21,11 @@ export class GetYourGuideService {
   }
 
   private generateAffiliateLinks(params: GetYourGuideSearchParams) {
-    const cityName = params.destination.split(',')[0].trim();
-    
     // Try to find city in our mapping (2,048 cities from GetYourGuide sitemap)
-    const citySlugWithId = findCitySlug(cityName);
+    // Pass full destination (with country/region) for better matching
+    const citySlugWithId = findCitySlug(params.destination);
     
+    const cityName = params.destination.split(',')[0].trim();
     const campaign = `tripzi-${cityName.toLowerCase().replace(/\s+/g, '-')}`;
     const placement = 'booking-platform';
     
