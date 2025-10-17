@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 interface ViatorSearchParams {
   destination: string;
   date?: string;
@@ -16,65 +14,12 @@ export class ViatorService {
   }
 
   async searchActivities(params: ViatorSearchParams) {
-    if (!this.apiKey) {
-      console.warn('Viator API key not configured');
-      return this.generateAffiliateLinks(params);
-    }
-
-    try {
-      // Use /search/freetext endpoint to find destination and products in one call
-      const response = await axios.post(
-        `${this.baseUrl}/search/freetext`,
-        {
-          searchTerm: params.destination,
-          searchTypes: ['PRODUCTS'],
-          pagination: {
-            offset: 0,
-            limit: 20
-          }
-        },
-        {
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': 'en',
-            'exp-api-key': this.apiKey
-          }
-        }
-      );
-
-      const products = response.data?.products || [];
-      
-      if (products.length === 0) {
-        console.warn('No activities found in Viator for:', params.destination);
-        return this.generateAffiliateLinks(params);
-      }
-
-      // Get affiliate tracking parameters
-      const affiliateParams = this.getAffiliateParams(params.destination);
-
-      return products.map((product: any) => {
-        const baseUrl = product.productUrl || `https://www.viator.com/${product.productCode}`;
-        const bookingUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${affiliateParams}`;
-        
-        return {
-          id: product.productCode,
-          name: product.title,
-          description: product.description || '',
-          duration: product.duration || '',
-          rating: product.rating || 0,
-          reviewCount: product.reviews?.totalReviews || 0,
-          price: product.pricing?.summary?.fromPrice || 0,
-          currency: product.pricing?.currency || 'USD',
-          image: product.images?.[0]?.variants?.[0]?.url || '',
-          category: product.productOptions?.[0]?.description || 'Activity',
-          bookingUrl,
-          supplier: 'Viator'
-        };
-      });
-    } catch (error) {
-      console.error('Viator search error:', error);
-      return this.generateAffiliateLinks(params);
-    }
+    // ALWAYS use homepage fallback with affiliate tracking
+    // Reasons:
+    // 1. Viator API frequently returns 500 errors (unreliable)
+    // 2. Even when API succeeds, product URLs are broken (404 errors)
+    // 3. Homepage with search works reliably and has full affiliate tracking
+    return this.generateAffiliateLinks(params);
   }
 
   private getAffiliateParams(destination: string): string {
