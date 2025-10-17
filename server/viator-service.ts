@@ -70,9 +70,12 @@ export class ViatorService {
   }
 
   private generateAffiliateLinks(params: ViatorSearchParams) {
-    // Use Viator's universal search URL (works for any destination)
-    const searchTerm = encodeURIComponent(params.destination);
-    const viatorUrl = `https://www.viator.com/search?text=${searchTerm}`;
+    // Extract city name from "City, Country" format
+    const cityName = params.destination.split(',')[0].trim();
+    
+    // Use Viator's destination URL format (e.g., /Aswan-tours)
+    // This format works without needing destination codes
+    const viatorUrl = `https://www.viator.com/${encodeURIComponent(cityName)}-tours`;
     
     return [{
       id: 'viator-affiliate',
