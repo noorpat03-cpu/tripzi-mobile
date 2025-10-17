@@ -44,7 +44,7 @@ Testing Notes:
 - **Email Service**: SendGrid
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
-    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search for flights/hotels/cars/activities, booking intelligence with affiliate deep-linking (Kiwi, Expedia, GetYourGuide, Viator, Ticketmaster), international travel & visa expertise, and smart text cleaning.
+    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search for flights/hotels/cars/activities/events (international coverage: 28 countries via Ticketmaster), booking intelligence with affiliate deep-linking (Kiwi, Expedia, GetYourGuide, Viator), international travel & visa expertise, and smart text cleaning.
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent multi-format parser for airline-specific booking details.

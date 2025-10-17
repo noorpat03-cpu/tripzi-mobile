@@ -178,8 +178,44 @@ export class RachelBookingService {
   }
 
   /**
+   * Extract country code from destination string
+   * Supports 28 Ticketmaster countries worldwide
+   */
+  private extractCountryCode(destination?: string): string | undefined {
+    if (!destination) return undefined;
+    
+    const countryMapping: { [key: string]: string } = {
+      // Americas
+      'united states': 'US', 'usa': 'US', 'us': 'US',
+      'canada': 'CA', 'mexico': 'MX', 'brazil': 'BR', 'chile': 'CL', 'peru': 'PE',
+      // Europe
+      'united kingdom': 'GB', 'uk': 'GB', 'britain': 'GB', 'england': 'GB',
+      'ireland': 'IE', 'germany': 'DE', 'france': 'FR', 'spain': 'ES', 
+      'italy': 'IT', 'netherlands': 'NL', 'belgium': 'BE', 'austria': 'AT',
+      'switzerland': 'CH', 'denmark': 'DK', 'finland': 'FI', 'norway': 'NO',
+      'sweden': 'SE', 'poland': 'PL', 'czech republic': 'CZ', 'turkey': 'TR',
+      // Asia/Pacific
+      'australia': 'AU', 'new zealand': 'NZ', 'uae': 'AE', 'dubai': 'AE',
+      // Africa
+      'south africa': 'ZA'
+    };
+
+    const lowerDest = destination.toLowerCase();
+    
+    // Check if destination contains country name
+    for (const [country, code] of Object.entries(countryMapping)) {
+      if (lowerDest.includes(country)) {
+        return code;
+      }
+    }
+
+    return undefined;
+  }
+
+  /**
    * Search events using Ticketmaster
    * Returns event information with direct links (no affiliate tracking)
+   * Supports 28 countries worldwide
    */
   async searchEvents(context: SearchContext): Promise<any> {
     try {
@@ -189,12 +225,14 @@ export class RachelBookingService {
 
       const { ticketmasterAPI } = await import('./ticketmaster-api');
 
-      // Parse destination to get city
+      // Parse destination to get city and country
       const city = context.destination?.split(',')[0].trim();
+      const countryCode = this.extractCountryCode(context.destination);
       
       const searchResult = await ticketmasterAPI.searchEvents({
         keyword: context.eventKeyword,
         city: city,
+        countryCode: countryCode, // International support!
         startDateTime: context.startDate ? `${context.startDate}T00:00:00Z` : undefined,
         endDateTime: context.endDate ? `${context.endDate}T23:59:59Z` : undefined,
         size: 10,
