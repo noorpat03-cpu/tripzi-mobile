@@ -35,14 +35,20 @@ export class GetYourGuideService {
       placement
     });
     
+    // Add date parameters if date is provided (format: YYYY-MM-DD)
+    if (params.date) {
+      affiliateParams.set('date_from', params.date);
+      affiliateParams.set('date_to', params.date);
+    }
+    
     let getyourguideUrl: string;
     let description: string;
     
     if (citySlugWithId) {
-      // Direct city link (e.g., cairo-l92)
-      getyourguideUrl = `https://www.getyourguide.com/${citySlugWithId}/?${affiliateParams.toString()}`;
+      // Direct city link (e.g., cairo-l92) with dates
+      getyourguideUrl = `https://www.getyourguide.com/${citySlugWithId}?${affiliateParams.toString()}`;
       description = `Discover tours and activities in ${params.destination}. Browse curated experiences on GetYourGuide.`;
-      console.log(`[GetYourGuide] Direct city link for "${params.destination}" -> ${citySlugWithId}`);
+      console.log(`[GetYourGuide] Direct city link for "${params.destination}" -> ${citySlugWithId}${params.date ? ` (date: ${params.date})` : ''}`);
     } else {
       // Fallback to homepage with affiliate tracking
       getyourguideUrl = `https://www.getyourguide.com/?${affiliateParams.toString()}`;
