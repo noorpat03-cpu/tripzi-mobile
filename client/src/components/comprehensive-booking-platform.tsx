@@ -73,12 +73,18 @@ function SearchingMessages({ category }: { category: string }) {
   }, [category, categoryMessages.length]);
   
   return (
-    <div className="flex items-center gap-3">
-      <Search className="h-5 w-5 animate-pulse text-blue-700" />
-      <span className="text-lg font-semibold text-blue-700 dark:text-blue-300 animate-pulse">
-        {categoryMessages[messageIndex]}
-      </span>
-    </div>
+    <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50 border-blue-200 dark:border-blue-800 mb-6">
+      <CardContent className="p-6">
+        <div className="flex items-center justify-center gap-4">
+          <div className="bg-blue-600 dark:bg-blue-500 p-3 rounded-full">
+            <Search className="h-6 w-6 animate-pulse text-white" />
+          </div>
+          <span className="text-xl font-bold text-blue-700 dark:text-blue-300 animate-pulse">
+            {categoryMessages[messageIndex]}
+          </span>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
