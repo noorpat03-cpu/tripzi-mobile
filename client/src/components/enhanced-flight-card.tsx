@@ -56,6 +56,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
   const [showFlightSearchDialog, setShowFlightSearchDialog] = useState(false);
+  const [showAssignDialog, setShowAssignDialog] = useState(false);
+  const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
   const [searchForm, setSearchForm] = useState({
     departureCity: "",
     arrivalCity: "",
@@ -89,6 +91,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const { data: trackingData } = useQuery<any>({
     queryKey: ['/api/flights/tracking/status'],
     refetchInterval: 60000, // Refresh every minute
+  });
+
+  // Query available trips for assignment
+  const { data: availableTrips = [] } = useQuery<any[]>({
+    queryKey: ['/api/trips'],
+    enabled: !booking?.tripId, // Only fetch if booking is orphaned
   });
 
   const updateConfirmationMutation = useMutation({
@@ -187,6 +195,30 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       toast({
         title: "Decouple failed",
         description: error.message || "Failed to decouple flight from trip. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const assignToTripMutation = useMutation({
+    mutationFn: async (tripId: number) => {
+      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowAssignDialog(false);
+      toast({
+        title: "Flight assigned",
+        description: "The flight has been successfully added to the trip.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Assignment failed",
+        description: error.message || "Failed to assign flight to trip. Please try again.",
         variant: "destructive",
       });
     },
@@ -480,6 +512,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 title="Remove from this trip"
               >
                 <X className="h-4 w-4 sm:h-5 sm:w-5" />
+              </Button>
+            )}
+            {!booking.tripId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowAssignDialog(true)}
+                className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-green-50 dark:bg-green-950 border border-green-300 dark:border-green-700 text-green-600 hover:text-green-700 hover:bg-green-100 dark:hover:bg-green-900"
+                data-testid={`button-assign-flight-${bookingId}`}
+                title="Assign to trip"
+              >
+                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
             )}
             <Button
@@ -898,6 +942,56 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Assign to Trip Dialog */}
+      <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign Flight to Trip</DialogTitle>
+            <DialogDescription>
+              Select a trip to add this flight ({departureAirport} → {arrivalAirport}) to.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Label htmlFor="trip-select">Select Trip</Label>
+            <select
+              id="trip-select"
+              className="w-full mt-2 p-2 border rounded-md bg-background"
+              value={selectedTripId || ''}
+              onChange={(e) => setSelectedTripId(e.target.value ? parseInt(e.target.value) : null)}
+              data-testid="select-assign-trip"
+            >
+              <option value="">-- Select a trip --</option>
+              {availableTrips.map((trip: any) => (
+                <option key={trip.id} value={trip.id}>
+                  {trip.name || trip.cityName} ({trip.startDate} - {trip.endDate})
+                </option>
+              ))}
+            </select>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowAssignDialog(false)}
+              disabled={assignToTripMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedTripId) {
+                  assignToTripMutation.mutate(selectedTripId);
+                }
+              }}
+              disabled={!selectedTripId || assignToTripMutation.isPending}
+              className="bg-green-600 hover:bg-green-700"
+              data-testid="button-confirm-assign-flight"
+            >
+              {assignToTripMutation.isPending ? "Assigning..." : "Assign to Trip"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Flight Search Dialog */}
       <Dialog open={showFlightSearchDialog} onOpenChange={setShowFlightSearchDialog}>

@@ -17,6 +17,9 @@ import { TripziHeader } from "@/components/tripzi-header";
 import { JourneyParentCard } from "@/components/journey-parent-card";
 import { FlightSearchDialog } from "@/components/flight-search-dialog";
 import { MergeTripDialog } from "@/components/merge-trip-dialog";
+import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
+import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
+import { EnhancedActivityCard } from "@/components/enhanced-activity-card";
 
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
@@ -830,6 +833,9 @@ export default function ItineraryPage() {
     });
 
   const tripGroups = groupBookingsByTrip(sortedBookings);
+  
+  // Filter orphaned bookings (not assigned to any trip)
+  const orphanedBookings = bookings.filter(booking => !booking.tripId);
 
   // Show login prompt for unauthenticated users
   if (!isAuthenticated && !authLoading) {
@@ -1003,6 +1009,42 @@ export default function ItineraryPage() {
           </Dialog>
         </div>
       </div>
+
+      {/* Orphaned Bookings Section */}
+      {orphanedBookings.length > 0 && (
+        <div className="mb-8">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+            <div className="flex items-start gap-3 mb-4">
+              <div className="bg-amber-500 rounded-full p-2">
+                <Plane className="h-4 w-4 text-white" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
+                  Unassigned Bookings ({orphanedBookings.length})
+                </h3>
+                <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                  These bookings were removed from trips but are still saved. Assign them to a trip or delete them.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {orphanedBookings.map((booking) => (
+                <div key={booking.id} className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-amber-200 dark:border-amber-700">
+                  {booking.type === 'flight' && (
+                    <EnhancedFlightCard bookingId={booking.id} />
+                  )}
+                  {booking.type === 'hotel' && (
+                    <EnhancedHotelCard bookingId={booking.id} />
+                  )}
+                  {booking.type === 'activity' && (
+                    <EnhancedActivityCard bookingId={booking.id} />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Upcoming Trips Section */}
       <div className="space-y-6">
