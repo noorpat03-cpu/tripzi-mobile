@@ -135,12 +135,68 @@ export class HotelScraperService {
         console.log('[Hotel Scraper] Could not save debug files:', err);
       }
 
-      // Parse hotels using Cheerio
-      const hotels = this.parseGoogleHotelsHTML(html, params);
+      // Extract hotels directly from DOM using Puppeteer evaluate
+      const hotels = await page.evaluate((destination) => {
+        const hotelData: any[] = [];
+        
+        // Find all elements with aria-labels containing "Prices starting from"
+        const priceElements = Array.from(document.querySelectorAll('[aria-label*="Prices starting from"]'));
+        
+        priceElements.forEach((element, index) => {
+          const ariaLabel = element.getAttribute('aria-label') || '';
+          
+          // Extract price and hotel name from aria-label
+          // Format: "Prices starting from $88, Basma Hotel Aswan"
+          const match = ariaLabel.match(/Prices starting from \$(\d+),\s*(.+)/);
+          
+          if (match) {
+            const price = parseInt(match[1]);
+            const hotelName = match[2].trim();
+            
+            // Try to find rating nearby
+            let rating = 0;
+            const parentElement = element.parentElement;
+            if (parentElement) {
+              const ratingElement = parentElement.querySelector('[aria-label*="stars"]');
+              if (ratingElement) {
+                const ratingText = ratingElement.getAttribute('aria-label') || '';
+                const ratingMatch = ratingText.match(/([\d.]+)\s*stars?/);
+                if (ratingMatch) {
+                  rating = parseFloat(ratingMatch[1]);
+                }
+              }
+            }
+            
+            hotelData.push({
+              id: `google-hotel-${index}`,
+              name: hotelName,
+              description: `Hotel in ${destination}`,
+              rating: rating,
+              reviewCount: 0,
+              price: price,
+              currency: 'USD',
+              image: '',
+              amenities: [],
+              location: destination,
+              latitude: 0,
+              longitude: 0,
+              source: 'google_scraper'
+            });
+          }
+        });
+        
+        return hotelData;
+      }, params.destination);
       
-      console.log(`[Hotel Scraper] ✓ Extracted ${hotels.length} hotels`);
+      console.log(`[Hotel Scraper] ✓ Extracted ${hotels.length} hotels from DOM`);
       
-      return hotels;
+      // Add deep links to each hotel
+      const hotelsWithLinks = hotels.map(hotel => ({
+        ...hotel,
+        deepLink: this.buildGoogleHotelsUrl(params)
+      }));
+      
+      return hotelsWithLinks;
     } catch (error: any) {
       console.error('[Hotel Scraper] Scraping failed:', error.message);
       throw new Error('Failed to scrape Google Hotels');
