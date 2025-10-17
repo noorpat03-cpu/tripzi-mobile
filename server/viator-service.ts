@@ -73,11 +73,16 @@ export class ViatorService {
     // Extract city name from "City, Country" format  
     const cityName = params.destination.split(',')[0].trim();
     
-    // Use Viator's main homepage - reliable URL that always works
-    // Users can search for their destination on the homepage
-    const viatorUrl = `https://www.viator.com/`;
+    // Viator affiliate tracking parameters
+    const partnerId = process.env.VIATOR_PARTNER_ID || 'P00272875';
+    const mcid = process.env.VIATOR_MCID || '42383'; // Default MCID if not provided
+    const medium = 'link';
+    const campaign = `tripzi-${cityName.toLowerCase().replace(/\s+/g, '-')}`;
     
-    console.log(`[Viator] Generating homepage URL for "${params.destination}" -> ${viatorUrl}`);
+    // Build affiliate URL with tracking parameters
+    const viatorUrl = `https://www.viator.com/?pid=${partnerId}&mcid=${mcid}&medium=${medium}&campaign=${campaign}`;
+    
+    console.log(`[Viator] Generating affiliate URL for "${params.destination}" -> ${viatorUrl}`);
     
     return [{
       id: 'viator-affiliate',
