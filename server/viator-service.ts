@@ -33,16 +33,30 @@ export class ViatorService {
   }
 
   private generateAffiliateLinks(params: ViatorSearchParams) {
-    // Build affiliate URL with tracking parameters using shared helper
-    const affiliateParams = this.getAffiliateParams(params.destination);
-    const viatorUrl = `https://www.viator.com/?${affiliateParams}`;
+    const cityName = params.destination.split(',')[0].trim();
     
-    console.log(`[Viator] Generating affiliate homepage URL for "${params.destination}" -> ${viatorUrl}`);
+    // Build search URL with destination and optional dates
+    const searchParams = new URLSearchParams();
+    searchParams.append('text', params.destination); // Pre-fill search with destination
+    
+    // Add dates if provided (Viator uses startDate format: YYYY-MM-DD)
+    if (params.date) {
+      searchParams.append('startDate', params.date);
+    }
+    
+    // Add affiliate tracking parameters
+    const affiliateParams = this.getAffiliateParams(params.destination);
+    const allParams = `${searchParams.toString()}&${affiliateParams}`;
+    
+    // Use Viator's search results page with pre-populated destination and dates
+    const viatorUrl = `https://www.viator.com/searchResults/all?${allParams}`;
+    
+    console.log(`[Viator] Generating search URL with destination "${params.destination}"${params.date ? ` and date ${params.date}` : ''} -> ${viatorUrl}`);
     
     return [{
       id: 'viator-affiliate',
-      name: `Browse Activities & Tours`,
-      description: `Discover 345,000+ tours and activities worldwide. Search for experiences in ${params.destination} on Viator.`,
+      name: `Activities & Tours in ${cityName}`,
+      description: `Discover tours and activities in ${params.destination}. Browse 345,000+ experiences on Viator.`,
       bookingUrl: viatorUrl,
       isAffiliate: true,
       supplier: 'Viator'
