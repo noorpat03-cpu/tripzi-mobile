@@ -61,7 +61,7 @@ Testing Notes:
     - **Auto-Detection System**: Intelligent flight-to-trip linking with smart priority (1. departure city first to prevent duplicates, 2. arrival city second), date matching with ±1 day tolerance.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys.
     - **Smart Journey/Trip Assignment**: Intelligent booking assignment with default matching, journey-first priority, IATA code support, and cache invalidation.
-    - **Booking Decouple Functionality**: Remove bookings from trips for reassignment.
+    - **Booking Decouple Functionality**: Remove bookings from trips with auto-cleanup (empty trips deleted) and orphaned booking management (visible in amber "Unassigned Bookings" section with reassignment dialog).
     - **Mobile-Optimized Booking Cards**: Responsive design for mobile viewing.
     - **Intelligent Travel Flow Sorting**: Bookings sorted by logical travel priority.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
