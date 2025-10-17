@@ -81,7 +81,15 @@ Testing Notes:
       - **Result Combination**: Merges and deduplicates hotels from multiple sources by name matching
       - **Technical**: DOM-based extraction replaces outdated CSS selectors. Uses `[aria-label*="Prices starting from"]` for hotel discovery.
       - **Cost**: Completely FREE using Amadeus key + Puppeteer scraper (Tier 2 optional)
-    - **GetYourGuide Activities** (Primary): Direct city link strategy with Partner ID (B6EHOUQ) using 2,053-city mapping from official sitemap plus custom additions. Links direct to city-specific pages with date pre-filling (e.g., `getyourguide.com/cairo-l92?partner_id=B6EHOUQ&campaign=tripzi-cairo&date_from=2025-12-26&date_to=2025-12-26`) with full tracking parameters for 8% commission and 30-day cookie. Features intelligent city matching (normalizes "Cairo, Egypt" → "cairo") with automatic homepage fallback for unmapped cities. **Egyptian Cities Supported**: Cairo ✅, Aswan ✅, Luxor ✅, Hurghada ✅. **Spanish Cities**: Barcelona ✅, Madrid ✅, Seville ✅. **Moroccan Cities**: Casablanca ✅, Tangier ✅. Unmapped cities fall back to homepage with full affiliate tracking. City mapping stored in `server/getyourguide-city-mapping.ts` with `findCitySlug()` function for smart lookups.
+    - **GetYourGuide Activities** (Primary): Intelligent 3-tier city discovery system with Partner ID (B6EHOUQ):
+      - **Tier 1**: Static mapping from official sitemap (2,053 cities) with date pre-filling support
+      - **Tier 2**: JIT (Just-In-Time) discovery via URL redirect testing for unmapped cities
+      - **Tier 3**: Homepage fallback with full affiliate tracking
+      - **Date Pre-filling**: URL format includes `date_from=YYYY-MM-DD&date_to=YYYY-MM-DD` parameters (GetYourGuide's date picker may display 1 day earlier due to UTC timezone interpretation quirk - activities shown are still for correct date)
+      - **Supported Regions**: Egypt (Cairo, Aswan, Luxor, Hurghada), Spain (Barcelona, Madrid, Seville), Morocco (Casablanca, Tangier), Colombia (Bogotá, Medellín, Cartagena, Cali, Barranquilla)
+      - **Full Coverage**: JIT system attempts automatic location ID discovery for any city worldwide
+      - **Caching**: In-memory cache prevents redundant discovery requests
+      - Technical implementation in `server/getyourguide-service.ts` with `discoverLocationId()` and `findCitySlug()` functions
     - **Viator Activities** (Secondary): Smart search affiliate strategy with Partner ID (P00272875). Links redirect to Viator search results with destination pre-populated, plus full tracking parameters (pid, mcid, medium, campaign) for 8% commission. Format: `viator.com/searchResults/all?text={destination}&{tracking}`. Dates sent in URL but Viator requires manual selection via "Select Dates" button (platform limitation). Rationale: (1) Viator API frequently returns 500 errors, (2) Even successful API responses return broken product URLs (404 errors), (3) Direct search approach is 100% reliable with full affiliate tracking and better UX.
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys or create new ones.
