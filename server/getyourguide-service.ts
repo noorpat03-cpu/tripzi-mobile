@@ -1,3 +1,5 @@
+import { findCitySlug } from './getyourguide-city-mapping';
+
 interface GetYourGuideSearchParams {
   destination: string;
   date?: string;
@@ -20,12 +22,11 @@ export class GetYourGuideService {
 
   private generateAffiliateLinks(params: GetYourGuideSearchParams) {
     const cityName = params.destination.split(',')[0].trim();
-    const citySlug = this.generateCitySlug(cityName);
     
-    // Build affiliate URL with tracking parameters
-    // Note: GetYourGuide requires location IDs for direct city links (e.g., paris-l16)
-    // Since we don't have ID mappings, we redirect to homepage with affiliate tracking
-    const campaign = `tripzi-${citySlug}`;
+    // Try to find city in our mapping (2,048 cities from GetYourGuide sitemap)
+    const citySlugWithId = findCitySlug(cityName);
+    
+    const campaign = `tripzi-${cityName.toLowerCase().replace(/\s+/g, '-')}`;
     const placement = 'booking-platform';
     
     const affiliateParams = new URLSearchParams({
@@ -34,15 +35,25 @@ export class GetYourGuideService {
       placement
     });
     
-    // GetYourGuide homepage with affiliate tracking
-    const getyourguideUrl = `https://www.getyourguide.com/?${affiliateParams.toString()}`;
+    let getyourguideUrl: string;
+    let description: string;
     
-    console.log(`[GetYourGuide] Generating affiliate homepage URL for "${params.destination}" -> ${getyourguideUrl}`);
+    if (citySlugWithId) {
+      // Direct city link (e.g., cairo-l92)
+      getyourguideUrl = `https://www.getyourguide.com/${citySlugWithId}/?${affiliateParams.toString()}`;
+      description = `Discover tours and activities in ${params.destination}. Browse curated experiences on GetYourGuide.`;
+      console.log(`[GetYourGuide] Direct city link for "${params.destination}" -> ${citySlugWithId}`);
+    } else {
+      // Fallback to homepage with affiliate tracking
+      getyourguideUrl = `https://www.getyourguide.com/?${affiliateParams.toString()}`;
+      description = `Discover 50,000+ tours and activities worldwide. Search for experiences in ${params.destination} on GetYourGuide.`;
+      console.log(`[GetYourGuide] City "${params.destination}" not in mapping, using homepage fallback`);
+    }
     
     return [{
       id: 'getyourguide-affiliate',
-      name: `Browse Activities on GetYourGuide`,
-      description: `Discover 50,000+ tours and activities worldwide. Search for experiences in ${params.destination} on GetYourGuide.`,
+      name: `Activities in ${params.destination}`,
+      description,
       bookingUrl: getyourguideUrl,
       isAffiliate: true,
       supplier: 'GetYourGuide',
