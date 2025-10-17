@@ -73,18 +73,19 @@ export class ViatorService {
     // Extract city name from "City, Country" format
     const cityName = params.destination.split(',')[0].trim();
     
-    // Use Viator's destination URL format (e.g., /Aswan-tours)
-    // This format works without needing destination codes
-    const viatorUrl = `https://www.viator.com/${encodeURIComponent(cityName)}-tours`;
+    // Use Viator's destination URL format (simple trailing slash pattern)
+    // Examples: /Rome/, /Paris/, /Aswan/
+    const viatorUrl = `https://www.viator.com/${encodeURIComponent(cityName)}/`;
     
     console.log(`[Viator] Generating affiliate URL for "${params.destination}" -> ${viatorUrl}`);
     
     return [{
       id: 'viator-affiliate',
-      name: `Activities in ${params.destination}`,
-      description: 'Browse and book tours and activities on Viator',
+      name: `Things to Do in ${params.destination}`,
+      description: 'Explore tours, activities, and experiences on Viator',
       bookingUrl: viatorUrl,
-      isAffiliate: true
+      isAffiliate: true,
+      supplier: 'Viator'
     }];
   }
 }
