@@ -81,7 +81,7 @@ Testing Notes:
       - **Result Combination**: Merges and deduplicates hotels from multiple sources by name matching
       - **Technical**: DOM-based extraction replaces outdated CSS selectors. Uses `[aria-label*="Prices starting from"]` for hotel discovery.
       - **Cost**: Completely FREE using Amadeus key + Puppeteer scraper (Tier 2 optional)
-    - **Viator Activities**: Homepage redirect (`https://www.viator.com/`) as reliable affiliate fallback. Viator API returns 500 errors (server-side issue), and destination-specific URLs require complex destination codes. Current implementation uses Viator homepage where users can search for their destination until official Viator widgets with partner credentials are implemented.
+    - **Viator Activities**: Affiliate tracking implemented with Partner ID (P00272875). All booking URLs include tracking parameters (pid, mcid, medium, campaign) for 8% commission. Viator API returns 500 errors (server-side issue), falling back to homepage URL with full affiliate tracking. Both API success and fallback paths properly track referrals.
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys or create new ones.
     - **Smart Journey/Trip Assignment**: Intelligent booking assignment system with smart default matching, journey-first priority, IATA code support, arrival airport matching, flexible selector, and complete cache invalidation.
