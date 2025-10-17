@@ -160,7 +160,9 @@ export class ExpediaService {
       tpid: this.affiliateId
     });
 
-    return `${baseUrl}?${urlParams.toString()}`;
+    const finalUrl = `${baseUrl}?${urlParams.toString()}`;
+    console.log('[Expedia Car Search] Generated URL:', finalUrl);
+    return finalUrl;
   }
 
   private generateHotelAffiliateLinks(params: ExpediaHotelSearchParams) {
