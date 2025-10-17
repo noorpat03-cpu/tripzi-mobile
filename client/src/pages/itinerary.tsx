@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
@@ -535,17 +535,17 @@ export default function ItineraryPage() {
     }
   }, [isAuthenticated, authLoading, toast]);
 
-  // Reset valid orphaned bookings tracking when bookings change
-  useEffect(() => {
-    setValidOrphanedBookingIds(new Set());
-  }, [bookings]);
-
   // Only fetch data if authenticated to improve performance
   const { data: bookings = [], isLoading } = useQuery<TravelBooking[]>({
     queryKey: ['/api/travel-bookings'],
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  // Reset valid orphaned bookings tracking when bookings change
+  useEffect(() => {
+    setValidOrphanedBookingIds(new Set());
+  }, [bookings]);
 
   const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
@@ -875,6 +875,19 @@ export default function ItineraryPage() {
   // Filter orphaned bookings (not assigned to any trip)
   const orphanedBookings = bookings.filter(booking => !booking.tripId);
 
+  // Memoized callback for tracking valid orphaned bookings
+  const handleValidBooking = useCallback((bookingId: number, exists: boolean) => {
+    if (exists) {
+      setValidOrphanedBookingIds(prev => new Set([...prev, bookingId]));
+    } else {
+      setValidOrphanedBookingIds(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(bookingId);
+        return newSet;
+      });
+    }
+  }, []);
+
   // Show login prompt for unauthenticated users
   if (!isAuthenticated && !authLoading) {
     return (
@@ -1080,17 +1093,7 @@ export default function ItineraryPage() {
                     key={booking.id} 
                     bookingId={booking.id} 
                     CardComponent={CardComponent}
-                    onValidBooking={(exists) => {
-                      if (exists) {
-                        setValidOrphanedBookingIds(prev => new Set([...prev, booking.id]));
-                      } else {
-                        setValidOrphanedBookingIds(prev => {
-                          const newSet = new Set(prev);
-                          newSet.delete(booking.id);
-                          return newSet;
-                        });
-                      }
-                    }}
+                    onValidBooking={(exists) => handleValidBooking(booking.id, exists)}
                   />
                 );
               })}
