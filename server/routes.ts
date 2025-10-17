@@ -5776,6 +5776,8 @@ The Tripzi Team
       const { getYourGuideService } = await import("./getyourguide-service");
       const { destination, date, travelers, category } = req.body;
 
+      console.log('[Activities API] Received request:', { destination, date, travelers, category });
+
       if (!destination) {
         return res.status(400).json({ 
           error: "Missing required field: destination" 

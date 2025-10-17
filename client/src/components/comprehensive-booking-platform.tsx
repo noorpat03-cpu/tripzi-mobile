@@ -701,6 +701,13 @@ export function ComprehensiveBookingPlatform() {
       return;
     }
 
+    console.log('[Activities Search] Request payload:', {
+      destination: activitySearch.destination,
+      date: activitySearch.date,
+      travelers: activitySearch.travelers,
+      category: activitySearch.category
+    });
+
     setSearching(true);
     try {
       const response = await apiRequest('POST', '/api/activities/search', {
