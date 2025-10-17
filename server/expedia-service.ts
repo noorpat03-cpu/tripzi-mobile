@@ -132,14 +132,31 @@ export class ExpediaService {
   }
 
   private generateCarDeepLink(params: ExpediaCarSearchParams): string {
-    const baseUrl = 'https://www.expedia.com/Car-Rental';
+    // Expedia car search uses specific URL format with loc1/loc2, date1/date2, time1/time2
+    const baseUrl = 'https://www.expedia.com/carsearch';
+    
+    // Convert ISO date (YYYY-MM-DD) to Expedia format (MM/DD/YYYY)
+    const formatExpediaDate = (isoDate: string) => {
+      const [year, month, day] = isoDate.split('-');
+      return `${month}/${day}/${year}`;
+    };
+    
+    // Convert 24h time (HH:MM) to Expedia format (HH:MMAM/PM)
+    const formatExpediaTime = (time24: string) => {
+      const [hours, minutes] = time24.split(':');
+      const hour = parseInt(hours);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const hour12 = hour % 12 || 12;
+      return `${hour12}:${minutes}${ampm}`;
+    };
+    
     const urlParams = new URLSearchParams({
-      pickupLocation: params.pickupLocation,
-      dropoffLocation: params.dropoffLocation,
-      pickupDate: params.pickupDate,
-      dropoffDate: params.dropoffDate,
-      pickupTime: params.pickupTime,
-      dropoffTime: params.dropoffTime,
+      loc1: params.pickupLocation,
+      loc2: params.dropoffLocation,
+      date1: formatExpediaDate(params.pickupDate),
+      time1: formatExpediaTime(params.pickupTime),
+      date2: formatExpediaDate(params.dropoffDate),
+      time2: formatExpediaTime(params.dropoffTime),
       tpid: this.affiliateId
     });
 
