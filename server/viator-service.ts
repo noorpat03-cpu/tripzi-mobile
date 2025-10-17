@@ -73,16 +73,16 @@ export class ViatorService {
     // Extract city name from "City, Country" format  
     const cityName = params.destination.split(',')[0].trim();
     
-    // Use Viator's tours & activities browsing page
-    // This is a reliable URL that works for all destinations
-    const viatorUrl = `https://www.viator.com/tours-activities`;
+    // Use Viator's main homepage - reliable URL that always works
+    // Users can search for their destination on the homepage
+    const viatorUrl = `https://www.viator.com/`;
     
-    console.log(`[Viator] Generating browse URL for "${params.destination}" -> ${viatorUrl}`);
+    console.log(`[Viator] Generating homepage URL for "${params.destination}" -> ${viatorUrl}`);
     
     return [{
       id: 'viator-affiliate',
       name: `Browse Activities & Tours`,
-      description: `Find tours and activities worldwide on Viator. Search for experiences in ${params.destination}.`,
+      description: `Discover 345,000+ tours and activities worldwide. Search for experiences in ${params.destination} on Viator.`,
       bookingUrl: viatorUrl,
       isAffiliate: true,
       supplier: 'Viator'
