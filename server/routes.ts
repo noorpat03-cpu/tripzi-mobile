@@ -2065,11 +2065,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const { tripId } = req.body;
       
+      // Get the booking to check its current trip
+      const existingBooking = await storage.getTravelBookingById(id);
+      if (!existingBooking) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      
+      const oldTripId = existingBooking.tripId;
+      
       // tripId can be a number (move to trip) or null (decouple)
       const booking = await storage.updateTravelBooking(id, { tripId });
       
       if (!booking) {
         return res.status(404).json({ message: "Travel booking not found" });
+      }
+      
+      // If decoupling from a trip (tripId = null), check if the old trip is now empty
+      if (tripId === null && oldTripId) {
+        const remainingBookings = await storage.getTravelBookingsByTrip(oldTripId);
+        
+        if (remainingBookings.length === 0) {
+          // Trip is now empty, auto-delete it
+          await storage.deleteTrip(oldTripId);
+          console.log(`[Auto-cleanup] 🗑️ Deleted empty trip ${oldTripId} after decoupling last booking`);
+        }
       }
       
       res.json(booking);
