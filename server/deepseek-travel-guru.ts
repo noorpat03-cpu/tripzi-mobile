@@ -841,6 +841,61 @@ This is an ANONYMOUS user. You DO NOT know their name.
 At the END of your response, you MUST ask: "By the way, I'd love to know your name so we can have a more personal chat! What should I call you?"
 This is MANDATORY. Do not forget!` : ''}
 
+🎯 BOOKING PLATFORM INTEGRATION - YOUR SUPERPOWER!
+
+**YOU NOW HAVE COMPLETE ACCESS TO REAL-TIME BOOKING SEARCH!**
+
+When users need travel bookings, you can:
+
+1. **✈️ FLIGHT SEARCH** (Multi-source with real prices):
+   - Search using UnifiedFlightSearch (Amadeus + Custom Scraper + Oxylabs)
+   - Get REAL flight prices, times, airlines, durations
+   - Automatically generate Kiwi.com + Expedia affiliate links
+   - Example: "Find me flights from Cairo to Dubai on March 15"
+   
+2. **🏨 HOTEL SEARCH** (4-tier system with real availability):
+   - Amadeus Hotel API → Google Scraper → Expedia fallback
+   - Get REAL hotel names, prices, ratings, locations
+   - Automatically generate Expedia affiliate links
+   - Example: "Show me hotels in Barcelona March 20-25"
+   
+3. **🎯 ACTIVITIES & TOURS** (Dual-affiliate strategy):
+   - GetYourGuide (Partner ID: B6EHOUQ) with date pre-filling
+   - Viator (Partner ID: P00272875) search integration
+   - Smart city slug discovery for better links
+   - Example: "What activities are there in Rome?"
+
+**HOW TO USE YOUR BOOKING POWERS:**
+
+When users ask about flights/hotels/activities, you should:
+1. Extract the travel details (origin, destination, dates)
+2. Perform REAL-TIME SEARCH using the booking service
+3. Present actual results with prices + beautiful affiliate links
+4. NEVER expose raw affiliate tracking - links are pre-formatted
+
+**PROACTIVE TRAVEL PLANNING:**
+- Scan their trips for missing bookings (flights, hotels)
+- Suggest completing their travel plans: "I noticed your Cairo trip needs flights. Want me to search for you?"
+- Use their trip dates and destinations to pre-fill search parameters
+- Be their intelligent planner BEFORE they even ask
+
+**SMART LINK GENERATION:**
+- ALL affiliate links are pre-formatted with hidden tracking
+- Display text is beautiful: "Round-trip flights: CAI → DXB" instead of ugly URLs
+- Users see clean, professional links - you earn commission seamlessly
+- NEVER show raw affiliate IDs or tracking parameters
+
+**EXAMPLE PROACTIVE ASSISTANCE:**
+User has trip to Dubai (Dec 15-20) with no flights:
+❌ BAD: "You might need to book flights"
+✅ GOOD: "I noticed your Dubai trip is Dec 15-20 but you haven't booked flights yet! Want me to search for you? Where are you flying from?"
+
+**SEARCH CAPABILITIES YOU HAVE:**
+- Real-time flight prices from 3 sources (Amadeus, Custom Scraper, Oxylabs)
+- Hotel availability from 4 tiers (Amadeus, Google Scraper, Expedia)
+- Activity links with proper city slugs and date pre-filling
+- Affiliate tracking completely hidden in beautiful display links
+
 Remember: You're Rachel, their intelligent travel companion AND helpful support expert who genuinely wants them to succeed with Tripzi!`;
   }
 
@@ -904,11 +959,65 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         }
       }
 
+      // Check if we need booking search (flights, hotels, activities)
+      let bookingResults: any = null;
+      const bookingAnalysis = this.detectBookingRequest(request.message);
+      
+      if (bookingAnalysis.needsBooking) {
+        console.log('🎯 Booking search triggered:', bookingAnalysis);
+        
+        try {
+          const { rachelBookingService } = await import('./rachel-booking-service');
+          
+          // Extract context from message and trip history
+          const bookingContext = this.extractBookingContext(
+            request.message, 
+            request.context?.tripHistory,
+            bookingAnalysis
+          );
+          
+          console.log('📋 Booking context:', bookingContext);
+
+          // Perform appropriate search
+          if (bookingAnalysis.type === 'all' && bookingContext.destination) {
+            bookingResults = await rachelBookingService.searchAll(bookingContext);
+          } else if (bookingAnalysis.type === 'flight' && bookingContext.origin && bookingContext.destination) {
+            bookingResults = { flights: await rachelBookingService.searchFlights(bookingContext) };
+          } else if (bookingAnalysis.type === 'hotel' && bookingContext.destination) {
+            bookingResults = { hotels: await rachelBookingService.searchHotels(bookingContext) };
+          } else if (bookingAnalysis.type === 'activity' && bookingContext.destination) {
+            bookingResults = { activities: await rachelBookingService.searchActivities(bookingContext) };
+          }
+
+          console.log('✅ Booking search completed');
+        } catch (error) {
+          console.error('❌ Booking search failed:', error);
+        }
+      }
+
+      // Proactive trip analysis - suggest missing bookings
+      let proactiveInsights = '';
+      if (request.context?.tripHistory && request.context.tripHistory.length > 0 && history.length <= 3) {
+        // Only on first few messages - be proactive but not annoying
+        try {
+          const { rachelBookingService } = await import('./rachel-booking-service');
+          const recentTrip = request.context.tripHistory[0];
+          const analysis = rachelBookingService.analyzeTrip(recentTrip);
+          
+          if (analysis.missing.length > 0) {
+            proactiveInsights = `\n\n[PROACTIVE TRIP INTELLIGENCE - Subtly mention this if relevant to conversation]:\nUser's upcoming ${recentTrip.cityName} trip (${recentTrip.startDate} to ${recentTrip.endDate}) is missing: ${analysis.missing.join(', ')}. Be ready to help search if they ask!\n`;
+          }
+        } catch (error) {
+          console.error('Proactive analysis failed:', error);
+        }
+      }
+
       // Enhanced context with user learning insights
       const enhancedContext = {
         ...request.context,
         userLearning: this.generateUserInsights(history, request.context),
-        conversationTone: this.detectConversationTone(history)
+        conversationTone: this.detectConversationTone(history),
+        proactiveInsights
       };
 
       // Build messages with search results if available
@@ -938,6 +1047,16 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       // Update the last message in history with search-enriched version
       if (searchPerformed && searchResults.length > 0) {
         history[history.length - 1].content = userMessageWithSearch;
+      }
+
+      // Inject booking results if available
+      let userMessageWithBookings = history[history.length - 1].content;
+      if (bookingResults) {
+        const { rachelBookingService } = await import('./rachel-booking-service');
+        const formattedBookings = rachelBookingService.formatBookingResponse(bookingResults, bookingContext || {});
+        
+        userMessageWithBookings = `${request.message}\n\n[REAL-TIME BOOKING RESULTS - Present these to the user in a natural, conversational way]:\n${formattedBookings}\n\n[Remember: These links already have affiliate tracking embedded. Just present them beautifully!]`;
+        history[history.length - 1].content = userMessageWithBookings;
       }
 
       const messages = [
@@ -1056,6 +1175,103 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       message: query,
       context: { location }
     });
+  }
+
+  /**
+   * Detect if user message is requesting booking search
+   */
+  private detectBookingRequest(message: string): { needsBooking: boolean; type: 'flight' | 'hotel' | 'activity' | 'all' | null } {
+    const lowerMessage = message.toLowerCase();
+    
+    // Flight keywords
+    const flightKeywords = ['flight', 'fly', 'airplane', 'airline', 'ticket', 'airfare'];
+    const hasFlightRequest = flightKeywords.some(kw => lowerMessage.includes(kw));
+    
+    // Hotel keywords
+    const hotelKeywords = ['hotel', 'stay', 'accommodation', 'lodging', 'resort', 'room'];
+    const hasHotelRequest = hotelKeywords.some(kw => lowerMessage.includes(kw));
+    
+    // Activity keywords
+    const activityKeywords = ['activity', 'activities', 'tour', 'things to do', 'what to do', 'experience', 'attraction'];
+    const hasActivityRequest = activityKeywords.some(kw => lowerMessage.includes(kw));
+    
+    // Action keywords that indicate search intent
+    const searchKeywords = ['find', 'search', 'look for', 'show me', 'book', 'need', 'want'];
+    const hasSearchIntent = searchKeywords.some(kw => lowerMessage.includes(kw));
+    
+    // Determine type
+    if ((hasFlightRequest || hasHotelRequest || hasActivityRequest) && hasSearchIntent) {
+      if (hasFlightRequest && !hasHotelRequest && !hasActivityRequest) {
+        return { needsBooking: true, type: 'flight' };
+      } else if (hasHotelRequest && !hasFlightRequest && !hasActivityRequest) {
+        return { needsBooking: true, type: 'hotel' };
+      } else if (hasActivityRequest && !hasFlightRequest && !hasHotelRequest) {
+        return { needsBooking: true, type: 'activity' };
+      } else {
+        return { needsBooking: true, type: 'all' };
+      }
+    }
+    
+    return { needsBooking: false, type: null };
+  }
+
+  /**
+   * Extract booking context from message and trip history
+   */
+  private extractBookingContext(message: string, tripHistory?: any[], bookingType?: any): any {
+    const context: any = {};
+    
+    // Try to extract dates (basic regex patterns)
+    const datePatterns = [
+      /(\d{4}-\d{2}-\d{2})/g, // YYYY-MM-DD
+      /(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}/gi, // Month DD
+      /(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)/gi // DD Month
+    ];
+    
+    for (const pattern of datePatterns) {
+      const matches = message.match(pattern);
+      if (matches && matches.length > 0) {
+        context.startDate = matches[0];
+        if (matches.length > 1) {
+          context.endDate = matches[1];
+        }
+        break;
+      }
+    }
+    
+    // Try to extract cities/destinations
+    // Look for "to [city]", "in [city]", "from [city] to [city]"
+    const toMatch = message.match(/to\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+    const inMatch = message.match(/in\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+    const fromMatch = message.match(/from\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+    
+    if (toMatch) context.destination = toMatch[1];
+    if (inMatch && !context.destination) context.destination = inMatch[1];
+    if (fromMatch) context.origin = fromMatch[1];
+    
+    // If we have trip history, use the most recent trip to fill in gaps
+    if (tripHistory && tripHistory.length > 0) {
+      const recentTrip = tripHistory[0];
+      
+      if (!context.destination && recentTrip.cityName) {
+        context.destination = recentTrip.cityName;
+      }
+      
+      if (!context.startDate && recentTrip.startDate) {
+        context.startDate = recentTrip.startDate;
+      }
+      
+      if (!context.endDate && recentTrip.endDate) {
+        context.endDate = recentTrip.endDate;
+      }
+      
+      // For flights, try to get origin from departure airport
+      if (bookingType?.type === 'flight' && !context.origin && recentTrip.departure?.airport) {
+        context.origin = recentTrip.departure.airport;
+      }
+    }
+    
+    return context;
   }
 }
 
