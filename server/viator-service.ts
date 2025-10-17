@@ -70,19 +70,19 @@ export class ViatorService {
   }
 
   private generateAffiliateLinks(params: ViatorSearchParams) {
-    // Extract city name from "City, Country" format
+    // Extract city name from "City, Country" format  
     const cityName = params.destination.split(',')[0].trim();
     
-    // Use Viator's destination URL format (simple trailing slash pattern)
-    // Examples: /Rome/, /Paris/, /Aswan/
-    const viatorUrl = `https://www.viator.com/${encodeURIComponent(cityName)}/`;
+    // Use Viator's tours & activities browsing page
+    // This is a reliable URL that works for all destinations
+    const viatorUrl = `https://www.viator.com/tours-activities`;
     
-    console.log(`[Viator] Generating affiliate URL for "${params.destination}" -> ${viatorUrl}`);
+    console.log(`[Viator] Generating browse URL for "${params.destination}" -> ${viatorUrl}`);
     
     return [{
       id: 'viator-affiliate',
-      name: `Things to Do in ${params.destination}`,
-      description: 'Explore tours, activities, and experiences on Viator',
+      name: `Browse Activities & Tours`,
+      description: `Find tours and activities worldwide on Viator. Search for experiences in ${params.destination}.`,
       bookingUrl: viatorUrl,
       isAffiliate: true,
       supplier: 'Viator'
