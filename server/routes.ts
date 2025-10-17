@@ -1141,9 +1141,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User default city management
-  app.get("/api/user/default-city", isAuthenticated, async (req, res) => {
+  app.get("/api/user/default-city", verifyFirebaseToken, async (req, res) => {
     try {
-      const userId = (req.user as any).claims.sub;
+      const userId = (req as any).firebaseUser?.uid;
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -1162,9 +1162,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/default-city", isAuthenticated, async (req, res) => {
+  app.post("/api/user/default-city", verifyFirebaseToken, async (req, res) => {
     try {
-      const userId = (req.user as any).claims.sub;
+      const userId = (req as any).firebaseUser?.uid;
       const { cityId } = req.body;
 
       if (!cityId || typeof cityId !== 'number') {
