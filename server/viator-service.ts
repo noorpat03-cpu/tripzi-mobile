@@ -49,40 +49,50 @@ export class ViatorService {
         return this.generateAffiliateLinks(params);
       }
 
-      return products.map((product: any) => ({
-        id: product.productCode,
-        name: product.title,
-        description: product.description || '',
-        duration: product.duration || '',
-        rating: product.rating || 0,
-        reviewCount: product.reviews?.totalReviews || 0,
-        price: product.pricing?.summary?.fromPrice || 0,
-        currency: product.pricing?.currency || 'USD',
-        image: product.images?.[0]?.variants?.[0]?.url || '',
-        category: product.productOptions?.[0]?.description || 'Activity',
-        bookingUrl: product.productUrl || `https://www.viator.com/${product.productCode}`,
-        supplier: 'Viator'
-      }));
+      // Get affiliate tracking parameters
+      const affiliateParams = this.getAffiliateParams(params.destination);
+
+      return products.map((product: any) => {
+        const baseUrl = product.productUrl || `https://www.viator.com/${product.productCode}`;
+        const bookingUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${affiliateParams}`;
+        
+        return {
+          id: product.productCode,
+          name: product.title,
+          description: product.description || '',
+          duration: product.duration || '',
+          rating: product.rating || 0,
+          reviewCount: product.reviews?.totalReviews || 0,
+          price: product.pricing?.summary?.fromPrice || 0,
+          currency: product.pricing?.currency || 'USD',
+          image: product.images?.[0]?.variants?.[0]?.url || '',
+          category: product.productOptions?.[0]?.description || 'Activity',
+          bookingUrl,
+          supplier: 'Viator'
+        };
+      });
     } catch (error) {
       console.error('Viator search error:', error);
       return this.generateAffiliateLinks(params);
     }
   }
 
-  private generateAffiliateLinks(params: ViatorSearchParams) {
-    // Extract city name from "City, Country" format  
-    const cityName = params.destination.split(',')[0].trim();
-    
-    // Viator affiliate tracking parameters
+  private getAffiliateParams(destination: string): string {
+    const cityName = destination.split(',')[0].trim();
     const partnerId = process.env.VIATOR_PARTNER_ID || 'P00272875';
-    const mcid = process.env.VIATOR_MCID || '42383'; // Default MCID if not provided
+    const mcid = process.env.VIATOR_MCID || '42383';
     const medium = 'link';
     const campaign = `tripzi-${cityName.toLowerCase().replace(/\s+/g, '-')}`;
     
-    // Build affiliate URL with tracking parameters
-    const viatorUrl = `https://www.viator.com/?pid=${partnerId}&mcid=${mcid}&medium=${medium}&campaign=${campaign}`;
+    return `pid=${partnerId}&mcid=${mcid}&medium=${medium}&campaign=${campaign}`;
+  }
+
+  private generateAffiliateLinks(params: ViatorSearchParams) {
+    // Build affiliate URL with tracking parameters using shared helper
+    const affiliateParams = this.getAffiliateParams(params.destination);
+    const viatorUrl = `https://www.viator.com/?${affiliateParams}`;
     
-    console.log(`[Viator] Generating affiliate URL for "${params.destination}" -> ${viatorUrl}`);
+    console.log(`[Viator] Generating affiliate homepage URL for "${params.destination}" -> ${viatorUrl}`);
     
     return [{
       id: 'viator-affiliate',
