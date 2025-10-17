@@ -21,6 +21,23 @@ import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
 import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
 import { EnhancedActivityCard } from "@/components/enhanced-activity-card";
 
+// Wrapper component for orphaned bookings that only renders if booking exists
+function OrphanedBookingWrapper({ bookingId, CardComponent }: { bookingId: number; CardComponent: any }) {
+  const { data: booking, isLoading } = useQuery<any>({
+    queryKey: [`/api/travel-bookings/${bookingId}`],
+    retry: false,
+  });
+
+  // Don't render anything if booking doesn't exist or is loading
+  if (isLoading || !booking) return null;
+
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-amber-200 dark:border-amber-700">
+      <CardComponent bookingId={bookingId} />
+    </div>
+  );
+}
+
 // SEO optimization function
 function updateSEOMetadata(isTripsPage: boolean) {
   const pageTitle = isTripsPage 
@@ -1028,19 +1045,19 @@ export default function ItineraryPage() {
               </div>
             </div>
             <div className="space-y-3">
-              {orphanedBookings.map((booking) => (
-                <div key={booking.id} className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-amber-200 dark:border-amber-700">
-                  {booking.type === 'flight' && (
-                    <EnhancedFlightCard bookingId={booking.id} />
-                  )}
-                  {booking.type === 'hotel' && (
-                    <EnhancedHotelCard bookingId={booking.id} />
-                  )}
-                  {booking.type === 'activity' && (
-                    <EnhancedActivityCard bookingId={booking.id} />
-                  )}
-                </div>
-              ))}
+              {orphanedBookings.map((booking) => {
+                const CardComponent = 
+                  booking.type === 'flight' ? EnhancedFlightCard :
+                  booking.type === 'hotel' ? EnhancedHotelCard :
+                  booking.type === 'activity' ? EnhancedActivityCard :
+                  null;
+                
+                if (!CardComponent) return null;
+                
+                return (
+                  <OrphanedBookingWrapper key={booking.id} bookingId={booking.id} CardComponent={CardComponent} />
+                );
+              })}
             </div>
           </div>
         </div>
