@@ -77,6 +77,8 @@ export class ViatorService {
     // This format works without needing destination codes
     const viatorUrl = `https://www.viator.com/${encodeURIComponent(cityName)}-tours`;
     
+    console.log(`[Viator] Generating affiliate URL for "${params.destination}" -> ${viatorUrl}`);
+    
     return [{
       id: 'viator-affiliate',
       name: `Activities in ${params.destination}`,
