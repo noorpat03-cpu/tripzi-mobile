@@ -101,7 +101,15 @@ Testing Notes:
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
 
 ### Database Schema
-- **Core Data**: Cities, Destinations, Restaurants.
+- **Core Data**: Cities (252 global destinations), Destinations, Restaurants.
+- **City Coverage**: Comprehensive global coverage across all continents:
+  - Asia: 50 cities (India: 11, China: 6, Vietnam: 3, Indonesia: 3, Pakistan: 8)
+  - North America/Caribbean: 44 cities (US: 16, Canada: 7, Mexico: 6)
+  - Europe: 44 cities (Spain: 12, Portugal: 5, France: 2, UK: 3)
+  - Africa: 36 cities (Egypt: 7, Morocco: 4, South Africa: 3)
+  - South America: 32 cities (Brazil: 9, Colombia: 5, Argentina: 3)
+  - Middle East: 25 cities (UAE: 3, Saudi Arabia: 4, Turkey: 5)
+  - Oceania: 21 cities (Australia: 9, New Zealand: 4)
 - **User Data**: User Preferences, Itineraries, Travel Memories.
 - **Journey Hierarchy**: `tripJourneys` (parent journey records), `trips` (city segment records with `journeyId` foreign key).
 
