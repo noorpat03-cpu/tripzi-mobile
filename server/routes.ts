@@ -5773,6 +5773,7 @@ The Tripzi Team
   app.post("/api/activities/search", async (req, res) => {
     try {
       const { viatorService } = await import("./viator-service");
+      const { getYourGuideService } = await import("./getyourguide-service");
       const { destination, date, travelers, category } = req.body;
 
       if (!destination) {
@@ -5781,12 +5782,24 @@ The Tripzi Team
         });
       }
 
-      const activities = await viatorService.searchActivities({
-        destination,
-        date,
-        travelers: travelers || 2,
-        category: category || 'all'
-      });
+      // Get activities from both providers
+      const [viatorActivities, getYourGuideActivities] = await Promise.all([
+        viatorService.searchActivities({
+          destination,
+          date,
+          travelers: travelers || 2,
+          category: category || 'all'
+        }),
+        getYourGuideService.searchActivities({
+          destination,
+          date,
+          travelers: travelers || 2,
+          category: category || 'all'
+        })
+      ]);
+
+      // Combine results with GetYourGuide first (better UX)
+      const activities = [...getYourGuideActivities, ...viatorActivities];
 
       res.json({ 
         success: true, 
