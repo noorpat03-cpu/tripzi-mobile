@@ -5787,10 +5787,10 @@ The Tripzi Team
     }
   });
 
-  // Car rental search with Expedia API
+  // Car rental search with RentalCars.com (better deep-linking than Expedia)
   app.post("/api/cars/search", async (req, res) => {
     try {
-      const { expediaService } = await import("./expedia-service");
+      const { rentalCarsService } = await import("./rentalcars-service");
       const { pickupLocation, dropoffLocation, pickupDate, pickupTime, dropoffDate, dropoffTime } = req.body;
 
       if (!pickupLocation || !pickupDate || !dropoffDate) {
@@ -5799,7 +5799,7 @@ The Tripzi Team
         });
       }
 
-      const cars = await expediaService.searchCars({
+      const cars = await rentalCarsService.searchCars({
         pickupLocation,
         dropoffLocation: dropoffLocation || pickupLocation,
         pickupDate,

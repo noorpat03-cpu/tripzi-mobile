@@ -664,16 +664,16 @@ export function ComprehensiveBookingPlatform() {
         title: car.name,
         description: car.description,
         category: 'car' as const,
-        rating: 4.5,
+        rating: car.rating || 4.5,
         image: car.image,
         amenities: car.features || [],
         prices: [
           {
-            provider: 'Expedia',
+            provider: 'RentalCars.com',
             price: car.price,
             currency: car.currency || 'USD',
             url: car.deepLink,
-            features: car.isAffiliate ? ['Search & Book on Expedia'] : ['Real-time pricing', 'Bundle & save'],
+            features: car.features || ['Compare 900+ companies', 'Free cancellation', 'Price guarantee'],
             isBestPrice: true
           }
         ]
