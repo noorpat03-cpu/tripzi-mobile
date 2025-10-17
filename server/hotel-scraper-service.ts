@@ -139,19 +139,44 @@ export class HotelScraperService {
       const hotels = await page.evaluate((destination) => {
         const hotelData: any[] = [];
         
-        // Find all elements with aria-labels containing "Prices starting from"
-        const priceElements = Array.from(document.querySelectorAll('[aria-label*="Prices starting from"]'));
+        // Find all elements with aria-labels containing price patterns
+        // Handles multiple currencies and formats: $88, €90, £120, ₹5000, $1,299.50
+        const priceElements = Array.from(document.querySelectorAll('[aria-label*="Prices starting from"], [aria-label*="Starting at"], [aria-label*="From"]'));
         
         priceElements.forEach((element, index) => {
           const ariaLabel = element.getAttribute('aria-label') || '';
           
           // Extract price and hotel name from aria-label
-          // Format: "Prices starting from $88, Basma Hotel Aswan"
-          const match = ariaLabel.match(/Prices starting from \$(\d+),\s*(.+)/);
+          // Flexible regex for any currency and number format
+          // Matches: "Prices starting from $88, Hotel Name" or "Starting at €90, Hotel"
+          const pricePatterns = [
+            /Prices starting from\s*([€£¥₹$]?)[\s]*([\d,]+\.?\d*)\s*,\s*(.+)/i,
+            /Starting at\s*([€£¥₹$]?)[\s]*([\d,]+\.?\d*)\s*,\s*(.+)/i,
+            /From\s*([€£¥₹$]?)[\s]*([\d,]+\.?\d*)\s*,\s*(.+)/i
+          ];
+          
+          let match = null;
+          for (const pattern of pricePatterns) {
+            match = ariaLabel.match(pattern);
+            if (match) break;
+          }
           
           if (match) {
-            const price = parseInt(match[1]);
-            const hotelName = match[2].trim();
+            // Extract currency symbol (or default to $) and clean price
+            const currencySymbol = match[1] || '$';
+            const priceString = match[2].replace(/,/g, ''); // Remove commas
+            const price = parseFloat(priceString);
+            const hotelName = match[3].trim();
+            
+            // Map currency symbol to code
+            const currencyMap: { [key: string]: string } = {
+              '$': 'USD',
+              '€': 'EUR',
+              '£': 'GBP',
+              '¥': 'JPY',
+              '₹': 'INR'
+            };
+            const currency = currencyMap[currencySymbol] || 'USD';
             
             // Try to find rating nearby
             let rating = 0;
@@ -167,6 +192,19 @@ export class HotelScraperService {
               }
             }
             
+            // Try to extract property-specific URL
+            let deepLink = '';
+            // Check if element itself is an anchor tag
+            if (element.tagName === 'A') {
+              deepLink = (element as HTMLAnchorElement).href;
+            } else {
+              // Check if element or parent is a link
+              const linkElement = element.closest('a');
+              if (linkElement) {
+                deepLink = linkElement.href;
+              }
+            }
+            
             hotelData.push({
               id: `google-hotel-${index}`,
               name: hotelName,
@@ -174,10 +212,11 @@ export class HotelScraperService {
               rating: rating,
               reviewCount: 0,
               price: price,
-              currency: 'USD',
+              currency: currency,
               image: '',
               amenities: [],
               location: destination,
+              deepLink: deepLink, // Property-specific URL
               latitude: 0,
               longitude: 0,
               source: 'google_scraper'
@@ -190,10 +229,10 @@ export class HotelScraperService {
       
       console.log(`[Hotel Scraper] ✓ Extracted ${hotels.length} hotels from DOM`);
       
-      // Add deep links to each hotel
+      // Fill in generic search URL for hotels without property-specific links
       const hotelsWithLinks = hotels.map(hotel => ({
         ...hotel,
-        deepLink: this.buildGoogleHotelsUrl(params)
+        deepLink: hotel.deepLink || this.buildGoogleHotelsUrl(params)
       }));
       
       return hotelsWithLinks;
