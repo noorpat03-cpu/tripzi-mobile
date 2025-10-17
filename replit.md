@@ -58,7 +58,7 @@ Testing Notes:
     - **Hotel Search System**: 4-tier multi-source aggregation (Amadeus, Booking.com RapidAPI, Google Travel Scraper, Expedia affiliate deep-links) with smart threshold logic and result combination.
     - **GetYourGuide Activities**: Intelligent 3-tier city discovery (static mapping, JIT discovery, homepage fallback) with date pre-filling.
     - **Viator Activities**: Smart search affiliate strategy with destination pre-populated links and full tracking parameters.
-    - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching.
+    - **Auto-Detection System**: Intelligent flight-to-trip linking with smart priority (1. departure city first to prevent duplicates, 2. arrival city second), date matching with ±1 day tolerance.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys.
     - **Smart Journey/Trip Assignment**: Intelligent booking assignment with default matching, journey-first priority, IATA code support, and cache invalidation.
     - **Booking Decouple Functionality**: Remove bookings from trips for reassignment.
