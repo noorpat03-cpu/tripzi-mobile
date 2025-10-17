@@ -71,15 +71,17 @@ Testing Notes:
     - **Comprehensive Airport Database**: 29k+ worldwide airports with IATA/ICAO codes from mwgg/Airports (GitHub). Features include intelligent search (code/city/name matching), 7-day disk caching, weekly auto-refresh (Sundays 3 AM UTC), and zero API costs. AirportAutocomplete component provides instant search across all commercial airports globally.
     - **City Autocomplete**: OSM Nominatim-powered autocomplete for all destination/city fields.
     - **Smart Date Selection**: Intelligent date pickers with local timezone support, prevents past date selection, auto-syncs end dates, and cascading date minimums.
-    - **Hotel Search System**: Multi-source aggregation with intelligent fallback (similar to flights):
-      - **Primary**: Amadeus Hotel API (FREE 3-step process: city lookup → hotel discovery → pricing)
-      - **Secondary**: Google Travel Scraper (ZERO cost) - supplements when Amadeus returns < 10 hotels
-      - **Tertiary**: Expedia affiliate deep-links as final fallback
-      - **Coverage**: 1600+ hotels per major city with real-time pricing
-      - **Smart Threshold Logic**: If Amadeus returns < 10 hotels, automatically supplements with Google scraper
-      - **Result Combination**: Merges and deduplicates hotels from multiple sources
-      - **Cost**: Completely FREE using existing Amadeus key + Puppeteer scraper
-    - **Viator Activities**: Modern `/partner/search/freetext` endpoint with affiliate fallback integration.
+    - **Hotel Search System**: 4-tier multi-source aggregation with intelligent fallback:
+      - **Tier 1**: Amadeus Hotel API (FREE 3-step process: city lookup → hotel discovery → pricing). Extracts city name from "City, Country" format for proper lookup.
+      - **Tier 2**: Booking.com RapidAPI (FREE tier available) - supplements when Tier 1 returns < 10 hotels. Currently requires API subscription upgrade.
+      - **Tier 3**: Google Travel Scraper (ZERO cost) - Puppeteer-based DOM extraction using aria-labels. Supplements when < 10 hotels from previous tiers.
+      - **Tier 4**: Expedia affiliate deep-links as final fallback
+      - **Coverage**: 35+ hotels per city with real-time pricing (tested: Aswan = 1 Amadeus + 34 Google Scraper unique hotels)
+      - **Smart Threshold Logic**: Each tier activates if previous tiers return < 10 hotels
+      - **Result Combination**: Merges and deduplicates hotels from multiple sources by name matching
+      - **Technical**: DOM-based extraction replaces outdated CSS selectors. Uses `[aria-label*="Prices starting from"]` for hotel discovery.
+      - **Cost**: Completely FREE using Amadeus key + Puppeteer scraper (Tier 2 optional)
+    - **Viator Activities**: Universal search URL format (`https://www.viator.com/search?text={destination}`) for reliable affiliate fallback. Viator API returns 500 errors (server-side issue), but affiliate links work correctly for all destinations.
     - **Auto-Detection System**: Intelligent flight-to-trip linking based on destination city and date matching.
     - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys or create new ones.
     - **Smart Journey/Trip Assignment**: Intelligent booking assignment system with smart default matching, journey-first priority, IATA code support, arrival airport matching, flexible selector, and complete cache invalidation.
