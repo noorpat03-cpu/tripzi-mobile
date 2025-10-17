@@ -1475,22 +1475,22 @@ export function ComprehensiveBookingPlatform() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full sm:w-auto">
               {/* Sort Dropdown */}
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">Sort by</span>
+                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">Sort by</span>
                 <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-full sm:w-[240px] border-2 hover:border-blue-500 transition-colors" data-testid="select-sort">
-                    <SelectValue placeholder="Recommended" className="text-gray-900 dark:text-gray-100" />
+                  <SelectTrigger className="w-full sm:w-[240px] border-2 hover:border-blue-500 transition-colors text-gray-900 dark:text-gray-100" data-testid="select-sort">
+                    <SelectValue placeholder="Recommended" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="recommended" data-testid="option-sort-recommended">Recommended</SelectItem>
-                    <SelectItem value="price-low" data-testid="option-sort-price-low">Price (lowest to highest)</SelectItem>
-                    <SelectItem value="price-high" data-testid="option-sort-price-high">Price (highest to lowest)</SelectItem>
-                    <SelectItem value="departure-earliest" data-testid="option-sort-departure-earliest">Departure (earliest)</SelectItem>
-                    <SelectItem value="departure-latest" data-testid="option-sort-departure-latest">Departure (latest)</SelectItem>
-                    <SelectItem value="arrival-earliest" data-testid="option-sort-arrival-earliest">Arrival (earliest)</SelectItem>
-                    <SelectItem value="arrival-latest" data-testid="option-sort-arrival-latest">Arrival (latest)</SelectItem>
-                    <SelectItem value="duration-shortest" data-testid="option-sort-duration-shortest">Duration (shortest)</SelectItem>
-                    <SelectItem value="duration-longest" data-testid="option-sort-duration-longest">Duration (longest)</SelectItem>
-                    <SelectItem value="stops-fewest" data-testid="option-sort-stops-fewest">Stops (fewest)</SelectItem>
+                  <SelectContent className="bg-white dark:bg-gray-800">
+                    <SelectItem value="recommended" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-recommended">Recommended</SelectItem>
+                    <SelectItem value="price-low" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-price-low">Price (lowest to highest)</SelectItem>
+                    <SelectItem value="price-high" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-price-high">Price (highest to lowest)</SelectItem>
+                    <SelectItem value="departure-earliest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-departure-earliest">Departure (earliest)</SelectItem>
+                    <SelectItem value="departure-latest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-departure-latest">Departure (latest)</SelectItem>
+                    <SelectItem value="arrival-earliest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-arrival-earliest">Arrival (earliest)</SelectItem>
+                    <SelectItem value="arrival-latest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-arrival-latest">Arrival (latest)</SelectItem>
+                    <SelectItem value="duration-shortest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-duration-shortest">Duration (shortest)</SelectItem>
+                    <SelectItem value="duration-longest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-duration-longest">Duration (longest)</SelectItem>
+                    <SelectItem value="stops-fewest" className="text-gray-900 dark:text-gray-100 cursor-pointer" data-testid="option-sort-stops-fewest">Stops (fewest)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
