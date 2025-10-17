@@ -23,6 +23,8 @@ export class GetYourGuideService {
     const citySlug = this.generateCitySlug(cityName);
     
     // Build affiliate URL with tracking parameters
+    // Note: GetYourGuide requires location IDs for direct city links (e.g., paris-l16)
+    // Since we don't have ID mappings, we redirect to homepage with affiliate tracking
     const campaign = `tripzi-${citySlug}`;
     const placement = 'booking-platform';
     
@@ -32,15 +34,15 @@ export class GetYourGuideService {
       placement
     });
     
-    // GetYourGuide deep link format
-    const getyourguideUrl = `https://www.getyourguide.com/${citySlug}?${affiliateParams.toString()}`;
+    // GetYourGuide homepage with affiliate tracking
+    const getyourguideUrl = `https://www.getyourguide.com/?${affiliateParams.toString()}`;
     
-    console.log(`[GetYourGuide] Generating affiliate URL for "${params.destination}" -> ${getyourguideUrl}`);
+    console.log(`[GetYourGuide] Generating affiliate homepage URL for "${params.destination}" -> ${getyourguideUrl}`);
     
     return [{
       id: 'getyourguide-affiliate',
-      name: `Things to Do in ${cityName}`,
-      description: `Discover 50,000+ tours and activities in ${params.destination}. Book with GetYourGuide for skip-the-line tickets and expert guides.`,
+      name: `Browse Activities on GetYourGuide`,
+      description: `Discover 50,000+ tours and activities worldwide. Search for experiences in ${params.destination} on GetYourGuide.`,
       bookingUrl: getyourguideUrl,
       isAffiliate: true,
       supplier: 'GetYourGuide',

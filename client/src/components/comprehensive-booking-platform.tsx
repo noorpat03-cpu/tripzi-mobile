@@ -724,11 +724,11 @@ export function ComprehensiveBookingPlatform() {
         amenities: [activity.duration, activity.category].filter(Boolean),
         prices: [
           {
-            provider: 'Viator',
+            provider: activity.supplier || 'Viator',
             price: activity.price,
             currency: activity.currency || 'USD',
             url: activity.bookingUrl,
-            features: activity.isAffiliate ? ['Search & Book on Viator'] : ['Instant confirmation', 'Free cancellation'],
+            features: activity.isAffiliate ? [`Search & Book on ${activity.supplier || 'Viator'}`] : ['Instant confirmation', 'Free cancellation'],
             isBestPrice: true
           }
         ]
