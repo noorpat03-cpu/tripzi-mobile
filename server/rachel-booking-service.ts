@@ -14,6 +14,7 @@ interface SearchContext {
   passengers?: number;
   rooms?: number;
   guests?: number;
+  eventKeyword?: string; // For event searches (concerts, sports, etc.)
 }
 
 export class RachelBookingService {
@@ -177,6 +178,50 @@ export class RachelBookingService {
   }
 
   /**
+   * Search events using Ticketmaster
+   * Returns event information with direct links (no affiliate tracking)
+   */
+  async searchEvents(context: SearchContext): Promise<any> {
+    try {
+      if (!context.destination && !context.eventKeyword) {
+        throw new Error('Missing destination or event keyword');
+      }
+
+      const { ticketmasterAPI } = await import('./ticketmaster-api');
+
+      // Parse destination to get city
+      const city = context.destination?.split(',')[0].trim();
+      
+      const searchResult = await ticketmasterAPI.searchEvents({
+        keyword: context.eventKeyword,
+        city: city,
+        startDateTime: context.startDate ? `${context.startDate}T00:00:00Z` : undefined,
+        endDateTime: context.endDate ? `${context.endDate}T23:59:59Z` : undefined,
+        size: 10,
+        sort: 'date,asc'
+      });
+
+      return {
+        events: searchResult.events.slice(0, 10),
+        summary: {
+          totalEvents: searchResult.totalElements,
+          location: city || 'Multiple cities',
+          keyword: context.eventKeyword,
+          dateRange: context.startDate && context.endDate 
+            ? `${context.startDate} to ${context.endDate}`
+            : 'All dates'
+        }
+      };
+    } catch (error) {
+      console.error('[Rachel Booking] Event search error:', error);
+      return {
+        events: [],
+        error: 'Could not search events at this time'
+      };
+    }
+  }
+
+  /**
    * Search activities using GetYourGuide + Viator
    * Returns smart affiliate links
    */
@@ -243,6 +288,11 @@ export class RachelBookingService {
     // Search hotels if destination provided
     if (context.destination && context.startDate && context.endDate) {
       results.hotels = await this.searchHotels(context);
+    }
+
+    // Search events if keyword provided
+    if (context.eventKeyword || (context.destination && (context.startDate || context.endDate))) {
+      results.events = await this.searchEvents(context);
     }
 
     // Always search activities for destination
@@ -314,6 +364,30 @@ export class RachelBookingService {
           response += `• [${searchResults.hotels.affiliateLinks.expedia.displayText}](${searchResults.hotels.affiliateLinks.expedia.url})\n`;
         }
         response += '\n';
+      }
+    }
+
+    // Events section
+    if (searchResults.events) {
+      if (searchResults.events.events?.length > 0) {
+        const { events, summary } = searchResults.events;
+        response += `🎫 **Found ${summary.totalEvents} events in ${summary.location}!**\n\n`;
+        response += `**Upcoming Events:**\n`;
+        
+        events.slice(0, 5).forEach((event: any, idx: number) => {
+          const venue = event._embedded?.venues?.[0];
+          const date = event.dates?.start?.localDate || 'TBA';
+          const time = event.dates?.start?.localTime || '';
+          const priceRange = event.priceRanges?.[0] 
+            ? `$${event.priceRanges[0].min}-$${event.priceRanges[0].max}` 
+            : 'Price TBA';
+          
+          response += `${idx + 1}. **${event.name}**\n`;
+          response += `   📅 ${date}${time ? ` at ${time}` : ''}\n`;
+          if (venue) response += `   📍 ${venue.name}\n`;
+          response += `   💵 ${priceRange}\n`;
+          response += `   🎟️ [Get Tickets](${event.url})\n\n`;
+        });
       }
     }
 

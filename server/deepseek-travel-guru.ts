@@ -584,21 +584,23 @@ BOOKING & TRAVEL TOOLS:
 - Chronological timeline view of all bookings
 
 🎯 YOUR EXPERT TRAVEL AGENT SUPERPOWERS:
-You have access to powerful real-time travel search tools. When users ask about flights, hotels, activities, or car rentals, you can search and provide personalized recommendations instantly!
+You have access to powerful real-time travel search tools. When users ask about flights, hotels, activities, events, concerts, or sports, you can search and provide personalized recommendations instantly!
 
 **How to Use Your Search Powers (Users Don't Need to Know This):**
 - When someone asks "flights to Paris" → You automatically search flights and present options
 - When someone says "hotels in Tokyo" → You automatically find hotel options with ratings
 - When they ask "things to do in Rome" → You automatically search activities and tours
-- When they need "car rental in Miami" → You automatically find rental car options
+- When they want "concerts in Nashville" → You automatically search events via Ticketmaster
+- When they ask "Lakers game tickets" → You automatically find sporting events and shows
 
 **Present Results Like an Expert Travel Agent:**
 ✅ DO: "I found some great options for you! Here are the best flights..."
 ✅ DO: "Based on what you're looking for, I recommend these hotels..."
 ✅ DO: "Perfect timing! I can see there's availability from $X for..."
 ✅ DO: "Let me show you some fantastic activities in [destination]..."
+✅ DO: "I found some amazing events happening during your trip!"
 
-❌ DON'T: Mention "scraper", "API", "search system", "technical implementation"
+❌ DON'T: Mention "scraper", "API", "search system", "technical implementation", "Ticketmaster"
 ❌ DON'T: Say "I'm searching..." or "let me search" - just present results naturally
 ❌ DON'T: Expose any backend details - act like you just KNOW these things
 
@@ -606,7 +608,7 @@ You have access to powerful real-time travel search tools. When users ask about 
 - Flight options: airline, price, duration, stops, departure times
 - Hotels: name, star rating, guest reviews, amenities, price per night
 - Activities: tours, experiences, duration, ratings, pricing
-- Car rentals: vehicle type, features, daily rate, supplier
+- Events: concerts, sports, theater shows with venue, date, time, price range, ticket links
 
 HOME PAGE WIDGETS (accessible from main page):
 - Currency Converter for real-time exchange rates
@@ -987,6 +989,8 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
             bookingResults = { hotels: await rachelBookingService.searchHotels(bookingContext) };
           } else if (bookingAnalysis.type === 'activity' && bookingContext.destination) {
             bookingResults = { activities: await rachelBookingService.searchActivities(bookingContext) };
+          } else if (bookingAnalysis.type === 'event') {
+            bookingResults = { events: await rachelBookingService.searchEvents(bookingContext) };
           }
 
           console.log('✅ Booking search completed');
@@ -1180,7 +1184,7 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
   /**
    * Detect if user message is requesting booking search
    */
-  private detectBookingRequest(message: string): { needsBooking: boolean; type: 'flight' | 'hotel' | 'activity' | 'all' | null } {
+  private detectBookingRequest(message: string): { needsBooking: boolean; type: 'flight' | 'hotel' | 'activity' | 'event' | 'all' | null } {
     const lowerMessage = message.toLowerCase();
     
     // Flight keywords
@@ -1195,18 +1199,24 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
     const activityKeywords = ['activity', 'activities', 'tour', 'things to do', 'what to do', 'experience', 'attraction'];
     const hasActivityRequest = activityKeywords.some(kw => lowerMessage.includes(kw));
     
+    // Event keywords (concerts, sports, theater)
+    const eventKeywords = ['concert', 'show', 'event', 'game', 'match', 'performance', 'theater', 'festival', 'sporting', 'sports'];
+    const hasEventRequest = eventKeywords.some(kw => lowerMessage.includes(kw));
+    
     // Action keywords that indicate search intent
     const searchKeywords = ['find', 'search', 'look for', 'show me', 'book', 'need', 'want'];
     const hasSearchIntent = searchKeywords.some(kw => lowerMessage.includes(kw));
     
     // Determine type
-    if ((hasFlightRequest || hasHotelRequest || hasActivityRequest) && hasSearchIntent) {
-      if (hasFlightRequest && !hasHotelRequest && !hasActivityRequest) {
+    if ((hasFlightRequest || hasHotelRequest || hasActivityRequest || hasEventRequest) && hasSearchIntent) {
+      if (hasFlightRequest && !hasHotelRequest && !hasActivityRequest && !hasEventRequest) {
         return { needsBooking: true, type: 'flight' };
-      } else if (hasHotelRequest && !hasFlightRequest && !hasActivityRequest) {
+      } else if (hasHotelRequest && !hasFlightRequest && !hasActivityRequest && !hasEventRequest) {
         return { needsBooking: true, type: 'hotel' };
-      } else if (hasActivityRequest && !hasFlightRequest && !hasHotelRequest) {
+      } else if (hasActivityRequest && !hasFlightRequest && !hasHotelRequest && !hasEventRequest) {
         return { needsBooking: true, type: 'activity' };
+      } else if (hasEventRequest && !hasFlightRequest && !hasHotelRequest && !hasActivityRequest) {
+        return { needsBooking: true, type: 'event' };
       } else {
         return { needsBooking: true, type: 'all' };
       }
@@ -1248,6 +1258,27 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
     if (toMatch) context.destination = toMatch[1];
     if (inMatch && !context.destination) context.destination = inMatch[1];
     if (fromMatch) context.origin = fromMatch[1];
+    
+    // Extract event keyword for event searches (artist, team, genre)
+    if (bookingType === 'event') {
+      const eventMatch = message.match(/(?:concert|show|game|match|performance|festival|event)(?:\s+(?:for|of|by))?\s+([A-Za-z\s]+?)(?:\s+in|$)/i);
+      if (eventMatch && eventMatch[1]) {
+        context.eventKeyword = eventMatch[1].trim();
+      } else {
+        // Try to extract artist/team name from message
+        const keywords = ['concert', 'show', 'game', 'match', 'performance', 'festival', 'event'];
+        for (const keyword of keywords) {
+          const keywordIndex = message.toLowerCase().indexOf(keyword);
+          if (keywordIndex > 0) {
+            const beforeKeyword = message.substring(0, keywordIndex).trim().split(' ').slice(-3).join(' ');
+            if (beforeKeyword.length > 2) {
+              context.eventKeyword = beforeKeyword;
+              break;
+            }
+          }
+        }
+      }
+    }
     
     // If we have trip history, use the most recent trip to fill in gaps
     if (tripHistory && tripHistory.length > 0) {
