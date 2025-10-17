@@ -22,11 +22,26 @@ import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
 import { EnhancedActivityCard } from "@/components/enhanced-activity-card";
 
 // Wrapper component for orphaned bookings that only renders if booking exists
-function OrphanedBookingWrapper({ bookingId, CardComponent }: { bookingId: number; CardComponent: any }) {
+function OrphanedBookingWrapper({ 
+  bookingId, 
+  CardComponent, 
+  onValidBooking 
+}: { 
+  bookingId: number; 
+  CardComponent: any;
+  onValidBooking: (exists: boolean) => void;
+}) {
   const { data: booking, isLoading } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
     retry: false,
   });
+
+  // Notify parent when we know if booking exists
+  useEffect(() => {
+    if (!isLoading) {
+      onValidBooking(!!booking);
+    }
+  }, [isLoading, booking, onValidBooking]);
 
   // Don't render anything if booking doesn't exist or is loading
   if (isLoading || !booking) return null;
@@ -495,6 +510,7 @@ export default function ItineraryPage() {
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [showMergeDialog, setShowMergeDialog] = useState(false);
   const [selectedTripForMerge, setSelectedTripForMerge] = useState<any>(null);
+  const [validOrphanedBookingIds, setValidOrphanedBookingIds] = useState<Set<number>>(new Set());
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location] = useLocation();
@@ -518,6 +534,11 @@ export default function ItineraryPage() {
       }, 2000);
     }
   }, [isAuthenticated, authLoading, toast]);
+
+  // Reset valid orphaned bookings tracking when bookings change
+  useEffect(() => {
+    setValidOrphanedBookingIds(new Set());
+  }, [bookings]);
 
   // Only fetch data if authenticated to improve performance
   const { data: bookings = [], isLoading } = useQuery<TravelBooking[]>({
@@ -1027,8 +1048,8 @@ export default function ItineraryPage() {
         </div>
       </div>
 
-      {/* Orphaned Bookings Section */}
-      {orphanedBookings.length > 0 && (
+      {/* Orphaned Bookings Section - only show if there are valid orphaned bookings */}
+      {validOrphanedBookingIds.size > 0 && (
         <div className="mb-8">
           <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
             <div className="flex items-start gap-3 mb-4">
@@ -1037,7 +1058,7 @@ export default function ItineraryPage() {
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
-                  Unassigned Bookings ({orphanedBookings.length})
+                  Unassigned Bookings ({validOrphanedBookingIds.size})
                 </h3>
                 <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
                   These bookings were removed from trips but are still saved. Assign them to a trip or delete them.
@@ -1055,7 +1076,22 @@ export default function ItineraryPage() {
                 if (!CardComponent) return null;
                 
                 return (
-                  <OrphanedBookingWrapper key={booking.id} bookingId={booking.id} CardComponent={CardComponent} />
+                  <OrphanedBookingWrapper 
+                    key={booking.id} 
+                    bookingId={booking.id} 
+                    CardComponent={CardComponent}
+                    onValidBooking={(exists) => {
+                      if (exists) {
+                        setValidOrphanedBookingIds(prev => new Set([...prev, booking.id]));
+                      } else {
+                        setValidOrphanedBookingIds(prev => {
+                          const newSet = new Set(prev);
+                          newSet.delete(booking.id);
+                          return newSet;
+                        });
+                      }
+                    }}
+                  />
                 );
               })}
             </div>
