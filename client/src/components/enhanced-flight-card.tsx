@@ -17,7 +17,8 @@ import {
   User,
   Trash2,
   Pencil,
-  Search
+  Search,
+  Plus
 } from "lucide-react";
 import {
   Dialog,
