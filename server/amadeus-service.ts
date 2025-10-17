@@ -188,12 +188,16 @@ export class AmadeusService {
       
       const token = await this.getAccessToken();
       
+      // Extract just city name from "City, Country" format
+      const cityName = params.destination.split(',')[0].trim();
+      console.log('[Amadeus Hotels] Using city name:', cityName);
+      
       // Step 1: Get city code from destination
       const cityCodeResponse = await axios.get(
         `${this.baseUrl}/v1/reference-data/locations`,
         {
           params: {
-            keyword: params.destination,
+            keyword: cityName,
             subType: 'CITY'
           },
           headers: {
