@@ -140,6 +140,7 @@ function OrphanedBookingWrapper({
               </SelectTrigger>
               <SelectContent>
                 {sortedTrips.map((trip) => {
+                  const tripName = trip.cityName || trip.name || 'Unnamed Trip';
                   const dateStr = trip.startDate 
                     ? ` (${new Date(trip.startDate).toLocaleDateString('en-US', {
                         month: 'short',
@@ -154,7 +155,7 @@ function OrphanedBookingWrapper({
                   
                   return (
                     <SelectItem key={trip.id} value={trip.id.toString()}>
-                      {trip.destination}{dateStr}
+                      {tripName}{dateStr}
                     </SelectItem>
                   );
                 })}
