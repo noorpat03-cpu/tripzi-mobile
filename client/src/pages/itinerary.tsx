@@ -38,12 +38,16 @@ function OrphanedBookingWrapper({
     retry: false,
   });
 
+  // Use ref to track if we've already notified parent (prevents infinite loop)
+  const hasNotified = useRef(false);
+
   // Notify parent when we know if booking exists
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && !hasNotified.current) {
       onValidBooking(!!booking);
+      hasNotified.current = true;
     }
-  }, [isLoading, booking, onValidBooking]);
+  }, [isLoading, booking]);
 
   // Don't render anything if booking doesn't exist or is loading
   if (isLoading || !booking) return null;
