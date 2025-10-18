@@ -139,27 +139,25 @@ function OrphanedBookingWrapper({
                 <SelectValue placeholder="Choose a trip..." />
               </SelectTrigger>
               <SelectContent>
-                {sortedTrips.map((trip) => (
-                  <SelectItem key={trip.id} value={trip.id.toString()}>
-                    <div className="flex flex-col">
-                      <span className="font-medium">{trip.destination}</span>
-                      {trip.startDate && (
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(trip.startDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                          {trip.endDate && ` - ${new Date(trip.endDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}`}
-                        </span>
-                      )}
-                    </div>
-                  </SelectItem>
-                ))}
+                {sortedTrips.map((trip) => {
+                  const dateStr = trip.startDate 
+                    ? ` (${new Date(trip.startDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}${trip.endDate ? ` - ${new Date(trip.endDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}` : ''})`
+                    : '';
+                  
+                  return (
+                    <SelectItem key={trip.id} value={trip.id.toString()}>
+                      {trip.destination}{dateStr}
+                    </SelectItem>
+                  );
+                })}
                 {sortedTrips.length === 0 && (
                   <div className="p-4 text-sm text-muted-foreground text-center">
                     No trips available. Create a trip first.
