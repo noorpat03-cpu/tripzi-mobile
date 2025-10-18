@@ -562,23 +562,12 @@ export default function ItineraryPage() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Add booking mutation
+  // Add booking mutation (uses smart auto-detection to assign to existing trips)
   const addBookingMutation = useMutation({
     mutationFn: async (booking: any) => {
-      // First create the trip
-      const tripResponse = await apiRequest('POST', '/api/trips', {
-        name: booking.location || booking.title || 'New Trip', // REQUIRED field
-        cityName: booking.location || 'New Trip',
-        startDate: booking.startDate,
-        endDate: booking.endDate || booking.startDate,
-        imageUrl: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800',
-      });
-      
-      // Then create the booking linked to the trip
-      return await apiRequest('POST', '/api/travel-bookings', {
-        ...booking,
-        tripId: tripResponse.id,
-      });
+      // Send booking WITHOUT tripId - let backend's smart auto-detection assign it
+      // Backend will match by location and date, or create new trip if needed
+      return await apiRequest('POST', '/api/travel-bookings', booking);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
