@@ -26,6 +26,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
+import { EnhancedTrainCard } from "./enhanced-train-card";
 import CityEnvironmentalBar from "./city-environmental-bar";
 
 // Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
@@ -491,9 +492,11 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               {allCombinedBookings.map((booking) => (
                 booking.type === 'flight' ? (
                   <EnhancedFlightCard key={booking.id} bookingId={booking.id} />
-                ) : (
+                ) : booking.type === 'hotel' ? (
                   <EnhancedHotelCard key={booking.id} bookingId={booking.id} />
-                )
+                ) : booking.type === 'train' ? (
+                  <EnhancedTrainCard key={booking.id} bookingId={booking.id} />
+                ) : null
               ))}
             </CardContent>
           </Card>
@@ -760,6 +763,8 @@ const CitySegmentCard = React.forwardRef<
                 <EnhancedFlightCard bookingId={booking.id} />
               ) : booking.type === 'hotel' ? (
                 <EnhancedHotelCard bookingId={booking.id} />
+              ) : booking.type === 'train' ? (
+                <EnhancedTrainCard bookingId={booking.id} />
               ) : (
                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
                   <p className="font-medium">{booking.title}</p>
