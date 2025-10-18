@@ -870,6 +870,17 @@ export default function ItineraryPage() {
   
   // Filter orphaned bookings (not assigned to any trip)
   const orphanedBookings = bookings.filter(booking => !booking.tripId);
+  
+  // Debug logging for orphaned bookings
+  useEffect(() => {
+    if (bookings.length > 0) {
+      console.log('=== ORPHANED BOOKINGS DEBUG ===');
+      console.log('Total bookings:', bookings.length);
+      console.log('Orphaned bookings count:', orphanedBookings.length);
+      console.log('Sample booking structure:', bookings[0]);
+      console.log('Orphaned bookings:', orphanedBookings.map(b => ({ id: b.id, type: b.type, tripId: b.tripId })));
+    }
+  }, [bookings, orphanedBookings]);
 
   // Memoized callback for tracking valid orphaned bookings
   const handleValidBooking = useCallback((bookingId: number, exists: boolean) => {

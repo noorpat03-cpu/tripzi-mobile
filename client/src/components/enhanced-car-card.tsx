@@ -48,7 +48,7 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
 
   const decoupleMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('POST', `/api/travel-bookings/${bookingId}/decouple`);
+      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId: null });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
