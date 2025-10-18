@@ -1960,8 +1960,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`[Booking Creation] Validation warnings:`, validation.warnings);
       }
       
-      // Auto-detect trip for flights - SMART ASSIGNMENT: Check departure city first!
-      if (bookingData.type === 'flight' && !bookingData.tripId && bookingData.details && bookingData.startDate) {
+      // Auto-detect trip for flights and trains - SMART ASSIGNMENT: Check departure city first!
+      if ((bookingData.type === 'flight' || bookingData.type === 'train') && !bookingData.tripId && bookingData.startDate) {
         // Airport to city mapping
         const airportToCity: { [key: string]: string } = {
           'LXR': 'Luxor', 'CAI': 'Cairo', 'IST': 'Istanbul', 'BOS': 'Boston',
@@ -1975,11 +1975,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           'TNG': 'Tangier', 'CMN': 'Casablanca'
         };
         
-        const departureAirport = bookingData.details.departure?.airport;
-        const arrivalAirport = bookingData.details.arrival?.airport;
-        const departureCity = departureAirport ? (airportToCity[departureAirport] || departureAirport) : null;
-        const arrivalCity = arrivalAirport ? (airportToCity[arrivalAirport] || arrivalAirport) : null;
-        const flightDate = new Date(bookingData.startDate);
+        // Extract departure and arrival cities from flights or trains
+        let departureCity = null;
+        let arrivalCity = null;
+        
+        if (bookingData.type === 'flight') {
+          const departureAirport = bookingData.details?.departure?.airport;
+          const arrivalAirport = bookingData.details?.arrival?.airport;
+          departureCity = departureAirport ? (airportToCity[departureAirport] || departureAirport) : null;
+          arrivalCity = arrivalAirport ? (airportToCity[arrivalAirport] || arrivalAirport) : null;
+        } else if (bookingData.type === 'train') {
+          // Parse train location (e.g., "Madrid to Seville" or station names)
+          const location = bookingData.location || bookingData.title || '';
+          const locationMatch = location.match(/^([^-]+?)(?:\s*-\s*.*?)?\s+to\s+([^-]+?)(?:\s*-|$)/i);
+          if (locationMatch) {
+            departureCity = locationMatch[1].trim();
+            arrivalCity = locationMatch[2].trim();
+          } else {
+            // Try to parse from details
+            departureCity = bookingData.details?.departureStation || bookingData.details?.trainDepartureStation || null;
+            arrivalCity = bookingData.details?.arrivalStation || bookingData.details?.trainArrivalStation || null;
+          }
+        }
+        
+        const bookingDate = new Date(bookingData.startDate);
         
         // Find all matching trips
         const allTrips = await storage.getTrips(userId);
@@ -1999,14 +2018,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const tripStart = new Date(trip.startDate);
             const tripEnd = new Date(trip.endDate);
             
-            // Flight should be within or near the trip dates (±1 day for departure flights)
-            return flightDate >= new Date(tripStart.getTime() - 24*60*60*1000) && 
-                   flightDate <= new Date(tripEnd.getTime() + 24*60*60*1000);
+            // Booking should be within or near the trip dates (±1 day for departure)
+            return bookingDate >= new Date(tripStart.getTime() - 24*60*60*1000) && 
+                   bookingDate <= new Date(tripEnd.getTime() + 24*60*60*1000);
           });
           
           if (matchingTrip) {
             bookingData.tripId = matchingTrip.id;
-            console.log(`[Auto-detect] ✅ Linked departure flight to existing ${departureCity} trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
+            console.log(`[Auto-detect] ✅ Linked departure ${bookingData.type} to existing ${departureCity} trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
           }
         }
         
@@ -2024,12 +2043,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const tripStart = new Date(trip.startDate);
             const tripEnd = new Date(trip.endDate);
             
-            return flightDate >= tripStart && flightDate <= tripEnd;
+            return bookingDate >= tripStart && bookingDate <= tripEnd;
           });
           
           if (matchingTrip) {
             bookingData.tripId = matchingTrip.id;
-            console.log(`[Auto-detect] ✅ Linked arrival flight to ${arrivalCity} trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
+            console.log(`[Auto-detect] ✅ Linked arrival ${bookingData.type} to ${arrivalCity} trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
           }
         }
         
