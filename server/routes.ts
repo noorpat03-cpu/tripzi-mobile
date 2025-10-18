@@ -2001,7 +2001,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const bookingDate = new Date(bookingData.startDate);
         
         // Find all matching trips
-        const allTrips = await storage.getTrips(userId);
+        const allTrips = await storage.getTripsByUser(userId);
         
         // PRIORITY 1: Check if departure city has an existing trip (prevent duplicates!)
         let matchingTrip = null;
