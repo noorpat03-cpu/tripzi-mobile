@@ -19,10 +19,22 @@ export class GoogleCloudTTS {
   }
 
   /**
-   * Clean text for speech - remove stage directions, emojis, and formatting
+   * Clean text for speech - remove URLs, stage directions, emojis, and formatting
    */
   private cleanTextForSpeech(text: string): string {
     let cleaned = text;
+    
+    // CRITICAL: Remove ALL URLs (they sound terrible when spoken!)
+    // Remove markdown-style URLs: [text](url)
+    cleaned = cleaned.replace(/\[([^\]]+)\]\(https?:\/\/[^\)]+\)/g, '$1');
+    
+    // Remove plain URLs with or without parentheses
+    cleaned = cleaned.replace(/\(https?:\/\/[^\s\)]+\)/g, '');
+    cleaned = cleaned.replace(/https?:\/\/[^\s,\)]+/g, '');
+    
+    // Remove citation patterns like "(Sources: [Name])" 
+    cleaned = cleaned.replace(/\(Sources?:[^)]+\)/gi, '');
+    cleaned = cleaned.replace(/\*\(Sources?:[^)]+\)\*/gi, '');
     
     // Remove content between asterisks (*smiles*, *laughs*, etc.)
     cleaned = cleaned.replace(/\*[^*]+\*/g, '');
@@ -33,6 +45,13 @@ export class GoogleCloudTTS {
     
     // Remove stage directions in brackets [like this]
     cleaned = cleaned.replace(/\[([^\]]+)\]/g, '');
+    
+    // Remove hashtags and emoji placeholders
+    cleaned = cleaned.replace(/#{1,6}\s/g, ''); // Remove markdown headers
+    cleaned = cleaned.replace(/---/g, ''); // Remove horizontal rules
+    
+    // Clean up multiple dashes/separators
+    cleaned = cleaned.replace(/\s*-{2,}\s*/g, ' ');
     
     // Remove extra whitespace
     cleaned = cleaned.replace(/\s+/g, ' ').trim();
