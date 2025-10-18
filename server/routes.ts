@@ -1948,6 +1948,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = (req as any).firebaseUser?.uid || 'anonymous';
       let bookingData = { ...req.body, userId };
       
+      // VALIDATE BOOKING DATA FOR AUTHENTICITY
+      const { BookingValidator } = await import("./booking-validation");
+      const validation = BookingValidator.validateBooking(bookingData);
+      
+      // Use sanitized data (with auto-corrections if applicable)
+      bookingData = validation.sanitizedData;
+      
+      // Log validation warnings (these are informational, not blocking)
+      if (validation.warnings.length > 0) {
+        console.log(`[Booking Creation] Validation warnings:`, validation.warnings);
+      }
+      
       // Auto-detect trip for flights - SMART ASSIGNMENT: Check departure city first!
       if (bookingData.type === 'flight' && !bookingData.tripId && bookingData.details && bookingData.startDate) {
         // Airport to city mapping
