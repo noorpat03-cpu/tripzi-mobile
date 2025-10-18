@@ -550,10 +550,8 @@ export default function ItineraryPage() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Reset valid orphaned bookings tracking when bookings change
-  useEffect(() => {
-    setValidOrphanedBookingIds(new Set());
-  }, [bookings]);
+  // Note: Removed reset of validOrphanedBookingIds to prevent infinite loop
+  // The OrphanedBookingWrapper components manage this state properly via refs
 
   const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
