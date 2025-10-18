@@ -5975,8 +5975,8 @@ The Tripzi Team
   const emailInviteSchema = z.object({
     emails: z.array(z.string().email()).min(1).max(20), // Max 20 recipients at once
     shareType: z.enum(['fork_copy', 'collaborative_edit']), // View-only uses simple link sharing
-    selectedSegments: z.array(z.number()).optional(),
-    selectedBookings: z.array(z.number()).optional(),
+    selectedSegmentIds: z.array(z.number()).optional(),
+    selectedBookingIds: z.array(z.number()).optional(),
     maxUses: z.string().optional(), // Optional max uses as string from frontend
     expiresInDays: z.number().int().positive().optional(),
   });
@@ -6091,7 +6091,7 @@ The Tripzi Team
         });
       }
 
-      const { emails, shareType, selectedSegments, selectedBookings, maxUses, expiresInDays } = validation.data;
+      const { emails, shareType, selectedSegmentIds, selectedBookingIds, maxUses, expiresInDays } = validation.data;
 
       // Verify user owns this journey or is an editor
       const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
@@ -6132,16 +6132,16 @@ The Tripzi Team
         shareType,
         expiresAt,
         maxUses ? parseInt(maxUses) : undefined,
-        selectedSegments,
-        selectedBookings
+        selectedSegmentIds,
+        selectedBookingIds
       );
 
       const shareUrl = `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/${share.shareCode}`;
 
       // Calculate segment and booking counts
-      const segmentCount = selectedSegments ? selectedSegments.length : (journey.segments?.length || 0);
-      const bookingCount = selectedBookings 
-        ? selectedBookings.length 
+      const segmentCount = selectedSegmentIds ? selectedSegmentIds.length : (journey.segments?.length || 0);
+      const bookingCount = selectedBookingIds 
+        ? selectedBookingIds.length 
         : (journey.segments?.flatMap(s => s.bookings).length || 0);
 
       // Initialize SendGrid

@@ -71,8 +71,8 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     mutationFn: async () => {
       const payload: any = { 
         shareType,
-        selectedSegments: selectAll ? undefined : selectedSegments,
-        selectedBookings: selectAll ? undefined : selectedBookings,
+        selectedSegmentIds: selectAll ? undefined : selectedSegments,
+        selectedBookingIds: selectAll ? undefined : selectedBookings,
       };
       
       if (maxUses && parseInt(maxUses) > 0) {
@@ -115,8 +115,8 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         body: JSON.stringify({
           emails,
           shareType,
-          selectedSegments: selectAll ? undefined : selectedSegments,
-          selectedBookings: selectAll ? undefined : selectedBookings,
+          selectedSegmentIds: selectAll ? undefined : selectedSegments,
+          selectedBookingIds: selectAll ? undefined : selectedBookings,
           maxUses,
           expiresInDays: expiresInDays ? parseInt(expiresInDays) : undefined,
         }),
