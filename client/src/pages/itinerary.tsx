@@ -41,16 +41,27 @@ function OrphanedBookingWrapper({
   // Use ref to track if we've already notified parent (prevents infinite loop)
   const hasNotified = useRef(false);
 
+  // Reset notification tracking when booking ID changes
+  useEffect(() => {
+    console.log(`[OrphanedWrapper ${bookingId}] Resetting hasNotified`);
+    hasNotified.current = false;
+  }, [bookingId]);
+
   // Notify parent when we know if booking exists
   useEffect(() => {
+    console.log(`[OrphanedWrapper ${bookingId}] Effect running - isLoading: ${isLoading}, booking exists: ${!!booking}, hasNotified: ${hasNotified.current}`);
     if (!isLoading && !hasNotified.current) {
+      console.log(`[OrphanedWrapper ${bookingId}] Calling onValidBooking with ${!!booking}`);
       onValidBooking(!!booking);
       hasNotified.current = true;
     }
   }, [isLoading, booking]);
 
   // Don't render anything if booking doesn't exist or is loading
-  if (isLoading || !booking) return null;
+  if (isLoading || !booking) {
+    console.log(`[OrphanedWrapper ${bookingId}] Not rendering - isLoading: ${isLoading}, booking exists: ${!!booking}`);
+    return null;
+  }
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-amber-200 dark:border-amber-700">
@@ -884,12 +895,18 @@ export default function ItineraryPage() {
 
   // Memoized callback for tracking valid orphaned bookings
   const handleValidBooking = useCallback((bookingId: number, exists: boolean) => {
+    console.log(`[handleValidBooking] Booking ${bookingId} exists: ${exists}`);
     if (exists) {
-      setValidOrphanedBookingIds(prev => new Set([...prev, bookingId]));
+      setValidOrphanedBookingIds(prev => {
+        const newSet = new Set([...prev, bookingId]);
+        console.log(`[handleValidBooking] Added ${bookingId} to set. New size:`, newSet.size);
+        return newSet;
+      });
     } else {
       setValidOrphanedBookingIds(prev => {
         const newSet = new Set(prev);
         newSet.delete(bookingId);
+        console.log(`[handleValidBooking] Removed ${bookingId} from set. New size:`, newSet.size);
         return newSet;
       });
     }
@@ -1068,8 +1085,8 @@ export default function ItineraryPage() {
         </div>
       </div>
 
-      {/* Orphaned Bookings Section - only show if there are valid orphaned bookings */}
-      {validOrphanedBookingIds.size > 0 && (
+      {/* Orphaned Bookings Section - only show if there are orphaned bookings */}
+      {orphanedBookings.length > 0 && (
         <div className="mb-8">
           <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
             <div className="flex items-start gap-3 mb-4">
