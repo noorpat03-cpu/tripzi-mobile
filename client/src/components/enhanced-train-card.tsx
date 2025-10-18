@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { 
   Train, 
   Clock, 
@@ -10,8 +13,17 @@ import {
   ChevronUp,
   Pencil,
   Trash2,
-  X
+  X,
+  Save
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,12 +46,62 @@ interface EnhancedTrainCardProps {
 export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
+  const [editForm, setEditForm] = useState({
+    confirmationNumber: "",
+    trainOperator: "",
+    trainNumber: "",
+    departureStation: "",
+    arrivalStation: "",
+    departureTime: "",
+    arrivalTime: "",
+    duration: "",
+    seatNumber: "",
+    carNumber: "",
+    cost: "",
+    passengers: "",
+    notes: "",
+  });
 
   const { data: booking, error } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
     retry: false,
+  });
+
+  const updateTrainMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const payload = {
+        confirmationNumber: data.confirmationNumber,
+        title: `${data.trainOperator} ${data.trainNumber}`.trim() || booking.title,
+        location: data.departureStation || booking.location,
+        startTime: data.departureTime,
+        notes: data.notes,
+        details: {
+          trainOperator: data.trainOperator,
+          trainNumber: data.trainNumber,
+          departureStation: data.departureStation,
+          arrivalStation: data.arrivalStation,
+          departureTime: data.departureTime,
+          arrivalTime: data.arrivalTime,
+          duration: data.duration,
+          seatNumber: data.seatNumber,
+          carNumber: data.carNumber,
+          cost: data.cost,
+          passengers: data.passengers,
+        },
+      };
+      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowEditDialog(false);
+      toast({ title: "Train booking updated successfully" });
+    },
   });
 
   const deleteMutation = useMutation({
@@ -67,6 +129,27 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
       setShowDecoupleDialog(false);
     },
   });
+
+  // Populate edit form when dialog opens
+  const handleEditClick = () => {
+    const details = booking?.details || {};
+    setEditForm({
+      confirmationNumber: booking?.confirmationNumber || "",
+      trainOperator: details.trainOperator || "",
+      trainNumber: details.trainNumber || "",
+      departureStation: details.departureStation || details.trainDepartureStation || booking?.location || "",
+      arrivalStation: details.arrivalStation || details.trainArrivalStation || "",
+      departureTime: booking?.startTime || details.departureTime || "",
+      arrivalTime: details.arrivalTime || booking?.endTime || "",
+      duration: details.duration || "",
+      seatNumber: details.seatNumber || "",
+      carNumber: details.carNumber || "",
+      cost: details.cost || details.totalCost || "",
+      passengers: details.passengers || "",
+      notes: booking?.notes || "",
+    });
+    setShowEditDialog(true);
+  };
 
   if (error) {
     return null;
@@ -241,6 +324,16 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={handleEditClick}
+                  className="flex-1"
+                  data-testid="button-edit"
+                >
+                  <Pencil className="h-3 w-3 mr-1" />
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setShowDecoupleDialog(true)}
                   className="flex-1"
                   data-testid="button-remove-from-trip"
@@ -263,13 +356,199 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
         </div>
       </Card>
 
+      {/* Edit Train Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Train Details</DialogTitle>
+            <DialogDescription>
+              Update train information and booking details
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            {/* Confirmation Number */}
+            <div className="grid gap-2">
+              <Label htmlFor="confirmation">Confirmation Number</Label>
+              <Input
+                id="confirmation"
+                value={editForm.confirmationNumber}
+                onChange={(e) => setEditForm({ ...editForm, confirmationNumber: e.target.value.toUpperCase() })}
+                placeholder="ABC123"
+                data-testid="input-edit-confirmation"
+              />
+            </div>
+
+            {/* Train Operator and Number */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="trainOperator">Train Operator</Label>
+                <Input
+                  id="trainOperator"
+                  value={editForm.trainOperator}
+                  onChange={(e) => setEditForm({ ...editForm, trainOperator: e.target.value })}
+                  placeholder="OUIGO, Renfe, etc."
+                  data-testid="input-edit-operator"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="trainNumber">Train Number</Label>
+                <Input
+                  id="trainNumber"
+                  value={editForm.trainNumber}
+                  onChange={(e) => setEditForm({ ...editForm, trainNumber: e.target.value })}
+                  placeholder="06546"
+                  data-testid="input-edit-number"
+                />
+              </div>
+            </div>
+
+            {/* Stations */}
+            <div className="grid gap-2">
+              <Label htmlFor="departureStation">Departure Station</Label>
+              <Input
+                id="departureStation"
+                value={editForm.departureStation}
+                onChange={(e) => setEditForm({ ...editForm, departureStation: e.target.value })}
+                placeholder="Madrid - Puerta de Atocha"
+                data-testid="input-edit-departure-station"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="arrivalStation">Arrival Station</Label>
+              <Input
+                id="arrivalStation"
+                value={editForm.arrivalStation}
+                onChange={(e) => setEditForm({ ...editForm, arrivalStation: e.target.value })}
+                placeholder="Sevilla - Santa Justa"
+                data-testid="input-edit-arrival-station"
+              />
+            </div>
+
+            {/* Times */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="departureTime">Departure Time</Label>
+                <Input
+                  id="departureTime"
+                  value={editForm.departureTime}
+                  onChange={(e) => setEditForm({ ...editForm, departureTime: e.target.value })}
+                  placeholder="14:05"
+                  data-testid="input-edit-departure-time"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="arrivalTime">Arrival Time</Label>
+                <Input
+                  id="arrivalTime"
+                  value={editForm.arrivalTime}
+                  onChange={(e) => setEditForm({ ...editForm, arrivalTime: e.target.value })}
+                  placeholder="16:45"
+                  data-testid="input-edit-arrival-time"
+                />
+              </div>
+            </div>
+
+            {/* Duration */}
+            <div className="grid gap-2">
+              <Label htmlFor="duration">Duration</Label>
+              <Input
+                id="duration"
+                value={editForm.duration}
+                onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
+                placeholder="2h 40min"
+                data-testid="input-edit-duration"
+              />
+            </div>
+
+            {/* Seat and Car */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="seatNumber">Seat Number</Label>
+                <Input
+                  id="seatNumber"
+                  value={editForm.seatNumber}
+                  onChange={(e) => setEditForm({ ...editForm, seatNumber: e.target.value })}
+                  placeholder="XL seat Coach 1"
+                  data-testid="input-edit-seat"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="carNumber">Coach/Car Number</Label>
+                <Input
+                  id="carNumber"
+                  value={editForm.carNumber}
+                  onChange={(e) => setEditForm({ ...editForm, carNumber: e.target.value })}
+                  placeholder="1"
+                  data-testid="input-edit-car"
+                />
+              </div>
+            </div>
+
+            {/* Cost and Passengers */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="cost">Cost</Label>
+                <Input
+                  id="cost"
+                  value={editForm.cost}
+                  onChange={(e) => setEditForm({ ...editForm, cost: e.target.value })}
+                  placeholder="138€"
+                  data-testid="input-edit-cost"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="passengers">Passengers</Label>
+                <Input
+                  id="passengers"
+                  value={editForm.passengers}
+                  onChange={(e) => setEditForm({ ...editForm, passengers: e.target.value })}
+                  placeholder="3 (Names)"
+                  data-testid="input-edit-passengers"
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div className="grid gap-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                value={editForm.notes}
+                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                placeholder="Add any additional notes about this train journey..."
+                rows={3}
+                data-testid="input-edit-notes"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowEditDialog(false)}
+              disabled={updateTrainMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => updateTrainMutation.mutate(editForm)}
+              disabled={updateTrainMutation.isPending}
+              data-testid="button-save-train"
+            >
+              {updateTrainMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Train Booking?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this train booking. This action cannot be undone.
+              This will permanently delete this train booking ({trainOperator} {trainNumber}). This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
