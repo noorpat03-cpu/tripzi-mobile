@@ -924,6 +924,8 @@ const CitySegmentCard = React.forwardRef<
                 <EnhancedTrainCard bookingId={booking.id} />
               ) : booking.type === 'car' ? (
                 <EnhancedCarCard bookingId={booking.id} />
+              ) : booking.type === 'activity' || booking.type === 'restaurant' ? (
+                <EnhancedActivityCard bookingId={booking.id} />
               ) : (
                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
                   <p className="font-medium">{booking.title}</p>
