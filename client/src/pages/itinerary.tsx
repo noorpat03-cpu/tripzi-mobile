@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
-import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2, Search, GitMerge } from "lucide-react";
+import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, TrainFront, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2, Search, GitMerge } from "lucide-react";
 import type { TravelBooking } from "@shared/schema";
 import { TripziHeader } from "@/components/tripzi-header";
 import { JourneyParentCard } from "@/components/journey-parent-card";
@@ -182,6 +182,7 @@ function AddBookingForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void
             <option value="flight">Flight</option>
             <option value="hotel">Hotel</option>
             <option value="car">Car Rental</option>
+            <option value="train">Train</option>
             <option value="activity">Activity</option>
           </select>
         </div>
@@ -465,6 +466,7 @@ function BookingCard({ booking, onEdit, onDelete }: {
       case 'flight': return <Plane className="h-5 w-5" />;
       case 'hotel': return <Hotel className="h-5 w-5" />;
       case 'car': return <Car className="h-5 w-5" />;
+      case 'train': return <TrainFront className="h-5 w-5" />;
       default: return <Camera className="h-5 w-5" />;
     }
   };
