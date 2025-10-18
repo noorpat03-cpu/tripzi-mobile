@@ -9,7 +9,10 @@ import {
   Calendar,
   Plane,
   Hotel,
-  Trash2
+  Trash2,
+  TrainFront,
+  Car,
+  Camera
 } from "lucide-react";
 import {
   AlertDialog,
@@ -28,6 +31,7 @@ import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
 import { EnhancedTrainCard } from "./enhanced-train-card";
 import { EnhancedCarCard } from "./enhanced-car-card";
+import { EnhancedActivityCard } from "./enhanced-activity-card";
 import CityEnvironmentalBar from "./city-environmental-bar";
 
 // Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
@@ -103,6 +107,9 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const [selectedCityNames, setSelectedCityNames] = useState<string[]>([]); // Multi-select support
   const [showFlightsSummary, setShowFlightsSummary] = useState(false);
   const [showHotelsSummary, setShowHotelsSummary] = useState(false);
+  const [showTrainsSummary, setShowTrainsSummary] = useState(false);
+  const [showCarsSummary, setShowCarsSummary] = useState(false);
+  const [showActivitiesSummary, setShowActivitiesSummary] = useState(false);
   const [pendingScrollTarget, setPendingScrollTarget] = useState<{ segmentId: number; cityName: string } | null>(null);
   const segmentRefs = useRef<Record<number, { element: HTMLDivElement | null, expand: () => void }>>({});
   const { journey, segments: unsortedSegments } = journeyData;
@@ -118,6 +125,9 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const allBookings = segments.flatMap(s => s.bookings);
   const totalFlights = allBookings.filter(b => b.type === 'flight').length;
   const totalHotels = allBookings.filter(b => b.type === 'hotel').length;
+  const totalTrains = allBookings.filter(b => b.type === 'train').length;
+  const totalCars = allBookings.filter(b => b.type === 'car').length;
+  const totalActivities = allBookings.filter(b => b.type === 'activity').length;
   const cities = Array.from(new Set(segments.map(s => s.cityName).filter(Boolean)));
 
   const deleteJourneyMutation = useMutation({
@@ -158,9 +168,12 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       setSelectedCityNames(prev => [...prev, cityName]);
       
       // Hide summary views (will trigger re-render)
-      const summaryViewActive = showFlightsSummary || showHotelsSummary;
+      const summaryViewActive = showFlightsSummary || showHotelsSummary || showTrainsSummary || showCarsSummary || showActivitiesSummary;
       setShowFlightsSummary(false);
       setShowHotelsSummary(false);
+      setShowTrainsSummary(false);
+      setShowCarsSummary(false);
+      setShowActivitiesSummary(false);
       
       // Expand all segments with this city name
       const segmentsToExpand = segments.filter(s => s.cityName === cityName).map(s => s.id);
@@ -195,11 +208,11 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
         }, 50);
       }
     }
-  }, [segments, isExpanded, selectedCityNames, showFlightsSummary, showHotelsSummary, pendingScrollTarget]);
+  }, [segments, isExpanded, selectedCityNames, showFlightsSummary, showHotelsSummary, showTrainsSummary, showCarsSummary, showActivitiesSummary, pendingScrollTarget]);
 
   // Effect to handle pending scroll after journey expands
   useEffect(() => {
-    if (isExpanded && pendingScrollTarget && !showFlightsSummary && !showHotelsSummary) {
+    if (isExpanded && pendingScrollTarget && !showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary) {
       const { segmentId } = pendingScrollTarget;
       const segmentRef = segmentRefs.current[segmentId];
       
@@ -225,7 +238,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
         }, 75);
       }
     }
-  }, [isExpanded, pendingScrollTarget, showFlightsSummary, showHotelsSummary]);
+  }, [isExpanded, pendingScrollTarget, showFlightsSummary, showHotelsSummary, showTrainsSummary, showCarsSummary, showActivitiesSummary]);
 
   // Helper function for proper chronological sorting using year-month-date-time
   const getChronologicalTimestamp = (booking: any) => {
@@ -251,6 +264,21 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   // Get all hotels chronologically using year-month-date-time logic
   const allHotels = allBookings
     .filter(b => b.type === 'hotel')
+    .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
+
+  // Get all trains chronologically using year-month-date-time logic
+  const allTrains = allBookings
+    .filter(b => b.type === 'train')
+    .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
+
+  // Get all cars chronologically using year-month-date-time logic
+  const allCars = allBookings
+    .filter(b => b.type === 'car')
+    .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
+
+  // Get all activities chronologically using year-month-date-time logic
+  const allActivities = allBookings
+    .filter(b => b.type === 'activity')
     .sort((a, b) => getChronologicalTimestamp(a) - getChronologicalTimestamp(b));
   
   // Type priority for combined view sorting
@@ -345,45 +373,111 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               </div>
               
               {/* Journey Stats - Clickable Buttons */}
-              <div className="flex gap-3 flex-wrap">
+              <div className="flex gap-2 flex-wrap">
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800">
                   <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <span className="text-sm font-medium">{cities.length} cities</span>
                 </div>
-                {totalFlights > 0 && (
-                  <button
-                    onClick={() => {
-                      setShowFlightsSummary(!showFlightsSummary);
-                      if (!isExpanded) setIsExpanded(true);
-                    }}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                      showFlightsSummary 
-                        ? 'bg-indigo-500 text-white border-indigo-600 dark:bg-indigo-600' 
-                        : 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30'
-                    }`}
-                    data-testid="button-show-flights-summary"
-                  >
-                    <Plane className={`h-4 w-4 ${showFlightsSummary ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`} />
-                    <span className="text-sm font-medium">{totalFlights} flights</span>
-                  </button>
-                )}
-                {totalHotels > 0 && (
-                  <button
-                    onClick={() => {
-                      setShowHotelsSummary(!showHotelsSummary);
-                      if (!isExpanded) setIsExpanded(true);
-                    }}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                      showHotelsSummary 
-                        ? 'bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-600' 
-                        : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
-                    }`}
-                    data-testid="button-show-hotels-summary"
-                  >
-                    <Hotel className={`h-4 w-4 ${showHotelsSummary ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
-                    <span className="text-sm font-medium">{totalHotels} hotels</span>
-                  </button>
-                )}
+                
+                {/* Flights */}
+                <button
+                  onClick={() => {
+                    setShowFlightsSummary(!showFlightsSummary);
+                    if (!isExpanded) setIsExpanded(true);
+                  }}
+                  disabled={totalFlights === 0}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                    totalFlights === 0 
+                      ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
+                      : showFlightsSummary 
+                        ? 'bg-indigo-500 text-white border-indigo-600 dark:bg-indigo-600 cursor-pointer' 
+                        : 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 cursor-pointer'
+                  }`}
+                  data-testid="button-show-flights-summary"
+                >
+                  <Plane className={`h-4 w-4 ${totalFlights === 0 ? 'text-gray-400' : showFlightsSummary ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`} />
+                  <span className="text-sm font-medium">{totalFlights}</span>
+                </button>
+
+                {/* Trains */}
+                <button
+                  onClick={() => {
+                    setShowTrainsSummary(!showTrainsSummary);
+                    if (!isExpanded) setIsExpanded(true);
+                  }}
+                  disabled={totalTrains === 0}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                    totalTrains === 0 
+                      ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
+                      : showTrainsSummary 
+                        ? 'bg-purple-500 text-white border-purple-600 dark:bg-purple-600 cursor-pointer' 
+                        : 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 cursor-pointer'
+                  }`}
+                  data-testid="button-show-trains-summary"
+                >
+                  <TrainFront className={`h-4 w-4 ${totalTrains === 0 ? 'text-gray-400' : showTrainsSummary ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`} />
+                  <span className="text-sm font-medium">{totalTrains}</span>
+                </button>
+
+                {/* Hotels */}
+                <button
+                  onClick={() => {
+                    setShowHotelsSummary(!showHotelsSummary);
+                    if (!isExpanded) setIsExpanded(true);
+                  }}
+                  disabled={totalHotels === 0}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                    totalHotels === 0 
+                      ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
+                      : showHotelsSummary 
+                        ? 'bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-600 cursor-pointer' 
+                        : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 cursor-pointer'
+                  }`}
+                  data-testid="button-show-hotels-summary"
+                >
+                  <Hotel className={`h-4 w-4 ${totalHotels === 0 ? 'text-gray-400' : showHotelsSummary ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
+                  <span className="text-sm font-medium">{totalHotels}</span>
+                </button>
+
+                {/* Cars */}
+                <button
+                  onClick={() => {
+                    setShowCarsSummary(!showCarsSummary);
+                    if (!isExpanded) setIsExpanded(true);
+                  }}
+                  disabled={totalCars === 0}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                    totalCars === 0 
+                      ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
+                      : showCarsSummary 
+                        ? 'bg-purple-500 text-white border-purple-600 dark:bg-purple-600 cursor-pointer' 
+                        : 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 cursor-pointer'
+                  }`}
+                  data-testid="button-show-cars-summary"
+                >
+                  <Car className={`h-4 w-4 ${totalCars === 0 ? 'text-gray-400' : showCarsSummary ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`} />
+                  <span className="text-sm font-medium">{totalCars}</span>
+                </button>
+
+                {/* Activities */}
+                <button
+                  onClick={() => {
+                    setShowActivitiesSummary(!showActivitiesSummary);
+                    if (!isExpanded) setIsExpanded(true);
+                  }}
+                  disabled={totalActivities === 0}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                    totalActivities === 0 
+                      ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
+                      : showActivitiesSummary 
+                        ? 'bg-orange-500 text-white border-orange-600 dark:bg-orange-600 cursor-pointer' 
+                        : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 cursor-pointer'
+                  }`}
+                  data-testid="button-show-activities-summary"
+                >
+                  <Camera className={`h-4 w-4 ${totalActivities === 0 ? 'text-gray-400' : showActivitiesSummary ? 'text-white' : 'text-orange-600 dark:text-orange-400'}`} />
+                  <span className="text-sm font-medium">{totalActivities}</span>
+                </button>
               </div>
               
               {/* Cities Visited - Clickable Journey Route */}
@@ -448,7 +542,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       </Card>
       
       {/* Child City Segment Cards */}
-      {isExpanded && !showFlightsSummary && !showHotelsSummary && (
+      {isExpanded && !showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && (
         <div className="space-y-4 ml-4 sm:ml-6 border-l-4 border-sky-300 dark:border-sky-700 pl-3 sm:pl-6 max-w-full">
           {segments.map((segment) => (
             <CitySegmentCard 
@@ -507,7 +601,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       )}
 
       {/* All Flights Summary View (flights only) */}
-      {isExpanded && showFlightsSummary && !showHotelsSummary && (
+      {isExpanded && showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && (
         <div className="ml-4 sm:ml-6 border-l-4 border-indigo-300 dark:border-indigo-700 pl-3 sm:pl-6 max-w-full">
           <Card className="border-indigo-200 dark:border-indigo-800">
             <CardHeader>
@@ -526,7 +620,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
       )}
 
       {/* All Hotels Summary View (hotels only) */}
-      {isExpanded && showHotelsSummary && !showFlightsSummary && (
+      {isExpanded && showHotelsSummary && !showFlightsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && (
         <div className="ml-4 sm:ml-6 border-l-4 border-emerald-300 dark:border-emerald-700 pl-3 sm:pl-6 max-w-full">
           <Card className="border-emerald-200 dark:border-emerald-800">
             <CardHeader>
@@ -538,6 +632,63 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
             <CardContent className="space-y-3">
               {allHotels.map((booking) => (
                 <EnhancedHotelCard key={booking.id} bookingId={booking.id} />
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* All Trains Summary View (trains only) */}
+      {isExpanded && showTrainsSummary && !showFlightsSummary && !showHotelsSummary && !showCarsSummary && !showActivitiesSummary && (
+        <div className="ml-4 sm:ml-6 border-l-4 border-purple-300 dark:border-purple-700 pl-3 sm:pl-6 max-w-full">
+          <Card className="border-purple-200 dark:border-purple-800">
+            <CardHeader>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <TrainFront className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                All Trains ({totalTrains})
+              </h3>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {allTrains.map((booking) => (
+                <EnhancedTrainCard key={booking.id} bookingId={booking.id} />
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* All Cars Summary View (cars only) */}
+      {isExpanded && showCarsSummary && !showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showActivitiesSummary && (
+        <div className="ml-4 sm:ml-6 border-l-4 border-purple-300 dark:border-purple-700 pl-3 sm:pl-6 max-w-full">
+          <Card className="border-purple-200 dark:border-purple-800">
+            <CardHeader>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Car className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                All Rental Cars ({totalCars})
+              </h3>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {allCars.map((booking) => (
+                <EnhancedCarCard key={booking.id} bookingId={booking.id} />
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* All Activities Summary View (activities only) */}
+      {isExpanded && showActivitiesSummary && !showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && (
+        <div className="ml-4 sm:ml-6 border-l-4 border-orange-300 dark:border-orange-700 pl-3 sm:pl-6 max-w-full">
+          <Card className="border-orange-200 dark:border-orange-800">
+            <CardHeader>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <Camera className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                All Activities ({totalActivities})
+              </h3>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {allActivities.map((booking) => (
+                <EnhancedActivityCard key={booking.id} bookingId={booking.id} />
               ))}
             </CardContent>
           </Card>
@@ -557,8 +708,11 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 <ul className="list-disc list-inside space-y-1 text-sm">
                   <li>{segments.length} city segments ({cities.join(', ')})</li>
                   <li>{totalFlights} flight bookings</li>
+                  <li>{totalTrains} train bookings</li>
                   <li>{totalHotels} hotel reservations</li>
-                  <li>All activities and notes</li>
+                  <li>{totalCars} rental cars</li>
+                  <li>{totalActivities} activities/tours</li>
+                  <li>All notes and attachments</li>
                 </ul>
                 <p className="text-sm font-medium">This action cannot be undone.</p>
               </div>
