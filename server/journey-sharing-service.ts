@@ -28,7 +28,9 @@ export class JourneySharingService {
     ownerId: string,
     shareType: 'view_only' | 'fork_copy' | 'collaborative_edit' = 'collaborative_edit',
     expiresAt?: Date,
-    maxUses?: number
+    maxUses?: number,
+    selectedSegmentIds?: number[],
+    selectedBookingIds?: number[]
   ) {
     const shareCode = this.generateShareCode();
     
@@ -41,6 +43,8 @@ export class JourneySharingService {
       expiresAt: expiresAt || null,
       maxUses: maxUses || null,
       useCount: 0,
+      selectedSegmentIds: selectedSegmentIds || null,
+      selectedBookingIds: selectedBookingIds || null,
     }).returning();
 
     return share;

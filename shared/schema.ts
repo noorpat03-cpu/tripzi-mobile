@@ -254,6 +254,11 @@ export const journeyShares = pgTable("journey_shares", {
   expiresAt: timestamp("expires_at"), // Optional expiration date
   maxUses: integer("max_uses"), // Optional usage limit
   useCount: integer("use_count").notNull().default(0),
+  
+  // Selective sharing - specify which parts to share
+  selectedSegmentIds: integer("selected_segment_ids").array(), // null = all segments shared
+  selectedBookingIds: integer("selected_booking_ids").array(), // null = all bookings shared
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

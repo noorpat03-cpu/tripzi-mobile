@@ -5966,6 +5966,8 @@ The Tripzi Team
     shareType: z.enum(['view_only', 'fork_copy', 'collaborative_edit']).optional(),
     expiresAt: z.string().datetime().optional(),
     maxUses: z.number().int().positive().optional(),
+    selectedSegments: z.array(z.number()).optional(), // Specific segments to share
+    selectedBookings: z.array(z.number()).optional(), // Specific bookings to share
   });
 
   const acceptShareSchema = z.object({
@@ -6030,7 +6032,7 @@ The Tripzi Team
         });
       }
 
-      const { shareType, expiresAt, maxUses } = validation.data;
+      const { shareType, expiresAt, maxUses, selectedSegments, selectedBookings } = validation.data;
 
       // Verify user owns this journey or is an editor
       const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
@@ -6046,7 +6048,9 @@ The Tripzi Team
         userId,
         shareType || 'collaborative_edit',
         expiresAt ? new Date(expiresAt) : undefined,
-        maxUses
+        maxUses,
+        selectedSegments,
+        selectedBookings
       );
 
       res.json({ 
