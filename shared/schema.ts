@@ -240,7 +240,7 @@ export const travelBookings = pgTable("travel_bookings", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().default("anonymous"),
   tripId: integer("trip_id").references(() => trips.id),
-  type: text("type").notNull().$type<'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport'>(),
+  type: text("type").notNull().$type<'flight' | 'hotel' | 'car' | 'activity' | 'restaurant' | 'transport' | 'train'>(),
   title: text("title").notNull(),
   confirmationNumber: text("confirmation_number").notNull(),
   startDate: text("start_date").notNull(),

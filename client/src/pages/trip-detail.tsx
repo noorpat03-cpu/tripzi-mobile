@@ -47,6 +47,7 @@ import {
   ArrowLeft,
   Share2,
   Check,
+  Train,
 } from "lucide-react";
 import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
@@ -71,7 +72,7 @@ interface Trip {
 
 interface TripActivity {
   id: number;
-  type: 'flight' | 'hotel' | 'restaurant' | 'activity' | 'transport';
+  type: 'flight' | 'hotel' | 'restaurant' | 'activity' | 'transport' | 'train';
   title: string;
   date: string;
   time?: string;
@@ -129,6 +130,17 @@ export default function TripDetail() {
   const [pickupLocation, setPickupLocation] = useState("");
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [pickupTime, setPickupTime] = useState("");
+  
+  // Train-specific fields
+  const [trainOperator, setTrainOperator] = useState("");
+  const [trainNumber, setTrainNumber] = useState("");
+  const [trainDepartureStation, setTrainDepartureStation] = useState("");
+  const [trainArrivalStation, setTrainArrivalStation] = useState("");
+  const [trainDepartureTime, setTrainDepartureTime] = useState("");
+  const [trainArrivalDate, setTrainArrivalDate] = useState("");
+  const [trainArrivalTime, setTrainArrivalTime] = useState("");
+  const [seatNumber, setSeatNumber] = useState("");
+  const [carNumber, setCarNumber] = useState("");
   
   // Common fields across types
   const [phone, setPhone] = useState("");
@@ -408,6 +420,15 @@ export default function TripDetail() {
     setPickupLocation("");
     setDropoffLocation("");
     setPickupTime("");
+    setTrainOperator("");
+    setTrainNumber("");
+    setTrainDepartureStation("");
+    setTrainArrivalStation("");
+    setTrainDepartureTime("");
+    setTrainArrivalDate("");
+    setTrainArrivalTime("");
+    setSeatNumber("");
+    setCarNumber("");
     setPhone("");
     setWebsite("");
     setEmail("");
@@ -549,6 +570,28 @@ export default function TripDetail() {
       payload.departureAddress = departureAddress;
       payload.arrivalStation = arrivalStation;
       payload.arrivalAddress = arrivalAddress;
+    } else if (activityType === 'train') {
+      if (!trainOperator || !trainNumber || !activityDate) {
+        toast({
+          title: "Missing information",
+          description: "Please provide train operator, train number, and departure date.",
+          variant: "destructive",
+        });
+        return;
+      }
+      payload.title = `${trainOperator} ${trainNumber}`;
+      payload.trainOperator = trainOperator;
+      payload.trainNumber = trainNumber;
+      payload.departureStation = trainDepartureStation;
+      payload.arrivalStation = trainArrivalStation;
+      payload.departureTime = trainDepartureTime;
+      payload.arrivalDate = trainArrivalDate;
+      payload.arrivalTime = trainArrivalTime;
+      payload.seatNumber = seatNumber;
+      payload.carNumber = carNumber;
+      payload.confirmation = confirmationNumber;
+      payload.totalCost = totalCost;
+      payload.location = trainDepartureStation || trainArrivalStation || ''; // For smart matching
     }
 
     addActivityMutation.mutate(payload);
@@ -560,6 +603,7 @@ export default function TripDetail() {
     restaurant: MapPin,
     activity: Activity,
     transport: Car,
+    train: Train,
   };
 
   if (isLoading) {
@@ -1169,6 +1213,101 @@ export default function TripDetail() {
                           data-testid="input-arrival-address"
                         />
                       </div>
+                    </>
+                  )}
+
+                  {activityType === 'train' && (
+                    <>
+                      <Input
+                        placeholder="Train Operator*"
+                        value={trainOperator}
+                        onChange={(e) => setTrainOperator(e.target.value)}
+                        data-testid="input-train-operator"
+                      />
+                      <Input
+                        placeholder="Train Number*"
+                        value={trainNumber}
+                        onChange={(e) => setTrainNumber(e.target.value)}
+                        data-testid="input-train-number"
+                      />
+                      <Input
+                        placeholder="Confirmation Number"
+                        value={confirmationNumber}
+                        onChange={(e) => setConfirmationNumber(e.target.value)}
+                        data-testid="input-confirmation"
+                      />
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">Departure Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={activityDate}
+                            onChange={(e) => setActivityDate(e.target.value)}
+                            data-testid="input-departure-date"
+                          />
+                          <Input
+                            type="time"
+                            value={trainDepartureTime}
+                            onChange={(e) => setTrainDepartureTime(e.target.value)}
+                            data-testid="input-departure-time"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-500 dark:text-gray-400">Arrival Date and Time</label>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <Input
+                            type="date"
+                            value={trainArrivalDate}
+                            onChange={(e) => setTrainArrivalDate(e.target.value)}
+                            data-testid="input-arrival-date"
+                          />
+                          <Input
+                            type="time"
+                            value={trainArrivalTime}
+                            onChange={(e) => setTrainArrivalTime(e.target.value)}
+                            data-testid="input-arrival-time"
+                          />
+                        </div>
+                      </div>
+                      <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <h4 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">DEPARTURE STATION</h4>
+                        <Input
+                          placeholder="Departure Station*"
+                          value={trainDepartureStation}
+                          onChange={(e) => setTrainDepartureStation(e.target.value)}
+                          data-testid="input-departure-station"
+                        />
+                      </div>
+                      <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <h4 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">ARRIVAL STATION</h4>
+                        <Input
+                          placeholder="Arrival Station*"
+                          value={trainArrivalStation}
+                          onChange={(e) => setTrainArrivalStation(e.target.value)}
+                          data-testid="input-arrival-station"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          placeholder="Seat Number"
+                          value={seatNumber}
+                          onChange={(e) => setSeatNumber(e.target.value)}
+                          data-testid="input-seat-number"
+                        />
+                        <Input
+                          placeholder="Car Number"
+                          value={carNumber}
+                          onChange={(e) => setCarNumber(e.target.value)}
+                          data-testid="input-car-number"
+                        />
+                      </div>
+                      <Input
+                        placeholder="Total Cost"
+                        value={totalCost}
+                        onChange={(e) => setTotalCost(e.target.value)}
+                        data-testid="input-total-cost"
+                      />
                     </>
                   )}
                 </div>
