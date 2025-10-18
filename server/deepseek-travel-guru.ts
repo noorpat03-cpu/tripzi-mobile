@@ -293,8 +293,36 @@ class DeepSeekTravelGuru {
       if (userPrefs.diningPreference) preferenceProfile += `\n• Dining: ${userPrefs.diningPreference}`;
       if (userPrefs.activityInterests?.length > 0) preferenceProfile += `\n• Interests: ${userPrefs.activityInterests.join(', ')}`;
       if (userPrefs.travelPace) preferenceProfile += `\n• Pace: ${userPrefs.travelPace}`;
-      if (userPrefs.passportCountry) preferenceProfile += `\n• Passport/Nationality: ${userPrefs.passportCountry}`;
       preferenceProfile += `\n\nUSE THESE: Always align recommendations with their stated preferences!`;
+    }
+    
+    // Build passport & travel document profile (critical for visa/vaccination questions)
+    let passportProfile = '';
+    if (userPrefs?.passportCountry || userPrefs?.passportExpiryDate) {
+      passportProfile += `\n\n🛂 PASSPORT & TRAVEL DOCUMENTS (CRITICAL INFO):`;
+      if (userPrefs.passportCountry) {
+        passportProfile += `\n• Passport/Nationality: ${userPrefs.passportCountry}`;
+      }
+      if (userPrefs.passportExpiryDate) {
+        const expiryDate = new Date(userPrefs.passportExpiryDate);
+        const formattedExpiry = expiryDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const today = new Date();
+        const monthsUntilExpiry = Math.floor((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24 * 30));
+        
+        passportProfile += `\n• Passport Expiry: ${formattedExpiry}`;
+        if (monthsUntilExpiry < 6) {
+          passportProfile += ` ⚠️ EXPIRES SOON!`;
+        } else if (monthsUntilExpiry < 12) {
+          passportProfile += ` (Valid for ${monthsUntilExpiry} months)`;
+        }
+      }
+      
+      passportProfile += `\n\n⚠️ PROACTIVE PASSPORT AWARENESS RULES:`;
+      passportProfile += `\n1. **NEVER ask for their passport country again** - you already know it!`;
+      passportProfile += `\n2. When discussing visas/vaccinations, USE this info automatically: "As a ${userPrefs.passportCountry || 'your'} passport holder, you'll need..."`;
+      passportProfile += `\n3. If passport expires in <6 months, warn them: "Your passport expires soon - some countries require 6+ months validity!"`;
+      passportProfile += `\n4. Be their knowledgeable travel companion who remembers their documents`;
+      passportProfile += `\n5. ALWAYS reference their nationality naturally in visa/entry discussions`;
     }
     
     // Build journey and trip context with FULL DETAILS
@@ -554,7 +582,7 @@ USER CONTEXT:
 ${userName && userName !== 'friend' ? `- User name: ${userName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${preferenceProfile}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${preferenceProfile}${passportProfile}
 ${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${tripContext}
 
 PERSONALITY (Sound like this when speaking):
