@@ -4,6 +4,8 @@
 
 Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support.
 
+**Latest Feature**: Selective Journey Sharing with Email Invitations - Share entire journeys or specific cities/bookings with beautiful branded email invitations (October 2025).
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -69,6 +71,7 @@ Testing Notes:
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
     - **Monitoring & Uptime**: Comprehensive health check endpoints (`/api/health`, `/api/health/live`, `/api/health/ready`), internal status dashboard (`/status`), external monitoring with UptimeRobot (50 free monitors, 5-min checks), multi-layer service health tracking (Database, AI services, APIs, Auth, Payments).
     - **Car Rental Search**: RentalCars.com affiliate integration with location-based deep-linking (40% commission, 900+ companies compared).
+    - **Journey Sharing System**: Three sharing modes (Collaborative Edit, Fork Copy, View Only) with selective sharing (choose specific cities/bookings), email invitations with beautiful Tripzi-branded templates, multi-recipient support (up to 20 emails), optional expiration dates and usage limits. Database schema includes `journeyShares`, `journeyMembers`, `journeyVersionRoots`, `userTripOverlays`, and `userBookingOverlays` tables for comprehensive sharing and collaboration tracking.
 
 ### Database Schema
 - **Core Data**: Cities (252 global destinations), Destinations, Restaurants.
