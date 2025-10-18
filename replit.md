@@ -64,6 +64,7 @@ Testing Notes:
     - **Booking Decouple Functionality**: Remove bookings from trips with auto-cleanup (empty trips deleted) and orphaned booking management (visible in amber "Unassigned Bookings" section with reassignment dialog).
     - **Mobile-Optimized Booking Cards**: Responsive design for mobile viewing.
     - **Intelligent Travel Flow Sorting**: Bookings sorted by logical travel priority.
+    - **Train Booking Support**: Manual train booking entry with operator, train number, departure/arrival stations, seat/car info. Rachel AI provides guidance for train travel (Trainline.com for Europe 270+ carriers, SNCF France, Deutsche Bahn Germany, Eurostar UK-EU; Trip.com for Asia including China Railway, Japan JR, Korea Rail).
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
     - **Monitoring & Uptime**: Comprehensive health check endpoints (`/api/health`, `/api/health/live`, `/api/health/ready`), internal status dashboard (`/status`), external monitoring with UptimeRobot (50 free monitors, 5-min checks), multi-layer service health tracking (Database, AI services, APIs, Auth, Payments).
@@ -87,6 +88,7 @@ Testing Notes:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network, FlightAware AeroAPI
+- **Train Schedule APIs** (Recommended for future integration): Trainline API (global - 270+ carriers, 40 countries), Deutsche Bahn API (Europe - free/open), SNCF Open Data (France), UK National Rail (UK), Trip.com/Ctrip API (Asia - China, Japan, Korea, India), All Aboard (Europe pan-regional), Lyko (8 EU rail companies)
 - **Visa Requirements**: Travel Buddy AI Visa API
 - **Real-Time Flight Search**: Amadeus Self-Service API, Custom Puppeteer Scraper, Oxylabs Web Scraper API
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
