@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Share2, Copy, Check, Users, UserPlus, Eye, Mail, Link as LinkIcon, MapPin, Plane, Hotel, Car, TrainFront, Camera, X } from "lucide-react";
+import { Share2, Copy, Check, Users, UserPlus, Eye, Mail, Link as LinkIcon, MapPin, Plane, Hotel, Car, TrainFront, Camera, X, ChevronDown, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -18,18 +18,26 @@ interface JourneyShareDialogProps {
   journeyName: string;
 }
 
-interface TripSegment {
-  id: number;
-  cityName: string;
-  startDate: string;
-  endDate: string;
-}
-
 interface Booking {
   id: number;
   type: string;
   title: string;
   tripId: number | null;
+  departureTime?: string;
+  arrivalTime?: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  departureDate?: string;
+  pickupDate?: string;
+  activityDate?: string;
+}
+
+interface CityWithBookings {
+  id: number;
+  cityName: string;
+  startDate: string;
+  endDate: string;
+  bookings: Booking[];
 }
 
 export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialogProps) {
@@ -44,6 +52,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
   const [emailInput, setEmailInput] = useState('');
   const [selectedSegments, setSelectedSegments] = useState<number[]>([]);
   const [selectedBookings, setSelectedBookings] = useState<number[]>([]);
+  const [expandedCities, setExpandedCities] = useState<number[]>([]);
   const [selectAll, setSelectAll] = useState(true);
   const { toast } = useToast();
 
@@ -53,19 +62,31 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     enabled: open,
   });
 
-  // Extract segments and bookings
-  const segments: TripSegment[] = journeyData?.segments || [];
-  const allBookings: Booking[] = journeyData?.segments?.flatMap((s: any) => s.bookings) || [];
+  // Group bookings by city and sort chronologically
+  const citiesWithBookings: CityWithBookings[] = journeyData?.segments
+    ?.map((segment: any) => ({
+      id: segment.id,
+      cityName: segment.cityName,
+      startDate: segment.startDate,
+      endDate: segment.endDate,
+      bookings: segment.bookings || [],
+    }))
+    .sort((a: CityWithBookings, b: CityWithBookings) => 
+      new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+    ) || [];
+
+  const allSegmentIds = citiesWithBookings.map(c => c.id);
+  const allBookingIds = citiesWithBookings.flatMap(c => c.bookings.map(b => b.id));
 
   // Initialize selections when dialog opens
   useEffect(() => {
-    if (open && segments.length > 0) {
+    if (open && citiesWithBookings.length > 0) {
       if (selectAll) {
-        setSelectedSegments(segments.map(s => s.id));
-        setSelectedBookings(allBookings.map(b => b.id));
+        setSelectedSegments(allSegmentIds);
+        setSelectedBookings(allBookingIds);
       }
     }
-  }, [open, segments.length, selectAll]);
+  }, [open, citiesWithBookings.length, selectAll]);
 
   const createShareMutation = useMutation({
     mutationFn: async () => {
@@ -153,7 +174,6 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
   const addEmail = () => {
     const trimmed = emailInput.trim();
     if (trimmed && !emails.includes(trimmed)) {
-      // Basic email validation
       if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
         setEmails([...emails, trimmed]);
         setEmailInput('');
@@ -171,24 +191,84 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     setEmails(emails.filter(e => e !== email));
   };
 
-  const toggleSegment = (segmentId: number) => {
+  // Toggle city selection (selects/deselects city + all its bookings)
+  const toggleCity = (cityId: number, bookingIds: number[]) => {
     setSelectAll(false);
-    setSelectedSegments(prev => 
-      prev.includes(segmentId) 
-        ? prev.filter(id => id !== segmentId)
-        : [...prev, segmentId]
+    const isCitySelected = selectedSegments.includes(cityId);
+    
+    if (isCitySelected) {
+      // Deselect city and all its bookings
+      setSelectedSegments(prev => prev.filter(id => id !== cityId));
+      setSelectedBookings(prev => prev.filter(id => !bookingIds.includes(id)));
+    } else {
+      // Select city and all its bookings
+      setSelectedSegments(prev => [...prev, cityId]);
+      setSelectedBookings(prev => [...prev, ...bookingIds.filter(id => !prev.includes(id))]);
+    }
+  };
+
+  // Toggle individual booking within a city
+  const toggleBooking = (bookingId: number, cityId: number, allCityBookingIds: number[]) => {
+    setSelectAll(false);
+    
+    setSelectedBookings(prev => {
+      const isBookingSelected = prev.includes(bookingId);
+      
+      if (isBookingSelected) {
+        // Deselect booking
+        const newBookings = prev.filter(id => id !== bookingId);
+        
+        // City should only be selected if ALL its bookings are selected
+        // Since we just removed a booking, deselect the city
+        setSelectedSegments(prevSegments => prevSegments.filter(id => id !== cityId));
+        
+        return newBookings;
+      } else {
+        // Select booking
+        const newBookings = [...prev, bookingId];
+        
+        // Check if all bookings in the city are now selected - if so, select the city too
+        const allCityBookingsSelected = allCityBookingIds.every(id => newBookings.includes(id));
+        if (allCityBookingsSelected) {
+          setSelectedSegments(prevSegments => {
+            if (!prevSegments.includes(cityId)) {
+              return [...prevSegments, cityId];
+            }
+            return prevSegments;
+          });
+        }
+        
+        return newBookings;
+      }
+    });
+  };
+
+  // Select all
+  const handleSelectAll = () => {
+    setSelectAll(true);
+    setSelectedSegments(allSegmentIds);
+    setSelectedBookings(allBookingIds);
+    // Expand all cities to show what's selected
+    setExpandedCities(allSegmentIds);
+  };
+
+  // Deselect all
+  const handleDeselectAll = () => {
+    setSelectAll(false);
+    setSelectedSegments([]);
+    setSelectedBookings([]);
+  };
+
+  // Toggle city expansion
+  const toggleCityExpansion = (cityId: number) => {
+    setExpandedCities(prev => 
+      prev.includes(cityId) 
+        ? prev.filter(id => id !== cityId)
+        : [...prev, cityId]
     );
   };
 
-  const toggleBooking = (bookingId: number) => {
-    setSelectAll(false);
-    setSelectedBookings(prev => 
-      prev.includes(bookingId) 
-        ? prev.filter(id => id !== bookingId)
-        : [...prev, bookingId]
-    );
-  };
-
+  // Get booking icon
   const getBookingIcon = (type: string) => {
     switch (type) {
       case 'flight': return <Plane className="h-4 w-4" />;
@@ -200,10 +280,21 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     }
   };
 
+  // Get booking type color
+  const getBookingTypeColor = (type: string) => {
+    switch (type) {
+      case 'flight': return 'text-indigo-600 dark:text-indigo-400';
+      case 'hotel': return 'text-emerald-600 dark:text-emerald-400';
+      case 'car': return 'text-purple-600 dark:text-purple-400';
+      case 'train': return 'text-purple-600 dark:text-purple-400';
+      case 'activity': return 'text-orange-600 dark:text-orange-400';
+      default: return 'text-gray-600 dark:text-gray-400';
+    }
+  };
+
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen);
     if (!newOpen) {
-      // Reset state when closing
       setShareUrl('');
       setCopied(false);
       setMaxUses('');
@@ -212,6 +303,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       setEmailInput('');
       setSelectAll(true);
       setShareMethod('link');
+      setExpandedCities([]);
     }
   };
 
@@ -224,7 +316,8 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
   };
 
   const canShare = shareMethod === 'link' || (shareMethod === 'email' && emails.length > 0);
-  const selectionCount = selectAll ? segments.length + allBookings.length : selectedSegments.length + selectedBookings.length;
+  const selectionCount = selectedSegments.length + selectedBookings.length;
+  const isAllSelected = selectedSegments.length === allSegmentIds.length && selectedBookings.length === allBookingIds.length;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -291,75 +384,107 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
 
             <Separator />
 
-            {/* Selection - What to Share */}
+            {/* Selection - What to Share (Hierarchical City View) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label>What to Share</Label>
                 <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="select-all"
-                    checked={selectAll}
-                    onCheckedChange={(checked) => {
-                      setSelectAll(!!checked);
-                      if (checked) {
-                        setSelectedSegments(segments.map(s => s.id));
-                        setSelectedBookings(allBookings.map(b => b.id));
-                      }
-                    }}
-                  />
-                  <Label htmlFor="select-all" className="text-sm cursor-pointer">
-                    Select All ({selectionCount} items)
-                  </Label>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleSelectAll}
+                    disabled={isAllSelected}
+                    className="text-xs"
+                  >
+                    Select All
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleDeselectAll}
+                    disabled={selectionCount === 0}
+                    className="text-xs"
+                  >
+                    Deselect All
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    ({selectionCount} items)
+                  </span>
                 </div>
               </div>
 
-              {!selectAll && (
-                <div className="border rounded-lg p-4 space-y-4 max-h-[300px] overflow-y-auto">
-                  {/* Cities/Segments */}
-                  {segments.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium">Cities ({selectedSegments.length}/{segments.length})</p>
-                      {segments.map(segment => (
-                        <div key={segment.id} className="flex items-center gap-2">
-                          <Checkbox
-                            id={`segment-${segment.id}`}
-                            checked={selectedSegments.includes(segment.id)}
-                            onCheckedChange={() => toggleSegment(segment.id)}
-                          />
-                          <Label htmlFor={`segment-${segment.id}`} className="flex-1 cursor-pointer flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm">{segment.cityName}</span>
-                            <span className="text-xs text-muted-foreground">
-                              {new Date(segment.startDate).toLocaleDateString()}
-                            </span>
-                          </Label>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+              <div className="border rounded-lg max-h-[350px] overflow-y-auto">
+                {citiesWithBookings.map((city) => {
+                  const isCitySelected = selectedSegments.includes(city.id);
+                  const cityBookingIds = city.bookings.map(b => b.id);
+                  const selectedCityBookingsCount = cityBookingIds.filter(id => selectedBookings.includes(id)).length;
+                  const isExpanded = expandedCities.includes(city.id);
+                  const hasBookings = city.bookings.length > 0;
 
-                  {/* Bookings */}
-                  {allBookings.length > 0 && segments.length > 0 && <Separator />}
-                  {allBookings.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium">Bookings ({selectedBookings.length}/{allBookings.length})</p>
-                      {allBookings.map(booking => (
-                        <div key={booking.id} className="flex items-center gap-2">
-                          <Checkbox
-                            id={`booking-${booking.id}`}
-                            checked={selectedBookings.includes(booking.id)}
-                            onCheckedChange={() => toggleBooking(booking.id)}
-                          />
-                          <Label htmlFor={`booking-${booking.id}`} className="flex-1 cursor-pointer flex items-center gap-2">
-                            {getBookingIcon(booking.type)}
-                            <span className="text-sm">{booking.title}</span>
-                          </Label>
+                  return (
+                    <div key={city.id} className="border-b last:border-b-0">
+                      {/* City Header */}
+                      <div className="p-3 bg-muted/30 flex items-center gap-2">
+                        <Checkbox
+                          id={`city-${city.id}`}
+                          checked={isCitySelected}
+                          onCheckedChange={() => toggleCity(city.id, cityBookingIds)}
+                        />
+                        <button
+                          onClick={() => toggleCityExpansion(city.id)}
+                          className="flex-1 flex items-center gap-2 text-left hover:bg-accent/50 p-1 rounded transition-colors"
+                          disabled={!hasBookings}
+                        >
+                          {hasBookings && (
+                            isExpanded ? <ChevronDown className="h-4 w-4 flex-shrink-0" /> : <ChevronRight className="h-4 w-4 flex-shrink-0" />
+                          )}
+                          <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                          <div className="flex-1">
+                            <Label htmlFor={`city-${city.id}`} className="font-medium cursor-pointer">
+                              {city.cityName}
+                            </Label>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(city.startDate).toLocaleDateString()} - {new Date(city.endDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                          {hasBookings && (
+                            <Badge variant="secondary" className="ml-auto">
+                              {selectedCityBookingsCount}/{city.bookings.length}
+                            </Badge>
+                          )}
+                        </button>
+                      </div>
+
+                      {/* City Bookings (Expanded) */}
+                      {isExpanded && hasBookings && (
+                        <div className="pl-8 pr-3 py-2 space-y-1 bg-background">
+                          {city.bookings.map((booking) => {
+                            const isBookingSelected = selectedBookings.includes(booking.id);
+                            return (
+                              <div key={booking.id} className="flex items-center gap-2 p-2 rounded hover:bg-accent/30">
+                                <Checkbox
+                                  id={`booking-${booking.id}`}
+                                  checked={isBookingSelected}
+                                  onCheckedChange={() => toggleBooking(booking.id, city.id, cityBookingIds)}
+                                />
+                                <div className={`flex items-center gap-2 flex-1 ${getBookingTypeColor(booking.type)}`}>
+                                  {getBookingIcon(booking.type)}
+                                  <Label htmlFor={`booking-${booking.id}`} className="text-sm cursor-pointer flex-1">
+                                    {booking.title}
+                                  </Label>
+                                  <Badge variant="outline" className="text-xs">
+                                    {booking.type}
+                                  </Badge>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
-                      ))}
+                      )}
                     </div>
-                  )}
-                </div>
-              )}
+                  );
+                })}
+              </div>
             </div>
 
             <Separator />
