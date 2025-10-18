@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, useLocation } from "wouter";
 import { Calendar, MapPin, Plus, Upload, FileText, Plane, Hotel, Car, TrainFront, Camera, Share2, Download, Link as LinkIcon, Lock, User, Trash2, Search, GitMerge } from "lucide-react";
@@ -33,9 +34,19 @@ function OrphanedBookingWrapper({
   CardComponent: any;
   onValidBooking: (exists: boolean) => void;
 }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [showAssignDialog, setShowAssignDialog] = useState(false);
+  const [selectedTripId, setSelectedTripId] = useState<string>("");
+
   const { data: booking, isLoading } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
     retry: false,
+  });
+
+  // Fetch all trips for assignment options
+  const { data: trips = [] } = useQuery<any[]>({
+    queryKey: ['/api/trips'],
   });
 
   // Use ref to track if we've already notified parent (prevents infinite loop)
@@ -54,12 +65,123 @@ function OrphanedBookingWrapper({
     }
   }, [isLoading, booking]);
 
+  // Mutation to assign booking to a trip
+  const assignMutation = useMutation({
+    mutationFn: async (tripId: number) => {
+      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/trip`, { tripId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowAssignDialog(false);
+      setSelectedTripId("");
+      toast({ title: "Booking assigned to trip successfully" });
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to assign booking", 
+        description: "Please try again",
+        variant: "destructive" 
+      });
+    },
+  });
+
   // Don't render anything if booking doesn't exist or is loading
   if (isLoading || !booking) return null;
 
+  // Sort trips by start date (upcoming first)
+  const sortedTrips = [...trips].sort((a, b) => {
+    if (!a.startDate) return 1;
+    if (!b.startDate) return -1;
+    return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  });
+
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-amber-200 dark:border-amber-700">
-      <CardComponent bookingId={bookingId} />
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-amber-200 dark:border-amber-700">
+      <div className="p-3 border-b border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="h-2 w-2 bg-amber-500 rounded-full animate-pulse" />
+          <span className="text-sm font-medium text-amber-900 dark:text-amber-100">
+            Unassigned Booking
+          </span>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowAssignDialog(true)}
+          className="h-8 text-xs border-amber-300 hover:bg-amber-100 dark:border-amber-600 dark:hover:bg-amber-900/40"
+          data-testid="button-assign-to-trip"
+        >
+          <GitMerge className="h-3 w-3 mr-1" />
+          Assign to Trip
+        </Button>
+      </div>
+      
+      <div className="p-4">
+        <CardComponent bookingId={bookingId} />
+      </div>
+
+      {/* Assignment Dialog */}
+      <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Assign to Trip</DialogTitle>
+            <DialogDescription>
+              Select a trip to assign this booking to
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-4">
+            <Label htmlFor="trip-select">Select Trip</Label>
+            <Select value={selectedTripId} onValueChange={setSelectedTripId}>
+              <SelectTrigger id="trip-select" className="mt-2">
+                <SelectValue placeholder="Choose a trip..." />
+              </SelectTrigger>
+              <SelectContent>
+                {sortedTrips.map((trip) => (
+                  <SelectItem key={trip.id} value={trip.id.toString()}>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{trip.destination}</span>
+                      {trip.startDate && (
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(trip.startDate).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                          })}
+                          {trip.endDate && ` - ${new Date(trip.endDate).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                          })}`}
+                        </span>
+                      )}
+                    </div>
+                  </SelectItem>
+                ))}
+                {sortedTrips.length === 0 && (
+                  <div className="p-4 text-sm text-muted-foreground text-center">
+                    No trips available. Create a trip first.
+                  </div>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAssignDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => assignMutation.mutate(parseInt(selectedTripId))}
+              disabled={!selectedTripId || assignMutation.isPending}
+            >
+              {assignMutation.isPending ? "Assigning..." : "Assign"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
