@@ -21,6 +21,7 @@ import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
 import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
 import { EnhancedActivityCard } from "@/components/enhanced-activity-card";
 import { EnhancedTrainCard } from "@/components/enhanced-train-card";
+import { EnhancedCarCard } from "@/components/enhanced-car-card";
 
 // Wrapper component for orphaned bookings that only renders if booking exists
 function OrphanedBookingWrapper({ 
@@ -1078,6 +1079,7 @@ export default function ItineraryPage() {
                   booking.type === 'hotel' ? EnhancedHotelCard :
                   booking.type === 'activity' ? EnhancedActivityCard :
                   booking.type === 'train' ? EnhancedTrainCard :
+                  booking.type === 'car' ? EnhancedCarCard :
                   null;
                 
                 if (!CardComponent) return null;
