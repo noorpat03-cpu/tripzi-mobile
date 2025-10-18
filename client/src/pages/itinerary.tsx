@@ -43,25 +43,19 @@ function OrphanedBookingWrapper({
 
   // Reset notification tracking when booking ID changes
   useEffect(() => {
-    console.log(`[OrphanedWrapper ${bookingId}] Resetting hasNotified`);
     hasNotified.current = false;
   }, [bookingId]);
 
   // Notify parent when we know if booking exists
   useEffect(() => {
-    console.log(`[OrphanedWrapper ${bookingId}] Effect running - isLoading: ${isLoading}, booking exists: ${!!booking}, hasNotified: ${hasNotified.current}`);
     if (!isLoading && !hasNotified.current) {
-      console.log(`[OrphanedWrapper ${bookingId}] Calling onValidBooking with ${!!booking}`);
       onValidBooking(!!booking);
       hasNotified.current = true;
     }
   }, [isLoading, booking]);
 
   // Don't render anything if booking doesn't exist or is loading
-  if (isLoading || !booking) {
-    console.log(`[OrphanedWrapper ${bookingId}] Not rendering - isLoading: ${isLoading}, booking exists: ${!!booking}`);
-    return null;
-  }
+  if (isLoading || !booking) return null;
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-amber-200 dark:border-amber-700">
@@ -882,31 +876,14 @@ export default function ItineraryPage() {
   // Filter orphaned bookings (not assigned to any trip)
   const orphanedBookings = bookings.filter(booking => !booking.tripId);
   
-  // Debug logging for orphaned bookings
-  useEffect(() => {
-    if (bookings.length > 0) {
-      console.log('=== ORPHANED BOOKINGS DEBUG ===');
-      console.log('Total bookings:', bookings.length);
-      console.log('Orphaned bookings count:', orphanedBookings.length);
-      console.log('Sample booking structure:', bookings[0]);
-      console.log('Orphaned bookings:', orphanedBookings.map(b => ({ id: b.id, type: b.type, tripId: b.tripId })));
-    }
-  }, [bookings, orphanedBookings]);
-
   // Memoized callback for tracking valid orphaned bookings
   const handleValidBooking = useCallback((bookingId: number, exists: boolean) => {
-    console.log(`[handleValidBooking] Booking ${bookingId} exists: ${exists}`);
     if (exists) {
-      setValidOrphanedBookingIds(prev => {
-        const newSet = new Set([...prev, bookingId]);
-        console.log(`[handleValidBooking] Added ${bookingId} to set. New size:`, newSet.size);
-        return newSet;
-      });
+      setValidOrphanedBookingIds(prev => new Set([...prev, bookingId]));
     } else {
       setValidOrphanedBookingIds(prev => {
         const newSet = new Set(prev);
         newSet.delete(bookingId);
-        console.log(`[handleValidBooking] Removed ${bookingId} from set. New size:`, newSet.size);
         return newSet;
       });
     }

@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Car, ChevronDown, ChevronUp, Pencil, Trash2, X } from "lucide-react";
 import {
   AlertDialog,
@@ -13,6 +16,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { format, parseISO } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -27,6 +38,20 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editForm, setEditForm] = useState({
+    confirmationNumber: "",
+    carType: "",
+    company: "",
+    pickupLocation: "",
+    dropoffLocation: "",
+    pickupDate: "",
+    pickupTime: "",
+    returnDate: "",
+    returnTime: "",
+    cost: "",
+    notes: "",
+  });
 
   const { data: booking, error } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
@@ -58,6 +83,56 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
       setShowDecoupleDialog(false);
     },
   });
+
+  const editMutation = useMutation({
+    mutationFn: async (data: typeof editForm) => {
+      const payload = {
+        title: data.carType || booking.title,
+        confirmationNumber: data.confirmationNumber,
+        location: data.pickupLocation,
+        startDate: data.pickupDate,
+        startTime: data.pickupTime,
+        endDate: data.returnDate,
+        endTime: data.returnTime,
+        notes: data.notes,
+        details: {
+          carType: data.carType,
+          company: data.company,
+          pickupLocation: data.pickupLocation,
+          dropoffLocation: data.dropoffLocation,
+          cost: data.cost,
+        },
+      };
+      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      setShowEditDialog(false);
+      toast({ title: "Car rental updated successfully" });
+    },
+  });
+
+  // Populate edit form when dialog opens
+  const handleEditClick = () => {
+    const details = booking?.details || {};
+    setEditForm({
+      confirmationNumber: booking?.confirmationNumber || "",
+      carType: details.carType || booking?.title || "",
+      company: details.company || "",
+      pickupLocation: details.pickupLocation || booking?.location || "",
+      dropoffLocation: details.dropoffLocation || "",
+      pickupDate: booking?.startDate || "",
+      pickupTime: booking?.startTime || "",
+      returnDate: booking?.endDate || "",
+      returnTime: booking?.endTime || "",
+      cost: details.cost || "",
+      notes: booking?.notes || "",
+    });
+    setShowEditDialog(true);
+  };
 
   if (error) {
     return null;
@@ -186,6 +261,16 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={handleEditClick}
+                  className="flex-1"
+                  data-testid="button-edit"
+                >
+                  <Pencil className="h-3 w-3 mr-1" />
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setShowDecoupleDialog(true)}
                   className="flex-1"
                   data-testid="button-remove-from-trip"
@@ -246,6 +331,154 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Car Rental</DialogTitle>
+            <DialogDescription>
+              Update your car rental booking details
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            {/* Confirmation Number */}
+            <div className="space-y-2">
+              <Label htmlFor="confirmation">Confirmation Number</Label>
+              <Input
+                id="confirmation"
+                value={editForm.confirmationNumber}
+                onChange={(e) => setEditForm({ ...editForm, confirmationNumber: e.target.value })}
+                placeholder="ABC123"
+              />
+            </div>
+
+            {/* Car Type */}
+            <div className="space-y-2">
+              <Label htmlFor="carType">Car Type</Label>
+              <Input
+                id="carType"
+                value={editForm.carType}
+                onChange={(e) => setEditForm({ ...editForm, carType: e.target.value })}
+                placeholder="Economy, SUV, Luxury, etc."
+              />
+            </div>
+
+            {/* Rental Company */}
+            <div className="space-y-2">
+              <Label htmlFor="company">Rental Company</Label>
+              <Input
+                id="company"
+                value={editForm.company}
+                onChange={(e) => setEditForm({ ...editForm, company: e.target.value })}
+                placeholder="Hertz, Enterprise, Avis, etc."
+              />
+            </div>
+
+            {/* Pickup Location */}
+            <div className="space-y-2">
+              <Label htmlFor="pickupLocation">Pickup Location</Label>
+              <Input
+                id="pickupLocation"
+                value={editForm.pickupLocation}
+                onChange={(e) => setEditForm({ ...editForm, pickupLocation: e.target.value })}
+                placeholder="Airport, City Center, etc."
+              />
+            </div>
+
+            {/* Drop-off Location */}
+            <div className="space-y-2">
+              <Label htmlFor="dropoffLocation">Drop-off Location (if different)</Label>
+              <Input
+                id="dropoffLocation"
+                value={editForm.dropoffLocation}
+                onChange={(e) => setEditForm({ ...editForm, dropoffLocation: e.target.value })}
+                placeholder="Leave empty if same as pickup"
+              />
+            </div>
+
+            {/* Pickup Date and Time */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="pickupDate">Pickup Date</Label>
+                <Input
+                  id="pickupDate"
+                  type="date"
+                  value={editForm.pickupDate}
+                  onChange={(e) => setEditForm({ ...editForm, pickupDate: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pickupTime">Pickup Time</Label>
+                <Input
+                  id="pickupTime"
+                  type="time"
+                  value={editForm.pickupTime}
+                  onChange={(e) => setEditForm({ ...editForm, pickupTime: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Return Date and Time */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="returnDate">Return Date</Label>
+                <Input
+                  id="returnDate"
+                  type="date"
+                  value={editForm.returnDate}
+                  onChange={(e) => setEditForm({ ...editForm, returnDate: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="returnTime">Return Time</Label>
+                <Input
+                  id="returnTime"
+                  type="time"
+                  value={editForm.returnTime}
+                  onChange={(e) => setEditForm({ ...editForm, returnTime: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Cost */}
+            <div className="space-y-2">
+              <Label htmlFor="cost">Total Cost</Label>
+              <Input
+                id="cost"
+                value={editForm.cost}
+                onChange={(e) => setEditForm({ ...editForm, cost: e.target.value })}
+                placeholder="$250"
+              />
+            </div>
+
+            {/* Notes */}
+            <div className="space-y-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                value={editForm.notes}
+                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                placeholder="Additional details, insurance info, driver requirements, etc."
+                rows={3}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => editMutation.mutate(editForm)}
+              disabled={editMutation.isPending}
+            >
+              {editMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
