@@ -12,7 +12,8 @@ import {
   Trash2,
   TrainFront,
   Car,
-  Camera
+  Camera,
+  Share2
 } from "lucide-react";
 import {
   AlertDialog,
@@ -33,6 +34,7 @@ import { EnhancedTrainCard } from "./enhanced-train-card";
 import { EnhancedCarCard } from "./enhanced-car-card";
 import { EnhancedActivityCard } from "./enhanced-activity-card";
 import CityEnvironmentalBar from "./city-environmental-bar";
+import { JourneyShareDialog } from "./journey-share-dialog";
 
 // Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
 const parseTimeString = (timeStr: string | null | undefined, bookingType?: string, isEndTime: boolean = false): { hours: number; minutes: number } => {
@@ -511,6 +513,10 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
             </div>
             
             <div className="ml-4 flex gap-2">
+              <JourneyShareDialog 
+                journeyId={journey.id} 
+                journeyName={journey.name}
+              />
               <Button
                 variant="ghost"
                 size="sm"
