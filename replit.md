@@ -66,6 +66,8 @@ Testing Notes:
     - **Intelligent Travel Flow Sorting**: Bookings sorted by logical travel priority.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
     - **Subscription System**: Tiered plans with feature gating and usage tracking.
+    - **Monitoring & Uptime**: Comprehensive health check endpoints (`/api/health`, `/api/health/live`, `/api/health/ready`), internal status dashboard (`/status`), external monitoring with UptimeRobot (50 free monitors, 5-min checks), multi-layer service health tracking (Database, AI services, APIs, Auth, Payments).
+    - **Car Rental Search**: RentalCars.com affiliate integration with location-based deep-linking (40% commission, 900+ companies compared).
 
 ### Database Schema
 - **Core Data**: Cities (252 global destinations), Destinations, Restaurants.

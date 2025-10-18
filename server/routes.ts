@@ -51,6 +51,7 @@ import { elevenLabsTTS } from "./elevenlabs-tts";
 import { googleCloudTTS } from "./google-cloud-tts";
 import { kiwiSearchService } from "./kiwi-search-service";
 import { visaAPIService } from "./visa-api";
+import { healthCheckService } from "./health-check";
 
 import express from "express";
 import path from "path";
@@ -3242,13 +3243,51 @@ The Tripzi Team
     }
   });
 
+  // ========================================
+  // HEALTH CHECK ENDPOINTS (for uptime monitoring)
+  // ========================================
+  
+  app.get('/api/health', async (req, res) => {
+    try {
+      const health = await healthCheckService.getFullHealthCheck();
+      const statusCode = health.status === 'healthy' ? 200 : 
+                        health.status === 'degraded' ? 200 : 503;
+      res.status(statusCode).json(health);
+    } catch (error: any) {
+      res.status(500).json({
+        status: 'error',
+        message: error.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  app.get('/api/health/live', async (req, res) => {
+    try {
+      const liveness = await healthCheckService.getLivenessCheck();
+      res.status(200).json(liveness);
+    } catch (error: any) {
+      res.status(500).json({ status: 'error', message: error.message });
+    }
+  });
+
+  app.get('/api/health/ready', async (req, res) => {
+    try {
+      const readiness = await healthCheckService.getReadinessCheck();
+      const statusCode = readiness.status === 'ready' ? 200 : 503;
+      res.status(statusCode).json(readiness);
+    } catch (error: any) {
+      res.status(500).json({ status: 'error', message: error.message });
+    }
+  });
+
   // Authentication routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       res.json(user);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
     }
