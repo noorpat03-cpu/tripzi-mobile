@@ -567,6 +567,7 @@ export default function ItineraryPage() {
     mutationFn: async (booking: any) => {
       // First create the trip
       const tripResponse = await apiRequest('POST', '/api/trips', {
+        name: booking.location || booking.title || 'New Trip', // REQUIRED field
         cityName: booking.location || 'New Trip',
         startDate: booking.startDate,
         endDate: booking.endDate || booking.startDate,
