@@ -715,7 +715,7 @@ What can I help you explore today?`,
 
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
-      const response = await apiRequest("POST", "/api/travel-guru/chat", { 
+      return await apiRequest("POST", "/api/travel-guru/chat", { 
         message, 
         context: {
           ...context,
@@ -725,12 +725,6 @@ What can I help you explore today?`,
           currentPage: window.location.pathname
         }
       });
-      
-      if (!response.ok) {
-        throw new Error('Failed to get response from travel guru');
-      }
-      
-      return response.json();
     },
     onMutate: () => {
       setIsTyping(true);
