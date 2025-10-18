@@ -15,8 +15,8 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings } from "@shared/schema";
+import { eq, desc, and } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
@@ -28,7 +28,7 @@ import { createN8nVoiceService } from "./n8n-voice-service";
 import affiliateTracking from "./affiliate-tracking";
 import { trackAdPerformance, analyzeContent } from "./adsense-optimization";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { verifyFirebaseToken, optionalFirebaseAuth } from "./firebaseAuth";
+import { verifyFirebaseToken, optionalFirebaseAuth, requireFirebaseAuth } from "./firebaseAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
 import { uploadMiddleware, extractTextFromFile } from "./file-upload";
@@ -52,6 +52,7 @@ import { googleCloudTTS } from "./google-cloud-tts";
 import { kiwiSearchService } from "./kiwi-search-service";
 import { visaAPIService } from "./visa-api";
 import { healthCheckService } from "./health-check";
+import { journeySharingService } from "./journey-sharing-service";
 
 import express from "express";
 import path from "path";
@@ -5953,6 +5954,386 @@ The Tripzi Team
         error: "Failed to search activities",
         details: error instanceof Error ? error.message : 'Unknown error'
       });
+    }
+  });
+
+  // ==========================================
+  // Journey Sharing Routes
+  // ==========================================
+
+  // Zod schemas for validation
+  const createShareSchema = z.object({
+    shareType: z.enum(['view_only', 'fork_copy', 'collaborative_edit']).optional(),
+    expiresAt: z.string().datetime().optional(),
+    maxUses: z.number().int().positive().optional(),
+  });
+
+  const acceptShareSchema = z.object({
+    action: z.enum(['fork', 'join']),
+  });
+
+  const addMemberSchema = z.object({
+    userId: z.string(),
+    email: z.string().email().optional(),
+    role: z.enum(['owner', 'editor', 'viewer']).optional(),
+  });
+
+  const toggleSyncScopeSchema = z.object({
+    isGlobal: z.boolean(),
+  });
+
+  // Helper: Check if user owns or is a member of a journey
+  async function checkJourneyAccess(journeyId: number, userId: string, requiredRole?: 'owner' | 'editor'): Promise<boolean> {
+    // Check if user owns the journey
+    const journey = await db.query.tripJourneys.findFirst({
+      where: and(
+        eq(tripJourneys.id, journeyId),
+        eq(tripJourneys.userId, userId)
+      )
+    });
+
+    if (journey) return true;
+
+    // Check if user is a member with sufficient permissions
+    const member = await db.query.journeyMembers.findFirst({
+      where: and(
+        eq(journeyMembers.journeyId, journeyId),
+        eq(journeyMembers.userId, userId)
+      )
+    });
+
+    if (!member) return false;
+
+    // If specific role required, verify it
+    if (requiredRole === 'owner') {
+      return member.role === 'owner';
+    } else if (requiredRole === 'editor') {
+      return member.role === 'owner' || member.role === 'editor';
+    }
+
+    return true; // User is at least a viewer
+  }
+
+  // Create a shareable link for a journey
+  app.post("/api/journeys/:id/share", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      
+      // Validate request body
+      const validation = createShareSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid request data',
+          details: validation.error.errors 
+        });
+      }
+
+      const { shareType, expiresAt, maxUses } = validation.data;
+
+      // Verify user owns this journey or is an editor
+      const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have permission to share this journey' 
+        });
+      }
+
+      const share = await journeySharingService.createShareLink(
+        journeyId,
+        userId,
+        shareType || 'collaborative_edit',
+        expiresAt ? new Date(expiresAt) : undefined,
+        maxUses
+      );
+
+      res.json({ 
+        success: true, 
+        shareCode: share.shareCode,
+        shareUrl: `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/${share.shareCode}`
+      });
+    } catch (error: any) {
+      console.error('[Journey Share] Error creating share link:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get share information by share code
+  app.get("/api/share/:shareCode", async (req, res) => {
+    try {
+      const { shareCode } = req.params;
+      const share = await journeySharingService.getShareByCode(shareCode);
+
+      if (!share) {
+        return res.status(404).json({ success: false, error: 'Share not found' });
+      }
+
+      // Check if share is expired
+      if (share.status !== 'active') {
+        return res.status(403).json({ success: false, error: 'Share is no longer active' });
+      }
+
+      if (share.expiresAt && new Date(share.expiresAt) < new Date()) {
+        return res.status(403).json({ success: false, error: 'Share has expired' });
+      }
+
+      if (share.maxUses && share.useCount >= share.maxUses) {
+        return res.status(403).json({ success: false, error: 'Share has reached maximum uses' });
+      }
+
+      // Get journey details
+      const journey = await db.query.tripJourneys.findFirst({
+        where: eq(tripJourneys.id, share.journeyId)
+      });
+
+      res.json({ 
+        success: true, 
+        share,
+        journey
+      });
+    } catch (error: any) {
+      console.error('[Journey Share] Error getting share:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Accept a share (fork or join)
+  app.post("/api/share/:shareCode/accept", requireFirebaseAuth, async (req, res) => {
+    try {
+      const { shareCode } = req.params;
+      const userId = req.user!.uid;
+      
+      // Validate request body
+      const validation = acceptShareSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid request data',
+          details: validation.error.errors 
+        });
+      }
+
+      const { action } = validation.data;
+
+      const share = await journeySharingService.getShareByCode(shareCode);
+      
+      if (!share || share.status !== 'active') {
+        return res.status(404).json({ success: false, error: 'Invalid or inactive share' });
+      }
+
+      // Validate share type allows the requested action
+      if (action === 'join' && share.shareType === 'fork_copy') {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'This share link only allows forking, not joining as a collaborator' 
+        });
+      }
+
+      // Update use count
+      await db.update(journeyShares)
+        .set({ useCount: share.useCount + 1 })
+        .where(eq(journeyShares.shareCode, shareCode));
+
+      if (action === 'fork') {
+        // Fork the journey (create personal copy)
+        const newJourney = await journeySharingService.forkJourney(share.journeyId, userId);
+        res.json({ success: true, action: 'forked', journeyId: newJourney.id });
+      } else if (action === 'join') {
+        // Join as collaborator
+        await journeySharingService.addJourneyMember(
+          share.journeyId,
+          userId,
+          share.shareType === 'view_only' ? 'viewer' : 'editor',
+          'link'
+        );
+        res.json({ success: true, action: 'joined', journeyId: share.journeyId });
+      }
+    } catch (error: any) {
+      console.error('[Journey Share] Error accepting share:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get journey members
+  app.get("/api/journeys/:id/members", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+
+      // Verify user has access to this journey
+      const hasAccess = await checkJourneyAccess(journeyId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have permission to view members of this journey' 
+        });
+      }
+
+      const members = await journeySharingService.getJourneyMembers(journeyId);
+      
+      res.json({ success: true, members });
+    } catch (error: any) {
+      console.error('[Journey Members] Error getting members:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Add member to journey
+  app.post("/api/journeys/:id/members", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+
+      // Validate request body
+      const validation = addMemberSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid request data',
+          details: validation.error.errors 
+        });
+      }
+
+      const { userId: newUserId, role } = validation.data;
+
+      // Verify user is owner or editor with invite permissions
+      const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have permission to add members to this journey' 
+        });
+      }
+
+      const member = await journeySharingService.addJourneyMember(
+        journeyId,
+        newUserId,
+        role || 'viewer',
+        'invited'
+      );
+
+      res.json({ success: true, member });
+    } catch (error: any) {
+      console.error('[Journey Members] Error adding member:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Toggle trip global/local mode
+  app.patch("/api/trips/:id/sync-scope", requireFirebaseAuth, async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+
+      // Validate request body
+      const validation = toggleSyncScopeSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid request data',
+          details: validation.error.errors 
+        });
+      }
+
+      const { isGlobal } = validation.data;
+
+      // Get trip and verify it belongs to a journey the user can edit
+      const trip = await db.query.trips.findFirst({
+        where: eq(trips.id, tripId)
+      });
+
+      if (!trip) {
+        return res.status(404).json({ success: false, error: 'Trip not found' });
+      }
+
+      if (!trip.journeyId) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'This trip is not part of a shared journey' 
+        });
+      }
+
+      // Verify user has editor access to the journey
+      const hasAccess = await checkJourneyAccess(trip.journeyId, userId, 'editor');
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have permission to modify this trip' 
+        });
+      }
+
+      await journeySharingService.setTripGlobalMode(tripId, userId, isGlobal);
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Trip Sync] Error toggling sync scope:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Toggle booking global/local mode
+  app.patch("/api/travel-bookings/:id/sync-scope", requireFirebaseAuth, async (req, res) => {
+    try {
+      const bookingId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+
+      // Validate request body
+      const validation = toggleSyncScopeSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid request data',
+          details: validation.error.errors 
+        });
+      }
+
+      const { isGlobal } = validation.data;
+
+      // Get booking and verify it belongs to a trip in a journey the user can edit
+      const booking = await db.query.travelBookings.findFirst({
+        where: eq(travelBookings.id, bookingId)
+      });
+
+      if (!booking) {
+        return res.status(404).json({ success: false, error: 'Booking not found' });
+      }
+
+      if (!booking.tripId) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'This booking is not part of a shared journey trip' 
+        });
+      }
+
+      // Get the trip to find the journey
+      const trip = await db.query.trips.findFirst({
+        where: eq(trips.id, booking.tripId)
+      });
+
+      if (!trip || !trip.journeyId) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'This booking is not part of a shared journey' 
+        });
+      }
+
+      // Verify user has editor access to the journey
+      const hasAccess = await checkJourneyAccess(trip.journeyId, userId, 'editor');
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have permission to modify this booking' 
+        });
+      }
+
+      await journeySharingService.setBookingGlobalMode(bookingId, userId, isGlobal);
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Booking Sync] Error toggling sync scope:', error);
+      res.status(500).json({ success: false, error: error.message });
     }
   });
 

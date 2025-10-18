@@ -220,6 +220,13 @@ export const trips = pgTable("trips", {
   imageAuthor: text("image_author"), // Photo credit
   aiGenerated: boolean("ai_generated").notNull().default(false), // AI vs manual planning
   destinations: jsonb("destinations").$type<string[]>().notNull().default([]),
+  
+  // Collaborative editing fields
+  syncScope: text("sync_scope").notNull().$type<'local' | 'global'>().default('local'), // Local = personal copy, Global = shared across group
+  globalOwnerId: text("global_owner_id"), // User who initiated global edit mode for this trip
+  lastGlobalEditAt: timestamp("last_global_edit_at"), // Last time anyone edited in global mode
+  lastGlobalEditBy: text("last_global_edit_by"), // User who made last global edit
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -236,6 +243,96 @@ export const tripGuests = pgTable("trip_guests", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Journey Sharing - Track shared journeys and invite links
+export const journeyShares = pgTable("journey_shares", {
+  id: serial("id").primaryKey(),
+  journeyId: integer("journey_id").notNull().references(() => tripJourneys.id, { onDelete: 'cascade' }),
+  ownerId: text("owner_id").notNull(), // User who owns this journey
+  shareCode: varchar("share_code", { length: 32 }).notNull().unique(), // Unique shareable link code
+  shareType: text("share_type").notNull().$type<'view_only' | 'fork_copy' | 'collaborative_edit'>().default('fork_copy'),
+  status: text("status").notNull().$type<'active' | 'expired' | 'revoked'>().default('active'),
+  expiresAt: timestamp("expires_at"), // Optional expiration date
+  maxUses: integer("max_uses"), // Optional usage limit
+  useCount: integer("use_count").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Journey Members - Track all members of a shared journey
+export const journeyMembers = pgTable("journey_members", {
+  id: serial("id").primaryKey(),
+  journeyId: integer("journey_id").notNull().references(() => tripJourneys.id, { onDelete: 'cascade' }),
+  userId: text("user_id").notNull(),
+  role: text("role").notNull().$type<'owner' | 'editor' | 'viewer'>().default('viewer'),
+  joinedVia: text("joined_via").$type<'created' | 'invited' | 'link'>(), // How they joined
+  joinedAt: timestamp("joined_at").notNull().defaultNow(),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  
+  // Collaboration preferences
+  canInviteOthers: boolean("can_invite_others").notNull().default(false),
+  canEditGlobal: boolean("can_edit_global").notNull().default(false), // Can edit globally synced items
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  unique("journey_user_unique").on(table.journeyId, table.userId)
+]);
+
+// Journey Version Roots - Track forked journeys to originals
+export const journeyVersionRoots = pgTable("journey_version_roots", {
+  id: serial("id").primaryKey(),
+  journeyId: integer("journey_id").notNull().references(() => tripJourneys.id, { onDelete: 'cascade' }), // The forked journey
+  originJourneyId: integer("origin_journey_id").notNull().references(() => tripJourneys.id, { onDelete: 'set null' }), // Original source
+  forkedAt: timestamp("forked_at").notNull().defaultNow(),
+  forkedBy: text("forked_by").notNull(), // User who created the fork
+  divergenceCount: integer("divergence_count").notNull().default(0), // How many changes made since fork
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// User Trip Overlays - Personal customizations for shared trips
+export const userTripOverlays = pgTable("user_trip_overlays", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(), // User making the customization
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }), // Base trip being customized
+  
+  // Fields that can be overridden (null = use base value)
+  name: text("name"),
+  description: text("description"),
+  startDate: text("start_date"),
+  endDate: text("end_date"),
+  notes: text("notes"),
+  imageUrl: text("image_url"),
+  destinations: jsonb("destinations").$type<string[]>(),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  unique("user_trip_overlay_unique").on(table.userId, table.tripId)
+]);
+
+// User Booking Overlays - Personal customizations for shared bookings
+export const userBookingOverlays = pgTable("user_booking_overlays", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(), // User making the customization
+  bookingId: integer("booking_id").notNull().references(() => travelBookings.id, { onDelete: 'cascade' }), // Base booking being customized
+  
+  // Fields that can be overridden (null = use base value)
+  title: text("title"),
+  location: text("location"),
+  startDate: text("start_date"),
+  endDate: text("end_date"),
+  startTime: text("start_time"),
+  endTime: text("end_time"),
+  notes: text("notes"),
+  confirmationNumber: text("confirmation_number"),
+  status: text("status").$type<'confirmed' | 'pending' | 'cancelled'>(),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  unique("user_booking_overlay_unique").on(table.userId, table.bookingId)
+]);
+
 export const travelBookings = pgTable("travel_bookings", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().default("anonymous"),
@@ -251,6 +348,13 @@ export const travelBookings = pgTable("travel_bookings", {
   notes: text("notes"),
   details: jsonb("details").$type<Record<string, any>>().notNull().default({}),
   status: text("status").notNull().default("confirmed").$type<'confirmed' | 'pending' | 'cancelled'>(),
+  
+  // Collaborative editing fields
+  syncScope: text("sync_scope").notNull().$type<'local' | 'global'>().default('local'), // Local = personal copy, Global = shared across group
+  globalOwnerId: text("global_owner_id"), // User who initiated global edit mode for this booking
+  lastGlobalEditAt: timestamp("last_global_edit_at"), // Last time anyone edited in global mode
+  lastGlobalEditBy: text("last_global_edit_by"), // User who made last global edit
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -541,6 +645,11 @@ export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit
 export const insertTripJourneySchema = createInsertSchema(tripJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: true, createdAt: true, invitedAt: true });
+export const insertJourneyShareSchema = createInsertSchema(journeyShares).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertJourneyMemberSchema = createInsertSchema(journeyMembers).omit({ id: true, createdAt: true, updatedAt: true, joinedAt: true });
+export const insertJourneyVersionRootSchema = createInsertSchema(journeyVersionRoots).omit({ id: true, createdAt: true, forkedAt: true });
+export const insertUserTripOverlaySchema = createInsertSchema(userTripOverlays).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertUserBookingOverlaySchema = createInsertSchema(userBookingOverlays).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertImageAssetSchema = createInsertSchema(imageAssets).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertGooglePlacesCacheSchema = createInsertSchema(googlePlacesCache).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCityIngestionStatusSchema = createInsertSchema(cityIngestionStatus).omit({ id: true, createdAt: true, updatedAt: true });
@@ -569,6 +678,11 @@ export type TravelBooking = typeof travelBookings.$inferSelect;
 export type TripJourney = typeof tripJourneys.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripGuest = typeof tripGuests.$inferSelect;
+export type JourneyShare = typeof journeyShares.$inferSelect;
+export type JourneyMember = typeof journeyMembers.$inferSelect;
+export type JourneyVersionRoot = typeof journeyVersionRoots.$inferSelect;
+export type UserTripOverlay = typeof userTripOverlays.$inferSelect;
+export type UserBookingOverlay = typeof userBookingOverlays.$inferSelect;
 export type FlightTracking = typeof flightTracking.$inferSelect;
 export type FlightAlert = typeof flightAlerts.$inferSelect;
 export type GooglePlacesCache = typeof googlePlacesCache.$inferSelect;
@@ -634,6 +748,11 @@ export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type InsertTripJourney = z.infer<typeof insertTripJourneySchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
 export type InsertTripGuest = z.infer<typeof insertTripGuestSchema>;
+export type InsertJourneyShare = z.infer<typeof insertJourneyShareSchema>;
+export type InsertJourneyMember = z.infer<typeof insertJourneyMemberSchema>;
+export type InsertJourneyVersionRoot = z.infer<typeof insertJourneyVersionRootSchema>;
+export type InsertUserTripOverlay = z.infer<typeof insertUserTripOverlaySchema>;
+export type InsertUserBookingOverlay = z.infer<typeof insertUserBookingOverlaySchema>;
 export type InsertFlightTracking = z.infer<typeof insertFlightTrackingSchema>;
 export type InsertFlightAlert = z.infer<typeof insertFlightAlertSchema>;
 export type InsertGooglePlacesCache = z.infer<typeof insertGooglePlacesCacheSchema>;
