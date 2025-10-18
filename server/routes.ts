@@ -53,6 +53,8 @@ import { kiwiSearchService } from "./kiwi-search-service";
 import { visaAPIService } from "./visa-api";
 import { healthCheckService } from "./health-check";
 import { journeySharingService } from "./journey-sharing-service";
+import { emailTemplateService } from "./email-template-service";
+import sgMail from "@sendgrid/mail";
 
 import express from "express";
 import path from "path";
@@ -5970,6 +5972,15 @@ The Tripzi Team
     selectedBookings: z.array(z.number()).optional(), // Specific bookings to share
   });
 
+  const emailInviteSchema = z.object({
+    emails: z.array(z.string().email()).min(1).max(20), // Max 20 recipients at once
+    shareType: z.enum(['fork_copy', 'collaborative_edit']), // View-only uses simple link sharing
+    selectedSegments: z.array(z.number()).optional(),
+    selectedBookings: z.array(z.number()).optional(),
+    maxUses: z.string().optional(), // Optional max uses as string from frontend
+    expiresInDays: z.number().int().positive().optional(),
+  });
+
   const acceptShareSchema = z.object({
     action: z.enum(['fork', 'join']),
   });
@@ -6060,6 +6071,135 @@ The Tripzi Team
       });
     } catch (error: any) {
       console.error('[Journey Share] Error creating share link:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Send email invitations for journey sharing
+  app.post("/api/journeys/:id/invite", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      
+      // Validate request body
+      const validation = emailInviteSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid request data',
+          details: validation.error.errors 
+        });
+      }
+
+      const { emails, shareType, selectedSegments, selectedBookings, maxUses, expiresInDays } = validation.data;
+
+      // Verify user owns this journey or is an editor
+      const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have permission to share this journey' 
+        });
+      }
+
+      // Get journey details for email
+      const journey = await db.query.tripJourneys.findFirst({
+        where: eq(tripJourneys.id, journeyId),
+        with: {
+          segments: {
+            with: {
+              bookings: true
+            }
+          }
+        }
+      });
+
+      if (!journey) {
+        return res.status(404).json({ success: false, error: 'Journey not found' });
+      }
+
+      // Get user details
+      const userEmail = req.user!.claims.email || 'A Tripzi user';
+      const userName = req.user!.claims.name || req.user!.claims.email?.split('@')[0] || 'A fellow traveler';
+
+      // Calculate expiration date if specified
+      const expiresAt = expiresInDays ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000) : undefined;
+
+      // Create a single share link to be used for all invitations
+      const share = await journeySharingService.createShareLink(
+        journeyId,
+        userId,
+        shareType,
+        expiresAt,
+        maxUses ? parseInt(maxUses) : undefined,
+        selectedSegments,
+        selectedBookings
+      );
+
+      const shareUrl = `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/${share.shareCode}`;
+
+      // Calculate segment and booking counts
+      const segmentCount = selectedSegments ? selectedSegments.length : (journey.segments?.length || 0);
+      const bookingCount = selectedBookings 
+        ? selectedBookings.length 
+        : (journey.segments?.flatMap(s => s.bookings).length || 0);
+
+      // Initialize SendGrid
+      if (process.env.SENDGRID_API_KEY) {
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      } else {
+        console.warn('⚠️ SendGrid API key not configured');
+        return res.status(500).json({ 
+          success: false, 
+          error: 'Email service not configured' 
+        });
+      }
+
+      // Send email to each recipient
+      const emailPromises = emails.map(async (recipientEmail) => {
+        const emailContent = emailTemplateService.generateJourneyInviteEmail({
+          recipientEmail,
+          inviterName: userName,
+          journeyName: journey.name,
+          shareUrl,
+          shareType,
+          segmentCount,
+          bookingCount,
+        });
+
+        try {
+          await sgMail.send({
+            to: recipientEmail,
+            from: process.env.SENDGRID_FROM_EMAIL || 'invites@tripzi.app',
+            subject: emailContent.subject,
+            html: emailContent.html,
+          });
+          console.log(`✅ Invitation email sent to ${recipientEmail}`);
+          return { email: recipientEmail, success: true };
+        } catch (error: any) {
+          console.error(`❌ Failed to send email to ${recipientEmail}:`, error);
+          return { email: recipientEmail, success: false, error: error.message };
+        }
+      });
+
+      const results = await Promise.all(emailPromises);
+      const successCount = results.filter(r => r.success).length;
+      const failureCount = results.filter(r => !r.success).length;
+
+      res.json({ 
+        success: true,
+        message: `Sent ${successCount} invitation${successCount !== 1 ? 's' : ''}`,
+        shareCode: share.shareCode,
+        shareUrl,
+        results: {
+          total: emails.length,
+          successful: successCount,
+          failed: failureCount,
+          details: results
+        }
+      });
+    } catch (error: any) {
+      console.error('[Journey Invite] Error sending invitations:', error);
       res.status(500).json({ success: false, error: error.message });
     }
   });
