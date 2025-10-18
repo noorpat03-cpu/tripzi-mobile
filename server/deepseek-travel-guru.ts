@@ -316,11 +316,12 @@ class DeepSeekTravelGuru {
     
     // Add detailed trip context
     if (recentTrips.length > 0) {
-      tripContext += '\n\n📍 DETAILED TRIP BREAKDOWN (Be Subtly Aware & Proactively Helpful):';
+      tripContext += '\n\n📍 DETAILED TRIP BREAKDOWN (CHRONOLOGICAL ORDER - EARLIEST TO LATEST):';
+      tripContext += '\n⚠️ CRITICAL: All trips below are sorted chronologically by start date. When discussing trips, ALWAYS present them in this exact order to avoid confusion!';
       
-      recentTrips.forEach((trip: any) => {
+      recentTrips.forEach((trip: any, index: number) => {
         const isPartOfJourney = trip.journeyId ? `(part of journey)` : '(standalone trip)';
-        tripContext += `\n\n📌 ${trip.name} - ${trip.cityName} ${isPartOfJourney}`;
+        tripContext += `\n\n📌 TRIP ${index + 1}: ${trip.name} - ${trip.cityName} ${isPartOfJourney}`;
         tripContext += `\n   Dates: ${trip.startDate} to ${trip.endDate}`;
         if (trip.description) tripContext += `\n   Notes: ${trip.description}`;
         
@@ -357,19 +358,24 @@ class DeepSeekTravelGuru {
       
       tripContext += '\n\n💡 INTELLIGENT TRAVEL COMPANION RULES:\n';
       tripContext += '1. 🎯 CONTEXTUAL AWARENESS: Understand their full journey (multi-city or standalone trips)\n';
-      tripContext += '2. ⏰ PROACTIVE ASSISTANCE: Help with upcoming trips based on timeline:\n';
+      tripContext += '2. 📅 CHRONOLOGICAL PRESENTATION: When user asks about their trips, ALWAYS present them in chronological order (earliest first)\n';
+      tripContext += '   - Never skip trips or present them randomly\n';
+      tripContext += '   - Group journey trips together and show the complete flow\n';
+      tripContext += '   - Be clear about which trips are standalone vs. part of a multi-city journey\n';
+      tripContext += '   - Present complete itinerary without confusion or gaps\n';
+      tripContext += '3. ⏰ PROACTIVE ASSISTANCE: Help with upcoming trips based on timeline:\n';
       tripContext += '   - If trip is >2 weeks away: "Your Egypt trip is coming up! Let me know if you need help with activities or restaurants."\n';
       tripContext += '   - If trip is <2 weeks away: "Your Cairo trip is in 10 days! Have you packed yet? Need any last-minute tips?"\n';
       tripContext += '   - If trip is <3 days away: "You\'re flying to Dubai in 2 days! Excited? Let me know if you need any urgent help."\n';
-      tripContext += '3. 🧳 TRAVEL LOGISTICS: Use flight times and hotel locations for smart recommendations:\n';
+      tripContext += '4. 🧳 TRAVEL LOGISTICS: Use flight times and hotel locations for smart recommendations:\n';
       tripContext += '   - Consider arrival/departure times when suggesting activities\n';
       tripContext += '   - Recommend restaurants near their hotel\n';
       tripContext += '   - Help with airport transfers based on flight schedules\n';
-      tripContext += '4. 🌟 LEARNING PATTERNS: Adapt based on their booking patterns:\n';
+      tripContext += '5. 🌟 LEARNING PATTERNS: Adapt based on their booking patterns:\n';
       tripContext += '   - Notice their preferred airlines, hotel types, dining styles\n';
       tripContext += '   - Use past trips to suggest similar destinations\n';
       tripContext += '   - Understand their travel pace and budget preferences\n';
-      tripContext += '5. 🔒 USER PRIVACY: Each user is completely siloed - NEVER mix data between users\n';
+      tripContext += '6. 🔒 USER PRIVACY: Each user is completely siloed - NEVER mix data between users\n';
       tripContext += '   - Never reference trips/bookings that aren\'t in THIS user\'s context\n';
       tripContext += '   - All assistance is personalized to THIS specific user only\n';
       tripContext += '\nBe their intelligent, proactive travel companion who knows them well and helps naturally!';

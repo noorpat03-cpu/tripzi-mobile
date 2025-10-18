@@ -1479,17 +1479,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Fetch user's journeys for context-aware AI
         try {
           const userJourneys = await storage.getJourneysByUserWithSegments(userId);
-          journeyHistory = userJourneys.slice(0, 10).map((j: any) => ({
+          
+          // Sort journeys chronologically by earliest trip start date
+          const sortedJourneys = userJourneys.sort((a: any, b: any) => {
+            const aEarliestDate = a.trips?.[0]?.startDate || '9999-12-31';
+            const bEarliestDate = b.trips?.[0]?.startDate || '9999-12-31';
+            return new Date(aEarliestDate).getTime() - new Date(bEarliestDate).getTime();
+          });
+          
+          journeyHistory = sortedJourneys.slice(0, 10).map((j: any) => ({
             id: j.journey.id,
             name: j.journey.name,
             description: j.journey.description,
-            trips: (j.trips || []).map((t: any) => ({
-              id: t.id,
-              name: t.name,
-              cityName: t.cityName,
-              startDate: t.startDate,
-              endDate: t.endDate
-            }))
+            trips: (j.trips || [])
+              // Sort trips within journey chronologically
+              .sort((a: any, b: any) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+              .map((t: any) => ({
+                id: t.id,
+                name: t.name,
+                cityName: t.cityName,
+                startDate: t.startDate,
+                endDate: t.endDate
+              }))
           }));
         } catch (err) {
           console.error('Error fetching journey history for AI:', err);
@@ -1500,8 +1511,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const userTrips = await storage.getTripsByUser(userId);
           const userBookings = await storage.getTravelBookingsByUser(userId);
           
+          // Sort trips chronologically by start date
+          const sortedTrips = userTrips.sort((a: any, b: any) => {
+            return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+          });
+          
           // Transform to include detailed context for AI with trip completeness analysis
-          tripHistory = userTrips.slice(0, 10).map((trip: any) => {
+          tripHistory = sortedTrips.slice(0, 10).map((trip: any) => {
             // Get travel bookings for this trip
             const tripBookings = userBookings.filter((b: any) => b.tripId === trip.id);
             const flights = tripBookings.filter((b: any) => b.type === 'flight');
