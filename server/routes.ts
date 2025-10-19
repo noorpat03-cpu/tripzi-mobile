@@ -5968,8 +5968,8 @@ The Tripzi Team
     shareType: z.enum(['view_only', 'fork_copy', 'collaborative_edit']).optional(),
     expiresAt: z.string().datetime().optional(),
     maxUses: z.number().int().positive().optional(),
-    selectedSegments: z.array(z.number()).optional(), // Specific segments to share
-    selectedBookings: z.array(z.number()).optional(), // Specific bookings to share
+    selectedSegmentIds: z.array(z.number()).optional(), // Specific segments to share
+    selectedBookingIds: z.array(z.number()).optional(), // Specific bookings to share
   });
 
   const emailInviteSchema = z.object({
@@ -6043,7 +6043,18 @@ The Tripzi Team
         });
       }
 
-      const { shareType, expiresAt, maxUses, selectedSegments, selectedBookings } = validation.data;
+      const { shareType, expiresAt, maxUses, selectedSegmentIds, selectedBookingIds } = validation.data;
+
+      console.log('[Journey Share] Creating share link:', {
+        journeyId,
+        shareType,
+        selectedSegmentIds,
+        selectedBookingIds,
+        hasSegments: !!selectedSegmentIds,
+        hasBookings: !!selectedBookingIds,
+        segmentCount: selectedSegmentIds?.length || 0,
+        bookingCount: selectedBookingIds?.length || 0
+      });
 
       // Verify user owns this journey or is an editor
       const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
@@ -6060,9 +6071,15 @@ The Tripzi Team
         shareType || 'collaborative_edit',
         expiresAt ? new Date(expiresAt) : undefined,
         maxUses,
-        selectedSegments,
-        selectedBookings
+        selectedSegmentIds,
+        selectedBookingIds
       );
+      
+      console.log('[Journey Share] Share created:', {
+        shareCode: share.shareCode,
+        savedSegmentIds: share.selectedSegmentIds,
+        savedBookingIds: share.selectedBookingIds
+      });
 
       res.json({ 
         success: true, 
@@ -6092,6 +6109,17 @@ The Tripzi Team
       }
 
       const { emails, shareType, selectedSegmentIds, selectedBookingIds, maxUses, expiresInDays } = validation.data;
+
+      console.log('[Email Invite] Sending invitations:', {
+        journeyId,
+        emailCount: emails.length,
+        emails,
+        shareType,
+        selectedSegmentIds,
+        selectedBookingIds,
+        maxUses,
+        expiresInDays
+      });
 
       // Verify user owns this journey or is an editor
       const hasAccess = await checkJourneyAccess(journeyId, userId, 'editor');
@@ -6147,6 +6175,7 @@ The Tripzi Team
       // Initialize SendGrid
       if (process.env.SENDGRID_API_KEY) {
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+        console.log('[Email Invite] SendGrid initialized');
       } else {
         console.warn('⚠️ SendGrid API key not configured');
         return res.status(500).json({ 
@@ -6154,6 +6183,9 @@ The Tripzi Team
           error: 'Email service not configured' 
         });
       }
+
+      const fromEmail = process.env.SENDGRID_FROM_EMAIL || 'invites@tripzi.app';
+      console.log('[Email Invite] Sending from:', fromEmail);
 
       // Send email to each recipient
       const emailPromises = emails.map(async (recipientEmail) => {
@@ -6168,16 +6200,20 @@ The Tripzi Team
         });
 
         try {
-          await sgMail.send({
+          const mailOptions = {
             to: recipientEmail,
-            from: process.env.SENDGRID_FROM_EMAIL || 'invites@tripzi.app',
+            from: fromEmail,
             subject: emailContent.subject,
             html: emailContent.html,
-          });
+          };
+          
+          console.log(`[Email Invite] Sending to ${recipientEmail}...`);
+          await sgMail.send(mailOptions);
           console.log(`✅ Invitation email sent to ${recipientEmail}`);
           return { email: recipientEmail, success: true };
         } catch (error: any) {
-          console.error(`❌ Failed to send email to ${recipientEmail}:`, error);
+          console.error(`❌ Failed to send email to ${recipientEmail}:`, error.message);
+          console.error('   Full error:', error.response?.body || error);
           return { email: recipientEmail, success: false, error: error.message };
         }
       });
