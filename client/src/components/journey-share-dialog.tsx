@@ -106,10 +106,19 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         payload.expiresAt = expiresAt.toISOString();
       }
 
+      console.log('[ShareDialog] Creating share link with payload:', {
+        selectAll,
+        selectedSegments,
+        selectedBookings,
+        payload
+      });
+
       const response = await apiRequest(`/api/journeys/${journeyId}/share`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+
+      console.log('[ShareDialog] Share link created:', response);
 
       return response;
     },
@@ -131,17 +140,29 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
 
   const sendEmailInvitationsMutation = useMutation({
     mutationFn: async () => {
+      const emailPayload = {
+        emails,
+        shareType,
+        selectedSegmentIds: selectAll ? undefined : selectedSegments,
+        selectedBookingIds: selectAll ? undefined : selectedBookings,
+        maxUses,
+        expiresInDays: expiresInDays ? parseInt(expiresInDays) : undefined,
+      };
+      
+      console.log('[ShareDialog] Sending email invitations with payload:', {
+        selectAll,
+        selectedSegments,
+        selectedBookings,
+        emailPayload
+      });
+      
       const response = await apiRequest(`/api/journeys/${journeyId}/invite`, {
         method: 'POST',
-        body: JSON.stringify({
-          emails,
-          shareType,
-          selectedSegmentIds: selectAll ? undefined : selectedSegments,
-          selectedBookingIds: selectAll ? undefined : selectedBookings,
-          maxUses,
-          expiresInDays: expiresInDays ? parseInt(expiresInDays) : undefined,
-        }),
+        body: JSON.stringify(emailPayload),
       });
+      
+      console.log('[ShareDialog] Email invitations sent:', response);
+      
       return response;
     },
     onSuccess: () => {
