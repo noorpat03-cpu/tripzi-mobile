@@ -113,14 +113,19 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         payload
       });
 
-      const response = await apiRequest(`/api/journeys/${journeyId}/share`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      try {
+        const response = await apiRequest(`/api/journeys/${journeyId}/share`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
 
-      console.log('[ShareDialog] Share link created:', response);
+        console.log('[ShareDialog] Share link created successfully:', response);
 
-      return response;
+        return response;
+      } catch (error) {
+        console.error('[ShareDialog] Error creating share link:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
       setShareUrl(data.shareUrl);
