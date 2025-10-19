@@ -6067,7 +6067,7 @@ The Tripzi Team
       res.json({ 
         success: true, 
         shareCode: share.shareCode,
-        shareUrl: `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/${share.shareCode}`
+        shareUrl: `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`
       });
     } catch (error: any) {
       console.error('[Journey Share] Error creating share link:', error);
@@ -6136,7 +6136,7 @@ The Tripzi Team
         selectedBookingIds
       );
 
-      const shareUrl = `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/${share.shareCode}`;
+      const shareUrl = `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`;
 
       // Calculate segment and booking counts
       const segmentCount = selectedSegmentIds ? selectedSegmentIds.length : (journey.segments?.length || 0);
@@ -6296,6 +6296,106 @@ The Tripzi Team
       }
     } catch (error: any) {
       console.error('[Journey Share] Error accepting share:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get shared journey data by share code (public endpoint, no auth required)
+  app.get("/api/journeys/share/:shareCode", async (req, res) => {
+    try {
+      const { shareCode } = req.params;
+      
+      // Get the share record
+      const [share] = await db
+        .select()
+        .from(journeyShares)
+        .where(eq(journeyShares.shareCode, shareCode))
+        .limit(1);
+
+      if (!share) {
+        return res.status(404).json({ success: false, error: 'Share not found' });
+      }
+
+      // Check if share is active
+      if (share.status !== 'active') {
+        return res.status(403).json({ success: false, error: 'This share link is no longer active' });
+      }
+
+      // Check if share has expired
+      if (share.expiresAt && new Date(share.expiresAt) < new Date()) {
+        return res.status(403).json({ success: false, error: 'This share link has expired' });
+      }
+
+      // Check if share has reached max uses
+      if (share.maxUses && share.useCount >= share.maxUses) {
+        return res.status(403).json({ success: false, error: 'This share link has reached its maximum uses' });
+      }
+
+      // Get the journey with all segments and bookings
+      const journey = await db.query.tripJourneys.findFirst({
+        where: eq(tripJourneys.id, share.journeyId),
+        with: {
+          segments: {
+            with: {
+              bookings: true
+            }
+          }
+        }
+      });
+
+      if (!journey) {
+        return res.status(404).json({ success: false, error: 'Journey not found' });
+      }
+
+      // Filter segments based on selectedSegmentIds if specified
+      let filteredSegments = journey.segments || [];
+      if (share.selectedSegmentIds && share.selectedSegmentIds.length > 0) {
+        filteredSegments = filteredSegments.filter(segment => 
+          share.selectedSegmentIds!.includes(segment.id)
+        );
+      }
+
+      // Filter bookings within each segment based on selectedBookingIds if specified
+      if (share.selectedBookingIds && share.selectedBookingIds.length > 0) {
+        filteredSegments = filteredSegments.map(segment => ({
+          ...segment,
+          bookings: segment.bookings.filter(booking => 
+            share.selectedBookingIds!.includes(booking.id)
+          )
+        }));
+      }
+
+      // Remove sensitive information from bookings (confirmation numbers, etc.)
+      filteredSegments = filteredSegments.map(segment => ({
+        ...segment,
+        bookings: segment.bookings.map(booking => ({
+          ...booking,
+          confirmationNumber: null, // Hide confirmation numbers
+          loyaltyNumber: null, // Hide loyalty numbers
+          seatNumber: null, // Hide seat assignments
+          ticketNumber: null, // Hide ticket numbers
+        }))
+      }));
+
+      // Construct the filtered journey response
+      const sharedJourney = {
+        journey: {
+          id: journey.id,
+          name: journey.name,
+          description: journey.description,
+          startDate: journey.startDate,
+          endDate: journey.endDate,
+          heroImageUrl: journey.heroImageUrl,
+          heroImageAuthor: journey.heroImageAuthor,
+        },
+        segments: filteredSegments,
+        shareType: share.shareType,
+        shareCode: share.shareCode,
+      };
+
+      res.json(sharedJourney);
+    } catch (error: any) {
+      console.error('[Shared Journey] Error fetching shared journey:', error);
       res.status(500).json({ success: false, error: error.message });
     }
   });

@@ -18,6 +18,7 @@ import Itinerary from "./pages/itinerary";
 import TripDetail from "./pages/trip-detail";
 import SharedItinerary from "./pages/shared-itinerary";
 import SharedTrip from "./pages/shared-trip";
+import SharedJourney from "./pages/shared-journey";
 import Monetization from "./pages/monetization";
 import Pricing from "./pages/pricing";
 import MarketingDashboard from "./pages/marketing-basic";
@@ -84,6 +85,7 @@ function Router() {
       <Route path="/itinerary" component={Itinerary} />
       <Route path="/trips/:id" component={TripDetail} />
       <Route path="/trips" component={Itinerary} />
+      <Route path="/share/journey/:shareCode" component={SharedJourney} />
       <Route path="/share/:id" component={SharedTrip} />
       <Route path="/shared-itinerary" component={SharedItinerary} />
       <Route path="/memories" component={Profile} />
