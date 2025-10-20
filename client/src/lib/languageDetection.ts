@@ -126,15 +126,15 @@ export function detectExplicitLanguageRequest(text: string): string | null {
 
   // Patterns for explicit language requests
   const patterns: Record<string, string[]> = {
-    'es-ES': ['speak in spanish', 'speak spanish', 'talk in spanish', 'talk to me in spanish', 'say something in spanish', 'switch to spanish', 'habla en español', 'use spanish'],
-    'fr-FR': ['speak in french', 'speak french', 'talk in french', 'talk to me in french', 'say something in french', 'switch to french', 'parle en français', 'use french'],
+    'es-ES': ['speak in spanish', 'speak spanish', 'talk in spanish', 'talk to me in spanish', 'speak to me in spanish', 'can you speak spanish', 'can you speak in spanish', 'can you speak to me in spanish', 'can you talk in spanish', 'can you talk to me in spanish', 'say something in spanish', 'switch to spanish', 'habla en español', 'use spanish', 'actually speak in spanish', 'actually speak spanish'],
+    'fr-FR': ['speak in french', 'speak french', 'talk in french', 'talk to me in french', 'speak to me in french', 'can you speak french', 'can you speak in french', 'can you speak to me in french', 'can you talk in french', 'can you talk to me in french', 'say something in french', 'switch to french', 'parle en français', 'use french', 'actually speak in french', 'actually speak french'],
     'de-DE': ['speak in german', 'speak german', 'talk in german', 'talk to me in german', 'say something in german', 'switch to german', 'sprich deutsch', 'use german'],
     'it-IT': ['speak in italian', 'speak italian', 'talk in italian', 'talk to me in italian', 'say something in italian', 'switch to italian', 'parla in italiano', 'use italian'],
     'pt-PT': ['speak in portuguese', 'speak portuguese', 'talk in portuguese', 'talk to me in portuguese', 'say something in portuguese', 'switch to portuguese', 'fala em português', 'use portuguese'],
     'ja-JP': ['speak in japanese', 'speak japanese', 'talk in japanese', 'talk to me in japanese', 'say something in japanese', 'switch to japanese', '日本語で話して', 'use japanese'],
     'ko-KR': ['speak in korean', 'speak korean', 'talk in korean', 'talk to me in korean', 'say something in korean', 'switch to korean', '한국어로 말해', 'use korean'],
     'zh-CN': ['speak in chinese', 'speak chinese', 'talk in chinese', 'talk to me in chinese', 'say something in chinese', 'switch to chinese', '说中文', 'use chinese'],
-    'ar-SA': ['speak in arabic', 'speak arabic', 'talk in arabic', 'talk to me in arabic', 'say something in arabic', 'switch to arabic', 'تحدث بالعربية', 'use arabic'],
+    'ar-SA': ['speak in arabic', 'speak arabic', 'talk in arabic', 'talk to me in arabic', 'speak to me in arabic', 'can you speak arabic', 'can you speak in arabic', 'can you speak to me in arabic', 'can you talk in arabic', 'can you talk to me in arabic', 'say something in arabic', 'switch to arabic', 'تحدث بالعربية', 'use arabic', 'actually speak in arabic', 'actually speak arabic', 'actually talk in arabic'],
     'hi-IN': ['speak in hindi', 'speak hindi', 'talk in hindi', 'talk to me in hindi', 'say something in hindi', 'say it in hindi', 'switch to hindi', 'हिंदी में बोलो', 'use hindi'],
     'ur-PK': ['speak in urdu', 'speak urdu', 'talk in urdu', 'talk to me in urdu', 'say something in urdu', 'say it in urdu', 'switch to urdu', 'اردو میں بولو', 'use urdu'],
     'ru-RU': ['speak in russian', 'speak russian', 'talk in russian', 'talk to me in russian', 'say something in russian', 'switch to russian', 'говори по-русски', 'use russian'],

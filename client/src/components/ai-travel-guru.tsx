@@ -2505,7 +2505,7 @@ What can I help you explore today?`,
                   });
                 }}
               >
-                <SelectTrigger className="h-7 w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
+                <SelectTrigger className="h-7 w-[110px] sm:w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -2847,7 +2847,7 @@ What can I help you explore today?`,
 
         {/* Voice & Location Controls - Always visible in embedded mode */}
         <div className="px-3 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
-          <div className="flex items-center justify-center space-x-2">
+          <div className="flex items-center justify-center flex-wrap gap-2">
             <Button
               size="lg"
               variant={isListening ? "default" : "outline"}
@@ -2983,7 +2983,7 @@ What can I help you explore today?`,
                 }
               }}
             >
-              <SelectTrigger className="h-7 w-[140px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
+              <SelectTrigger className="h-7 w-[110px] sm:w-[140px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -3015,7 +3015,7 @@ What can I help you explore today?`,
                   });
                 }}
               >
-                <SelectTrigger className="h-7 w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
+                <SelectTrigger className="h-7 w-[110px] sm:w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
