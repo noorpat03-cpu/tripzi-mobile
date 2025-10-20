@@ -2346,7 +2346,7 @@ What can I help you explore today?`,
         {/* Voice & Location Controls - Larger for better visibility */}
         <div className="px-2 py-1.5 bg-slate-700 border-t border-slate-600 flex-shrink-0">
           {/* Row 1: Critical controls - Mic, Voice Toggle, Stop */}
-          <div className="flex items-center justify-between gap-1.5 mb-1.5">
+          <div className="flex items-center justify-center gap-2 mb-1.5">
             <Button
               size="lg"
               variant={isListening ? "default" : "outline"}
