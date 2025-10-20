@@ -2588,6 +2588,11 @@ What can I help you explore today?`,
                   <MicOff className="w-4 h-4" />
                   <span className="text-sm">LISTENING...</span>
                 </>
+              ) : !mobileRestrictions.speechRecognition ? (
+                <>
+                  <MessageSquare className="w-4 h-4" />
+                  <span className="text-xs">Voice unavailable on iOS Safari - Please type</span>
+                </>
               ) : (
                 <>
                   <Mic className="w-4 h-4" />
@@ -3103,6 +3108,11 @@ What can I help you explore today?`,
                 <>
                   <MicOff className="w-4 h-4" />
                   <span className="text-sm">LISTENING...</span>
+                </>
+              ) : !mobileRestrictions.speechRecognition ? (
+                <>
+                  <MessageSquare className="w-4 h-4" />
+                  <span className="text-xs">Voice unavailable on iOS Safari - Please type</span>
                 </>
               ) : (
                 <>
