@@ -1139,6 +1139,7 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
 
       // Check if we need booking search (flights, hotels, activities)
       let bookingResults: any = null;
+      let bookingContext: any = null;
       const bookingAnalysis = this.detectBookingRequest(request.message);
       
       if (bookingAnalysis.needsBooking) {
@@ -1148,7 +1149,7 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
           const { rachelBookingService } = await import('./rachel-booking-service');
           
           // Extract context from message and trip history
-          const bookingContext = this.extractBookingContext(
+          bookingContext = this.extractBookingContext(
             request.message, 
             request.context?.tripHistory,
             bookingAnalysis
