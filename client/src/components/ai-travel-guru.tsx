@@ -333,6 +333,18 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
       console.error('   Supported browsers: Chrome, Edge, Safari');
       console.error('   Current browser:', navigator.userAgent);
     }
+    
+    // Show iOS disclaimer once per session
+    if (isIOS && !sessionStorage.getItem('iosDisclaimerShown')) {
+      setTimeout(() => {
+        toast({
+          title: "iOS Voice Tips 💡",
+          description: "Tap the mic button to unlock Rachel's voice. Voice input may capture individual words on iOS Safari.",
+          duration: 8000
+        });
+        sessionStorage.setItem('iosDisclaimerShown', 'true');
+      }, 1500); // Delay so it doesn't interfere with other toasts
+    }
   }, []);
 
   // Initialize speech recognition and synthesis with mobile-aware logic
