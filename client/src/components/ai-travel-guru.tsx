@@ -2531,6 +2531,26 @@ What can I help you explore today?`,
               </Button>
             )}
 
+            {activeResponseLanguage !== 'en-US' && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setActiveResponseLanguage('en-US');
+                  localStorage.setItem('aiCompanionLanguage', 'en-US');
+                  toast({
+                    title: "Language reset",
+                    description: "Rachel will now speak in English",
+                  });
+                }}
+                className="h-7 px-2 border-amber-600 text-amber-300 hover:border-amber-500 hover:text-amber-400"
+                data-testid="button-reset-language"
+                title="Reset Rachel to speak English"
+              >
+                🌐 EN
+              </Button>
+            )}
+
             <Button
               size="sm"
               variant="outline"
@@ -3018,6 +3038,26 @@ What can I help you explore today?`,
                 <span className="text-xs font-semibold">
                   {audioUnlocked ? 'Audio ON' : 'Enable Audio'}
                 </span>
+              </Button>
+            )}
+
+            {activeResponseLanguage !== 'en-US' && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setActiveResponseLanguage('en-US');
+                  localStorage.setItem('aiCompanionLanguage', 'en-US');
+                  toast({
+                    title: "Language reset",
+                    description: "Rachel will now speak in English",
+                  });
+                }}
+                className="h-7 px-2 border-amber-600 text-amber-300 hover:border-amber-500 hover:text-amber-400"
+                data-testid="button-reset-language"
+                title="Reset Rachel to speak English"
+              >
+                🌐 EN
               </Button>
             )}
 
