@@ -1746,6 +1746,24 @@ What can I help you explore today?`,
         .replace(/\*\*([^*]+)\*\*/g, '$1')
         .replace(/\*([^*]+)\*/g, '$1')
         .replace(/`([^`]+)`/g, '$1')
+        // CRITICAL: Remove markdown links - keep display text, remove URLs
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        // Remove URL-encoded characters and website names
+        .replace(/\+/g, ' ')  // Replace + with space
+        .replace(/\.com|\.org|\.net|\.io/g, '')  // Remove domain extensions
+        .replace(/https?:\/\/[^\s]+/g, '')  // Remove any remaining URLs
+        // Month abbreviations to full names for natural speech
+        .replace(/\bJan\b/g, 'January')
+        .replace(/\bFeb\b/g, 'February')
+        .replace(/\bMar\b/g, 'March')
+        .replace(/\bApr\b/g, 'April')
+        .replace(/\bJun\b/g, 'June')
+        .replace(/\bJul\b/g, 'July')
+        .replace(/\bAug\b/g, 'August')
+        .replace(/\bSep\b/g, 'September')
+        .replace(/\bOct\b/g, 'October')
+        .replace(/\bNov\b/g, 'November')
+        .replace(/\bDec\b/g, 'December')
         .replace(/[•·]/g, '')
         .replace(/→/g, ' to ')
         .replace(/←/g, ' from ')
@@ -1881,6 +1899,24 @@ What can I help you explore today?`,
         .replace(/\*\*([^*]+)\*\*/g, '$1')
         .replace(/\*([^*]+)\*/g, '$1')
         .replace(/`([^`]+)`/g, '$1')
+        // CRITICAL: Remove markdown links - keep display text, remove URLs
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        // Remove URL-encoded characters and website names
+        .replace(/\+/g, ' ')  // Replace + with space
+        .replace(/\.com|\.org|\.net|\.io/g, '')  // Remove domain extensions
+        .replace(/https?:\/\/[^\s]+/g, '')  // Remove any remaining URLs
+        // Month abbreviations to full names for natural speech
+        .replace(/\bJan\b/g, 'January')
+        .replace(/\bFeb\b/g, 'February')
+        .replace(/\bMar\b/g, 'March')
+        .replace(/\bApr\b/g, 'April')
+        .replace(/\bJun\b/g, 'June')
+        .replace(/\bJul\b/g, 'July')
+        .replace(/\bAug\b/g, 'August')
+        .replace(/\bSep\b/g, 'September')
+        .replace(/\bOct\b/g, 'October')
+        .replace(/\bNov\b/g, 'November')
+        .replace(/\bDec\b/g, 'December')
         .replace(/[•·]/g, '')
         .replace(/→/g, ' to ')
         .replace(/←/g, ' from ')
@@ -2039,6 +2075,24 @@ What can I help you explore today?`,
           .replace(/\*\*([^*]+)\*\*/g, '$1') // Bold **text** 
           .replace(/\*([^*]+)\*/g, '$1') // Italic *text*
           .replace(/`([^`]+)`/g, '$1') // Inline code
+          // CRITICAL: Remove markdown links - keep display text, remove URLs
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          // Remove URL-encoded characters and website names
+          .replace(/\+/g, ' ')  // Replace + with space
+          .replace(/\.com|\.org|\.net|\.io/g, '')  // Remove domain extensions
+          .replace(/https?:\/\/[^\s]+/g, '')  // Remove any remaining URLs
+          // Month abbreviations to full names for natural speech
+          .replace(/\bJan\b/g, 'January')
+          .replace(/\bFeb\b/g, 'February')
+          .replace(/\bMar\b/g, 'March')
+          .replace(/\bApr\b/g, 'April')
+          .replace(/\bJun\b/g, 'June')
+          .replace(/\bJul\b/g, 'July')
+          .replace(/\bAug\b/g, 'August')
+          .replace(/\bSep\b/g, 'September')
+          .replace(/\bOct\b/g, 'October')
+          .replace(/\bNov\b/g, 'November')
+          .replace(/\bDec\b/g, 'December')
           // Clean up special characters
           .replace(/[•·]/g, '') // Bullet points
           .replace(/→/g, ' to ') // Arrow

@@ -1335,8 +1335,14 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
     const hotelKeywords = ['hotel', 'stay', 'accommodation', 'lodging', 'resort', 'room'];
     const hasHotelRequest = hotelKeywords.some(kw => lowerMessage.includes(kw));
     
-    // Activity keywords
-    const activityKeywords = ['activity', 'activities', 'tour', 'things to do', 'what to do', 'experience', 'attraction'];
+    // Activity keywords (EXPANDED for more proactive detection)
+    const activityKeywords = [
+      'activity', 'activities', 'tour', 'tours', 
+      'things to do', 'what to do', 'what can i do', 'what should i do',
+      'experience', 'experiences', 'attraction', 'attractions',
+      'see', 'visit', 'explore', 'sightseeing', 'excursion',
+      'recommend', 'recommendations', 'suggest', 'suggestions'
+    ];
     const hasActivityRequest = activityKeywords.some(kw => lowerMessage.includes(kw));
     
     // Event keywords (concerts, sports, theater)
@@ -1347,14 +1353,21 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
     const searchKeywords = ['find', 'search', 'look for', 'show me', 'book', 'need', 'want'];
     const hasSearchIntent = searchKeywords.some(kw => lowerMessage.includes(kw));
     
-    // Determine type
-    if ((hasFlightRequest || hasHotelRequest || hasActivityRequest || hasEventRequest) && hasSearchIntent) {
+    // CRITICAL: Activities can be suggested without explicit "search" keywords
+    // Examples: "What can I do in Paris?", "Things to see in Rome", "Recommendations for Tokyo"
+    if (hasActivityRequest) {
+      // Activity request is valid even without explicit search intent
+      if (!hasFlightRequest && !hasHotelRequest && !hasEventRequest) {
+        return { needsBooking: true, type: 'activity' };
+      }
+    }
+    
+    // For other types, still require search intent
+    if ((hasFlightRequest || hasHotelRequest || hasEventRequest) && hasSearchIntent) {
       if (hasFlightRequest && !hasHotelRequest && !hasActivityRequest && !hasEventRequest) {
         return { needsBooking: true, type: 'flight' };
       } else if (hasHotelRequest && !hasFlightRequest && !hasActivityRequest && !hasEventRequest) {
         return { needsBooking: true, type: 'hotel' };
-      } else if (hasActivityRequest && !hasFlightRequest && !hasHotelRequest && !hasEventRequest) {
-        return { needsBooking: true, type: 'activity' };
       } else if (hasEventRequest && !hasFlightRequest && !hasHotelRequest && !hasActivityRequest) {
         return { needsBooking: true, type: 'event' };
       } else {
