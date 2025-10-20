@@ -58,16 +58,13 @@ interface AITravelGuruRef {
 }
 
 interface AITravelGuruProps {
-  navigateOnClose?: boolean; // If true, navigates to AI Guide when closed
-  forceOpen?: boolean; // If true, forces the component to stay open (for embedded use)
-  embedded?: boolean; // If true, renders in embedded mode without floating UI
+  navigateOnClose?: boolean;
+  forceOpen?: boolean;
+  embedded?: boolean;
 }
 
-const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(({ 
-  navigateOnClose = false, 
-  forceOpen = false, 
-  embedded = false 
-}, ref) => {
+function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
+  const { navigateOnClose = false, forceOpen = false, embedded = false } = props;
   const [location, navigate] = useLocation();
   const [isOpen, setIsOpen] = useState(forceOpen);
 
@@ -988,26 +985,18 @@ What can I help you explore today?`,
       }
     }
 
-    // 🌍 AUTOMATIC LANGUAGE DETECTION - Detect language of user's message
-    const detectionResult = detectUserMessageLanguage(messageText);
-    console.log('🌍 Language detection result:', detectionResult);
+    // 🌍 EXPLICIT LANGUAGE SWITCHING ONLY - No automatic detection to avoid accent issues
+    // Only switch language when user explicitly requests it (e.g., "speak in Spanish")
+    const explicitLanguageRequest = detectExplicitLanguageRequest(messageText);
     
-    // Update active language ONLY on high confidence to avoid false positives
-    // Conservative approach: require strong evidence before switching
-    if (detectionResult.confidence === 'high' && !detectionResult.isEnglish) {
-      console.log(`🌍 High confidence - switching to detected language: ${detectionResult.code}`);
-      setActiveResponseLanguage(detectionResult.code);
-    } else if (detectionResult.isEnglish && detectionResult.confidence === 'high' && activeResponseLanguage !== 'en-US') {
-      // STICKY LANGUAGE: Don't auto-switch back to English from short commands
-      // Only switch back if message is 50+ chars (a real conversation in English)
-      if (messageText.length >= 50) {
-        console.log('🌍 User switched back to English (long message)');
-        setActiveResponseLanguage('en-US');
-      } else {
-        console.log(`🌍 Keeping ${activeResponseLanguage} - short English command doesn't trigger switch`);
-      }
+    if (explicitLanguageRequest) {
+      console.log(`🌍 Explicit language request detected: ${explicitLanguageRequest}`);
+      setActiveResponseLanguage(explicitLanguageRequest);
+      localStorage.setItem('aiCompanionLanguage', explicitLanguageRequest);
     } else {
-      console.log(`🌍 Keeping current language (${activeResponseLanguage}) - confidence too low or already correct`);
+      // Keep current language - no automatic switching
+      // This prevents Rachel from getting accents when you mention countries
+      console.log(`🌍 No explicit language request - keeping ${activeResponseLanguage}`);
     }
 
     // 👤 GENDER DETECTION - Check if user's message reveals their gender
@@ -3202,8 +3191,9 @@ What can I help you explore today?`,
       document.body.style.width = '';
     };
   }, [isOpen]);
-});
+}
 
+const AITravelGuru = forwardRef<AITravelGuruRef, AITravelGuruProps>(AITravelGuruComponent);
 AITravelGuru.displayName = 'AITravelGuru';
 
 export default AITravelGuru;
