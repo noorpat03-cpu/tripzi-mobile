@@ -35,6 +35,46 @@ import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/
 import { getVoiceForLanguageAndGender, getVoiceGender } from "@/lib/voiceMapping";
 import { detectGenderFromUserMessage, detectGenderFromAIMessage, saveUserGender } from "@/lib/genderDetection";
 
+// Helper function to parse markdown links and convert them to clickable links
+function parseMarkdownLinks(text: string): (string | JSX.Element)[] {
+  const parts: (string | JSX.Element)[] = [];
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  let lastIndex = 0;
+  let match;
+  let keyCounter = 0;
+
+  while ((match = linkRegex.exec(text)) !== null) {
+    // Add text before the link
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    
+    // Add the clickable link
+    const linkText = match[1];
+    const linkUrl = match[2];
+    parts.push(
+      <a
+        key={`link-${keyCounter++}`}
+        href={linkUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-blue-300 hover:text-blue-200 underline font-medium transition-colors"
+      >
+        {linkText}
+      </a>
+    );
+    
+    lastIndex = match.index + match[0].length;
+  }
+  
+  // Add remaining text after the last link
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  
+  return parts.length > 0 ? parts : [text];
+}
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
@@ -2475,7 +2515,7 @@ What can I help you explore today?`,
                     : 'bg-slate-800 text-white border border-slate-600'
                 }`}
               >
-                <div className="whitespace-pre-wrap text-base">{message.content}</div>
+                <div className="whitespace-pre-wrap text-base">{parseMarkdownLinks(message.content)}</div>
                 <div className={`text-sm mt-1 opacity-70 ${
                   message.role === 'user' ? 'text-blue-100' : 'text-slate-400'
                 }`}>
@@ -2915,7 +2955,7 @@ What can I help you explore today?`,
                     : 'bg-slate-800 text-white border border-slate-600'
                 }`}
               >
-                <div className="whitespace-pre-wrap text-sm">{message.content}</div>
+                <div className="whitespace-pre-wrap text-sm">{parseMarkdownLinks(message.content)}</div>
                 <div className={`text-xs mt-1 opacity-70 ${
                   message.role === 'user' ? 'text-blue-100' : 'text-slate-400'
                 }`}>
