@@ -293,14 +293,14 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       
-      // iOS FIX: Non-continuous mode works better on iOS Safari
-      // Continuous mode on iOS has bugs where it picks up random fragments
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      recognitionRef.current!.continuous = !isIOS;  // Disable continuous for iOS
+      // ENABLE CONTINUOUS MODE FOR ALL DEVICES
+      // Push-to-talk mode: Recognition runs continuously while user holds button
+      // User controls start/stop by holding/releasing the mic button
+      recognitionRef.current!.continuous = true;  // Keep listening while button is held
       recognitionRef.current!.interimResults = true;  // Show what's being captured in real-time
       recognitionRef.current!.maxAlternatives = 3;  // Get multiple alternatives for better accuracy
       
-      console.log('🎤 Speech recognition mode:', isIOS ? 'SINGLE-SHOT (iOS)' : 'CONTINUOUS');
+      console.log('🎤 Speech recognition mode: CONTINUOUS (push-to-talk)');
       
       // Use selected language for speech recognition
       // IMPORTANT: iOS Safari uses this to determine which language model to use
