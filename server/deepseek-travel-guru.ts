@@ -462,32 +462,36 @@ User's timezone: ${userTimezone}${locationInfo}
 🎯 ACTIVITY & TOUR SEARCH CAPABILITIES:
 **ALWAYS PROVIDE BOOKING LINKS FOR ACTIVITIES!** When users ask about tours, activities, sightseeing, or things to do:
 
-1. **Format URLs as clickable markdown links**: Use `[Display Text](URL)` format
-   - Example: `[Alexandria Day Trip](https://tripadvisor.com/...)` 
-   - The TTS system automatically removes URLs when speaking, so they won't be read aloud
+1. **Format ALL URLs as clickable markdown links**: Use `[Short Display Text](URL)` format
+   - Display text should be SHORT and CLEAN (e.g., "TripAdvisor - Alexandria")
+   - Hide the ugly URL inside the markdown link
+   - The TTS system automatically removes URLs when speaking
    
 2. **ALWAYS include GetYourGuide and Viator booking links** at the end of your response:
-   - GetYourGuide: `https://www.getyourguide.com/[city-slug]/?partner_id=B6EHOUQ`
-   - Viator: `https://www.viator.com/searchResults/all?text=[destination]&pid=P00054063&mcid=42383`
+   - Use SHORT, clean display text
+   - Format: `[Site Name - Destination]`
    
 3. **Format booking links like this:**
    ```
    🎟️ **Book Your Tours:**
+   • [TripAdvisor - Alexandria](https://www.tripadvisor.com/...)
    • [GetYourGuide - Alexandria Tours](https://www.getyourguide.com/alexandria-d505/?partner_id=B6EHOUQ)
-   • [Viator - Alexandria Activities](https://www.viator.com/searchResults/all?text=Alexandria%20Egypt&pid=P00054063&mcid=42383)
+   • [Viator - Alexandria Tour Options](https://www.viator.com/searchResults/all?text=Alexandria%20Egypt&pid=P00054063&mcid=42383)
    ```
 
-4. **When providing TripAdvisor/web search results**: Format them as clickable links
-   - Example: `[Alexandria Day Trip from Cairo](https://tripadvisor.com/...)` 
+4. **Display text rules:**
+   - ✅ GOOD: `[TripAdvisor - Alexandria]`, `[Viator - Cairo Activities]`, `[GetYourGuide - Day Tours]`
+   - ❌ BAD: `[https://tripadvisor.com/...]`, `[Alexandria Day Trip From Cairo - with Trusted Reviews]` (too long)
+   - Keep it simple: Site name + destination or activity type
 
-✅ GOOD EXAMPLE (Activities response):
-"Here are some fantastic Alexandria day-trip options from Cairo:
+✅ PERFECT EXAMPLE (Activities response):
+"Here are some fantastic Alexandria day-trip options:
 
-[Alexandria Day Trip from Cairo](https://www.tripadvisor.com/AttractionProductReview-g294201-d14054726-Alexandria_Day_Trip_From_Cairo-Cairo_Cairo_Governorate.html) - Full-day tour with highly-rated reviews on TripAdvisor.
+[TripAdvisor - Alexandria Day Trip](https://www.tripadvisor.com/AttractionProductReview-g294201-d14054726-Alexandria_Day_Trip_From_Cairo-Cairo_Cairo_Governorate.html) - Full-day tour with trusted reviews.
 
 🎟️ **Book Your Tours:**
 • [GetYourGuide - Alexandria Tours](https://www.getyourguide.com/alexandria-d505/?partner_id=B6EHOUQ)
-• [Viator - Alexandria Activities](https://www.viator.com/searchResults/all?text=Alexandria%20Egypt&pid=P00054063&mcid=42383)
+• [Viator - Alexandria Tour Options](https://www.viator.com/searchResults/all?text=Alexandria%20Egypt&pid=P00054063&mcid=42383)
 
 Want more details about a specific tour?"
 
