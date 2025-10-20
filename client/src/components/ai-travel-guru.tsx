@@ -2571,20 +2571,6 @@ What can I help you explore today?`,
               <MapPin className="w-3 h-3" />
             </Button>
 
-            {isSpeaking && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={stopSpeaking}
-                className="border-red-600 bg-red-900/30 text-red-400 hover:bg-red-800/50 hover:border-red-500 h-7 px-3 animate-pulse"
-                data-testid="button-voice-stop"
-                title="Stop Rachel from speaking"
-              >
-                <VolumeX className="w-3.5 h-3.5 mr-1" />
-                <span className="font-semibold text-xs">STOP</span>
-              </Button>
-            )}
-
             {isSpeaking && lastSpokenText && (
               <Button
                 size="sm"
@@ -2846,8 +2832,9 @@ What can I help you explore today?`,
         )}
 
         {/* Voice & Location Controls - Always visible in embedded mode */}
-        <div className="px-2 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
-          <div className="flex items-center justify-start flex-wrap gap-1.5 max-w-full overflow-x-visible">
+        <div className="px-2 py-1.5 bg-slate-700 border-t border-slate-600 flex-shrink-0">
+          {/* Row 1: Critical controls - Mic, Voice Toggle, Stop */}
+          <div className="flex items-center justify-between gap-1.5 mb-1.5">
             <Button
               size="lg"
               variant={isListening ? "default" : "outline"}
@@ -2941,21 +2928,40 @@ What can I help you explore today?`,
               )}
             </Button>
             
-            <Button
-              size="sm"
-              variant={speechEnabled ? "default" : "outline"}
-              onClick={toggleSpeech}
-              className={`h-7 px-2 ${
-                speechEnabled 
-                  ? 'bg-green-500 hover:bg-green-600 text-white' 
-                  : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
-              }`}
-              data-testid="button-voice-toggle"
-              title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
-            >
-              {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant={speechEnabled ? "default" : "outline"}
+                onClick={toggleSpeech}
+                className={`h-7 px-2 ${
+                  speechEnabled 
+                    ? 'bg-green-500 hover:bg-green-600 text-white' 
+                    : 'border-gray-600 text-gray-300 hover:border-green-500 hover:text-green-400'
+                }`}
+                data-testid="button-voice-toggle"
+                title={speechEnabled ? 'Voice responses enabled' : 'Voice responses disabled'}
+              >
+                {speechEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+              </Button>
 
+              {isSpeaking && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={stopSpeaking}
+                  className="border-red-600 bg-red-900/30 text-red-400 hover:bg-red-800/50 hover:border-red-500 h-7 px-2 animate-pulse"
+                  data-testid="button-voice-stop"
+                  title="Stop Rachel from speaking"
+                >
+                  <VolumeX className="w-3.5 h-3.5 mr-0.5" />
+                  <span className="font-semibold text-xs">STOP</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Row 2: Optional controls - Voice selector, Personality, Audio ON, Language, Location, Replay */}
+          <div className="flex items-center justify-start flex-wrap gap-1.5">
             {/* Voice Selector - Floating UI */}
             <Select
               value={voicePreference}
@@ -3080,20 +3086,6 @@ What can I help you explore today?`,
             >
               <MapPin className="w-3 h-3" />
             </Button>
-
-            {isSpeaking && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={stopSpeaking}
-                className="border-red-600 bg-red-900/30 text-red-400 hover:bg-red-800/50 hover:border-red-500 h-7 px-3 animate-pulse"
-                data-testid="button-voice-stop"
-                title="Stop Rachel from speaking"
-              >
-                <VolumeX className="w-3.5 h-3.5 mr-1" />
-                <span className="font-semibold text-xs">STOP</span>
-              </Button>
-            )}
 
             {isSpeaking && lastSpokenText && (
               <Button
