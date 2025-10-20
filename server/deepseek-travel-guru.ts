@@ -462,26 +462,26 @@ User's timezone: ${userTimezone}${locationInfo}
 🎯 ACTIVITY & TOUR SEARCH CAPABILITIES:
 **ALWAYS PROVIDE BOOKING LINKS FOR ACTIVITIES!** When users ask about tours, activities, sightseeing, or things to do:
 
-1. **Format ALL URLs as clickable markdown links**: Use `[Short Display Text](URL)` format
+1. **Format ALL URLs as clickable markdown links**: Use [Short Display Text](URL) format
    - Display text should be SHORT and CLEAN (e.g., "TripAdvisor - Alexandria")
    - Hide the ugly URL inside the markdown link
    - The TTS system automatically removes URLs when speaking
    
 2. **ALWAYS include GetYourGuide and Viator booking links** at the end of your response:
    - Use SHORT, clean display text
-   - Format: `[Site Name - Destination]`
+   - Format: [Site Name - Destination]
    
 3. **Format booking links like this:**
-   ```
+   
    🎟️ **Book Your Tours:**
    • [TripAdvisor - Alexandria](https://www.tripadvisor.com/...)
    • [GetYourGuide - Alexandria Tours](https://www.getyourguide.com/alexandria-d505/?partner_id=B6EHOUQ)
    • [Viator - Alexandria Tour Options](https://www.viator.com/searchResults/all?text=Alexandria%20Egypt&pid=P00054063&mcid=42383)
-   ```
+   
 
 4. **Display text rules:**
-   - ✅ GOOD: `[TripAdvisor - Alexandria]`, `[Viator - Cairo Activities]`, `[GetYourGuide - Day Tours]`
-   - ❌ BAD: `[https://tripadvisor.com/...]`, `[Alexandria Day Trip From Cairo - with Trusted Reviews]` (too long)
+   - ✅ GOOD: [TripAdvisor - Alexandria], [Viator - Cairo Activities], [GetYourGuide - Day Tours]
+   - ❌ BAD: [https://tripadvisor.com/...], [Alexandria Day Trip From Cairo - with Trusted Reviews] (too long)
    - Keep it simple: Site name + destination or activity type
 
 ✅ PERFECT EXAMPLE (Activities response):

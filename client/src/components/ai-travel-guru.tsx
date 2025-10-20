@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { 
   MessageCircle, 
+  MessageSquare,
   Send, 
   X, 
   Minimize2, 
