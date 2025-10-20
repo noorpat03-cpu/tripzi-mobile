@@ -282,6 +282,16 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
       requiresInteraction: isMobile,
       finalMicStatus: speechRecognitionWorks ? '✅ ENABLED' : '❌ DISABLED'
     });
+    
+    // CRITICAL DEBUG: Alert user if mic disabled
+    if (!speechRecognitionWorks && speechRecognitionSupported) {
+      console.error('⚠️ SPEECH RECOGNITION DISABLED - PWA detected on iOS. This is a browser limitation.');
+      console.error('   To use voice: Open in Safari browser (not as installed app)');
+    } else if (!speechRecognitionSupported) {
+      console.error('❌ SPEECH RECOGNITION NOT SUPPORTED in this browser');
+      console.error('   Supported browsers: Chrome, Edge, Safari');
+      console.error('   Current browser:', navigator.userAgent);
+    }
   }, []);
 
   // Initialize speech recognition and synthesis with mobile-aware logic
