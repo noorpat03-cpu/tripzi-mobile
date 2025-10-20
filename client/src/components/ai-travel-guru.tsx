@@ -382,13 +382,32 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
       recognitionRef.current!.onerror = (event: any) => {
         console.error('❌ Speech recognition error:', event.error);
         
-        setIsListening(false);
-        
-        // Show user-friendly error
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          console.error('Microphone permission denied');
+        // iOS FIX: Don't setIsListening(false) if mic is still held - let onend handle restart
+        // Fatal errors: permission denied, no audio capture, unsupported language
+        if (event.error === 'not-allowed' || 
+            event.error === 'service-not-allowed' || 
+            event.error === 'audio-capture' ||
+            event.error === 'language-not-supported') {
+          console.error('Fatal speech recognition error - stopping');
+          setIsListening(false);
+          isMicHeldRef.current = false;
+          
+          if (event.error === 'audio-capture') {
+            toast({
+              title: "🎤 No microphone detected",
+              description: "Please check your microphone connection and try again.",
+              variant: "destructive"
+            });
+          }
         } else if (event.error === 'no-speech') {
           console.log('No speech detected - mic ready for next try');
+          // Don't setIsListening(false) - let onend handle it
+        } else {
+          console.error('Non-fatal recognition error - will let onend handle restart');
+          // Don't setIsListening(false) if mic held - onend will auto-restart
+          if (!isMicHeldRef.current) {
+            setIsListening(false);
+          }
         }
       };
 
@@ -449,19 +468,59 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
           console.log('🔄 iOS AUTO-END detected - Restarting recognition (mic still held)');
           
           // Keep isListening true in UI
-          // Auto-restart to continue capturing while button is held
-          setTimeout(() => {
-            try {
-              console.log('🔄 Auto-restarting speech recognition...');
-              recognitionRef.current!.start();
-              console.log('✅ Recognition auto-restarted');
-            } catch (error) {
-              console.error('❌ Auto-restart failed:', error);
-              // If restart fails, treat as manual stop
-              setIsListening(false);
-              isMicHeldRef.current = false;
-            }
-          }, 100);
+          // Auto-restart with retry logic (iOS can be finicky with immediate restarts)
+          const attemptRestart = (attempt: number = 1) => {
+            const delay = attempt === 1 ? 200 : 300; // Backoff: 200ms first try, 300ms second
+            
+            setTimeout(() => {
+              if (!isMicHeldRef.current) {
+                // CRITICAL: User released mic during backoff - send the transcript!
+                console.log('🛑 Mic released during auto-restart backoff - sending transcript');
+                setIsListening(false);
+                manualStopRequestedRef.current = false;
+                
+                const transcript = transcriptBufferRef.current.trim();
+                if (transcript) {
+                  console.log('📤 Sending buffered transcript:', transcript);
+                  setTimeout(() => {
+                    sendMessage(transcript);
+                    setInput("");
+                    lastTranscriptRef.current = '';
+                    transcriptBufferRef.current = '';
+                    wasInterruptedRef.current = false;
+                  }, 100);
+                }
+                return;
+              }
+              
+              try {
+                console.log(`🔄 Auto-restart attempt ${attempt}/2...`);
+                recognitionRef.current!.start();
+                console.log('✅ Recognition auto-restarted successfully');
+              } catch (error) {
+                console.error(`❌ Auto-restart attempt ${attempt} failed:`, error);
+                
+                if (attempt < 2) {
+                  // Retry once more with longer backoff
+                  console.log('🔄 Retrying with longer backoff...');
+                  attemptRestart(2);
+                } else {
+                  // Both attempts failed - give up gracefully
+                  console.error('❌ Auto-restart failed after 2 attempts - giving up');
+                  setIsListening(false);
+                  isMicHeldRef.current = false;
+                  
+                  toast({
+                    title: "🎤 Microphone stopped",
+                    description: "Speech recognition stopped unexpectedly. Please try again.",
+                    variant: "destructive"
+                  });
+                }
+              }
+            }, delay);
+          };
+          
+          attemptRestart(1);
         } else {
           // Should not happen, but handle gracefully
           console.log('⚠️ Unexpected onend state - cleaning up');
@@ -2402,11 +2461,13 @@ What can I help you explore today?`,
             <Button
               size="lg"
               variant={isListening ? "default" : "outline"}
-              onMouseDown={(e) => {
+              onPointerDown={(e) => {
                 e.preventDefault();
+                // CRITICAL: Capture pointer on currentTarget (button) not target (could be child icon)
+                e.currentTarget.setPointerCapture(e.pointerId);
+                
                 if (!chatMutation.isPending) {
                   if (!mobileRestrictions.speechRecognition) {
-                    // Show toast notification instead of adding to chat (prevents screen jumping)
                     toast({
                       title: "🎤 Voice input not available",
                       description: "Voice input requires Chrome, Edge, or Safari browser. Firefox doesn't support speech recognition yet.",
@@ -2420,44 +2481,21 @@ What can I help you explore today?`,
                   startListening();
                 }
               }}
-              onMouseUp={(e) => {
+              onPointerUp={(e) => {
                 e.preventDefault();
                 if (isListening && mobileRestrictions.speechRecognition) {
                   stopListening();
                 }
               }}
-              onMouseLeave={(e) => {
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
-                }
-              }}
-              onTouchStart={(e) => {
+              onPointerCancel={(e) => {
                 e.preventDefault();
-                if (!chatMutation.isPending) {
-                  if (!mobileRestrictions.speechRecognition) {
-                    // Show toast notification instead of adding to chat (prevents screen jumping)
-                    toast({
-                      title: "🎤 Voice input not available",
-                      description: "Voice input requires Chrome, Edge, or Safari browser. Firefox doesn't support speech recognition yet.",
-                    });
-                    return;
-                  }
-                  // Stop Rachel if she's speaking - user wants to interrupt!
-                  if (isPlayingAudio || isSpeaking) {
-                    stopSpeaking();
-                  }
-                  startListening();
-                }
-              }}
-              onTouchEnd={(e) => {
-                e.preventDefault();
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
-                }
-              }}
-              onTouchCancel={(e) => {
-                if (isListening && mobileRestrictions.speechRecognition) {
-                  stopListening();
+                // CRITICAL: System cancel ≠ user release! Don't send message on cancel.
+                // Just stop recognition but keep isMicHeldRef true for auto-restart
+                console.log('⚠️ Pointer cancelled (system event) - stopping without sending');
+                if (recognitionRef.current && isListening) {
+                  recognitionRef.current.stop();
+                  // Don't call stopListening() - it would mark as manual stop and send message!
+                  // Let onend handle this as an auto-end and restart if still needed
                 }
               }}
               disabled={chatMutation.isPending}
