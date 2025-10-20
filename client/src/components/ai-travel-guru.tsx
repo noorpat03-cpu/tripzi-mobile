@@ -747,7 +747,8 @@ What can I help you explore today?`,
           location: userLocation,
           userProfile: isAuthenticated ? user : null,
           guestName: !isAuthenticated ? localStorage.getItem('aiCompanionGuestName') : null,
-          currentPage: window.location.pathname
+          currentPage: window.location.pathname,
+          detectedLanguage: activeResponseLanguage // Pass the active language to backend
         }
       });
     },
