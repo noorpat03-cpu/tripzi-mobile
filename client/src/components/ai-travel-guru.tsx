@@ -2505,7 +2505,7 @@ What can I help you explore today?`,
                   });
                 }}
               >
-                <SelectTrigger className="h-7 w-[110px] sm:w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
+                <SelectTrigger className="h-7 w-[95px] sm:w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -2525,7 +2525,7 @@ What can I help you explore today?`,
                 size="sm"
                 variant={audioUnlocked ? "default" : "default"}
                 onClick={unlockAudio}
-                className={`h-7 px-3 transition-all ${
+                className={`h-7 px-2 transition-all ${
                   audioUnlocked 
                     ? 'bg-green-600 hover:bg-green-700 text-white border-2 border-green-400' 
                     : 'bg-blue-500 hover:bg-blue-600 text-white animate-pulse'
@@ -2533,9 +2533,9 @@ What can I help you explore today?`,
                 data-testid="button-enable-audio"
                 title={audioUnlocked ? "Audio is ON" : "Tap to enable Rachel's voice"}
               >
-                <Volume2 className="w-3 h-3 mr-1" />
+                <Volume2 className="w-3 h-3 mr-0.5" />
                 <span className="text-xs font-semibold">
-                  {audioUnlocked ? 'Audio ON' : 'Enable Audio'}
+                  {audioUnlocked ? 'ON' : 'Audio'}
                 </span>
               </Button>
             )}
@@ -2846,8 +2846,8 @@ What can I help you explore today?`,
         )}
 
         {/* Voice & Location Controls - Always visible in embedded mode */}
-        <div className="px-3 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
-          <div className="flex items-center justify-center flex-wrap gap-2">
+        <div className="px-2 py-2 bg-slate-700 border-t border-slate-600 flex-shrink-0">
+          <div className="flex items-center justify-start flex-wrap gap-1.5 max-w-full overflow-x-visible">
             <Button
               size="lg"
               variant={isListening ? "default" : "outline"}
@@ -2983,7 +2983,7 @@ What can I help you explore today?`,
                 }
               }}
             >
-              <SelectTrigger className="h-7 w-[110px] sm:w-[140px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
+              <SelectTrigger className="h-7 w-[95px] sm:w-[140px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-voice-preference-floating">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -3015,7 +3015,7 @@ What can I help you explore today?`,
                   });
                 }}
               >
-                <SelectTrigger className="h-7 w-[110px] sm:w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
+                <SelectTrigger className="h-7 w-[95px] sm:w-[150px] bg-slate-700 border-slate-600 text-white text-xs" data-testid="select-rachel-personality">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -3035,7 +3035,7 @@ What can I help you explore today?`,
                 size="sm"
                 variant={audioUnlocked ? "default" : "default"}
                 onClick={unlockAudio}
-                className={`h-7 px-3 transition-all ${
+                className={`h-7 px-2 transition-all ${
                   audioUnlocked 
                     ? 'bg-green-600 hover:bg-green-700 text-white border-2 border-green-400' 
                     : 'bg-blue-500 hover:bg-blue-600 text-white animate-pulse'
@@ -3043,9 +3043,9 @@ What can I help you explore today?`,
                 data-testid="button-enable-audio"
                 title={audioUnlocked ? "Audio is ON" : "Tap to enable Rachel's voice"}
               >
-                <Volume2 className="w-3 h-3 mr-1" />
+                <Volume2 className="w-3 h-3 mr-0.5" />
                 <span className="text-xs font-semibold">
-                  {audioUnlocked ? 'Audio ON' : 'Enable Audio'}
+                  {audioUnlocked ? 'ON' : 'Audio'}
                 </span>
               </Button>
             )}
