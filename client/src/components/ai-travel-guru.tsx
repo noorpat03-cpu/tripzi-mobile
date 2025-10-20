@@ -3113,7 +3113,7 @@ What can I help you explore today?`,
         </div>
 
         {/* Compact sticky input composer */}
-        <div className="bg-slate-800 border-t border-slate-600 p-2 flex-shrink-0 mb-2">
+        <div className="bg-slate-800 border-t border-slate-600 p-2 flex-shrink-0 pb-safe mb-safe" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
           <div className="flex space-x-2 items-center">
             <div className="flex-1">
               <Input
