@@ -185,6 +185,11 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const listeningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastTranscriptRef = useRef<string>('');
   const wasInterruptedRef = useRef<boolean>(false); // Track if Rachel was interrupted mid-speech
+  
+  // iOS Speech Recognition Fix: Track user intent vs auto-end events
+  const isMicHeldRef = useRef<boolean>(false); // True when user is actively holding mic button
+  const manualStopRequestedRef = useRef<boolean>(false); // True when user releases button
+  const transcriptBufferRef = useRef<string>(''); // Accumulate final transcripts across auto-restarts
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
@@ -333,20 +338,25 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
       recognitionRef.current!.onresult = (event: any) => {
         console.log('🎤 Speech recognition result:', event.results.length, 'results');
         
-        // Build complete transcript from all results (handles interim + final)
-        let fullTranscript = '';
+        // iOS FIX: Accumulate FINAL transcripts only into buffer (persists across auto-restarts)
+        // Show ALL transcripts (interim + final) in UI for real-time feedback
+        let displayTranscript = '';
         
         for (let i = 0; i < event.results.length; i++) {
           const result = event.results[i];
           const transcript = result[0].transcript;
           const confidence = result[0].confidence;
-          fullTranscript += transcript + ' ';
           
           if (result.isFinal) {
             console.log('✅ FINAL:', transcript, '(confidence:', confidence, ')');
+            // Accumulate final transcripts into buffer (survives iOS auto-restart)
+            transcriptBufferRef.current += transcript + ' ';
+            console.log('📦 Buffer updated:', transcriptBufferRef.current);
           } else {
             console.log('⏳ INTERIM:', transcript);
           }
+          
+          displayTranscript += transcript + ' ';
           
           // Log alternatives if available (for debugging misrecognition)
           if (result.length > 1) {
@@ -357,14 +367,15 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
           }
         }
         
-        const cleanTranscript = fullTranscript.trim();
-        console.log('📝 FULL TRANSCRIPT:', cleanTranscript);
-        console.log('📏 Length:', cleanTranscript.length, 'characters');
+        const cleanDisplayTranscript = displayTranscript.trim();
+        console.log('📝 DISPLAY TRANSCRIPT:', cleanDisplayTranscript);
+        console.log('📏 Length:', cleanDisplayTranscript.length, 'characters');
         
-        // Update the input field and save transcript
-        if (cleanTranscript) {
-          setInput(cleanTranscript);
-          lastTranscriptRef.current = cleanTranscript;
+        // Update UI with complete transcript (buffer + current interim)
+        const completeTranscript = (transcriptBufferRef.current + cleanDisplayTranscript).trim();
+        if (completeTranscript) {
+          setInput(completeTranscript);
+          lastTranscriptRef.current = completeTranscript;
         }
       };
 
@@ -382,50 +393,80 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
       };
 
       recognitionRef.current!.onend = () => {
-        console.log('🎤 Speech recognition ENDED (user released button)');
+        console.log('🎤 Speech recognition ENDED');
+        console.log('🎯 Manual stop requested:', manualStopRequestedRef.current);
+        console.log('🎯 Mic still held:', isMicHeldRef.current);
+        console.log('📦 Buffer content:', transcriptBufferRef.current);
         
-        setIsListening(false);
-        
-        // Send the collected transcript
-        const transcript = lastTranscriptRef.current.trim();
-        console.log('📤 Final transcript length:', transcript.length, 'chars');
-        console.log('📤 Sending transcript:', transcript);
-        console.log('💬 Was interrupted:', wasInterruptedRef.current);
-        
-        if (transcript) {
-          // User spoke - send their message
-          setTimeout(() => {
-            sendMessage(transcript);
-            setInput("");
-            lastTranscriptRef.current = '';
-            wasInterruptedRef.current = false; // Reset flag
-          }, 200);
-        } else {
-          // User didn't speak - released without saying anything
-          console.log('⚠️ No transcript to send (empty or no speech detected)');
+        // iOS FIX: Distinguish between user release vs iOS auto-end
+        if (manualStopRequestedRef.current) {
+          // USER RELEASED BUTTON - Send the message
+          console.log('✅ USER RELEASED BUTTON - Sending message');
+          setIsListening(false);
           
-          // If Rachel was interrupted, ask if they want her to continue
-          if (wasInterruptedRef.current) {
-            console.log('💬 Rachel was interrupted - asking if user wants to continue');
+          const transcript = transcriptBufferRef.current.trim();
+          console.log('📤 Final transcript length:', transcript.length, 'chars');
+          console.log('📤 Sending transcript:', transcript);
+          
+          if (transcript) {
+            // User spoke - send their message
+            setTimeout(() => {
+              sendMessage(transcript);
+              setInput("");
+              lastTranscriptRef.current = '';
+              transcriptBufferRef.current = '';
+              wasInterruptedRef.current = false;
+              manualStopRequestedRef.current = false;
+            }, 300);
+          } else {
+            // User didn't speak - released without saying anything
+            console.log('⚠️ No transcript to send (empty or no speech detected)');
             
-            // Create a natural follow-up message
-            const followUpMessage: Message = {
-              role: 'assistant',
-              content: "Did you want to ask me something? Or should I continue where I left off?",
-              timestamp: new Date()
-            };
-            
-            setMessages(prev => [...prev, followUpMessage]);
-            
-            // Speak the follow-up if voice is enabled
-            if (speechEnabled) {
-              setTimeout(() => {
-                speakMessageWithElevenLabs(followUpMessage.content, activeResponseLanguage);
-              }, 300);
+            // If Rachel was interrupted, ask if they want her to continue
+            if (wasInterruptedRef.current) {
+              console.log('💬 Rachel was interrupted - asking if user wants to continue');
+              
+              const followUpMessage: Message = {
+                role: 'assistant',
+                content: "Did you want to ask me something? Or should I continue where I left off?",
+                timestamp: new Date()
+              };
+              
+              setMessages(prev => [...prev, followUpMessage]);
+              
+              if (speechEnabled) {
+                setTimeout(() => {
+                  speakMessageWithElevenLabs(followUpMessage.content, activeResponseLanguage);
+                }, 300);
+              }
             }
             
-            wasInterruptedRef.current = false; // Reset flag
+            wasInterruptedRef.current = false;
+            manualStopRequestedRef.current = false;
           }
+        } else if (isMicHeldRef.current) {
+          // iOS AUTO-END while user still holding button - Restart recognition
+          console.log('🔄 iOS AUTO-END detected - Restarting recognition (mic still held)');
+          
+          // Keep isListening true in UI
+          // Auto-restart to continue capturing while button is held
+          setTimeout(() => {
+            try {
+              console.log('🔄 Auto-restarting speech recognition...');
+              recognitionRef.current!.start();
+              console.log('✅ Recognition auto-restarted');
+            } catch (error) {
+              console.error('❌ Auto-restart failed:', error);
+              // If restart fails, treat as manual stop
+              setIsListening(false);
+              isMicHeldRef.current = false;
+            }
+          }, 100);
+        } else {
+          // Should not happen, but handle gracefully
+          console.log('⚠️ Unexpected onend state - cleaning up');
+          setIsListening(false);
+          manualStopRequestedRef.current = false;
         }
       };
     }
@@ -1188,6 +1229,12 @@ What can I help you explore today?`,
     wasInterruptedRef.current = wasRachelSpeaking;
     console.log('💬 Rachel was speaking:', wasRachelSpeaking);
     
+    // iOS FIX: Set user intent flags
+    isMicHeldRef.current = true;
+    manualStopRequestedRef.current = false;
+    transcriptBufferRef.current = '';
+    console.log('🎯 User intent: MIC HELD, ready to capture speech');
+    
     // CRITICAL: Stop ALL audio playback before starting mic
     console.log('🛑 Stopping all audio before listening...');
     
@@ -1223,6 +1270,11 @@ What can I help you explore today?`,
 
   const stopListening = () => {
     console.log('🛑 Manual stop listening requested (user released button)');
+    
+    // iOS FIX: Signal manual stop to distinguish from iOS auto-end
+    isMicHeldRef.current = false;
+    manualStopRequestedRef.current = true;
+    console.log('🎯 User intent: MANUAL STOP - will send message on onend');
     
     if (recognitionRef.current && isListening) {
       recognitionRef.current.stop();
