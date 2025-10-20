@@ -184,6 +184,7 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const audioSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const listeningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastTranscriptRef = useRef<string>('');
+  const wasInterruptedRef = useRef<boolean>(false); // Track if Rachel was interrupted mid-speech
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
@@ -389,15 +390,42 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
         const transcript = lastTranscriptRef.current.trim();
         console.log('📤 Final transcript length:', transcript.length, 'chars');
         console.log('📤 Sending transcript:', transcript);
+        console.log('💬 Was interrupted:', wasInterruptedRef.current);
         
         if (transcript) {
+          // User spoke - send their message
           setTimeout(() => {
             sendMessage(transcript);
             setInput("");
             lastTranscriptRef.current = '';
+            wasInterruptedRef.current = false; // Reset flag
           }, 200);
         } else {
+          // User didn't speak - released without saying anything
           console.log('⚠️ No transcript to send (empty or no speech detected)');
+          
+          // If Rachel was interrupted, ask if they want her to continue
+          if (wasInterruptedRef.current) {
+            console.log('💬 Rachel was interrupted - asking if user wants to continue');
+            
+            // Create a natural follow-up message
+            const followUpMessage: Message = {
+              role: 'assistant',
+              content: "Did you want to ask me something? Or should I continue where I left off?",
+              timestamp: new Date()
+            };
+            
+            setMessages(prev => [...prev, followUpMessage]);
+            
+            // Speak the follow-up if voice is enabled
+            if (speechEnabled) {
+              setTimeout(() => {
+                speakMessageWithElevenLabs(followUpMessage.content, activeResponseLanguage);
+              }, 300);
+            }
+            
+            wasInterruptedRef.current = false; // Reset flag
+          }
         }
       };
     }
@@ -1153,6 +1181,11 @@ What can I help you explore today?`,
       console.log('⚠️ Already listening - ignoring');
       return;
     }
+    
+    // Track if Rachel was interrupted mid-speech for natural conversation flow
+    const wasRachelSpeaking = isPlayingAudio || isSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking);
+    wasInterruptedRef.current = wasRachelSpeaking;
+    console.log('💬 Rachel was speaking:', wasRachelSpeaking);
     
     // CRITICAL: Stop ALL audio playback before starting mic
     console.log('🛑 Stopping all audio before listening...');
