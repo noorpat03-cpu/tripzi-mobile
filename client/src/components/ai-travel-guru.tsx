@@ -985,20 +985,6 @@ What can I help you explore today?`,
       }
     }
 
-    // 🌍 EXPLICIT LANGUAGE SWITCHING ONLY - No automatic detection to avoid accent issues
-    // Only switch language when user explicitly requests it (e.g., "speak in Spanish")
-    const explicitLanguageRequest = detectExplicitLanguageRequest(messageText);
-    
-    if (explicitLanguageRequest) {
-      console.log(`🌍 Explicit language request detected: ${explicitLanguageRequest}`);
-      setActiveResponseLanguage(explicitLanguageRequest);
-      localStorage.setItem('aiCompanionLanguage', explicitLanguageRequest);
-    } else {
-      // Keep current language - no automatic switching
-      // This prevents Rachel from getting accents when you mention countries
-      console.log(`🌍 No explicit language request - keeping ${activeResponseLanguage}`);
-    }
-
     // 👤 GENDER DETECTION - Check if user's message reveals their gender
     if (!userGender) {
       const genderResult = detectGenderFromUserMessage(messageText);
