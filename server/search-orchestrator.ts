@@ -857,20 +857,23 @@ export class SearchOrchestrator {
       'car rental', 'rent a car', 'hire a car', 'rental car', 'vehicle rental'
     ];
     
-    // Event/Concert keywords
+    // Activity keywords - CHECK FIRST (tours, sightseeing, etc.)
+    const activityKeywords = [
+      'activity', 'activities', 'things to do', 'attractions', 'visit', 'see', 'explore', 
+      'tour', 'tours', 'sightseeing', 'excursion', 'day trip', 'guided tour', 'city tour',
+      'what to do', 'what can i do', 'what should i do', 'places to visit', 'must see'
+    ];
+    
+    // Event/Concert keywords - concerts, shows, live performances
     const eventKeywords = [
       'concert', 'show', 'performance', 'event', 'happening', 'festival',
-      'tour', 'live', 'playing', 'performing', 'coming to', 'schedule',
-      'when is', 'what time', 'tickets', 'venue', 'program', 'find', 'search for'
+      'live music', 'playing', 'performing', 'coming to', 'schedule',
+      'when is', 'what time', 'tickets', 'venue', 'program', 'concert tour', 'world tour'
     ];
     
-    // Restaurant/Activity keywords
+    // Restaurant/Food keywords
     const restaurantKeywords = [
       'restaurant', 'eat', 'food', 'dining', 'cafe', 'bar', 'brunch', 'lunch', 'dinner'
-    ];
-    
-    const activityKeywords = [
-      'activity', 'activities', 'things to do', 'attractions', 'visit', 'see', 'explore', 'tour'
     ];
 
     // Check for flight queries
@@ -888,6 +891,11 @@ export class SearchOrchestrator {
       return { needsSearch: true, category: 'cars' };
     }
 
+    // Check for activity queries FIRST (before events, since "tour" can mean both)
+    if (activityKeywords.some(keyword => lowerQuery.includes(keyword))) {
+      return { needsSearch: true, category: 'activities' };
+    }
+
     // Check for event/concert queries
     if (eventKeywords.some(keyword => lowerQuery.includes(keyword))) {
       return { needsSearch: true, category: 'events' };
@@ -896,11 +904,6 @@ export class SearchOrchestrator {
     // Check for restaurant queries
     if (restaurantKeywords.some(keyword => lowerQuery.includes(keyword))) {
       return { needsSearch: true, category: 'restaurants' };
-    }
-
-    // Check for activity queries
-    if (activityKeywords.some(keyword => lowerQuery.includes(keyword))) {
-      return { needsSearch: true, category: 'activities' };
     }
 
     return { needsSearch: false };
