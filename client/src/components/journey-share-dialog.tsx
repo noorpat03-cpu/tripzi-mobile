@@ -223,45 +223,179 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     if (!journeyData) return '';
     
     const journey = journeyData.journey;
-    const cities = citiesWithBookings;
     
-    let text = `${journey.name}\n\n`;
-    
-    // Add date range
-    if (cities.length > 0) {
-      const startDate = new Date(cities[0].startDate);
-      const endDate = new Date(cities[cities.length - 1].endDate);
-      text += `${format(startDate, 'EEE, MMM d')}\n`;
-      text += `${format(startDate, 'h:mm a')} - ${format(endDate, 'EEE, MMM d, yyyy')}\n\n`;
+    // Filter cities and bookings based on selection
+    let filteredCities = citiesWithBookings;
+    if (!selectAll) {
+      filteredCities = citiesWithBookings
+        .map(city => ({
+          ...city,
+          bookings: city.bookings.filter(b => selectedBookings.includes(b.id))
+        }))
+        .filter(city => city.bookings.length > 0); // Include city if ANY bookings are selected
     }
     
-    // Group bookings by date
-    cities.forEach((city) => {
-      const cityDate = format(new Date(city.startDate), 'EEEE, MMMM d, yyyy');
-      text += `${cityDate.toUpperCase()}\n`;
+    // Build header
+    let text = `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    text += `✈️  ${journey.name.toUpperCase()}\n`;
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+    
+    // Add date range
+    if (filteredCities.length > 0) {
+      const startDate = new Date(filteredCities[0].startDate);
+      const endDate = new Date(filteredCities[filteredCities.length - 1].endDate);
+      text += `📅 ${format(startDate, 'MMM d, yyyy')} - ${format(endDate, 'MMM d, yyyy')}\n`;
       
+      const cities = filteredCities.map(c => c.cityName).join(' → ');
+      text += `🌍 ${cities}\n\n`;
+    }
+    
+    // Collect all bookings chronologically
+    const allBookings: Array<{booking: Booking, cityName: string, date: Date}> = [];
+    
+    filteredCities.forEach((city) => {
       city.bookings.forEach((booking) => {
+        // Determine the primary date for each booking type
+        let bookingDate: Date;
         if (booking.type === 'flight') {
-          const depTime = booking.departureTime ? format(new Date(booking.departureTime), 'h:mm a') : '';
-          const arrTime = booking.arrivalTime ? format(new Date(booking.arrivalTime), 'h:mm a') : '';
-          text += `\n${depTime}\n${booking.title}\n`;
-          if (arrTime) text += `Arrive: ${format(new Date(booking.arrivalTime!), 'EEE, MMM d')} at ${arrTime}\n`;
+          bookingDate = booking.departureTime ? new Date(booking.departureTime) : new Date(city.startDate);
         } else if (booking.type === 'hotel') {
-          const checkIn = booking.checkInDate ? format(new Date(booking.checkInDate), 'h:mm a') : '';
-          text += `\n${booking.title}\n`;
-          if (checkIn) text += `Check in: ${checkIn}\n`;
+          bookingDate = booking.checkInDate ? new Date(booking.checkInDate) : new Date(city.startDate);
         } else if (booking.type === 'train') {
-          const depTime = booking.departureTime ? format(new Date(booking.departureTime), 'h:mm a') : '';
-          text += `\n${depTime}\n${booking.title}\n`;
+          bookingDate = booking.departureTime ? new Date(booking.departureTime) : new Date(city.startDate);
+        } else if (booking.type === 'car') {
+          bookingDate = booking.pickupDate ? new Date(booking.pickupDate) : new Date(city.startDate);
+        } else if (booking.type === 'activity') {
+          bookingDate = booking.activityDate ? new Date(booking.activityDate) : new Date(city.startDate);
         } else {
-          text += `\n${booking.title}\n`;
+          bookingDate = new Date(city.startDate);
         }
+        
+        allBookings.push({ booking, cityName: city.cityName, date: bookingDate });
       });
-      
-      text += '\n';
     });
     
-    text += `\nCourtesy of Tripzi: ${window.location.origin}`;
+    // Sort all bookings chronologically
+    allBookings.sort((a, b) => a.date.getTime() - b.date.getTime());
+    
+    // Group bookings by type
+    const flights = allBookings.filter(b => b.booking.type === 'flight');
+    const hotels = allBookings.filter(b => b.booking.type === 'hotel');
+    const trains = allBookings.filter(b => b.booking.type === 'train');
+    const cars = allBookings.filter(b => b.booking.type === 'car');
+    const activities = allBookings.filter(b => b.booking.type === 'activity');
+    
+    // Format flights section
+    if (flights.length > 0) {
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      text += `✈️  FLIGHTS\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+      
+      flights.forEach(({ booking, date }) => {
+        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
+        text += `${dayOfWeek}\n`;
+        
+        if (booking.departureTime) {
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+        }
+        text += `${booking.title}\n`;
+        
+        if (booking.arrivalTime) {
+          const arrDate = new Date(booking.arrivalTime);
+          text += `Arrive: ${format(arrDate, 'EEE, MMM d')} at ${format(arrDate, 'h:mm a')}\n`;
+        }
+        text += `\n`;
+      });
+    }
+    
+    // Format hotels section
+    if (hotels.length > 0) {
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      text += `🏨  HOTELS\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+      
+      hotels.forEach(({ booking, date }) => {
+        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
+        text += `${dayOfWeek}\n`;
+        text += `${booking.title}\n`;
+        
+        if (booking.checkInDate) {
+          text += `Check-in: ${format(new Date(booking.checkInDate), 'h:mm a')}\n`;
+        }
+        if (booking.checkOutDate) {
+          const checkOut = new Date(booking.checkOutDate);
+          text += `Check-out: ${format(checkOut, 'EEE, MMM d')} at ${format(checkOut, 'h:mm a')}\n`;
+        }
+        text += `\n`;
+      });
+    }
+    
+    // Format trains section
+    if (trains.length > 0) {
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      text += `🚄  TRAINS\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+      
+      trains.forEach(({ booking, date }) => {
+        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
+        text += `${dayOfWeek}\n`;
+        
+        if (booking.departureTime) {
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+        }
+        text += `${booking.title}\n`;
+        
+        if (booking.arrivalTime) {
+          const arrDate = new Date(booking.arrivalTime);
+          text += `Arrive: ${format(arrDate, 'EEE, MMM d')} at ${format(arrDate, 'h:mm a')}\n`;
+        }
+        text += `\n`;
+      });
+    }
+    
+    // Format cars section
+    if (cars.length > 0) {
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      text += `🚗  CAR RENTALS\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+      
+      cars.forEach(({ booking, date }) => {
+        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
+        text += `${dayOfWeek}\n`;
+        text += `${booking.title}\n`;
+        
+        if (booking.pickupDate) {
+          text += `Pick-up: ${format(new Date(booking.pickupDate), 'h:mm a')}\n`;
+        }
+        if (booking.departureDate) {
+          const dropOff = new Date(booking.departureDate);
+          text += `Drop-off: ${format(dropOff, 'EEE, MMM d')} at ${format(dropOff, 'h:mm a')}\n`;
+        }
+        text += `\n`;
+      });
+    }
+    
+    // Format activities section
+    if (activities.length > 0) {
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      text += `🎯  ACTIVITIES\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+      
+      activities.forEach(({ booking, date }) => {
+        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
+        text += `${dayOfWeek}\n`;
+        text += `${booking.title}\n`;
+        
+        if (booking.activityDate) {
+          text += `Time: ${format(new Date(booking.activityDate), 'h:mm a')}\n`;
+        }
+        text += `\n`;
+      });
+    }
+    
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    text += `Shared from Tripzi\n`;
+    text += `${window.location.origin}\n`;
     
     return text;
   };
