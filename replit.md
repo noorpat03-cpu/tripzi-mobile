@@ -4,7 +4,7 @@
 
 Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support.
 
-**Latest Feature**: Native Mobile Sharing with TripIt-Style UX - Journey sharing now includes native Web Share API integration with "Send via Text/Email" option for iOS/Android, plus polished mobile journey summary view with responsive spacing, touch-optimized buttons, and improved typography (October 2025).
+**Latest Feature**: Polished Native Share Formatting - Professional TripIt-style text formatting with clear section headers (✈️ FLIGHTS, 🏨 HOTELS, etc.), chronological ordering by actual booking dates, selective sharing support (entire journey or specific bookings), visual separators, and complete date formatting. Works seamlessly with Web Share API for native iOS/Android sharing (October 2025).
 
 ## User Preferences
 
