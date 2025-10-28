@@ -388,16 +388,22 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                     if (!isExpanded) setIsExpanded(true);
                   }}
                   disabled={totalFlights === 0}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                  className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
                     totalFlights === 0 
                       ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
                       : showFlightsSummary 
-                        ? 'bg-indigo-500 text-white border-indigo-600 dark:bg-indigo-600 cursor-pointer' 
-                        : 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 cursor-pointer'
+                        ? 'bg-indigo-500 text-white border-indigo-600 dark:bg-indigo-600 cursor-pointer scale-105 shadow-lg' 
+                        : 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:scale-105 hover:shadow-md cursor-pointer'
                   }`}
                   data-testid="button-show-flights-summary"
                 >
-                  <Plane className={`h-4 w-4 ${totalFlights === 0 ? 'text-gray-400' : showFlightsSummary ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`} />
+                  <Plane className={`h-4 w-4 transition-all duration-300 ${
+                    totalFlights === 0 
+                      ? 'text-gray-400' 
+                      : showFlightsSummary 
+                        ? 'text-white animate-pulse' 
+                        : 'text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                  }`} />
                   <span className="text-sm font-medium">{totalFlights}</span>
                 </button>
 
@@ -408,16 +414,22 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                     if (!isExpanded) setIsExpanded(true);
                   }}
                   disabled={totalTrains === 0}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                  className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
                     totalTrains === 0 
                       ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
                       : showTrainsSummary 
-                        ? 'bg-purple-500 text-white border-purple-600 dark:bg-purple-600 cursor-pointer' 
-                        : 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 cursor-pointer'
+                        ? 'bg-purple-500 text-white border-purple-600 dark:bg-purple-600 cursor-pointer scale-105 shadow-lg' 
+                        : 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:scale-105 hover:shadow-md cursor-pointer'
                   }`}
                   data-testid="button-show-trains-summary"
                 >
-                  <TrainFront className={`h-4 w-4 ${totalTrains === 0 ? 'text-gray-400' : showTrainsSummary ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`} />
+                  <TrainFront className={`h-4 w-4 transition-all duration-300 ${
+                    totalTrains === 0 
+                      ? 'text-gray-400' 
+                      : showTrainsSummary 
+                        ? 'text-white animate-pulse' 
+                        : 'text-purple-600 dark:text-purple-400 group-hover:translate-x-1'
+                  }`} />
                   <span className="text-sm font-medium">{totalTrains}</span>
                 </button>
 
@@ -428,16 +440,22 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                     if (!isExpanded) setIsExpanded(true);
                   }}
                   disabled={totalHotels === 0}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                  className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
                     totalHotels === 0 
                       ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
                       : showHotelsSummary 
-                        ? 'bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-600 cursor-pointer' 
-                        : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 cursor-pointer'
+                        ? 'bg-emerald-500 text-white border-emerald-600 dark:bg-emerald-600 cursor-pointer scale-105 shadow-lg' 
+                        : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 hover:scale-105 hover:shadow-md cursor-pointer'
                   }`}
                   data-testid="button-show-hotels-summary"
                 >
-                  <Hotel className={`h-4 w-4 ${totalHotels === 0 ? 'text-gray-400' : showHotelsSummary ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
+                  <Hotel className={`h-4 w-4 transition-all duration-300 ${
+                    totalHotels === 0 
+                      ? 'text-gray-400' 
+                      : showHotelsSummary 
+                        ? 'text-white animate-pulse' 
+                        : 'text-emerald-600 dark:text-emerald-400 group-hover:scale-110'
+                  }`} />
                   <span className="text-sm font-medium">{totalHotels}</span>
                 </button>
 
@@ -448,16 +466,22 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                     if (!isExpanded) setIsExpanded(true);
                   }}
                   disabled={totalCars === 0}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                  className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
                     totalCars === 0 
                       ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
                       : showCarsSummary 
-                        ? 'bg-purple-500 text-white border-purple-600 dark:bg-purple-600 cursor-pointer' 
-                        : 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 cursor-pointer'
+                        ? 'bg-purple-500 text-white border-purple-600 dark:bg-purple-600 cursor-pointer scale-105 shadow-lg' 
+                        : 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:scale-105 hover:shadow-md cursor-pointer'
                   }`}
                   data-testid="button-show-cars-summary"
                 >
-                  <Car className={`h-4 w-4 ${totalCars === 0 ? 'text-gray-400' : showCarsSummary ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`} />
+                  <Car className={`h-4 w-4 transition-all duration-300 ${
+                    totalCars === 0 
+                      ? 'text-gray-400' 
+                      : showCarsSummary 
+                        ? 'text-white animate-pulse' 
+                        : 'text-purple-600 dark:text-purple-400 group-hover:translate-x-0.5'
+                  }`} />
                   <span className="text-sm font-medium">{totalCars}</span>
                 </button>
 
@@ -468,16 +492,22 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                     if (!isExpanded) setIsExpanded(true);
                   }}
                   disabled={totalActivities === 0}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${
+                  className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
                     totalActivities === 0 
                       ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800 cursor-not-allowed opacity-60'
                       : showActivitiesSummary 
-                        ? 'bg-orange-500 text-white border-orange-600 dark:bg-orange-600 cursor-pointer' 
-                        : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 cursor-pointer'
+                        ? 'bg-orange-500 text-white border-orange-600 dark:bg-orange-600 cursor-pointer scale-105 shadow-lg' 
+                        : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:scale-105 hover:shadow-md cursor-pointer'
                   }`}
                   data-testid="button-show-activities-summary"
                 >
-                  <Camera className={`h-4 w-4 ${totalActivities === 0 ? 'text-gray-400' : showActivitiesSummary ? 'text-white' : 'text-orange-600 dark:text-orange-400'}`} />
+                  <Camera className={`h-4 w-4 transition-all duration-300 ${
+                    totalActivities === 0 
+                      ? 'text-gray-400' 
+                      : showActivitiesSummary 
+                        ? 'text-white animate-pulse' 
+                        : 'text-orange-600 dark:text-orange-400 group-hover:rotate-12 group-hover:scale-110'
+                  }`} />
                   <span className="text-sm font-medium">{totalActivities}</span>
                 </button>
               </div>
