@@ -315,10 +315,10 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   return (
     <div className="space-y-4 max-w-full">
       {/* Parent Journey Card - Prominent with Hero Image */}
-      <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-2xl max-w-full">
+      <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-lg sm:shadow-2xl max-w-full">
         {/* Hero Image with Overlay */}
         {journey.heroImageUrl ? (
-          <div className="relative h-48 overflow-hidden">
+          <div className="relative h-44 sm:h-48 md:h-56 overflow-hidden">
             <img 
               src={journey.heroImageUrl} 
               alt={journey.name}
@@ -328,12 +328,12 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
             
             {/* Journey Title on Image */}
-            <div className="absolute bottom-0 left-0 right-0 p-6">
-              <h2 className="text-3xl font-bold text-white mb-2">
+            <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1 sm:mb-2">
                 {journey.name}
               </h2>
               {journey.description && (
-                <p className="text-sky-100 text-sm">{journey.description}</p>
+                <p className="text-sky-100 text-xs sm:text-sm line-clamp-2">{journey.description}</p>
               )}
             </div>
           </div>
@@ -341,20 +341,20 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
           <div className="h-3 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600" />
         )}
         
-        <CardHeader className="pb-4">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
+        <CardHeader className="pb-3 sm:pb-4 px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+            <div className="flex-1 min-w-0">
               {!journey.heroImageUrl && (
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-900">
-                    <MapPin className="h-6 w-6 text-sky-600 dark:text-sky-400" />
+                    <MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-sky-600 dark:text-sky-400" />
                   </div>
-                  <div>
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
                       {journey.name}
                     </h2>
                     {journey.description && (
-                      <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                      <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
                         {journey.description}
                       </p>
                     )}
@@ -364,7 +364,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               
               {/* Journey Dates */}
               <div className="flex items-center gap-2 mb-3 text-sm text-gray-700 dark:text-gray-200">
-                <Calendar className="h-4 w-4" />
+                <Calendar className="h-4 w-4 flex-shrink-0" />
                 <span className="font-medium">
                   {journey.startDate && journey.endDate ? (
                     `${format(parseISO(journey.startDate), 'MMM d')} - ${format(parseISO(journey.endDate), 'MMM d, yyyy')}`
@@ -375,7 +375,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               </div>
               
               {/* Journey Stats - Clickable Buttons */}
-              <div className="flex gap-2 flex-wrap">
+              <div className="flex gap-1.5 sm:gap-2 flex-wrap">
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800">
                   <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <span className="text-sm font-medium">{cities.length} cities</span>
@@ -483,16 +483,16 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               </div>
               
               {/* Cities Visited - Clickable Journey Route */}
-              <div className="mt-4 max-w-full overflow-x-auto">
+              <div className="mt-3 sm:mt-4 max-w-full overflow-x-auto">
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase tracking-wide">Journey Route:</p>
-                <div className="flex flex-wrap gap-2 max-w-full">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 max-w-full">
                   {cities.map((city, idx) => {
                     const isSelected = selectedCityNames.includes(city);
                     return (
                       <div key={idx} className="flex items-center gap-1 flex-shrink-0">
                         <Badge 
                           variant={isSelected ? "default" : "secondary"}
-                          className={`text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          className={`text-xs font-medium whitespace-nowrap cursor-pointer transition-colors px-2.5 py-1 sm:px-3 ${
                             isSelected 
                               ? 'bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-600 dark:hover:bg-sky-700' 
                               : 'hover:bg-sky-100 dark:hover:bg-sky-900/40'
@@ -503,7 +503,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                           {city}
                         </Badge>
                         {idx < cities.length - 1 && (
-                          <span className="text-gray-400 flex-shrink-0">→</span>
+                          <span className="text-gray-400 flex-shrink-0 text-sm">→</span>
                         )}
                       </div>
                     );
@@ -512,7 +512,8 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               </div>
             </div>
             
-            <div className="ml-4 flex gap-2">
+            {/* Action Buttons - Mobile Optimized */}
+            <div className="flex gap-1.5 sm:gap-2 sm:ml-4 w-full sm:w-auto">
               <JourneyShareDialog 
                 journeyId={journey.id} 
                 journeyName={journey.name}
@@ -521,25 +522,25 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowDeleteDialog(true)}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 min-w-[44px]"
                 data-testid="button-delete-journey"
               >
-                <Trash2 className="h-5 w-5" />
+                <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial min-h-[44px]"
                 data-testid="button-toggle-journey"
               >
-                <span className="text-sm text-gray-600 dark:text-gray-300 font-medium">
-                  {isExpanded ? 'Hide Details' : 'View Details'}
+                <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 font-medium">
+                  {isExpanded ? 'Hide' : 'View'}<span className="hidden sm:inline"> Details</span>
                 </span>
                 {isExpanded ? (
-                  <ChevronUp className="h-5 w-5" />
+                  <ChevronUp className="h-4 w-4 sm:h-5 sm:w-5" />
                 ) : (
-                  <ChevronDown className="h-5 w-5" />
+                  <ChevronDown className="h-4 w-4 sm:h-5 sm:w-5" />
                 )}
               </Button>
             </div>
