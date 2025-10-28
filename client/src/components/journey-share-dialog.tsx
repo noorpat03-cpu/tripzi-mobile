@@ -8,10 +8,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Share2, Copy, Check, Users, UserPlus, Eye, Mail, Link as LinkIcon, MapPin, Plane, Hotel, Car, TrainFront, Camera, X, ChevronDown, ChevronRight } from "lucide-react";
+import { Share2, Copy, Check, Users, UserPlus, Eye, Mail, Link as LinkIcon, MapPin, Plane, Hotel, Car, TrainFront, Camera, X, ChevronDown, ChevronRight, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { format } from "date-fns";
 
 interface JourneyShareDialogProps {
   journeyId: number;
@@ -215,6 +216,90 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
 
   const removeEmail = (email: string) => {
     setEmails(emails.filter(e => e !== email));
+  };
+
+  // Format journey data for native sharing (TripIt-style)
+  const formatJourneyForSharing = () => {
+    if (!journeyData) return '';
+    
+    const journey = journeyData.journey;
+    const cities = citiesWithBookings;
+    
+    let text = `${journey.name}\n\n`;
+    
+    // Add date range
+    if (cities.length > 0) {
+      const startDate = new Date(cities[0].startDate);
+      const endDate = new Date(cities[cities.length - 1].endDate);
+      text += `${format(startDate, 'EEE, MMM d')}\n`;
+      text += `${format(startDate, 'h:mm a')} - ${format(endDate, 'EEE, MMM d, yyyy')}\n\n`;
+    }
+    
+    // Group bookings by date
+    cities.forEach((city) => {
+      const cityDate = format(new Date(city.startDate), 'EEEE, MMMM d, yyyy');
+      text += `${cityDate.toUpperCase()}\n`;
+      
+      city.bookings.forEach((booking) => {
+        if (booking.type === 'flight') {
+          const depTime = booking.departureTime ? format(new Date(booking.departureTime), 'h:mm a') : '';
+          const arrTime = booking.arrivalTime ? format(new Date(booking.arrivalTime), 'h:mm a') : '';
+          text += `\n${depTime}\n${booking.title}\n`;
+          if (arrTime) text += `Arrive: ${format(new Date(booking.arrivalTime!), 'EEE, MMM d')} at ${arrTime}\n`;
+        } else if (booking.type === 'hotel') {
+          const checkIn = booking.checkInDate ? format(new Date(booking.checkInDate), 'h:mm a') : '';
+          text += `\n${booking.title}\n`;
+          if (checkIn) text += `Check in: ${checkIn}\n`;
+        } else if (booking.type === 'train') {
+          const depTime = booking.departureTime ? format(new Date(booking.departureTime), 'h:mm a') : '';
+          text += `\n${depTime}\n${booking.title}\n`;
+        } else {
+          text += `\n${booking.title}\n`;
+        }
+      });
+      
+      text += '\n';
+    });
+    
+    text += `\nCourtesy of Tripzi: ${window.location.origin}`;
+    
+    return text;
+  };
+
+  // Native share using Web Share API (TripIt-style)
+  const handleNativeShare = async () => {
+    if (!navigator.share) {
+      toast({
+        title: "Share not supported",
+        description: "Your browser doesn't support native sharing. Use the link option instead.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const shareText = formatJourneyForSharing();
+      
+      await navigator.share({
+        title: journeyName,
+        text: shareText,
+      });
+      
+      toast({
+        title: "Shared successfully!",
+        description: "Your trip has been shared",
+      });
+    } catch (error: any) {
+      // User cancelled or error occurred
+      if (error.name !== 'AbortError') {
+        console.error('Native share error:', error);
+        toast({
+          title: "Share failed",
+          description: "Please try again",
+          variant: "destructive",
+        });
+      }
+    }
   };
 
   // Toggle city selection (selects/deselects city + all its bookings)
@@ -601,10 +686,37 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
               </div>
             </div>
 
+            {/* Native Share Button (TripIt-style - Simple & Easy) */}
+            {'share' in navigator && (
+              <>
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                      or
+                    </span>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleNativeShare}
+                  variant="default"
+                  className="w-full gap-2"
+                  data-testid="button-native-share"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  Send via Text/Email
+                </Button>
+              </>
+            )}
+
             <Button
               onClick={handleShare}
               disabled={!canShare || createShareMutation.isPending || sendEmailInvitationsMutation.isPending}
               className="w-full"
+              variant={'share' in navigator ? "outline" : "default"}
               data-testid="button-create-share"
             >
               {sendEmailInvitationsMutation.isPending 
