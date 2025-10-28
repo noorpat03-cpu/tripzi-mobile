@@ -30,7 +30,7 @@ Testing Notes:
     - Consistent navigation (TripziHeader, MobileNavigation).
     - Trip Detail View with city/date selection, Unsplash integration, AI/Manual choices, activity management, document uploads, email forwarding, collaboration.
     - Flight Cards: TripIt-style, timeline view, status badges, expandable details, map links, airline-branded gradients, animated plane icons.
-    - Journey Hierarchy System: Multi-level organization (Parent Card → Interactive Route → Summary Views → City Segment Cards → Booking Cards) with multi-select, chronological sorting, and selective sharing.
+    - Journey Hierarchy System: Multi-level organization (Parent Card → Interactive Route → Summary Views → City Segment Cards → Booking Cards) with multi-select, chronological sorting, selective sharing, and smooth animations for stat buttons (flights, hotels, trains, cars, activities) with icon-specific motion profiles.
     - Clean TripIt-Style Layout: Simplified two-section design ("Trips" and "Past Trips"), chronological sorting.
     - Intelligent Duplicate Detection for bookings.
     - Optimized Unsplash integration for images with rate limit protection.
