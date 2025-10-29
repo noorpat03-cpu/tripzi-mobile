@@ -302,35 +302,99 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         return `${hour.toString().padStart(2, '0')}:${minutes}`;
       };
       
-      // Airport timezone offset mapping (UTC hours)
+      // Comprehensive airport timezone offset mapping (UTC hours)
+      // Note: Standard time offsets (not accounting for DST)
       const airportTimezones: Record<string, number> = {
         // North America
         'SFO': -8, 'LAX': -8, 'SEA': -8, 'PDX': -8, 'LAS': -8, 'SAN': -8,
         'DEN': -7, 'PHX': -7,
         'ORD': -6, 'DFW': -6, 'IAH': -6, 'MSP': -6, 'ATL': -5, 'MIA': -5,
         'JFK': -5, 'EWR': -5, 'BOS': -5, 'PHL': -5, 'DCA': -5, 'IAD': -5,
-        // Europe
-        'LHR': 0, 'LGW': 0, 'LCY': 0, 'STN': 0,
+        'YYZ': -5, 'YUL': -5, 'YVR': -8,
+        // Europe  
+        'LHR': 0, 'LGW': 0, 'LCY': 0, 'STN': 0, 'MAN': 0, 'EDI': 0, 'GLA': 0, 'BHX': 0,
         'CDG': 1, 'ORY': 1, 'AMS': 1, 'BRU': 1, 'FRA': 1, 'MUC': 1,
-        'MAD': 1, 'BCN': 1, 'FCO': 1, 'MXP': 1, 'VCE': 1, 'ZRH': 1,
-        'VIE': 1, 'PRG': 1, 'WAW': 1, 'BUD': 1,
-        'IST': 3, 'ATH': 2, 'BUH': 2, 'HEL': 2, 'KIV': 2,
-        // Middle East & Africa
-        'DXB': 4, 'AUH': 4, 'DOH': 3, 'BAH': 3, 'KWI': 3,
-        'CAI': 2, 'TLV': 2, 'JNB': 2, 'CPT': 2, 'NBO': 3, 'ADD': 3,
+        'MAD': 1, 'BCN': 1, 'SVQ': 1, 'AGP': 1, 'PMI': 1,
+        'FCO': 1, 'MXP': 1, 'VCE': 1, 'NAP': 1,
+        'ZRH': 1, 'GVA': 1, 'VIE': 1, 'PRG': 1, 'WAW': 1, 'BUD': 1,
+        'LIS': 0, 'OPO': 0, 'FAO': 0,
+        'DUB': 0, 'ORK': 0,
+        'CPH': 1, 'OSL': 1, 'STO': 1, 'ARN': 1, 'HEL': 2,
+        'ATH': 2, 'BUH': 2, 'SOF': 2, 'IST': 3,
+        // North Africa
+        'CMN': 0, 'RAK': 0, 'ESU': 0, 'TNG': 0, // Morocco (UTC+0 winter, UTC+1 summer DST)
+        'CAI': 2, 'LXR': 2, 'ASW': 2, 'HRG': 2, 'SSH': 2, // Egypt (UTC+2)
+        'TUN': 1, 'ALG': 1, // Tunisia, Algeria
+        // Middle East
+        'DXB': 4, 'AUH': 4, 'SHJ': 4, // UAE
+        'DOH': 3, 'BAH': 3, 'KWI': 3, 'RUH': 3, 'JED': 3, // GCC
+        'TLV': 2, 'AMM': 2, 'BEY': 2, // Levant
+        // Sub-Saharan Africa
+        'JNB': 2, 'CPT': 2, 'DUR': 2, // South Africa
+        'NBO': 3, 'MBA': 3, // Kenya
+        'ADD': 3, 'DAR': 3, 'EBB': 3, // East Africa
+        'LOS': 1, 'ACC': 0, 'ABJ': 0, // West Africa
         // Asia
-        'BKK': 7, 'SIN': 8, 'KUL': 8, 'HKG': 8, 'PVG': 8, 'PEK': 8,
-        'ICN': 9, 'NRT': 9, 'HND': 9, 'DEL': 5.5, 'BOM': 5.5, 'BLR': 5.5,
-        // UK
-        'MAN': 0, 'EDI': 0, 'GLA': 0, 'BHX': 0,
-        // Spain
-        'SVQ': 1, 'AGP': 1, 'PMI': 1,
+        'BKK': 7, 'HKT': 7, 'CNX': 7, // Thailand
+        'SIN': 8, 'KUL': 8, 'PEN': 8, // Malaysia/Singapore
+        'HKG': 8, 'MFM': 8, // Hong Kong/Macau
+        'PVG': 8, 'PEK': 8, 'CAN': 8, 'SZX': 8, // China
+        'ICN': 9, 'GMP': 9, // South Korea
+        'NRT': 9, 'HND': 9, 'KIX': 9, 'NGO': 9, // Japan
+        'DEL': 5.5, 'BOM': 5.5, 'BLR': 5.5, 'MAA': 5.5, 'HYD': 5.5, // India
+        'KTM': 5.75, 'RGN': 6.5, 'DAC': 6, 'CMB': 5.5, // South Asia
+        'MNL': 8, 'CGK': 7, 'DPS': 8, 'HAN': 7, 'SGN': 7, // Southeast Asia
+        // Australia & Pacific
+        'SYD': 10, 'MEL': 10, 'BNE': 10, 'PER': 8,
+        'AKL': 12, 'CHC': 12,
+        // South America
+        'GRU': -3, 'GIG': -3, 'BSB': -3, // Brazil
+        'EZE': -3, 'AEP': -3, // Argentina
+        'SCL': -4, 'LIM': -5, 'BOG': -5, // Chile, Peru, Colombia
       };
       
-      // Get UTC offset for airport (returns 0 if unknown)
-      const getAirportOffset = (airportCode: string): number => {
+      // Get UTC offset for airport with intelligent fallback
+      const getAirportOffset = (airportCode: string): number | null => {
         const code = airportCode.trim().toUpperCase();
-        return airportTimezones[code] ?? 0;
+        const offset = airportTimezones[code];
+        
+        // If airport found in mapping, return it
+        if (offset !== undefined) {
+          return offset;
+        }
+        
+        // Return null for unmapped airports - don't guess!
+        // Better to skip duration calculation than show wrong duration
+        return null;
+      };
+      
+      // Sanity check for flight durations
+      const isReasonableDuration = (durationMinutes: number, depAirport: string, arrAirport: string): boolean => {
+        // Ultra short-haul (< 2h): Likely domestic or regional
+        // Short-haul (2-4h): Regional international
+        // Medium-haul (4-8h): Continental
+        // Long-haul (8-16h): Intercontinental
+        // Ultra long-haul (16-20h): Extreme routes (NYC-Singapore)
+        
+        // Reject clearly impossible durations
+        if (durationMinutes < 15) return false; // Too short
+        if (durationMinutes > 1200) return false; // > 20h is suspicious
+        
+        // If both airports are mapped and in same region, check if duration makes sense
+        const depOffset = airportTimezones[depAirport];
+        const arrOffset = airportTimezones[arrAirport];
+        
+        if (depOffset !== undefined && arrOffset !== undefined) {
+          const timezoneDiff = Math.abs(depOffset - arrOffset);
+          
+          // Same timezone or 1h apart = likely domestic/regional
+          if (timezoneDiff <= 1 && durationMinutes > 360) return false; // > 6h for regional is suspicious
+          
+          // 2-4h timezone diff = regional international
+          if (timezoneDiff <= 4 && durationMinutes > 480) return false; // > 8h is suspicious
+        }
+        
+        return true;
       };
       
       // Helper to extract date/time for each booking type
@@ -406,50 +470,54 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
               const depTime24 = convertTo24Hour(departureTime);
               const arrTime24 = convertTo24Hour(arrivalTime);
               
-              // Get timezone offsets for airports
+              // Get timezone offsets for airports (null if unmapped)
               const depOffset = getAirportOffset(departureAirport);
               const arrOffset = getAirportOffset(arrivalAirport);
               
-              // Parse date components
-              const [depYear, depMonth, depDay] = booking.startDate.split('-').map(Number);
-              const [depHour, depMin] = depTime24.split(':').map(Number);
-              
-              // Determine arrival date
-              let arrYear = depYear, arrMonth = depMonth, arrDay = depDay;
-              if (booking.endDate && booking.endDate !== booking.startDate) {
-                const [endYear, endMonth, endDay] = booking.endDate.split('-').map(Number);
-                // Only use endDate if it's not before startDate (catches bad data like wrong year)
-                const startTimestamp = Date.UTC(depYear, depMonth - 1, depDay);
-                const endTimestamp = Date.UTC(endYear, endMonth - 1, endDay);
-                if (endTimestamp >= startTimestamp) {
-                  arrYear = endYear;
-                  arrMonth = endMonth;
-                  arrDay = endDay;
+              // ONLY calculate duration if BOTH airports are mapped
+              // Better to skip than show wrong duration!
+              if (depOffset !== null && arrOffset !== null) {
+                // Parse date components
+                const [depYear, depMonth, depDay] = booking.startDate.split('-').map(Number);
+                const [depHour, depMin] = depTime24.split(':').map(Number);
+                
+                // Determine arrival date
+                let arrYear = depYear, arrMonth = depMonth, arrDay = depDay;
+                if (booking.endDate && booking.endDate !== booking.startDate) {
+                  const [endYear, endMonth, endDay] = booking.endDate.split('-').map(Number);
+                  // Only use endDate if it's not before startDate (catches bad data like wrong year)
+                  const startTimestamp = Date.UTC(depYear, depMonth - 1, depDay);
+                  const endTimestamp = Date.UTC(endYear, endMonth - 1, endDay);
+                  if (endTimestamp >= startTimestamp) {
+                    arrYear = endYear;
+                    arrMonth = endMonth;
+                    arrDay = endDay;
+                  }
                 }
-              }
-              
-              const [arrHour, arrMin] = arrTime24.split(':').map(Number);
-              
-              // Create UTC timestamps by treating local times as if they were UTC
-              // Then subtract the airport offset to get actual UTC
-              // Formula: UTC = local_time_as_utc - airport_offset
-              const depUtcMinutes = Date.UTC(depYear, depMonth - 1, depDay, depHour, depMin) / (1000 * 60) - (depOffset * 60);
-              let arrUtcMinutes = Date.UTC(arrYear, arrMonth - 1, arrDay, arrHour, arrMin) / (1000 * 60) - (arrOffset * 60);
-              
-              // If arrival is before departure in UTC, add 24 hours to arrival
-              // This handles overnight flights even when endDate is incorrectly set to same day
-              if (arrUtcMinutes <= depUtcMinutes) {
-                arrUtcMinutes += 1440; // Add 24 hours in minutes
-              }
-              
-              // Calculate duration in minutes
-              const durationMinutes = arrUtcMinutes - depUtcMinutes;
-              
-              // Sanity check: reasonable flight duration (15 min to 24 hours)
-              if (durationMinutes >= 15 && durationMinutes <= 1440) {
-                const hours = Math.floor(durationMinutes / 60);
-                const mins = Math.floor(durationMinutes % 60);
-                durationStr = mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+                
+                const [arrHour, arrMin] = arrTime24.split(':').map(Number);
+                
+                // Create UTC timestamps by treating local times as if they were UTC
+                // Then subtract the airport offset to get actual UTC
+                // Formula: UTC = local_time_as_utc - airport_offset
+                const depUtcMinutes = Date.UTC(depYear, depMonth - 1, depDay, depHour, depMin) / (1000 * 60) - (depOffset * 60);
+                let arrUtcMinutes = Date.UTC(arrYear, arrMonth - 1, arrDay, arrHour, arrMin) / (1000 * 60) - (arrOffset * 60);
+                
+                // If arrival is before departure in UTC, add 24 hours to arrival
+                // This handles overnight flights even when endDate is incorrectly set to same day
+                if (arrUtcMinutes <= depUtcMinutes) {
+                  arrUtcMinutes += 1440; // Add 24 hours in minutes
+                }
+                
+                // Calculate duration in minutes
+                const durationMinutes = arrUtcMinutes - depUtcMinutes;
+                
+                // AI-powered sanity check: verify duration makes sense for this route
+                if (isReasonableDuration(durationMinutes, departureAirport, arrivalAirport)) {
+                  const hours = Math.floor(durationMinutes / 60);
+                  const mins = Math.floor(durationMinutes % 60);
+                  durationStr = mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+                }
               }
             } catch (error) {
               // Duration calculation failed - skip silently
