@@ -324,47 +324,9 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           const departureTime = booking.startTime || details.departure?.time || '';
           const arrivalTime = details.arrival?.time || '';
           
-          // Calculate flight duration using correct dates
-          if (departureTime && arrivalTime && booking.startDate) {
-            try {
-              // Helper to convert 12-hour to 24-hour format
-              const convertTo24Hour = (time: string): string => {
-                const match = time.match(/(\d+):(\d+)\s*(am|pm)/i);
-                if (!match) return time;
-                let [, hours, minutes, period] = match;
-                let hour = parseInt(hours);
-                if (period.toLowerCase() === 'pm' && hour !== 12) hour += 12;
-                if (period.toLowerCase() === 'am' && hour === 12) hour = 0;
-                return `${hour.toString().padStart(2, '0')}:${minutes}`;
-              };
-              
-              const depTime24 = convertTo24Hour(departureTime);
-              const arrTime24 = convertTo24Hour(arrivalTime);
-              
-              // Use endDate for arrival (if available), otherwise use startDate
-              const arrivalDate = details.arrival?.date || booking.endDate || booking.startDate;
-              
-              // Parse times with correct dates
-              const depDateTime = new Date(`${booking.startDate}T${depTime24}`);
-              const arrDateTime = new Date(`${arrivalDate}T${arrTime24}`);
-              
-              const durationMinutes = differenceInMinutes(arrDateTime, depDateTime);
-              const hours = Math.floor(durationMinutes / 60);
-              const minutes = durationMinutes % 60;
-              const durationStr = minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
-              
-              text += `Depart: ${departureTime}\n`;
-              text += `Arrive: ${arrivalTime}\n`;
-              text += `Duration: ${durationStr}\n`;
-            } catch (error) {
-              // If parsing fails, just show the times
-              if (departureTime) text += `Depart: ${departureTime}\n`;
-              if (arrivalTime) text += `Arrive: ${arrivalTime}\n`;
-            }
-          } else {
-            if (departureTime) text += `Depart: ${departureTime}\n`;
-            if (arrivalTime) text += `Arrive: ${arrivalTime}\n`;
-          }
+          // Display flight times (duration calculation skipped due to timezone complexity)
+          if (departureTime) text += `Depart: ${departureTime}\n`;
+          if (arrivalTime) text += `Arrive: ${arrivalTime}\n`;
           text += `\n`;
         });
       }
