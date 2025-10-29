@@ -236,10 +236,9 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         .filter(city => city.bookings.length > 0); // Include city if ANY bookings are selected
     }
     
-    // Build header
+    // Build header (mobile-optimized)
     let text = '';
-    text += `✈️  ${journey.name.toUpperCase()}\n`;
-    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+    text += `✈️ ${journey.name.toUpperCase()}\n\n`;
     
     // Add date range
     if (filteredCities.length > 0) {
@@ -291,24 +290,23 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         }
         
         if (booking.type === 'flight') {
-          text += `✈️  FLIGHTS\n`;
+          text += `✈️ Flights\n\n`;
         } else if (booking.type === 'hotel') {
-          text += `🏨  HOTELS\n`;
+          text += `🏨 Hotels\n\n`;
         } else if (booking.type === 'train') {
-          text += `🚄  TRAINS\n`;
+          text += `🚄 Trains\n\n`;
         } else if (booking.type === 'car') {
-          text += `🚗  CAR RENTALS\n`;
+          text += `🚗 Car Rentals\n\n`;
         } else if (booking.type === 'activity') {
-          text += `🎯  ACTIVITIES\n`;
+          text += `🎯 Activities\n\n`;
         }
         
-        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         lastType = booking.type;
       }
       
-      // Format booking based on type
-      const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
-      text += `${dayOfWeek}\n`;
+      // Format booking based on type (compact date for mobile)
+      const dateLabel = format(date, 'EEE, MMM d, yyyy').toUpperCase();
+      text += `${dateLabel}\n`;
       
       if (booking.type === 'flight') {
         // Extract city information from flight details
@@ -387,8 +385,8 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       text += `\n`;
     });
     
-    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-    text += `Shared from Tripzi\n`;
+    // Footer (no separator lines for mobile)
+    text += `\nShared from Tripzi\n`;
     text += `${window.location.origin}\n`;
     
     return text;
