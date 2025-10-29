@@ -12,7 +12,7 @@ import { Share2, Copy, Check, Users, UserPlus, Eye, Mail, Link as LinkIcon, MapP
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { format, differenceInMinutes } from "date-fns";
+import { format, differenceInMinutes, parseISO, addDays } from "date-fns";
 
 interface JourneyShareDialogProps {
   journeyId: number;
@@ -291,20 +291,69 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       const cityEndDate = new Date(city.endDate);
       text += `${format(cityStartDate, 'EEE, MMM d')} - ${format(cityEndDate, 'EEE, MMM d, yyyy')}\n\n`;
       
-      // Get all flights for this city (both arriving and departing)
-      const cityFlights = city.bookings
-        .filter(b => b.type === 'flight')
-        .sort((a, b) => {
-          // Sort by start time
-          const aTime = a.startTime || a.startDate || '';
-          const bTime = b.startTime || b.startDate || '';
-          return aTime.localeCompare(bTime);
-        });
+      // Helper function to convert 12-hour time to 24-hour format
+      const convertTo24Hour = (timeStr: string): string => {
+        const match = timeStr.match(/(\d+):(\d+)\s*(am|pm)/i);
+        if (!match) return timeStr.length === 5 ? timeStr : '00:00';
+        let [, hours, minutes, period] = match;
+        let hour = parseInt(hours);
+        if (period.toLowerCase() === 'pm' && hour !== 12) hour += 12;
+        if (period.toLowerCase() === 'am' && hour === 12) hour = 0;
+        return `${hour.toString().padStart(2, '0')}:${minutes}`;
+      };
       
-      // Display all flights for this city
-      if (cityFlights.length > 0) {
-        cityFlights.forEach(booking => {
-          const details = booking.details || {};
+      // Helper to extract date/time for each booking type
+      const getBookingDateTime = (booking: Booking): string => {
+        const details = booking.details || {};
+        let date = '';
+        let time = '00:00';
+        
+        switch (booking.type) {
+          case 'flight':
+            date = booking.startDate || details.departure?.date || '';
+            time = booking.startTime || details.departure?.time || '00:00';
+            break;
+          case 'hotel':
+            date = booking.checkInDate || booking.startDate || '';
+            time = '00:00'; // Hotels typically don't have specific times
+            break;
+          case 'activity':
+            date = booking.activityDate || booking.startDate || '';
+            time = booking.startTime || '00:00';
+            break;
+          case 'car':
+            date = booking.pickupDate || booking.startDate || '';
+            time = booking.startTime || '00:00';
+            break;
+          case 'train':
+            date = booking.departureDate || booking.startDate || '';
+            time = booking.departureTime || booking.startTime || '00:00';
+            break;
+          default:
+            date = booking.startDate || '';
+            time = booking.startTime || '00:00';
+        }
+        
+        // Fallback to city start date if no booking date
+        if (!date) {
+          date = city.startDate;
+        }
+        
+        const time24 = convertTo24Hour(time);
+        return `${date}T${time24}`;
+      };
+      
+      // CHRONOLOGICAL SORTING: Sort ALL bookings by date/time for true timeline
+      const allBookings = [...city.bookings].sort((a, b) => {
+        return getBookingDateTime(a).localeCompare(getBookingDateTime(b));
+      });
+      
+      // Display all bookings in chronological order
+      allBookings.forEach(booking => {
+        const details = booking.details || {};
+        
+        // FLIGHT
+        if (booking.type === 'flight') {
           const departureAirport = details.departure?.airport || '';
           const arrivalAirport = details.arrival?.airport || '';
           const fromCity = getCityFromAirport(departureAirport);
@@ -316,98 +365,110 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
             ? `(${connections.length} stop${connections.length > 1 ? 's' : ''})` 
             : '(Direct)';
           
-          text += `✈️ Flight ${stopoverInfo}\n`;
-          text += `${fromCity} → ${toCity}\n`;
-          text += `${booking.title}\n`;
-          
-          // Get departure and arrival times
           const departureTime = booking.startTime || details.departure?.time || '';
           const arrivalTime = details.arrival?.time || '';
           
-          // Display flight times (duration calculation skipped due to timezone complexity)
-          if (departureTime) text += `Depart: ${departureTime}\n`;
-          if (arrivalTime) text += `Arrive: ${arrivalTime}\n`;
-          text += `\n`;
-        });
-      }
-      
-      // 2. IN-CITY BOOKINGS (hotels, activities, cars, trains)
-      const inCityBookings = city.bookings.filter(b => 
-        b.type === 'hotel' || b.type === 'activity' || b.type === 'car' || b.type === 'train'
-      );
-      
-      // Sort in-city bookings chronologically
-      inCityBookings.sort((a, b) => {
-        const aDate = a.checkInDate || a.activityDate || a.pickupDate || a.departureTime || city.startDate;
-        const bDate = b.checkInDate || b.activityDate || b.pickupDate || b.departureTime || city.startDate;
-        return new Date(aDate).getTime() - new Date(bDate).getTime();
-      });
-      
-      // Group by type for cleaner display
-      const hotels = inCityBookings.filter(b => b.type === 'hotel');
-      const activities = inCityBookings.filter(b => b.type === 'activity');
-      const cars = inCityBookings.filter(b => b.type === 'car');
-      const trains = inCityBookings.filter(b => b.type === 'train');
-      
-      if (hotels.length > 0) {
-        text += `🏨 Hotels\n`;
-        hotels.forEach(booking => {
-          text += `${booking.title}\n`;
-          if (booking.checkInDate) {
-            text += `Check-in: ${format(new Date(booking.checkInDate), 'MMM d, h:mm a')}\n`;
+          // Calculate duration (same logic as flight card)
+          let durationStr = '';
+          if (departureTime && arrivalTime && booking.startDate) {
+            try {
+              const depTime24 = convertTo24Hour(departureTime);
+              const arrTime24 = convertTo24Hour(arrivalTime);
+              
+              let depDateTime = parseISO(`${booking.startDate}T${depTime24}`);
+              let arrDateTime = booking.endDate 
+                ? parseISO(`${booking.endDate}T${arrTime24}`)
+                : parseISO(`${booking.startDate}T${arrTime24}`);
+              
+              // If arrival is before departure on same day, it's next day
+              if (arrDateTime <= depDateTime && !booking.endDate) {
+                arrDateTime = addDays(arrDateTime, 1);
+              }
+              
+              const minutes = differenceInMinutes(arrDateTime, depDateTime);
+              
+              if (minutes >= 0 && minutes < 2880) {
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                durationStr = mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+              }
+            } catch (error) {
+              // Duration calculation failed
+            }
           }
-          if (booking.checkOutDate) {
-            text += `Check-out: ${format(new Date(booking.checkOutDate), 'MMM d, h:mm a')}\n`;
-          }
-          text += `\n`;
-        });
-      }
-      
-      if (activities.length > 0) {
-        text += `🎯 Activities\n`;
-        activities.forEach(booking => {
-          text += `${booking.title}\n`;
-          if (booking.activityDate) {
-            text += `${format(new Date(booking.activityDate), 'EEE, MMM d, h:mm a')}\n`;
-          }
-          text += `\n`;
-        });
-      }
-      
-      if (cars.length > 0) {
-        text += `🚗 Car Rentals\n`;
-        cars.forEach(booking => {
-          text += `${booking.title}\n`;
-          if (booking.pickupDate) {
-            text += `Pick-up: ${format(new Date(booking.pickupDate), 'MMM d, h:mm a')}\n`;
-          }
-          if (booking.departureDate) {
-            text += `Drop-off: ${format(new Date(booking.departureDate), 'MMM d, h:mm a')}\n`;
-          }
-          text += `\n`;
-        });
-      }
-      
-      if (trains.length > 0) {
-        text += `🚄 Trains\n`;
-        trains.forEach(booking => {
-          const details = booking.details || {};
-          const fromStation = details.departureStation || details.fromStation || '';
-          const toStation = details.arrivalStation || details.toStation || '';
           
-          if (fromStation && toStation) {
-            text += `${fromStation} → ${toStation}\n`;
-          }
+          text += `✈️ Flight ${stopoverInfo}\n`;
+          text += `${fromCity} → ${toCity}\n`;
           text += `${booking.title}\n`;
-          if (booking.departureTime) {
-            text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+          if (booking.startDate) {
+            const flightDate = parseISO(booking.startDate);
+            text += `${format(flightDate, 'EEE, MMM d, yyyy')}\n`;
           }
-          if (booking.arrivalTime) {
-            text += `Arrive: ${format(new Date(booking.arrivalTime), 'MMM d, h:mm a')}\n`;
+          if (departureTime) text += `Depart: ${departureTime}`;
+          if (arrivalTime) text += ` → Arrive: ${arrivalTime}`;
+          if (durationStr) text += ` (${durationStr})`;
+          if (departureTime || arrivalTime) text += `\n`;
+          text += `\n`;
+        }
+        
+        // HOTEL
+        else if (booking.type === 'hotel') {
+          text += `🏨 Hotel\n`;
+          text += `${booking.title}\n`;
+          if (booking.startDate) {
+            const checkIn = parseISO(booking.startDate);
+            const checkOut = booking.endDate ? parseISO(booking.endDate) : null;
+            text += `${format(checkIn, 'EEE, MMM d')}`;
+            if (checkOut) text += ` - ${format(checkOut, 'MMM d, yyyy')}`;
+            text += `\n`;
           }
           text += `\n`;
-        });
-      }
+        }
+        
+        // ACTIVITY
+        else if (booking.type === 'activity') {
+          text += `🎭 Activity\n`;
+          text += `${booking.title}\n`;
+          if (booking.startDate) {
+            const actDate = parseISO(booking.startDate);
+            text += `${format(actDate, 'EEE, MMM d, yyyy')}`;
+            if (booking.startTime) text += ` at ${booking.startTime}`;
+            text += `\n`;
+          }
+          text += `\n`;
+        }
+        
+        // CAR RENTAL
+        else if (booking.type === 'car') {
+          text += `🚗 Car Rental\n`;
+          text += `${booking.title}\n`;
+          if (booking.startDate) {
+            const pickupDate = parseISO(booking.startDate);
+            const dropoffDate = booking.endDate ? parseISO(booking.endDate) : null;
+            text += `${format(pickupDate, 'EEE, MMM d')}`;
+            if (dropoffDate) text += ` - ${format(dropoffDate, 'MMM d, yyyy')}`;
+            text += `\n`;
+          }
+          text += `\n`;
+        }
+        
+        // TRAIN
+        else if (booking.type === 'train') {
+          const trainDep = details.departure?.time || booking.startTime || '';
+          const trainArr = details.arrival?.time || '';
+          
+          text += `🚂 Train\n`;
+          text += `${booking.title}\n`;
+          if (booking.startDate) {
+            const trainDate = parseISO(booking.startDate);
+            text += `${format(trainDate, 'EEE, MMM d, yyyy')}\n`;
+          }
+          if (trainDep) text += `Depart: ${trainDep}`;
+          if (trainArr) text += ` → Arrive: ${trainArr}`;
+          if (trainDep || trainArr) text += `\n`;
+          text += `\n`;
+        }
+      });
       
       // Add spacing between cities (except after last city)
       if (cityIndex < filteredCities.length - 1) {
