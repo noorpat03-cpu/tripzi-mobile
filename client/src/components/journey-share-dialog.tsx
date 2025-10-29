@@ -238,7 +238,6 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     
     // Build header
     let text = '';
-    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
     text += `✈️  ${journey.name.toUpperCase()}\n`;
     text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
     
@@ -290,8 +289,6 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           // Add spacing between sections
           text += `\n`;
         }
-        
-        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
         
         if (booking.type === 'flight') {
           text += `✈️  FLIGHTS\n`;
