@@ -250,12 +250,34 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       text += `🌍 ${cities}\n\n`;
     }
     
-    // Collect all flights for matching
-    const allFlights: Array<{booking: Booking, cityName: string}> = [];
+    // Airport to City mapping (for flight matching)
+    const airportToCityMap: { [key: string]: string } = {
+      'SFO': 'San Francisco', 'LAX': 'Los Angeles', 'JFK': 'New York', 'ORD': 'Chicago',
+      'ATL': 'Atlanta', 'DFW': 'Dallas', 'DEN': 'Denver', 'LAS': 'Las Vegas',
+      'IST': 'Istanbul', 'SAW': 'Istanbul', 'CAI': 'Cairo', 'LXR': 'Luxor',
+      'ASW': 'Aswan', 'CMN': 'Casablanca', 'TNG': 'Tangier', 'MAD': 'Madrid',
+      'SVQ': 'Sevilla', 'BCN': 'Barcelona', 'CDG': 'Paris', 'LHR': 'London',
+      'FCO': 'Rome', 'DXB': 'Dubai', 'DOH': 'Doha', 'BOM': 'Mumbai',
+      'DEL': 'Delhi', 'SIN': 'Singapore', 'HKG': 'Hong Kong', 'NRT': 'Tokyo',
+      'ICN': 'Seoul', 'PEK': 'Beijing', 'SYD': 'Sydney', 'MEL': 'Melbourne',
+    };
+    
+    const getCityFromAirport = (airportCode: string): string => {
+      return airportToCityMap[airportCode] || airportCode;
+    };
+    
+    // Collect all flights with processed data for matching
+    const allFlights: Array<{booking: Booking, cityName: string, arrivalCity: string, departureCity: string}> = [];
     filteredCities.forEach((city) => {
       city.bookings.forEach((booking) => {
         if (booking.type === 'flight') {
-          allFlights.push({ booking, cityName: city.cityName });
+          const details = booking.details || {};
+          const arrivalAirport = details.arrival?.airport || '';
+          const departureAirport = details.departure?.airport || '';
+          const arrivalCity = getCityFromAirport(arrivalAirport);
+          const departureCity = getCityFromAirport(departureAirport);
+          
+          allFlights.push({ booking, cityName: city.cityName, arrivalCity, departureCity });
         }
       });
     });
@@ -269,40 +291,27 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       text += `${format(cityStartDate, 'EEE, MMM d')} - ${format(cityEndDate, 'EEE, MMM d, yyyy')}\n\n`;
       
       // 1. ARRIVING FLIGHT (flight TO this city)
-      const arrivingFlight = allFlights.find(({ booking }) => {
-        const details = booking.details || {};
-        const toCity = details.arrival?.city || details.toCity || '';
-        const toAirport = details.arrival?.airport || details.toAirport || '';
-        // Match by city name or airport code
-        return toCity.toLowerCase().includes(city.cityName.toLowerCase()) || 
-               toAirport.toLowerCase().includes(city.cityName.toLowerCase());
+      const arrivingFlight = allFlights.find(({ arrivalCity }) => {
+        // Match by arrival city
+        return arrivalCity.toLowerCase() === city.cityName.toLowerCase() ||
+               arrivalCity.toLowerCase().includes(city.cityName.toLowerCase()) ||
+               city.cityName.toLowerCase().includes(arrivalCity.toLowerCase());
       });
       
       if (arrivingFlight) {
         const booking = arrivingFlight.booking;
-        const details = booking.details || {};
-        const fromCity = details.departure?.city || details.fromCity || '';
-        const toCity = details.arrival?.city || details.toCity || '';
-        const fromAirport = details.departure?.airport || details.fromAirport || '';
-        const toAirport = details.arrival?.airport || details.toAirport || '';
+        const fromCity = arrivingFlight.departureCity;
+        const toCity = arrivingFlight.arrivalCity;
         
         text += `✈️ Arriving Flight\n`;
-        if (fromCity && toCity) {
-          text += `${fromCity} → ${toCity}\n`;
-        } else if (fromAirport && toAirport) {
-          text += `${fromAirport} → ${toAirport}\n`;
-        }
+        text += `${fromCity} → ${toCity}\n`;
         text += `${booking.title}\n`;
         if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}`;
-          if (fromCity) text += ` from ${fromCity}`;
-          text += `\n`;
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')} from ${fromCity}\n`;
         }
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')}`;
-          if (toCity) text += ` in ${toCity}`;
-          text += `\n`;
+          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')} in ${toCity}\n`;
         }
         text += `\n`;
       }
@@ -386,44 +395,31 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       }
       
       // 3. DEPARTING FLIGHT (flight FROM this city)
-      const departingFlight = allFlights.find(({ booking }) => {
-        const details = booking.details || {};
-        const fromCity = details.departure?.city || details.fromCity || '';
-        const fromAirport = details.departure?.airport || details.fromAirport || '';
-        // Match by city name or airport code
+      const departingFlight = allFlights.find(({ booking, departureCity }) => {
+        // Match by departure city
         // Exclude the arriving flight we already showed
         const isNotArriving = booking.id !== arrivingFlight?.booking.id;
         return isNotArriving && (
-          fromCity.toLowerCase().includes(city.cityName.toLowerCase()) || 
-          fromAirport.toLowerCase().includes(city.cityName.toLowerCase())
+          departureCity.toLowerCase() === city.cityName.toLowerCase() ||
+          departureCity.toLowerCase().includes(city.cityName.toLowerCase()) ||
+          city.cityName.toLowerCase().includes(departureCity.toLowerCase())
         );
       });
       
       if (departingFlight) {
         const booking = departingFlight.booking;
-        const details = booking.details || {};
-        const fromCity = details.departure?.city || details.fromCity || '';
-        const toCity = details.arrival?.city || details.toCity || '';
-        const fromAirport = details.departure?.airport || details.fromAirport || '';
-        const toAirport = details.arrival?.airport || details.toAirport || '';
+        const fromCity = departingFlight.departureCity;
+        const toCity = departingFlight.arrivalCity;
         
         text += `✈️ Departing Flight\n`;
-        if (fromCity && toCity) {
-          text += `${fromCity} → ${toCity}\n`;
-        } else if (fromAirport && toAirport) {
-          text += `${fromAirport} → ${toAirport}\n`;
-        }
+        text += `${fromCity} → ${toCity}\n`;
         text += `${booking.title}\n`;
         if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}`;
-          if (fromCity) text += ` from ${fromCity}`;
-          text += `\n`;
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')} from ${fromCity}\n`;
         }
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')}`;
-          if (toCity) text += ` in ${toCity}`;
-          text += `\n`;
+          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')} in ${toCity}\n`;
         }
         text += `\n`;
       }
