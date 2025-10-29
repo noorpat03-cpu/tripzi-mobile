@@ -219,7 +219,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     setEmails(emails.filter(e => e !== email));
   };
 
-  // Format journey data for native sharing (TripIt-style)
+  // Format journey data for native sharing (City-based logical flow)
   const formatJourneyForSharing = () => {
     if (!journeyData) return '';
     
@@ -233,7 +233,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           ...city,
           bookings: city.bookings.filter(b => selectedBookings.includes(b.id))
         }))
-        .filter(city => city.bookings.length > 0); // Include city if ANY bookings are selected
+        .filter(city => city.bookings.length > 0);
     }
     
     // Build header (mobile-optimized)
@@ -250,81 +250,49 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       text += `🌍 ${cities}\n\n`;
     }
     
-    // Collect all bookings chronologically
-    const allBookings: Array<{booking: Booking, cityName: string, date: Date}> = [];
-    
+    // Collect all flights for matching
+    const allFlights: Array<{booking: Booking, cityName: string}> = [];
     filteredCities.forEach((city) => {
       city.bookings.forEach((booking) => {
-        // Determine the primary date for each booking type
-        let bookingDate: Date;
         if (booking.type === 'flight') {
-          bookingDate = booking.departureTime ? new Date(booking.departureTime) : new Date(city.startDate);
-        } else if (booking.type === 'hotel') {
-          bookingDate = booking.checkInDate ? new Date(booking.checkInDate) : new Date(city.startDate);
-        } else if (booking.type === 'train') {
-          bookingDate = booking.departureTime ? new Date(booking.departureTime) : new Date(city.startDate);
-        } else if (booking.type === 'car') {
-          bookingDate = booking.pickupDate ? new Date(booking.pickupDate) : new Date(city.startDate);
-        } else if (booking.type === 'activity') {
-          bookingDate = booking.activityDate ? new Date(booking.activityDate) : new Date(city.startDate);
-        } else {
-          bookingDate = new Date(city.startDate);
+          allFlights.push({ booking, cityName: city.cityName });
         }
-        
-        allBookings.push({ booking, cityName: city.cityName, date: bookingDate });
       });
     });
     
-    // Sort all bookings chronologically
-    allBookings.sort((a, b) => a.date.getTime() - b.date.getTime());
-    
-    // Format bookings in TRUE chronological order with section headers when type changes
-    let lastType = '';
-    
-    allBookings.forEach(({ booking, cityName, date }) => {
-      // Add section header when type changes
-      if (booking.type !== lastType) {
-        if (lastType !== '') {
-          // Add spacing between sections
-          text += `\n`;
-        }
-        
-        if (booking.type === 'flight') {
-          text += `✈️ Flights\n\n`;
-        } else if (booking.type === 'hotel') {
-          text += `🏨 Hotels\n\n`;
-        } else if (booking.type === 'train') {
-          text += `🚄 Trains\n\n`;
-        } else if (booking.type === 'car') {
-          text += `🚗 Car Rentals\n\n`;
-        } else if (booking.type === 'activity') {
-          text += `🎯 Activities\n\n`;
-        }
-        
-        lastType = booking.type;
-      }
+    // Format bookings organized BY CITY with logical flow
+    filteredCities.forEach((city, cityIndex) => {
+      // City header
+      text += `📍 ${city.cityName.toUpperCase()}\n`;
+      const cityStartDate = new Date(city.startDate);
+      const cityEndDate = new Date(city.endDate);
+      text += `${format(cityStartDate, 'EEE, MMM d')} - ${format(cityEndDate, 'EEE, MMM d, yyyy')}\n\n`;
       
-      // Format booking based on type (compact date for mobile)
-      const dateLabel = format(date, 'EEE, MMM d, yyyy').toUpperCase();
-      text += `${dateLabel}\n`;
+      // 1. ARRIVING FLIGHT (flight TO this city)
+      const arrivingFlight = allFlights.find(({ booking }) => {
+        const details = booking.details || {};
+        const toCity = details.arrival?.city || details.toCity || '';
+        const toAirport = details.arrival?.airport || details.toAirport || '';
+        // Match by city name or airport code
+        return toCity.toLowerCase().includes(city.cityName.toLowerCase()) || 
+               toAirport.toLowerCase().includes(city.cityName.toLowerCase());
+      });
       
-      if (booking.type === 'flight') {
-        // Extract city information from flight details
+      if (arrivingFlight) {
+        const booking = arrivingFlight.booking;
         const details = booking.details || {};
         const fromCity = details.departure?.city || details.fromCity || '';
         const toCity = details.arrival?.city || details.toCity || '';
         const fromAirport = details.departure?.airport || details.fromAirport || '';
         const toAirport = details.arrival?.airport || details.toAirport || '';
         
-        // Show route with cities
+        text += `✈️ Arriving Flight\n`;
         if (fromCity && toCity) {
           text += `${fromCity} → ${toCity}\n`;
         } else if (fromAirport && toAirport) {
           text += `${fromAirport} → ${toAirport}\n`;
         }
-        
         text += `${booking.title}\n`;
-        
         if (booking.departureTime) {
           text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}`;
           if (fromCity) text += ` from ${fromCity}`;
@@ -336,56 +304,137 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           if (toCity) text += ` in ${toCity}`;
           text += `\n`;
         }
-      } else if (booking.type === 'hotel') {
-        text += `${booking.title}\n`;
-        text += `📍 ${cityName}\n`;
-        if (booking.checkInDate) {
-          text += `Check-in: ${format(new Date(booking.checkInDate), 'MMM d, h:mm a')}\n`;
-        }
-        if (booking.checkOutDate) {
-          const checkOut = new Date(booking.checkOutDate);
-          text += `Check-out: ${format(checkOut, 'MMM d, h:mm a')}\n`;
-        }
-      } else if (booking.type === 'train') {
+        text += `\n`;
+      }
+      
+      // 2. IN-CITY BOOKINGS (hotels, activities, cars, trains)
+      const inCityBookings = city.bookings.filter(b => 
+        b.type === 'hotel' || b.type === 'activity' || b.type === 'car' || b.type === 'train'
+      );
+      
+      // Sort in-city bookings chronologically
+      inCityBookings.sort((a, b) => {
+        const aDate = a.checkInDate || a.activityDate || a.pickupDate || a.departureTime || city.startDate;
+        const bDate = b.checkInDate || b.activityDate || b.pickupDate || b.departureTime || city.startDate;
+        return new Date(aDate).getTime() - new Date(bDate).getTime();
+      });
+      
+      // Group by type for cleaner display
+      const hotels = inCityBookings.filter(b => b.type === 'hotel');
+      const activities = inCityBookings.filter(b => b.type === 'activity');
+      const cars = inCityBookings.filter(b => b.type === 'car');
+      const trains = inCityBookings.filter(b => b.type === 'train');
+      
+      if (hotels.length > 0) {
+        text += `🏨 Hotels\n`;
+        hotels.forEach(booking => {
+          text += `${booking.title}\n`;
+          if (booking.checkInDate) {
+            text += `Check-in: ${format(new Date(booking.checkInDate), 'MMM d, h:mm a')}\n`;
+          }
+          if (booking.checkOutDate) {
+            text += `Check-out: ${format(new Date(booking.checkOutDate), 'MMM d, h:mm a')}\n`;
+          }
+          text += `\n`;
+        });
+      }
+      
+      if (activities.length > 0) {
+        text += `🎯 Activities\n`;
+        activities.forEach(booking => {
+          text += `${booking.title}\n`;
+          if (booking.activityDate) {
+            text += `${format(new Date(booking.activityDate), 'EEE, MMM d, h:mm a')}\n`;
+          }
+          text += `\n`;
+        });
+      }
+      
+      if (cars.length > 0) {
+        text += `🚗 Car Rentals\n`;
+        cars.forEach(booking => {
+          text += `${booking.title}\n`;
+          if (booking.pickupDate) {
+            text += `Pick-up: ${format(new Date(booking.pickupDate), 'MMM d, h:mm a')}\n`;
+          }
+          if (booking.departureDate) {
+            text += `Drop-off: ${format(new Date(booking.departureDate), 'MMM d, h:mm a')}\n`;
+          }
+          text += `\n`;
+        });
+      }
+      
+      if (trains.length > 0) {
+        text += `🚄 Trains\n`;
+        trains.forEach(booking => {
+          const details = booking.details || {};
+          const fromStation = details.departureStation || details.fromStation || '';
+          const toStation = details.arrivalStation || details.toStation || '';
+          
+          if (fromStation && toStation) {
+            text += `${fromStation} → ${toStation}\n`;
+          }
+          text += `${booking.title}\n`;
+          if (booking.departureTime) {
+            text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+          }
+          if (booking.arrivalTime) {
+            text += `Arrive: ${format(new Date(booking.arrivalTime), 'MMM d, h:mm a')}\n`;
+          }
+          text += `\n`;
+        });
+      }
+      
+      // 3. DEPARTING FLIGHT (flight FROM this city)
+      const departingFlight = allFlights.find(({ booking }) => {
         const details = booking.details || {};
-        const fromStation = details.departureStation || details.fromStation || '';
-        const toStation = details.arrivalStation || details.toStation || '';
+        const fromCity = details.departure?.city || details.fromCity || '';
+        const fromAirport = details.departure?.airport || details.fromAirport || '';
+        // Match by city name or airport code
+        // Exclude the arriving flight we already showed
+        const isNotArriving = booking.id !== arrivingFlight?.booking.id;
+        return isNotArriving && (
+          fromCity.toLowerCase().includes(city.cityName.toLowerCase()) || 
+          fromAirport.toLowerCase().includes(city.cityName.toLowerCase())
+        );
+      });
+      
+      if (departingFlight) {
+        const booking = departingFlight.booking;
+        const details = booking.details || {};
+        const fromCity = details.departure?.city || details.fromCity || '';
+        const toCity = details.arrival?.city || details.toCity || '';
+        const fromAirport = details.departure?.airport || details.fromAirport || '';
+        const toAirport = details.arrival?.airport || details.toAirport || '';
         
-        if (fromStation && toStation) {
-          text += `${fromStation} → ${toStation}\n`;
+        text += `✈️ Departing Flight\n`;
+        if (fromCity && toCity) {
+          text += `${fromCity} → ${toCity}\n`;
+        } else if (fromAirport && toAirport) {
+          text += `${fromAirport} → ${toAirport}\n`;
         }
-        
         text += `${booking.title}\n`;
-        
         if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}`;
+          if (fromCity) text += ` from ${fromCity}`;
+          text += `\n`;
         }
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')}\n`;
+          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')}`;
+          if (toCity) text += ` in ${toCity}`;
+          text += `\n`;
         }
-      } else if (booking.type === 'car') {
-        text += `${booking.title}\n`;
-        text += `📍 ${cityName}\n`;
-        if (booking.pickupDate) {
-          text += `Pick-up: ${format(new Date(booking.pickupDate), 'MMM d, h:mm a')}\n`;
-        }
-        if (booking.departureDate) {
-          const dropOff = new Date(booking.departureDate);
-          text += `Drop-off: ${format(dropOff, 'MMM d, h:mm a')}\n`;
-        }
-      } else if (booking.type === 'activity') {
-        text += `${booking.title}\n`;
-        text += `📍 ${cityName}\n`;
-        if (booking.activityDate) {
-          text += `Time: ${format(new Date(booking.activityDate), 'h:mm a')}\n`;
-        }
+        text += `\n`;
       }
       
-      text += `\n`;
+      // Add spacing between cities (except after last city)
+      if (cityIndex < filteredCities.length - 1) {
+        text += `\n`;
+      }
     });
     
-    // Footer (no separator lines for mobile)
+    // Footer
     text += `\nShared from Tripzi\n`;
     text += `${window.location.origin}\n`;
     
