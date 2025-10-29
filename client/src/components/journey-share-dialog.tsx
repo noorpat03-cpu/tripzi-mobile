@@ -417,7 +417,15 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
               // Determine arrival date
               let arrYear = depYear, arrMonth = depMonth, arrDay = depDay;
               if (booking.endDate && booking.endDate !== booking.startDate) {
-                [arrYear, arrMonth, arrDay] = booking.endDate.split('-').map(Number);
+                const [endYear, endMonth, endDay] = booking.endDate.split('-').map(Number);
+                // Only use endDate if it's not before startDate (catches bad data like wrong year)
+                const startTimestamp = Date.UTC(depYear, depMonth - 1, depDay);
+                const endTimestamp = Date.UTC(endYear, endMonth - 1, endDay);
+                if (endTimestamp >= startTimestamp) {
+                  arrYear = endYear;
+                  arrMonth = endMonth;
+                  arrDay = endDay;
+                }
               }
               
               const [arrHour, arrMin] = arrTime24.split(':').map(Number);
@@ -429,7 +437,8 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
               let arrUtcMinutes = Date.UTC(arrYear, arrMonth - 1, arrDay, arrHour, arrMin) / (1000 * 60) - (arrOffset * 60);
               
               // If arrival is before departure in UTC, add 24 hours to arrival
-              if (arrUtcMinutes <= depUtcMinutes && !booking.endDate) {
+              // This handles overnight flights even when endDate is incorrectly set to same day
+              if (arrUtcMinutes <= depUtcMinutes) {
                 arrUtcMinutes += 1440; // Add 24 hours in minutes
               }
               
