@@ -310,7 +310,13 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           const fromCity = getCityFromAirport(departureAirport);
           const toCity = getCityFromAirport(arrivalAirport);
           
-          text += `✈️ Flight\n`;
+          // Check for connections/stopovers
+          const connections = details.connections || [];
+          const stopoverInfo = connections.length > 0 
+            ? `(${connections.length} stop${connections.length > 1 ? 's' : ''})` 
+            : '(Direct)';
+          
+          text += `✈️ Flight ${stopoverInfo}\n`;
           text += `${fromCity} → ${toCity}\n`;
           text += `${booking.title}\n`;
           
@@ -318,7 +324,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           const departureTime = booking.startTime || details.departure?.time || '';
           const arrivalTime = details.arrival?.time || '';
           
-          // Calculate flight duration for this specific flight
+          // Calculate flight duration using correct dates
           if (departureTime && arrivalTime && booking.startDate) {
             try {
               // Helper to convert 12-hour to 24-hour format
@@ -335,14 +341,12 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
               const depTime24 = convertTo24Hour(departureTime);
               const arrTime24 = convertTo24Hour(arrivalTime);
               
-              // Parse times with the booking date
-              const depDateTime = new Date(`${booking.startDate}T${depTime24}`);
-              let arrDateTime = new Date(`${booking.startDate}T${arrTime24}`);
+              // Use endDate for arrival (if available), otherwise use startDate
+              const arrivalDate = details.arrival?.date || booking.endDate || booking.startDate;
               
-              // If arrival time is earlier than departure, it's the next day
-              if (arrDateTime < depDateTime) {
-                arrDateTime = new Date(arrDateTime.getTime() + 24 * 60 * 60 * 1000);
-              }
+              // Parse times with correct dates
+              const depDateTime = new Date(`${booking.startDate}T${depTime24}`);
+              const arrDateTime = new Date(`${arrivalDate}T${arrTime24}`);
               
               const durationMinutes = differenceInMinutes(arrDateTime, depDateTime);
               const hours = Math.floor(durationMinutes / 60);
