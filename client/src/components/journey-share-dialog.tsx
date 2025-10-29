@@ -12,7 +12,7 @@ import { Share2, Copy, Check, Users, UserPlus, Eye, Mail, Link as LinkIcon, MapP
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { format } from "date-fns";
+import { format, differenceInMinutes } from "date-fns";
 
 interface JourneyShareDialogProps {
   journeyId: number;
@@ -303,15 +303,24 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         const fromCity = arrivingFlight.departureCity;
         const toCity = arrivingFlight.arrivalCity;
         
-        text += `✈️ Arriving Flight\n`;
+        text += `✈️ Flight\n`;
         text += `${fromCity} → ${toCity}\n`;
         text += `${booking.title}\n`;
-        if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')} from ${fromCity}\n`;
-        }
-        if (booking.arrivalTime) {
-          const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')} in ${toCity}\n`;
+        
+        // Calculate flight duration
+        if (booking.departureTime && booking.arrivalTime) {
+          const depTime = new Date(booking.departureTime);
+          const arrTime = new Date(booking.arrivalTime);
+          const durationMinutes = differenceInMinutes(arrTime, depTime);
+          const hours = Math.floor(durationMinutes / 60);
+          const minutes = durationMinutes % 60;
+          const durationStr = minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+          
+          text += `Depart: ${format(depTime, 'h:mm a')}\n`;
+          text += `Arrive: ${format(arrTime, 'h:mm a')}\n`;
+          text += `Duration: ${durationStr}\n`;
+        } else if (booking.departureTime) {
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
         }
         text += `\n`;
       }
@@ -392,36 +401,6 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           }
           text += `\n`;
         });
-      }
-      
-      // 3. DEPARTING FLIGHT (flight FROM this city)
-      const departingFlight = allFlights.find(({ booking, departureCity }) => {
-        // Match by departure city
-        // Exclude the arriving flight we already showed
-        const isNotArriving = booking.id !== arrivingFlight?.booking.id;
-        return isNotArriving && (
-          departureCity.toLowerCase() === city.cityName.toLowerCase() ||
-          departureCity.toLowerCase().includes(city.cityName.toLowerCase()) ||
-          city.cityName.toLowerCase().includes(departureCity.toLowerCase())
-        );
-      });
-      
-      if (departingFlight) {
-        const booking = departingFlight.booking;
-        const fromCity = departingFlight.departureCity;
-        const toCity = departingFlight.arrivalCity;
-        
-        text += `✈️ Departing Flight\n`;
-        text += `${fromCity} → ${toCity}\n`;
-        text += `${booking.title}\n`;
-        if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')} from ${fromCity}\n`;
-        }
-        if (booking.arrivalTime) {
-          const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')} in ${toCity}\n`;
-        }
-        text += `\n`;
       }
       
       // Add spacing between cities (except after last city)
