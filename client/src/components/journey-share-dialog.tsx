@@ -24,13 +24,14 @@ interface Booking {
   type: string;
   title: string;
   tripId: number | null;
-  departureTime?: string;
-  arrivalTime?: string;
+  startTime?: string;
+  endTime?: string;
   checkInDate?: string;
   checkOutDate?: string;
   departureDate?: string;
   pickupDate?: string;
   activityDate?: string;
+  startDate?: string;
   details?: Record<string, any>;
 }
 
@@ -302,25 +303,58 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         const booking = arrivingFlight.booking;
         const fromCity = arrivingFlight.departureCity;
         const toCity = arrivingFlight.arrivalCity;
+        const details = booking.details || {};
         
         text += `✈️ Flight\n`;
         text += `${fromCity} → ${toCity}\n`;
         text += `${booking.title}\n`;
         
+        // Get departure and arrival times
+        const departureTime = booking.startTime || details.departure?.time || '';
+        const arrivalTime = details.arrival?.time || '';
+        
         // Calculate flight duration
-        if (booking.departureTime && booking.arrivalTime) {
-          const depTime = new Date(booking.departureTime);
-          const arrTime = new Date(booking.arrivalTime);
-          const durationMinutes = differenceInMinutes(arrTime, depTime);
-          const hours = Math.floor(durationMinutes / 60);
-          const minutes = durationMinutes % 60;
-          const durationStr = minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
-          
-          text += `Depart: ${format(depTime, 'h:mm a')}\n`;
-          text += `Arrive: ${format(arrTime, 'h:mm a')}\n`;
-          text += `Duration: ${durationStr}\n`;
-        } else if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+        if (departureTime && arrivalTime && booking.startDate) {
+          try {
+            // Helper to convert 12-hour to 24-hour format
+            const convertTo24Hour = (time: string): string => {
+              const match = time.match(/(\d+):(\d+)\s*(am|pm)/i);
+              if (!match) return time;
+              let [, hours, minutes, period] = match;
+              let hour = parseInt(hours);
+              if (period.toLowerCase() === 'pm' && hour !== 12) hour += 12;
+              if (period.toLowerCase() === 'am' && hour === 12) hour = 0;
+              return `${hour.toString().padStart(2, '0')}:${minutes}`;
+            };
+            
+            const depTime24 = convertTo24Hour(departureTime);
+            const arrTime24 = convertTo24Hour(arrivalTime);
+            
+            // Parse times with the booking date
+            const depDateTime = new Date(`${booking.startDate}T${depTime24}`);
+            let arrDateTime = new Date(`${booking.startDate}T${arrTime24}`);
+            
+            // If arrival time is earlier than departure, it's the next day
+            if (arrDateTime < depDateTime) {
+              arrDateTime = new Date(arrDateTime.getTime() + 24 * 60 * 60 * 1000);
+            }
+            
+            const durationMinutes = differenceInMinutes(arrDateTime, depDateTime);
+            const hours = Math.floor(durationMinutes / 60);
+            const minutes = durationMinutes % 60;
+            const durationStr = minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+            
+            text += `Depart: ${departureTime}\n`;
+            text += `Arrive: ${arrivalTime}\n`;
+            text += `Duration: ${durationStr}\n`;
+          } catch (error) {
+            // If parsing fails, just show the times
+            if (departureTime) text += `Depart: ${departureTime}\n`;
+            if (arrivalTime) text += `Arrive: ${arrivalTime}\n`;
+          }
+        } else {
+          if (departureTime) text += `Depart: ${departureTime}\n`;
+          if (arrivalTime) text += `Arrive: ${arrivalTime}\n`;
         }
         text += `\n`;
       }
