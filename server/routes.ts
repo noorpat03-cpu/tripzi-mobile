@@ -548,6 +548,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Airport timezone lookup - Universal service for ANY airport worldwide
+  app.get("/api/airport/:iataCode/timezone", async (req, res) => {
+    try {
+      const iataCode = req.params.iataCode.toUpperCase();
+      
+      if (!iataCode || iataCode.length !== 3) {
+        return res.status(400).json({ error: "Invalid IATA code" });
+      }
+      
+      const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
+      const timezoneData = await getAirportTimezoneOffset(iataCode);
+      
+      if (!timezoneData) {
+        return res.status(404).json({ error: `No timezone data found for airport ${iataCode}` });
+      }
+      
+      res.json(timezoneData);
+    } catch (error) {
+      console.error('[TimezoneAPI] Error:', error);
+      res.status(500).json({ error: "Failed to fetch timezone data" });
+    }
+  });
+
   // POI Images for trip photo selection
   app.get("/api/cities/:cityId/poi-images", async (req, res) => {
     try {

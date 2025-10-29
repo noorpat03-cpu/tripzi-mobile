@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { format, differenceInMinutes, parseISO, addDays } from "date-fns";
+import { getStaticAirportOffset } from "@shared/airport-timezone-constants";
 
 interface JourneyShareDialogProps {
   journeyId: number;
@@ -302,70 +303,10 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         return `${hour.toString().padStart(2, '0')}:${minutes}`;
       };
       
-      // Comprehensive airport timezone offset mapping (UTC hours)
-      // Note: Standard time offsets (not accounting for DST)
-      const airportTimezones: Record<string, number> = {
-        // North America
-        'SFO': -8, 'LAX': -8, 'SEA': -8, 'PDX': -8, 'LAS': -8, 'SAN': -8,
-        'DEN': -7, 'PHX': -7,
-        'ORD': -6, 'DFW': -6, 'IAH': -6, 'MSP': -6, 'ATL': -5, 'MIA': -5,
-        'JFK': -5, 'EWR': -5, 'BOS': -5, 'PHL': -5, 'DCA': -5, 'IAD': -5,
-        'YYZ': -5, 'YUL': -5, 'YVR': -8,
-        // Europe  
-        'LHR': 0, 'LGW': 0, 'LCY': 0, 'STN': 0, 'MAN': 0, 'EDI': 0, 'GLA': 0, 'BHX': 0,
-        'CDG': 1, 'ORY': 1, 'AMS': 1, 'BRU': 1, 'FRA': 1, 'MUC': 1,
-        'MAD': 1, 'BCN': 1, 'SVQ': 1, 'AGP': 1, 'PMI': 1,
-        'FCO': 1, 'MXP': 1, 'VCE': 1, 'NAP': 1,
-        'ZRH': 1, 'GVA': 1, 'VIE': 1, 'PRG': 1, 'WAW': 1, 'BUD': 1,
-        'LIS': 0, 'OPO': 0, 'FAO': 0,
-        'DUB': 0, 'ORK': 0,
-        'CPH': 1, 'OSL': 1, 'STO': 1, 'ARN': 1, 'HEL': 2,
-        'ATH': 2, 'BUH': 2, 'SOF': 2, 'IST': 3,
-        // North Africa
-        'CMN': 0, 'RAK': 0, 'ESU': 0, 'TNG': 0, // Morocco (UTC+0 winter, UTC+1 summer DST)
-        'CAI': 2, 'LXR': 2, 'ASW': 2, 'HRG': 2, 'SSH': 2, // Egypt (UTC+2)
-        'TUN': 1, 'ALG': 1, // Tunisia, Algeria
-        // Middle East
-        'DXB': 4, 'AUH': 4, 'SHJ': 4, // UAE
-        'DOH': 3, 'BAH': 3, 'KWI': 3, 'RUH': 3, 'JED': 3, // GCC
-        'TLV': 2, 'AMM': 2, 'BEY': 2, // Levant
-        // Sub-Saharan Africa
-        'JNB': 2, 'CPT': 2, 'DUR': 2, // South Africa
-        'NBO': 3, 'MBA': 3, // Kenya
-        'ADD': 3, 'DAR': 3, 'EBB': 3, // East Africa
-        'LOS': 1, 'ACC': 0, 'ABJ': 0, // West Africa
-        // Asia
-        'BKK': 7, 'HKT': 7, 'CNX': 7, // Thailand
-        'SIN': 8, 'KUL': 8, 'PEN': 8, // Malaysia/Singapore
-        'HKG': 8, 'MFM': 8, // Hong Kong/Macau
-        'PVG': 8, 'PEK': 8, 'CAN': 8, 'SZX': 8, // China
-        'ICN': 9, 'GMP': 9, // South Korea
-        'NRT': 9, 'HND': 9, 'KIX': 9, 'NGO': 9, // Japan
-        'DEL': 5.5, 'BOM': 5.5, 'BLR': 5.5, 'MAA': 5.5, 'HYD': 5.5, // India
-        'KTM': 5.75, 'RGN': 6.5, 'DAC': 6, 'CMB': 5.5, // South Asia
-        'MNL': 8, 'CGK': 7, 'DPS': 8, 'HAN': 7, 'SGN': 7, // Southeast Asia
-        // Australia & Pacific
-        'SYD': 10, 'MEL': 10, 'BNE': 10, 'PER': 8,
-        'AKL': 12, 'CHC': 12,
-        // South America
-        'GRU': -3, 'GIG': -3, 'BSB': -3, // Brazil
-        'EZE': -3, 'AEP': -3, // Argentina
-        'SCL': -4, 'LIM': -5, 'BOG': -5, // Chile, Peru, Colombia
-      };
-      
-      // Get UTC offset for airport with intelligent fallback
+      // Use shared airport timezone constants (200+ airports worldwide)
+      // This ensures consistency with backend timezone service
       const getAirportOffset = (airportCode: string): number | null => {
-        const code = airportCode.trim().toUpperCase();
-        const offset = airportTimezones[code];
-        
-        // If airport found in mapping, return it
-        if (offset !== undefined) {
-          return offset;
-        }
-        
-        // Return null for unmapped airports - don't guess!
-        // Better to skip duration calculation than show wrong duration
-        return null;
+        return getStaticAirportOffset(airportCode);
       };
       
       // Sanity check for flight durations
