@@ -31,6 +31,7 @@ interface Booking {
   departureDate?: string;
   pickupDate?: string;
   activityDate?: string;
+  details?: Record<string, any>;
 }
 
 interface CityWithBookings {
@@ -236,9 +237,10 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     }
     
     // Build header
-    let text = `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    let text = '';
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
     text += `✈️  ${journey.name.toUpperCase()}\n`;
-    text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
     
     // Add date range
     if (filteredCities.length > 0) {
@@ -281,7 +283,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     // Format bookings in TRUE chronological order with section headers when type changes
     let lastType = '';
     
-    allBookings.forEach(({ booking, date }) => {
+    allBookings.forEach(({ booking, cityName, date }) => {
       // Add section header when type changes
       if (booking.type !== lastType) {
         if (lastType !== '') {
@@ -289,7 +291,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           text += `\n`;
         }
         
-        text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
         
         if (booking.type === 'flight') {
           text += `✈️  FLIGHTS\n`;
@@ -303,7 +305,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           text += `🎯  ACTIVITIES\n`;
         }
         
-        text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         lastType = booking.type;
       }
       
@@ -312,43 +314,74 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       text += `${dayOfWeek}\n`;
       
       if (booking.type === 'flight') {
-        if (booking.departureTime) {
-          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
+        // Extract city information from flight details
+        const details = booking.details || {};
+        const fromCity = details.departure?.city || details.fromCity || '';
+        const toCity = details.arrival?.city || details.toCity || '';
+        const fromAirport = details.departure?.airport || details.fromAirport || '';
+        const toAirport = details.arrival?.airport || details.toAirport || '';
+        
+        // Show route with cities
+        if (fromCity && toCity) {
+          text += `${fromCity} → ${toCity}\n`;
+        } else if (fromAirport && toAirport) {
+          text += `${fromAirport} → ${toAirport}\n`;
         }
+        
         text += `${booking.title}\n`;
+        
+        if (booking.departureTime) {
+          text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}`;
+          if (fromCity) text += ` from ${fromCity}`;
+          text += `\n`;
+        }
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'EEE, MMM d')} at ${format(arrDate, 'h:mm a')}\n`;
+          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')}`;
+          if (toCity) text += ` in ${toCity}`;
+          text += `\n`;
         }
       } else if (booking.type === 'hotel') {
         text += `${booking.title}\n`;
+        text += `📍 ${cityName}\n`;
         if (booking.checkInDate) {
-          text += `Check-in: ${format(new Date(booking.checkInDate), 'h:mm a')}\n`;
+          text += `Check-in: ${format(new Date(booking.checkInDate), 'MMM d, h:mm a')}\n`;
         }
         if (booking.checkOutDate) {
           const checkOut = new Date(booking.checkOutDate);
-          text += `Check-out: ${format(checkOut, 'EEE, MMM d')} at ${format(checkOut, 'h:mm a')}\n`;
+          text += `Check-out: ${format(checkOut, 'MMM d, h:mm a')}\n`;
         }
       } else if (booking.type === 'train') {
+        const details = booking.details || {};
+        const fromStation = details.departureStation || details.fromStation || '';
+        const toStation = details.arrivalStation || details.toStation || '';
+        
+        if (fromStation && toStation) {
+          text += `${fromStation} → ${toStation}\n`;
+        }
+        
+        text += `${booking.title}\n`;
+        
         if (booking.departureTime) {
           text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
         }
-        text += `${booking.title}\n`;
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
-          text += `Arrive: ${format(arrDate, 'EEE, MMM d')} at ${format(arrDate, 'h:mm a')}\n`;
+          text += `Arrive: ${format(arrDate, 'MMM d, h:mm a')}\n`;
         }
       } else if (booking.type === 'car') {
         text += `${booking.title}\n`;
+        text += `📍 ${cityName}\n`;
         if (booking.pickupDate) {
-          text += `Pick-up: ${format(new Date(booking.pickupDate), 'h:mm a')}\n`;
+          text += `Pick-up: ${format(new Date(booking.pickupDate), 'MMM d, h:mm a')}\n`;
         }
         if (booking.departureDate) {
           const dropOff = new Date(booking.departureDate);
-          text += `Drop-off: ${format(dropOff, 'EEE, MMM d')} at ${format(dropOff, 'h:mm a')}\n`;
+          text += `Drop-off: ${format(dropOff, 'MMM d, h:mm a')}\n`;
         }
       } else if (booking.type === 'activity') {
         text += `${booking.title}\n`;
+        text += `📍 ${cityName}\n`;
         if (booking.activityDate) {
           text += `Time: ${format(new Date(booking.activityDate), 'h:mm a')}\n`;
         }
@@ -357,7 +390,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       text += `\n`;
     });
     
-    text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
     text += `Shared from Tripzi\n`;
     text += `${window.location.origin}\n`;
     
