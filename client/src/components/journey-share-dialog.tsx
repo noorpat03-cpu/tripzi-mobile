@@ -366,7 +366,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
             : '(Direct)';
           
           const departureTime = booking.startTime || details.departure?.time || '';
-          const arrivalTime = details.arrival?.time || '';
+          const arrivalTime = details.arrival?.time || booking.endTime || '';
           
           // Calculate duration (same logic as flight card)
           let durationStr = '';
