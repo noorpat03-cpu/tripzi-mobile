@@ -278,47 +278,50 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
     // Sort all bookings chronologically
     allBookings.sort((a, b) => a.date.getTime() - b.date.getTime());
     
-    // Group bookings by type
-    const flights = allBookings.filter(b => b.booking.type === 'flight');
-    const hotels = allBookings.filter(b => b.booking.type === 'hotel');
-    const trains = allBookings.filter(b => b.booking.type === 'train');
-    const cars = allBookings.filter(b => b.booking.type === 'car');
-    const activities = allBookings.filter(b => b.booking.type === 'activity');
+    // Format bookings in TRUE chronological order with section headers when type changes
+    let lastType = '';
     
-    // Format flights section
-    if (flights.length > 0) {
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `✈️  FLIGHTS\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-      
-      flights.forEach(({ booking, date }) => {
-        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
-        text += `${dayOfWeek}\n`;
+    allBookings.forEach(({ booking, date }) => {
+      // Add section header when type changes
+      if (booking.type !== lastType) {
+        if (lastType !== '') {
+          // Add spacing between sections
+          text += `\n`;
+        }
         
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        
+        if (booking.type === 'flight') {
+          text += `✈️  FLIGHTS\n`;
+        } else if (booking.type === 'hotel') {
+          text += `🏨  HOTELS\n`;
+        } else if (booking.type === 'train') {
+          text += `🚄  TRAINS\n`;
+        } else if (booking.type === 'car') {
+          text += `🚗  CAR RENTALS\n`;
+        } else if (booking.type === 'activity') {
+          text += `🎯  ACTIVITIES\n`;
+        }
+        
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+        lastType = booking.type;
+      }
+      
+      // Format booking based on type
+      const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
+      text += `${dayOfWeek}\n`;
+      
+      if (booking.type === 'flight') {
         if (booking.departureTime) {
           text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
         }
         text += `${booking.title}\n`;
-        
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
           text += `Arrive: ${format(arrDate, 'EEE, MMM d')} at ${format(arrDate, 'h:mm a')}\n`;
         }
-        text += `\n`;
-      });
-    }
-    
-    // Format hotels section
-    if (hotels.length > 0) {
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `🏨  HOTELS\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-      
-      hotels.forEach(({ booking, date }) => {
-        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
-        text += `${dayOfWeek}\n`;
+      } else if (booking.type === 'hotel') {
         text += `${booking.title}\n`;
-        
         if (booking.checkInDate) {
           text += `Check-in: ${format(new Date(booking.checkInDate), 'h:mm a')}\n`;
         }
@@ -326,44 +329,17 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           const checkOut = new Date(booking.checkOutDate);
           text += `Check-out: ${format(checkOut, 'EEE, MMM d')} at ${format(checkOut, 'h:mm a')}\n`;
         }
-        text += `\n`;
-      });
-    }
-    
-    // Format trains section
-    if (trains.length > 0) {
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `🚄  TRAINS\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-      
-      trains.forEach(({ booking, date }) => {
-        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
-        text += `${dayOfWeek}\n`;
-        
+      } else if (booking.type === 'train') {
         if (booking.departureTime) {
           text += `Depart: ${format(new Date(booking.departureTime), 'h:mm a')}\n`;
         }
         text += `${booking.title}\n`;
-        
         if (booking.arrivalTime) {
           const arrDate = new Date(booking.arrivalTime);
           text += `Arrive: ${format(arrDate, 'EEE, MMM d')} at ${format(arrDate, 'h:mm a')}\n`;
         }
-        text += `\n`;
-      });
-    }
-    
-    // Format cars section
-    if (cars.length > 0) {
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `🚗  CAR RENTALS\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-      
-      cars.forEach(({ booking, date }) => {
-        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
-        text += `${dayOfWeek}\n`;
+      } else if (booking.type === 'car') {
         text += `${booking.title}\n`;
-        
         if (booking.pickupDate) {
           text += `Pick-up: ${format(new Date(booking.pickupDate), 'h:mm a')}\n`;
         }
@@ -371,27 +347,15 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           const dropOff = new Date(booking.departureDate);
           text += `Drop-off: ${format(dropOff, 'EEE, MMM d')} at ${format(dropOff, 'h:mm a')}\n`;
         }
-        text += `\n`;
-      });
-    }
-    
-    // Format activities section
-    if (activities.length > 0) {
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `🎯  ACTIVITIES\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-      
-      activities.forEach(({ booking, date }) => {
-        const dayOfWeek = format(date, 'EEEE, MMMM d, yyyy').toUpperCase();
-        text += `${dayOfWeek}\n`;
+      } else if (booking.type === 'activity') {
         text += `${booking.title}\n`;
-        
         if (booking.activityDate) {
           text += `Time: ${format(new Date(booking.activityDate), 'h:mm a')}\n`;
         }
-        text += `\n`;
-      });
-    }
+      }
+      
+      text += `\n`;
+    });
     
     text += `━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
     text += `Shared from Tripzi\n`;
