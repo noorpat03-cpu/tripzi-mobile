@@ -368,32 +368,35 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
           const departureTime = booking.startTime || details.departure?.time || '';
           const arrivalTime = details.arrival?.time || booking.endTime || '';
           
-          // Calculate duration (same logic as flight card)
+          // Calculate duration (robust logic handling various edge cases)
           let durationStr = '';
           if (departureTime && arrivalTime && booking.startDate) {
             try {
               const depTime24 = convertTo24Hour(departureTime);
               const arrTime24 = convertTo24Hour(arrivalTime);
               
-              let depDateTime = parseISO(`${booking.startDate}T${depTime24}`);
-              let arrDateTime = booking.endDate 
-                ? parseISO(`${booking.endDate}T${arrTime24}`)
-                : parseISO(`${booking.startDate}T${arrTime24}`);
+              // Always start with departure date/time
+              const depDateTime = parseISO(`${booking.startDate}T${depTime24}`);
               
-              // If arrival is before departure on same day, it's next day
-              if (arrDateTime <= depDateTime && !booking.endDate) {
+              // For arrival, start with same date as departure
+              let arrDateTime = parseISO(`${booking.startDate}T${arrTime24}`);
+              
+              // If arrival time is before departure time on same day, it's next day
+              if (arrDateTime <= depDateTime) {
                 arrDateTime = addDays(arrDateTime, 1);
               }
               
+              // Calculate duration
               const minutes = differenceInMinutes(arrDateTime, depDateTime);
               
+              // Sanity check: duration should be between 0 and 48 hours (2880 minutes)
               if (minutes >= 0 && minutes < 2880) {
                 const hours = Math.floor(minutes / 60);
                 const mins = minutes % 60;
                 durationStr = mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
               }
             } catch (error) {
-              // Duration calculation failed
+              // Duration calculation failed - ignore silently
             }
           }
           
