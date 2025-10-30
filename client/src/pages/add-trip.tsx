@@ -17,7 +17,8 @@ import {
   X,
   MapPin,
   Loader2,
-  Globe
+  Globe,
+  Upload
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -69,6 +70,8 @@ export default function AddTrip() {
   const [aiGenerated, setAiGenerated] = useState<boolean>(false);
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [endDateOpen, setEndDateOpen] = useState(false);
+  const [customImageFile, setCustomImageFile] = useState<File | null>(null);
+  const [customImagePreview, setCustomImagePreview] = useState<string | null>(null);
   const [isCreatingCity, setIsCreatingCity] = useState(false);
 
   // Debounced city search
@@ -212,11 +215,41 @@ export default function AddTrip() {
 
   const handleImageSelect = (poi: POIImage) => {
     setSelectedImage(poi);
+    setCustomImageFile(null);
+    setCustomImagePreview(null);
     setCurrentStep('ai-choice');
+  };
+
+  const handleCustomImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      setCustomImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const preview = reader.result as string;
+        setCustomImagePreview(preview);
+        setSelectedImage({
+          id: 0,
+          name: file.name,
+          imageUrl: preview,
+          uniqueKey: `custom-${Date.now()}`
+        });
+        setCurrentStep('ai-choice');
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const handleCreateTrip = () => {
     if (!selectedCity || !selectedImage) return;
+
+    // Format dates without timezone conversion (use local date as-is)
+    const formatLocalDate = (date: Date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
 
     const tripData = {
       userId: user?.uid || "anonymous",
@@ -224,8 +257,8 @@ export default function AddTrip() {
       description: `Trip to ${selectedCity.name}, ${selectedCity.country}`,
       cityId: selectedCity.id,
       cityName: selectedCity.name,
-      startDate: startDate ? format(startDate, "yyyy-MM-dd") : null,
-      endDate: endDate ? format(endDate, "yyyy-MM-dd") : null,
+      startDate: startDate ? formatLocalDate(startDate) : null,
+      endDate: endDate ? formatLocalDate(endDate) : null,
       imageUrl: selectedImage.imageUrl,
       imageAuthor: selectedImage.name,
       aiGenerated,
@@ -444,6 +477,29 @@ export default function AddTrip() {
           ) : (
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {/* Upload Custom Image Card */}
+                <label 
+                  htmlFor="custom-image-upload"
+                  className="cursor-pointer"
+                  data-testid="label-upload-custom-image"
+                >
+                  <Card className="hover:shadow-xl transition-all duration-200 hover:scale-105 overflow-hidden border-2 border-dashed border-sky-400">
+                    <div className="relative h-48 flex flex-col items-center justify-center bg-sky-50 dark:bg-sky-900/20">
+                      <Upload className="h-12 w-12 text-sky-600 mb-2" />
+                      <p className="font-medium text-sm text-sky-600">Upload Custom Image</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Your own photo</p>
+                    </div>
+                  </Card>
+                  <input
+                    id="custom-image-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleCustomImageUpload}
+                    data-testid="input-custom-image"
+                  />
+                </label>
+
                 {poiImages.map((poi) => (
                   <Card
                     key={poi.uniqueKey}

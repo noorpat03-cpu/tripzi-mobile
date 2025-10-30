@@ -757,9 +757,12 @@ export default function TripDetail() {
                 <Plus className="h-6 w-6" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add to Itinerary</DialogTitle>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  {activityType ? `Adding ${activityType} - Fill out the form below` : 'Select a booking type below to get started'}
+                </p>
               </DialogHeader>
               <div className="space-y-4 mt-4">
                 {/* Import Options */}
