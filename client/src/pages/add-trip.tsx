@@ -404,6 +404,7 @@ export default function AddTrip() {
                     mode="single"
                     selected={startDate}
                     onSelect={handleStartDateSelect}
+                    disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                     initialFocus
                   />
                 </PopoverContent>
@@ -426,7 +427,13 @@ export default function AddTrip() {
                     mode="single"
                     selected={endDate}
                     onSelect={handleEndDateSelect}
-                    disabled={(date) => startDate ? date < startDate : false}
+                    disabled={(date) => {
+                      const today = new Date(new Date().setHours(0, 0, 0, 0));
+                      if (startDate) {
+                        return date < startDate || date < today;
+                      }
+                      return date < today;
+                    }}
                     initialFocus
                   />
                 </PopoverContent>

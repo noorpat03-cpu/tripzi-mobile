@@ -631,7 +631,7 @@ export default function TripDetail() {
   }
 
   const daysUntilTrip = trip.startDate 
-    ? Math.ceil((new Date(trip.startDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+    ? Math.ceil((new Date(trip.startDate + 'T00:00:00').getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
     : null;
 
   return (
@@ -706,8 +706,8 @@ export default function TripDetail() {
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 <span>
-                  {format(new Date(trip.startDate), "MMM d")}
-                  {trip.endDate && ` → ${format(new Date(trip.endDate), "MMM d")}`}
+                  {format(new Date(trip.startDate + 'T00:00:00'), "MMM d")}
+                  {trip.endDate && ` → ${format(new Date(trip.endDate + 'T00:00:00'), "MMM d")}`}
                 </span>
               </div>
             )}
@@ -1393,7 +1393,7 @@ export default function TripDetail() {
               </div>
               {trip.startDate && (
                 <span className="text-sm text-gray-500">
-                  {format(new Date(trip.startDate), "EEEE, MMM d")}
+                  {format(new Date(trip.startDate + 'T00:00:00'), "EEEE, MMM d")}
                 </span>
               )}
             </div>
