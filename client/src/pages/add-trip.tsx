@@ -110,15 +110,30 @@ export default function AddTrip() {
   const createTripMutation = useMutation({
     mutationFn: async (tripData: any) => {
       const response = await apiRequest("POST", "/api/trips", tripData);
-      return response.json();
+      if (!response.ok) {
+        throw new Error(`Failed to create trip: ${response.statusText}`);
+      }
+      const data = await response.json();
+      console.log('[CreateTrip] Trip created:', data);
+      return data;
     },
     onSuccess: (data) => {
+      console.log('[CreateTrip] onSuccess called with data:', data);
       toast({
         title: "✨ Trip created!",
         description: "Your trip has been created successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/trips"] });
+      console.log('[CreateTrip] Navigating to:', `/trips/${data.id}`);
       navigate(`/trips/${data.id}`);
+    },
+    onError: (error: Error) => {
+      console.error('[CreateTrip] onError called:', error);
+      toast({
+        title: "Error creating trip",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
