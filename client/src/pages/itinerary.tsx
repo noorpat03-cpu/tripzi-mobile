@@ -1278,8 +1278,8 @@ export default function ItineraryPage() {
                     return null;
                   })()}
                   {upcomingTrips.map((trip: any) => {
-                const tripStart = new Date(trip.startDate);
-                const tripEnd = new Date(trip.endDate);
+                const tripStart = new Date(trip.startDate + 'T00:00:00');
+                const tripEnd = new Date(trip.endDate + 'T00:00:00');
                 const today = new Date();
                 const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
                 const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
@@ -1419,8 +1419,8 @@ export default function ItineraryPage() {
               {pastTrips.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {pastTrips.map((trip: any) => {
-                const tripStart = new Date(trip.startDate);
-                const tripEnd = new Date(trip.endDate);
+                const tripStart = new Date(trip.startDate + 'T00:00:00');
+                const tripEnd = new Date(trip.endDate + 'T00:00:00');
                 const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
                 
                 const dateLabel = daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`;
