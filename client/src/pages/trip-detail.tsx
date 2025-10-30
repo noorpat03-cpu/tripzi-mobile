@@ -48,6 +48,7 @@ import {
   Share2,
   Check,
   Train,
+  Upload,
 } from "lucide-react";
 import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
@@ -103,6 +104,7 @@ export default function TripDetail() {
   const [activityLocation, setActivityLocation] = useState("");
   const [activityNotes, setActivityNotes] = useState("");
   const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
+  const [customImageForEdit, setCustomImageForEdit] = useState<string | null>(null);
   
   // Flight-specific fields
   const [airline, setAirline] = useState("");
@@ -1335,6 +1337,94 @@ export default function TripDetail() {
                 <DialogTitle>Choose Trip Photo</DialogTitle>
               </DialogHeader>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 py-4">
+                {/* Upload Custom Image Card */}
+                <label 
+                  htmlFor="edit-custom-image-upload"
+                  className="cursor-pointer"
+                  data-testid="label-upload-custom-image-edit"
+                >
+                  <div className={`relative rounded-lg overflow-hidden border-2 border-dashed border-sky-400 transition-all ${
+                    customImageForEdit
+                      ? 'ring-4 ring-sky-500 scale-105'
+                      : 'hover:scale-105'
+                  }`}>
+                    {customImageForEdit ? (
+                      <>
+                        <img
+                          src={customImageForEdit}
+                          alt="Custom upload"
+                          className="w-full h-40 object-cover"
+                        />
+                        {selectedImage?.imageUrl === customImageForEdit && (
+                          <div className="absolute inset-0 bg-sky-500/20 flex items-center justify-center">
+                            <Check className="h-12 w-12 text-white" />
+                          </div>
+                        )}
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-2">
+                          <p className="text-xs text-white truncate">Custom Upload</p>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="h-40 flex flex-col items-center justify-center bg-sky-50 dark:bg-sky-900/20">
+                        <Upload className="h-8 w-8 text-sky-600 mb-2" />
+                        <p className="text-xs font-medium text-sky-600">Upload Custom</p>
+                      </div>
+                    )}
+                  </div>
+                  <input
+                    id="edit-custom-image-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file && file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          const img = new Image();
+                          img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const MAX_WIDTH = 1200;
+                            const MAX_HEIGHT = 800;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > height) {
+                              if (width > MAX_WIDTH) {
+                                height = Math.round((height * MAX_WIDTH) / width);
+                                width = MAX_WIDTH;
+                              }
+                            } else {
+                              if (height > MAX_HEIGHT) {
+                                width = Math.round((width * MAX_HEIGHT) / height);
+                                height = MAX_HEIGHT;
+                              }
+                            }
+
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx?.drawImage(img, 0, 0, width, height);
+
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                            setCustomImageForEdit(compressedDataUrl);
+                            setSelectedImage({
+                              id: 0,
+                              name: file.name,
+                              imageUrl: compressedDataUrl,
+                              description: 'Custom upload',
+                              uniqueKey: `custom-${Date.now()}`
+                            });
+                          };
+                          img.src = event.target?.result as string;
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    data-testid="input-custom-image-edit"
+                  />
+                </label>
+
                 {cityImages.length === 0 ? (
                   <div className="col-span-full text-center py-8 text-gray-500">
                     Loading images...

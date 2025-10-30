@@ -223,18 +223,50 @@ export default function AddTrip() {
   const handleCustomImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && file.type.startsWith('image/')) {
-      setCustomImageFile(file);
+      // Compress image before using it
       const reader = new FileReader();
-      reader.onloadend = () => {
-        const preview = reader.result as string;
-        setCustomImagePreview(preview);
-        setSelectedImage({
-          id: 0,
-          name: file.name,
-          imageUrl: preview,
-          uniqueKey: `custom-${Date.now()}`
-        });
-        setCurrentStep('ai-choice');
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Create canvas to resize image
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1200;
+          const MAX_HEIGHT = 800;
+          let width = img.width;
+          let height = img.height;
+
+          // Calculate new dimensions
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width = Math.round((width * MAX_HEIGHT) / height);
+              height = MAX_HEIGHT;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+
+          // Convert to JPEG with quality 0.7 for smaller file size
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          
+          setCustomImageFile(file);
+          setCustomImagePreview(compressedDataUrl);
+          setSelectedImage({
+            id: 0,
+            name: file.name,
+            imageUrl: compressedDataUrl,
+            uniqueKey: `custom-${Date.now()}`
+          });
+          setCurrentStep('ai-choice');
+        };
+        img.src = e.target?.result as string;
       };
       reader.readAsDataURL(file);
     }
@@ -434,6 +466,7 @@ export default function AddTrip() {
                       }
                       return date < today;
                     }}
+                    defaultMonth={startDate || new Date()}
                     initialFocus
                   />
                 </PopoverContent>
