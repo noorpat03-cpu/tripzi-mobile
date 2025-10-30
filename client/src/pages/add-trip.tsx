@@ -109,11 +109,8 @@ export default function AddTrip() {
 
   const createTripMutation = useMutation({
     mutationFn: async (tripData: any) => {
-      const response = await apiRequest("POST", "/api/trips", tripData);
-      if (!response.ok) {
-        throw new Error(`Failed to create trip: ${response.statusText}`);
-      }
-      const data = await response.json();
+      // apiRequest already returns JSON data and throws on error
+      const data = await apiRequest("POST", "/api/trips", tripData);
       console.log('[CreateTrip] Trip created:', data);
       return data;
     },
