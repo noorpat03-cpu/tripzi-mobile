@@ -322,10 +322,10 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         if (durationMinutes > 1200) return false; // > 20h is suspicious
         
         // If both airports are mapped and in same region, check if duration makes sense
-        const depOffset = airportTimezones[depAirport];
-        const arrOffset = airportTimezones[arrAirport];
+        const depOffset = getAirportOffset(depAirport);
+        const arrOffset = getAirportOffset(arrAirport);
         
-        if (depOffset !== undefined && arrOffset !== undefined) {
+        if (depOffset !== null && arrOffset !== null) {
           const timezoneDiff = Math.abs(depOffset - arrOffset);
           
           // Same timezone or 1h apart = likely domestic/regional
