@@ -11,12 +11,17 @@ import {
   Hotel,
   Activity,
   Cloud,
-  Clock
+  Clock,
+  TrainFront,
+  Car,
+  Camera
 } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
+import { EnhancedTrainCard } from "./enhanced-train-card";
+import { EnhancedCarCard } from "./enhanced-car-card";
 import { EnhancedActivityCard } from "./enhanced-activity-card";
 
 interface TripParentCardProps {
@@ -147,7 +152,10 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
   const cityGroups = groupBookingsByCity();
   const totalFlights = bookings.filter(b => b.type === 'flight').length;
   const totalHotels = bookings.filter(b => b.type === 'hotel').length;
-  const totalActivities = bookings.filter(b => !['flight', 'hotel'].includes(b.type)).length;
+  const totalTrains = bookings.filter(b => b.type === 'train').length;
+  const totalCars = bookings.filter(b => b.type === 'car').length;
+  const totalActivities = bookings.filter(b => b.type === 'activity').length;
+  const cities = Array.from(new Set(cityGroups.map(g => g.cityName)));
   
   return (
     <div className="space-y-4">
@@ -180,34 +188,49 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 </div>
               </div>
               
-              {/* Trip Stats */}
-              <div className="flex gap-4 mt-3">
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20">
-                  <Plane className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                  <span className="text-sm font-medium">{totalFlights} flights</span>
+              {/* Trip Stats - Mediterranean Card Style */}
+              <div className="flex gap-1.5 sm:gap-2 flex-wrap mt-3">
+                {/* Cities */}
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800">
+                  <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <span className="text-sm font-medium">{cities.length} cities</span>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20">
-                  <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-sm font-medium">{totalHotels} hotels</span>
+                
+                {/* Flights */}
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
+                  <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <span className="text-sm font-medium">{totalFlights}</span>
                 </div>
-                {totalActivities > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20">
-                    <Activity className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                    <span className="text-sm font-medium">{totalActivities} activities</span>
+
+                {/* Trains */}
+                {totalTrains > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
+                    <TrainFront className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                    <span className="text-sm font-medium">{totalTrains}</span>
                   </div>
                 )}
-              </div>
-              
-              {/* Cities Visited */}
-              <div className="mt-3">
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Cities:</p>
-                <div className="flex flex-wrap gap-2">
-                  {Array.from(new Set(cityGroups.map(g => g.cityName))).map((city) => (
-                    <Badge key={city} variant="secondary" className="text-xs">
-                      {city}
-                    </Badge>
-                  ))}
+
+                {/* Hotels */}
+                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                  <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-sm font-medium">{totalHotels}</span>
                 </div>
+
+                {/* Cars */}
+                {totalCars > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                    <Car className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <span className="text-sm font-medium">{totalCars}</span>
+                  </div>
+                )}
+
+                {/* Activities */}
+                {totalActivities > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+                    <Camera className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                    <span className="text-sm font-medium">{totalActivities}</span>
+                  </div>
+                )}
               </div>
             </div>
             
@@ -411,6 +434,10 @@ function CityDateCard({ group }: { group: CityGroup }) {
                 <EnhancedFlightCard bookingId={booking.id} />
               ) : booking.type === 'hotel' ? (
                 <EnhancedHotelCard bookingId={booking.id} />
+              ) : booking.type === 'train' ? (
+                <EnhancedTrainCard bookingId={booking.id} />
+              ) : booking.type === 'car' ? (
+                <EnhancedCarCard bookingId={booking.id} />
               ) : (
                 <EnhancedActivityCard bookingId={booking.id} />
               )}
