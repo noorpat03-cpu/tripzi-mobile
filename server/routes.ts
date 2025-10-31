@@ -1988,28 +1988,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Auto-detect trip for flights and trains - SMART ASSIGNMENT: Check departure city first!
       if ((bookingData.type === 'flight' || bookingData.type === 'train') && !bookingData.tripId && bookingData.startDate) {
-        // Airport to city mapping
+        // Airport to city mapping - comprehensive US + international airports
         const airportToCity: { [key: string]: string } = {
-          'LXR': 'Luxor', 'CAI': 'Cairo', 'IST': 'Istanbul', 'BOS': 'Boston',
+          // US Major Airports
+          'JFK': 'New York', 'LGA': 'New York', 'EWR': 'New York',
+          'LAX': 'Los Angeles', 'SFO': 'San Francisco', 'ORD': 'Chicago',
+          'BOS': 'Boston', 'DFW': 'Dallas', 'IAH': 'Houston', 'HOU': 'Houston',
+          'ATL': 'Atlanta', 'MIA': 'Miami', 'MCO': 'Orlando', 'SEA': 'Seattle',
+          'DEN': 'Denver', 'PHX': 'Phoenix', 'LAS': 'Las Vegas', 'MSP': 'Minneapolis',
+          'DTW': 'Detroit', 'PHL': 'Philadelphia', 'CLT': 'Charlotte', 'SLC': 'Salt Lake City',
+          'SAN': 'San Diego', 'PDX': 'Portland', 'TPA': 'Tampa', 'BWI': 'Baltimore',
+          'DCA': 'Washington', 'IAD': 'Washington', 'AUS': 'Austin', 'BNA': 'Nashville',
+          // International
+          'LXR': 'Luxor', 'CAI': 'Cairo', 'IST': 'Istanbul', 'SAW': 'Istanbul',
           'ASW': 'Aswan', 'SSH': 'Sharm El Sheikh', 'HRG': 'Hurghada',
-          'AUH': 'Abu Dhabi', 'DXB': 'Dubai', 'JFK': 'New York',
-          'LAX': 'Los Angeles', 'LHR': 'London', 'CDG': 'Paris',
+          'AUH': 'Abu Dhabi', 'DXB': 'Dubai', 'DOH': 'Doha',
+          'LHR': 'London', 'LGW': 'London', 'CDG': 'Paris', 'ORY': 'Paris',
           'FCO': 'Rome', 'BCN': 'Barcelona', 'AMS': 'Amsterdam',
           'FRA': 'Frankfurt', 'MUC': 'Munich', 'ZRH': 'Zurich',
           'VIE': 'Vienna', 'SIN': 'Singapore', 'HKG': 'Hong Kong',
-          'NRT': 'Tokyo', 'MAD': 'Madrid', 'SVQ': 'Sevilla',
+          'NRT': 'Tokyo', 'HND': 'Tokyo', 'MAD': 'Madrid', 'SVQ': 'Sevilla',
           'TNG': 'Tangier', 'CMN': 'Casablanca'
         };
         
         // Extract departure and arrival cities from flights or trains
         let departureCity = null;
         let arrivalCity = null;
+        let departureAirportCode = null;
+        let arrivalAirportCode = null;
         
         if (bookingData.type === 'flight') {
-          const departureAirport = bookingData.details?.departure?.airport;
-          const arrivalAirport = bookingData.details?.arrival?.airport;
-          departureCity = departureAirport ? (airportToCity[departureAirport] || departureAirport) : null;
-          arrivalCity = arrivalAirport ? (airportToCity[arrivalAirport] || arrivalAirport) : null;
+          departureAirportCode = bookingData.details?.departure?.airport;
+          arrivalAirportCode = bookingData.details?.arrival?.airport;
+          
+          // Try multiple sources: IATA code mapping, city from details, or parsed from title
+          departureCity = bookingData.details?.departure?.city || 
+                         (departureAirportCode ? airportToCity[departureAirportCode] : null) ||
+                         departureAirportCode;
+          arrivalCity = bookingData.details?.arrival?.city || 
+                       (arrivalAirportCode ? airportToCity[arrivalAirportCode] : null) ||
+                       arrivalAirportCode;
+                       
+          // Clean city names (remove state/country info for better matching)
+          if (departureCity && departureCity.includes(',')) {
+            departureCity = departureCity.split(',')[0].trim();
+          }
+          if (arrivalCity && arrivalCity.includes(',')) {
+            arrivalCity = arrivalCity.split(',')[0].trim();
+          }
         } else if (bookingData.type === 'train') {
           // Parse train location (e.g., "Madrid to Seville" or station names)
           const location = bookingData.location || bookingData.title || '';
@@ -2078,7 +2104,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
         
-        if (!matchingTrip) {
+        // PRIORITY 3: Auto-create trip for arrival city if no match found
+        if (!matchingTrip && arrivalCity && arrivalCity !== departureCity) {
+          try {
+            console.log(`[Auto-detect] 🏗️ Auto-creating trip for arrival city: ${arrivalCity}`);
+            
+            // Calculate trip dates based on flight dates
+            const endDate = bookingData.endDate || bookingData.startDate;
+            
+            // Create new trip for arrival city
+            const newTrip = await storage.createTrip({
+              userId,
+              name: `${arrivalCity} Trip`,
+              startDate: bookingData.startDate,
+              endDate,
+              cityName: arrivalCity,
+              description: `Auto-created from ${bookingData.type} booking`,
+            });
+            
+            bookingData.tripId = newTrip.id;
+            console.log(`[Auto-detect] ✅ Auto-created ${arrivalCity} trip (ID: ${newTrip.id}) and linked ${bookingData.type}`);
+          } catch (err) {
+            console.error(`[Auto-detect] ❌ Failed to auto-create trip for ${arrivalCity}:`, err);
+          }
+        } else if (!matchingTrip) {
           console.log(`[Auto-detect] ℹ️ No matching trip found for ${departureCity || '?'} → ${arrivalCity || '?'} on ${bookingData.startDate}`);
         }
       }

@@ -412,19 +412,26 @@ Return a JSON array of ParsedBooking objects with this structure:
           notes: aiBooking.source ? `Imported from ${aiBooking.source}` : undefined,
           status: 'confirmed' as const,
           details: {
-            // Flight-specific details
+            // Flight-specific details (matching manual edit form structure)
             airline: flight.airline,
             flightNumber: flight.flightNumber,
-            departureAirport: flight.departureAirport,
-            arrivalAirport: flight.arrivalAirport,
-            departureCity: flight.departureCity,
-            arrivalCity: flight.arrivalCity,
+            departure: {
+              airport: flight.departureAirport,
+              city: flight.departureCity,
+              time: flight.departureTime,
+            },
+            arrival: {
+              airport: flight.arrivalAirport,
+              city: flight.arrivalCity,
+              time: flight.arrivalTime,
+            },
             duration: flight.duration,
             aircraft: flight.aircraft,
             class: flight.class,
             seatNumber: flight.seatNumber,
             terminal: flight.terminal,
             gate: flight.gate,
+            baggage: null, // Can be extracted from email if available
             
             // Booking metadata
             travelers: aiBooking.travelers,
