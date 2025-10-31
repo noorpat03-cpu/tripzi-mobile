@@ -126,14 +126,21 @@ app.use((req, res, next) => {
     // Initialize Gmail Watch Service (Google Cloud Pub/Sub push notifications)
     const { gmailWatchService } = await import("./gmail-watch-service");
     const { googleCloudOAuth } = await import("./google-cloud-oauth");
+    const { gmailPollingCron } = await import("./gmail-polling-cron");
     
     if (googleCloudOAuth.isConfigured()) {
       log('📧 Gmail API: OAuth configured, setting up watch...');
       await gmailWatchService.setupWatch();
       gmailWatchService.startAutoRenewal();
+      log('✅ Gmail Watch: Real-time push notifications active');
+      
+      // Also start polling as backup (every 5 minutes)
+      gmailPollingCron.start();
+      log('✅ Gmail Polling: Backup polling system active (every 5 minutes)');
     } else {
       log('⚠️ Gmail API: Not configured. Visit /api/gmail/oauth/authorize to set up.');
       log('   Required secrets: GOOGLE_CLOUD_CLIENT_ID, GOOGLE_CLOUD_CLIENT_SECRET, GOOGLE_CLOUD_REFRESH_TOKEN');
+      log('   📋 Setup guide: Check server logs for complete instructions');
     }
     
     // Initialize and validate provider system
