@@ -4306,6 +4306,157 @@ The Tripzi Team
     }
   });
 
+  // Test page to manually trigger Gmail import
+  app.get("/api/gmail/test-import", async (req, res) => {
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Gmail Import Test - Tripzi</title>
+          <style>
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              max-width: 600px;
+              margin: 80px auto;
+              padding: 30px;
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              min-height: 100vh;
+            }
+            .container {
+              background: white;
+              border-radius: 16px;
+              padding: 40px;
+              box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            }
+            h1 {
+              margin: 0 0 10px 0;
+              color: #1a1a1a;
+              font-size: 28px;
+            }
+            .subtitle {
+              color: #666;
+              margin-bottom: 30px;
+              font-size: 14px;
+            }
+            .info {
+              background: #f0f9ff;
+              border-left: 4px solid #0284c7;
+              padding: 15px;
+              margin-bottom: 25px;
+              border-radius: 4px;
+            }
+            .info strong {
+              color: #0284c7;
+            }
+            button {
+              width: 100%;
+              padding: 16px;
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: white;
+              border: none;
+              border-radius: 8px;
+              font-size: 16px;
+              font-weight: 600;
+              cursor: pointer;
+              transition: transform 0.2s;
+            }
+            button:hover {
+              transform: translateY(-2px);
+            }
+            button:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+            }
+            #result {
+              margin-top: 25px;
+              padding: 15px;
+              border-radius: 8px;
+              display: none;
+            }
+            .success {
+              background: #ecfdf5;
+              border: 1px solid #6ee7b7;
+              color: #047857;
+            }
+            .error {
+              background: #fef2f2;
+              border: 1px solid #fca5a5;
+              color: #b91c1c;
+            }
+            .loading {
+              display: inline-block;
+              width: 20px;
+              height: 20px;
+              border: 3px solid #ffffff;
+              border-radius: 50%;
+              border-top-color: transparent;
+              animation: spinner 0.6s linear infinite;
+              margin-right: 10px;
+            }
+            @keyframes spinner {
+              to { transform: rotate(360deg); }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h1>📧 Gmail Import Test</h1>
+            <div class="subtitle">Manually check for booking confirmation emails</div>
+            
+            <div class="info">
+              <strong>How it works:</strong><br>
+              • Checks <strong>tripziapp01@gmail.com</strong> for new emails<br>
+              • Parses booking confirmations (flights, hotels, cars, activities)<br>
+              • Automatically creates bookings in your account
+            </div>
+            
+            <button onclick="checkGmail()" id="checkBtn">
+              Check for New Emails Now
+            </button>
+            
+            <div id="result"></div>
+          </div>
+          
+          <script>
+            async function checkGmail() {
+              const btn = document.getElementById('checkBtn');
+              const result = document.getElementById('result');
+              
+              btn.disabled = true;
+              btn.innerHTML = '<span class="loading"></span>Checking Gmail...';
+              result.style.display = 'none';
+              
+              try {
+                const response = await fetch('/api/gmail/check', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                result.style.display = 'block';
+                if (response.ok) {
+                  result.className = 'success';
+                  result.innerHTML = '✅ <strong>Success!</strong> Gmail check completed. Check the browser console or server logs for details.';
+                } else {
+                  result.className = 'error';
+                  result.innerHTML = '❌ <strong>Error:</strong> ' + (data.message || 'Failed to check Gmail');
+                }
+              } catch (error) {
+                result.style.display = 'block';
+                result.className = 'error';
+                result.innerHTML = '❌ <strong>Error:</strong> ' + error.message;
+              } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Check for New Emails Now';
+              }
+            }
+          </script>
+        </body>
+      </html>
+    `);
+  });
+
   // Test endpoint for TripIt parsing
   app.post("/api/test/tripit-parse", async (req, res) => {
     try {
