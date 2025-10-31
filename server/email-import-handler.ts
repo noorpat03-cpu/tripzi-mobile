@@ -196,7 +196,7 @@ export async function handleEmailImportFromGmail(
     } else if (emailBody) {
       // No attachments - try parsing email body for booking confirmations
       console.log(`📧 No attachments found, attempting to parse email body`);
-      console.log(`📄 Email body preview: ${emailBody.substring(0, 500)}...`);
+      console.log(`📄 Full email body:\n${emailBody.substring(0, 3000)}`);
       
       // TODO: Implement airline booking confirmation parser
       // For now, just log that we received the body
