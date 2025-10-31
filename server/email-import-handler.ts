@@ -3,7 +3,7 @@ import { tripItImportService } from './tripit-import-service';
 import { IncomingForm } from 'formidable';
 import { db } from './db';
 import { users, travelBookings } from '../shared/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { sendImportConfirmation } from './resend-email-service';
 import { AIEmailParser } from './ai-email-parser';
 
@@ -217,14 +217,20 @@ export async function handleEmailImportFromGmail(
           
           for (const dbBooking of dbBookings) {
             try {
-              // Check for duplicates using booking ID
+              // Check for duplicates using confirmation number and start date
               const existingBooking = await db.select()
                 .from(travelBookings)
-                .where(eq(travelBookings.bookingId, dbBooking.bookingId))
+                .where(
+                  and(
+                    eq(travelBookings.confirmationNumber, dbBooking.confirmationNumber),
+                    eq(travelBookings.startDate, dbBooking.startDate),
+                    eq(travelBookings.userId, userId)
+                  )
+                )
                 .limit(1);
               
               if (existingBooking.length > 0) {
-                console.log(`⚠️ Duplicate booking skipped: ${dbBooking.bookingId}`);
+                console.log(`⚠️ Duplicate booking skipped: ${dbBooking.confirmationNumber} on ${dbBooking.startDate}`);
                 continue;
               }
               
@@ -232,9 +238,9 @@ export async function handleEmailImportFromGmail(
               await db.insert(travelBookings).values(dbBooking);
               totalInserted++;
               
-              console.log(`✅ Inserted ${dbBooking.type} booking: ${dbBooking.bookingId}`);
+              console.log(`✅ Inserted ${dbBooking.type} booking: ${dbBooking.confirmationNumber}`);
             } catch (insertError) {
-              console.error(`❌ Failed to insert booking ${dbBooking.bookingId}:`, insertError);
+              console.error(`❌ Failed to insert booking ${dbBooking.confirmationNumber}:`, insertError);
             }
           }
         }
