@@ -6,6 +6,8 @@ import { users, travelBookings } from '../shared/schema';
 import { eq, and } from 'drizzle-orm';
 import { sendImportConfirmation } from './resend-email-service';
 import { AIEmailParser } from './ai-email-parser';
+import { autoAssignBookingToTrip } from './auto-assignment';
+import { storage } from './storage';
 
 interface SendGridInboundEmail {
   to: string;
@@ -234,7 +236,10 @@ export async function handleEmailImportFromGmail(
                 continue;
               }
               
-              // Insert the booking
+              // Auto-assign to trip BEFORE inserting (function mutates dbBooking.tripId)
+              await autoAssignBookingToTrip(userId, dbBooking, storage);
+              
+              // Insert the booking (with tripId if auto-assigned)
               await db.insert(travelBookings).values(dbBooking);
               totalInserted++;
               

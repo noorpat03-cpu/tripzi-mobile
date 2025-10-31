@@ -55,6 +55,7 @@ import { healthCheckService } from "./health-check";
 import { journeySharingService } from "./journey-sharing-service";
 import { emailTemplateService } from "./email-template-service";
 import sgMail from "@sendgrid/mail";
+import { autoAssignBookingToTrip } from "./auto-assignment";
 
 import express from "express";
 import path from "path";
@@ -1986,151 +1987,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`[Booking Creation] Validation warnings:`, validation.warnings);
       }
       
-      // Auto-detect trip for flights and trains - SMART ASSIGNMENT: Check departure city first!
-      if ((bookingData.type === 'flight' || bookingData.type === 'train') && !bookingData.tripId && bookingData.startDate) {
-        // Airport to city mapping - comprehensive US + international airports
-        const airportToCity: { [key: string]: string } = {
-          // US Major Airports
-          'JFK': 'New York', 'LGA': 'New York', 'EWR': 'New York',
-          'LAX': 'Los Angeles', 'SFO': 'San Francisco', 'ORD': 'Chicago',
-          'BOS': 'Boston', 'DFW': 'Dallas', 'IAH': 'Houston', 'HOU': 'Houston',
-          'ATL': 'Atlanta', 'MIA': 'Miami', 'MCO': 'Orlando', 'SEA': 'Seattle',
-          'DEN': 'Denver', 'PHX': 'Phoenix', 'LAS': 'Las Vegas', 'MSP': 'Minneapolis',
-          'DTW': 'Detroit', 'PHL': 'Philadelphia', 'CLT': 'Charlotte', 'SLC': 'Salt Lake City',
-          'SAN': 'San Diego', 'PDX': 'Portland', 'TPA': 'Tampa', 'BWI': 'Baltimore',
-          'DCA': 'Washington', 'IAD': 'Washington', 'AUS': 'Austin', 'BNA': 'Nashville',
-          // International
-          'LXR': 'Luxor', 'CAI': 'Cairo', 'IST': 'Istanbul', 'SAW': 'Istanbul',
-          'ASW': 'Aswan', 'SSH': 'Sharm El Sheikh', 'HRG': 'Hurghada',
-          'AUH': 'Abu Dhabi', 'DXB': 'Dubai', 'DOH': 'Doha',
-          'LHR': 'London', 'LGW': 'London', 'CDG': 'Paris', 'ORY': 'Paris',
-          'FCO': 'Rome', 'BCN': 'Barcelona', 'AMS': 'Amsterdam',
-          'FRA': 'Frankfurt', 'MUC': 'Munich', 'ZRH': 'Zurich',
-          'VIE': 'Vienna', 'SIN': 'Singapore', 'HKG': 'Hong Kong',
-          'NRT': 'Tokyo', 'HND': 'Tokyo', 'MAD': 'Madrid', 'SVQ': 'Sevilla',
-          'TNG': 'Tangier', 'CMN': 'Casablanca'
-        };
-        
-        // Extract departure and arrival cities from flights or trains
-        let departureCity = null;
-        let arrivalCity = null;
-        let departureAirportCode = null;
-        let arrivalAirportCode = null;
-        
-        if (bookingData.type === 'flight') {
-          departureAirportCode = bookingData.details?.departure?.airport;
-          arrivalAirportCode = bookingData.details?.arrival?.airport;
-          
-          // Try multiple sources: IATA code mapping, city from details, or parsed from title
-          departureCity = bookingData.details?.departure?.city || 
-                         (departureAirportCode ? airportToCity[departureAirportCode] : null) ||
-                         departureAirportCode;
-          arrivalCity = bookingData.details?.arrival?.city || 
-                       (arrivalAirportCode ? airportToCity[arrivalAirportCode] : null) ||
-                       arrivalAirportCode;
-                       
-          // Clean city names (remove state/country info for better matching)
-          if (departureCity && departureCity.includes(',')) {
-            departureCity = departureCity.split(',')[0].trim();
-          }
-          if (arrivalCity && arrivalCity.includes(',')) {
-            arrivalCity = arrivalCity.split(',')[0].trim();
-          }
-        } else if (bookingData.type === 'train') {
-          // Parse train location (e.g., "Madrid to Seville" or station names)
-          const location = bookingData.location || bookingData.title || '';
-          const locationMatch = location.match(/^([^-]+?)(?:\s*-\s*.*?)?\s+to\s+([^-]+?)(?:\s*-|$)/i);
-          if (locationMatch) {
-            departureCity = locationMatch[1].trim();
-            arrivalCity = locationMatch[2].trim();
-          } else {
-            // Try to parse from details
-            departureCity = bookingData.details?.departureStation || bookingData.details?.trainDepartureStation || null;
-            arrivalCity = bookingData.details?.arrivalStation || bookingData.details?.trainArrivalStation || null;
-          }
-        }
-        
-        const bookingDate = new Date(bookingData.startDate);
-        
-        // Find all matching trips
-        const allTrips = await storage.getTripsByUser(userId);
-        
-        // PRIORITY 1: Check if departure city has an existing trip (prevent duplicates!)
-        let matchingTrip = null;
-        if (departureCity) {
-          matchingTrip = allTrips.find(trip => {
-            if (!trip.cityName && !trip.name) return false;
-            
-            const tripCity = trip.cityName || trip.name;
-            const cityMatch = tripCity.toLowerCase().includes(departureCity.toLowerCase()) || 
-                             departureCity.toLowerCase().includes(tripCity.toLowerCase());
-            
-            if (!cityMatch) return false;
-            
-            const tripStart = new Date(trip.startDate);
-            const tripEnd = new Date(trip.endDate);
-            
-            // Booking should be within or near the trip dates (±1 day for departure)
-            return bookingDate >= new Date(tripStart.getTime() - 24*60*60*1000) && 
-                   bookingDate <= new Date(tripEnd.getTime() + 24*60*60*1000);
-          });
-          
-          if (matchingTrip) {
-            bookingData.tripId = matchingTrip.id;
-            console.log(`[Auto-detect] ✅ Linked departure ${bookingData.type} to existing ${departureCity} trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
-          }
-        }
-        
-        // PRIORITY 2: If no departure match, check arrival city
-        if (!matchingTrip && arrivalCity) {
-          matchingTrip = allTrips.find(trip => {
-            if (!trip.cityName && !trip.name) return false;
-            
-            const tripCity = trip.cityName || trip.name;
-            const cityMatch = tripCity.toLowerCase().includes(arrivalCity.toLowerCase()) || 
-                             arrivalCity.toLowerCase().includes(tripCity.toLowerCase());
-            
-            if (!cityMatch) return false;
-            
-            const tripStart = new Date(trip.startDate);
-            const tripEnd = new Date(trip.endDate);
-            
-            return bookingDate >= tripStart && bookingDate <= tripEnd;
-          });
-          
-          if (matchingTrip) {
-            bookingData.tripId = matchingTrip.id;
-            console.log(`[Auto-detect] ✅ Linked arrival ${bookingData.type} to ${arrivalCity} trip: ${matchingTrip.name || matchingTrip.cityName} (ID: ${matchingTrip.id})`);
-          }
-        }
-        
-        // PRIORITY 3: Auto-create trip for arrival city if no match found
-        if (!matchingTrip && arrivalCity && arrivalCity !== departureCity) {
-          try {
-            console.log(`[Auto-detect] 🏗️ Auto-creating trip for arrival city: ${arrivalCity}`);
-            
-            // Calculate trip dates based on flight dates
-            const endDate = bookingData.endDate || bookingData.startDate;
-            
-            // Create new trip for arrival city
-            const newTrip = await storage.createTrip({
-              userId,
-              name: `${arrivalCity} Trip`,
-              startDate: bookingData.startDate,
-              endDate,
-              cityName: arrivalCity,
-              description: `Auto-created from ${bookingData.type} booking`,
-            });
-            
-            bookingData.tripId = newTrip.id;
-            console.log(`[Auto-detect] ✅ Auto-created ${arrivalCity} trip (ID: ${newTrip.id}) and linked ${bookingData.type}`);
-          } catch (err) {
-            console.error(`[Auto-detect] ❌ Failed to auto-create trip for ${arrivalCity}:`, err);
-          }
-        } else if (!matchingTrip) {
-          console.log(`[Auto-detect] ℹ️ No matching trip found for ${departureCity || '?'} → ${arrivalCity || '?'} on ${bookingData.startDate}`);
-        }
-      }
+      // Auto-detect trip for flights and trains using reusable function
+      await autoAssignBookingToTrip(userId, bookingData, storage);
       
       const booking = await storage.createTravelBooking(bookingData);
       res.json(booking);
