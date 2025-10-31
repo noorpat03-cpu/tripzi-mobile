@@ -4477,6 +4477,28 @@ The Tripzi Team
     }
   });
 
+  // Diagnostic endpoint to check current OAuth scopes
+  app.get("/api/gmail/oauth/scopes", async (req, res) => {
+    try {
+      const { googleCloudOAuth } = await import("./google-cloud-oauth");
+      const client = googleCloudOAuth['oauth2Client'];
+      const creds = googleCloudOAuth['credentials'];
+      
+      res.json({
+        configured: !!client,
+        hasRefreshToken: !!process.env.GOOGLE_CLOUD_REFRESH_TOKEN,
+        scopes: creds?.scope || 'No scopes found',
+        credentials: creds ? {
+          hasAccessToken: !!creds.access_token,
+          hasRefreshToken: !!creds.refresh_token,
+          expiryDate: creds.expiry_date
+        } : null
+      });
+    } catch (error) {
+      res.json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   // Debug endpoint to show OAuth configuration
   app.get("/api/gmail/oauth/debug", async (req, res) => {
     res.send(`
