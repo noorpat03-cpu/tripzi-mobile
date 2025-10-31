@@ -4876,14 +4876,31 @@ The Tripzi Team
         console.error("Error fetching weather:", error);
       }
 
-      // Calculate local time using timezone
+      // Calculate local time using timezone (fallback to UTC if timezone is missing)
       const now = new Date();
-      const localTime = now.toLocaleString('en-US', {
-        timeZone: city.timezone,
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-      });
+      let localTime = "N/A";
+      
+      try {
+        if (city.timezone && city.timezone.trim()) {
+          localTime = now.toLocaleString('en-US', {
+            timeZone: city.timezone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          });
+        } else {
+          // Fallback to UTC if no timezone specified
+          localTime = now.toLocaleString('en-US', {
+            timeZone: 'UTC',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          }) + ' UTC';
+        }
+      } catch (error) {
+        console.error(`Error formatting time for timezone ${city.timezone}:`, error);
+        localTime = "N/A";
+      }
 
       res.json({
         currency: city.currency,
