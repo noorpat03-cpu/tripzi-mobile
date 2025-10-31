@@ -1,4 +1,5 @@
-import { getUncachableGmailClient } from './gmail-connector';
+// import { getUncachableGmailClient } from './gmail-connector'; // Replit connector - limited scopes
+import { googleCloudOAuth } from './google-cloud-oauth'; // Custom OAuth - full gmail.readonly scope
 import { handleEmailImport } from './email-import-handler';
 import { db } from './db';
 import { users } from '@shared/schema';
@@ -23,7 +24,7 @@ export class GmailImportService {
     try {
       console.log('📧 [Gmail Import] Checking for new emails...');
       
-      const gmail = await getUncachableGmailClient();
+      const gmail = await googleCloudOAuth.getGmailClient();
       
       // Build query to find unread messages
       let query = 'is:unread';
