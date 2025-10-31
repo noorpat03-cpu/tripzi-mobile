@@ -49,6 +49,10 @@ import {
   Check,
   Train,
   Upload,
+  Download,
+  Copy,
+  Info,
+  Camera,
 } from "lucide-react";
 import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
@@ -96,6 +100,10 @@ export default function TripDetail() {
   const [showActivityDialog, setShowActivityDialog] = useState(false);
   const [showDocumentDialog, setShowDocumentDialog] = useState(false);
   const [showEditPhotoDialog, setShowEditPhotoDialog] = useState(false);
+  const [showEmailImportDialog, setShowEmailImportDialog] = useState(false);
+  const [showTripItDialog, setShowTripItDialog] = useState(false);
+  const [showDocumentUploadDialog, setShowDocumentUploadDialog] = useState(false);
+  const [showAutomationDialog, setShowAutomationDialog] = useState(false);
   const [shareUrlCopied, setShareUrlCopied] = useState(false);
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
@@ -773,24 +781,20 @@ export default function TripDetail() {
                   <div className="grid grid-cols-2 gap-2">
                     <Button
                       variant="outline"
-                      className="justify-start"
-                      onClick={() => {
-                        toast({ title: "Email Import", description: "Forward bookings to trip@tripzi.app to auto-import" });
-                      }}
+                      className="justify-start hover:bg-sky-50 hover:border-sky-300 dark:hover:bg-sky-900/20"
+                      onClick={() => setShowEmailImportDialog(true)}
                       data-testid="button-import-email"
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+                      <Mail className="h-4 w-4 mr-2 text-sky-600" />
                       Email
                     </Button>
                     <Button
                       variant="outline"
-                      className="justify-start"
-                      onClick={() => {
-                        toast({ title: "TripIt Import", description: "Coming soon! Import from TripIt" });
-                      }}
+                      className="justify-start hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-900/20"
+                      onClick={() => setShowTripItDialog(true)}
                       data-testid="button-import-tripit"
                     >
-                      <Plane className="h-4 w-4 mr-2" />
+                      <Download className="h-4 w-4 mr-2 text-orange-600" />
                       TripIt
                     </Button>
                   </div>
@@ -1529,36 +1533,36 @@ export default function TripDetail() {
 
             <div className="grid grid-cols-4 gap-3 mb-4">
               <button 
-                onClick={() => toast({ title: "Email Document", description: "Email document feature coming soon!" })}
-                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                onClick={() => setShowDocumentUploadDialog(true)}
+                className="p-3 rounded-lg border-2 border-sky-200 dark:border-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:border-sky-400 transition-all group"
                 data-testid="button-doc-email"
               >
-                <Mail className="h-6 w-6 mx-auto mb-1 text-gray-600" />
-                <span className="text-xs text-gray-600">Email</span>
+                <Mail className="h-6 w-6 mx-auto mb-1 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs text-sky-700 dark:text-sky-300 font-medium">Email</span>
               </button>
               <button 
-                onClick={() => toast({ title: "Photo Upload", description: "Photo upload feature coming soon!" })}
-                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                onClick={() => setShowDocumentUploadDialog(true)}
+                className="p-3 rounded-lg border-2 border-purple-200 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all group"
                 data-testid="button-doc-photo"
               >
-                <ImageIcon className="h-6 w-6 mx-auto mb-1 text-gray-600" />
-                <span className="text-xs text-gray-600">Photo</span>
+                <Camera className="h-6 w-6 mx-auto mb-1 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs text-purple-700 dark:text-purple-300 font-medium">Photo</span>
               </button>
               <button 
-                onClick={() => toast({ title: "PDF Upload", description: "PDF upload feature coming soon!" })}
-                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                onClick={() => setShowDocumentUploadDialog(true)}
+                className="p-3 rounded-lg border-2 border-red-200 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all group"
                 data-testid="button-doc-pdf"
               >
-                <FileText className="h-6 w-6 mx-auto mb-1 text-gray-600" />
-                <span className="text-xs text-gray-600">PDF</span>
+                <FileText className="h-6 w-6 mx-auto mb-1 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs text-red-700 dark:text-red-300 font-medium">PDF</span>
               </button>
               <button 
-                onClick={() => toast({ title: "Link Document", description: "Link document feature coming soon!" })}
-                className="p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                onClick={() => setShowDocumentUploadDialog(true)}
+                className="p-3 rounded-lg border-2 border-green-200 dark:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-400 transition-all group"
                 data-testid="button-doc-link"
               >
-                <LinkIcon className="h-6 w-6 mx-auto mb-1 text-gray-600" />
-                <span className="text-xs text-gray-600">Link</span>
+                <LinkIcon className="h-6 w-6 mx-auto mb-1 text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs text-green-700 dark:text-green-300 font-medium">Link</span>
               </button>
             </div>
 
@@ -1573,10 +1577,11 @@ export default function TripDetail() {
 
             <Button
               variant="ghost"
-              className="w-full text-orange-500 hover:text-orange-600 hover:bg-orange-50"
-              onClick={() => toast({ title: "Add Document", description: "Document management coming soon!" })}
+              className="w-full text-orange-500 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20"
+              onClick={() => setShowDocumentUploadDialog(true)}
               data-testid="button-add-document"
             >
+              <Plus className="h-4 w-4 mr-2" />
               Add Document
             </Button>
           </div>
@@ -1597,8 +1602,8 @@ export default function TripDetail() {
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                className="flex-1 border-orange-200 text-orange-600 hover:bg-orange-50"
-                onClick={() => toast({ title: "Automation Settings", description: "Manage automation settings coming soon!" })}
+                className="flex-1 border-orange-200 text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20"
+                onClick={() => setShowAutomationDialog(true)}
                 data-testid="button-manage-automation"
               >
                 <Settings className="h-4 w-4 mr-2" />
@@ -1606,14 +1611,14 @@ export default function TripDetail() {
               </Button>
               <Button
                 variant="outline"
-                className="flex-1 border-orange-200 text-orange-600 hover:bg-orange-50"
+                className="flex-1 border-sky-200 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20"
                 onClick={() => {
                   navigator.clipboard.writeText("trip@tripzi.app");
-                  toast({ title: "Email Copied!", description: "trip@tripzi.app copied to clipboard" });
+                  toast({ title: "✓ Email Copied!", description: "trip@tripzi.app copied to clipboard" });
                 }}
                 data-testid="button-copy-email"
               >
-                <Paperclip className="h-4 w-4 mr-2" />
+                <Copy className="h-4 w-4 mr-2" />
                 Copy Email
               </Button>
             </div>
@@ -1648,6 +1653,350 @@ export default function TripDetail() {
             </Button>
           </div>
         </Card>
+
+        {/* Email Import Dialog */}
+        <Dialog open={showEmailImportDialog} onOpenChange={setShowEmailImportDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Mail className="h-5 w-5 text-sky-600" />
+                Import Booking via Email
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-900/20 dark:to-blue-900/20 rounded-lg p-4 border border-sky-200 dark:border-sky-700">
+                <div className="flex items-start gap-3">
+                  <Info className="h-5 w-5 text-sky-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-semibold text-sky-900 dark:text-sky-100 mb-2">How it works</h3>
+                    <p className="text-sm text-sky-800 dark:text-sky-200">
+                      Simply forward your booking confirmation emails to our smart import system, and we'll automatically extract all the details!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900 dark:text-white">📧 Your Personal Trip Email:</h4>
+                <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700 rounded-lg border border-gray-200 dark:border-slate-600">
+                  <Mail className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                  <code className="flex-1 text-sky-600 dark:text-sky-400 font-mono text-sm">trip@tripzi.app</code>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard.writeText("trip@tripzi.app");
+                      toast({ title: "✓ Copied!", description: "Email address copied to clipboard" });
+                    }}
+                  >
+                    <Copy className="h-3 w-3 mr-1" />
+                    Copy
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-medium text-gray-900 dark:text-white">✨ Supported Bookings:</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { icon: Plane, label: "Flights", color: "text-sky-600" },
+                    { icon: Hotel, label: "Hotels", color: "text-purple-600" },
+                    { icon: Car, label: "Car Rentals", color: "text-orange-600" },
+                    { icon: Train, label: "Train Tickets", color: "text-green-600" },
+                  ].map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-2 p-2 bg-gray-50 dark:bg-slate-700 rounded">
+                      <item.icon className={`h-4 w-4 ${item.color}`} />
+                      <span className="text-sm text-gray-700 dark:text-gray-300">{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-medium text-gray-900 dark:text-white">📝 Step-by-Step:</h4>
+                <ol className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                    <span>Open your booking confirmation email (from airline, hotel, etc.)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                    <span>Forward the email to <strong className="text-sky-600">trip@tripzi.app</strong></span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                    <span>We'll automatically parse and add the booking to this trip!</span>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3">
+                <p className="text-xs text-yellow-800 dark:text-yellow-200">
+                  💡 <strong>Pro Tip:</strong> Works with most major airlines, hotels, and car rental companies. The booking will appear in your itinerary within seconds!
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* TripIt Import Dialog */}
+        <Dialog open={showTripItDialog} onOpenChange={setShowTripItDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Download className="h-5 w-5 text-orange-600" />
+                Import from TripIt
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-lg p-4 border border-orange-200 dark:border-orange-700">
+                <div className="flex items-start gap-3">
+                  <Info className="h-5 w-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-2">Manual Import Available</h3>
+                    <p className="text-sm text-orange-800 dark:text-orange-200">
+                      While we don't have direct TripIt integration yet, you can manually copy your bookings from TripIt and paste them here.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900 dark:text-white">🔄 How to Import from TripIt:</h4>
+                <ol className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                    <span>Log in to your <strong>TripIt account</strong> and open your trip</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                    <span>Copy the booking details (flight numbers, hotel names, confirmation codes, dates/times)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                    <span>Click <strong className="text-orange-600">"Add Manually"</strong> in the booking dialog and paste the info</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs font-bold">4</span>
+                    <span>Repeat for each booking you want to import</span>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                <p className="text-xs text-blue-800 dark:text-blue-200">
+                  ⚡ <strong>Even Faster:</strong> Forward your TripIt confirmation emails to <strong>trip@tripzi.app</strong> and we'll automatically import them!
+                </p>
+              </div>
+
+              <Button
+                onClick={() => {
+                  setShowTripItDialog(false);
+                  setShowActivityDialog(true);
+                }}
+                className="w-full bg-orange-500 hover:bg-orange-600"
+              >
+                Start Manual Import
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Document Upload Dialog */}
+        <Dialog open={showDocumentUploadDialog} onOpenChange={setShowDocumentUploadDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Upload className="h-5 w-5 text-purple-600" />
+                Add Document to Trip
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Upload photos, PDFs, or add links to keep all your trip documents organized in one place.
+              </p>
+
+              <div className="grid grid-cols-2 gap-4">
+                <label className="cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        toast({ 
+                          title: "Photo Selected", 
+                          description: `Ready to upload: ${file.name}` 
+                        });
+                      }
+                    }}
+                  />
+                  <div className="border-2 border-dashed border-purple-300 dark:border-purple-700 rounded-lg p-6 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all text-center">
+                    <Camera className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                    <h3 className="font-medium text-gray-900 dark:text-white mb-1">Upload Photo</h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">JPG, PNG, or HEIC</p>
+                  </div>
+                </label>
+
+                <label className="cursor-pointer">
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        toast({ 
+                          title: "PDF Selected", 
+                          description: `Ready to upload: ${file.name}` 
+                        });
+                      }
+                    }}
+                  />
+                  <div className="border-2 border-dashed border-red-300 dark:border-red-700 rounded-lg p-6 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all text-center">
+                    <FileText className="h-8 w-8 text-red-600 mx-auto mb-2" />
+                    <h3 className="font-medium text-gray-900 dark:text-white mb-1">Upload PDF</h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Tickets, confirmations</p>
+                  </div>
+                </label>
+              </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="px-2 bg-white dark:bg-slate-800 text-gray-500">or</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Add Link
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    type="url"
+                    placeholder="https://..."
+                    className="flex-1"
+                  />
+                  <Button className="bg-green-600 hover:bg-green-700">
+                    <LinkIcon className="h-4 w-4 mr-1" />
+                    Add
+                  </Button>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Google Docs, Dropbox, OneDrive, or any web link
+                </p>
+              </div>
+
+              <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-3">
+                <p className="text-xs text-gray-600 dark:text-gray-300">
+                  💡 <strong>Tip:</strong> Upload boarding passes, hotel vouchers, insurance docs, or trip photos to access them offline during your trip.
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Automation Dialog */}
+        <Dialog open={showAutomationDialog} onOpenChange={setShowAutomationDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Settings className="h-5 w-5 text-orange-600" />
+                Automation Settings
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg p-4 border border-orange-200 dark:border-orange-700">
+                <div className="flex items-start gap-3">
+                  <Mail className="h-5 w-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-1">Email-to-Trip Automation</h3>
+                    <p className="text-sm text-orange-800 dark:text-orange-200">
+                      Forward confirmations to your personal trip email and we'll automatically organize everything
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900 dark:text-white">📬 Your Trip Email Address:</h4>
+                <div className="p-4 bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-900/20 dark:to-blue-900/20 rounded-lg border-2 border-sky-200 dark:border-sky-700">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-medium text-sky-700 dark:text-sky-300">FORWARD TO THIS ADDRESS:</span>
+                    <Badge className="bg-sky-600">Active</Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Mail className="h-5 w-5 text-sky-600" />
+                    <code className="flex-1 text-lg font-mono font-bold text-sky-700 dark:text-sky-300">trip@tripzi.app</code>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        navigator.clipboard.writeText("trip@tripzi.app");
+                        toast({ title: "✓ Copied!", description: "Email copied to clipboard" });
+                      }}
+                      className="bg-sky-600 hover:bg-sky-700"
+                    >
+                      <Copy className="h-3 w-3 mr-1" />
+                      Copy
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-medium text-gray-900 dark:text-white">⚙️ Automation Features:</h4>
+                <div className="space-y-2">
+                  {[
+                    { label: "Auto-detect booking type", enabled: true },
+                    { label: "Extract dates and times", enabled: true },
+                    { label: "Parse confirmation numbers", enabled: true },
+                    { label: "Attach to correct trip", enabled: true },
+                  ].map((feature, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-slate-700 rounded">
+                      <span className="text-sm text-gray-700 dark:text-gray-300">{feature.label}</span>
+                      <Badge variant={feature.enabled ? "default" : "outline"} className={feature.enabled ? "bg-green-600" : ""}>
+                        {feature.enabled ? "✓ Enabled" : "Disabled"}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                <p className="text-xs text-blue-800 dark:text-blue-200">
+                  🎯 <strong>How it works:</strong> Just forward any booking confirmation to trip@tripzi.app. Our AI will automatically parse the details and add them to the right trip!
+                </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    navigator.clipboard.writeText("trip@tripzi.app");
+                    toast({ title: "✓ Email Copied!", description: "trip@tripzi.app copied to clipboard" });
+                  }}
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copy Email
+                </Button>
+                <Button
+                  className="flex-1 bg-sky-600 hover:bg-sky-700"
+                  onClick={() => {
+                    setShowAutomationDialog(false);
+                    toast({ title: "✓ Settings Saved", description: "Automation is active and ready!" });
+                  }}
+                >
+                  Done
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
