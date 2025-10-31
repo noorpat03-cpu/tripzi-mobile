@@ -2,9 +2,10 @@ import { Request, Response } from 'express';
 import { tripItImportService } from './tripit-import-service';
 import { IncomingForm } from 'formidable';
 import { db } from './db';
-import { users } from '../shared/schema';
+import { users, travelBookings } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 import { sendImportConfirmation } from './resend-email-service';
+import { AIEmailParser } from './ai-email-parser';
 
 interface SendGridInboundEmail {
   to: string;
@@ -194,13 +195,66 @@ export async function handleEmailImportFromGmail(
         }
       }
     } else if (emailBody) {
-      // No attachments - try parsing email body for booking confirmations
-      console.log(`📧 No attachments found, attempting to parse email body`);
-      console.log(`📄 Full email body:\n${emailBody.substring(0, 3000)}`);
+      // No attachments - use AI to parse email body for booking confirmations
+      console.log(`📧 No attachments found, using AI to parse email body`);
       
-      // TODO: Implement airline booking confirmation parser
-      // For now, just log that we received the body
-      console.log(`⚠️ Email body parsing not yet implemented - please attach .ics or .txt file`);
+      try {
+        // Use Claude AI to intelligently extract booking details
+        const aiBookings = await AIEmailParser.parseBookingEmail(emailBody, subject);
+        
+        if (aiBookings.length === 0) {
+          console.log('⚠️ AI could not extract any bookings from email');
+          return;
+        }
+        
+        console.log(`✅ AI extracted ${aiBookings.length} booking(s)`);
+        
+        // Convert AI-parsed bookings to database format and insert
+        let totalInserted = 0;
+        
+        for (const aiBooking of aiBookings) {
+          const dbBookings = AIEmailParser.convertToDBFormat(aiBooking, userId);
+          
+          for (const dbBooking of dbBookings) {
+            try {
+              // Check for duplicates using booking ID
+              const existingBooking = await db.select()
+                .from(travelBookings)
+                .where(eq(travelBookings.bookingId, dbBooking.bookingId))
+                .limit(1);
+              
+              if (existingBooking.length > 0) {
+                console.log(`⚠️ Duplicate booking skipped: ${dbBooking.bookingId}`);
+                continue;
+              }
+              
+              // Insert the booking
+              await db.insert(travelBookings).values(dbBooking);
+              totalInserted++;
+              
+              console.log(`✅ Inserted ${dbBooking.type} booking: ${dbBooking.bookingId}`);
+            } catch (insertError) {
+              console.error(`❌ Failed to insert booking ${dbBooking.bookingId}:`, insertError);
+            }
+          }
+        }
+        
+        console.log(`✅ Successfully imported ${totalInserted} bookings from AI-parsed email`);
+        
+        // Send confirmation email
+        if (totalInserted > 0) {
+          await sendImportConfirmation(
+            fromEmail,
+            aiBookings.length, // trips created
+            totalInserted, // bookings created
+            0 // duplicates skipped
+          ).catch(err => console.error('Failed to send confirmation email:', err));
+        }
+        
+      } catch (aiError) {
+        console.error('❌ AI parsing failed:', aiError);
+        console.log('⚠️ Could not parse email - please attach .ics or .txt file');
+      }
       
     } else {
       console.log('⚠️ No .ics/.txt attachments or parseable email body found');
