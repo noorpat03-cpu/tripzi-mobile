@@ -4,6 +4,12 @@ const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
+// DeepSeek via OpenRouter configuration (same as Rachel AI companion)
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY!;
+const OPENROUTER_BACKUP_KEY = process.env.OPENROUTER_DEEPSEEKBACKUP_KEY!;
+const DEEPSEEK_MODEL = 'deepseek/deepseek-chat';
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
 interface ParsedBooking {
   type: 'flight' | 'hotel' | 'car' | 'train' | 'activity';
   confirmationNumber: string;
@@ -90,19 +96,165 @@ interface ParsedBooking {
 
 export class AIEmailParser {
   /**
-   * Uses Claude AI to intelligently parse booking confirmation emails
+   * Uses DeepSeek AI (same as Rachel companion) to intelligently parse booking confirmation emails
    * from ANY source (airlines, hotels, Expedia, Booking.com, American Express, etc.)
+   * Falls back to Claude if DeepSeek fails
    */
   static async parseBookingEmail(emailBody: string, subject: string): Promise<ParsedBooking[]> {
     console.log('🤖 [AI Parser] Starting AI-powered email parsing...');
     console.log(`📧 Subject: ${subject}`);
     
+    // Try DeepSeek first (same AI as Rachel)
     try {
-      const response = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
+      console.log('🧠 [AI Parser] Using DeepSeek (Rachel\'s AI) for parsing...');
+      return await this.parseWithDeepSeek(emailBody, subject);
+    } catch (deepseekError) {
+      console.warn('⚠️ [AI Parser] DeepSeek failed, falling back to Claude:', deepseekError);
+      
+      // Fall back to Claude
+      try {
+        console.log('🧠 [AI Parser] Using Claude as backup...');
+        return await this.parseWithClaude(emailBody, subject);
+      } catch (claudeError) {
+        console.error('❌ [AI Parser] Both DeepSeek and Claude failed');
+        throw claudeError;
+      }
+    }
+  }
+  
+  /**
+   * Parse using DeepSeek via OpenRouter (same as Rachel AI companion)
+   */
+  private static async parseWithDeepSeek(emailBody: string, subject: string): Promise<ParsedBooking[]> {
+    const systemPrompt = `You are an expert at extracting structured travel booking information from confirmation emails.
+
+Your task is to analyze booking confirmation emails from ANY source (airlines, hotels, car rentals, trains, Expedia, Booking.com, American Express, etc.) and extract ALL booking details into a structured JSON format.
+
+CRITICAL RULES:
+1. Extract ALL travelers - don't miss any passenger/guest names
+2. For flights, extract EVERY segment (outbound, return, connections)
+3. Use ISO date format (YYYY-MM-DD) for all dates
+4. Use 24-hour format (HH:MM) for times
+5. Extract ALL confirmation numbers
+6. If information is missing, use null (don't guess or hallucinate)
+7. For multi-traveler bookings, list ALL travelers with their details
+8. Extract airport codes (IATA) for flights
+9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
+
+Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`;
+
+    const userPrompt = `Extract ALL booking details from this confirmation email. Pay special attention to extracting ALL travelers.
+
+Subject: ${subject}
+
+Email Content:
+${emailBody}
+
+Return a JSON array of ParsedBooking objects with this structure:
+{
+  "type": "flight" | "hotel" | "car" | "train" | "activity",
+  "confirmationNumber": "string",
+  "source": "airline/hotel/OTA name",
+  "travelers": [
+    {
+      "firstName": "string",
+      "lastName": "string",
+      "email": "string or null",
+      "phone": "string or null",
+      "frequentFlyerNumber": "string or null"
+    }
+  ],
+  "flights": [ /* for flight bookings */
+    {
+      "airline": "string",
+      "flightNumber": "string (e.g., UA776)",
+      "departureAirport": "IATA code",
+      "arrivalAirport": "IATA code",
+      "departureCity": "full city name",
+      "arrivalCity": "full city name",
+      "departureDate": "YYYY-MM-DD",
+      "departureTime": "HH:MM",
+      "arrivalDate": "YYYY-MM-DD",
+      "arrivalTime": "HH:MM",
+      "duration": "string or null",
+      "aircraft": "string or null",
+      "class": "string or null",
+      "seatNumber": "string or null"
+    }
+  ],
+  "hotel": { /* for hotel bookings */ },
+  "car": { /* for car rentals */ },
+  "train": { /* for train bookings */ },
+  "totalCost": number or null,
+  "currency": "string or null"
+}`;
+
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt }
+    ];
+
+    // Try primary key first
+    let response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://tripzi.app',
+        'X-Title': 'Tripzi Travel Platform'
+      },
+      body: JSON.stringify({
+        model: DEEPSEEK_MODEL,
+        messages,
+        temperature: 0, // Deterministic for data extraction
         max_tokens: 4000,
-        temperature: 0, // Use 0 for deterministic extraction
-        system: `You are an expert at extracting structured travel booking information from confirmation emails.
+      })
+    });
+
+    // If primary key fails, try backup key
+    if (!response.ok && OPENROUTER_BACKUP_KEY) {
+      console.log('🔄 [AI Parser] Primary key failed, trying backup key...');
+      response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENROUTER_BACKUP_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://tripzi.app',
+          'X-Title': 'Tripzi Travel Platform'
+        },
+        body: JSON.stringify({
+          model: DEEPSEEK_MODEL,
+          messages,
+          temperature: 0,
+          max_tokens: 4000,
+        })
+      });
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`DeepSeek API error: ${response.status} ${errorText}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices[0]?.message?.content;
+
+    if (!content) {
+      throw new Error('No content in DeepSeek response');
+    }
+
+    return this.parseAIResponse(content);
+  }
+  
+  /**
+   * Parse using Claude as backup
+   */
+  private static async parseWithClaude(emailBody: string, subject: string): Promise<ParsedBooking[]> {
+    const response = await anthropic.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4000,
+      temperature: 0, // Use 0 for deterministic extraction
+      system: `You are an expert at extracting structured travel booking information from confirmation emails.
 
 Your task is to analyze booking confirmation emails from ANY source (airlines, hotels, car rentals, trains, Expedia, Booking.com, American Express, etc.) and extract ALL booking details into a structured JSON format.
 
@@ -170,13 +322,21 @@ Return a JSON array of ParsedBooking objects with this structure:
         ],
       });
 
-      const content = response.content[0];
-      if (content.type !== 'text') {
-        throw new Error('Unexpected response type from Claude');
-      }
+    const content = response.content[0];
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type from Claude');
+    }
 
-      // Extract JSON from response (Claude might wrap it in markdown)
-      let jsonText = content.text.trim();
+    return this.parseAIResponse(content.text);
+  }
+  
+  /**
+   * Shared method to parse AI response (works for both DeepSeek and Claude)
+   */
+  private static parseAIResponse(responseText: string): ParsedBooking[] {
+    try {
+      // Extract JSON from response (AI might wrap it in markdown)
+      let jsonText = responseText.trim();
       
       // Remove markdown code blocks if present
       if (jsonText.startsWith('```json')) {
@@ -215,11 +375,12 @@ Return a JSON array of ParsedBooking objects with this structure:
       return parsedBookings;
       
     } catch (error) {
-      console.error('❌ [AI Parser] Error parsing email with AI:', error);
+      console.error('❌ [AI Parser] Error parsing AI response:', error);
       
       // If JSON parsing fails, log the raw response for debugging
       if (error instanceof SyntaxError) {
         console.error('❌ [AI Parser] Failed to parse JSON response');
+        console.error('Raw response:', responseText.substring(0, 500));
       }
       
       throw error;
