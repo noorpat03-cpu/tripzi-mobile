@@ -384,8 +384,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Flights */}
                 <button
                   onClick={() => {
-                    setShowFlightsSummary(!showFlightsSummary);
-                    if (!isExpanded) setIsExpanded(true);
+                    if (showFlightsSummary) {
+                      // Clicking active badge: clear this filter
+                      setShowFlightsSummary(false);
+                      // Only collapse if NO other summaries or city selections are active
+                      if (!showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                        setIsExpanded(false);
+                      }
+                    } else {
+                      // Clicking inactive badge: show filter and expand card
+                      setShowFlightsSummary(true);
+                      setIsExpanded(true);
+                    }
                   }}
                   disabled={totalFlights === 0}
                   className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
@@ -410,8 +420,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Trains */}
                 <button
                   onClick={() => {
-                    setShowTrainsSummary(!showTrainsSummary);
-                    if (!isExpanded) setIsExpanded(true);
+                    if (showTrainsSummary) {
+                      // Clicking active badge: clear this filter
+                      setShowTrainsSummary(false);
+                      // Only collapse if NO other summaries or city selections are active
+                      if (!showFlightsSummary && !showHotelsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                        setIsExpanded(false);
+                      }
+                    } else {
+                      // Clicking inactive badge: show filter and expand card
+                      setShowTrainsSummary(true);
+                      setIsExpanded(true);
+                    }
                   }}
                   disabled={totalTrains === 0}
                   className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
@@ -436,8 +456,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Hotels */}
                 <button
                   onClick={() => {
-                    setShowHotelsSummary(!showHotelsSummary);
-                    if (!isExpanded) setIsExpanded(true);
+                    if (showHotelsSummary) {
+                      // Clicking active badge: clear this filter
+                      setShowHotelsSummary(false);
+                      // Only collapse if NO other summaries or city selections are active
+                      if (!showFlightsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                        setIsExpanded(false);
+                      }
+                    } else {
+                      // Clicking inactive badge: show filter and expand card
+                      setShowHotelsSummary(true);
+                      setIsExpanded(true);
+                    }
                   }}
                   disabled={totalHotels === 0}
                   className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
@@ -462,8 +492,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Cars */}
                 <button
                   onClick={() => {
-                    setShowCarsSummary(!showCarsSummary);
-                    if (!isExpanded) setIsExpanded(true);
+                    if (showCarsSummary) {
+                      // Clicking active badge: clear this filter
+                      setShowCarsSummary(false);
+                      // Only collapse if NO other summaries or city selections are active
+                      if (!showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                        setIsExpanded(false);
+                      }
+                    } else {
+                      // Clicking inactive badge: show filter and expand card
+                      setShowCarsSummary(true);
+                      setIsExpanded(true);
+                    }
                   }}
                   disabled={totalCars === 0}
                   className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
@@ -488,8 +528,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Activities */}
                 <button
                   onClick={() => {
-                    setShowActivitiesSummary(!showActivitiesSummary);
-                    if (!isExpanded) setIsExpanded(true);
+                    if (showActivitiesSummary) {
+                      // Clicking active badge: clear this filter
+                      setShowActivitiesSummary(false);
+                      // Only collapse if NO other summaries or city selections are active
+                      if (!showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && selectedCityNames.length === 0) {
+                        setIsExpanded(false);
+                      }
+                    } else {
+                      // Clicking inactive badge: show filter and expand card
+                      setShowActivitiesSummary(true);
+                      setIsExpanded(true);
+                    }
                   }}
                   disabled={totalActivities === 0}
                   className={`group flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 transform ${
