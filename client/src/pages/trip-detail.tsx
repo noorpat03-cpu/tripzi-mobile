@@ -1617,9 +1617,21 @@ export default function TripDetail() {
               <Button
                 variant="outline"
                 className="flex-1 border-sky-200 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20"
-                onClick={() => {
-                  navigator.clipboard.writeText("trip@tripzi.app");
-                  toast({ title: "✓ Email Copied!", description: "trip@tripzi.app copied to clipboard" });
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText("trip@tripzi.app");
+                    toast({ 
+                      title: "✓ Email Copied!", 
+                      description: "trip@tripzi.app copied to clipboard" 
+                    });
+                  } catch (err) {
+                    console.error('Failed to copy:', err);
+                    toast({ 
+                      title: "Copy Failed", 
+                      description: "Please copy manually: trip@tripzi.app",
+                      variant: "destructive"
+                    });
+                  }
                 }}
                 data-testid="button-copy-email"
               >
@@ -1695,9 +1707,18 @@ export default function TripDetail() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => {
-                      navigator.clipboard.writeText("trip@tripzi.app");
-                      toast({ title: "✓ Copied!", description: "Email address copied to clipboard" });
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText("trip@tripzi.app");
+                        toast({ title: "✓ Copied!", description: "Email address copied to clipboard" });
+                      } catch (err) {
+                        console.error('Failed to copy:', err);
+                        toast({ 
+                          title: "Copy Failed", 
+                          description: "Please copy manually: trip@tripzi.app",
+                          variant: "destructive"
+                        });
+                      }
                     }}
                   >
                     <Copy className="h-3 w-3 mr-1" />
@@ -2081,9 +2102,18 @@ export default function TripDetail() {
                     <code className="flex-1 text-lg font-mono font-bold text-sky-700 dark:text-sky-300">trip@tripzi.app</code>
                     <Button
                       size="sm"
-                      onClick={() => {
-                        navigator.clipboard.writeText("trip@tripzi.app");
-                        toast({ title: "✓ Copied!", description: "Email copied to clipboard" });
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText("trip@tripzi.app");
+                          toast({ title: "✓ Copied!", description: "Email copied to clipboard" });
+                        } catch (err) {
+                          console.error('Failed to copy:', err);
+                          toast({ 
+                            title: "Copy Failed", 
+                            description: "Please copy manually: trip@tripzi.app",
+                            variant: "destructive"
+                          });
+                        }
                       }}
                       className="bg-sky-600 hover:bg-sky-700"
                     >
@@ -2123,9 +2153,18 @@ export default function TripDetail() {
                 <Button
                   variant="outline"
                   className="flex-1"
-                  onClick={() => {
-                    navigator.clipboard.writeText("trip@tripzi.app");
-                    toast({ title: "✓ Email Copied!", description: "trip@tripzi.app copied to clipboard" });
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText("trip@tripzi.app");
+                      toast({ title: "✓ Email Copied!", description: "trip@tripzi.app copied to clipboard" });
+                    } catch (err) {
+                      console.error('Failed to copy:', err);
+                      toast({ 
+                        title: "Copy Failed", 
+                        description: "Please copy manually: trip@tripzi.app",
+                        variant: "destructive"
+                      });
+                    }
                   }}
                 >
                   <Copy className="h-4 w-4 mr-2" />
