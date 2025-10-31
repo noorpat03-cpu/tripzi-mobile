@@ -118,6 +118,8 @@ export default function TripDetail() {
   const [activityNotes, setActivityNotes] = useState("");
   const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
   const [customImageForEdit, setCustomImageForEdit] = useState<string | null>(null);
+  const [customEditAttribution, setCustomEditAttribution] = useState<string>('');
+  const [isCelsius, setIsCelsius] = useState(true);
   
   // Flight-specific fields
   const [airline, setAirline] = useState("");
@@ -239,7 +241,13 @@ export default function TripDetail() {
 
   const handleImageSelect = () => {
     if (selectedImage) {
-      updatePhotoMutation.mutate(selectedImage);
+      const imageData = {
+        ...selectedImage,
+        name: customImageForEdit && customEditAttribution.trim()
+          ? customEditAttribution.trim()
+          : (customImageForEdit ? null : selectedImage.name), // Use custom attribution, null for blank, or Unsplash name
+      };
+      updatePhotoMutation.mutate(imageData);
     }
   };
 
@@ -743,7 +751,16 @@ export default function TripDetail() {
               {/* Weather */}
               {cityInfo.temperature !== null && (
                 <div className="flex items-center gap-1">
-                  <span>{cityInfo.temperature}°C</span>
+                  <button 
+                    onClick={() => setIsCelsius(!isCelsius)}
+                    className="hover:underline cursor-pointer"
+                    data-testid="button-temp-toggle"
+                  >
+                    {isCelsius 
+                      ? `${cityInfo.temperature}°C` 
+                      : `${Math.round((cityInfo.temperature * 9/5) + 32)}°F`
+                    }
+                  </button>
                   <span>•</span>
                   <span>{cityInfo.weatherDescription}</span>
                 </div>
@@ -1340,7 +1357,14 @@ export default function TripDetail() {
           </Dialog>
 
           {/* Edit Photo Dialog */}
-          <Dialog open={showEditPhotoDialog} onOpenChange={setShowEditPhotoDialog}>
+          <Dialog open={showEditPhotoDialog} onOpenChange={(open) => {
+            setShowEditPhotoDialog(open);
+            if (!open) {
+              setCustomEditAttribution(''); // Clear attribution when dialog closes
+              setCustomImageForEdit(null);
+              setSelectedImage(null);
+            }
+          }}>
             <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Choose Trip Photo</DialogTitle>
@@ -1442,7 +1466,10 @@ export default function TripDetail() {
                   cityImages.map((poi, index) => (
                     <div
                       key={index}
-                      onClick={() => setSelectedImage(poi)}
+                      onClick={() => {
+                        setSelectedImage(poi);
+                        setCustomEditAttribution(''); // Clear custom attribution when selecting Unsplash image
+                      }}
                       className={`relative cursor-pointer rounded-lg overflow-hidden transition-all ${
                         selectedImage?.imageUrl === poi.imageUrl
                           ? 'ring-4 ring-sky-500 scale-105'
@@ -1467,9 +1494,33 @@ export default function TripDetail() {
                   ))
                 )}
               </div>
+              
+              {/* Custom Image Attribution Input */}
+              {customImageForEdit && selectedImage?.imageUrl === customImageForEdit && (
+                <Card className="p-4 border-sky-200 dark:border-sky-800 mt-4">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Photo Credit (optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g., John Doe, or leave blank for no attribution"
+                    value={customEditAttribution}
+                    onChange={(e) => setCustomEditAttribution(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                    data-testid="input-edit-attribution"
+                  />
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {customEditAttribution.trim() 
+                      ? `Will display as: "Photo by ${customEditAttribution.trim()}"`
+                      : 'If blank, will not show attribution'
+                    }
+                  </p>
+                </Card>
+              )}
+              
               <Button
                 onClick={handleImageSelect}
-                className="w-full bg-sky-500 hover:bg-sky-600"
+                className="w-full bg-sky-500 hover:bg-sky-600 mt-4"
                 disabled={!selectedImage || updatePhotoMutation.isPending}
                 data-testid="button-save-photo"
               >
@@ -1514,16 +1565,6 @@ export default function TripDetail() {
                 endDate={trip.endDate || ""}
                 bookings={bookings}
               />
-            )}
-
-            {bookings.length > 0 && (
-              <Button
-                variant="ghost"
-                className="w-full mt-4 text-orange-500 hover:text-orange-600 hover:bg-orange-50"
-                data-testid="button-view-all-days"
-              >
-                View All Days
-              </Button>
             )}
           </div>
         </Card>

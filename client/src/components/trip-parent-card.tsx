@@ -41,6 +41,7 @@ interface CityGroup {
 
 export function TripParentCard({ tripId, tripName, startDate, endDate, bookings }: TripParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [filterType, setFilterType] = useState<'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity'>('all');
   
   // Helper to extract city name from location string
   const extractCityName = (location: string): string => {
@@ -188,7 +189,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 </div>
               </div>
               
-              {/* Trip Stats - Mediterranean Card Style */}
+              {/* Trip Stats - Mediterranean Card Style (Clickable Filters) */}
               <div className="flex gap-1.5 sm:gap-2 flex-wrap mt-3">
                 {/* Cities */}
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800">
@@ -197,39 +198,114 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 </div>
                 
                 {/* Flights */}
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
+                <button
+                  onClick={() => {
+                    if (filterType === 'flight' && isExpanded) {
+                      setFilterType('all');
+                    } else {
+                      setFilterType('flight');
+                      setIsExpanded(true);
+                    }
+                  }}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                    filterType === 'flight' && isExpanded
+                      ? 'bg-indigo-100 dark:bg-indigo-800 border-2 border-indigo-400 dark:border-indigo-600 ring-2 ring-indigo-200 dark:ring-indigo-700'
+                      : 'bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-800'
+                  }`}
+                  data-testid="button-filter-flights"
+                >
                   <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   <span className="text-sm font-medium">{totalFlights}</span>
-                </div>
+                </button>
 
                 {/* Trains */}
                 {totalTrains > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
+                  <button
+                    onClick={() => {
+                      if (filterType === 'train' && isExpanded) {
+                        setFilterType('all');
+                      } else {
+                        setFilterType('train');
+                        setIsExpanded(true);
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                      filterType === 'train' && isExpanded
+                        ? 'bg-purple-100 dark:bg-purple-800 border-2 border-purple-400 dark:border-purple-600 ring-2 ring-purple-200 dark:ring-purple-700'
+                        : 'bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-800'
+                    }`}
+                    data-testid="button-filter-trains"
+                  >
                     <TrainFront className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                     <span className="text-sm font-medium">{totalTrains}</span>
-                  </div>
+                  </button>
                 )}
 
                 {/* Hotels */}
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                <button
+                  onClick={() => {
+                    if (filterType === 'hotel' && isExpanded) {
+                      setFilterType('all');
+                    } else {
+                      setFilterType('hotel');
+                      setIsExpanded(true);
+                    }
+                  }}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                    filterType === 'hotel' && isExpanded
+                      ? 'bg-emerald-100 dark:bg-emerald-800 border-2 border-emerald-400 dark:border-emerald-600 ring-2 ring-emerald-200 dark:ring-emerald-700'
+                      : 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-800'
+                  }`}
+                  data-testid="button-filter-hotels"
+                >
                   <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span className="text-sm font-medium">{totalHotels}</span>
-                </div>
+                </button>
 
                 {/* Cars */}
                 {totalCars > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                  <button
+                    onClick={() => {
+                      if (filterType === 'car' && isExpanded) {
+                        setFilterType('all');
+                      } else {
+                        setFilterType('car');
+                        setIsExpanded(true);
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                      filterType === 'car' && isExpanded
+                        ? 'bg-amber-100 dark:bg-amber-800 border-2 border-amber-400 dark:border-amber-600 ring-2 ring-amber-200 dark:ring-amber-700'
+                        : 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-800'
+                    }`}
+                    data-testid="button-filter-cars"
+                  >
                     <Car className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     <span className="text-sm font-medium">{totalCars}</span>
-                  </div>
+                  </button>
                 )}
 
                 {/* Activities */}
                 {totalActivities > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+                  <button
+                    onClick={() => {
+                      if (filterType === 'activity' && isExpanded) {
+                        setFilterType('all');
+                      } else {
+                        setFilterType('activity');
+                        setIsExpanded(true);
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                      filterType === 'activity' && isExpanded
+                        ? 'bg-orange-100 dark:bg-orange-800 border-2 border-orange-400 dark:border-orange-600 ring-2 ring-orange-200 dark:ring-orange-700'
+                        : 'bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-800'
+                    }`}
+                    data-testid="button-filter-activities"
+                  >
                     <Camera className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                     <span className="text-sm font-medium">{totalActivities}</span>
-                  </div>
+                  </button>
                 )}
               </div>
             </div>
@@ -237,11 +313,20 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setIsExpanded(!isExpanded)}
+              onClick={() => {
+                if (isExpanded) {
+                  setIsExpanded(false);
+                  setFilterType('all');
+                } else {
+                  setIsExpanded(true);
+                  setFilterType('all');
+                }
+              }}
               className="ml-4 flex items-center gap-2"
+              data-testid="button-view-details"
             >
               <span className="text-sm text-gray-600 dark:text-gray-300">
-                {isExpanded ? 'Hide Details' : 'View Details'}
+                {isExpanded ? 'Hide Details' : 'View All'}
               </span>
               {isExpanded ? (
                 <ChevronUp className="h-5 w-5" />
@@ -256,16 +341,27 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
       {/* Child City Cards */}
       {isExpanded && (
         <div className="space-y-6 ml-6 border-l-2 border-sky-200 dark:border-sky-800 pl-6">
-          {cityGroups.map((group, index) => (
-            <CityDateCard key={`${group.cityName}-${index}`} group={group} />
-          ))}
+          {cityGroups
+            .filter(group => {
+              // If filterType is 'all', show all city groups
+              if (filterType === 'all') return true;
+              // Otherwise, only show city groups that have bookings of the selected type
+              return group.bookings.some(b => b.type === filterType);
+            })
+            .map((group, index) => (
+              <CityDateCard 
+                key={`${group.cityName}-${index}`} 
+                group={group}
+                filterType={filterType}
+              />
+            ))}
         </div>
       )}
     </div>
   );
 }
 
-function CityDateCard({ group }: { group: CityGroup }) {
+function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterType?: 'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity' }) {
   const [isExpanded, setIsExpanded] = useState(true);
   const [useFahrenheit, setUseFahrenheit] = useState(false);
   
@@ -301,29 +397,36 @@ function CityDateCard({ group }: { group: CityGroup }) {
   
   const tempUnit = useFahrenheit ? '°F' : '°C';
   
-  // Sort bookings chronologically with logical travel order
-  const sortedBookings = [...group.bookings].sort((a, b) => {
-    const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
-    const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
-    
-    // If same date, prioritize by type (flights before hotels)
-    if (a.startDate === b.startDate) {
-      const typePriority: { [key: string]: number } = {
-        'flight': 1,
-        'hotel': 2,
-        'activity': 3,
-        'restaurant': 4
-      };
-      const priorityA = typePriority[a.type] || 99;
-      const priorityB = typePriority[b.type] || 99;
+  // Sort and filter bookings chronologically with logical travel order
+  const sortedBookings = [...group.bookings]
+    .filter(booking => {
+      // If filterType is 'all', show all bookings
+      if (filterType === 'all') return true;
+      // Otherwise, only show bookings of the selected type
+      return booking.type === filterType;
+    })
+    .sort((a, b) => {
+      const dateA = new Date(`${a.startDate} ${a.startTime || '00:00'}`);
+      const dateB = new Date(`${b.startDate} ${b.startTime || '00:00'}`);
       
-      if (priorityA !== priorityB) {
-        return priorityA - priorityB;
+      // If same date, prioritize by type (flights before hotels)
+      if (a.startDate === b.startDate) {
+        const typePriority: { [key: string]: number } = {
+          'flight': 1,
+          'hotel': 2,
+          'activity': 3,
+          'restaurant': 4
+        };
+        const priorityA = typePriority[a.type] || 99;
+        const priorityB = typePriority[b.type] || 99;
+        
+        if (priorityA !== priorityB) {
+          return priorityA - priorityB;
+        }
       }
-    }
-    
-    return dateA.getTime() - dateB.getTime();
-  });
+      
+      return dateA.getTime() - dateB.getTime();
+    });
   
   return (
     <Card className="border-sky-200 dark:border-sky-800">
