@@ -1178,6 +1178,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteTrip(id: number): Promise<boolean> {
+    // First, unassign all bookings from this trip (set tripId to null)
+    await db
+      .update(travelBookings)
+      .set({ tripId: null })
+      .where(eq(travelBookings.tripId, id));
+    
+    // Then delete the trip
     const result = await db.delete(trips).where(eq(trips.id, id));
     return (result.rowCount ?? 0) > 0;
   }
