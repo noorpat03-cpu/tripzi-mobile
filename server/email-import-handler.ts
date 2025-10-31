@@ -136,7 +136,8 @@ function extractEmailAddress(fromField: string): string {
 export async function handleEmailImportFromGmail(
   message: any,
   fromEmail: string,
-  subject: string
+  subject: string,
+  emailBody: string | null = null
 ): Promise<void> {
   try {
     console.log('📧 Processing Gmail API message');
@@ -160,39 +161,49 @@ export async function handleEmailImportFromGmail(
     // Extract attachments from Gmail message
     const attachments = await extractGmailAttachments(message);
 
-    if (attachments.length === 0) {
-      console.log('⚠️ No .ics or .txt attachments found');
-      return;
-    }
+    // Try processing attachments first
+    if (attachments.length > 0) {
+      console.log(`📎 Found ${attachments.length} attachment(s)`);
+      
+      for (const attachment of attachments) {
+        console.log(`📎 Processing attachment: ${attachment.filename}`);
 
-    // Process each attachment
-    for (const attachment of attachments) {
-      console.log(`📎 Processing attachment: ${attachment.filename}`);
+        const bookings = await tripItImportService.parseICalFile(attachment.content);
 
-      const bookings = await tripItImportService.parseICalFile(attachment.content);
+        if (bookings.length === 0) {
+          console.log('⚠️ No bookings found in attachment');
+          continue;
+        }
 
-      if (bookings.length === 0) {
-        console.log('⚠️ No bookings found in attachment');
-        continue;
+        const result = await tripItImportService.importToDatabase(userId, bookings);
+
+        console.log(`✅ Import complete: ${result.tripsCreated} trips, ${result.bookingsCreated} bookings`);
+
+        // Send confirmation email
+        if (result.success) {
+          const duplicatesSkipped = result.errors.find(e => e.includes('Skipped'))
+            ? parseInt(result.errors.find(e => e.includes('Skipped'))?.match(/\d+/)?.[0] || '0')
+            : 0;
+
+          await sendImportConfirmation(
+            fromEmail,
+            result.tripsCreated,
+            result.bookingsCreated,
+            duplicatesSkipped
+          ).catch(err => console.error('Failed to send confirmation email:', err));
+        }
       }
-
-      const result = await tripItImportService.importToDatabase(userId, bookings);
-
-      console.log(`✅ Import complete: ${result.tripsCreated} trips, ${result.bookingsCreated} bookings`);
-
-      // Send confirmation email
-      if (result.success) {
-        const duplicatesSkipped = result.errors.find(e => e.includes('Skipped'))
-          ? parseInt(result.errors.find(e => e.includes('Skipped'))?.match(/\d+/)?.[0] || '0')
-          : 0;
-
-        await sendImportConfirmation(
-          fromEmail,
-          result.tripsCreated,
-          result.bookingsCreated,
-          duplicatesSkipped
-        ).catch(err => console.error('Failed to send confirmation email:', err));
-      }
+    } else if (emailBody) {
+      // No attachments - try parsing email body for booking confirmations
+      console.log(`📧 No attachments found, attempting to parse email body`);
+      console.log(`📄 Email body preview: ${emailBody.substring(0, 500)}...`);
+      
+      // TODO: Implement airline booking confirmation parser
+      // For now, just log that we received the body
+      console.log(`⚠️ Email body parsing not yet implemented - please attach .ics or .txt file`);
+      
+    } else {
+      console.log('⚠️ No .ics/.txt attachments or parseable email body found');
     }
   } catch (error) {
     console.error('Error handling Gmail import:', error);

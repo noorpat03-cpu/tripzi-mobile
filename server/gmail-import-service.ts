@@ -1,6 +1,6 @@
 // import { getUncachableGmailClient } from './gmail-connector'; // Replit connector - limited scopes
 import { googleCloudOAuth } from './google-cloud-oauth'; // Custom OAuth - full gmail.readonly scope
-import { handleEmailImport } from './email-import-handler';
+import { handleEmailImportFromGmail } from './email-import-handler';
 import { db } from './db';
 import { users } from '@shared/schema';
 import { eq } from 'drizzle-orm';
@@ -104,32 +104,16 @@ export class GmailImportService {
       // Extract attachments
       const attachments = await this.extractAttachments(gmail, messageId, message.payload);
 
-      if (attachments.length === 0) {
-        console.log(`⚠️ [Gmail Import] No .ics/.txt attachments found in email from ${fromEmail}`);
-        await this.markAsRead(gmail, messageId);
-        return;
-      }
-
-      // Process each attachment through email import handler
-      for (const attachment of attachments) {
-        try {
-          console.log(`📎 [Gmail Import] Processing attachment: ${attachment.filename}`);
-          
-          await handleEmailImport({
-            from: fromEmail,
-            subject: subject,
-            attachments: [{
-              filename: attachment.filename,
-              content: attachment.data,
-              contentType: attachment.mimeType,
-            }],
-          });
-          
-          console.log(`✅ [Gmail Import] Successfully processed ${attachment.filename}`);
-        } catch (error) {
-          console.error(`❌ [Gmail Import] Error processing attachment ${attachment.filename}:`, error);
-        }
-      }
+      // Extract email body for parsing (in case there are no attachments)
+      const emailBody = this.extractEmailBody(message.payload);
+      
+      // Call the Gmail-specific import handler
+      await handleEmailImportFromGmail(
+        message,
+        fromEmail,
+        subject,
+        emailBody
+      );
 
       // Mark as read after processing
       await this.markAsRead(gmail, messageId);
@@ -191,6 +175,33 @@ export class GmailImportService {
     // Extract email from "Name <email@example.com>" format
     const match = fromString.match(/<(.+?)>/);
     return match ? match[1].toLowerCase() : fromString.toLowerCase();
+  }
+
+  private extractEmailBody(payload: any): string | null {
+    let body = '';
+
+    const getBody = (part: any): void => {
+      if (part.body?.data) {
+        // Decode base64 body
+        const decodedBody = Buffer.from(part.body.data, 'base64').toString('utf-8');
+        
+        // Prefer HTML content for better parsing, but accept plain text too
+        if (part.mimeType === 'text/html' || part.mimeType === 'text/plain') {
+          body = decodedBody;
+        }
+      }
+
+      // Recursively process multipart messages
+      if (part.parts && Array.isArray(part.parts)) {
+        for (const subPart of part.parts) {
+          getBody(subPart);
+          if (body) break; // Stop after finding first valid body
+        }
+      }
+    };
+
+    getBody(payload);
+    return body || null;
   }
 
   private async markAsRead(gmail: any, messageId: string): Promise<void> {
