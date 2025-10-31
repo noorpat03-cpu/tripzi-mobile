@@ -296,12 +296,15 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   // Parse flight details
   const departureAirport = details.departure?.airport || details.fromAirport || '';
   const arrivalAirport = details.arrival?.airport || details.toAirport || '';
+  const departureCity = details.departure?.city || ''; // AI-extracted city name
+  const arrivalCity = details.arrival?.city || ''; // AI-extracted city name
   const departureTime = booking.startTime || details.departure?.time || '';
   const arrivalTime = details.arrival?.time || '';
   const airline = details.airline || '';
   const flightNumber = details.flightNumber || '';
   const airlineIata = details.airlineIata || '';
   const aircraft = details.aircraft || '';
+  const extractedDuration = details.duration || ''; // AI-extracted duration
   
   // Airline logo URL (Travelpayouts free API)
   const airlineLogoUrl = airlineIata 
@@ -365,7 +368,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     return `${hour.toString().padStart(2, '0')}:${minutes}`;
   };
 
-  const duration = calculateDuration();
+  // Prefer AI-extracted duration, fall back to calculated duration
+  const duration = extractedDuration || calculateDuration();
 
   const statusColors = {
     scheduled: "bg-green-500 text-white",

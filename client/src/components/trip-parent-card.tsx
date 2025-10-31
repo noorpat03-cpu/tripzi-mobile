@@ -111,9 +111,16 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
         // Hotels define the city
         cityName = extractCityName(booking.location || booking.title);
       } else if (booking.type === 'flight') {
-        // Use destination airport city, map to city name
-        const toAirport = booking.details?.toAirport || booking.details?.arrival?.airport || '';
-        cityName = airportToCity[toAirport] || toAirport || 'In Transit';
+        // First check if AI extracted the city name, otherwise map airport code to city
+        const arrivalCity = booking.details?.arrival?.city || '';
+        if (arrivalCity) {
+          // Use AI-extracted city (e.g., "Houston, TX, US")
+          cityName = extractCityName(arrivalCity);
+        } else {
+          // Fallback: Use destination airport city, map to city name
+          const toAirport = booking.details?.toAirport || booking.details?.arrival?.airport || '';
+          cityName = airportToCity[toAirport] || toAirport || 'In Transit';
+        }
       }
       
       const bookingDate = booking.startDate;
