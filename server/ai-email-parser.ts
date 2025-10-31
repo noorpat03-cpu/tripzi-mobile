@@ -140,6 +140,7 @@ CRITICAL RULES:
 7. For multi-traveler bookings, list ALL travelers with their details
 8. Extract airport codes (IATA) for flights
 9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
+10. HOTEL CITY IS CRITICAL: For hotels, ALWAYS try to extract city from: hotel name (e.g., "Omni Houston Hotel" → "Houston"), address, or email context. Only use null if absolutely no city information exists anywhere in the email
 
 Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`;
 
@@ -182,9 +183,44 @@ Return a JSON array of ParsedBooking objects with this structure:
       "seatNumber": "string or null"
     }
   ],
-  "hotel": { /* for hotel bookings */ },
-  "car": { /* for car rentals */ },
-  "train": { /* for train bookings */ },
+  "hotel": { /* for hotel bookings */
+    "name": "hotel name",
+    "address": "full street address",
+    "city": "city name (REQUIRED - extract from address or hotel name)",
+    "checkInDate": "YYYY-MM-DD",
+    "checkInTime": "HH:MM or null",
+    "checkOutDate": "YYYY-MM-DD",
+    "checkOutTime": "HH:MM or null",
+    "roomType": "string or null",
+    "numberOfNights": number or null
+  },
+  "car": { /* for car rentals */
+    "company": "rental company name",
+    "pickupLocation": "pickup address",
+    "pickupCity": "city name",
+    "dropoffLocation": "dropoff address",
+    "dropoffCity": "city name",
+    "pickupDate": "YYYY-MM-DD",
+    "pickupTime": "HH:MM",
+    "dropoffDate": "YYYY-MM-DD",
+    "dropoffTime": "HH:MM",
+    "carType": "string or null"
+  },
+  "train": { /* for train bookings */
+    "operator": "train operator/company",
+    "trainNumber": "string",
+    "departureStation": "station name",
+    "arrivalStation": "station name",
+    "departureCity": "city name",
+    "arrivalCity": "city name",
+    "departureDate": "YYYY-MM-DD",
+    "departureTime": "HH:MM",
+    "arrivalDate": "YYYY-MM-DD",
+    "arrivalTime": "HH:MM",
+    "class": "string or null",
+    "seatNumber": "string or null",
+    "carNumber": "string or null"
+  },
   "totalCost": number or null,
   "currency": "string or null"
 }`;
@@ -268,6 +304,7 @@ CRITICAL RULES:
 7. For multi-traveler bookings, list ALL travelers with their details
 8. Extract airport codes (IATA) for flights
 9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
+10. HOTEL CITY IS CRITICAL: For hotels, ALWAYS try to extract city from: hotel name (e.g., "Omni Houston Hotel" → "Houston"), address, or email context. Only use null if absolutely no city information exists anywhere in the email
 
 Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`,
         messages: [
@@ -312,9 +349,44 @@ Return a JSON array of ParsedBooking objects with this structure:
       "seatNumber": "string or null"
     }
   ],
-  "hotel": { /* for hotel bookings */ },
-  "car": { /* for car rentals */ },
-  "train": { /* for train bookings */ },
+  "hotel": { /* for hotel bookings */
+    "name": "hotel name",
+    "address": "full street address",
+    "city": "city name (REQUIRED - extract from address or hotel name)",
+    "checkInDate": "YYYY-MM-DD",
+    "checkInTime": "HH:MM or null",
+    "checkOutDate": "YYYY-MM-DD",
+    "checkOutTime": "HH:MM or null",
+    "roomType": "string or null",
+    "numberOfNights": number or null
+  },
+  "car": { /* for car rentals */
+    "company": "rental company name",
+    "pickupLocation": "pickup address",
+    "pickupCity": "city name",
+    "dropoffLocation": "dropoff address",
+    "dropoffCity": "city name",
+    "pickupDate": "YYYY-MM-DD",
+    "pickupTime": "HH:MM",
+    "dropoffDate": "YYYY-MM-DD",
+    "dropoffTime": "HH:MM",
+    "carType": "string or null"
+  },
+  "train": { /* for train bookings */
+    "operator": "train operator/company",
+    "trainNumber": "string",
+    "departureStation": "station name",
+    "arrivalStation": "station name",
+    "departureCity": "city name",
+    "arrivalCity": "city name",
+    "departureDate": "YYYY-MM-DD",
+    "departureTime": "HH:MM",
+    "arrivalDate": "YYYY-MM-DD",
+    "arrivalTime": "HH:MM",
+    "class": "string or null",
+    "seatNumber": "string or null",
+    "carNumber": "string or null"
+  },
   "totalCost": number or null,
   "currency": "string or null"
 }`
