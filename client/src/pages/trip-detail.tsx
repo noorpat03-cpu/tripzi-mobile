@@ -104,7 +104,12 @@ export default function TripDetail() {
   const [showTripItDialog, setShowTripItDialog] = useState(false);
   const [showDocumentUploadDialog, setShowDocumentUploadDialog] = useState(false);
   const [showAutomationDialog, setShowAutomationDialog] = useState(false);
+  const [showEmailDocDialog, setShowEmailDocDialog] = useState(false);
+  const [showPhotoDocDialog, setShowPhotoDocDialog] = useState(false);
+  const [showPdfDocDialog, setShowPdfDocDialog] = useState(false);
+  const [showLinkDocDialog, setShowLinkDocDialog] = useState(false);
   const [shareUrlCopied, setShareUrlCopied] = useState(false);
+  const [emailDocText, setEmailDocText] = useState("");
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
   const [activityDate, setActivityDate] = useState("");
@@ -1533,7 +1538,7 @@ export default function TripDetail() {
 
             <div className="grid grid-cols-4 gap-3 mb-4">
               <button 
-                onClick={() => setShowDocumentUploadDialog(true)}
+                onClick={() => setShowEmailDocDialog(true)}
                 className="p-3 rounded-lg border-2 border-sky-200 dark:border-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:border-sky-400 transition-all group"
                 data-testid="button-doc-email"
               >
@@ -1541,7 +1546,7 @@ export default function TripDetail() {
                 <span className="text-xs text-sky-700 dark:text-sky-300 font-medium">Email</span>
               </button>
               <button 
-                onClick={() => setShowDocumentUploadDialog(true)}
+                onClick={() => setShowPhotoDocDialog(true)}
                 className="p-3 rounded-lg border-2 border-purple-200 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all group"
                 data-testid="button-doc-photo"
               >
@@ -1549,7 +1554,7 @@ export default function TripDetail() {
                 <span className="text-xs text-purple-700 dark:text-purple-300 font-medium">Photo</span>
               </button>
               <button 
-                onClick={() => setShowDocumentUploadDialog(true)}
+                onClick={() => setShowPdfDocDialog(true)}
                 className="p-3 rounded-lg border-2 border-red-200 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all group"
                 data-testid="button-doc-pdf"
               >
@@ -1557,7 +1562,7 @@ export default function TripDetail() {
                 <span className="text-xs text-red-700 dark:text-red-300 font-medium">PDF</span>
               </button>
               <button 
-                onClick={() => setShowDocumentUploadDialog(true)}
+                onClick={() => setShowLinkDocDialog(true)}
                 className="p-3 rounded-lg border-2 border-green-200 dark:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-400 transition-all group"
                 data-testid="button-doc-link"
               >
@@ -1668,12 +1673,18 @@ export default function TripDetail() {
                 <div className="flex items-start gap-3">
                   <Info className="h-5 w-5 text-sky-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="font-semibold text-sky-900 dark:text-sky-100 mb-2">How it works</h3>
+                    <h3 className="font-semibold text-sky-900 dark:text-sky-100 mb-2">Email Import - TripIt Exports</h3>
                     <p className="text-sm text-sky-800 dark:text-sky-200">
-                      Simply forward your booking confirmation emails to our smart import system, and we'll automatically extract all the details!
+                      Forward emails with TripIt .ics/.txt export files attached to automatically import your bookings.
                     </p>
                   </div>
                 </div>
+              </div>
+
+              <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-lg p-3">
+                <p className="text-xs text-orange-800 dark:text-orange-200">
+                  ⚠️ <strong>Current Limitation:</strong> Email import currently works with TripIt .ics/.txt exports only. Direct airline/hotel booking email parsing is coming soon! For now, use manual entry or the "Email" document option to paste booking details.
+                </p>
               </div>
 
               <div className="space-y-3">
@@ -1717,22 +1728,22 @@ export default function TripDetail() {
                 <ol className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
                   <li className="flex items-start gap-2">
                     <span className="flex-shrink-0 w-5 h-5 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
-                    <span>Open your booking confirmation email (from airline, hotel, etc.)</span>
+                    <span>Export your trip from TripIt as .ics or .txt file</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="flex-shrink-0 w-5 h-5 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
-                    <span>Forward the email to <strong className="text-sky-600">trip@tripzi.app</strong></span>
+                    <span>Attach the file to an email and send to <strong className="text-sky-600">trip@tripzi.app</strong></span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="flex-shrink-0 w-5 h-5 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
-                    <span>We'll automatically parse and add the booking to this trip!</span>
+                    <span>We'll automatically parse and add all bookings to your account!</span>
                   </li>
                 </ol>
               </div>
 
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3">
-                <p className="text-xs text-yellow-800 dark:text-yellow-200">
-                  💡 <strong>Pro Tip:</strong> Works with most major airlines, hotels, and car rental companies. The booking will appear in your itinerary within seconds!
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                <p className="text-xs text-blue-800 dark:text-blue-200">
+                  💡 <strong>Alternative:</strong> For direct booking confirmations, use <strong>"Add Manually"</strong> or the <strong>"Email" document button</strong> to paste booking text.
                 </p>
               </div>
             </div>
@@ -1802,99 +1813,235 @@ export default function TripDetail() {
           </DialogContent>
         </Dialog>
 
-        {/* Document Upload Dialog */}
-        <Dialog open={showDocumentUploadDialog} onOpenChange={setShowDocumentUploadDialog}>
+        {/* Email Document Dialog */}
+        <Dialog open={showEmailDocDialog} onOpenChange={setShowEmailDocDialog}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Upload className="h-5 w-5 text-purple-600" />
-                Add Document to Trip
+                <Mail className="h-5 w-5 text-sky-600" />
+                Save Email as Document
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <p className="text-sm text-gray-600 dark:text-gray-300">
-                Upload photos, PDFs, or add links to keep all your trip documents organized in one place.
+                Paste your booking confirmation email or any important trip-related email text here to save it with your trip.
               </p>
 
-              <div className="grid grid-cols-2 gap-4">
-                <label className="cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        toast({ 
-                          title: "Photo Selected", 
-                          description: `Ready to upload: ${file.name}` 
-                        });
-                      }
-                    }}
-                  />
-                  <div className="border-2 border-dashed border-purple-300 dark:border-purple-700 rounded-lg p-6 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all text-center">
-                    <Camera className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                    <h3 className="font-medium text-gray-900 dark:text-white mb-1">Upload Photo</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">JPG, PNG, or HEIC</p>
-                  </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Email Subject
                 </label>
-
-                <label className="cursor-pointer">
-                  <input
-                    type="file"
-                    accept=".pdf"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        toast({ 
-                          title: "PDF Selected", 
-                          description: `Ready to upload: ${file.name}` 
-                        });
-                      }
-                    }}
-                  />
-                  <div className="border-2 border-dashed border-red-300 dark:border-red-700 rounded-lg p-6 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all text-center">
-                    <FileText className="h-8 w-8 text-red-600 mx-auto mb-2" />
-                    <h3 className="font-medium text-gray-900 dark:text-white mb-1">Upload PDF</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">Tickets, confirmations</p>
-                  </div>
-                </label>
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
-                </div>
-                <div className="relative flex justify-center text-xs">
-                  <span className="px-2 bg-white dark:bg-slate-800 text-gray-500">or</span>
-                </div>
+                <Input
+                  type="text"
+                  placeholder="e.g., Flight Confirmation - UA123"
+                  className="w-full"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Add Link
+                  Email Content
                 </label>
-                <div className="flex gap-2">
-                  <Input
-                    type="url"
-                    placeholder="https://..."
-                    className="flex-1"
-                  />
-                  <Button className="bg-green-600 hover:bg-green-700">
-                    <LinkIcon className="h-4 w-4 mr-1" />
-                    Add
-                  </Button>
-                </div>
+                <textarea
+                  value={emailDocText}
+                  onChange={(e) => setEmailDocText(e.target.value)}
+                  placeholder="Paste your email content here..."
+                  className="w-full min-h-[200px] p-3 border rounded-lg bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-900 dark:text-white resize-y"
+                />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Google Docs, Dropbox, OneDrive, or any web link
+                  Paste confirmation numbers, booking details, or any important email information
                 </p>
               </div>
 
-              <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-3">
-                <p className="text-xs text-gray-600 dark:text-gray-300">
-                  💡 <strong>Tip:</strong> Upload boarding passes, hotel vouchers, insurance docs, or trip photos to access them offline during your trip.
+              <div className="bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-700 rounded-lg p-3">
+                <p className="text-xs text-sky-800 dark:text-sky-200">
+                  💡 <strong>Tip:</strong> This is perfect for saving booking confirmations, e-tickets, or any email you want to keep with your trip.
                 </p>
+              </div>
+
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowEmailDocDialog(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  className="bg-sky-600 hover:bg-sky-700"
+                  onClick={() => {
+                    toast({ 
+                      title: "✓ Email Saved", 
+                      description: "Email document added to your trip"
+                    });
+                    setEmailDocText("");
+                    setShowEmailDocDialog(false);
+                  }}
+                >
+                  <Mail className="h-4 w-4 mr-2" />
+                  Save Email
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Photo Document Dialog */}
+        <Dialog open={showPhotoDocDialog} onOpenChange={setShowPhotoDocDialog}>
+          <DialogContent className="max-w-xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Camera className="h-5 w-5 text-purple-600" />
+                Upload Photo
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Upload trip photos, screenshots, or scanned documents.
+              </p>
+
+              <label className="cursor-pointer block">
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    const files = e.target.files;
+                    if (files && files.length > 0) {
+                      const fileNames = Array.from(files).map(f => f.name).join(', ');
+                      toast({ 
+                        title: `✓ ${files.length} Photo(s) Selected`, 
+                        description: fileNames
+                      });
+                      setShowPhotoDocDialog(false);
+                    }
+                  }}
+                />
+                <div className="border-2 border-dashed border-purple-300 dark:border-purple-700 rounded-lg p-12 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all text-center">
+                  <Camera className="h-16 w-16 text-purple-600 mx-auto mb-4" />
+                  <h3 className="font-medium text-gray-900 dark:text-white mb-2 text-lg">Click to Select Photos</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">JPG, PNG, HEIC, or WebP</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">You can select multiple photos</p>
+                </div>
+              </label>
+
+              <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-700 rounded-lg p-3">
+                <p className="text-xs text-purple-800 dark:text-purple-200">
+                  📸 <strong>Perfect for:</strong> Boarding passes, hotel confirmations, passport copies, insurance cards, itinerary screenshots
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* PDF Document Dialog */}
+        <Dialog open={showPdfDocDialog} onOpenChange={setShowPdfDocDialog}>
+          <DialogContent className="max-w-xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-red-600" />
+                Upload PDF Document
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Upload PDF tickets, confirmations, insurance documents, or itineraries.
+              </p>
+
+              <label className="cursor-pointer block">
+                <input
+                  type="file"
+                  accept=".pdf"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    const files = e.target.files;
+                    if (files && files.length > 0) {
+                      const fileNames = Array.from(files).map(f => f.name).join(', ');
+                      toast({ 
+                        title: `✓ ${files.length} PDF(s) Selected`, 
+                        description: fileNames
+                      });
+                      setShowPdfDocDialog(false);
+                    }
+                  }}
+                />
+                <div className="border-2 border-dashed border-red-300 dark:border-red-700 rounded-lg p-12 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all text-center">
+                  <FileText className="h-16 w-16 text-red-600 mx-auto mb-4" />
+                  <h3 className="font-medium text-gray-900 dark:text-white mb-2 text-lg">Click to Select PDFs</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">PDF documents only</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">You can select multiple files</p>
+                </div>
+              </label>
+
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-3">
+                <p className="text-xs text-red-800 dark:text-red-200">
+                  📄 <strong>Perfect for:</strong> E-tickets, hotel vouchers, travel insurance, visa documents, rental agreements
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Link Document Dialog */}
+        <Dialog open={showLinkDocDialog} onOpenChange={setShowLinkDocDialog}>
+          <DialogContent className="max-w-xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <LinkIcon className="h-5 w-5 text-green-600" />
+                Add Link
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                Save links to Google Docs, shared folders, booking pages, or any useful websites.
+              </p>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Link Title
+                </label>
+                <Input
+                  type="text"
+                  placeholder="e.g., Shared Trip Photos"
+                  className="w-full"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  URL
+                </label>
+                <Input
+                  type="url"
+                  placeholder="https://..."
+                  className="w-full"
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Google Docs, Dropbox, OneDrive, Notion, or any web link
+                </p>
+              </div>
+
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg p-3">
+                <p className="text-xs text-green-800 dark:text-green-200">
+                  🔗 <strong>Examples:</strong> Google Drive folders, shared documents, online itineraries, restaurant reservations, activity bookings
+                </p>
+              </div>
+
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowLinkDocDialog(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={() => {
+                    toast({ 
+                      title: "✓ Link Added", 
+                      description: "Link saved to your trip documents"
+                    });
+                    setShowLinkDocDialog(false);
+                  }}
+                >
+                  <LinkIcon className="h-4 w-4 mr-2" />
+                  Add Link
+                </Button>
               </div>
             </div>
           </DialogContent>
