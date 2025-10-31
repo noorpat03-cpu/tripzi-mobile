@@ -443,7 +443,25 @@ Return a JSON array of ParsedBooking objects with this structure:
       });
     } else if (aiBooking.type === 'hotel' && aiBooking.hotel) {
       const title = aiBooking.hotel.name;
-      const location = `${aiBooking.hotel.city}`;
+      
+      // Extract city - use extracted city, or fallback to parsing from hotel name/address
+      let location = aiBooking.hotel.city;
+      
+      if (!location || location === 'undefined') {
+        // Try to extract city from hotel name (e.g., "Omni Houston Hotel" → "Houston")
+        const cityMatch = title.match(/\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+Hotel/i);
+        if (cityMatch) {
+          location = cityMatch[1];
+          console.log(`[Hotel Parser] 🏨 Extracted city "${location}" from hotel name: "${title}"`);
+        } else if (aiBooking.hotel.address) {
+          // Try to extract from address
+          const addressParts = aiBooking.hotel.address.split(',');
+          if (addressParts.length >= 2) {
+            location = addressParts[addressParts.length - 2].trim();
+            console.log(`[Hotel Parser] 🏨 Extracted city "${location}" from address: "${aiBooking.hotel.address}"`);
+          }
+        }
+      }
       
       dbBookings.push({
         userId,

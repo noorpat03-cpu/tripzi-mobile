@@ -21,8 +21,8 @@ export async function autoAssignBookingToTrip(
   bookingData: BookingData,
   storage: IStorage
 ): Promise<void> {
-  // Only auto-assign for flights and trains without existing tripId
-  if ((bookingData.type !== 'flight' && bookingData.type !== 'train') || bookingData.tripId || !bookingData.startDate) {
+  // Only auto-assign for flights, trains, and hotels without existing tripId
+  if ((bookingData.type !== 'flight' && bookingData.type !== 'train' && bookingData.type !== 'hotel') || bookingData.tripId || !bookingData.startDate) {
     return;
   }
 
@@ -86,6 +86,21 @@ export async function autoAssignBookingToTrip(
       departureCity = bookingData.details?.departureStation || bookingData.details?.trainDepartureStation || null;
       arrivalCity = bookingData.details?.arrivalStation || bookingData.details?.trainArrivalStation || null;
     }
+  } else if (bookingData.type === 'hotel') {
+    // For hotels, extract city from location
+    const location = bookingData.location || bookingData.title || '';
+    
+    // Try to extract city from location (e.g., "Houston, TX", "Houston", "Paris, France")
+    if (location.includes(',')) {
+      arrivalCity = location.split(',')[0].trim();
+    } else {
+      arrivalCity = location.trim();
+    }
+    
+    // For hotels, arrival city is the destination
+    departureCity = null;
+    
+    console.log(`[Auto-detect] 🏨 Hotel location parsed: "${location}" → City: "${arrivalCity}"`);
   }
   
   const bookingDate = new Date(bookingData.startDate);
