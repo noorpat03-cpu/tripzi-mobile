@@ -72,6 +72,7 @@ export default function AddTrip() {
   const [endDateOpen, setEndDateOpen] = useState(false);
   const [customImageFile, setCustomImageFile] = useState<File | null>(null);
   const [customImagePreview, setCustomImagePreview] = useState<string | null>(null);
+  const [customImageAttribution, setCustomImageAttribution] = useState<string>('');
   const [isCreatingCity, setIsCreatingCity] = useState(false);
 
   // Debounced city search
@@ -292,7 +293,9 @@ export default function AddTrip() {
       startDate: startDate ? formatLocalDate(startDate) : null,
       endDate: endDate ? formatLocalDate(endDate) : null,
       imageUrl: selectedImage.imageUrl,
-      imageAuthor: selectedImage.name,
+      imageAuthor: customImageFile 
+        ? (customImageAttribution.trim() || null)  // Use custom attribution or null if empty
+        : selectedImage.name,  // Use Unsplash author name for API images
       aiGenerated,
       destinations: [],
     };
@@ -588,6 +591,38 @@ export default function AddTrip() {
               How would you like to create your itinerary?
             </p>
           </div>
+
+          {/* Custom Image Attribution Input */}
+          {customImageFile && (
+            <Card className="mb-6 p-4 border-sky-200 dark:border-sky-800">
+              <div className="flex gap-4">
+                <img 
+                  src={customImagePreview || selectedImage.imageUrl} 
+                  alt="Uploaded trip image" 
+                  className="w-24 h-24 object-cover rounded-lg"
+                />
+                <div className="flex-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Photo Credit (optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g., John Doe, Unsplash, or leave blank"
+                    value={customImageAttribution}
+                    onChange={(e) => setCustomImageAttribution(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                    data-testid="input-image-attribution"
+                  />
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {customImageAttribution 
+                      ? `Will display as: "Photo by ${customImageAttribution}"`
+                      : 'If blank, will not show attribution'
+                    }
+                  </p>
+                </div>
+              </div>
+            </Card>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <Card
