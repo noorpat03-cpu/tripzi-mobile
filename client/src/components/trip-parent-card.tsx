@@ -198,25 +198,27 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 </div>
                 
                 {/* Flights */}
-                <button
-                  onClick={() => {
-                    if (filterType === 'flight' && isExpanded) {
-                      setFilterType('all');
-                    } else {
-                      setFilterType('flight');
-                      setIsExpanded(true);
-                    }
-                  }}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
-                    filterType === 'flight' && isExpanded
-                      ? 'bg-indigo-100 dark:bg-indigo-800 border-2 border-indigo-400 dark:border-indigo-600 ring-2 ring-indigo-200 dark:ring-indigo-700'
-                      : 'bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-800'
-                  }`}
-                  data-testid="button-filter-flights"
-                >
-                  <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  <span className="text-sm font-medium">{totalFlights}</span>
-                </button>
+                {totalFlights > 0 && (
+                  <button
+                    onClick={() => {
+                      if (filterType === 'flight' && isExpanded) {
+                        setFilterType('all');
+                      } else {
+                        setFilterType('flight');
+                        setIsExpanded(true);
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                      filterType === 'flight' && isExpanded
+                        ? 'bg-indigo-100 dark:bg-indigo-800 border-2 border-indigo-400 dark:border-indigo-600 ring-2 ring-indigo-200 dark:ring-indigo-700'
+                        : 'bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-800'
+                    }`}
+                    data-testid="button-filter-flights"
+                  >
+                    <Plane className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <span className="text-sm font-medium">{totalFlights}</span>
+                  </button>
+                )}
 
                 {/* Trains */}
                 {totalTrains > 0 && (
@@ -242,25 +244,27 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 )}
 
                 {/* Hotels */}
-                <button
-                  onClick={() => {
-                    if (filterType === 'hotel' && isExpanded) {
-                      setFilterType('all');
-                    } else {
-                      setFilterType('hotel');
-                      setIsExpanded(true);
-                    }
-                  }}
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
-                    filterType === 'hotel' && isExpanded
-                      ? 'bg-emerald-100 dark:bg-emerald-800 border-2 border-emerald-400 dark:border-emerald-600 ring-2 ring-emerald-200 dark:ring-emerald-700'
-                      : 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-800'
-                  }`}
-                  data-testid="button-filter-hotels"
-                >
-                  <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-sm font-medium">{totalHotels}</span>
-                </button>
+                {totalHotels > 0 && (
+                  <button
+                    onClick={() => {
+                      if (filterType === 'hotel' && isExpanded) {
+                        setFilterType('all');
+                      } else {
+                        setFilterType('hotel');
+                        setIsExpanded(true);
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                      filterType === 'hotel' && isExpanded
+                        ? 'bg-emerald-100 dark:bg-emerald-800 border-2 border-emerald-400 dark:border-emerald-600 ring-2 ring-emerald-200 dark:ring-emerald-700'
+                        : 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-800'
+                    }`}
+                    data-testid="button-filter-hotels"
+                  >
+                    <Hotel className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-sm font-medium">{totalHotels}</span>
+                  </button>
+                )}
 
                 {/* Cars */}
                 {totalCars > 0 && (

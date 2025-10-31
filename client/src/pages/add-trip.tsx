@@ -615,7 +615,7 @@ export default function AddTrip() {
                   />
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     {customImageAttribution 
-                      ? `Will display as: "Photo by ${customImageAttribution}"`
+                      ? `Will display as: "Photo of ${customImageAttribution}"`
                       : 'If blank, will not show attribution'
                     }
                   </p>

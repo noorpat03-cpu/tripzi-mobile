@@ -1356,7 +1356,7 @@ export default function ItineraryPage() {
                         </div>
                         {trip.imageAuthor && (
                           <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-photographer-${trip.id}`}>
-                            Photo by {trip.imageAuthor}
+                            Photo of {trip.imageAuthor}
                           </div>
                         )}
                       </CardContent>
@@ -1481,7 +1481,7 @@ export default function ItineraryPage() {
                         </div>
                         {trip.imageAuthor && (
                           <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-upcoming-photographer-${trip.id}`}>
-                            Photo by {trip.imageAuthor}
+                            Photo of {trip.imageAuthor}
                           </div>
                         )}
                       </CardContent>

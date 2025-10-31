@@ -249,7 +249,7 @@ export default function SharedTripPage() {
 
         {trip.imageAuthor && (
           <div className="absolute bottom-4 right-4 text-xs text-white/70">
-            Photo by {trip.imageAuthor}
+            Photo of {trip.imageAuthor}
           </div>
         )}
       </div>

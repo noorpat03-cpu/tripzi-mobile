@@ -243,9 +243,9 @@ export default function TripDetail() {
     if (selectedImage) {
       const imageData = {
         ...selectedImage,
-        name: customImageForEdit && customEditAttribution.trim()
-          ? customEditAttribution.trim()
-          : (customImageForEdit ? null : selectedImage.name), // Use custom attribution, null for blank, or Unsplash name
+        name: customImageForEdit 
+          ? (customEditAttribution.trim() || null)  // Use custom attribution or null if blank for custom uploads
+          : selectedImage.name,  // Use Unsplash photographer name for API images
       };
       updatePhotoMutation.mutate(imageData);
     }
@@ -1511,7 +1511,7 @@ export default function TripDetail() {
                   />
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     {customEditAttribution.trim() 
-                      ? `Will display as: "Photo by ${customEditAttribution.trim()}"`
+                      ? `Will display as: "Photo of ${customEditAttribution.trim()}"`
                       : 'If blank, will not show attribution'
                     }
                   </p>
