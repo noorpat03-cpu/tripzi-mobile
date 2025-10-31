@@ -4516,7 +4516,7 @@ The Tripzi Team
     }
   });
 
-  // Google Cloud Pub/Sub webhook endpoint
+  // Google Cloud Pub/Sub webhook endpoint (primary)
   app.post("/api/gmail/webhook", async (req, res) => {
     try {
       // Acknowledge receipt immediately (Pub/Sub requires 200 response within 10 seconds)
@@ -4549,6 +4549,43 @@ The Tripzi Team
 
     } catch (error) {
       console.error('❌ Gmail Webhook error:', error);
+      // Don't throw - we already sent 200 OK
+    }
+  });
+
+  // Alternative Pub/Sub webhook endpoint (for compatibility)
+  app.post("/api/gmail/pubsub/webhook", async (req, res) => {
+    try {
+      // Acknowledge receipt immediately (Pub/Sub requires 200 response within 10 seconds)
+      res.status(200).send('OK');
+
+      // Decode Pub/Sub message
+      const message = req.body.message;
+      if (!message || !message.data) {
+        console.log('⚠️ Gmail Pub/Sub Webhook: No message data');
+        return;
+      }
+
+      // Decode base64 data
+      const decodedData = Buffer.from(message.data, 'base64').toString('utf-8');
+      const notification = JSON.parse(decodedData);
+
+      console.log('📧 Gmail Pub/Sub Webhook: Notification received');
+      console.log('Email:', notification.emailAddress);
+      console.log('History ID:', notification.historyId);
+
+      // Process new emails asynchronously
+      const { gmailWatchService } = await import("./gmail-watch-service");
+      setImmediate(async () => {
+        try {
+          await gmailWatchService.processNewEmails(notification.historyId);
+        } catch (error) {
+          console.error('❌ Error processing new emails:', error);
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Gmail Pub/Sub Webhook error:', error);
       // Don't throw - we already sent 200 OK
     }
   });
