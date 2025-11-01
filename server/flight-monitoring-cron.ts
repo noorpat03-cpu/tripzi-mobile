@@ -5,6 +5,7 @@ import { db } from './db';
 import { flightAlerts, users } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 import { sendFlightAlertEmail } from './resend-flight-alerts';
+import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
@@ -45,8 +46,27 @@ class FlightMonitoringCron {
         try {
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - Date.now()) / (1000 * 60 * 60);
           
-          // Send check-in reminder at 24 hours before departure
+          // Send Rachel's comprehensive pre-flight briefing at 24 hours before departure
           if (hoursUntilDeparture > 23.5 && hoursUntilDeparture < 24.5) {
+            // Check if briefing already sent
+            const briefingKey = 'rachel_briefing_24h';
+            if (!(flight.alertsSent || []).includes(briefingKey)) {
+              const briefingSent = await sendRachelPreFlightBriefing(flight.id);
+              
+              if (briefingSent) {
+                // Mark briefing as sent
+                await db.update(require('../shared/schema').flightTracking)
+                  .set({
+                    alertsSent: [...(flight.alertsSent || []), briefingKey],
+                    lastAlertSentAt: new Date()
+                  })
+                  .where(eq(require('../shared/schema').flightTracking.id, flight.id));
+                
+                console.log(`✅ Rachel's pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
+              }
+            }
+            
+            // Also send simple check-in reminder push notification
             await flightTrackingService.createCheckInReminder(flight.id);
           }
           
