@@ -2,9 +2,9 @@ import cron from 'node-cron';
 import { flightTrackingService } from './flight-tracking-service';
 import { pushNotificationService } from './push-notification-service';
 import { db } from './db';
-import { flightAlerts } from '../shared/schema';
+import { flightAlerts, users } from '../shared/schema';
 import { eq } from 'drizzle-orm';
-import sgMail from '@sendgrid/mail';
+import { sendFlightAlertEmail } from './resend-flight-alerts';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
@@ -113,27 +113,31 @@ class FlightMonitoringCron {
           // Send push notification
           const pushSent = await pushNotificationService.sendToUser(alert.userId, payload);
 
-          // Send email if configured
+          // Send email notification via Resend
           let emailSent = false;
-          if (process.env.SENDGRID_API_KEY) {
-            try {
-              sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-              await sgMail.send({
-                to: alert.userId, // Will be replaced with actual email from user profile
-                from: 'alerts@tripzi.app',
-                subject: alert.title,
-                text: alert.aiSummary || alert.message,
-                html: `
-                  <h2>${alert.title}</h2>
-                  <p>${alert.aiSummary || alert.message}</p>
-                  <p><em>Stay updated with Tripzi Flight Tracking</em></p>
-                `
-              });
-              emailSent = true;
-              console.log(`📧 Email sent for alert ${alert.id}`);
-            } catch (emailError) {
-              console.error(`❌ Email failed for alert ${alert.id}:`, emailError);
+          try {
+            // Get user email from database
+            const user = await db.query.users.findFirst({
+              where: eq(users.id, alert.userId)
+            });
+
+            if (user?.email) {
+              emailSent = await sendFlightAlertEmail(
+                user.email,
+                alert.title,
+                alert.aiSummary || alert.message,
+                alert.alertType,
+                alert.severity
+              );
+              
+              if (emailSent) {
+                console.log(`📧 Email sent for alert ${alert.id} to ${user.email}`);
+              }
+            } else {
+              console.log(`⚠️ No email found for user ${alert.userId}, skipping email notification`);
             }
+          } catch (emailError) {
+            console.error(`❌ Email failed for alert ${alert.id}:`, emailError);
           }
 
           // Update alert notification status
