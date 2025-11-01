@@ -492,15 +492,15 @@ export default function TripDetail() {
 
     // Type-specific validation and payload construction
     if (activityType === 'flight') {
-      if (!airline || !flightNumber || !activityDate) {
+      if (!airline || !flightNumber || !activityDate || !departureAirport || !arrivalAirport) {
         toast({
           title: "Missing information",
-          description: "Please provide airline, flight number, and departure date.",
+          description: "Please provide airline, flight number, departure date, and airport codes.",
           variant: "destructive",
         });
         return;
       }
-      payload.title = `${airline} ${flightNumber}`;
+      payload.title = `${departureAirport} → ${arrivalAirport} - ${airline} ${flightNumber}`;
       payload.airline = airline;
       payload.flightNumber = flightNumber;
       payload.departureAirport = departureAirport;
@@ -900,6 +900,22 @@ export default function TripDetail() {
                         onChange={(e) => setActivityDate(e.target.value)}
                         data-testid="input-departure-date"
                       />
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          placeholder="From (Airport Code)*"
+                          value={departureAirport}
+                          onChange={(e) => setDepartureAirport(e.target.value.toUpperCase())}
+                          maxLength={3}
+                          data-testid="input-departure-airport"
+                        />
+                        <Input
+                          placeholder="To (Airport Code)*"
+                          value={arrivalAirport}
+                          onChange={(e) => setArrivalAirport(e.target.value.toUpperCase())}
+                          maxLength={3}
+                          data-testid="input-arrival-airport"
+                        />
+                      </div>
                       <Input
                         placeholder="Airline*"
                         value={airline}

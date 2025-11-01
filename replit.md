@@ -4,7 +4,9 @@
 
 Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support.
 
-**Latest Feature**: Rachel's AI-Powered 24-Hour Pre-Flight Briefing (November 2025) - Comprehensive travel briefing emails sent automatically 24 hours before departure via Resend. DeepSeek AI generates personalized insights including check-in reminders, destination weather, packing tips, local currency/culture guidance, airport arrival timing, and pro travel tips. Features IATA-based city enrichment (30+ major airports), proper HTML list rendering for email clients, and 5-minute credential caching to reduce API overhead during busy cron cycles. Separate from simple push notifications - this is Rachel's premium white-glove service.
+**Latest Features**: 
+1. **Trip Rename Functionality** (November 2025) - Users can now rename trips via pencil icon button to differentiate multiple trips to the same city with different dates. Features include inline edit dialog, real-time validation (prevents empty names), optimistic UI updates with cache invalidation, and toast notifications for success/error feedback.
+2. **Rachel's AI-Powered 24-Hour Pre-Flight Briefing** (November 2025) - Comprehensive travel briefing emails sent automatically 24 hours before departure via Resend. DeepSeek AI generates personalized insights including check-in reminders, destination weather, packing tips, local currency/culture guidance, airport arrival timing, and pro travel tips. Features IATA-based city enrichment (30+ major airports), proper HTML list rendering for email clients, and 5-minute credential caching to reduce API overhead during busy cron cycles. Separate from simple push notifications - this is Rachel's premium white-glove service.
 
 ## User Preferences
 

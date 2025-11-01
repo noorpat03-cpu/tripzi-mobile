@@ -14,15 +14,22 @@ import {
   Clock,
   TrainFront,
   Car,
-  Camera
+  Camera,
+  Pencil,
+  Check,
+  X
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { format, parseISO } from "date-fns";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
 import { EnhancedTrainCard } from "./enhanced-train-card";
 import { EnhancedCarCard } from "./enhanced-car-card";
 import { EnhancedActivityCard } from "./enhanced-activity-card";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface TripParentCardProps {
   tripId: number;
@@ -42,6 +49,35 @@ interface CityGroup {
 export function TripParentCard({ tripId, tripName, startDate, endDate, bookings }: TripParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [filterType, setFilterType] = useState<'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity'>('all');
+  const [showRenameDialog, setShowRenameDialog] = useState(false);
+  const [newTripName, setNewTripName] = useState(tripName);
+  
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  
+  // Mutation to rename trip
+  const renameMutation = useMutation({
+    mutationFn: async (name: string) => {
+      return apiRequest('PATCH', `/api/trips/${tripId}`, { name });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}`] });
+      toast({
+        title: "Trip renamed",
+        description: "Your trip has been renamed successfully.",
+      });
+      setShowRenameDialog(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to rename",
+        description: error.message || "Could not rename trip. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
   
   // Helper to extract city name from location string
   const extractCityName = (location: string): string => {
@@ -159,8 +195,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
   const cities = Array.from(new Set(cityGroups.map(g => g.cityName)));
   
   return (
-    <div className="space-y-4">
-      {/* Parent Trip Card - Prominent Summary */}
+    <>
       <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-xl bg-gradient-to-br from-white to-sky-50 dark:from-slate-800 dark:to-slate-900">
         {/* Trip Header Gradient */}
         <div className="h-3 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600" />
@@ -172,10 +207,24 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 <div className="p-2 rounded-lg bg-sky-100 dark:bg-sky-900">
                   <MapPin className="h-6 w-6 text-sky-600 dark:text-sky-400" />
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {tripName}
-                  </h2>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                      {tripName}
+                    </h2>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 w-7 p-0 hover:bg-sky-100 dark:hover:bg-sky-900"
+                      onClick={() => {
+                        setNewTripName(tripName);
+                        setShowRenameDialog(true);
+                      }}
+                      data-testid="button-rename-trip"
+                    >
+                      <Pencil className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    </Button>
+                  </div>
                   <div className="flex items-center gap-2 mt-1 text-sm text-gray-600 dark:text-gray-300">
                     <Calendar className="h-4 w-4" />
                     <span>
@@ -366,7 +415,49 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
             ))}
         </div>
       )}
-    </div>
+
+      {/* Rename Dialog */}
+      <Dialog open={showRenameDialog} onOpenChange={setShowRenameDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename Trip</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              placeholder="Enter new trip name"
+              value={newTripName}
+              onChange={(e) => setNewTripName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && newTripName.trim()) {
+                  renameMutation.mutate(newTripName.trim());
+                }
+              }}
+              data-testid="input-rename-trip"
+            />
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setShowRenameDialog(false)}
+                disabled={renameMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  if (newTripName.trim()) {
+                    renameMutation.mutate(newTripName.trim());
+                  }
+                }}
+                disabled={!newTripName.trim() || renameMutation.isPending}
+                data-testid="button-save-rename"
+              >
+                {renameMutation.isPending ? "Saving..." : "Save"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
