@@ -277,16 +277,16 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
         </div>
 
         {/* Address */}
-        {booking.location && (
+        {(booking.location || details.hotelAddress) && (
           <div className="mb-4">
             <a 
-              href={`https://www.google.com/maps/search/${encodeURIComponent(booking.location)}`}
+              href={`https://www.google.com/maps/search/${encodeURIComponent(booking.location || details.hotelAddress)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-2 text-sm text-sky-600 dark:text-sky-400 hover:underline"
             >
               <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
-              <span className="line-clamp-2">{booking.location}</span>
+              <span className="line-clamp-2">{booking.location || details.hotelAddress}</span>
             </a>
           </div>
         )}
@@ -348,7 +348,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
             onClick={() => {
               setEditForm({
                 title: booking.title || "",
-                location: booking.location || "",
+                location: booking.location || details.hotelAddress || "",
                 startDate: booking.startDate || "",
                 endDate: booking.endDate || "",
                 confirmationNumber: booking.confirmationNumber || "",

@@ -61,6 +61,13 @@ import express from "express";
 import path from "path";
 
 
+// Weather cache to reduce API calls and provide fallback data
+const weatherCache = new Map<number, { 
+  data: { temperature: number | null; weatherDescription: string; };
+  timestamp: number;
+}>();
+const WEATHER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware setup
   await setupAuth(app);
@@ -4848,41 +4855,70 @@ The Tripzi Team
         return res.status(404).json({ message: "City not found" });
       }
 
+      // Check cache first
+      const cached = weatherCache.get(cityId);
+      const now = Date.now();
+      const cacheValid = cached && (now - cached.timestamp) < WEATHER_CACHE_TTL;
+
       // Get current weather from OpenMeteo (free API)
       let temperature = null;
       let weatherDescription = "N/A";
       
-      try {
-        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current_weather=true`;
-        const weatherResponse = await fetch(weatherUrl);
-        
-        if (weatherResponse.ok) {
-          const weatherData = await weatherResponse.json();
-          const weatherCode = weatherData.current_weather.weathercode;
-          temperature = Math.round(weatherData.current_weather.temperature);
+      if (cacheValid) {
+        // Use cached data (fresh within 5 minutes)
+        temperature = cached.data.temperature;
+        weatherDescription = cached.data.weatherDescription;
+      } else {
+        // Fetch fresh data from API
+        try {
+          const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current_weather=true`;
+          const weatherResponse = await fetch(weatherUrl);
           
-          // Map weather codes to descriptions
-          const weatherMap: { [key: number]: string } = {
-            0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-            45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-            61: "Light rain", 63: "Rain", 65: "Heavy rain",
-            71: "Light snow", 73: "Snow", 75: "Heavy snow",
-            80: "Rain showers", 81: "Rain showers", 82: "Heavy rain showers",
-            95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"
-          };
-          weatherDescription = weatherMap[weatherCode] || "N/A";
+          if (weatherResponse.ok) {
+            const weatherData = await weatherResponse.json();
+            const weatherCode = weatherData.current_weather.weathercode;
+            temperature = Math.round(weatherData.current_weather.temperature);
+            
+            // Map weather codes to descriptions
+            const weatherMap: { [key: number]: string } = {
+              0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+              45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+              61: "Light rain", 63: "Rain", 65: "Heavy rain",
+              71: "Light snow", 73: "Snow", 75: "Heavy snow",
+              80: "Rain showers", 81: "Rain showers", 82: "Heavy rain showers",
+              95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"
+            };
+            weatherDescription = weatherMap[weatherCode] || "N/A";
+
+            // Update cache with fresh data
+            weatherCache.set(cityId, {
+              data: { temperature, weatherDescription },
+              timestamp: now
+            });
+          } else {
+            // API failed - use stale cache if available
+            if (cached) {
+              temperature = cached.data.temperature;
+              weatherDescription = cached.data.weatherDescription;
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching weather:", error);
+          // API error - use stale cache if available
+          if (cached) {
+            temperature = cached.data.temperature;
+            weatherDescription = cached.data.weatherDescription;
+          }
         }
-      } catch (error) {
-        console.error("Error fetching weather:", error);
       }
 
       // Calculate local time using timezone (fallback to UTC if timezone is missing)
-      const now = new Date();
+      const currentDate = new Date();
       let localTime = "N/A";
       
       try {
         if (city.timezone && city.timezone.trim()) {
-          localTime = now.toLocaleString('en-US', {
+          localTime = currentDate.toLocaleString('en-US', {
             timeZone: city.timezone,
             hour: '2-digit',
             minute: '2-digit',
@@ -4890,7 +4926,7 @@ The Tripzi Team
           });
         } else {
           // Fallback to UTC if no timezone specified
-          localTime = now.toLocaleString('en-US', {
+          localTime = currentDate.toLocaleString('en-US', {
             timeZone: 'UTC',
             hour: '2-digit',
             minute: '2-digit',
