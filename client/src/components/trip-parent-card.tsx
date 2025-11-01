@@ -203,6 +203,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                     onClick={() => {
                       if (filterType === 'flight' && isExpanded) {
                         setFilterType('all');
+                        setIsExpanded(false);
                       } else {
                         setFilterType('flight');
                         setIsExpanded(true);
@@ -226,6 +227,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                     onClick={() => {
                       if (filterType === 'train' && isExpanded) {
                         setFilterType('all');
+                        setIsExpanded(false);
                       } else {
                         setFilterType('train');
                         setIsExpanded(true);
@@ -249,6 +251,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                     onClick={() => {
                       if (filterType === 'hotel' && isExpanded) {
                         setFilterType('all');
+                        setIsExpanded(false);
                       } else {
                         setFilterType('hotel');
                         setIsExpanded(true);
@@ -272,6 +275,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                     onClick={() => {
                       if (filterType === 'car' && isExpanded) {
                         setFilterType('all');
+                        setIsExpanded(false);
                       } else {
                         setFilterType('car');
                         setIsExpanded(true);
@@ -295,6 +299,7 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                     onClick={() => {
                       if (filterType === 'activity' && isExpanded) {
                         setFilterType('all');
+                        setIsExpanded(false);
                       } else {
                         setFilterType('activity');
                         setIsExpanded(true);
