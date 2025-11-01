@@ -18,6 +18,87 @@ interface AerodataboxSearchResponse {
   items: AerodataboxAirport[];
 }
 
+interface AerodataboxFlightMovement {
+  airport: {
+    icao: string;
+    iata: string;
+    name: string;
+    shortName?: string;
+    municipalityName?: string;
+    location?: {
+      lat: number;
+      lon: number;
+    };
+  };
+  terminal?: string;
+  gate?: string;
+  scheduledTime: {
+    utc: string;
+    local: string;
+  };
+  revisedTime?: {
+    utc: string;
+    local: string;
+  };
+  actualTime?: {
+    utc: string;
+    local: string;
+  };
+  runwayTime?: {
+    utc: string;
+    local: string;
+  };
+  quality?: string[];
+}
+
+interface AerodataboxFlight {
+  number: string;
+  callSign?: string;
+  status?: string;
+  codeshareStatus?: string;
+  isCargo: boolean;
+  aircraft?: {
+    model?: string;
+    registration?: string;
+    icao24?: string;
+  };
+  airline?: {
+    name: string;
+  };
+  departure: AerodataboxFlightMovement;
+  arrival: AerodataboxFlightMovement;
+}
+
+export interface FlightLookupResult {
+  airline: string;
+  flightNumber: string;
+  status: string;
+  departure: {
+    airport: string;
+    city: string;
+    iata: string;
+    scheduledTime: string;
+    estimatedTime?: string;
+    actualTime?: string;
+    terminal?: string;
+    gate?: string;
+  };
+  arrival: {
+    airport: string;
+    city: string;
+    iata: string;
+    scheduledTime: string;
+    estimatedTime?: string;
+    actualTime?: string;
+    terminal?: string;
+    gate?: string;
+  };
+  aircraft?: {
+    model?: string;
+    registration?: string;
+  };
+}
+
 export class AerodataboxService {
   private readonly baseUrl = 'https://aerodatabox.p.rapidapi.com';
   private readonly apiKey = process.env.RAPIDAPI_API_KEY;
@@ -99,4 +180,122 @@ export class AerodataboxService {
 
     return null;
   }
+
+  async lookupFlight(
+    airline: string,
+    flightNumber: string,
+    date?: string
+  ): Promise<FlightLookupResult | null> {
+    if (!this.apiKey) {
+      console.log('[Aerodatabox] API key not configured, skipping flight lookup');
+      return null;
+    }
+
+    try {
+      // Format flight number (remove airline code if included)
+      const cleanFlightNumber = flightNumber.replace(/^[A-Z]{2,3}/i, '');
+      const fullFlightNumber = `${airline.toUpperCase()}${cleanFlightNumber}`;
+      
+      console.log(`✈️ [Aerodatabox] Looking up flight ${fullFlightNumber} ${date ? `on ${date}` : 'today'}`);
+
+      // Check API usage before making the call
+      const usageCheck = await this.usageTracker.checkUsageBeforeCall();
+      
+      if (!usageCheck.allowed) {
+        console.log('[Aerodatabox] API limit reached, cannot lookup flight');
+        return null;
+      }
+
+      // Increment usage BEFORE making the API call
+      const usageResult = await this.usageTracker.incrementUsage();
+      
+      if (!usageResult.allowed) {
+        console.log('[Aerodatabox] API limit exceeded during increment');
+        return null;
+      }
+      
+      if (usageResult.warning) {
+        console.warn(`[Aerodatabox] ${usageResult.warning}`);
+      }
+
+      // Build endpoint URL
+      let endpoint = `${this.baseUrl}/flights/number/${fullFlightNumber}`;
+      if (date) {
+        endpoint += `/${date}`;
+      }
+
+      const response = await axios.get<AerodataboxFlight[]>(endpoint, {
+        headers: {
+          'X-RapidAPI-Key': this.apiKey,
+          'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
+        },
+        timeout: 10000
+      });
+
+      if (!response.data || response.data.length === 0) {
+        console.log(`⚠️ [Aerodatabox] No flight data found for ${fullFlightNumber}`);
+        return null;
+      }
+
+      const flight = response.data[0];
+      
+      // Extract city names from airport data
+      const departureCity = flight.departure.airport.municipalityName || 
+                           flight.departure.airport.shortName || 
+                           flight.departure.airport.name;
+      const arrivalCity = flight.arrival.airport.municipalityName || 
+                         flight.arrival.airport.shortName || 
+                         flight.arrival.airport.name;
+
+      const result: FlightLookupResult = {
+        airline: flight.airline?.name || airline,
+        flightNumber: flight.number,
+        status: flight.status || 'Unknown',
+        departure: {
+          airport: flight.departure.airport.name,
+          city: departureCity,
+          iata: flight.departure.airport.iata,
+          scheduledTime: flight.departure.scheduledTime.local,
+          estimatedTime: flight.departure.revisedTime?.local,
+          actualTime: flight.departure.actualTime?.local,
+          terminal: flight.departure.terminal,
+          gate: flight.departure.gate
+        },
+        arrival: {
+          airport: flight.arrival.airport.name,
+          city: arrivalCity,
+          iata: flight.arrival.airport.iata,
+          scheduledTime: flight.arrival.scheduledTime.local,
+          estimatedTime: flight.arrival.revisedTime?.local,
+          actualTime: flight.arrival.actualTime?.local,
+          terminal: flight.arrival.terminal,
+          gate: flight.arrival.gate
+        },
+        aircraft: flight.aircraft ? {
+          model: flight.aircraft.model,
+          registration: flight.aircraft.registration
+        } : undefined
+      };
+
+      console.log(`✅ [Aerodatabox] Found flight ${fullFlightNumber}: ${result.departure.iata} → ${result.arrival.iata}`);
+      
+      return result;
+    } catch (error: any) {
+      console.error('❌ [Aerodatabox] Flight lookup failed:', {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+        airline,
+        flightNumber
+      });
+
+      if (error.response?.status === 429) {
+        console.warn('⚠️ [Aerodatabox] API rate limit exceeded');
+      }
+
+      return null;
+    }
+  }
 }
+
+export const aerodataboxService = new AerodataboxService();

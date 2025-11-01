@@ -5809,28 +5809,25 @@ The Tripzi Team
       // Use today's date if not provided
       const flightDate = date || new Date().toISOString().split('T')[0];
 
-      // Import AviationStack API
-      const { aviationstackAPI } = await import("./aviationstack-api");
+      // Import AeroDataBox service
+      const { aerodataboxService } = await import("./aerodatabox-service");
       
       console.log(`[Flight Lookup] Looking up ${airline} ${flightNumber} for ${flightDate}`);
       
-      // Use searchFlights to get raw flight data with airport codes
-      const flights = await aviationstackAPI.searchFlights({
-        flight_number: flightNumber,
-        airline_name: airline,
-        flight_date: flightDate,
-        limit: 1
-      });
+      // Use AeroDataBox to lookup flight
+      const flightData = await aerodataboxService.lookupFlight(
+        airline,
+        flightNumber,
+        flightDate
+      );
 
-      if (!flights || flights.length === 0) {
+      if (!flightData) {
         console.log(`[Flight Lookup] No flight found for ${airline} ${flightNumber}`);
         return res.json({
           success: false,
           message: "Flight not found. Please verify the airline and flight number."
         });
       }
-
-      const flight = flights[0];
 
       // Format times in 12-hour format
       const formatTime = (isoTime: string) => {
@@ -5846,15 +5843,17 @@ The Tripzi Team
       const response = {
         success: true,
         flight: {
-          airline: flight.airline.name,
-          flightNumber: flight.flight.number,
-          departureAirport: flight.departure.iata,
-          arrivalAirport: flight.arrival.iata,
-          departureTime: formatTime(flight.departure.scheduled),
-          arrivalTime: formatTime(flight.arrival.scheduled),
-          status: flight.flight_status,
-          gate: flight.departure.gate,
-          terminal: flight.departure.terminal,
+          airline: flightData.airline,
+          flightNumber: flightData.flightNumber,
+          departureAirport: flightData.departure.iata,
+          arrivalAirport: flightData.arrival.iata,
+          departureCity: flightData.departure.city,
+          arrivalCity: flightData.arrival.city,
+          departureTime: formatTime(flightData.departure.scheduledTime),
+          arrivalTime: formatTime(flightData.arrival.scheduledTime),
+          status: flightData.status,
+          gate: flightData.departure.gate || flightData.arrival.gate,
+          terminal: flightData.departure.terminal || flightData.arrival.terminal,
         }
       };
 
