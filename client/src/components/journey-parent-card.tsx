@@ -384,16 +384,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Flights */}
                 <button
                   onClick={() => {
-                    if (showFlightsSummary) {
-                      // Clicking active badge: clear this filter
-                      setShowFlightsSummary(false);
-                      // Only collapse if NO other summaries or city selections are active
-                      if (!showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                    const newShowFlights = !showFlightsSummary;
+                    setShowFlightsSummary(newShowFlights);
+                    
+                    if (!newShowFlights) {
+                      // Just turned OFF flights - check if we should collapse
+                      // Collapse only if ALL other filters are also off
+                      const shouldCollapse = !showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0;
+                      if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
-                      // Clicking inactive badge: show filter and expand card
-                      setShowFlightsSummary(true);
+                      // Just turned ON flights - expand the card
                       setIsExpanded(true);
                     }
                   }}
@@ -420,16 +422,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Trains */}
                 <button
                   onClick={() => {
-                    if (showTrainsSummary) {
-                      // Clicking active badge: clear this filter
-                      setShowTrainsSummary(false);
-                      // Only collapse if NO other summaries or city selections are active
-                      if (!showFlightsSummary && !showHotelsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                    const newShowTrains = !showTrainsSummary;
+                    setShowTrainsSummary(newShowTrains);
+                    
+                    if (!newShowTrains) {
+                      // Just turned OFF trains - check if we should collapse
+                      // Collapse only if ALL other filters are also off
+                      const shouldCollapse = !showFlightsSummary && !showHotelsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0;
+                      if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
-                      // Clicking inactive badge: show filter and expand card
-                      setShowTrainsSummary(true);
+                      // Just turned ON trains - expand the card
                       setIsExpanded(true);
                     }
                   }}
@@ -456,16 +460,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Hotels */}
                 <button
                   onClick={() => {
-                    if (showHotelsSummary) {
-                      // Clicking active badge: clear this filter
-                      setShowHotelsSummary(false);
-                      // Only collapse if NO other summaries or city selections are active
-                      if (!showFlightsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                    const newShowHotels = !showHotelsSummary;
+                    setShowHotelsSummary(newShowHotels);
+                    
+                    if (!newShowHotels) {
+                      // Just turned OFF hotels - check if we should collapse
+                      // Collapse only if ALL other filters are also off
+                      const shouldCollapse = !showFlightsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0;
+                      if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
-                      // Clicking inactive badge: show filter and expand card
-                      setShowHotelsSummary(true);
+                      // Just turned ON hotels - expand the card
                       setIsExpanded(true);
                     }
                   }}
@@ -492,16 +498,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Cars */}
                 <button
                   onClick={() => {
-                    if (showCarsSummary) {
-                      // Clicking active badge: clear this filter
-                      setShowCarsSummary(false);
-                      // Only collapse if NO other summaries or city selections are active
-                      if (!showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showActivitiesSummary && selectedCityNames.length === 0) {
+                    const newShowCars = !showCarsSummary;
+                    setShowCarsSummary(newShowCars);
+                    
+                    if (!newShowCars) {
+                      // Just turned OFF cars - check if we should collapse
+                      // Collapse only if ALL other filters are also off
+                      const shouldCollapse = !showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showActivitiesSummary && selectedCityNames.length === 0;
+                      if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
-                      // Clicking inactive badge: show filter and expand card
-                      setShowCarsSummary(true);
+                      // Just turned ON cars - expand the card
                       setIsExpanded(true);
                     }
                   }}
@@ -528,16 +536,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 {/* Activities */}
                 <button
                   onClick={() => {
-                    if (showActivitiesSummary) {
-                      // Clicking active badge: clear this filter
-                      setShowActivitiesSummary(false);
-                      // Only collapse if NO other summaries or city selections are active
-                      if (!showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && selectedCityNames.length === 0) {
+                    const newShowActivities = !showActivitiesSummary;
+                    setShowActivitiesSummary(newShowActivities);
+                    
+                    if (!newShowActivities) {
+                      // Just turned OFF activities - check if we should collapse
+                      // Collapse only if ALL other filters are also off
+                      const shouldCollapse = !showFlightsSummary && !showHotelsSummary && !showTrainsSummary && !showCarsSummary && selectedCityNames.length === 0;
+                      if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
-                      // Clicking inactive badge: show filter and expand card
-                      setShowActivitiesSummary(true);
+                      // Just turned ON activities - expand the card
                       setIsExpanded(true);
                     }
                   }}
