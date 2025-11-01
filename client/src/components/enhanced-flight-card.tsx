@@ -293,15 +293,17 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const details = booking.details || {};
   const isGeneratedConfirmation = booking.confirmationNumber?.startsWith('CONF');
   
-  // Parse flight details
-  const departureAirport = details.departure?.airport || details.fromAirport || '';
-  const arrivalAirport = details.arrival?.airport || details.toAirport || '';
+  // Parse flight details - support both nested (AI parser) and flat (manual entry) structures
+  // Nested structure: details.departure.airport, details.arrival.airport
+  // Flat structure (legacy): details.departureAirport, details.arrivalAirport, details.fromAirport, details.toAirport
+  const departureAirport = details.departure?.airport || details.departureAirport || details.fromAirport || booking.departureAirport || '';
+  const arrivalAirport = details.arrival?.airport || details.arrivalAirport || details.toAirport || booking.arrivalAirport || '';
   const departureCity = details.departure?.city || ''; // AI-extracted city name
   const arrivalCity = details.arrival?.city || ''; // AI-extracted city name
-  const departureTime = booking.startTime || details.departure?.time || '';
-  const arrivalTime = details.arrival?.time || '';
-  const airline = details.airline || '';
-  const flightNumber = details.flightNumber || '';
+  const departureTime = booking.startTime || details.departure?.time || details.departureTime || booking.departureTime || '';
+  const arrivalTime = details.arrival?.time || details.arrivalTime || booking.arrivalTime || '';
+  const airline = details.airline || booking.airline || '';
+  const flightNumber = details.flightNumber || booking.flightNumber || '';
   const airlineIata = details.airlineIata || '';
   const aircraft = details.aircraft || '';
   const extractedDuration = details.duration || ''; // AI-extracted duration

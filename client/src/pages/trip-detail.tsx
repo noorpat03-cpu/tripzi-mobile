@@ -129,6 +129,7 @@ export default function TripDetail() {
   const [departureTime, setDepartureTime] = useState("");
   const [arrivalDate, setArrivalDate] = useState("");
   const [arrivalTime, setArrivalTime] = useState("");
+  const [isLookingUpFlight, setIsLookingUpFlight] = useState(false);
   const [confirmationNumber, setConfirmationNumber] = useState("");
   
   // Hotel-specific fields
@@ -480,7 +481,56 @@ export default function TripDetail() {
     });
   };
 
-  const handleAddActivity = () => {
+  const handleFlightLookup = async () => {
+    if (!airline || !flightNumber) {
+      toast({
+        title: "Missing information",
+        description: "Please enter both airline and flight number",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLookingUpFlight(true);
+    
+    try {
+      const response = await apiRequest('POST', '/api/flights/lookup', {
+        airline: airline,
+        flightNumber: flightNumber,
+        date: activityDate || new Date().toISOString().split('T')[0]
+      });
+
+      if (response.success && response.flight) {
+        // Auto-fill the form with flight details
+        setDepartureAirport(response.flight.departureAirport);
+        setArrivalAirport(response.flight.arrivalAirport);
+        setDepartureTime(response.flight.departureTime);
+        setArrivalTime(response.flight.arrivalTime);
+        
+        toast({
+          title: "Flight found!",
+          description: `${response.flight.departureAirport} → ${response.flight.arrivalAirport}`,
+        });
+      } else {
+        toast({
+          title: "Flight not found",
+          description: response.message || "Please enter the details manually",
+          variant: "destructive"
+        });
+      }
+    } catch (error: any) {
+      console.error("Flight lookup error:", error);
+      toast({
+        title: "Lookup failed",
+        description: "Please enter the flight details manually",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLookingUpFlight(false);
+    }
+  };
+
+  const handleAddActivity = async () => {
     // Build payload based on activity type
     let payload: any = {
       type: activityType,
@@ -501,14 +551,48 @@ export default function TripDetail() {
         return;
       }
       payload.title = `${departureAirport} → ${arrivalAirport} - ${airline} ${flightNumber}`;
-      payload.airline = airline;
-      payload.flightNumber = flightNumber;
-      payload.departureAirport = departureAirport;
-      payload.arrivalAirport = arrivalAirport;
-      payload.departureTime = departureTime;
-      payload.arrivalDate = arrivalDate;
-      payload.arrivalTime = arrivalTime;
-      payload.confirmation = confirmationNumber;
+      payload.confirmationNumber = confirmationNumber;
+      
+      // Lookup city names from airport codes
+      try {
+        const departureData = await apiRequest('GET', `/api/airport/${departureAirport}`).catch(() => ({ city: departureAirport }));
+        const arrivalData = await apiRequest('GET', `/api/airport/${arrivalAirport}`).catch(() => ({ city: arrivalAirport }));
+        
+        // Structure flight data in nested format matching AI parser
+        payload.details = {
+          airline: airline,
+          flightNumber: flightNumber,
+          departure: {
+            airport: departureAirport,
+            city: departureData.city || departureAirport,
+            time: departureTime || 'N/A'
+          },
+          arrival: {
+            airport: arrivalAirport,
+            city: arrivalData.city || arrivalAirport,
+            time: arrivalTime || 'N/A',
+            date: arrivalDate || activityDate
+          }
+        };
+      } catch (error) {
+        // Fallback if city lookup fails
+        payload.details = {
+          airline: airline,
+          flightNumber: flightNumber,
+          departure: {
+            airport: departureAirport,
+            city: departureAirport,
+            time: departureTime || 'N/A'
+          },
+          arrival: {
+            airport: arrivalAirport,
+            city: arrivalAirport,
+            time: arrivalTime || 'N/A',
+            date: arrivalDate || activityDate
+          }
+        };
+      }
+      payload.startTime = departureTime; // Keep for backward compatibility
     } else if (activityType === 'hotel') {
       if (!activityTitle || !checkInDate) {
         toast({
@@ -922,12 +1006,25 @@ export default function TripDetail() {
                         onChange={(e) => setAirline(e.target.value)}
                         data-testid="input-airline"
                       />
-                      <Input
-                        placeholder="Flight Number*"
-                        value={flightNumber}
-                        onChange={(e) => setFlightNumber(e.target.value)}
-                        data-testid="input-flight-number"
-                      />
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Flight Number*"
+                          value={flightNumber}
+                          onChange={(e) => setFlightNumber(e.target.value)}
+                          data-testid="input-flight-number"
+                          className="flex-1"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={handleFlightLookup}
+                          disabled={!airline || !flightNumber || isLookingUpFlight}
+                          className="whitespace-nowrap"
+                          data-testid="button-lookup-flight"
+                        >
+                          {isLookingUpFlight ? "Looking up..." : "Lookup"}
+                        </Button>
+                      </div>
                       <Input
                         placeholder="Confirmation"
                         value={confirmationNumber}

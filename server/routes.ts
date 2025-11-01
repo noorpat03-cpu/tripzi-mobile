@@ -5786,6 +5786,79 @@ The Tripzi Team
     }
   });
 
+  // Lookup flight by airline + flight number for manual entry auto-fill
+  app.post("/api/flights/lookup", async (req, res) => {
+    try {
+      const { airline, flightNumber, date } = req.body;
+
+      if (!airline || !flightNumber) {
+        return res.status(400).json({ error: "Missing airline or flight number" });
+      }
+
+      // Use today's date if not provided
+      const flightDate = date || new Date().toISOString().split('T')[0];
+
+      // Import AviationStack API
+      const { aviationstackAPI } = await import("./aviationstack-api");
+      
+      console.log(`[Flight Lookup] Looking up ${airline} ${flightNumber} for ${flightDate}`);
+      
+      // Use searchFlights to get raw flight data with airport codes
+      const flights = await aviationstackAPI.searchFlights({
+        flight_number: flightNumber,
+        airline_name: airline,
+        flight_date: flightDate,
+        limit: 1
+      });
+
+      if (!flights || flights.length === 0) {
+        console.log(`[Flight Lookup] No flight found for ${airline} ${flightNumber}`);
+        return res.json({
+          success: false,
+          message: "Flight not found. Please verify the airline and flight number."
+        });
+      }
+
+      const flight = flights[0];
+
+      // Format times in 12-hour format
+      const formatTime = (isoTime: string) => {
+        const date = new Date(isoTime);
+        return date.toLocaleTimeString('en-US', { 
+          hour: 'numeric', 
+          minute: '2-digit',
+          hour12: true 
+        });
+      };
+
+      // Extract relevant details
+      const response = {
+        success: true,
+        flight: {
+          airline: flight.airline.name,
+          flightNumber: flight.flight.number,
+          departureAirport: flight.departure.iata,
+          arrivalAirport: flight.arrival.iata,
+          departureTime: formatTime(flight.departure.scheduled),
+          arrivalTime: formatTime(flight.arrival.scheduled),
+          status: flight.flight_status,
+          gate: flight.departure.gate,
+          terminal: flight.departure.terminal,
+        }
+      };
+
+      console.log(`[Flight Lookup] ✓ Found flight: ${response.flight.departureAirport} → ${response.flight.arrivalAirport}`);
+      
+      res.json(response);
+    } catch (error) {
+      console.error("[Flight Lookup] Error:", error);
+      res.status(500).json({ 
+        success: false, 
+        error: "Failed to lookup flight. The service may be temporarily unavailable." 
+      });
+    }
+  });
+
   // Test custom scraper endpoint
   app.get('/api/flights/test-custom-scraper', async (req, res) => {
     try {
