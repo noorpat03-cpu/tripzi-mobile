@@ -385,17 +385,23 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 <button
                   onClick={() => {
                     const newShowFlights = !showFlightsSummary;
+                    console.log('🔵 FLIGHTS BADGE CLICKED', {
+                      before: { flights: showFlightsSummary, hotels: showHotelsSummary, trains: showTrainsSummary, cars: showCarsSummary, activities: showActivitiesSummary, cities: selectedCityNames.length },
+                      after: { flights: newShowFlights }
+                    });
                     setShowFlightsSummary(newShowFlights);
                     
                     if (!newShowFlights) {
                       // Just turned OFF flights - check if we should collapse
                       // Collapse only if ALL other filters are also off
                       const shouldCollapse = !showHotelsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0;
+                      console.log('🔵 FLIGHTS OFF - Should collapse?', shouldCollapse, { hotels: showHotelsSummary, trains: showTrainsSummary, cars: showCarsSummary, activities: showActivitiesSummary, cities: selectedCityNames.length });
                       if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
                       // Just turned ON flights - expand the card
+                      console.log('🔵 FLIGHTS ON - Expanding card');
                       setIsExpanded(true);
                     }
                   }}
@@ -461,17 +467,23 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 <button
                   onClick={() => {
                     const newShowHotels = !showHotelsSummary;
+                    console.log('🟢 HOTELS BADGE CLICKED', {
+                      before: { flights: showFlightsSummary, hotels: showHotelsSummary, trains: showTrainsSummary, cars: showCarsSummary, activities: showActivitiesSummary, cities: selectedCityNames.length },
+                      after: { hotels: newShowHotels }
+                    });
                     setShowHotelsSummary(newShowHotels);
                     
                     if (!newShowHotels) {
                       // Just turned OFF hotels - check if we should collapse
                       // Collapse only if ALL other filters are also off
                       const shouldCollapse = !showFlightsSummary && !showTrainsSummary && !showCarsSummary && !showActivitiesSummary && selectedCityNames.length === 0;
+                      console.log('🟢 HOTELS OFF - Should collapse?', shouldCollapse, { flights: showFlightsSummary, trains: showTrainsSummary, cars: showCarsSummary, activities: showActivitiesSummary, cities: selectedCityNames.length });
                       if (shouldCollapse) {
                         setIsExpanded(false);
                       }
                     } else {
                       // Just turned ON hotels - expand the card
+                      console.log('🟢 HOTELS ON - Expanding card');
                       setIsExpanded(true);
                     }
                   }}
