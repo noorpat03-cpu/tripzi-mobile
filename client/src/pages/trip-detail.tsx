@@ -417,6 +417,29 @@ export default function TripDetail() {
       setShowActivityDialog(false);
       resetActivityForm();
     },
+    onError: (error: any) => {
+      console.error("Error adding activity:", error);
+      
+      // Handle trip not found error specifically
+      if (error?.code === 'TRIP_NOT_FOUND' || error?.message?.includes('no longer exists')) {
+        toast({
+          title: "Trip no longer exists",
+          description: "This trip was deleted. Please refresh and select a different trip.",
+          variant: "destructive",
+        });
+        // Refresh trips list
+        queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
+        // Close dialog so user can see refreshed trips
+        setShowActivityDialog(false);
+      } else {
+        toast({
+          title: "Failed to add activity",
+          description: error.message || "An error occurred",
+          variant: "destructive",
+        });
+      }
+    },
   });
 
   const resetActivityForm = () => {

@@ -4725,6 +4725,17 @@ The Tripzi Team
       const activity = req.body;
       const userId = (req as any).firebaseUser?.uid || 'anonymous';
 
+      // Check if the trip still exists before adding activity
+      const trip = await storage.getTripById(tripId);
+      
+      if (!trip) {
+        console.log(`Trip ${tripId} no longer exists - it may have been auto-deleted`);
+        return res.status(404).json({ 
+          message: "This trip no longer exists. Please refresh and select a different trip.",
+          code: "TRIP_NOT_FOUND"
+        });
+      }
+
       // Extract type-specific details
       const { type, title, date, time, location, notes, ...typeSpecificFields } = activity;
       
