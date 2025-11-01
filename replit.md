@@ -2,11 +2,7 @@
 
 ## Overview
 
-Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support.
-
-**Latest Features**: 
-1. **Trip Rename Functionality** (November 2025) - Users can now rename trips via pencil icon button to differentiate multiple trips to the same city with different dates. Features include inline edit dialog, real-time validation (prevents empty names), optimistic UI updates with cache invalidation, and toast notifications for success/error feedback.
-2. **Rachel's AI-Powered 24-Hour Pre-Flight Briefing** (November 2025) - Comprehensive travel briefing emails sent automatically 24 hours before departure via Resend. DeepSeek AI generates personalized insights including check-in reminders, destination weather, packing tips, local currency/culture guidance, airport arrival timing, and pro travel tips. Features IATA-based city enrichment (30+ major airports), proper HTML list rendering for email clients, and 5-minute credential caching to reduce API overhead during busy cron cycles. Separate from simple push notifications - this is Rachel's premium white-glove service.
+Tripzi is an AI-powered, cross-platform travel companion for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support. Key capabilities include AI-powered trip planning, real-time flight lookups, personalized pre-flight briefings, and robust booking management with consistent data structures.
 
 ## User Preferences
 
@@ -27,19 +23,7 @@ Testing Notes:
 - **Styling**: Tailwind CSS (Netflix-inspired dark theme), Radix UI with shadcn/ui
 - **State Management**: TanStack React Query, React hooks
 - **Routing**: Wouter
-- **UI/UX Decisions**:
-    - Responsive design with Netflix-inspired dark theme, SEO-optimized.
-    - Consistent navigation (TripziHeader, MobileNavigation).
-    - Trip Detail View with city/date selection, Unsplash integration, AI/Manual choices, activity management, document uploads, email forwarding, collaboration.
-    - Flight Cards: TripIt-style, timeline view, status badges, expandable details, map links, airline-branded gradients, animated plane icons.
-    - Journey Hierarchy System: Multi-level organization (Parent Card → Interactive Route → Summary Views → City Segment Cards → Booking Cards) with multi-select, chronological sorting, selective sharing, and smooth animations for stat buttons (flights, hotels, trains, cars, activities) with icon-specific motion profiles.
-    - Clean TripIt-Style Layout: Simplified two-section design ("Trips" and "Past Trips"), chronological sorting.
-    - Intelligent Duplicate Detection for bookings.
-    - Optimized Unsplash integration for images with rate limit protection.
-    - Guest Permissions: Three-tier system (view_only, can_edit, admin) with Zod validation.
-    - Zero-Cost City Search: OpenStreetMap Nominatim primary, database-first, auto-creates/saves new cities with Unsplash images.
-    - Authentication UX: User avatar/name in header, clear sign-out/sign-in, trip deletion confirmation.
-    - City Environmental Data Bar: Universal live city info on each city card showing local currency, real-time temperature (C/F toggle), current weather (9 icon variants), and live local time. Uses OpenWeather API, TimeAPI.io, and shared currency mapping.
+- **UI/UX Decisions**: Responsive design, consistent navigation, Trip Detail View with city/date selection, Unsplash integration, AI/Manual choices, activity management, document uploads, email forwarding, collaboration. Flight Cards (TripIt-style, timeline view, status badges, expandable details). Journey Hierarchy System with multi-level organization, multi-select, chronological sorting, and animations. Clean TripIt-Style Layout. Intelligent Duplicate Detection for bookings. Optimized Unsplash integration. Guest Permissions (three-tier system with Zod validation). Zero-Cost City Search. Authentication UX. City Environmental Data Bar (currency, temperature, weather, local time).
 
 ### Backend
 - **Runtime**: Node.js 20 (TypeScript, Express.js RESTful API)
@@ -48,36 +32,35 @@ Testing Notes:
 - **Email Service**: SendGrid
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
-    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search for flights/hotels/cars/activities/events (international coverage: 28 countries via Ticketmaster), booking intelligence with affiliate deep-linking (Kiwi, Expedia, GetYourGuide, Viator), international travel & visa expertise, and smart text cleaning. **Chronological Trip Awareness**: All trips and journeys sorted chronologically for clear, organized presentation without confusion. **Passport Memory**: Persistent awareness of user's passport country and expiry date for proactive visa/vaccination guidance without re-asking. **Natural Citations**: Human-like source references without reading URLs aloud. **Natural Conversational UX**: Rachel stops speaking immediately when mic button is pressed for natural two-way conversation flow. If user releases mic without speaking while Rachel was interrupted, she politely asks if they want her to continue where she left off, creating a seamless conversational experience. **Voice Input Limitations**: Web Speech Recognition works on desktop Chrome/Edge/Safari but not on iOS Safari (browser limitation). iOS Safari displays clear "Voice unavailable" message with typing option. Full iOS voice support will be implemented in native app using iOS Speech Framework.
+    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search, booking intelligence with affiliate deep-linking, international travel & visa expertise, smart text cleaning, chronological trip awareness, passport memory, natural citations, and natural conversational UX.
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
-    - **Booking Import**: Intelligent AI-powered email parser using DeepSeek (same AI as Rachel companion) with Claude backup. Extracts bookings from ANY source (airlines, hotels, OTAs like Expedia/Booking.com, credit cards like American Express). **Critical Data Structure**: Parser saves flight data in nested structure (`details.departure.{airport, city, time}`, `details.arrival.{airport, city, time}`) matching manual edit form for perfect consistency between AI imports and manual entries. Preserves all passenger data (travelers array with firstName/lastName). **Universal Auto-Assignment**: Auto-assigns flights, trains, AND hotels to matching trips using intelligent city/date matching (comprehensive US + international airport mapping: 100+ airports including SFO, IAH, ORD, JFK, LAX, etc.). Hotel city extraction includes 3-tier fallback: AI-extracted city → regex parsing from hotel name (e.g., "Omni Houston Hotel" → "Houston") → address parsing. Auto-creates trips for arrival destinations when no matching trip exists.
-    - **Real-Time Flight Search**: Unified Flight Search System with multi-source aggregation (Amadeus, Custom Puppeteer Scraper, Oxylabs), smart threshold logic, result combination, 30-minute caching, and white-labeled affiliate deep-linking (Kiwi.com, Expedia).
-    - **Real-Time Flight Tracking & Alerts**: OpenSky Network (primary), FlightAware AeroAPI (secondary) for status and delay alerts.
-    - **White-Label Flight Booking Interface**: Combines Kiwi.com + Expedia features with advanced search, filters, and rich flight result cards.
-    - **Dynamic AI Hero Messages**: DeepSeek-powered rotating hero messages on the booking platform.
-    - **Comprehensive Airport Database**: 29k+ worldwide airports (IATA/ICAO) from mwgg/Airports, with intelligent search, 7-day disk caching, and weekly auto-refresh.
-    - **City Autocomplete**: OSM Nominatim-powered for all destination/city fields.
+    - **Booking Import**: Intelligent AI-powered email parser using DeepSeek (with Claude backup) for extracting bookings from various sources, saving flight data in a consistent nested structure, preserving passenger data, and universal auto-assignment to trips using intelligent city/date matching.
+    - **Real-Time Flight Search**: Unified Flight Search System with multi-source aggregation, caching, and white-labeled affiliate deep-linking.
+    - **Real-Time Flight Tracking & Alerts**: OpenSky Network, FlightAware AeroAPI.
+    - **White-Label Flight Booking Interface**: Combines Kiwi.com + Expedia features.
+    - **Dynamic AI Hero Messages**: DeepSeek-powered rotating hero messages.
+    - **Comprehensive Airport Database**: 29k+ worldwide airports (IATA/ICAO) with intelligent search.
+    - **City Autocomplete**: OSM Nominatim-powered.
     - **Smart Date Selection**: Intelligent date pickers with local timezone support.
-    - **Hotel Search System**: 4-tier multi-source aggregation (Amadeus, Booking.com RapidAPI, Google Travel Scraper, Expedia affiliate deep-links) with smart threshold logic and result combination.
-    - **GetYourGuide Activities**: Intelligent 3-tier city discovery (static mapping, JIT discovery, homepage fallback) with date pre-filling.
-    - **Viator Activities**: Smart search affiliate strategy with destination pre-populated links and full tracking parameters.
-    - **Auto-Detection System**: Intelligent flight-to-trip linking with smart priority (1. departure city first to prevent duplicates, 2. arrival city second), date matching with ±1 day tolerance.
-    - **Trip Merge Functionality**: Allows users to merge standalone trips into existing journeys.
-    - **Smart Journey/Trip Assignment**: Intelligent booking assignment with default matching, journey-first priority, IATA code support, and cache invalidation.
-    - **Booking Decouple Functionality**: Remove bookings from trips with auto-cleanup (empty trips deleted) and orphaned booking management (visible in amber "Unassigned Bookings" section with reassignment dialog).
-    - **Mobile-Optimized Booking Cards**: Responsive design for mobile viewing.
+    - **Hotel Search System**: 4-tier multi-source aggregation.
+    - **Activity Integrations**: GetYourGuide and Viator with intelligent city discovery and search strategies.
+    - **Auto-Detection System**: Intelligent flight-to-trip linking.
+    - **Trip Merge Functionality**: Allows users to merge standalone trips.
+    - **Smart Journey/Trip Assignment**: Intelligent booking assignment with default matching and cache invalidation.
+    - **Booking Decouple Functionality**: Remove bookings from trips with auto-cleanup and orphaned booking management.
+    - **Mobile-Optimized Booking Cards**: Responsive design.
     - **Intelligent Travel Flow Sorting**: Bookings sorted by logical travel priority.
-    - **Train Booking Support**: Manual train booking entry with operator, train number, departure/arrival stations, seat/car info. Rachel AI provides guidance for train travel (Trainline.com for Europe 270+ carriers, SNCF France, Deutsche Bahn Germany, Eurostar UK-EU; Trip.com for Asia including China Railway, Japan JR, Korea Rail).
+    - **Train Booking Support**: Manual entry and Rachel AI guidance for train travel.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
-    - **Subscription System**: Tiered plans with feature gating and usage tracking.
-    - **Monitoring & Uptime**: Comprehensive health check endpoints (`/api/health`, `/api/health/live`, `/api/health/ready`), internal status dashboard (`/status`), external monitoring with UptimeRobot (50 free monitors, 5-min checks), multi-layer service health tracking (Database, AI services, APIs, Auth, Payments).
-    - **Car Rental Search**: RentalCars.com affiliate integration with location-based deep-linking (40% commission, 900+ companies compared).
-    - **Journey Sharing System**: Three sharing modes (Collaborative Edit, Fork Copy, View Only) with selective sharing (choose specific cities/bookings), email invitations with beautiful Tripzi-branded templates, multi-recipient support (up to 20 emails), optional expiration dates and usage limits. Database schema includes `journeyShares`, `journeyMembers`, `journeyVersionRoots`, `userTripOverlays`, and `userBookingOverlays` tables for comprehensive sharing and collaboration tracking.
-    - **Universal Airport Timezone System**: Commercial-grade timezone-aware flight duration calculations for ANY airport worldwide. 3-tier lookup strategy: (1) Static mapping (200+ busiest airports covering ~90% of commercial flights, shared between frontend/backend via `shared/airport-timezone-constants.ts`), (2) Database lookup (29k+ airports from mwgg/Airports with IANA timezone data), (3) Coordinate-based estimation (global fallback). Uses UTC-based math with `Date.UTC()` for timezone-independent accuracy, eliminating incorrect durations caused by device timezone differences. Intelligent null-safe design: unmapped airports return null rather than defaulting to UTC+0, preventing incorrect duration display. Regional/continental sanity checks prevent impossible durations (e.g., 23h for 1h domestic flight). Backend API endpoint `/api/airport/timezone/:code` provides dynamic timezone lookups with source attribution (database/static/estimated). Handles overnight flights with automatic date rollover detection. Commercial architecture works for ALL users and ALL airport codes globally (not trip-specific).
+    - **Subscription System**: Tiered plans with feature gating.
+    - **Monitoring & Uptime**: Comprehensive health check endpoints, internal status dashboard, external monitoring.
+    - **Car Rental Search**: RentalCars.com affiliate integration.
+    - **Journey Sharing System**: Three sharing modes (Collaborative Edit, Fork Copy, View Only) with selective sharing, email invitations, multi-recipient support, and optional expiration dates.
+    - **Universal Airport Timezone System**: Commercial-grade timezone-aware flight duration calculations for any airport worldwide using a 3-tier lookup strategy, UTC-based math, and intelligent null-safe design.
 
 ### Database Schema
-- **Core Data**: Cities (252 global destinations), Destinations, Restaurants.
+- **Core Data**: Cities, Destinations, Restaurants.
 - **User Data**: User Preferences, Itineraries, Travel Memories.
 - **Journey Hierarchy**: `tripJourneys` (parent journey records), `trips` (city segment records with `journeyId` foreign key).
 
@@ -85,7 +68,7 @@ Testing Notes:
 
 - **Database**: PostgreSQL (Neon serverless)
 - **AI Providers**: Anthropic Claude API, DeepSeek AI (via OpenRouter API)
-- **Email Service**: Resend (for flight alerts and Rachel's pre-flight briefings)
+- **Email Service**: Resend
 - **Authentication**: Firebase Auth, Google Cloud Console
 - **Maps/Places**: OpenStreetMap Nominatim
 - **Weather**: OpenMeteo API
@@ -94,8 +77,6 @@ Testing Notes:
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
 - **Flight Tracking**: OpenSky Network, FlightAware AeroAPI
-- **Train Schedule APIs** (Recommended for future integration): Trainline API (global - 270+ carriers, 40 countries), Deutsche Bahn API (Europe - free/open), SNCF Open Data (France), UK National Rail (UK), Trip.com/Ctrip API (Asia - China, Japan, Korea, India), All Aboard (Europe pan-regional), Lyko (8 EU rail companies)
-- **Visa Requirements**: Travel Buddy AI Visa API
 - **Real-Time Flight Search**: Amadeus Self-Service API, Custom Puppeteer Scraper, Oxylabs Web Scraper API
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API
