@@ -4,7 +4,7 @@
 
 Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support.
 
-**Latest Feature**: Hotel Address Display & Weather Caching Fixes (November 2025) - Hotel cards now display addresses from both manual entry (`booking.location`) and AI parser (`details.hotelAddress`) with proper fallback logic for backward compatibility. Implemented server-side weather caching system with 5-minute TTL and stale fallback to eliminate temperature gaps - reduces OpenMeteo API calls from 60/hour to 12/hour per city while ensuring continuous temperature display even during API failures or rate-limiting.
+**Latest Feature**: Rachel's AI-Powered 24-Hour Pre-Flight Briefing (November 2025) - Comprehensive travel briefing emails sent automatically 24 hours before departure via Resend. DeepSeek AI generates personalized insights including check-in reminders, destination weather, packing tips, local currency/culture guidance, airport arrival timing, and pro travel tips. Features IATA-based city enrichment (30+ major airports), proper HTML list rendering for email clients, and 5-minute credential caching to reduce API overhead during busy cron cycles. Separate from simple push notifications - this is Rachel's premium white-glove service.
 
 ## User Preferences
 
@@ -83,7 +83,7 @@ Testing Notes:
 
 - **Database**: PostgreSQL (Neon serverless)
 - **AI Providers**: Anthropic Claude API, DeepSeek AI (via OpenRouter API)
-- **Email Service**: SendGrid
+- **Email Service**: Resend (for flight alerts and Rachel's pre-flight briefings)
 - **Authentication**: Firebase Auth, Google Cloud Console
 - **Maps/Places**: OpenStreetMap Nominatim
 - **Weather**: OpenMeteo API
