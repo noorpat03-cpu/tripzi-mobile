@@ -1468,17 +1468,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let userPreferences = null;
       
-      // Check both Firebase and Replit authentication
+      // Check Firebase authentication
       const firebaseUser = (req as any).firebaseUser;
-      const replitUser = req.isAuthenticated && req.isAuthenticated() ? (req.user as AuthenticatedUser) : null;
-      const userId = firebaseUser?.uid || replitUser?.claims?.sub;
-      
-      console.log('🔐 Auth Debug:', { 
-        hasFirebaseUser: !!firebaseUser, 
-        firebaseUid: firebaseUser?.uid,
-        hasReplitUser: !!replitUser,
-        finalUserId: userId 
-      });
+      const userId = firebaseUser?.uid;
       
       if (userId) {
         // Sync Firebase user profile to database (so AI always has access to name)
@@ -4584,8 +4576,8 @@ The Tripzi Team
               <p>Gmail API access has been granted.</p>
               
               <div class="warning">
-                <strong>⚠️ Important: Save this refresh token as a Replit secret!</strong>
-                <p>Go to your Replit project secrets and add:</p>
+                <strong>⚠️ Important: Save this refresh token as an environment secret!</strong>
+                <p>Add this to your environment secrets:</p>
                 <p><strong>Key:</strong> <code>GOOGLE_CLOUD_REFRESH_TOKEN</code></p>
                 <p><strong>Value:</strong></p>
                 <code>${credentials.refresh_token}</code>
@@ -6277,7 +6269,7 @@ The Tripzi Team
       res.json({ 
         success: true, 
         shareCode: share.shareCode,
-        shareUrl: `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`
+        shareUrl: `${process.env.APP_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`
       });
     } catch (error: any) {
       console.error('[Journey Share] Error creating share link:', error);
@@ -6357,7 +6349,7 @@ The Tripzi Team
         selectedBookingIds
       );
 
-      const shareUrl = `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`;
+      const shareUrl = `${process.env.APP_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`;
 
       // Calculate segment and booking counts
       const segmentCount = selectedSegmentIds ? selectedSegmentIds.length : (journey.segments?.length || 0);

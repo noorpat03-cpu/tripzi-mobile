@@ -8,12 +8,14 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
-}
+// Legacy auth system - kept for backward compatibility but Firebase is primary
+// Skip if Replit-specific environment variables are not configured
 
 const getOidcConfig = memoize(
   async () => {
+    if (!process.env.REPL_ID || !process.env.REPLIT_DOMAINS) {
+      return null;
+    }
     return await client.discovery(
       new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
       process.env.REPL_ID!
@@ -73,6 +75,12 @@ export async function setupAuth(app: Express) {
   app.use(passport.session());
 
   const config = await getOidcConfig();
+
+  // Skip legacy auth setup if environment variables not configured
+  if (!config || !process.env.REPLIT_DOMAINS) {
+    console.log('⚠️  Legacy auth not configured - Firebase Auth is primary');
+    return;
+  }
 
   const verify: VerifyFunction = async (
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
