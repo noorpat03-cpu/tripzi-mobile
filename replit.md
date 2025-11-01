@@ -4,7 +4,7 @@
 
 Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It aims to be a leading AI travel platform, operating on a freemium model with premium subscriptions and affiliate partnerships, enhancing the travel experience from planning to real-time support.
 
-**Latest Feature**: Fixed Badge Collapse Logic (November 2025) - Journey parent cards now have correct toggle behavior with multi-filter support preserved. Clicking a badge toggles that specific filter ON/OFF while keeping other filters active (e.g., flights + hotels can be active simultaneously). Collapse logic uses computed next-state values to determine when to collapse the card, preventing React state timing issues. Card collapses ONLY when the last active filter is turned off AND no cities are selected, creating reliable multi-filter browsing experience. All five badge types (flights, hotels, trains, cars, activities) use consistent toggle logic.
+**Latest Feature**: Hotel Address Display & Weather Caching Fixes (November 2025) - Hotel cards now display addresses from both manual entry (`booking.location`) and AI parser (`details.hotelAddress`) with proper fallback logic for backward compatibility. Implemented server-side weather caching system with 5-minute TTL and stale fallback to eliminate temperature gaps - reduces OpenMeteo API calls from 60/hour to 12/hour per city while ensuring continuous temperature display even during API failures or rate-limiting.
 
 ## User Preferences
 
