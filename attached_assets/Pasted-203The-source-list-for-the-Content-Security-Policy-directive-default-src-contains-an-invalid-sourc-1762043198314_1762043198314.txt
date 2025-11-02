@@ -1,0 +1,437 @@
+203The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+203The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+203The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+stallwart.build.js:1 stallwart: failed ping 1
+SmartTravelCompanion:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+SmartTravelCompanion:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+SmartTravelCompanion:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+4f8c9f929043ddff.js:2 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+4f8c9f929043ddff.js:2 Download the Apollo DevTools for a better development experience: https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm
+4f8c9f929043ddff.js:2 [LaunchDarkly] LaunchDarkly client initialized
+4f8c9f929043ddff.js:2 Cache data may be lost when replacing the gitHubInfoV2 field of a CurrentUser object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), either ensure all objects of type GitHubInfoV2 have an ID or a custom merge function, or define a custom merge function for the CurrentUser.gitHubInfoV2 field, so InMemoryCache can safely merge these objects:
+
+  existing: {"__typename":"GitHubInfoV2","accessToken":null,"userInfo":null}
+  incoming: {"__typename":"GitHubInfoV2","accessToken":null}
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ 4f8c9f929043ddff.js:2Understand this warning
+156Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+ed1e693c96a75807.js:2 Unrecognized feature: 'ambient-light-sensor'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'battery'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-not-rendered'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-out-of-viewport'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'layout-animations'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'legacy-image-formats'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'navigation-override'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'oversized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'publickey-credentials'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'speaker-selection'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unoptimized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unsized-media'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'pointer-lock'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowfullscreen'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowpaymentrequest'.
+z @ ed1e693c96a75807.js:2Understand this warning
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+[Report Only] Refused to frame 'https://www.google.com/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'self'".
+Understand this error
+[Report Only] Refused to frame 'https://www.google.com/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'self'".
+Understand this error
+[Report Only] Refused to frame 'https://www.google.com/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'self'".
+Understand this error
+[Report Only] Refused to frame 'https://www.google.com/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'self'".
+Understand this error
+4f8c9f929043ddff.js:2 [Coframe] Mutation callback infinite loop protection triggered, disconnecting mutation observer Object
+(anonymous) @ 4f8c9f929043ddff.js:2Understand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSXI3T1V5QVlTQmdqT3o1VElCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...FVNemNsTWtKTGNsRjRibVpGTTB0TGVIaFFhVEp4YVhSNGJraHRNU1V5UWpoMEpUSkNSVUZ4TTNFMGVuaEVibFpFVjNSWVVuRXhTV2w1UlRKaVpETlhhVWRTWjFGV05tbDZWREZUYURSNWIyUTBKVEpDTTI5cWMzaFBUVGRLT0VSUVRGRXlhVWhWYTFVemVtODRRVlpyWmpSek5UTXlWa2wzVkVoRFl6QlpZbkppYkd4bWFFWkdWM2hSU0hKTkpUSkdaV2x6WkdOdFdVbHZhVk55ZG1GVFVHWktaa1JLVFZsSlVUTkNTMG9sTWtabFdHaDBUbE15VG5rNVdWWXhieVV5UW1SbWQwWlBXV2cwTW1GbldWRklhSGNsTTBRbE0wUT0D5lzWhEksO4hp_wH6Pv6KQZeD9mXVFD_nOfBM4uDKvpHzojYvaJ-6UcQa6a_gqEe89gy0N00lgM97pVF4AsQG.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+stallwart.build.js:1 stallwart: failed ping 5
+stallwart.build.js:1 stallwart: session stalled
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+attached_assets/image_1761949885401.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+attached_assets/image_1761949840594.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSTZ1aVV5QVlTQmdpSmhaWElCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...uTjNRelJGSk9UVzAxVmtSdFoxa3ljREZTV1c4bE1rWnZhWGx0UjJzeVlYbEpTbWRRWkNVeVJtOVhhVWg1SlRKR1RHWjZjSE4yVWpGcE5YaG9SRXhKYkdwNWFVZEpZM2hYY3pGcGFHOTRSMUZtWTBGSFUyeFpjWFZGYzBacGNqZFFPVmxxWjBneVMwSnlNR0VsTWtadVVqSTJaRGRIVW5WcmRsbFdUbk5pT0hsWEpUSkdPRFJyVmxwMFMxWmxjVWMxVUdjeE4zSkxTMDVwUjJNMk5tVTBkakk1WkROMWIwZzJlVmRxVWxwcVoyWkZZMnRKZVZSMk5GQTNPVE4wSlRKR1dXeFllbVpPUzNWaVZqbDFZVWhMVldSQkpUTkVKVE5FGMjlHqHnx1HdJ0fSkmU-KxlC6cBAbPDRfmKe7WqV7oIYPs7kV_G1oHsHk-tPvuoY_W0c7DcECwZqm20FKN0FBA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSThaNlZ5QVlTQmdpUXU1WElCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...nZPRlI2TW5STU1rNTBibWR4T1ZaVlRXVktObXB5YUhkdFVIZ2xNa1pKT0NVeVFtMDFPR2xMUlVGNlVYVnpSRmhYV2xaUFdDVXlSbVJuSlRKR016ZFpiRVJGUWtWMFl6SllkMDA1VFhGelF6VmtVbTg0WjBneFR6QnJSRE14TkRSVlRYVjJZVWhLWkVkelQzaEJZeVV5UWpGUE9IWndSVXRXSlRKQ1VFRnphME5yWkVGSEpUSkNVak4yTUdwM1VsVlpibE4zVFVSNU0yazFhVXRGY25GclpFZEhKVEpDT0hsMFNrcEROVWxMWVV3eFVFTnVXSEpaZURWcVVHSmFSMlJCUTAxa1drWnJVV1E1VG5WMmVHRTBaeVV6UkNVelJBPT2BkrDICKeIVj3-hGhRcRzuKKg6LmXTWZNXBehyIbELD5UsfdviSGKzMgxg6aBknnAvuiT45y2s5wo-QD4nIGUK.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSWhydVZ5QVlTQmdpbDE1WElCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...mxVMGhhTlZRbE1rWjNkMDFwZFNVeVFsaEdORzkzVVhOTk5FZEJSMGRNU21WQlowTklXbWhDY25vbE1rWkRWekJaUmpWVmNpVXlRblpMSlRKQ1NTVXlSakJxU0VsVmVVeFlVVUZPVjBrbE1rWmFiM1pxWm1abWVsZDBablpVUldka1lYSmtSbFpTVWpST1NrWmtTMGRoZW5sclQzQm1NVmhwVW1SQldsVk5KVEpHVjFKbFVHMXFkWEpTWW1Gc1dqRjZRVE5QY1UxTFRFWkxRbmhLUTNJd1JrVlhXRVp5YlZweWRGTnVhMU56VVZrMlFtWndSbU50WlVaRU1rdEpPVk51SlRKR1dGRjVKVEpHWld0S05FZFVWVkVsTTBRbE0wUT2l2mp9cWyMTjLUKmBACNuaJTnKP8dUgaPAcsJXKTWUEQZCcnq36QdKnSBwfsuEukiTjGFLy98Hvja-Is00v9kM.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+4f8c9f929043ddff.js:2 Cache data may be lost when replacing the sharedSecretLinks field of a Repl object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), define a custom merge function for the Repl.sharedSecretLinks field, so InMemoryCache can safely merge these objects:
+
+  existing: [{"__ref":"SharedSecretLink:cc9d41e5-1de1-42b7-9523-1429fd384bf7"},{"__ref":"SharedSecretLink:a034e2c3-a93f-4179-9600-6b6f19a7fc0c"},{"__ref":"SharedSecretLink:981ea87d-a9b9-4a33-8460-ede3595ead30"},{"__ref":"SharedSecretLink:367d9cfd-9c39-4aee-b039-5373f292c292"},{"__ref":"SharedSecretLink:be0d8cbe-5eb3-4ec9-8630-5cd80bed9921"},{"__ref":"SharedSecretLink:eb7eb99b-bc50-4dee-8973-e773f186d7a2"},{"__ref":"SharedSecretLink:abef8359-de89-4f0b-850f-d9bc03a08aec"},{"__ref":"SharedSecretLink:3f970c01-e1f3-433b-b545-a6e020e527d7"},{"__ref":"SharedSecretLink:bfd61827-672e-4f6e-af7b-f1d11117206f"},{"__ref":"SharedSecretLink:edd773fc-f3e8-4d08-83c7-9e37b0a6c492"},{"__ref":"SharedSecretLink:4d45a46c-1bfb-453a-b846-600386df796b"},{"__ref":"SharedSecretLink:b6692041-ac21-436d-bd6b-cb84e17bc736"},{"__ref":"SharedSecretLink:bda49fa2-149a-4b63-9142-3841a4c3e656"},{"__ref":"SharedSecretLink:f5224530-ec1f-406b-adb7-849e7ccd3c76"},{"__ref":"SharedSecretLink:23599400-06cd-471f-ab8d-3eacd75abb8f"},{"__ref":
+  incoming: [{"__ref":"SharedSecretLink:cc9d41e5-1de1-42b7-9523-1429fd384bf7"},{"__ref":"SharedSecretLink:a034e2c3-a93f-4179-9600-6b6f19a7fc0c"},{"__ref":"SharedSecretLink:981ea87d-a9b9-4a33-8460-ede3595ead30"},{"__ref":"SharedSecretLink:367d9cfd-9c39-4aee-b039-5373f292c292"},{"__ref":"SharedSecretLink:be0d8cbe-5eb3-4ec9-8630-5cd80bed9921"},{"__ref":"SharedSecretLink:eb7eb99b-bc50-4dee-8973-e773f186d7a2"},{"__ref":"SharedSecretLink:abef8359-de89-4f0b-850f-d9bc03a08aec"},{"__ref":"SharedSecretLink:3f970c01-e1f3-433b-b545-a6e020e527d7"},{"__ref":"SharedSecretLink:bfd61827-672e-4f6e-af7b-f1d11117206f"},{"__ref":"SharedSecretLink:edd773fc-f3e8-4d08-83c7-9e37b0a6c492"},{"__ref":"SharedSecretLink:4d45a46c-1bfb-453a-b846-600386df796b"},{"__ref":"SharedSecretLink:b6692041-ac21-436d-bd6b-cb84e17bc736"},{"__ref":"SharedSecretLink:bda49fa2-149a-4b63-9142-3841a4c3e656"},{"__ref":"SharedSecretLink:f5224530-ec1f-406b-adb7-849e7ccd3c76"},{"__ref":"SharedSecretLink:23599400-06cd-471f-ab8d-3eacd75abb8f"},{"__ref":
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ 4f8c9f929043ddff.js:2Understand this warning
+ingest.app.coframe.com/ingest/v2/batched_events/68c9ad4d4cddb58cf3a1f93d/:1  Failed to load resource: the server responded with a status of 504 ()Understand this error
+ingest.app.coframe.com/ingest/v2/batched_events/68c9ad4d4cddb58cf3a1f93d/:1  Failed to load resource: the server responded with a status of 502 ()Understand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSSs0R2F5QVlTQmdpYW5wcklCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...QYkZoV2VtRnJabGhxVGpZd1NUVk5jM1pCV0NVeVFqaEJXRFFsTWtaNU1qZHFSVmhaTjJGWFVYWk5UMGNsTWtKb1QzVjJKVEpDWlRoSlRFNTBNRmRZWVRaR1lXTklTU1V5UWtob05HSTFKVEpHWlVGbFpsbFFkbGxWTWxwclNtWWxNa1ppVDFodmVWTlhhSGhxTWlVeVFqUjVSVUZhZW1SUGNXcEpXRFpzYmpKMUpUSkdTRVpEU20xNmVWTlNWRmhtVkU1S2RVRnpVMU53Wld4eFUzSkhXR3RTU25veVUxQkpiRlZDU25OWWJ6RnpZVEZtZGxjM1YyNWtVVXBNZWpCWFIxZEZUSFJPTjJvMllUSXhKVEpDZHlVelJDVXpSQT09DSIHAZJeSsINnqUWGYJGTeXJ75x2kCvHBXRcXmWAyShrIuNX5nVa_ZUOj06QCFzahFkfkiN1cBnyFebt2K0BBQ.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar4pm%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+4 === SETTING UP AUTH LISTENER ===
+ === CHECKING REDIRECT RESULT ===
+ Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+ Auth state before getRedirectResult: null
+ === SETTING UP AUTH LISTENER ===
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/explore
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ Redirect result: null
+ No redirect result found
+ Current auth user after check: _UserImpl
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: _UserImpl
+injected.js:27 Cleaning up auth listener
+3injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+3injected.js:27 Cleaning up auth listener
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+4f8c9f929043ddff.js:2 Unknown query {
+  "kind": "Document",
+  "definitions": [
+    {
+      "kind": "OperationDefinition",
+      "operation": "query",
+      "name": {
+        "kind": "Name",
+        "value": "UsageOverviewCurrentUser"
+      },
+      "variableDefinitions": [],
+      "directives": [],
+      "selectionSet": {
+        "kind": "SelectionSet",
+        "selections": [
+          {
+            "kind": "Field",
+            "name": {
+              "kind": "Name",
+              "value": "currentUser"
+            },
+            "arguments": [],
+            "directives": [],
+            "selectionSet": {
+              "kind": "SelectionSet",
+              "selections": [
+                {
+                  "kind": "Field",
+                  "name": {
+                    "kind": "Name",
+                    "value": "id"
+                  },
+                  "arguments": [],
+                  "directives": []
+                },
+                {
+                  "kind": "Field",
+                  "name": {
+                    "kind": "Name",
+                    "value": "username"
+                  },
+                  "arguments": [],
+                  "directives": []
+                },
+                {
+                  "kind": "Field",
+                  "name": {
+                    "kind": "Name",
+                    "value": "timeCreated"
+                  },
+                  "arguments": [],
+                  "directives": []
+                },
+                {
+                  "kind": "FragmentSpread",
+                  "name": {
+                    "kind": "Name",
+                    "value": "UsageOverviewCurrentUser"
+                  },
+                  "directives": []
+                },
+                {
+                  "kind": "Field",
+                  "name": {
+                    "kind": "Name",
+                    "value": "__typename"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "FragmentDefinition",
+      "name": {
+        "kind": "Name",
+        "value": "UsageOverviewCurrentUser"
+      },
+      "typeCondition": {
+        "kind": "NamedType",
+        "name": {
+          "kind": "Name",
+          "value": "CurrentUser"
+        }
+      },
+      "directives": [],
+      "selectionSet": {
+        "kind": "SelectionSet",
+        "selections": [
+          {
+            "kind": "Field",
+            "name": {
+              "kind": "Name",
+              "value": "id"
+            },
+            "arguments": [],
+            "directives": []
+          },
+          {
+            "kind": "FragmentSpread",
+            "name": {
+              "kind": "Name",
+              "value": "UsageOverviewCurrentUserPlanStatus"
+            },
+            "directives": []
+          },
+          {
+            "kind": "Field",
+            "name": {
+              "kind": "Name",
+              "value": "usageBasedBillingAlerts"
+            },
+            "arguments": [],
+            "directives": [],
+            "selectionSet": {
+              "kind": "SelectionSet",
+              "selections": [
+                {
+                  "kind": "InlineFragment",
+                  "typeCondition": {
+                    "kind": "NamedType",
+                    "name": {
+                      "kind": "Name",
+                      "value": "UsageBasedBillingAlertsConfig"
+                    }
+                  },
+                  "directives": [],
+                  "selectionSet": {
+                    "kind": "SelectionSet",
+                    "selections": [
+                      {
+                        "kind": "FragmentSpread",
+                        "name": {
+                          "kind": "Name",
+                          "value": "TotalUsageBillingAlertsConfig"
+                        },
+                        "directives": []
+                      },
+                      {
+                        "kind": "Field",
+                        "name": {
+                          "kind": "Name",
+                          "value": "__typename"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "InlineFragment",
+                  "typeCondition": {
+                    "kind": "NamedType",
+                    "name": {
+                      "kind": "Name",
+                      "value": "Error"
+                    }
+                  },
+                  "directives": [],
+                  "selectionSet": {
+                    "kind": "SelectionSet",
+                    "selections": [
+                      {
+                        "kind": "Field",
+                        "name": {
+                          "kind": "Name",
+                          "value": "message"
+                        },
+                        "arguments": [],
+                        "directives": []
+                      },
+                      {
+                        "kind"
+(anonymous) @ 4f8c9f929043ddff.js:2Understand this warning
+ba697728dee94038.js:2 Uncaught (in promise) ApolloError: Notification alert not found
+    at new t (ba697728dee94038.js:2:39654)
+    at 5300ca025aed185f.js:2:66718
+    at t (5300ca025aed185f.js:2:39052)
+    at 5300ca025aed185f.js:2:38978
+    at new Promise (<anonymous>)
+    at Object.then (5300ca025aed185f.js:2:38945)
+    at Object.next (5300ca025aed185f.js:2:39062)
+    at m (1b224bbc8db79db2.js:2:2609)
+    at _ (1b224bbc8db79db2.js:2:3131)
+    at r.next (1b224bbc8db79db2.js:2:3632)
+    at 5300ca025aed185f.js:2:39465
+    at Array.forEach (<anonymous>)
+    at H (5300ca025aed185f.js:2:39434)
+    at Object.next (5300ca025aed185f.js:2:39975)
+    at m (1b224bbc8db79db2.js:2:2609)
+    at _ (1b224bbc8db79db2.js:2:3131)
+    at r.next (1b224bbc8db79db2.js:2:3632)
+    at Object.onNext [as next] (5300ca025aed185f.js:2:138833)
+    at m (1b224bbc8db79db2.js:2:2609)
+    at _ (1b224bbc8db79db2.js:2:3131)
+    at r.next (1b224bbc8db79db2.js:2:3632)
+    at Object.next (5300ca025aed185f.js:2:137882)
+    at m (1b224bbc8db79db2.js:2:2609)
+    at _ (1b224bbc8db79db2.js:2:3131)
+    at r.next (1b224bbc8db79db2.js:2:3632)
+    at 5300ca025aed185f.js:2:134481
+    at Array.forEach (<anonymous>)
+    at 5300ca025aed185f.js:2:134454
+    at Array.forEach (<anonymous>)
+    at Object.next (5300ca025aed185f.js:2:134421)
+    at m (1b224bbc8db79db2.js:2:2609)
+    at _ (1b224bbc8db79db2.js:2:3131)
+    at r.next (1b224bbc8db79db2.js:2:3632)
+    at 5300ca025aed185f.js:2:137290Understand this error
+injected.js:27 Cleaning up auth listener
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/travel-bookings/405:1  Failed to load resource: the server responded with a status of 404 (Not Found)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/travel-bookings/405:1  Failed to load resource: the server responded with a status of 404 (Not Found)Understand this error
+2injected.js:27 Cleaning up auth listener
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 [CreateTrip] Trip created: Object
+injected.js:27 [CreateTrip] onSuccess called with data: Object
+injected.js:27 [CreateTrip] Navigating to: /trips/249
+injected.js:27 Cleaning up auth listener
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
