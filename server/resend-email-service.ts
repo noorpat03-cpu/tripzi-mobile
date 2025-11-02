@@ -265,3 +265,202 @@ export async function forwardBookingEmail(
     throw error;
   }
 }
+
+// Rachel AI: Welcome email for shared journey invites
+export async function sendJourneyShareWelcome(
+  recipientEmail: string,
+  recipientName: string,
+  journeyName: string,
+  sharedByName: string,
+  shareCode: string,
+  permission: 'view' | 'edit' | 'copy'
+): Promise<boolean> {
+  const { client, fromEmail } = await getUncachableResendClient();
+  
+  const permissionText = permission === 'edit' 
+    ? 'collaborate and edit' 
+    : permission === 'copy'
+    ? 'view and make your own copy'
+    : 'view';
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .header { background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: white; padding: 40px 20px; text-align: center; }
+        .logo { font-size: 32px; margin-bottom: 10px; }
+        .content { padding: 30px 20px; max-width: 600px; margin: 0 auto; }
+        .rachel-intro { background: #F0F9FF; border-left: 4px solid #0EA5E9; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .features { background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .feature-item { margin: 15px 0; padding-left: 30px; position: relative; }
+        .feature-item::before { content: '✅'; position: absolute; left: 0; top: 0; }
+        .cta-button { display: inline-block; background: #0EA5E9; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
+        .footer { background-color: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div class="logo">✈️ Tripzi</div>
+        <h1>You've Been Invited!</h1>
+        <p>${sharedByName} wants to share their trip with you</p>
+      </div>
+      <div class="content">
+        <h2>Hi ${recipientName}! 👋</h2>
+        <p><strong>${sharedByName}</strong> has invited you to ${permissionText} their trip: <strong>${journeyName}</strong></p>
+        
+        <div class="rachel-intro">
+          <h3>👩‍✈️ Meet Rachel - Your AI Travel Companion</h3>
+          <p>Hi! I'm Rachel, your personal AI travel companion at Tripzi. I'm here to make your travel experience incredible! Here's what I can help with:</p>
+        </div>
+
+        <div class="features">
+          <div class="feature-item"><strong>Real-Time Flight Updates</strong> - I'll monitor all your flights and alert you about delays, gate changes, and status updates</div>
+          <div class="feature-item"><strong>Pre-Flight Briefings</strong> - Get personalized briefings 24 hours before each flight with terminal info, weather, and local tips</div>
+          <div class="feature-item"><strong>Destination Assistance</strong> - Upon arrival, I'll welcome you and suggest transportation options (Uber, taxi, public transit)</div>
+          <div class="feature-item"><strong>Local Expertise</strong> - Ask me about restaurants, activities, weather, currency, or anything about your destinations</div>
+          <div class="feature-item"><strong>Booking Help</strong> - I can help you find hotels, activities, car rentals, and more</div>
+          <div class="feature-item"><strong>24/7 Support</strong> - I'm always available to answer questions and help during your travels</div>
+        </div>
+
+        <p style="text-align: center;">
+          <a href="https://tripzi.app/shared-journey/${shareCode}" class="cta-button">View Your Trip →</a>
+        </p>
+
+        <h3>Getting Started with Tripzi</h3>
+        <ol>
+          <li><strong>Click the button above</strong> to access your shared trip</li>
+          <li><strong>Sign in or create a free account</strong> to get the full experience</li>
+          <li><strong>Chat with me anytime</strong> by clicking the "AI Companion" button</li>
+          <li><strong>Add your flights</strong> and I'll automatically start monitoring them</li>
+        </ol>
+
+        <p>I'm excited to be your companion on this journey! Feel free to ask me anything - from visa requirements to restaurant recommendations. I'm here to help! 🌍✨</p>
+
+        <p><em>Safe travels,<br>Rachel 👩‍✈️</em></p>
+      </div>
+      <div class="footer">
+        <p><strong>Tripzi</strong> - Your AI-Powered Travel Platform</p>
+        <p>Questions? Just reply to this email or chat with Rachel in the app!</p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  try {
+    const { data, error } = await client.emails.send({
+      from: `Rachel from Tripzi <${fromEmail}>`,
+      to: recipientEmail,
+      subject: `✈️ ${sharedByName} invited you to ${journeyName} - Meet Rachel!`,
+      html,
+      replyTo: fromEmail
+    });
+
+    if (error) {
+      console.error('Resend journey share welcome error:', error);
+      return false;
+    }
+
+    console.log(`✅ Journey share welcome sent to ${recipientEmail}:`, data?.id);
+    return true;
+  } catch (error: any) {
+    console.error('Error sending journey share welcome:', error);
+    return false;
+  }
+}
+
+// Rachel AI: Arrival welcome notification
+export async function sendArrivalWelcome(
+  recipientEmail: string,
+  recipientName: string,
+  cityName: string,
+  arrivalTime: string,
+  nextDestination?: string
+): Promise<boolean> {
+  const { client, fromEmail } = await getUncachableResendClient();
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .header { background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 100%); color: white; padding: 40px 20px; text-align: center; }
+        .content { padding: 30px 20px; max-width: 600px; margin: 0 auto; }
+        .welcome-box { background: #F0FDF4; border-left: 4px solid #22C55E; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .tip { background: #FEF3C7; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .footer { background-color: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div style="font-size: 48px; margin-bottom: 10px;">🎉</div>
+        <h1>Welcome to ${cityName}!</h1>
+        <p>You've arrived at your destination</p>
+      </div>
+      <div class="content">
+        <div class="welcome-box">
+          <h2>Hi ${recipientName}! 👋</h2>
+          <p>I hope your flight went smoothly! You've just arrived in <strong>${cityName}</strong> at ${arrivalTime}.</p>
+          <p>I'm here to help you get settled and make the most of your time here! Let me know if you need anything.</p>
+        </div>
+
+        <h3>🚕 Need Transportation?</h3>
+        <p>I can help you find the best way to get to your destination:</p>
+        <ul>
+          <li><strong>Uber/Lyft</strong> - Convenient door-to-door service</li>
+          <li><strong>Taxi</strong> - Traditional airport taxis available</li>
+          <li><strong>Public Transit</strong> - Often the most economical option</li>
+          <li><strong>Rental Car</strong> - Perfect if you need flexibility</li>
+        </ul>
+
+        <div class="tip">
+          <strong>💡 Pro Tip:</strong> Just ask me "How do I get to [your destination]?" and I'll provide specific directions and options!
+        </div>
+
+        <h3>What I Can Help With:</h3>
+        <ul>
+          <li>🏨 Hotel recommendations and bookings</li>
+          <li>🍽️ Restaurant suggestions</li>
+          <li>🎯 Things to do and activities</li>
+          <li>🌤️ Local weather updates</li>
+          <li>💱 Currency exchange info</li>
+          <li>🗺️ Navigation and directions</li>
+        </ul>
+
+        ${nextDestination ? `<p><strong>Next Up:</strong> Your journey continues to ${nextDestination}. I'll keep you updated!</p>` : ''}
+
+        <p style="margin-top: 30px;">Have an amazing time in ${cityName}! I'm here if you need anything. 🌟</p>
+
+        <p><em>Your AI Companion,<br>Rachel 👩‍✈️</em></p>
+      </div>
+      <div class="footer">
+        <p><strong>Tripzi</strong> - Your AI Travel Companion</p>
+        <p>Chat with me anytime at <a href="https://tripzi.app" style="color: #0EA5E9;">tripzi.app</a></p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  try {
+    const { data, error } = await client.emails.send({
+      from: `Rachel from Tripzi <${fromEmail}>`,
+      to: recipientEmail,
+      subject: `🎉 Welcome to ${cityName}! - Transportation & Tips`,
+      html,
+      replyTo: fromEmail
+    });
+
+    if (error) {
+      console.error('Resend arrival welcome error:', error);
+      return false;
+    }
+
+    console.log(`✅ Arrival welcome sent to ${recipientEmail} for ${cityName}:`, data?.id);
+    return true;
+  } catch (error: any) {
+    console.error('Error sending arrival welcome:', error);
+    return false;
+  }
+}

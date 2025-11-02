@@ -114,6 +114,11 @@ app.use((req, res, next) => {
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
     
+    // Start Rachel AI arrival detection cron job
+    const { startArrivalDetectionCron } = await import("./arrival-detection-cron");
+    startArrivalDetectionCron();
+    log('Rachel AI arrival detection system activated');
+    
     // Start visa refresh cron job
     visaRefreshCron.start();
     log('Visa data refresh system activated');

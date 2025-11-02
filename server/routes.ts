@@ -6558,48 +6558,36 @@ The Tripzi Team
         ? selectedBookingIds.length 
         : (journey.segments?.flatMap(s => s.bookings).length || 0);
 
-      // Initialize SendGrid
-      if (process.env.SENDGRID_API_KEY) {
-        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-        console.log('[Email Invite] SendGrid initialized');
-      } else {
-        console.warn('⚠️ SendGrid API key not configured');
-        return res.status(500).json({ 
-          success: false, 
-          error: 'Email service not configured' 
-        });
-      }
-
-      const fromEmail = process.env.SENDGRID_FROM_EMAIL || 'invites@tripzi.app';
-      console.log('[Email Invite] Sending from:', fromEmail);
-
-      // Send email to each recipient
+      // Send Rachel AI welcome email to each recipient using Resend
+      const { sendJourneyShareWelcome } = await import('./resend-email-service');
+      
       const emailPromises = emails.map(async (recipientEmail) => {
-        const emailContent = emailTemplateService.generateJourneyInviteEmail({
-          recipientEmail,
-          inviterName: userName,
-          journeyName: journey.name,
-          shareUrl,
-          shareType,
-          segmentCount,
-          bookingCount,
-        });
+        // Extract recipient name from email (before @ symbol)
+        const recipientName = recipientEmail.split('@')[0].charAt(0).toUpperCase() + recipientEmail.split('@')[0].slice(1);
+        
+        // Map shareType to permission
+        const permission = shareType === 'collaborative_edit' ? 'edit' : shareType === 'fork_copy' ? 'copy' : 'view';
 
         try {
-          const mailOptions = {
-            to: recipientEmail,
-            from: fromEmail,
-            subject: emailContent.subject,
-            html: emailContent.html,
-          };
+          console.log(`[Rachel Email] Sending welcome to ${recipientEmail}...`);
+          const success = await sendJourneyShareWelcome(
+            recipientEmail,
+            recipientName,
+            journey.name,
+            userName,
+            share.shareCode,
+            permission
+          );
           
-          console.log(`[Email Invite] Sending to ${recipientEmail}...`);
-          await sgMail.send(mailOptions);
-          console.log(`✅ Invitation email sent to ${recipientEmail}`);
-          return { email: recipientEmail, success: true };
+          if (success) {
+            console.log(`✅ Rachel welcome email sent to ${recipientEmail}`);
+            return { email: recipientEmail, success: true };
+          } else {
+            console.error(`❌ Failed to send Rachel email to ${recipientEmail}`);
+            return { email: recipientEmail, success: false, error: 'Email send failed' };
+          }
         } catch (error: any) {
-          console.error(`❌ Failed to send email to ${recipientEmail}:`, error.message);
-          console.error('   Full error:', error.response?.body || error);
+          console.error(`❌ Error sending Rachel email to ${recipientEmail}:`, error.message);
           return { email: recipientEmail, success: false, error: error.message };
         }
       });
