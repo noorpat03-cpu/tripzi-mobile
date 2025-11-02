@@ -421,22 +421,24 @@ export default function TripDetail() {
     onError: (error: any) => {
       console.error("Error adding activity:", error);
       
-      // Handle trip not found error specifically
-      if (error?.code === 'TRIP_NOT_FOUND' || error?.message?.includes('no longer exists')) {
+      // Handle trip not found error specifically (check both error object and response data)
+      const errorMessage = error?.message || error?.response?.data?.message || error?.data?.message || '';
+      if (error?.code === 'TRIP_NOT_FOUND' || errorMessage.includes('no longer exists') || error?.status === 404) {
         toast({
-          title: "Trip no longer exists",
-          description: "This trip was deleted. Please refresh and select a different trip.",
+          title: "Trip was deleted",
+          description: "This trip was auto-deleted. Please create a new trip or refresh the page.",
           variant: "destructive",
         });
         // Refresh trips list
         queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
         queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
-        // Close dialog so user can see refreshed trips
+        // Close dialog and navigate to homepage
         setShowActivityDialog(false);
+        window.location.href = '/';
       } else {
         toast({
           title: "Failed to add activity",
-          description: error.message || "An error occurred",
+          description: errorMessage || "An error occurred",
           variant: "destructive",
         });
       }
@@ -453,6 +455,7 @@ export default function TripDetail() {
     setFlightNumber("");
     setDepartureAirport("");
     setArrivalAirport("");
+    setLookupResult(null);
     setDepartureTime("");
     setArrivalDate("");
     setArrivalTime("");
@@ -1064,11 +1067,12 @@ export default function TripDetail() {
                       </div>
                       
                       {lookupResult && (
-                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 space-y-2">
+                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 space-y-3">
                           <div className="flex items-center gap-2 text-green-700 dark:text-green-400 font-medium">
                             <Check className="h-4 w-4" />
                             <span>Flight Found</span>
                           </div>
+                          
                           <div className="grid grid-cols-2 gap-2 text-sm">
                             {lookupResult.aircraft && (
                               <div>
@@ -1100,6 +1104,52 @@ export default function TripDetail() {
                                 <div className="font-medium">{lookupResult.gate}</div>
                               </div>
                             )}
+                          </div>
+
+                          <div className="space-y-2 text-sm border-t border-green-200 dark:border-green-800 pt-2">
+                            <div>
+                              <div className="text-gray-500 dark:text-gray-400 mb-1">Departure Times</div>
+                              <div className="space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600 dark:text-gray-300">Scheduled:</span>
+                                  <span className="font-medium">{lookupResult.departureTimeScheduled}</span>
+                                </div>
+                                {lookupResult.departureTimeEstimated && (
+                                  <div className="flex justify-between text-blue-600 dark:text-blue-400">
+                                    <span>Estimated:</span>
+                                    <span className="font-medium">{lookupResult.departureTimeEstimated}</span>
+                                  </div>
+                                )}
+                                {lookupResult.departureTimeActual && (
+                                  <div className="flex justify-between text-green-600 dark:text-green-400">
+                                    <span>Actual:</span>
+                                    <span className="font-medium">{lookupResult.departureTimeActual}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="text-gray-500 dark:text-gray-400 mb-1">Arrival Times</div>
+                              <div className="space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600 dark:text-gray-300">Scheduled:</span>
+                                  <span className="font-medium">{lookupResult.arrivalTimeScheduled}</span>
+                                </div>
+                                {lookupResult.arrivalTimeEstimated && (
+                                  <div className="flex justify-between text-blue-600 dark:text-blue-400">
+                                    <span>Estimated:</span>
+                                    <span className="font-medium">{lookupResult.arrivalTimeEstimated}</span>
+                                  </div>
+                                )}
+                                {lookupResult.arrivalTimeActual && (
+                                  <div className="flex justify-between text-green-600 dark:text-green-400">
+                                    <span>Actual:</span>
+                                    <span className="font-medium">{lookupResult.arrivalTimeActual}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       )}
