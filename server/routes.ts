@@ -556,6 +556,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Airport lookup - Get airport info including city name
+  app.get("/api/airport/:code", async (req, res) => {
+    try {
+      const code = req.params.code.toUpperCase();
+      
+      if (!code || code.length !== 3) {
+        return res.status(400).json({ error: "Invalid airport code" });
+      }
+      
+      const { airportDataService } = await import('./airport-data-service');
+      const airport = await airportDataService.getAirportByCode(code);
+      
+      if (!airport) {
+        // Fallback: return the code as the city name if not found
+        return res.json({ city: code, iata: code, name: code });
+      }
+      
+      res.json({
+        iata: airport.iata,
+        icao: airport.icao,
+        name: airport.name,
+        city: airport.city,
+        country: airport.country
+      });
+    } catch (error) {
+      console.error('[AirportLookup] Error:', error);
+      // Fallback: return the code as the city name on error
+      res.json({ city: req.params.code.toUpperCase(), iata: req.params.code.toUpperCase() });
+    }
+  });
+
   // Airport timezone lookup - Universal service for ANY airport worldwide
   app.get("/api/airport/:iataCode/timezone", async (req, res) => {
     try {
@@ -4751,7 +4782,13 @@ The Tripzi Team
       }
 
       // Extract type-specific details
-      const { type, title, date, time, location, notes, ...typeSpecificFields } = activity;
+      const { type, title, date, time, location, notes, details, ...typeSpecificFields } = activity;
+      
+      // Merge the 'details' field with other type-specific fields to avoid double-nesting
+      const mergedDetails = {
+        ...typeSpecificFields,
+        ...(details || {}),
+      };
       
       // Create activity as a travel booking
       const booking = await storage.createTravelBooking({
@@ -4759,13 +4796,13 @@ The Tripzi Team
         tripId,
         type: activity.type || 'activity',
         title: activity.title,
-        confirmationNumber: activity.confirmation || `ACT-${Date.now()}`,
+        confirmationNumber: activity.confirmation || activity.confirmationNumber || `ACT-${Date.now()}`,
         startDate: activity.date,
         endDate: activity.endDateTime || activity.arrivalDate || activity.checkOutDate || activity.date,
         startTime: activity.time || null,
         location: activity.location || activity.address || activity.venue || '',
         notes: activity.notes || null,
-        details: typeSpecificFields, // Store all type-specific fields here
+        details: mergedDetails, // Use merged details to avoid double-nesting
         status: 'confirmed',
       });
 

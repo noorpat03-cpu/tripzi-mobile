@@ -104,6 +104,21 @@ export class AirportDataService {
     }
   }
   
+  // Get airport by IATA code
+  async getAirportByCode(code: string): Promise<Airport | null> {
+    const airports = await this.getAirports();
+    const codeUpper = code.toUpperCase();
+    
+    // Search through all airports for exact IATA match
+    for (const airport of Object.values(airports)) {
+      if (airport.iata && airport.iata.toUpperCase() === codeUpper) {
+        return airport;
+      }
+    }
+    
+    return null;
+  }
+  
   // Search airports by query (IATA code, city, or name)
   async searchAirports(query: string, limit: number = 10): Promise<Airport[]> {
     const airports = await this.getAirports();
