@@ -2065,7 +2065,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const remainingBookings = await storage.getTravelBookingsByTrip(oldTripId);
         
         if (remainingBookings.length === 0) {
-          // Trip is now empty, auto-delete it
+          // Check if trip was created recently (within 10 minutes)
+          const oldTrip = await storage.getTripById(oldTripId);
+          if (oldTrip && oldTrip.createdAt) {
+            const tripAge = Date.now() - new Date(oldTrip.createdAt).getTime();
+            const tenMinutes = 10 * 60 * 1000;
+            
+            if (tripAge < tenMinutes) {
+              console.log(`[Auto-cleanup] ⏸️ Skipping auto-delete of trip ${oldTripId} - created ${Math.round(tripAge / 1000)}s ago (grace period: 10 min)`);
+              // Don't delete - user might be adding more bookings
+              res.json(booking);
+              return;
+            }
+          }
+          
+          // Trip is now empty and old enough, auto-delete it
           await storage.deleteTrip(oldTripId);
           console.log(`[Auto-cleanup] 🗑️ Deleted empty trip ${oldTripId} after decoupling last booking`);
         }
