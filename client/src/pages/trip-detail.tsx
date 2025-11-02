@@ -1135,6 +1135,25 @@ export default function TripDetail() {
                             <span>Flight Found</span>
                           </div>
                           
+                          {/* Airline Logo & Name */}
+                          {(lookupResult.airlineLogoUrl || lookupResult.airline) && (
+                            <div className="flex items-center gap-2 pb-2 border-b border-green-200 dark:border-green-800">
+                              {lookupResult.airlineLogoUrl && (
+                                <img 
+                                  src={lookupResult.airlineLogoUrl} 
+                                  alt={lookupResult.airline} 
+                                  className="h-8 w-auto object-contain"
+                                  onError={(e) => {
+                                    (e.target as HTMLImageElement).style.display = 'none';
+                                  }}
+                                />
+                              )}
+                              <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                {lookupResult.airline}
+                              </span>
+                            </div>
+                          )}
+                          
                           <div className="grid grid-cols-2 gap-2 text-sm">
                             {lookupResult.aircraft && (
                               <div>

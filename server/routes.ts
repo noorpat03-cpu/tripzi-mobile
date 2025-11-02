@@ -5905,36 +5905,63 @@ The Tripzi Team
 
       // Format times in 12-hour format
       const formatTime = (isoTime: string) => {
-        const date = new Date(isoTime);
-        return date.toLocaleTimeString('en-US', { 
-          hour: 'numeric', 
-          minute: '2-digit',
-          hour12: true 
-        });
+        // Handle AeroDataBox format: "2025-11-06 18:46-06:00"
+        // Extract just the time part (HH:MM) from formats like "2025-11-06 18:46-06:00" or "18:46"
+        let timeStr = isoTime;
+        
+        // If it contains a space (full datetime format)
+        if (isoTime.includes(' ')) {
+          const parts = isoTime.split(' ');
+          if (parts.length >= 2) {
+            // Extract time portion, removing timezone offset if present
+            timeStr = parts[1].split('-')[0].split('+')[0];
+          }
+        }
+        
+        // Parse HH:MM format
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        
+        // Convert to 12-hour format
+        const period = hours >= 12 ? 'PM' : 'AM';
+        const hour12 = hours % 12 || 12; // Convert 0 to 12 for midnight
+        
+        return `${hour12}:${minutes.toString().padStart(2, '0')} ${period}`;
       };
 
+      // Get airline IATA code for logo
+      const { AirlineDataService } = await import("./shared-data-utils");
+      
       // Process all flight options
-      const flights = flightDataArray.map(flightData => ({
-        airline: flightData.airline,
-        flightNumber: flightData.flightNumber,
-        departureAirport: flightData.departure.iata,
-        arrivalAirport: flightData.arrival.iata,
-        departureCity: flightData.departure.city,
-        arrivalCity: flightData.arrival.city,
-        departureTime: formatTime(flightData.departure.scheduledTime),
-        arrivalTime: formatTime(flightData.arrival.scheduledTime),
-        departureTimeScheduled: formatTime(flightData.departure.scheduledTime),
-        departureTimeEstimated: flightData.departure.estimatedTime ? formatTime(flightData.departure.estimatedTime) : null,
-        departureTimeActual: flightData.departure.actualTime ? formatTime(flightData.departure.actualTime) : null,
-        arrivalTimeScheduled: formatTime(flightData.arrival.scheduledTime),
-        arrivalTimeEstimated: flightData.arrival.estimatedTime ? formatTime(flightData.arrival.estimatedTime) : null,
-        arrivalTimeActual: flightData.arrival.actualTime ? formatTime(flightData.arrival.actualTime) : null,
-        status: flightData.status,
-        gate: flightData.departure.gate || flightData.arrival.gate,
-        terminal: flightData.departure.terminal || flightData.arrival.terminal,
-        aircraft: flightData.aircraft?.model,
-        duration: flightData.duration
-      }));
+      const flights = flightDataArray.map(flightData => {
+        const airlineIata = AirlineDataService.getAirlineCode(flightData.airline);
+        const airlineLogoUrl = airlineIata 
+          ? `http://img.wway.io/pics/root/${airlineIata}@png?exar=1&rs=fit:100:100`
+          : null;
+          
+        return {
+          airline: flightData.airline,
+          flightNumber: flightData.flightNumber,
+          airlineIata,
+          airlineLogoUrl,
+          departureAirport: flightData.departure.iata,
+          arrivalAirport: flightData.arrival.iata,
+          departureCity: flightData.departure.city,
+          arrivalCity: flightData.arrival.city,
+          departureTime: formatTime(flightData.departure.scheduledTime),
+          arrivalTime: formatTime(flightData.arrival.scheduledTime),
+          departureTimeScheduled: formatTime(flightData.departure.scheduledTime),
+          departureTimeEstimated: flightData.departure.estimatedTime ? formatTime(flightData.departure.estimatedTime) : null,
+          departureTimeActual: flightData.departure.actualTime ? formatTime(flightData.departure.actualTime) : null,
+          arrivalTimeScheduled: formatTime(flightData.arrival.scheduledTime),
+          arrivalTimeEstimated: flightData.arrival.estimatedTime ? formatTime(flightData.arrival.estimatedTime) : null,
+          arrivalTimeActual: flightData.arrival.actualTime ? formatTime(flightData.arrival.actualTime) : null,
+          status: flightData.status,
+          gate: flightData.departure.gate || flightData.arrival.gate,
+          terminal: flightData.departure.terminal || flightData.arrival.terminal,
+          aircraft: flightData.aircraft?.model,
+          duration: flightData.duration
+        };
+      });
 
       // Extract relevant details
       const response = {
