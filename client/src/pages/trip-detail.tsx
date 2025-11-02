@@ -605,14 +605,34 @@ export default function TripDetail() {
           departure: {
             airport: departureAirport,
             city: departureData.city || departureAirport,
-            time: departureTime || 'N/A'
+            time: departureTime || 'N/A',
+            // Include all lookup time variants if available
+            ...(lookupResult && {
+              scheduledTime: lookupResult.departureTimeScheduled,
+              estimatedTime: lookupResult.departureTimeEstimated,
+              actualTime: lookupResult.departureTimeActual,
+            })
           },
           arrival: {
             airport: arrivalAirport,
             city: arrivalData.city || arrivalAirport,
             time: arrivalTime || 'N/A',
-            date: arrivalDate || activityDate
-          }
+            date: arrivalDate || activityDate,
+            // Include all lookup time variants if available
+            ...(lookupResult && {
+              scheduledTime: lookupResult.arrivalTimeScheduled,
+              estimatedTime: lookupResult.arrivalTimeEstimated,
+              actualTime: lookupResult.arrivalTimeActual,
+            })
+          },
+          // Include lookup metadata if available
+          ...(lookupResult && {
+            status: lookupResult.status,
+            aircraft: lookupResult.aircraft,
+            duration: lookupResult.duration,
+            gate: lookupResult.gate,
+            terminal: lookupResult.terminal,
+          })
         };
       } catch (error) {
         // Fallback if city lookup fails
@@ -622,14 +642,34 @@ export default function TripDetail() {
           departure: {
             airport: departureAirport,
             city: departureAirport,
-            time: departureTime || 'N/A'
+            time: departureTime || 'N/A',
+            // Include all lookup time variants if available
+            ...(lookupResult && {
+              scheduledTime: lookupResult.departureTimeScheduled,
+              estimatedTime: lookupResult.departureTimeEstimated,
+              actualTime: lookupResult.departureTimeActual,
+            })
           },
           arrival: {
             airport: arrivalAirport,
             city: arrivalAirport,
             time: arrivalTime || 'N/A',
-            date: arrivalDate || activityDate
-          }
+            date: arrivalDate || activityDate,
+            // Include all lookup time variants if available
+            ...(lookupResult && {
+              scheduledTime: lookupResult.arrivalTimeScheduled,
+              estimatedTime: lookupResult.arrivalTimeEstimated,
+              actualTime: lookupResult.arrivalTimeActual,
+            })
+          },
+          // Include lookup metadata if available
+          ...(lookupResult && {
+            status: lookupResult.status,
+            aircraft: lookupResult.aircraft,
+            duration: lookupResult.duration,
+            gate: lookupResult.gate,
+            terminal: lookupResult.terminal,
+          })
         };
       }
       payload.startTime = departureTime; // Keep for backward compatibility
