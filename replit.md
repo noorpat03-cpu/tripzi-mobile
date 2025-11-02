@@ -37,7 +37,8 @@ Testing Notes:
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent AI-powered email parser using DeepSeek (with Claude backup) for extracting bookings from various sources, saving flight data in a consistent nested structure, preserving passenger data, and universal auto-assignment to trips using intelligent city/date matching.
     - **Real-Time Flight Search**: Unified Flight Search System with multi-source aggregation, caching, and white-labeled affiliate deep-linking.
-    - **Real-Time Flight Tracking & Alerts**: OpenSky Network, FlightAware AeroAPI.
+    - **Flight Data & Lookup**: AeroDataBox (via RapidAPI) for commercial flight schedules, delays, gate info, and manual entry auto-fill with 900k+ calls/month capacity.
+    - **Real-Time Flight Tracking & Monitoring**: OpenSky Network (4,000 free calls/day) for live aircraft positions and flight monitoring; FlightAware AeroAPI for enhanced tracking.
     - **White-Label Flight Booking Interface**: Combines Kiwi.com + Expedia features.
     - **Dynamic AI Hero Messages**: DeepSeek-powered rotating hero messages.
     - **Comprehensive Airport Database**: 29k+ worldwide airports (IATA/ICAO) with intelligent search.
@@ -76,7 +77,8 @@ Testing Notes:
 - **Booking Partners**: Booking.com, Expedia, Skyscanner, Viator, GetYourGuide, Klook, TripAdvisor
 - **Analytics**: Google Analytics
 - **Client-side PDF Generation**: jsPDF
-- **Flight Tracking**: OpenSky Network, FlightAware AeroAPI
+- **Flight Data**: AeroDataBox via RapidAPI (commercial flight schedules, status, delays, gate/terminal info)
+- **Flight Tracking & Monitoring**: OpenSky Network (free 4,000 API credits/day), FlightAware AeroAPI
 - **Real-Time Flight Search**: Amadeus Self-Service API, Custom Puppeteer Scraper, Oxylabs Web Scraper API
 - **Affiliate Programs**: Kiwi.com, Expedia Partnerize
 - **Event Data**: Ticketmaster Discovery API
