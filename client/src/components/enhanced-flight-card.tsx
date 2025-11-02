@@ -476,30 +476,51 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             </div>
             
             {/* Airline, Flight Number, and Status Badge */}
-            <div className="flex items-center gap-2 flex-wrap">
-              {airlineLogoUrl && (
-                <img 
-                  src={airlineLogoUrl} 
-                  alt={airline || 'Airline'} 
-                  className="h-10 w-auto object-contain"
-                  onError={(e) => {
-                    // Hide image if it fails to load
-                    (e.target as HTMLImageElement).style.display = 'none';
-                  }}
-                />
-              )}
-              <p className="text-sm text-gray-600 dark:text-gray-300">
-                {flightNumber} {airline && `(${airline})`}
-              </p>
-              <Badge className={statusColors[displayStatus as keyof typeof statusColors] || statusColors['Scheduled']}>
-                {displayStatus}
-              </Badge>
-              {isActivelyTracked && (
-                <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
-                  <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
-                  <div className="h-2 w-2 bg-white rounded-full mr-1" />
-                  Live
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                {airlineLogoUrl && (
+                  <img 
+                    src={airlineLogoUrl} 
+                    alt={airline || 'Airline'} 
+                    className="h-10 w-auto object-contain"
+                    onError={(e) => {
+                      // Hide image if it fails to load
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                )}
+                <div className="flex flex-col">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                    {flightNumber} {airline && `(${airline})`}
+                  </p>
+                  {aircraft && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {aircraft}
+                    </p>
+                  )}
+                </div>
+                <Badge className={statusColors[displayStatus as keyof typeof statusColors] || statusColors['Scheduled']}>
+                  {displayStatus}
                 </Badge>
+                {isActivelyTracked && (
+                  <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
+                    <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
+                    <div className="h-2 w-2 bg-white rounded-full mr-1" />
+                    Live
+                  </Badge>
+                )}
+              </div>
+              
+              {/* Gate & Terminal from lookup */}
+              {(details.gate || details.terminal) && (
+                <div className="flex items-center gap-3 text-xs text-gray-600 dark:text-gray-400">
+                  {details.gate && (
+                    <span className="font-medium">Gate {details.gate}</span>
+                  )}
+                  {details.terminal && (
+                    <span>Terminal {details.terminal}</span>
+                  )}
+                </div>
               )}
             </div>
             

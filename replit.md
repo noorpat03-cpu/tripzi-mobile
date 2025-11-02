@@ -23,7 +23,7 @@ Testing Notes:
 - **Styling**: Tailwind CSS (Netflix-inspired dark theme), Radix UI with shadcn/ui
 - **State Management**: TanStack React Query, React hooks
 - **Routing**: Wouter
-- **UI/UX Decisions**: Responsive design, consistent navigation, Trip Detail View with city/date selection, Unsplash integration, AI/Manual choices, activity management, document uploads, email forwarding, collaboration. Flight Cards (TripIt-style, timeline view, status badges, expandable details). Journey Hierarchy System with multi-level organization, multi-select, chronological sorting, and animations. Clean TripIt-Style Layout. Intelligent Duplicate Detection for bookings. Optimized Unsplash integration. Guest Permissions (three-tier system with Zod validation). Zero-Cost City Search. Authentication UX. City Environmental Data Bar (currency, temperature, weather, local time).
+- **UI/UX Decisions**: Responsive design, consistent navigation, Trip Detail View with city/date selection, Unsplash integration, AI/Manual choices, activity management, document uploads, email forwarding, collaboration. Flight Cards (TripIt-style, timeline view, status badges, expandable details, airline logos, aircraft details, gate/terminal display). Journey Hierarchy System with multi-level organization, multi-select, chronological sorting, and animations. Clean TripIt-Style Layout. Intelligent Duplicate Detection for bookings. Optimized Unsplash integration. Guest Permissions (three-tier system with Zod validation). Zero-Cost City Search. Authentication UX. City Environmental Data Bar (currency, temperature, weather, local time).
 
 ### Backend
 - **Runtime**: Node.js 20 (TypeScript, Express.js RESTful API)
@@ -37,7 +37,7 @@ Testing Notes:
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent AI-powered email parser using DeepSeek (with Claude backup) for extracting bookings from various sources, saving flight data in a consistent nested structure, preserving passenger data, and universal auto-assignment to trips using intelligent city/date matching.
     - **Real-Time Flight Search**: Unified Flight Search System with multi-source aggregation, caching, and white-labeled affiliate deep-linking.
-    - **Flight Data & Lookup**: AeroDataBox (via RapidAPI) for commercial flight schedules, delays, gate info, and manual entry auto-fill with 900k+ calls/month capacity.
+    - **Flight Data & Lookup**: AeroDataBox (via RapidAPI) for commercial flight schedules, delays, gate info, and manual entry auto-fill with 900k+ calls/month capacity. Travelpayouts API for airline logos (free, no registration required). Enhanced flight cards display airline logos, aircraft details (e.g., "Boeing 737-800", "Airbus A220-300"), gate/terminal information, and multiple time variants (scheduled/estimated/actual).
     - **Real-Time Flight Tracking & Monitoring**: OpenSky Network (4,000 free calls/day) for live aircraft positions and flight monitoring; FlightAware AeroAPI for enhanced tracking.
     - **White-Label Flight Booking Interface**: Combines Kiwi.com + Expedia features.
     - **Dynamic AI Hero Messages**: DeepSeek-powered rotating hero messages.
