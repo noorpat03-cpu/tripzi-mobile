@@ -114,10 +114,16 @@ app.use((req, res, next) => {
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
     
-    // Start Rachel AI arrival detection cron job
-    const { startArrivalDetectionCron } = await import("./arrival-detection-cron");
-    startArrivalDetectionCron();
-    log('Rachel AI arrival detection system activated');
+    // Initialize real-time FlightWatch service for immediate arrival notifications
+    const { flightWatchService } = await import("./flight-watch.service");
+    await flightWatchService.initialize();
+    log('✈️ Real-time FlightWatch service activated (15-20 sec polling)');
+    
+    // Periodic check for new flights and cleanup (every 5 minutes)
+    setInterval(async () => {
+      await flightWatchService.checkForNewFlights();
+      await flightWatchService.cleanup();
+    }, 5 * 60 * 1000);
     
     // Start visa refresh cron job
     visaRefreshCron.start();

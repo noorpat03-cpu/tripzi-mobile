@@ -1,0 +1,572 @@
+/**
+ * FlightWatch Service - Real-time flight arrival detection
+ * 
+ * Monitors flights in real-time and triggers immediate notifications when aircraft land.
+ * Uses OpenSky Network for primary tracking and AeroDataBox for fallback confirmation.
+ * 
+ * Key Features:
+ * - Per-flight watchers that activate 60 minutes before scheduled arrival
+ * - 15-20 second polling during final approach
+ * - Immediate push + email notifications on landing detection
+ * - Automatic watcher recovery after server restart
+ */
+
+import { db } from './db';
+import { flightArrivalTracking, flightTracking, travelBookings, trips } from '../shared/schema';
+import { eq, and, gte, lte, isNull, inArray } from 'drizzle-orm';
+import { OpenSkyService } from './opensky-service';
+import { aerodataboxService } from './aerodatabox-service';
+import { sendArrivalWelcome } from './resend-email-service';
+import { pushNotificationService } from './push-notification-service';
+
+interface FlightState {
+  onGround: boolean;
+  altitude: number;
+  velocity: number;
+  latitude: number;
+  longitude: number;
+  timestamp: number;
+}
+
+interface FlightWatcher {
+  trackingId: number;
+  bookingId: number;
+  userId: string;
+  tripId: number | null;
+  flightNumber: string;
+  icao24: string | null;
+  scheduledArrivalUtc: Date;
+  arrivalAirport: string;
+  pollInterval: NodeJS.Timeout | null;
+  lastState: FlightState | null;
+  consecutiveGroundReadings: number;
+}
+
+class FlightWatchService {
+  private activeWatchers: Map<number, FlightWatcher> = new Map();
+  private openSkyService: OpenSkyService;
+  private readonly POLL_INTERVAL_MS = 20000; // 20 seconds
+  private readonly MONITORING_START_MINUTES = 60; // Start 60 mins before arrival
+  private readonly MONITORING_END_MINUTES = 30; // End 30 mins after scheduled arrival
+  private readonly LANDING_ALTITUDE_THRESHOLD = 100; // meters
+  private readonly CONSECUTIVE_GROUND_READINGS_REQUIRED = 2; // Confirm landing with 2 consecutive readings
+
+  constructor() {
+    this.openSkyService = new OpenSkyService();
+  }
+
+  /**
+   * Initialize the service - recover active watchers from database
+   */
+  async initialize(): Promise<void> {
+    console.log('🛬 [FlightWatch] Initializing service...');
+    await this.recoverActiveWatchers();
+    await this.scheduleUpcomingFlights();
+    console.log('✅ [FlightWatch] Service initialized');
+  }
+
+  /**
+   * Recover watchers that were monitoring before server restart
+   */
+  private async recoverActiveWatchers(): Promise<void> {
+    try {
+      const activeTracking = await db
+        .select()
+        .from(flightArrivalTracking)
+        .where(
+          and(
+            eq(flightArrivalTracking.status, 'monitoring'),
+            isNull(flightArrivalTracking.landedAt)
+          )
+        );
+
+      console.log(`🔄 [FlightWatch] Recovering ${activeTracking.length} active watchers`);
+
+      for (const tracker of activeTracking) {
+        await this.startWatcher(tracker.flightTrackingId);
+      }
+    } catch (error) {
+      console.error('❌ [FlightWatch] Error recovering watchers:', error);
+    }
+  }
+
+  /**
+   * Schedule watchers for upcoming flights
+   */
+  private async scheduleUpcomingFlights(): Promise<void> {
+    try {
+      const now = new Date();
+      const windowStart = new Date(now.getTime() + this.MONITORING_START_MINUTES * 60000);
+
+      // Find flights arriving in the next monitoring window that aren't being tracked yet
+      const upcomingFlights = await db
+        .select({
+          trackingId: flightTracking.id,
+          scheduledArrivalUtc: flightTracking.scheduledArrivalUtc,
+        })
+        .from(flightTracking)
+        .where(
+          and(
+            gte(flightTracking.scheduledArrivalUtc, now),
+            lte(flightTracking.scheduledArrivalUtc, windowStart)
+          )
+        );
+
+      for (const flight of upcomingFlights) {
+        // Check if already being tracked
+        const existing = await db
+          .select()
+          .from(flightArrivalTracking)
+          .where(eq(flightArrivalTracking.flightTrackingId, flight.trackingId))
+          .limit(1);
+
+        if (existing.length === 0) {
+          await this.createTracker(flight.trackingId);
+        }
+      }
+
+      console.log(`📅 [FlightWatch] Scheduled ${upcomingFlights.length} upcoming flights`);
+    } catch (error) {
+      console.error('❌ [FlightWatch] Error scheduling upcoming flights:', error);
+    }
+  }
+
+  /**
+   * Create a tracker record for a flight
+   */
+  async createTracker(flightTrackingId: number): Promise<void> {
+    try {
+      const flight = await db
+        .select()
+        .from(flightTracking)
+        .where(eq(flightTracking.id, flightTrackingId))
+        .limit(1);
+
+      if (flight.length === 0) {
+        console.error(`❌ [FlightWatch] Flight tracking record ${flightTrackingId} not found`);
+        return;
+      }
+
+      const flightData = flight[0];
+      const scheduledArrival = new Date(flightData.scheduledArrivalUtc);
+      const monitoringStart = new Date(scheduledArrival.getTime() - this.MONITORING_START_MINUTES * 60000);
+      const monitoringEnd = new Date(scheduledArrival.getTime() + this.MONITORING_END_MINUTES * 60000);
+
+      await db.insert(flightArrivalTracking).values({
+        flightTrackingId,
+        bookingId: flightData.bookingId,
+        userId: flightData.userId,
+        tripId: flightData.tripId,
+        flightNumber: flightData.flightNumber,
+        icao24: flightData.icao24,
+        callsign: flightData.callsign,
+        monitoringWindowStart: monitoringStart,
+        monitoringWindowEnd: monitoringEnd,
+        status: 'scheduled',
+      });
+
+      console.log(`✅ [FlightWatch] Created tracker for flight ${flightData.flightNumber}`);
+      
+      // If monitoring window has already started, start watching immediately
+      if (new Date() >= monitoringStart) {
+        await this.startWatcher(flightTrackingId);
+      }
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Error creating tracker:`, error);
+    }
+  }
+
+  /**
+   * Start monitoring a specific flight
+   */
+  async startWatcher(flightTrackingId: number): Promise<void> {
+    if (this.activeWatchers.has(flightTrackingId)) {
+      console.log(`⚠️ [FlightWatch] Watcher already active for flight tracking ${flightTrackingId}`);
+      return;
+    }
+
+    try {
+      const flight = await db
+        .select()
+        .from(flightTracking)
+        .where(eq(flightTracking.id, flightTrackingId))
+        .limit(1);
+
+      if (flight.length === 0) {
+        console.error(`❌ [FlightWatch] Flight tracking ${flightTrackingId} not found`);
+        return;
+      }
+
+      const flightData = flight[0];
+
+      const watcher: FlightWatcher = {
+        trackingId: flightTrackingId,
+        bookingId: flightData.bookingId,
+        userId: flightData.userId,
+        tripId: flightData.tripId,
+        flightNumber: flightData.flightNumber,
+        icao24: flightData.icao24,
+        scheduledArrivalUtc: new Date(flightData.scheduledArrivalUtc),
+        arrivalAirport: flightData.arrivalAirport,
+        pollInterval: null,
+        lastState: null,
+        consecutiveGroundReadings: 0,
+      };
+
+      // Update tracker status to monitoring
+      await db
+        .update(flightArrivalTracking)
+        .set({ 
+          status: 'monitoring',
+          updatedAt: new Date(),
+        })
+        .where(eq(flightArrivalTracking.flightTrackingId, flightTrackingId));
+
+      // Start polling
+      watcher.pollInterval = setInterval(
+        () => this.pollFlight(watcher),
+        this.POLL_INTERVAL_MS
+      );
+
+      this.activeWatchers.set(flightTrackingId, watcher);
+
+      console.log(`🛫 [FlightWatch] Started monitoring ${flightData.flightNumber} (${flightData.departureAirport} → ${flightData.arrivalAirport})`);
+
+      // Do initial poll immediately
+      await this.pollFlight(watcher);
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Error starting watcher:`, error);
+    }
+  }
+
+  /**
+   * Poll flight status from OpenSky Network
+   */
+  private async pollFlight(watcher: FlightWatcher): Promise<void> {
+    try {
+      // Update poll count
+      await db
+        .update(flightArrivalTracking)
+        .set({ 
+          pollCount: db.$increment(flightArrivalTracking.pollCount, 1),
+          lastPolledAt: new Date(),
+        })
+        .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
+
+      let currentState: FlightState | null = null;
+
+      // Try OpenSky Network first (if we have ICAO24)
+      if (watcher.icao24) {
+        const stateVector = await this.openSkyService.getAircraftState(watcher.icao24);
+        
+        if (stateVector) {
+          currentState = {
+            onGround: stateVector.on_ground,
+            altitude: stateVector.geo_altitude || stateVector.baro_altitude || 0,
+            velocity: stateVector.velocity || 0,
+            latitude: stateVector.latitude || 0,
+            longitude: stateVector.longitude || 0,
+            timestamp: stateVector.time_position || Date.now() / 1000,
+          };
+        }
+      }
+
+      // Fallback to AeroDataBox if OpenSky doesn't have data
+      if (!currentState) {
+        const aeroData = await this.checkAeroDataBoxStatus(watcher);
+        if (aeroData) {
+          currentState = aeroData;
+        }
+      }
+
+      if (!currentState) {
+        console.log(`⚠️ [FlightWatch] No data for ${watcher.flightNumber}`);
+        return;
+      }
+
+      // Save state
+      await db
+        .update(flightArrivalTracking)
+        .set({ 
+          lastState: currentState,
+          updatedAt: new Date(),
+        })
+        .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
+
+      // Check for landing
+      await this.checkForLanding(watcher, currentState);
+
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Error polling ${watcher.flightNumber}:`, error);
+      
+      // Update error count
+      await db
+        .update(flightArrivalTracking)
+        .set({ 
+          errorCount: db.$increment(flightArrivalTracking.errorCount, 1),
+          lastError: error instanceof Error ? error.message : String(error),
+          updatedAt: new Date(),
+        })
+        .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
+    }
+  }
+
+  /**
+   * Check AeroDataBox for flight status
+   */
+  private async checkAeroDataBoxStatus(watcher: FlightWatcher): Promise<FlightState | null> {
+    try {
+      const departureDate = watcher.scheduledArrivalUtc.toISOString().split('T')[0];
+      const flightData = await aerodataboxService.lookupFlight(watcher.flightNumber, departureDate);
+
+      if (!flightData || !flightData.arrival) {
+        return null;
+      }
+
+      // Check if flight has landed
+      const hasLanded = flightData.status === 'Landed' || 
+                       flightData.arrival.runwayTime || 
+                       flightData.arrival.actualTime;
+
+      return {
+        onGround: hasLanded,
+        altitude: hasLanded ? 0 : 10000, // Assume cruising altitude if not landed
+        velocity: hasLanded ? 0 : 450, // Typical cruise speed
+        latitude: 0,
+        longitude: 0,
+        timestamp: Date.now() / 1000,
+      };
+    } catch (error) {
+      console.error(`❌ [FlightWatch] AeroDataBox error for ${watcher.flightNumber}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Check if aircraft has landed based on state
+   */
+  private async checkForLanding(watcher: FlightWatcher, currentState: FlightState): Promise<void> {
+    const isOnGround = currentState.onGround && currentState.altitude < this.LANDING_ALTITUDE_THRESHOLD;
+
+    if (isOnGround) {
+      watcher.consecutiveGroundReadings++;
+      
+      if (watcher.consecutiveGroundReadings >= this.CONSECUTIVE_GROUND_READINGS_REQUIRED) {
+        await this.handleLanding(watcher, currentState, 'opensky');
+      } else {
+        console.log(`🛬 [FlightWatch] ${watcher.flightNumber} on ground (${watcher.consecutiveGroundReadings}/${this.CONSECUTIVE_GROUND_READINGS_REQUIRED})`);
+      }
+    } else {
+      watcher.consecutiveGroundReadings = 0;
+    }
+
+    watcher.lastState = currentState;
+  }
+
+  /**
+   * Handle confirmed landing - send notifications immediately
+   */
+  private async handleLanding(
+    watcher: FlightWatcher, 
+    landingState: FlightState,
+    method: 'opensky' | 'aerodatabox' | 'scheduled_timeout'
+  ): Promise<void> {
+    console.log(`🎉 [FlightWatch] LANDING DETECTED: ${watcher.flightNumber} - Method: ${method}`);
+
+    const landedAt = new Date(landingState.timestamp * 1000);
+
+    // Update tracker
+    await db
+      .update(flightArrivalTracking)
+      .set({
+        status: 'landed',
+        landingDetectedAt: new Date(),
+        landedAt,
+        landingMethod: method,
+        updatedAt: new Date(),
+      })
+      .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
+
+    // Send notifications immediately
+    await this.sendLandingNotifications(watcher, landedAt);
+
+    // Stop watcher
+    this.stopWatcher(watcher.trackingId);
+  }
+
+  /**
+   * Send push notification and email immediately on landing
+   */
+  private async sendLandingNotifications(watcher: FlightWatcher, landedAt: Date): Promise<void> {
+    try {
+      console.log(`📧 [FlightWatch] Sending landing notifications for ${watcher.flightNumber}`);
+
+      let pushSent = false;
+      let emailSent = false;
+
+      // Get trip details for context
+      let tripName = 'Your trip';
+      let cityName = watcher.arrivalAirport;
+      
+      if (watcher.tripId) {
+        const trip = await db
+          .select()
+          .from(trips)
+          .where(eq(trips.id, watcher.tripId))
+          .limit(1);
+        
+        if (trip.length > 0) {
+          tripName = trip[0].name || tripName;
+          cityName = trip[0].city || cityName;
+        }
+      }
+
+      // Send push notification
+      try {
+        await pushNotificationService.sendToUser(watcher.userId, {
+          title: `Welcome to ${cityName}! ✈️`,
+          body: `Your flight ${watcher.flightNumber} has landed. Rachel has transportation suggestions ready for you!`,
+          data: {
+            type: 'flight_arrival',
+            flightNumber: watcher.flightNumber,
+            tripId: watcher.tripId?.toString(),
+            bookingId: watcher.bookingId.toString(),
+          },
+        });
+        pushSent = true;
+        console.log(`✅ [FlightWatch] Push notification sent to user ${watcher.userId}`);
+      } catch (pushError) {
+        console.error(`❌ [FlightWatch] Push notification failed:`, pushError);
+      }
+
+      // Send arrival welcome email
+      try {
+        const booking = await db
+          .select()
+          .from(travelBookings)
+          .where(eq(travelBookings.id, watcher.bookingId))
+          .limit(1);
+
+        if (booking.length > 0) {
+          await sendArrivalWelcome(
+            watcher.userId,
+            cityName,
+            watcher.arrivalAirport,
+            tripName
+          );
+          emailSent = true;
+          console.log(`✅ [FlightWatch] Welcome email sent to user ${watcher.userId}`);
+        }
+      } catch (emailError) {
+        console.error(`❌ [FlightWatch] Email failed:`, emailError);
+      }
+
+      // Update notification status
+      await db
+        .update(flightArrivalTracking)
+        .set({
+          notificationsSent: pushSent || emailSent,
+          pushNotificationSent: pushSent,
+          emailSent: emailSent,
+          notificationsSentAt: new Date(),
+          status: 'completed',
+          updatedAt: new Date(),
+        })
+        .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
+
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Error sending notifications:`, error);
+    }
+  }
+
+  /**
+   * Stop monitoring a flight
+   */
+  private stopWatcher(flightTrackingId: number): void {
+    const watcher = this.activeWatchers.get(flightTrackingId);
+    
+    if (watcher?.pollInterval) {
+      clearInterval(watcher.pollInterval);
+      console.log(`🛑 [FlightWatch] Stopped monitoring ${watcher.flightNumber}`);
+    }
+
+    this.activeWatchers.delete(flightTrackingId);
+  }
+
+  /**
+   * Periodic check for new flights to monitor
+   */
+  async checkForNewFlights(): Promise<void> {
+    await this.scheduleUpcomingFlights();
+    
+    // Start any watchers that have entered their monitoring window
+    const now = new Date();
+    
+    const readyToMonitor = await db
+      .select()
+      .from(flightArrivalTracking)
+      .where(
+        and(
+          eq(flightArrivalTracking.status, 'scheduled'),
+          lte(flightArrivalTracking.monitoringWindowStart, now)
+        )
+      );
+
+    for (const tracker of readyToMonitor) {
+      await this.startWatcher(tracker.flightTrackingId);
+    }
+  }
+
+  /**
+   * Cleanup completed and expired trackers
+   */
+  async cleanup(): Promise<void> {
+    const now = new Date();
+    
+    // Find trackers that have exceeded their monitoring window without landing
+    const expiredTrackers = await db
+      .select()
+      .from(flightArrivalTracking)
+      .where(
+        and(
+          inArray(flightArrivalTracking.status, ['scheduled', 'monitoring']),
+          lte(flightArrivalTracking.monitoringWindowEnd, now)
+        )
+      );
+
+    for (const tracker of expiredTrackers) {
+      // Mark as timeout and stop monitoring
+      await db
+        .update(flightArrivalTracking)
+        .set({
+          status: 'timeout',
+          landingMethod: 'scheduled_timeout',
+          landedAt: new Date(tracker.monitoringWindowEnd!),
+          updatedAt: new Date(),
+        })
+        .where(eq(flightArrivalTracking.id, tracker.id));
+
+      this.stopWatcher(tracker.flightTrackingId);
+      
+      console.log(`⏰ [FlightWatch] Timeout for flight tracking ${tracker.flightTrackingId}`);
+    }
+  }
+
+  /**
+   * Get service statistics
+   */
+  getStats() {
+    return {
+      activeWatchers: this.activeWatchers.size,
+      watchers: Array.from(this.activeWatchers.values()).map(w => ({
+        flightNumber: w.flightNumber,
+        scheduledArrival: w.scheduledArrivalUtc,
+        onGround: w.lastState?.onGround,
+        altitude: w.lastState?.altitude,
+      })),
+    };
+  }
+}
+
+// Export singleton instance
+export const flightWatchService = new FlightWatchService();

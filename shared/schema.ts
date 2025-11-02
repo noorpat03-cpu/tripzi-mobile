@@ -469,6 +469,54 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const flightArrivalTracking = pgTable("flight_arrival_tracking", {
+  id: serial("id").primaryKey(),
+  flightTrackingId: integer("flight_tracking_id").notNull().references(() => flightTracking.id),
+  bookingId: integer("booking_id").notNull().references(() => travelBookings.id),
+  userId: text("user_id").notNull(),
+  tripId: integer("trip_id").references(() => trips.id),
+  
+  // Flight identification
+  flightNumber: text("flight_number").notNull(),
+  icao24: text("icao24"), // OpenSky aircraft identifier
+  callsign: text("callsign"),
+  
+  // Monitoring window (activate 60-90 mins before scheduled arrival)
+  monitoringWindowStart: timestamp("monitoring_window_start", { withTimezone: true }),
+  monitoringWindowEnd: timestamp("monitoring_window_end", { withTimezone: true }),
+  
+  // Tracking status
+  status: text("status").notNull().$type<'scheduled' | 'monitoring' | 'landed' | 'completed' | 'timeout' | 'error'>().default('scheduled'),
+  lastState: jsonb("last_state").$type<{
+    onGround?: boolean;
+    altitude?: number;
+    velocity?: number;
+    latitude?: number;
+    longitude?: number;
+    timestamp?: number;
+  }>().notNull().default({}),
+  
+  // Landing detection
+  landingDetectedAt: timestamp("landing_detected_at", { withTimezone: true }),
+  landedAt: timestamp("landed_at", { withTimezone: true }), // Confirmed landing time
+  landingMethod: text("landing_method").$type<'opensky' | 'aerodatabox' | 'scheduled_timeout'>(), // How landing was detected
+  
+  // Notification tracking
+  notificationsSent: boolean("notifications_sent").notNull().default(false),
+  pushNotificationSent: boolean("push_notification_sent").notNull().default(false),
+  emailSent: boolean("email_sent").notNull().default(false),
+  notificationsSentAt: timestamp("notifications_sent_at", { withTimezone: true }),
+  
+  // Polling metadata
+  pollCount: integer("poll_count").notNull().default(0),
+  lastPolledAt: timestamp("last_polled_at", { withTimezone: true }),
+  errorCount: integer("error_count").notNull().default(0),
+  lastError: text("last_error"),
+  
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const currencyRates = pgTable("currency_rates", {
   id: serial("id").primaryKey(),
   baseCurrency: text("base_currency").notNull(),
