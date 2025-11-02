@@ -46,10 +46,19 @@ class FlightWatchService {
   private activeWatchers: Map<number, FlightWatcher> = new Map();
   private openSkyService: OpenSkyService;
   private readonly POLL_INTERVAL_MS = 20000; // 20 seconds
-  private readonly MONITORING_START_MINUTES = 60; // Start 60 mins before arrival
-  private readonly MONITORING_END_MINUTES = 30; // End 30 mins after scheduled arrival
+  private readonly DEPARTURE_MONITORING_START_MINUTES = 90; // Start 90 mins before departure
+  private readonly ARRIVAL_MONITORING_START_MINUTES = 60; // Start 60 mins before arrival
+  private readonly MONITORING_END_MINUTES = 30; // End 30 mins after scheduled time
   private readonly LANDING_ALTITUDE_THRESHOLD = 100; // meters
   private readonly CONSECUTIVE_GROUND_READINGS_REQUIRED = 2; // Confirm landing with 2 consecutive readings
+  
+  // Track last known gate/time for change detection
+  private lastKnownState: Map<number, {
+    gate?: string;
+    terminal?: string;
+    departureTime?: string;
+    arrivalTime?: string;
+  }> = new Map();
 
   constructor() {
     this.openSkyService = new OpenSkyService();
@@ -91,48 +100,61 @@ class FlightWatchService {
   }
 
   /**
-   * Schedule watchers for upcoming flights
+   * Schedule watchers for upcoming flights (both departure and arrival monitoring)
    */
   private async scheduleUpcomingFlights(): Promise<void> {
     try {
       const now = new Date();
-      const windowStart = new Date(now.getTime() + this.MONITORING_START_MINUTES * 60000);
+      
+      // Check for flights departing in the next 90 minutes (departure monitoring)
+      const departureWindow = new Date(now.getTime() + this.DEPARTURE_MONITORING_START_MINUTES * 60000);
+      
+      // Check for flights arriving in the next 60 minutes (arrival monitoring)
+      const arrivalWindow = new Date(now.getTime() + this.ARRIVAL_MONITORING_START_MINUTES * 60000);
 
-      // Find flights arriving in the next monitoring window that aren't being tracked yet
+      // Find flights departing or arriving soon
       const upcomingFlights = await db
         .select({
           trackingId: flightTracking.id,
+          scheduledDepartureUtc: flightTracking.scheduledDepartureUtc,
           scheduledArrivalUtc: flightTracking.scheduledArrivalUtc,
         })
         .from(flightTracking)
         .where(
           and(
-            gte(flightTracking.scheduledArrivalUtc, now),
-            lte(flightTracking.scheduledArrivalUtc, windowStart)
+            // Either departing soon or arriving soon
+            gte(flightTracking.scheduledDepartureUtc, now)
           )
         );
 
+      let scheduled = 0;
       for (const flight of upcomingFlights) {
-        // Check if already being tracked
-        const existing = await db
-          .select()
-          .from(flightArrivalTracking)
-          .where(eq(flightArrivalTracking.flightTrackingId, flight.trackingId))
-          .limit(1);
+        const shouldMonitorDeparture = new Date(flight.scheduledDepartureUtc) <= departureWindow;
+        const shouldMonitorArrival = new Date(flight.scheduledArrivalUtc) <= arrivalWindow;
+        
+        if (shouldMonitorDeparture || shouldMonitorArrival) {
+          // Check if already being tracked
+          const existing = await db
+            .select()
+            .from(flightArrivalTracking)
+            .where(eq(flightArrivalTracking.flightTrackingId, flight.trackingId))
+            .limit(1);
 
-        if (existing.length === 0) {
-          await this.createTracker(flight.trackingId);
+          if (existing.length === 0) {
+            await this.createTracker(flight.trackingId);
+            scheduled++;
+          }
         }
       }
 
-      console.log(`📅 [FlightWatch] Scheduled ${upcomingFlights.length} upcoming flights`);
+      console.log(`📅 [FlightWatch] Scheduled ${scheduled} upcoming flights for monitoring`);
     } catch (error) {
       console.error('❌ [FlightWatch] Error scheduling upcoming flights:', error);
     }
   }
 
   /**
-   * Create a tracker record for a flight
+   * Create a tracker record for a flight (monitors both departure and arrival)
    */
   async createTracker(flightTrackingId: number): Promise<void> {
     try {
@@ -148,8 +170,16 @@ class FlightWatchService {
       }
 
       const flightData = flight[0];
+      const now = new Date();
+      const scheduledDeparture = new Date(flightData.scheduledDepartureUtc);
       const scheduledArrival = new Date(flightData.scheduledArrivalUtc);
-      const monitoringStart = new Date(scheduledArrival.getTime() - this.MONITORING_START_MINUTES * 60000);
+      
+      // Determine monitoring window based on which comes first
+      const departureMonitoringStart = new Date(scheduledDeparture.getTime() - this.DEPARTURE_MONITORING_START_MINUTES * 60000);
+      const arrivalMonitoringStart = new Date(scheduledArrival.getTime() - this.ARRIVAL_MONITORING_START_MINUTES * 60000);
+      
+      // Start from whichever comes first
+      const monitoringStart = departureMonitoringStart < arrivalMonitoringStart ? departureMonitoringStart : arrivalMonitoringStart;
       const monitoringEnd = new Date(scheduledArrival.getTime() + this.MONITORING_END_MINUTES * 60000);
 
       await db.insert(flightArrivalTracking).values({
@@ -165,10 +195,10 @@ class FlightWatchService {
         status: 'scheduled',
       });
 
-      console.log(`✅ [FlightWatch] Created tracker for flight ${flightData.flightNumber}`);
+      console.log(`✅ [FlightWatch] Created tracker for flight ${flightData.flightNumber} (monitors from 90min pre-departure to arrival)`);
       
       // If monitoring window has already started, start watching immediately
-      if (new Date() >= monitoringStart) {
+      if (now >= monitoringStart) {
         await this.startWatcher(flightTrackingId);
       }
     } catch (error) {
@@ -293,6 +323,9 @@ class FlightWatchService {
         })
         .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
 
+      // Check for gate changes, delays, and boarding alerts (from AeroDataBox)
+      await this.checkForFlightChanges(watcher);
+      
       // Check for landing
       await this.checkForLanding(watcher, currentState);
 
@@ -308,6 +341,170 @@ class FlightWatchService {
           updatedAt: new Date(),
         })
         .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
+    }
+  }
+  
+  /**
+   * Check for gate changes, delays, and boarding alerts
+   */
+  private async checkForFlightChanges(watcher: FlightWatcher): Promise<void> {
+    try {
+      const departureDate = watcher.scheduledArrivalUtc.toISOString().split('T')[0];
+      const flightData = await aerodataboxService.lookupFlight(watcher.flightNumber, departureDate);
+
+      if (!flightData) {
+        return;
+      }
+
+      const lastKnown = this.lastKnownState.get(watcher.trackingId) || {};
+      const changes: string[] = [];
+
+      // Check for gate changes
+      if (flightData.departure?.gate && flightData.departure.gate !== lastKnown.gate) {
+        if (lastKnown.gate) {
+          changes.push(`gate_change:${lastKnown.gate}→${flightData.departure.gate}`);
+          await this.sendGateChangeNotification(watcher, lastKnown.gate, flightData.departure.gate);
+        }
+        lastKnown.gate = flightData.departure.gate;
+      }
+
+      // Check for terminal changes
+      if (flightData.departure?.terminal && flightData.departure.terminal !== lastKnown.terminal) {
+        if (lastKnown.terminal) {
+          changes.push(`terminal_change:${lastKnown.terminal}→${flightData.departure.terminal}`);
+        }
+        lastKnown.terminal = flightData.departure.terminal;
+      }
+
+      // Check for departure time changes/delays
+      const scheduledDepartureTime = flightData.departure?.scheduledTime;
+      const actualDepartureTime = flightData.departure?.actualTime || flightData.departure?.estimatedTime;
+      
+      if (scheduledDepartureTime && actualDepartureTime) {
+        const scheduled = new Date(scheduledDepartureTime);
+        const actual = new Date(actualDepartureTime);
+        const delayMinutes = Math.floor((actual.getTime() - scheduled.getTime()) / (1000 * 60));
+        
+        if (delayMinutes > 15) { // Alert for delays >15 mins
+          if (actualDepartureTime !== lastKnown.departureTime) {
+            changes.push(`delay:${delayMinutes}mins`);
+            await this.sendDelayNotification(watcher, delayMinutes, actual);
+            lastKnown.departureTime = actualDepartureTime;
+          }
+        }
+      }
+
+      // Check for boarding alerts (30 mins before departure)
+      if (flightData.departure?.scheduledTime) {
+        const now = new Date();
+        const departureTime = new Date(flightData.departure.scheduledTime);
+        const minutesUntilDeparture = Math.floor((departureTime.getTime() - now.getTime()) / (1000 * 60));
+        
+        if (minutesUntilDeparture === 30 && !lastKnown.departureTime?.includes('boarding_alert')) {
+          await this.sendBoardingAlertNotification(watcher, departureTime, flightData.departure.gate);
+          lastKnown.departureTime = actualDepartureTime + ':boarding_alert';
+        }
+      }
+
+      // Update last known state
+      if (changes.length > 0) {
+        this.lastKnownState.set(watcher.trackingId, lastKnown);
+        console.log(`📢 [FlightWatch] ${watcher.flightNumber} changes: ${changes.join(', ')}`);
+      }
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Error checking flight changes:`, error);
+    }
+  }
+  
+  /**
+   * Send gate change notification
+   */
+  private async sendGateChangeNotification(watcher: FlightWatcher, oldGate: string, newGate: string): Promise<void> {
+    console.log(`🚪 [FlightWatch] Gate change: ${watcher.flightNumber} - ${oldGate} → ${newGate}`);
+    
+    try {
+      // Send push notification
+      await pushNotificationService.sendToUser(watcher.userId, {
+        title: `Gate Change - ${watcher.flightNumber}`,
+        body: `Your gate has changed from ${oldGate} to ${newGate}. Check airport monitors for updates.`,
+        data: {
+          type: 'gate_change',
+          flightNumber: watcher.flightNumber,
+          oldGate,
+          newGate,
+          tripId: watcher.tripId?.toString(),
+        },
+      });
+      
+      console.log(`✅ [FlightWatch] Gate change notification sent`);
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Failed to send gate change notification:`, error);
+    }
+  }
+  
+  /**
+   * Send departure delay notification
+   */
+  private async sendDelayNotification(watcher: FlightWatcher, delayMinutes: number, newDepartureTime: Date): Promise<void> {
+    console.log(`⏰ [FlightWatch] Delay detected: ${watcher.flightNumber} - ${delayMinutes} minutes`);
+    
+    try {
+      const newTimeStr = newDepartureTime.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+      
+      // Send push notification
+      await pushNotificationService.sendToUser(watcher.userId, {
+        title: `Flight Delayed - ${watcher.flightNumber}`,
+        body: `Your flight is delayed by ${delayMinutes} minutes. New departure time: ${newTimeStr}`,
+        data: {
+          type: 'delay',
+          flightNumber: watcher.flightNumber,
+          delayMinutes: delayMinutes.toString(),
+          newDepartureTime: newDepartureTime.toISOString(),
+          tripId: watcher.tripId?.toString(),
+        },
+      });
+      
+      console.log(`✅ [FlightWatch] Delay notification sent`);
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Failed to send delay notification:`, error);
+    }
+  }
+  
+  /**
+   * Send boarding alert notification (30 mins before departure)
+   */
+  private async sendBoardingAlertNotification(watcher: FlightWatcher, departureTime: Date, gate?: string): Promise<void> {
+    console.log(`🎫 [FlightWatch] Boarding alert: ${watcher.flightNumber}`);
+    
+    try {
+      const departureStr = departureTime.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+      
+      const gateInfo = gate ? ` at gate ${gate}` : '';
+      
+      // Send push notification
+      await pushNotificationService.sendToUser(watcher.userId, {
+        title: `Boarding Soon - ${watcher.flightNumber}`,
+        body: `Your flight departs in 30 minutes${gateInfo}. Boarding typically begins now. Head to your gate!`,
+        data: {
+          type: 'boarding_alert',
+          flightNumber: watcher.flightNumber,
+          gate: gate || '',
+          departureTime: departureTime.toISOString(),
+          tripId: watcher.tripId?.toString(),
+        },
+      });
+      
+      console.log(`✅ [FlightWatch] Boarding alert sent`);
+    } catch (error) {
+      console.error(`❌ [FlightWatch] Failed to send boarding alert:`, error);
     }
   }
 
