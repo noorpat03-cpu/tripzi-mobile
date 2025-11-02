@@ -370,14 +370,91 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     return `${hour.toString().padStart(2, '0')}:${minutes}`;
   };
 
+  // Intelligent flight status determination based on current time and flight schedule
+  const getIntelligentStatus = () => {
+    // If there's an explicit status from the API (like "Arrived", "Delayed", "Cancelled"), use it
+    if (booking?.details?.status) {
+      const apiStatus = booking.details.status.toLowerCase();
+      // Map API status to display status
+      if (apiStatus === 'arrived' || apiStatus === 'landed') return 'Arrived';
+      if (apiStatus === 'delayed') return 'Delayed';
+      if (apiStatus === 'cancelled') return 'Cancelled';
+      if (apiStatus === 'scheduled' || apiStatus === 'confirmed') {
+        // Even if API says "scheduled", check if time has passed
+        // (API might not have updated yet)
+      }
+    }
+
+    // Time-based intelligent detection
+    try {
+      const now = new Date();
+      const flightDate = booking?.date;
+      
+      if (!flightDate) return booking?.status === 'confirmed' ? 'Scheduled' : booking?.status;
+
+      // Get the most accurate times available (prefer actual > estimated > scheduled)
+      const departureTime = booking?.details?.departure?.actualTime || 
+                           booking?.details?.departure?.estimatedTime || 
+                           booking?.details?.departure?.time;
+      const arrivalTime = booking?.details?.arrival?.actualTime || 
+                         booking?.details?.arrival?.estimatedTime || 
+                         booking?.details?.arrival?.time;
+
+      if (departureTime && arrivalTime) {
+        // Parse departure time
+        const depTime24 = departureTime.includes('AM') || departureTime.includes('PM') 
+          ? convertTo24Hour(departureTime) 
+          : departureTime;
+        const [depHour, depMin] = depTime24.split(':').map(Number);
+        const departureDateTime = new Date(flightDate);
+        departureDateTime.setHours(depHour, depMin, 0, 0);
+
+        // Parse arrival time (handle next-day arrivals)
+        const arrTime24 = arrivalTime.includes('AM') || arrivalTime.includes('PM')
+          ? convertTo24Hour(arrivalTime)
+          : arrivalTime;
+        const [arrHour, arrMin] = arrTime24.split(':').map(Number);
+        let arrivalDateTime = new Date(booking?.details?.arrival?.date || flightDate);
+        arrivalDateTime.setHours(arrHour, arrMin, 0, 0);
+
+        // If arrival time is earlier than departure, it's next day
+        if (arrivalDateTime < departureDateTime) {
+          arrivalDateTime = addDays(arrivalDateTime, 1);
+        }
+
+        // Add 30-minute buffer after scheduled arrival for "Arrived" status
+        const arrivalBuffer = new Date(arrivalDateTime.getTime() + 30 * 60000);
+
+        // Determine status based on current time
+        if (now < departureDateTime) {
+          return 'Scheduled';
+        } else if (now >= departureDateTime && now < arrivalBuffer) {
+          return 'In Flight';
+        } else {
+          return 'Arrived';
+        }
+      }
+    } catch (error) {
+      console.error('Error calculating intelligent status:', error);
+    }
+
+    // Fallback to booking status
+    return booking?.status === 'confirmed' ? 'Scheduled' : booking?.status;
+  };
+
+  // Get the intelligent status
+  const displayStatus = getIntelligentStatus();
+
   // Prefer AI-extracted duration, fall back to calculated duration
   const duration = extractedDuration || calculateDuration();
 
   const statusColors = {
-    scheduled: "bg-green-500 text-white",
-    confirmed: "bg-green-500 text-white",
-    delayed: "bg-yellow-500 text-white",
-    cancelled: "bg-red-500 text-white",
+    'Scheduled': "bg-green-500 text-white",
+    'confirmed': "bg-green-500 text-white",
+    'In Flight': "bg-sky-500 text-white",
+    'Arrived': "bg-blue-600 text-white",
+    'Delayed': "bg-yellow-500 text-white",
+    'Cancelled': "bg-red-500 text-white",
   };
 
   return (
@@ -414,8 +491,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 {flightNumber} {airline && `(${airline})`}
               </p>
-              <Badge className={statusColors[booking.status as keyof typeof statusColors] || statusColors.scheduled}>
-                {booking.status === 'confirmed' ? 'Scheduled' : booking.status}
+              <Badge className={statusColors[displayStatus as keyof typeof statusColors] || statusColors['Scheduled']}>
+                {displayStatus}
               </Badge>
               {isActivelyTracked && (
                 <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
