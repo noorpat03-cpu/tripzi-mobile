@@ -5881,18 +5881,21 @@ The Tripzi Team
       let provider = 'Web Scraper (Free, Unlimited)';
 
       // Fallback to AeroDataBox if web scraping fails
+      let flightDataArray: any[] = [];
       if (!flightData) {
         console.log(`[Flight Lookup] Web scraping failed, trying AeroDataBox fallback...`);
         const { aerodataboxService } = await import("./aerodatabox-service");
-        flightData = await aerodataboxService.lookupFlight(
+        flightDataArray = await aerodataboxService.lookupFlight(
           airline,
           flightNumber,
           flightDate
         );
         provider = 'AeroDataBox';
+      } else {
+        flightDataArray = [flightData];
       }
 
-      if (!flightData) {
+      if (!flightDataArray || flightDataArray.length === 0) {
         console.log(`[Flight Lookup] No flight found for ${airline} ${flightNumber} in any provider`);
         return res.json({
           success: false,
@@ -5910,34 +5913,42 @@ The Tripzi Team
         });
       };
 
+      // Process all flight options
+      const flights = flightDataArray.map(flightData => ({
+        airline: flightData.airline,
+        flightNumber: flightData.flightNumber,
+        departureAirport: flightData.departure.iata,
+        arrivalAirport: flightData.arrival.iata,
+        departureCity: flightData.departure.city,
+        arrivalCity: flightData.arrival.city,
+        departureTime: formatTime(flightData.departure.scheduledTime),
+        arrivalTime: formatTime(flightData.arrival.scheduledTime),
+        departureTimeScheduled: formatTime(flightData.departure.scheduledTime),
+        departureTimeEstimated: flightData.departure.estimatedTime ? formatTime(flightData.departure.estimatedTime) : null,
+        departureTimeActual: flightData.departure.actualTime ? formatTime(flightData.departure.actualTime) : null,
+        arrivalTimeScheduled: formatTime(flightData.arrival.scheduledTime),
+        arrivalTimeEstimated: flightData.arrival.estimatedTime ? formatTime(flightData.arrival.estimatedTime) : null,
+        arrivalTimeActual: flightData.arrival.actualTime ? formatTime(flightData.arrival.actualTime) : null,
+        status: flightData.status,
+        gate: flightData.departure.gate || flightData.arrival.gate,
+        terminal: flightData.departure.terminal || flightData.arrival.terminal,
+        aircraft: flightData.aircraft?.model,
+        duration: flightData.duration
+      }));
+
       // Extract relevant details
       const response = {
         success: true,
-        flight: {
-          airline: flightData.airline,
-          flightNumber: flightData.flightNumber,
-          departureAirport: flightData.departure.iata,
-          arrivalAirport: flightData.arrival.iata,
-          departureCity: flightData.departure.city,
-          arrivalCity: flightData.arrival.city,
-          departureTime: formatTime(flightData.departure.scheduledTime),
-          arrivalTime: formatTime(flightData.arrival.scheduledTime),
-          departureTimeScheduled: formatTime(flightData.departure.scheduledTime),
-          departureTimeEstimated: flightData.departure.estimatedTime ? formatTime(flightData.departure.estimatedTime) : null,
-          departureTimeActual: flightData.departure.actualTime ? formatTime(flightData.departure.actualTime) : null,
-          arrivalTimeScheduled: formatTime(flightData.arrival.scheduledTime),
-          arrivalTimeEstimated: flightData.arrival.estimatedTime ? formatTime(flightData.arrival.estimatedTime) : null,
-          arrivalTimeActual: flightData.arrival.actualTime ? formatTime(flightData.arrival.actualTime) : null,
-          status: flightData.status,
-          gate: flightData.departure.gate || flightData.arrival.gate,
-          terminal: flightData.departure.terminal || flightData.arrival.terminal,
-          aircraft: flightData.aircraft?.model,
-          duration: flightData.duration
-        },
+        flights, // Return all flights
+        flight: flights[0], // Keep first flight for backward compatibility
+        multipleOptions: flights.length > 1,
         provider
       };
 
-      console.log(`[Flight Lookup] ✓ Found flight via ${provider}: ${response.flight.departureAirport} → ${response.flight.arrivalAirport} | Aircraft: ${response.flight.aircraft || 'N/A'} | Duration: ${response.flight.duration || 'N/A'}`);
+      console.log(`[Flight Lookup] ✓ Found ${flights.length} flight(s) via ${provider}`);
+      flights.forEach((flight, index) => {
+        console.log(`  Flight #${index + 1}: ${flight.departureAirport} → ${flight.arrivalAirport} | Depart: ${flight.departureTime} | Aircraft: ${flight.aircraft || 'N/A'} | Duration: ${flight.duration || 'N/A'}`);
+      });
       
       res.json(response);
     } catch (error) {

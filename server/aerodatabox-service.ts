@@ -186,10 +186,10 @@ export class AerodataboxService {
     airline: string,
     flightNumber: string,
     date?: string
-  ): Promise<FlightLookupResult | null> {
+  ): Promise<FlightLookupResult[]> {
     if (!this.apiKey) {
       console.log('[Aerodatabox] API key not configured, skipping flight lookup');
-      return null;
+      return [];
     }
 
     try {
@@ -210,7 +210,7 @@ export class AerodataboxService {
       
       if (!usageCheck.allowed) {
         console.log('[Aerodatabox] API limit reached, cannot lookup flight');
-        return null;
+        return [];
       }
 
       // Increment usage BEFORE making the API call
@@ -218,7 +218,7 @@ export class AerodataboxService {
       
       if (!usageResult.allowed) {
         console.log('[Aerodatabox] API limit exceeded during increment');
-        return null;
+        return [];
       }
       
       if (usageResult.warning) {
@@ -241,86 +241,91 @@ export class AerodataboxService {
 
       if (!response.data || response.data.length === 0) {
         console.log(`⚠️ [Aerodatabox] No flight data found for ${fullFlightNumber}`);
-        return null;
+        return [];
       }
 
-      const flight = response.data[0];
+      console.log(`✈️ [Aerodatabox] Found ${response.data.length} flight(s) for ${fullFlightNumber} on ${date || 'today'}`);
       
-      // LOG RAW DATA for debugging
-      console.log(`📊 [Aerodatabox] RAW FLIGHT DATA for ${fullFlightNumber}:`, JSON.stringify({
-        flightNumber: flight.number,
-        airline: flight.airline?.name,
-        aircraft: flight.aircraft?.model,
-        departure: {
-          airport: flight.departure.airport.iata,
-          scheduledLocal: flight.departure.scheduledTime?.local,
-          scheduledUTC: flight.departure.scheduledTime?.utc,
-          terminal: flight.departure.terminal,
-          gate: flight.departure.gate
-        },
-        arrival: {
-          airport: flight.arrival.airport.iata,
-          scheduledLocal: flight.arrival.scheduledTime?.local,
-          scheduledUTC: flight.arrival.scheduledTime?.utc,
-          terminal: flight.arrival.terminal,
-          gate: flight.arrival.gate
-        },
-        status: flight.status
-      }, null, 2));
+      // Process ALL flights, not just the first one
+      const results: FlightLookupResult[] = response.data.map((flight, index) => {
+        // LOG RAW DATA for debugging
+        console.log(`📊 [Aerodatabox] RAW FLIGHT DATA #${index + 1} for ${fullFlightNumber}:`, JSON.stringify({
+          flightNumber: flight.number,
+          airline: flight.airline?.name,
+          aircraft: flight.aircraft?.model,
+          departure: {
+            airport: flight.departure.airport.iata,
+            scheduledLocal: flight.departure.scheduledTime?.local,
+            scheduledUTC: flight.departure.scheduledTime?.utc,
+            terminal: flight.departure.terminal,
+            gate: flight.departure.gate
+          },
+          arrival: {
+            airport: flight.arrival.airport.iata,
+            scheduledLocal: flight.arrival.scheduledTime?.local,
+            scheduledUTC: flight.arrival.scheduledTime?.utc,
+            terminal: flight.arrival.terminal,
+            gate: flight.arrival.gate
+          },
+          status: flight.status
+        }, null, 2));
+        
+        // Extract city names from airport data
+        const departureCity = flight.departure.airport.municipalityName || 
+                             flight.departure.airport.shortName || 
+                             flight.departure.airport.name;
+        const arrivalCity = flight.arrival.airport.municipalityName || 
+                           flight.arrival.airport.shortName || 
+                           flight.arrival.airport.name;
+
+        // Calculate flight duration
+        let duration: string | undefined;
+        if (flight.departure.scheduledTime?.utc && flight.arrival.scheduledTime?.utc) {
+          const depTime = new Date(flight.departure.scheduledTime.utc);
+          const arrTime = new Date(flight.arrival.scheduledTime.utc);
+          const durationMs = arrTime.getTime() - depTime.getTime();
+          const hours = Math.floor(durationMs / (1000 * 60 * 60));
+          const minutes = Math.floor((durationMs % (1000 * 60 * 60)) / (1000 * 60));
+          duration = `${hours}h ${minutes}m`;
+        }
+
+        return {
+          airline: flight.airline?.name || airline,
+          flightNumber: flight.number,
+          status: flight.status || 'Unknown',
+          departure: {
+            airport: flight.departure.airport.name,
+            city: departureCity,
+            iata: flight.departure.airport.iata,
+            scheduledTime: flight.departure.scheduledTime.local,
+            estimatedTime: flight.departure.revisedTime?.local,
+            actualTime: flight.departure.actualTime?.local,
+            terminal: flight.departure.terminal,
+            gate: flight.departure.gate
+          },
+          arrival: {
+            airport: flight.arrival.airport.name,
+            city: arrivalCity,
+            iata: flight.arrival.airport.iata,
+            scheduledTime: flight.arrival.scheduledTime.local,
+            estimatedTime: flight.arrival.revisedTime?.local,
+            actualTime: flight.arrival.actualTime?.local,
+            terminal: flight.arrival.terminal,
+            gate: flight.arrival.gate
+          },
+          aircraft: flight.aircraft ? {
+            model: flight.aircraft.model,
+            registration: flight.aircraft.registration
+          } : undefined,
+          duration
+        };
+      });
+
+      results.forEach((result, index) => {
+        console.log(`✅ [Aerodatabox] Flight #${index + 1}: ${result.departure.iata} → ${result.arrival.iata} | Depart: ${result.departure.scheduledTime} | Aircraft: ${result.aircraft?.model || 'N/A'} | Duration: ${result.duration || 'N/A'}`);
+      });
       
-      // Extract city names from airport data
-      const departureCity = flight.departure.airport.municipalityName || 
-                           flight.departure.airport.shortName || 
-                           flight.departure.airport.name;
-      const arrivalCity = flight.arrival.airport.municipalityName || 
-                         flight.arrival.airport.shortName || 
-                         flight.arrival.airport.name;
-
-      // Calculate flight duration
-      let duration: string | undefined;
-      if (flight.departure.scheduledTime?.utc && flight.arrival.scheduledTime?.utc) {
-        const depTime = new Date(flight.departure.scheduledTime.utc);
-        const arrTime = new Date(flight.arrival.scheduledTime.utc);
-        const durationMs = arrTime.getTime() - depTime.getTime();
-        const hours = Math.floor(durationMs / (1000 * 60 * 60));
-        const minutes = Math.floor((durationMs % (1000 * 60 * 60)) / (1000 * 60));
-        duration = `${hours}h ${minutes}m`;
-      }
-
-      const result: FlightLookupResult = {
-        airline: flight.airline?.name || airline,
-        flightNumber: flight.number,
-        status: flight.status || 'Unknown',
-        departure: {
-          airport: flight.departure.airport.name,
-          city: departureCity,
-          iata: flight.departure.airport.iata,
-          scheduledTime: flight.departure.scheduledTime.local,
-          estimatedTime: flight.departure.revisedTime?.local,
-          actualTime: flight.departure.actualTime?.local,
-          terminal: flight.departure.terminal,
-          gate: flight.departure.gate
-        },
-        arrival: {
-          airport: flight.arrival.airport.name,
-          city: arrivalCity,
-          iata: flight.arrival.airport.iata,
-          scheduledTime: flight.arrival.scheduledTime.local,
-          estimatedTime: flight.arrival.revisedTime?.local,
-          actualTime: flight.arrival.actualTime?.local,
-          terminal: flight.arrival.terminal,
-          gate: flight.arrival.gate
-        },
-        aircraft: flight.aircraft ? {
-          model: flight.aircraft.model,
-          registration: flight.aircraft.registration
-        } : undefined,
-        duration
-      };
-
-      console.log(`✅ [Aerodatabox] Found flight ${fullFlightNumber}: ${result.departure.iata} → ${result.arrival.iata} | Aircraft: ${result.aircraft?.model || 'N/A'} | Duration: ${duration || 'N/A'}`);
-      
-      return result;
+      return results;
     } catch (error: any) {
       console.error('❌ [Aerodatabox] Flight lookup failed:', {
         message: error.message,
@@ -334,7 +339,7 @@ export class AerodataboxService {
         console.warn('⚠️ [Aerodatabox] API rate limit exceeded');
       }
 
-      return null;
+      return [];
     }
   }
 }

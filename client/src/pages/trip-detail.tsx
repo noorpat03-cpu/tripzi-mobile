@@ -8,7 +8,7 @@ import SEOHead from "@/components/seo-head";
 import ShareCards from "@/components/share-cards";
 import { TripGuests } from "@/components/trip-guests";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +22,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -132,6 +133,8 @@ export default function TripDetail() {
   const [isLookingUpFlight, setIsLookingUpFlight] = useState(false);
   const [confirmationNumber, setConfirmationNumber] = useState("");
   const [lookupResult, setLookupResult] = useState<any>(null);
+  const [flightOptions, setFlightOptions] = useState<any[]>([]);
+  const [showFlightOptions, setShowFlightOptions] = useState(false);
   
   // Hotel-specific fields
   const [checkInDate, setCheckInDate] = useState("");
@@ -527,31 +530,22 @@ export default function TripDetail() {
         date: activityDate || new Date().toISOString().split('T')[0]
       });
 
-      if (response.success && response.flight) {
-        // Save full lookup result
-        setLookupResult(response.flight);
-        
-        // Auto-fill the form with flight details
-        setDepartureAirport(response.flight.departureAirport);
-        setArrivalAirport(response.flight.arrivalAirport);
-        setDepartureTime(response.flight.departureTime);
-        setArrivalTime(response.flight.arrivalTime);
-        
-        // Build description with aircraft and duration
-        let description = `${response.flight.departureAirport} → ${response.flight.arrivalAirport}`;
-        if (response.flight.aircraft) {
-          description += ` • ${response.flight.aircraft}`;
+      if (response.success && response.flights && response.flights.length > 0) {
+        // Check if there are multiple flight options
+        if (response.multipleOptions && response.flights.length > 1) {
+          setFlightOptions(response.flights);
+          setShowFlightOptions(true);
+          toast({
+            title: `${response.flights.length} flights found`,
+            description: "Please select the correct departure time",
+          });
+        } else {
+          // Single flight - auto-fill immediately
+          selectFlightOption(response.flights[0]);
         }
-        if (response.flight.duration) {
-          description += ` • ${response.flight.duration}`;
-        }
-        
-        toast({
-          title: "Flight found!",
-          description,
-        });
       } else {
         setLookupResult(null);
+        setFlightOptions([]);
         toast({
           title: "Flight not found",
           description: response.message || "Please enter the details manually",
@@ -568,6 +562,34 @@ export default function TripDetail() {
     } finally {
       setIsLookingUpFlight(false);
     }
+  };
+
+  const selectFlightOption = (flight: any) => {
+    // Save full lookup result
+    setLookupResult(flight);
+    
+    // Auto-fill the form with flight details
+    setDepartureAirport(flight.departureAirport);
+    setArrivalAirport(flight.arrivalAirport);
+    setDepartureTime(flight.departureTime);
+    setArrivalTime(flight.arrivalTime);
+    
+    // Close the selection dialog
+    setShowFlightOptions(false);
+    
+    // Build description with aircraft and duration
+    let description = `${flight.departureAirport} → ${flight.arrivalAirport}`;
+    if (flight.aircraft) {
+      description += ` • ${flight.aircraft}`;
+    }
+    if (flight.duration) {
+      description += ` • ${flight.duration}`;
+    }
+    
+    toast({
+      title: "Flight found!",
+      description,
+    });
   };
 
   const handleAddActivity = async () => {
@@ -1193,6 +1215,74 @@ export default function TripDetail() {
                           </div>
                         </div>
                       )}
+                      
+                      {/* Multiple Flight Options Dialog */}
+                      <Dialog open={showFlightOptions} onOpenChange={setShowFlightOptions}>
+                        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>Select Flight</DialogTitle>
+                            <DialogDescription>
+                              Multiple flights found for {airline} {flightNumber}. Please select the correct departure time:
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-3">
+                            {flightOptions.map((flight, index) => (
+                              <Card 
+                                key={index}
+                                className="cursor-pointer hover:border-sky-500 transition-colors"
+                                onClick={() => selectFlightOption(flight)}
+                              >
+                                <CardContent className="p-4">
+                                  <div className="flex items-start justify-between">
+                                    <div className="space-y-2 flex-1">
+                                      <div className="flex items-center gap-2">
+                                        <Plane className="h-4 w-4 text-sky-600" />
+                                        <span className="font-bold">{flight.departureAirport} → {flight.arrivalAirport}</span>
+                                        <Badge variant="outline">{flight.status}</Badge>
+                                      </div>
+                                      
+                                      <div className="grid grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                          <div className="text-gray-500 dark:text-gray-400 text-xs">Departure</div>
+                                          <div className="font-medium">{flight.departureTime}</div>
+                                        </div>
+                                        <div>
+                                          <div className="text-gray-500 dark:text-gray-400 text-xs">Arrival</div>
+                                          <div className="font-medium">{flight.arrivalTime}</div>
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="grid grid-cols-3 gap-2 text-xs">
+                                        {flight.aircraft && (
+                                          <div>
+                                            <span className="text-gray-500 dark:text-gray-400">Aircraft:</span>
+                                            <span className="ml-1 font-medium">{flight.aircraft}</span>
+                                          </div>
+                                        )}
+                                        {flight.duration && (
+                                          <div>
+                                            <span className="text-gray-500 dark:text-gray-400">Duration:</span>
+                                            <span className="ml-1 font-medium">{flight.duration}</span>
+                                          </div>
+                                        )}
+                                        {flight.terminal && (
+                                          <div>
+                                            <span className="text-gray-500 dark:text-gray-400">Terminal:</span>
+                                            <span className="ml-1 font-medium">{flight.terminal}</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <Button variant="outline" size="sm" className="ml-2">
+                                      Select
+                                    </Button>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        </DialogContent>
+                      </Dialog>
                       
                       <Input
                         placeholder="Confirmation"
