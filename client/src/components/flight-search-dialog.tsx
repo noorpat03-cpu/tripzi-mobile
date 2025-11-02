@@ -45,6 +45,7 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<FlightResult[]>([]);
   const [searchPerformed, setSearchPerformed] = useState(false);
+  const [searchDetails, setSearchDetails] = useState<any>(null);
   const [affiliateLinks, setAffiliateLinks] = useState<any>(null);
   const { toast } = useToast();
 
@@ -117,6 +118,7 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
       const response = await apiRequest('POST', '/api/flights/search', searchParams) as { flights: FlightResult[], searchDetails: any };
 
       setSearchResults(response.flights || []);
+      setSearchDetails(response.searchDetails || null);
       setSearchPerformed(true);
 
       // Fetch affiliate links after successful search
@@ -367,13 +369,22 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
           
           {searchResults.length === 0 && (
             <div className="text-sm text-muted-foreground bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-800">
-              <p className="mb-2"><strong>No direct flights found.</strong> This could be because:</p>
-              <ul className="list-disc list-inside space-y-1 ml-2 mb-3">
-                <li>Airlines haven't published schedules yet (many publish 30-60 days out)</li>
-                <li>No direct flights exist for this route (try connecting flights)</li>
-                <li>Limited API coverage for this specific route/date</li>
-              </ul>
-              <p className="font-medium">💡 Use "Add Manually" to enter your flight details instead</p>
+              {searchDetails?.filterMessage ? (
+                <>
+                  <p className="mb-3"><strong>{searchDetails.filterMessage}</strong></p>
+                  <p className="font-medium">💡 Try removing the airline filter or use "Add Manually" to enter your flight details</p>
+                </>
+              ) : (
+                <>
+                  <p className="mb-2"><strong>No direct flights found.</strong> This could be because:</p>
+                  <ul className="list-disc list-inside space-y-1 ml-2 mb-3">
+                    <li>Airlines haven't published schedules yet (many publish 30-60 days out)</li>
+                    <li>No direct flights exist for this route (try connecting flights)</li>
+                    <li>Limited API coverage for this specific route/date</li>
+                  </ul>
+                  <p className="font-medium">💡 Use "Add Manually" to enter your flight details instead</p>
+                </>
+              )}
             </div>
           )}
           

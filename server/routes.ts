@@ -5765,6 +5765,13 @@ The Tripzi Team
 
       console.log(`[Flight Search] ✓ Found ${filteredFlights.length} flights (source: ${searchResult.source}${searchResult.cached ? ' - cached' : ''})`);
 
+      // If airline filter eliminated all results, provide helpful context
+      let filterMessage = undefined;
+      if (airline && airline.trim() && filteredFlights.length === 0 && searchResult.flights.length > 0) {
+        filterMessage = `No ${airline} flights found for this route. ${searchResult.flights.length} flights available from other airlines.`;
+        console.log(`[Flight Search] ⚠️ Airline filter "${airline}" eliminated all ${searchResult.flights.length} results`);
+      }
+
       res.json({ 
         flights: filteredFlights,
         searchDetails: {
@@ -5779,7 +5786,8 @@ The Tripzi Team
           cached: searchResult.cached || false,
           pricingProvider: searchResult.source,
           amadeusStatus: searchResult.amadeusError || 'success',
-          oxylabsStatus: searchResult.oxylabsError || (searchResult.source === 'oxylabs' ? 'success' : 'not-tried')
+          oxylabsStatus: searchResult.oxylabsError || (searchResult.source === 'oxylabs' ? 'success' : 'not-tried'),
+          filterMessage
         },
         pricingInfo: {
           totalResults: filteredFlights.length,
