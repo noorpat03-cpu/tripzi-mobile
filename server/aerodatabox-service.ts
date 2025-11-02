@@ -192,11 +192,17 @@ export class AerodataboxService {
     }
 
     try {
+      // Import airline data service to convert airline name to IATA code
+      const { AirlineDataService } = await import('./shared-data-utils');
+      
       // Format flight number (remove airline code if included)
       const cleanFlightNumber = flightNumber.replace(/^[A-Z]{2,3}/i, '');
-      const fullFlightNumber = `${airline.toUpperCase()}${cleanFlightNumber}`;
       
-      console.log(`✈️ [Aerodatabox] Looking up flight ${fullFlightNumber} ${date ? `on ${date}` : 'today'}`);
+      // Convert airline name to IATA code (e.g., "Southwest" → "WN")
+      const airlineCode = AirlineDataService.getAirlineCode(airline);
+      const fullFlightNumber = `${airlineCode}${cleanFlightNumber}`;
+      
+      console.log(`✈️ [Aerodatabox] Looking up flight ${fullFlightNumber} (${airline} ${cleanFlightNumber}) ${date ? `on ${date}` : 'today'}`);
 
       // Check API usage before making the call
       const usageCheck = await this.usageTracker.checkUsageBeforeCall();
