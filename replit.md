@@ -29,7 +29,7 @@ Testing Notes:
 - **Runtime**: Node.js 20 (TypeScript, Express.js RESTful API)
 - **Database**: PostgreSQL with Drizzle ORM
 - **AI Integration**: Anthropic Claude API, DeepSeek AI via OpenRouter API.
-- **Email Service**: SendGrid
+- **Email Service**: Resend
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
     - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search, booking intelligence with affiliate deep-linking, international travel & visa expertise, smart text cleaning, chronological trip awareness, passport memory, natural citations, and natural conversational UX.

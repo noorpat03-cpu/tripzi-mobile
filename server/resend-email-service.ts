@@ -37,9 +37,13 @@ async function getCredentials() {
 // Access tokens expire, so a new client must be created each time.
 async function getUncachableResendClient() {
   const { apiKey, fromEmail } = await getCredentials();
+  if (!fromEmail) {
+    throw new Error('Resend from_email not configured. Please set up the Resend integration properly.');
+  }
+  
   return {
     client: new Resend(apiKey),
-    fromEmail: fromEmail || 'onboarding@resend.dev' // Fallback to Resend default
+    fromEmail
   };
 }
 
