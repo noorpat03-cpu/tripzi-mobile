@@ -131,6 +131,7 @@ export default function TripDetail() {
   const [arrivalTime, setArrivalTime] = useState("");
   const [isLookingUpFlight, setIsLookingUpFlight] = useState(false);
   const [confirmationNumber, setConfirmationNumber] = useState("");
+  const [lookupResult, setLookupResult] = useState<any>(null);
   
   // Hotel-specific fields
   const [checkInDate, setCheckInDate] = useState("");
@@ -524,17 +525,30 @@ export default function TripDetail() {
       });
 
       if (response.success && response.flight) {
+        // Save full lookup result
+        setLookupResult(response.flight);
+        
         // Auto-fill the form with flight details
         setDepartureAirport(response.flight.departureAirport);
         setArrivalAirport(response.flight.arrivalAirport);
         setDepartureTime(response.flight.departureTime);
         setArrivalTime(response.flight.arrivalTime);
         
+        // Build description with aircraft and duration
+        let description = `${response.flight.departureAirport} → ${response.flight.arrivalAirport}`;
+        if (response.flight.aircraft) {
+          description += ` • ${response.flight.aircraft}`;
+        }
+        if (response.flight.duration) {
+          description += ` • ${response.flight.duration}`;
+        }
+        
         toast({
           title: "Flight found!",
-          description: `${response.flight.departureAirport} → ${response.flight.arrivalAirport}`,
+          description,
         });
       } else {
+        setLookupResult(null);
         toast({
           title: "Flight not found",
           description: response.message || "Please enter the details manually",
@@ -1048,6 +1062,48 @@ export default function TripDetail() {
                           {isLookingUpFlight ? "Looking up..." : "Lookup"}
                         </Button>
                       </div>
+                      
+                      {lookupResult && (
+                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 space-y-2">
+                          <div className="flex items-center gap-2 text-green-700 dark:text-green-400 font-medium">
+                            <Check className="h-4 w-4" />
+                            <span>Flight Found</span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 text-sm">
+                            {lookupResult.aircraft && (
+                              <div>
+                                <div className="text-gray-500 dark:text-gray-400">Aircraft</div>
+                                <div className="font-medium">{lookupResult.aircraft}</div>
+                              </div>
+                            )}
+                            {lookupResult.duration && (
+                              <div>
+                                <div className="text-gray-500 dark:text-gray-400">Duration</div>
+                                <div className="font-medium">{lookupResult.duration}</div>
+                              </div>
+                            )}
+                            {lookupResult.status && (
+                              <div>
+                                <div className="text-gray-500 dark:text-gray-400">Status</div>
+                                <div className="font-medium">{lookupResult.status}</div>
+                              </div>
+                            )}
+                            {lookupResult.terminal && (
+                              <div>
+                                <div className="text-gray-500 dark:text-gray-400">Terminal</div>
+                                <div className="font-medium">{lookupResult.terminal}</div>
+                              </div>
+                            )}
+                            {lookupResult.gate && (
+                              <div>
+                                <div className="text-gray-500 dark:text-gray-400">Gate</div>
+                                <div className="font-medium">{lookupResult.gate}</div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
                       <Input
                         placeholder="Confirmation"
                         value={confirmationNumber}
