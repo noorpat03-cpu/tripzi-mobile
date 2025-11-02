@@ -5874,11 +5874,13 @@ The Tripzi Team
           status: flightData.status,
           gate: flightData.departure.gate || flightData.arrival.gate,
           terminal: flightData.departure.terminal || flightData.arrival.terminal,
+          aircraft: flightData.aircraft?.model,
+          duration: flightData.duration
         },
         provider
       };
 
-      console.log(`[Flight Lookup] ✓ Found flight via ${provider}: ${response.flight.departureAirport} → ${response.flight.arrivalAirport}`);
+      console.log(`[Flight Lookup] ✓ Found flight via ${provider}: ${response.flight.departureAirport} → ${response.flight.arrivalAirport} | Aircraft: ${response.flight.aircraft || 'N/A'} | Duration: ${response.flight.duration || 'N/A'}`);
       
       res.json(response);
     } catch (error) {
