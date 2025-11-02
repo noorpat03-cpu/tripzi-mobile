@@ -78,6 +78,16 @@ export class FlightTrackingService {
 
       console.log(`✅ Initialized flight tracking for booking ${bookingId} (next check: ${nextCheckAt})`);
       
+      // Create FlightWatch tracker for real-time arrival detection
+      try {
+        const { flightWatchService } = await import('./flight-watch.service');
+        await flightWatchService.createTracker(trackingRecord.id);
+        console.log(`✅ Created FlightWatch tracker for real-time arrival notifications`);
+      } catch (watchError) {
+        console.error('⚠️ Failed to create FlightWatch tracker:', watchError);
+        // Non-fatal - flight tracking will still work
+      }
+      
       return trackingRecord;
     } catch (error) {
       console.error('❌ Error initializing flight tracking:', error);
