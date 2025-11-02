@@ -5816,21 +5816,33 @@ The Tripzi Team
 
       // Use today's date if not provided
       const flightDate = date || new Date().toISOString().split('T')[0];
-
-      // Import AeroDataBox service
-      const { aerodataboxService } = await import("./aerodatabox-service");
       
       console.log(`[Flight Lookup] Looking up ${airline} ${flightNumber} for ${flightDate}`);
       
-      // Use AeroDataBox to lookup flight
-      const flightData = await aerodataboxService.lookupFlight(
+      // Try web scraping first - FREE, unlimited, no API costs
+      const { flightScraperService } = await import("./flight-scraper-service");
+      let flightData = await flightScraperService.lookupFlight(
         airline,
         flightNumber,
         flightDate
       );
+      
+      let provider = 'Web Scraper (Free, Unlimited)';
+
+      // Fallback to AeroDataBox if web scraping fails
+      if (!flightData) {
+        console.log(`[Flight Lookup] Web scraping failed, trying AeroDataBox fallback...`);
+        const { aerodataboxService } = await import("./aerodatabox-service");
+        flightData = await aerodataboxService.lookupFlight(
+          airline,
+          flightNumber,
+          flightDate
+        );
+        provider = 'AeroDataBox';
+      }
 
       if (!flightData) {
-        console.log(`[Flight Lookup] No flight found for ${airline} ${flightNumber}`);
+        console.log(`[Flight Lookup] No flight found for ${airline} ${flightNumber} in any provider`);
         return res.json({
           success: false,
           message: "Flight not found. Please verify the airline and flight number."
@@ -5862,10 +5874,11 @@ The Tripzi Team
           status: flightData.status,
           gate: flightData.departure.gate || flightData.arrival.gate,
           terminal: flightData.departure.terminal || flightData.arrival.terminal,
-        }
+        },
+        provider
       };
 
-      console.log(`[Flight Lookup] ✓ Found flight: ${response.flight.departureAirport} → ${response.flight.arrivalAirport}`);
+      console.log(`[Flight Lookup] ✓ Found flight via ${provider}: ${response.flight.departureAirport} → ${response.flight.arrivalAirport}`);
       
       res.json(response);
     } catch (error) {
