@@ -5032,7 +5032,8 @@ The Tripzi Team
                 h2 { margin-top: 0; color: #0EA5E9; font-size: 24px; }
                 .greeting { font-size: 18px; margin-bottom: 20px; }
                 .trip-card { position: relative; border-radius: 16px; overflow: hidden; margin: 25px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }
-                .trip-card-bg { background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%), url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzY0NzhmZiIvPjwvc3ZnPg=='); background-size: cover; background-position: center; padding: 40px 30px 30px 30px; min-height: 180px; }
+                .trip-card-bg { background: linear-gradient(135deg, rgba(15, 23, 42, 0.7) 0%, rgba(30, 41, 59, 0.7) 100%); background-size: cover; background-position: center; padding: 40px 30px 30px 30px; min-height: 180px; position: relative; }
+                .trip-card-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
                 .trip-card-title { color: white; font-size: 26px; font-weight: 700; margin: 0 0 20px 0; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); line-height: 1.3; }
                 .trip-card-info { display: table; width: 100%; }
                 .trip-card-item { display: table-row; color: white; font-size: 15px; margin: 8px 0; }
@@ -5055,7 +5056,8 @@ The Tripzi Team
                   </p>
                   
                   <div class="trip-card">
-                    <div class="trip-card-bg">
+                    <div class="trip-card-bg" style="${trip.imageUrl ? '' : 'background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%);'}">
+                      ${trip.imageUrl ? `<img src="${trip.imageUrl}" alt="${trip.name}" class="trip-card-image" />` : ''}
                       <div class="ongoing-badge">✈️ Upcoming</div>
                       <h3 class="trip-card-title">${trip.name}</h3>
                       <div class="trip-card-info">
