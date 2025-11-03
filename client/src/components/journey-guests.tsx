@@ -101,11 +101,16 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
       console.error('[JourneyAddGuest] onError message:', error?.message);
       const errorMessage = error?.message || "Failed to invite guest. Please try again.";
       console.error('[JourneyAddGuest] Final errorMessage:', errorMessage);
+      console.error('[JourneyAddGuest] About to call toast, toast function:', toast);
+      console.error('[JourneyAddGuest] Toast function type:', typeof toast);
+      
       toast({
         title: "Error",
         description: errorMessage,
         variant: "destructive",
       });
+      
+      console.error('[JourneyAddGuest] Toast called successfully');
     },
   });
 
