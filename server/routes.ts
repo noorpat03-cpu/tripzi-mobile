@@ -2656,7 +2656,7 @@ The Tripzi Team
 
       // Get trip and user details
       const trip = tripId ? await storage.getTripById(tripId) : null;
-      const inviter = await storage.getUserById(userId);
+      const inviter = await storage.getUser(userId);
 
       if (!inviter) {
         return res.status(404).json({ message: "User not found" });
@@ -4991,7 +4991,7 @@ The Tripzi Team
       const guest = await storage.addTripGuest(validation.data);
       
       // Get inviter details for the email
-      const inviter = await storage.getUserById(userId);
+      const inviter = await storage.getUser(userId);
       
       if (trip && inviter) {
         try {
