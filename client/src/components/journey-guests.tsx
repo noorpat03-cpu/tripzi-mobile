@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Users, Plus, Trash2, Edit2, Mail, Shield, Eye, Edit3 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Users, Plus, Trash2, Edit2, Mail, Shield, Eye, Edit3, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -56,6 +57,7 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPermission, setGuestPermission] = useState<'view_only' | 'can_edit' | 'admin'>('view_only');
+  const [selectedTripIds, setSelectedTripIds] = useState<number[]>([]);
   const [editingGuest, setEditingGuest] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -65,27 +67,36 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
     queryKey: [`/api/journeys/${journeyId}/guests`],
   });
 
+  // Fetch journey trips for selection
+  const { data: journeyTrips = [] } = useQuery<any[]>({
+    queryKey: [`/api/trips/journey/${journeyId}`],
+    enabled: isDialogOpen,
+  });
+
+  // Sort trips chronologically
+  const sortedTrips = [...journeyTrips].sort((a, b) => {
+    if (!a.startDate || !b.startDate) return 0;
+    return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  });
+
+  // Initialize with all trips selected when dialog opens
+  useEffect(() => {
+    if (isDialogOpen && sortedTrips.length > 0) {
+      setSelectedTripIds(sortedTrips.map(t => t.id));
+    }
+  }, [isDialogOpen, sortedTrips.length]);
+
   // Add guest mutation
   const addGuestMutation = useMutation({
     mutationFn: async () => {
-      console.log('[JourneyAddGuest] Starting mutation for:', guestEmail);
-      try {
-        const result = await apiRequest("POST", `/api/journeys/${journeyId}/guests`, {
-          email: guestEmail,
-          permission: guestPermission
-        });
-        console.log('[JourneyAddGuest] Success:', result);
-        return result;
-      } catch (error) {
-        console.error('[JourneyAddGuest] Error caught in mutationFn:', error);
-        console.error('[JourneyAddGuest] Error type:', typeof error);
-        console.error('[JourneyAddGuest] Error constructor:', error?.constructor?.name);
-        console.error('[JourneyAddGuest] Error message:', error?.message);
-        throw error;
-      }
+      const result = await apiRequest("POST", `/api/journeys/${journeyId}/guests`, {
+        email: guestEmail,
+        permission: guestPermission,
+        selectedTripIds: selectedTripIds
+      });
+      return result;
     },
     onSuccess: () => {
-      console.log('[JourneyAddGuest] onSuccess called');
       queryClient.invalidateQueries({ queryKey: [`/api/journeys/${journeyId}/guests`] });
       toast({
         title: "Guest invited",
@@ -93,24 +104,16 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
       });
       setGuestEmail("");
       setGuestPermission('view_only');
+      setSelectedTripIds([]);
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
-      console.error('[JourneyAddGuest] onError called with:', error);
-      console.error('[JourneyAddGuest] onError type:', typeof error);
-      console.error('[JourneyAddGuest] onError message:', error?.message);
       const errorMessage = error?.message || "Failed to invite guest. Please try again.";
-      console.error('[JourneyAddGuest] Final errorMessage:', errorMessage);
-      console.error('[JourneyAddGuest] About to call toast, toast function:', toast);
-      console.error('[JourneyAddGuest] Toast function type:', typeof toast);
-      
       toast({
         title: "Error",
         description: errorMessage,
         variant: "destructive",
       });
-      
-      console.error('[JourneyAddGuest] Toast called successfully');
     },
   });
 
@@ -238,10 +241,50 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
                     </SelectContent>
                   </Select>
                 </div>
+                {sortedTrips.length > 0 && (
+                  <div className="space-y-2">
+                    <Label>Include Trips in Invitation</Label>
+                    <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-200 dark:border-slate-600 rounded-lg p-3">
+                      {sortedTrips.map((trip) => (
+                        <div key={trip.id} className="flex items-start gap-2">
+                          <Checkbox
+                            id={`trip-${trip.id}`}
+                            checked={selectedTripIds.includes(trip.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedTripIds([...selectedTripIds, trip.id]);
+                              } else {
+                                setSelectedTripIds(selectedTripIds.filter(id => id !== trip.id));
+                              }
+                            }}
+                            data-testid={`checkbox-trip-${trip.id}`}
+                          />
+                          <label
+                            htmlFor={`trip-${trip.id}`}
+                            className="flex items-center gap-2 text-sm flex-1 cursor-pointer"
+                          >
+                            <MapPin className="h-4 w-4 text-sky-600" />
+                            <div>
+                              <div className="font-medium text-gray-900 dark:text-white">{trip.name}</div>
+                              {trip.startDate && (
+                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                  {trip.startDate}{trip.endDate ? ` - ${trip.endDate}` : ''}
+                                </div>
+                              )}
+                            </div>
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {selectedTripIds.length} of {sortedTrips.length} trip{sortedTrips.length !== 1 ? 's' : ''} selected
+                    </p>
+                  </div>
+                )}
                 <Button
                   className="w-full bg-sky-600 hover:bg-sky-700"
                   onClick={handleAddGuest}
-                  disabled={addGuestMutation.isPending}
+                  disabled={addGuestMutation.isPending || selectedTripIds.length === 0}
                   data-testid="button-confirm-add-journey-guest"
                 >
                   <Mail className="h-4 w-4 mr-2" />

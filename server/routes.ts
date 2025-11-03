@@ -5293,7 +5293,22 @@ The Tripzi Team
       if (journey && inviter) {
         try {
           // Get all trips in the journey with their images
-          const journeyTrips = await storage.getTripsByJourney(journeyId);
+          const allJourneyTrips = await storage.getTripsByJourney(journeyId);
+          
+          // Filter to only selected trips if specified, otherwise use all
+          const selectedTripIds = req.body.selectedTripIds;
+          let journeyTrips = allJourneyTrips;
+          if (selectedTripIds && Array.isArray(selectedTripIds) && selectedTripIds.length > 0) {
+            journeyTrips = allJourneyTrips.filter(t => selectedTripIds.includes(t.id));
+          }
+          
+          // Sort trips chronologically (earliest first)
+          journeyTrips.sort((a, b) => {
+            if (!a.startDate || !b.startDate) return 0;
+            return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+          });
+          
+          // Filter to only trips with images
           const tripsWithImages = journeyTrips.filter(t => t.imageUrl && !t.imageUrl.startsWith('data:'));
           
           // Extract first name from email (e.g., "john.doe@email.com" -> "John")
