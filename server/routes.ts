@@ -7076,17 +7076,8 @@ The Tripzi Team
         });
       }
 
-      // Get journey details for email
-      const journey = await db.query.tripJourneys.findFirst({
-        where: eq(tripJourneys.id, journeyId),
-        with: {
-          segments: {
-            with: {
-              bookings: true
-            }
-          }
-        }
-      });
+      // Get journey details for email (simplified query without nested relations)
+      const journey = await storage.getJourneyById(journeyId);
 
       if (!journey) {
         return res.status(404).json({ success: false, error: 'Journey not found' });
@@ -7111,12 +7102,6 @@ The Tripzi Team
       );
 
       const shareUrl = `${process.env.APP_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`;
-
-      // Calculate segment and booking counts
-      const segmentCount = selectedSegmentIds ? selectedSegmentIds.length : (journey.segments?.length || 0);
-      const bookingCount = selectedBookingIds 
-        ? selectedBookingIds.length 
-        : (journey.segments?.flatMap(s => s.bookings).length || 0);
 
       // Send Rachel AI welcome email to each recipient using Resend
       const { sendJourneyShareWelcome } = await import('./resend-email-service');
