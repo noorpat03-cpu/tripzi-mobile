@@ -62,7 +62,7 @@ export function TripGuests({ tripId }: TripGuestsProps) {
 
   // Fetch guests
   const { data: guests = [], isLoading } = useQuery<TripGuest[]>({
-    queryKey: ['/api/trips', tripId, 'guests'],
+    queryKey: [`/api/trips/${tripId}/guests`],
   });
 
   // Add guest mutation
@@ -74,7 +74,7 @@ export function TripGuests({ tripId }: TripGuestsProps) {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'guests'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/guests`] });
       toast({
         title: "Guest invited",
         description: `${guestEmail} has been invited to this trip.`,
@@ -98,7 +98,7 @@ export function TripGuests({ tripId }: TripGuestsProps) {
       return await apiRequest("PATCH", `/api/trips/${tripId}/guests/${guestId}`, { permission });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'guests'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/guests`] });
       toast({
         title: "Permission updated",
         description: "Guest permissions have been updated.",
@@ -120,7 +120,7 @@ export function TripGuests({ tripId }: TripGuestsProps) {
       return await apiRequest("DELETE", `/api/trips/${tripId}/guests/${guestId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'guests'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/guests`] });
       toast({
         title: "Guest removed",
         description: "Guest has been removed from this trip.",
