@@ -20,7 +20,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Users, Plus, Trash2, Edit2, Mail } from "lucide-react";
+import { Users, Plus, Trash2, Edit2, Mail, Shield, Eye, Edit3 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -283,8 +284,25 @@ export function TripGuests({ tripId }: TripGuestsProps) {
                         </SelectContent>
                       </Select>
                     ) : (
-                      <div className="text-xs text-gray-500 dark:text-gray-400" data-testid={`text-guest-permission-${guest.id}`}>
-                        {permissionLabels[guest.permission]}
+                      <div className="mt-1">
+                        <Badge 
+                          variant={
+                            guest.permission === 'admin' ? 'default' : 
+                            guest.permission === 'can_edit' ? 'secondary' : 
+                            'outline'
+                          }
+                          className={
+                            guest.permission === 'admin' ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 
+                            guest.permission === 'can_edit' ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400' : 
+                            'text-gray-600 dark:text-gray-400'
+                          }
+                          data-testid={`text-guest-permission-${guest.id}`}
+                        >
+                          {guest.permission === 'admin' && <Shield className="h-3 w-3 mr-1" />}
+                          {guest.permission === 'can_edit' && <Edit3 className="h-3 w-3 mr-1" />}
+                          {guest.permission === 'view_only' && <Eye className="h-3 w-3 mr-1" />}
+                          {permissionLabels[guest.permission]}
+                        </Badge>
                       </div>
                     )}
                   </div>

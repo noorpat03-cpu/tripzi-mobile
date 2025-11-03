@@ -2644,6 +2644,124 @@ The Tripzi Team
     }
   });
 
+  // Test trip invitation email
+  app.post("/api/test-trip-invitation", requireFirebaseAuth, async (req, res) => {
+    try {
+      const { email, tripId } = req.body;
+      const userId = req.user!.uid;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email address is required" });
+      }
+
+      // Get trip and user details
+      const trip = tripId ? await storage.getTripById(tripId) : null;
+      const inviter = await storage.getUserById(userId);
+
+      if (!inviter) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Use sample trip data if no trip specified
+      const sampleTrip = trip || {
+        id: 999,
+        name: "Sample Trip - Houston & Boston Adventure",
+        description: "Exploring the vibrant cities of Houston and Boston",
+        startDate: "2025-12-01",
+        endDate: "2025-12-10",
+        cityName: "Houston, Boston"
+      };
+
+      const permissionLabels: Record<string, string> = {
+        view_only: 'View Only',
+        can_edit: 'Can Edit',
+        admin: 'Admin'
+      };
+
+      const samplePermission = 'admin';
+      const tripUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/trips/${sampleTrip.id}`;
+
+      await resend.emails.send({
+        from: 'Tripzi <trips@tripzi.app>',
+        to: email,
+        subject: `[TEST] You're invited to collaborate on "${sampleTrip.name}" 🌍`,
+        html: `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <style>
+              body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+              .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+              .header { background: linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center; }
+              .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; }
+              .button { display: inline-block; background: #0EA5E9; color: white; padding: 14px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
+              .trip-details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+              .permission-badge { display: inline-block; background: #10b981; color: white; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+              .footer { text-align: center; color: #666; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; }
+              .test-badge { background: #ef4444; color: white; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; margin-bottom: 15px; display: inline-block; }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <div class="header">
+                <span class="test-badge">📧 TEST EMAIL</span>
+                <h1 style="margin: 10px 0 0 0; font-size: 28px;">🌍 Trip Invitation</h1>
+              </div>
+              <div class="content">
+                <p style="font-size: 18px;"><strong>${inviter.displayName || inviter.email}</strong> has invited you to collaborate on their trip!</p>
+                
+                <div class="trip-details">
+                  <h2 style="margin-top: 0; color: #0EA5E9;">${sampleTrip.name}</h2>
+                  ${sampleTrip.description ? `<p>${sampleTrip.description}</p>` : ''}
+                  ${sampleTrip.startDate ? `<p><strong>📅 Dates:</strong> ${sampleTrip.startDate}${sampleTrip.endDate ? ` - ${sampleTrip.endDate}` : ''}</p>` : ''}
+                  ${sampleTrip.cityName ? `<p><strong>📍 Location:</strong> ${sampleTrip.cityName}</p>` : ''}
+                  <p><strong>🔑 Your Access:</strong> <span class="permission-badge">${permissionLabels[samplePermission]}</span></p>
+                </div>
+                
+                <p>Sign in to Tripzi to view and collaborate on this trip:</p>
+                
+                <div style="text-align: center;">
+                  <a href="${tripUrl}" class="button">View Trip →</a>
+                </div>
+                
+                <p style="font-size: 14px; color: #666; margin-top: 30px;">
+                  💡 <strong>What you can do:</strong><br>
+                  • Full access - manage guests, bookings, and trip settings<br>
+                  • Edit all trip details and activities<br>
+                  • View all trip information
+                </p>
+                
+                <p style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px; margin-top: 20px; border-radius: 4px; font-size: 14px;">
+                  <strong>Note:</strong> This is a test email to preview the invitation template. The actual invitations will look like this when you invite guests to your trips.
+                </p>
+              </div>
+              <div class="footer">
+                <p>This invitation was sent by Tripzi on behalf of ${inviter.displayName || inviter.email}</p>
+                <p>Tripzi - Your AI Travel Companion | <a href="https://tripzi.app">tripzi.app</a></p>
+              </div>
+            </div>
+          </body>
+          </html>
+        `
+      });
+
+      console.log(`✉️ [Test] Trip invitation email sent to ${email}`);
+      
+      res.json({ 
+        success: true, 
+        message: "Test trip invitation sent successfully! Check your inbox.",
+        recipient: email
+      });
+    } catch (error) {
+      console.error('❌ Test invitation email error:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to send test invitation",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // File upload and text extraction endpoint
   app.post("/api/extract-text", uploadMiddleware, extractTextFromFile);
 

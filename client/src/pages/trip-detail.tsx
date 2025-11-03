@@ -125,6 +125,7 @@ export default function TripDetail() {
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showEditTripDialog, setShowEditTripDialog] = useState(false);
   const [emailDocText, setEmailDocText] = useState("");
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
@@ -982,6 +983,94 @@ export default function TripDetail() {
               </DialogContent>
             </Dialog>
 
+            <Dialog open={showEditTripDialog} onOpenChange={setShowEditTripDialog}>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Edit Trip Details</DialogTitle>
+                  <DialogDescription>
+                    Update your trip name, description, and dates
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Trip Name</label>
+                    <Input
+                      defaultValue={trip?.name || ''}
+                      placeholder="Enter trip name"
+                      id="edit-trip-name"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Description</label>
+                    <textarea
+                      defaultValue={trip?.description || ''}
+                      placeholder="Add a description"
+                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      id="edit-trip-description"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Start Date</label>
+                      <Input
+                        type="date"
+                        defaultValue={trip?.startDate || ''}
+                        id="edit-trip-start-date"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">End Date</label>
+                      <Input
+                        type="date"
+                        defaultValue={trip?.endDate || ''}
+                        id="edit-trip-end-date"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowEditTripDialog(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={async () => {
+                        const name = (document.getElementById('edit-trip-name') as HTMLInputElement)?.value;
+                        const description = (document.getElementById('edit-trip-description') as HTMLTextAreaElement)?.value;
+                        const startDate = (document.getElementById('edit-trip-start-date') as HTMLInputElement)?.value;
+                        const endDate = (document.getElementById('edit-trip-end-date') as HTMLInputElement)?.value;
+
+                        try {
+                          await apiRequest('PATCH', `/api/trips/${tripId}`, {
+                            name: name || trip?.name,
+                            description: description || null,
+                            startDate: startDate || null,
+                            endDate: endDate || null,
+                          });
+
+                          queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId] });
+                          toast({
+                            title: "Trip Updated",
+                            description: "Your trip details have been updated successfully",
+                          });
+                          setShowEditTripDialog(false);
+                        } catch (error) {
+                          toast({
+                            title: "Update Failed",
+                            description: "Failed to update trip details. Please try again.",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
             <DropdownMenu open={showMoreMenu} onOpenChange={setShowMoreMenu}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -1003,7 +1092,7 @@ export default function TripDetail() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => {
                   setShowMoreMenu(false);
-                  navigate(`/trips/${tripId}/edit`);
+                  setShowEditTripDialog(true);
                 }}>
                   <Edit className="h-4 w-4 mr-2" />
                   Edit Trip Details
