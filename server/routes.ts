@@ -5292,6 +5292,10 @@ The Tripzi Team
       // Send invitation email with journey details
       if (journey && inviter) {
         try {
+          // Get all trips in the journey with their images
+          const journeyTrips = await storage.getTripsForJourney(journeyId);
+          const tripsWithImages = journeyTrips.filter(t => t.imageUrl && !t.imageUrl.startsWith('data:'));
+          
           // Extract first name from email (e.g., "john.doe@email.com" -> "John")
           const extractFirstName = (email: string): string => {
             const username = email.split('@')[0];
@@ -5328,6 +5332,12 @@ The Tripzi Team
                 h1 { margin: 0; font-size: 32px; font-weight: 700; }
                 h2 { margin-top: 0; color: #0EA5E9; font-size: 24px; }
                 .greeting { font-size: 18px; margin-bottom: 20px; }
+                .trip-card { position: relative; border-radius: 12px; overflow: hidden; margin: 12px 0; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
+                .trip-card-bg { background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 41, 59, 0.75) 100%); background-size: cover; background-position: center; padding: 25px 20px; position: relative; }
+                .trip-card-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+                .trip-card-title { color: white; font-size: 18px; font-weight: 700; margin: 0 0 10px 0; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+                .trip-card-dates { color: white; font-size: 14px; opacity: 0.95; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+                .cities-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 25px 0; }
               </style>
             </head>
             <body>
@@ -5342,6 +5352,20 @@ The Tripzi Team
                   <p style="font-size: 16px;">
                     <strong>${inviter.displayName || inviter.email}</strong> has invited you to collaborate on their upcoming journey: <strong>${journey.name}</strong>
                   </p>
+                  
+                  ${tripsWithImages.length > 0 ? `
+                  <div class="cities-grid">
+                    ${tripsWithImages.map(trip => `
+                      <div class="trip-card">
+                        <div class="trip-card-bg">
+                          <img src="${trip.imageUrl}" alt="${trip.name}" class="trip-card-image" />
+                          <h3 class="trip-card-title">📍 ${trip.name}</h3>
+                          ${trip.startDate ? `<p class="trip-card-dates">📅 ${trip.startDate}${trip.endDate ? ` - ${trip.endDate}` : ''}</p>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  ` : ''}
                   
                   <div class="rachel-intro">
                     <p style="margin: 0 0 10px 0; font-size: 15px;">
