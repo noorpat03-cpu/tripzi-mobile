@@ -7084,8 +7084,8 @@ The Tripzi Team
       }
 
       // Get user details
-      const userEmail = req.user!.claims.email || 'A Tripzi user';
-      const userName = req.user!.claims.name || req.user!.claims.email?.split('@')[0] || 'A fellow traveler';
+      const userEmail = req.user!.email || 'A Tripzi user';
+      const userName = req.user!.name || req.user!.email?.split('@')[0] || 'A fellow traveler';
 
       // Calculate expiration date if specified
       const expiresAt = expiresInDays ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000) : undefined;

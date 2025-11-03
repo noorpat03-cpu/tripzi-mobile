@@ -1,0 +1,257 @@
+directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+SmartTravelCompanion:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+SmartTravelCompanion:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+13ea93ecd30055c3.js:2 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+13ea93ecd30055c3.js:2 Download the Apollo DevTools for a better development experience: https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm
+13ea93ecd30055c3.js:2 [LaunchDarkly] LaunchDarkly client initialized
+102Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+ed1e693c96a75807.js:2 Unrecognized feature: 'ambient-light-sensor'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'battery'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-not-rendered'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-out-of-viewport'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'layout-animations'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'legacy-image-formats'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'navigation-override'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'oversized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'publickey-credentials'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'speaker-selection'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unoptimized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unsized-media'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'pointer-lock'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowfullscreen'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowpaymentrequest'.
+z @ ed1e693c96a75807.js:2Understand this warning
+attached_assets/image_1762127390147.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+313ea93ecd30055c3.js:2 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+13ea93ecd30055c3.js:2 Cache data may be lost when replacing the hostingBuildDeployActionUpdates field of a Subscription object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), either ensure all objects of type HostingBuildDeployLogAction and HostingBuildDeployStatusAction have an ID or a custom merge function, or define a custom merge function for the Subscription.hostingBuildDeployActionUpdates field, so InMemoryCache can safely merge these objects:
+
+  existing: {"__typename":"HostingBuildDeployLogAction","log":"\r\u001b[38;2;169;169;169m2025-11-03T00:12:09Z\u001b[37m \u001b[32minfo\u001b[37m: Builder connected\r\n"}
+  incoming: {"__typename":"HostingBuildDeployStatusAction","status":"building","message":null,"debugSummary":null}
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+1113ea93ecd30055c3.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+13ea93ecd30055c3.js:2 Cache data may be lost when replacing the domains2 field of a HostingDeployment object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), define a custom merge function for the HostingDeployment.domains2 field, so InMemoryCache can safely merge these objects:
+
+  existing: [{"__ref":"Domain:494257"},{"__ref":"Domain:665867"}]
+  incoming: [{"__ref":"Domain:665867"}]
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+1113ea93ecd30055c3.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://tripzi.app/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+13ea93ecd30055c3.js:2 [Coframe] Mutation callback infinite loop protection triggered, disconnecting mutation observer Object
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this error
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://nahek.hu&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://nahek.hu/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://numa.pa&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://numa.pa/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+13ea93ecd30055c3.js:2 Cache data may be lost when replacing the domains field of a Repl object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), define a custom merge function for the Repl.domains field, so InMemoryCache can safely merge these objects:
+
+  existing: [{"__ref":"Domain:494257"},{"__ref":"Domain:665867"}]
+  incoming: [{"__ref":"Domain:665867"}]
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSTk5dWZ5QVlTQmdpVytKL0lCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...vVVV0bU0wWnFNVzh3WjBSdlNITkdWbWRhTTNWYVlUaENZek5vYXpCR1IzVlpOMUJwYlVOdk5GTnpPRkZqZVhsb2NtcHljbGxWVDJWS1FuSlFRbkpoYkVFMFN6bHhPRzRsTWtJd2FtaE5TbFUzVDBjM2VUUXpabnBoVHpSTmExRlFWMElsTWtaVFNtTm9RbVZ4TlVoaUpUSkdPSFl3WW5GbmJrRk9kVzFoYzIwd09IUllSRTFpT0VsdlkwZ3pZa3RUVGtWNEpUSkNiRGxVVVZWd1VtSnNUeVV5Ums5QmFURjRiRU5OSlRKQ01sTkRjVzVaYW1kVlVsSllWbVE0VG5FMk1HcDRlbTVRYUNVeVJuQlpNVVZoYWxCbkpUTkVKVE5F6H-XDV7iDAmxtCAKBFoW8l7wBJc4t1iemCatwN9eMhoXP-ldgTz_SC9me4ie9wAWfhGfLZn3t-l6s72T0eMNAQ.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+stallwart.build.js:1 stallwart: failed ping 5
+stallwart.build.js:1 stallwart: session stalled
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSTk5dWZ5QVlTQmdpVytKL0lCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...vVVV0bU0wWnFNVzh3WjBSdlNITkdWbWRhTTNWYVlUaENZek5vYXpCR1IzVlpOMUJwYlVOdk5GTnpPRkZqZVhsb2NtcHljbGxWVDJWS1FuSlFRbkpoYkVFMFN6bHhPRzRsTWtJd2FtaE5TbFUzVDBjM2VUUXpabnBoVHpSTmExRlFWMElsTWtaVFNtTm9RbVZ4TlVoaUpUSkdPSFl3WW5GbmJrRk9kVzFoYzIwd09IUllSRTFpT0VsdlkwZ3pZa3RUVGtWNEpUSkNiRGxVVVZWd1VtSnNUeVV5Ums5QmFURjRiRU5OSlRKQ01sTkRjVzVaYW1kVlVsSllWbVE0VG5FMk1HcDRlbTVRYUNVeVJuQlpNVVZoYWxCbkpUTkVKVE5F6H-XDV7iDAmxtCAKBFoW8l7wBJc4t1iemCatwN9eMhoXP-ldgTz_SC9me4ie9wAWfhGfLZn3t-l6s72T0eMNAQ.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+13ea93ecd30055c3.js:2 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+413ea93ecd30055c3.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+13ea93ecd30055c3.js:2 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+r.stripe.com/b:1  Failed to load resource: net::ERR_NETWORK_IO_SUSPENDEDUnderstand this error
+r.stripe.com/b:1  Failed to load resource: net::ERR_NETWORK_IO_SUSPENDEDUnderstand this error
+13ea93ecd30055c3.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+ingest.app.coframe.com/ingest/v2/batched_events/68c9ad4d4cddb58cf3a1f93d/:1  Failed to load resource: net::ERR_NETWORK_IO_SUSPENDEDUnderstand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSXVkdWd5QVlTQmdqWTk2RElCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...VFZHWjFObmhEVEdSMFIzaGhUVW94SlRKR1pXMUVUbWRJV25wWFYyc2xNa0prY2t0dE1tcFpkbXhKUXpCTWFUUTFhSEEwT1VacU1HOU1TRlJqUldST2JtaG1NVWwwVldKb05YQmFSMUpqU25WSlpIaG5hM3BNVlRoWlYySnpUM0JEZVVoUVIyVlpUa1p3VEhObFIzQmlSalozZUdzemNHbDNZVXc0VkUwbE1rWlBiRVJFVTJkc1QwNWtRbFJSTld0YVpUVndVemN4T1dGRmNHOXhTbWxzZDFsVFFUSkplbkpVYlZaSmIwbERUamxsWW1ONFV6Wk9OVGxPTm5odGFGZ3dOeVV5UW1WQlMyeEZRbFEwTkRJeU9WRjNKVE5FSlRORei64QfuxadHl7nYby96p5DZDOVxdfbLYYWPiVSCwq7DMwvR1RE7cN0gPzGjWVcj1ChKUZc6HFzUm8HDW2a72AY.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+3813ea93ecd30055c3.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+13ea93ecd30055c3.js:2 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+13ea93ecd30055c3.js:2 Cache data may be lost when replacing the usageBasedBillingCreditBalanceDepletedNotifications field of a Subscription object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), define a custom merge function for the Subscription.usageBasedBillingCreditBalanceDepletedNotifications field, so InMemoryCache can safely merge these objects:
+
+  existing: [{"__ref":"UsageBasedBillingCreditBalanceDepletedNotification:705029"}]
+  incoming: []
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+13ea93ecd30055c3.js:2 task queue exceeded allotted deadline by 117ms
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+sp.replit.com/v1/t:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+13ea93ecd30055c3.js:2 task queue exceeded allotted deadline by 61ms
+(anonymous) @ 13ea93ecd30055c3.js:2Understand this warning
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar7be%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/explore
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 === SETTING UP AUTH LISTENER ===
+4 === SETTING UP AUTH LISTENER ===
+ === CHECKING REDIRECT RESULT ===
+ Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+ Auth state before getRedirectResult: null
+ === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: _UserImpl
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ Redirect result: null
+ No redirect result found
+ Current auth user after check: _UserImpl
+injected.js:27 Cleaning up auth listener
+3injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+3injected.js:27 Cleaning up auth listener
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 [ShareDialog] Sending email invitations with payload: Object
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/journeys/1/invite:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/journeys/1/invite:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
