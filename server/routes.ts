@@ -5059,9 +5059,10 @@ The Tripzi Team
                     <strong>${inviter.displayName || inviter.email}</strong> has invited you to collaborate on their upcoming trip and wants you to be part of the adventure!
                   </p>
                   
+                  ${emailSafeImageUrl ? `
                   <div class="trip-card">
-                    <div class="trip-card-bg" style="${emailSafeImageUrl ? '' : 'background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%);'}">
-                      ${emailSafeImageUrl ? `<img src="${emailSafeImageUrl}" alt="${trip.name}" class="trip-card-image" />` : ''}
+                    <div class="trip-card-bg">
+                      <img src="${emailSafeImageUrl}" alt="${trip.name}" class="trip-card-image" />
                       <div class="ongoing-badge">✈️ Upcoming</div>
                       <h3 class="trip-card-title">${trip.name}</h3>
                       <div class="trip-card-info">
@@ -5080,6 +5081,7 @@ The Tripzi Team
                       </div>
                     </div>
                   </div>
+                  ` : ''}
                   
                   <div class="rachel-intro">
                     <p style="margin: 0 0 10px 0; font-size: 15px;">
