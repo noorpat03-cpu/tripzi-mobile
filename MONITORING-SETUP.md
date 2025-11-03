@@ -112,7 +112,7 @@ Tripzi now has built-in health check endpoints that monitor all critical service
 - **Alert Contacts**: Your email
 
 #### Step 4: Add AI Service Monitor
-**Monitor #3: Rachel AI (Travel Guru)**
+**Monitor #3: Rachel AI (Travel Companion)**
 - **Monitor Type**: HTTP(s)
 - **Friendly Name**: Tripzi - Rachel AI
 - **URL**: `https://yourdomain.com/api/health`

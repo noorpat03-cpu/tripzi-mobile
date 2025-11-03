@@ -32,7 +32,7 @@ Testing Notes:
 - **Email Service**: Resend
 - **Technical Implementations**:
     - **AI Travel Agent**: Claude-powered, multilingual conversational planning.
-    - **AI Travel Guru/Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search, booking intelligence with affiliate deep-linking, international travel & visa expertise, smart text cleaning, chronological trip awareness, passport memory, natural citations, and natural conversational UX.
+    - **AI Travel Companion (Rachel)**: DeepSeek-powered, personalized AI with journey context, preference learning, proactive assistance, natural voice (Google Neural TTS). Features include real-time search, booking intelligence with affiliate deep-linking, international travel & visa expertise, smart text cleaning, chronological trip awareness, passport memory, natural citations, and natural conversational UX.
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: Intelligent AI-powered email parser using DeepSeek (with Claude backup) for extracting bookings from various sources, saving flight data in a consistent nested structure, preserving passenger data, and universal auto-assignment to trips using intelligent city/date matching.

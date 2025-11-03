@@ -1439,11 +1439,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // DeepSeek Travel Guru endpoints with Feature Gating
+  // DeepSeek AI Travel Companion (Rachel) endpoints with Feature Gating
   app.post("/api/travel-guru/chat", optionalFirebaseAuth, async (req, res) => {
     try {
       if (!process.env.OPENROUTER_API_KEY) {
-        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+        return res.status(503).json({ message: "Rachel AI companion requires OpenRouter API key configuration" });
       }
 
       // Log incoming user message for speech recognition debugging
@@ -1675,8 +1675,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
       res.json(response);
     } catch (error) {
-      console.error('Travel guru chat error:', error);
-      res.status(500).json({ message: "Failed to get response from travel guru" });
+      console.error('Rachel AI chat error:', error);
+      res.status(500).json({ message: "Failed to get response from Rachel" });
     }
   });
 
@@ -1686,7 +1686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await deepSeekTravelGuru.updateLocation(location);
       res.json({ message: "Location updated successfully" });
     } catch (error) {
-      console.error('Travel guru location update error:', error);
+      console.error('Rachel AI location update error:', error);
       res.status(500).json({ message: "Failed to update location" });
     }
   });
@@ -1694,14 +1694,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/travel-guru/restaurants", async (req, res) => {
     try {
       if (!process.env.OPENROUTER_API_KEY) {
-        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+        return res.status(503).json({ message: "Rachel AI companion requires OpenRouter API key configuration" });
       }
 
       const { location, preferences } = req.body;
       const response = await deepSeekTravelGuru.getRestaurantRecommendations(location, preferences);
       res.json(response);
     } catch (error) {
-      console.error('Travel guru restaurant recommendations error:', error);
+      console.error('Rachel AI restaurant recommendations error:', error);
       res.status(500).json({ message: "Failed to get restaurant recommendations" });
     }
   });
@@ -1709,14 +1709,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/travel-guru/translate", async (req, res) => {
     try {
       if (!process.env.OPENROUTER_API_KEY) {
-        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+        return res.status(503).json({ message: "Rachel AI companion requires OpenRouter API key configuration" });
       }
 
       const { phrase, targetLanguage, location } = req.body;
       const response = await deepSeekTravelGuru.translatePhrase(phrase, targetLanguage, location);
       res.json(response);
     } catch (error) {
-      console.error('Travel guru translation error:', error);
+      console.error('Rachel AI translation error:', error);
       res.status(500).json({ message: "Failed to translate phrase" });
     }
   });
@@ -1724,14 +1724,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/travel-guru/plan", async (req, res) => {
     try {
       if (!process.env.OPENROUTER_API_KEY) {
-        return res.status(503).json({ message: "Travel guru requires OpenRouter API key configuration" });
+        return res.status(503).json({ message: "Rachel AI companion requires OpenRouter API key configuration" });
       }
 
       const { location, timeframe, interests } = req.body;
       const response = await deepSeekTravelGuru.getPlanSuggestions(location, timeframe, interests);
       res.json(response);
     } catch (error) {
-      console.error('Travel guru plan suggestions error:', error);
+      console.error('Rachel AI plan suggestions error:', error);
       res.status(500).json({ message: "Failed to get plan suggestions" });
     }
   });
@@ -1739,10 +1739,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/travel-guru/reset", async (req, res) => {
     try {
       deepSeekTravelGuru.clearHistory();
-      res.json({ message: "Travel guru conversation reset successfully" });
+      res.json({ message: "Rachel conversation reset successfully" });
     } catch (error) {
-      console.error('Travel guru reset error:', error);
-      res.status(500).json({ message: "Failed to reset travel guru conversation" });
+      console.error('Rachel AI reset error:', error);
+      res.status(500).json({ message: "Failed to reset Rachel conversation" });
     }
   });
 
@@ -5051,7 +5051,7 @@ The Tripzi Team
                       <strong>✨ Meet Rachel – Your AI Travel Companion</strong>
                     </p>
                     <p style="margin: 0; font-size: 14px; line-height: 1.7;">
-                      I'm Rachel, Tripzi's AI travel guru! I'm here to help you plan, organize, and enjoy every moment of your journey. I can:
+                      I'm Rachel, your AI travel companion! I'm here to help you plan, organize, and enjoy every moment of your journey. I can:
                     </p>
                     <ul style="margin: 10px 0 0 0; padding-left: 20px; font-size: 14px;">
                       <li>Answer travel questions 24/7 in any language</li>

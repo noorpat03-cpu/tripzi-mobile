@@ -47,7 +47,7 @@ class DeepSeekTravelGuru {
     this.backupApiKey = process.env.OPENROUTER_DEEPSEEKBACKUP_KEY!;
     
     if (!this.apiKey && !this.backupApiKey) {
-      throw new Error('OPENROUTER_API_KEY or OPENROUTER_DEEPSEEKBACKUP_KEY is required for DeepSeek Travel Guru');
+      throw new Error('OPENROUTER_API_KEY or OPENROUTER_DEEPSEEKBACKUP_KEY is required for Rachel AI Companion');
     }
     
     // Use backup key if primary is not available
@@ -1299,7 +1299,7 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       };
 
     } catch (error) {
-      console.error('DeepSeek Travel Guru error:', error);
+      console.error('Rachel AI Companion error:', error);
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
       return {
         message: `I apologize ${userName}, but I'm experiencing technical difficulties. Please try again in a moment.`,

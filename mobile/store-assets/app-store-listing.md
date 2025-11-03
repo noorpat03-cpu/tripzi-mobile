@@ -28,7 +28,7 @@ Purvice transforms the way you explore and plan your travels with cutting-edge a
 - Personalized itinerary generation with AI assistance
 - Budget-friendly travel options and cost insights
 - Real-time currency conversion and expense tracking
-- Interactive voice conversations with your AI travel guru
+- Interactive voice conversations with your AI travel companion
 
 **Local Insights & Recommendations**
 - Authentic local experiences and cultural tips
