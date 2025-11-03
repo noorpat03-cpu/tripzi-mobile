@@ -68,12 +68,24 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
   // Add guest mutation
   const addGuestMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", `/api/journeys/${journeyId}/guests`, {
-        email: guestEmail,
-        permission: guestPermission
-      });
+      console.log('[JourneyAddGuest] Starting mutation for:', guestEmail);
+      try {
+        const result = await apiRequest("POST", `/api/journeys/${journeyId}/guests`, {
+          email: guestEmail,
+          permission: guestPermission
+        });
+        console.log('[JourneyAddGuest] Success:', result);
+        return result;
+      } catch (error) {
+        console.error('[JourneyAddGuest] Error caught in mutationFn:', error);
+        console.error('[JourneyAddGuest] Error type:', typeof error);
+        console.error('[JourneyAddGuest] Error constructor:', error?.constructor?.name);
+        console.error('[JourneyAddGuest] Error message:', error?.message);
+        throw error;
+      }
     },
     onSuccess: () => {
+      console.log('[JourneyAddGuest] onSuccess called');
       queryClient.invalidateQueries({ queryKey: [`/api/journeys/${journeyId}/guests`] });
       toast({
         title: "Guest invited",
@@ -84,7 +96,11 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
+      console.error('[JourneyAddGuest] onError called with:', error);
+      console.error('[JourneyAddGuest] onError type:', typeof error);
+      console.error('[JourneyAddGuest] onError message:', error?.message);
       const errorMessage = error?.message || "Failed to invite guest. Please try again.";
+      console.error('[JourneyAddGuest] Final errorMessage:', errorMessage);
       toast({
         title: "Error",
         description: errorMessage,
