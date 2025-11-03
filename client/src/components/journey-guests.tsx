@@ -83,10 +83,11 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
       setGuestPermission('view_only');
       setIsDialogOpen(false);
     },
-    onError: () => {
+    onError: (error: any) => {
+      const errorMessage = error?.message || "Failed to invite guest. Please try again.";
       toast({
         title: "Error",
-        description: "Failed to invite guest. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     },
