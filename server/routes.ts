@@ -7168,45 +7168,170 @@ The Tripzi Team
 
       const shareUrl = `${process.env.APP_DOMAIN || 'http://localhost:5000'}/share/journey/${share.shareCode}`;
 
-      // Send Rachel AI welcome email to each recipient using Resend
-      const { sendJourneyShareWelcome } = await import('./resend-email-service');
+      // Get trips for the journey to include in invitation email
+      const allJourneyTrips = await storage.getTripsByJourney(journeyId);
+      
+      // Filter to only selected trips if specified, otherwise use all
+      let journeyTrips = allJourneyTrips;
+      if (selectedSegmentIds && Array.isArray(selectedSegmentIds) && selectedSegmentIds.length > 0) {
+        journeyTrips = allJourneyTrips.filter(t => selectedSegmentIds.includes(t.id));
+      }
+      
+      // Sort trips chronologically (earliest first)
+      journeyTrips.sort((a, b) => {
+        if (!a.startDate || !b.startDate) return 0;
+        return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+      });
+      
+      // Filter to only trips with images
+      const tripsWithImages = journeyTrips.filter(t => t.imageUrl && !t.imageUrl.startsWith('data:'));
+      
+      // Get inviter details for the email
+      const inviter = await storage.getUser(userId);
+      const { sendTravelPlanEmail } = await import('./resend-email-service');
       
       const emailPromises = emails.map(async (recipientEmail) => {
-        // Extract recipient name from email (before @ symbol)
-        const recipientName = recipientEmail.split('@')[0].charAt(0).toUpperCase() + recipientEmail.split('@')[0].slice(1);
-        
         // Map shareType to permission (using correct enum values: view_only, can_edit, admin)
         const guestPermission = shareType === 'collaborative_edit' ? 'can_edit' : 'view_only';
-        const emailPermission = shareType === 'collaborative_edit' ? 'edit' : shareType === 'fork_copy' ? 'copy' : 'view';
+
+        // Extract first name from email (e.g., "john.doe@email.com" -> "John")
+        const extractFirstName = (email: string): string => {
+          const username = email.split('@')[0];
+          const namePart = username.split(/[._-]/)[0]; // Split on common separators
+          return namePart.charAt(0).toUpperCase() + namePart.slice(1);
+        };
+        
+        const guestFirstName = extractFirstName(recipientEmail);
+        
+        const permissionLabels: Record<string, string> = {
+          view_only: 'View Only',
+          can_edit: 'Can Edit',
+          admin: 'Admin'
+        };
 
         try {
-          // Create guest record for email invitation (matching single trip behavior)
-          await storage.addJourneyGuest({
+          // Create guest record for email invitation
+          const guest = await storage.addJourneyGuest({
             journeyId,
             email: recipientEmail,
             permission: guestPermission,
             invitedBy: userId,
           });
           
-          console.log(`[Rachel Email] Sending welcome to ${recipientEmail}...`);
-          const success = await sendJourneyShareWelcome(
+          // Personalized email with Rachel's introduction for journey collaboration
+          const emailHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <style>
+                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; margin: 0; padding: 0; }
+                .container { max-width: 600px; margin: 0 auto; background: white; }
+                .header { background: linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%); color: white; padding: 40px 30px; text-align: center; }
+                .rachel-intro { background: #FFF8E7; border-left: 4px solid #F59E0B; padding: 20px; margin: 25px 0; border-radius: 8px; }
+                .content { padding: 30px; background: white; }
+                .button { display: inline-block; background: #0EA5E9; color: white; padding: 14px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: 600; box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2); }
+                .journey-details { background: #F8FAFC; padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #E2E8F0; }
+                .permission-badge { display: inline-block; background: #10b981; color: white; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+                .footer { background: #1F2937; color: white; padding: 30px; text-align: center; }
+                .footer a { color: #60A5FA; text-decoration: none; }
+                h1 { margin: 0; font-size: 32px; font-weight: 700; }
+                h2 { margin-top: 0; color: #0EA5E9; font-size: 24px; }
+                .greeting { font-size: 18px; margin-bottom: 20px; }
+                .trip-card { position: relative; border-radius: 12px; overflow: hidden; margin: 12px 0; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
+                .trip-card-bg { background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 41, 59, 0.75) 100%); background-size: cover; background-position: center; padding: 25px 20px; position: relative; }
+                .trip-card-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+                .trip-card-title { color: white; font-size: 18px; font-weight: 700; margin: 0 0 10px 0; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+                .trip-card-dates { color: white; font-size: 14px; opacity: 0.95; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+                .cities-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 25px 0; }
+              </style>
+            </head>
+            <body>
+              <div class="container">
+                <div class="header">
+                  <h1>🌍 You're Invited!</h1>
+                  <p style="font-size: 16px; margin: 10px 0 0 0; opacity: 0.95;">Journey Collaboration Invitation</p>
+                </div>
+                <div class="content">
+                  <p class="greeting"><strong>Hi ${guestFirstName}! 👋</strong></p>
+                  
+                  <p style="font-size: 16px;">
+                    <strong>${inviter?.displayName || inviter?.email || userName}</strong> has invited you to collaborate on their upcoming journey: <strong>${journey.name}</strong>
+                  </p>
+                  
+                  ${tripsWithImages.length > 0 ? `
+                  <div class="cities-grid">
+                    ${tripsWithImages.map(trip => `
+                      <div class="trip-card">
+                        <div class="trip-card-bg">
+                          <img src="${trip.imageUrl}" alt="${trip.name}" class="trip-card-image" />
+                          <h3 class="trip-card-title">📍 ${trip.name}</h3>
+                          ${trip.startDate ? `<p class="trip-card-dates">📅 ${trip.startDate}${trip.endDate ? ` - ${trip.endDate}` : ''}</p>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  ` : ''}
+                  
+                  <div class="rachel-intro">
+                    <p style="margin: 0 0 10px 0; font-size: 15px;">
+                      <strong>✨ Meet Rachel – Your AI Travel Companion</strong>
+                    </p>
+                    <p style="margin: 0; font-size: 14px; line-height: 1.7;">
+                      I'm Rachel, your AI travel companion! I'm here to help you plan, organize, and enjoy every moment of your journey. I can:
+                    </p>
+                    <ul style="margin: 10px 0 0 0; padding-left: 20px; font-size: 14px;">
+                      <li>Answer travel questions 24/7 in any language</li>
+                      <li>Find flights, hotels, activities, and restaurants</li>
+                      <li>Provide real-time updates and personalized recommendations</li>
+                      <li>Help manage bookings, documents, and itineraries</li>
+                      <li>Share local insights and visa requirements</li>
+                    </ul>
+                    <p style="margin: 15px 0 0 0; font-size: 14px;">
+                      Think of me as your personal travel assistant who never sleeps! 😊
+                    </p>
+                  </div>
+                  
+                  <div style="background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 25px 0; border: 1px solid #E2E8F0;">
+                    <p style="margin: 0 0 12px 0;"><strong>🔑 Your Access Level:</strong> <span class="permission-badge">${permissionLabels[guestPermission]}</span></p>
+                    <p style="margin: 12px 0 0 0; font-size: 14px; color: #475569;"><strong>What you can do:</strong></p>
+                    <ul style="color: #64748B; line-height: 1.8; margin: 8px 0 0 0; padding-left: 20px; font-size: 14px;">
+                      ${guestPermission === 'admin' ? '<li>Manage guests and journey settings</li><li>Edit all journey details and activities</li><li>Full access to bookings and documents</li><li>Chat with Rachel for personalized assistance</li>' : ''}
+                      ${guestPermission === 'can_edit' ? '<li>Edit journey activities and bookings</li><li>Add and modify documents</li><li>View all journey information</li><li>Chat with Rachel for travel help</li>' : ''}
+                      ${guestPermission === 'view_only' ? '<li>View complete journey itinerary</li><li>Access shared documents and bookings</li><li>Follow along with journey updates</li><li>Chat with Rachel for destination insights</li>' : ''}
+                    </ul>
+                  </div>
+                  
+                  <div style="text-align: center; margin: 30px 0;">
+                    <a href="${shareUrl}" class="button">View Journey & Meet Rachel →</a>
+                  </div>
+                  
+                  <p style="font-size: 14px; color: #64748B; margin-top: 30px; padding-top: 20px; border-top: 1px solid #E2E8F0;">
+                    💡 <strong>Pro tip:</strong> Sign in with the same email address (${recipientEmail}) to access this journey and start chatting with me for personalized travel assistance!
+                  </p>
+                </div>
+                <div class="footer">
+                  <div style="font-size: 24px; margin-bottom: 10px;">✈️ Tripzi</div>
+                  <p style="margin: 10px 0; opacity: 0.9;">Your AI-Powered Travel Companion</p>
+                  <p style="font-size: 13px; opacity: 0.7; margin: 20px 0 0 0;">
+                    Invited by ${inviter?.displayName || inviter?.email || userName} via <a href="https://tripzi.app">tripzi.app</a>
+                  </p>
+                </div>
+              </div>
+            </body>
+            </html>
+          `;
+          
+          console.log(`[Journey Invite] Sending invitation to ${recipientEmail} with ${tripsWithImages.length} trip cards...`);
+          await sendTravelPlanEmail(
             recipientEmail,
-            recipientName,
-            journey.name,
-            userName,
-            share.shareCode,
-            emailPermission
+            emailHtml,
+            `You're invited to collaborate on "${journey.name}" 🌍`
           );
           
-          if (success) {
-            console.log(`✅ Rachel welcome email sent to ${recipientEmail} (guest record created)`);
-            return { email: recipientEmail, success: true };
-          } else {
-            console.error(`❌ Failed to send Rachel email to ${recipientEmail}`);
-            return { email: recipientEmail, success: false, error: 'Email send failed' };
-          }
+          console.log(`✅ Journey invitation email sent to ${recipientEmail}`);
+          return { email: recipientEmail, success: true };
         } catch (error: any) {
-          console.error(`❌ Error sending Rachel email to ${recipientEmail}:`, error.message);
+          console.error(`❌ Error sending journey invitation to ${recipientEmail}:`, error.message);
           return { email: recipientEmail, success: false, error: error.message };
         }
       });
