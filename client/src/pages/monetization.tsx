@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowLeft, MapPin, User } from 'lucide-react';
 import { Link } from 'wouter';
-import PurviceLogo from '@/components/purvice-logo';
+import TripziLogo from '@/components/tripzi-logo';
 import type { City } from '@shared/schema';
 
 export default function MonetizationPage() {
@@ -34,8 +34,8 @@ export default function MonetizationPage() {
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <PurviceLogo size="sm" />
-              <span className="text-xl font-bold text-red-600">Purvice</span>
+              <TripziLogo size="sm" />
+              <span className="text-xl font-bold text-red-600">Tripzi</span>
             </div>
             <div className="flex items-center space-x-2">
               <Link href="/" className="text-xs sm:text-sm px-2 py-1 rounded text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
@@ -165,7 +165,7 @@ export default function MonetizationPage() {
         <Card className="bg-blue-900/20 border-blue-700">
           <CardContent className="p-4">
             <p className="text-sm text-blue-200 text-center">
-              <strong>Transparency:</strong> Purvice earns commission from bookings made through these partners. 
+              <strong>Transparency:</strong> Tripzi earns commission from bookings made through these partners. 
               This helps us maintain a free service while connecting you with trusted travel providers 
               offering competitive rates and reliable service.
             </p>

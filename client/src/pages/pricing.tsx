@@ -18,7 +18,7 @@ import {
   Plane
 } from "lucide-react";
 import { Link } from "wouter";
-import PurviceLogo from "@/components/purvice-logo";
+import TripziLogo from "@/components/tripzi-logo";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -125,7 +125,7 @@ const faqs = [
     answer: "The limit resets daily at midnight UTC. Unused messages don't roll over. Pro users get unlimited messages."
   },
   {
-    question: "Can I use Purvice offline?",
+    question: "Can I use Tripzi offline?",
     answer: "The app works as a PWA with limited offline functionality. Real-time features require internet connection."
   }
 ];
@@ -212,7 +212,7 @@ export default function PricingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <PurviceLogo className="h-12 w-12 mr-4" />
+              <TripziLogo className="h-12 w-12 mr-4" />
               <h1 className="text-4xl lg:text-6xl font-bold text-white">
                 Choose Your Journey
               </h1>
@@ -349,7 +349,7 @@ export default function PricingPage() {
         {/* Feature Comparison */}
         <div className="mt-20">
           <h2 className="text-3xl font-bold text-white text-center mb-12">
-            Why Choose Purvice?
+            Why Choose Tripzi?
           </h2>
           
           <div className="grid md:grid-cols-3 gap-8">
@@ -402,7 +402,7 @@ export default function PricingPage() {
               Ready to Transform Your Travel Experience?
             </h2>
             <p className="text-xl text-slate-300 mb-6">
-              Join thousands of travelers who trust Purvice for their adventures.
+              Join thousands of travelers who trust Tripzi for their adventures.
             </p>
             <Link href="/">
               <Button className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-lg px-8 py-3">

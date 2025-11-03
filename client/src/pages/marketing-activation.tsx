@@ -85,7 +85,7 @@ export default function MarketingActivation() {
       
       toast({
         title: "Full Marketing Activation Complete",
-        description: "All systems are now actively marketing Purvice.com"
+        description: "All systems are now actively marketing Tripzi.app"
       });
     } catch (error) {
       toast({
@@ -128,7 +128,7 @@ export default function MarketingActivation() {
               </Link>
               <div>
                 <h1 className="text-2xl font-bold text-red-600">Marketing Activation Center</h1>
-                <p className="text-gray-400">Launch comprehensive marketing strategy for Purvice.com</p>
+                <p className="text-gray-400">Launch comprehensive marketing strategy for Tripzi.app</p>
               </div>
             </div>
             <Badge variant={marketingStatus?.overallStatus?.includes("ACTIVE") ? "default" : "secondary"}>

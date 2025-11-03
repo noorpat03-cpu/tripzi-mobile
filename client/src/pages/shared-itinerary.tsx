@@ -16,7 +16,7 @@ import {
   Home
 } from "lucide-react";
 import { Link } from "wouter";
-import PurviceLogo from "@/components/purvice-logo";
+import TripziLogo from "@/components/tripzi-logo";
 import type { TravelBooking } from "@shared/schema";
 
 // Get URL parameters
@@ -184,7 +184,7 @@ export default function SharedItineraryPage() {
           <Link href="/">
             <Button className="w-full bg-red-600 hover:bg-red-700">
               <Home className="h-4 w-4 mr-2" />
-              Go to Purvice Home
+              Go to Tripzi Home
             </Button>
           </Link>
         </Card>
@@ -218,7 +218,7 @@ export default function SharedItineraryPage() {
           <Link href="/">
             <Button className="w-full bg-red-600 hover:bg-red-700">
               <Home className="h-4 w-4 mr-2" />
-              Go to Purvice Home
+              Go to Tripzi Home
             </Button>
           </Link>
         </Card>
@@ -233,11 +233,11 @@ export default function SharedItineraryPage() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <PurviceLogo className="h-8 w-8" />
+              <TripziLogo className="h-8 w-8" />
               <div>
                 <h1 className="text-xl font-bold text-slate-900 dark:text-white">Shared Travel Itinerary</h1>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Powered by Purvice - The World's Most Advanced AI Travel Platform
+                  Powered by Tripzi - The World's Most Advanced AI Travel Platform
                 </p>
               </div>
             </div>
@@ -245,7 +245,7 @@ export default function SharedItineraryPage() {
             <Link href="/">
               <Button variant="outline" size="sm">
                 <Home className="h-4 w-4 mr-2" />
-                Purvice Home
+                Tripzi Home
               </Button>
             </Link>
           </div>
@@ -277,7 +277,7 @@ export default function SharedItineraryPage() {
         <div className="mt-12 text-center">
           <Card className="p-6 bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-950 dark:to-orange-950 border-red-200 dark:border-red-800">
             <div className="flex items-center justify-center gap-3 mb-3">
-              <PurviceLogo className="h-6 w-6" />
+              <TripziLogo className="h-6 w-6" />
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">Create Your Own Travel Plans</h3>
             </div>
             <p className="text-slate-600 dark:text-slate-400 mb-4">
@@ -285,7 +285,7 @@ export default function SharedItineraryPage() {
             </p>
             <Link href="/auth">
               <Button className="bg-red-600 hover:bg-red-700">
-                Get Started with Purvice
+                Get Started with Tripzi
               </Button>
             </Link>
           </Card>
