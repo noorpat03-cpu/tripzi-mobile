@@ -1,0 +1,121 @@
+Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"

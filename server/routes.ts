@@ -4963,9 +4963,11 @@ The Tripzi Team
       const { insertTripGuestSchema } = await import("../shared/schema");
       const validation = insertTripGuestSchema.safeParse({
         tripId,
+        userId: null, // Not registered yet
         email: req.body.email,
         permission: permissionValidation.data,
         invitedBy: userId,
+        acceptedAt: null, // Not accepted yet
       });
 
       if (!validation.success) {
