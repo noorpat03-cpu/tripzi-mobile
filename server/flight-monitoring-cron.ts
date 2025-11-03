@@ -6,6 +6,7 @@ import { flightAlerts, users } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 import { sendFlightAlertEmail } from './resend-flight-alerts';
 import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
+import { send48HourExecutiveSummary } from './rachel-48h-executive-summary';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
@@ -45,6 +46,25 @@ class FlightMonitoringCron {
       for (const flight of flights) {
         try {
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - Date.now()) / (1000 * 60 * 60);
+          
+          // Send Rachel's 48-hour executive summary email
+          if (hoursUntilDeparture > 47.5 && hoursUntilDeparture < 48.5) {
+            const summaryKey = 'rachel_executive_summary_48h';
+            if (!(flight.alertsSent || []).includes(summaryKey)) {
+              const summarySent = await send48HourExecutiveSummary(flight.id);
+              
+              if (summarySent) {
+                await db.update(require('../shared/schema').flightTracking)
+                  .set({
+                    alertsSent: [...(flight.alertsSent || []), summaryKey],
+                    lastAlertSentAt: new Date()
+                  })
+                  .where(eq(require('../shared/schema').flightTracking.id, flight.id));
+                
+                console.log(`✅ Rachel's 48-hour executive summary sent for ${flight.airline}${flight.flightNumber}`);
+              }
+            }
+          }
           
           // Send Rachel's comprehensive pre-flight briefing at 24 hours before departure
           if (hoursUntilDeparture > 23.5 && hoursUntilDeparture < 24.5) {

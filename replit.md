@@ -59,6 +59,7 @@ Testing Notes:
     - **Car Rental Search**: RentalCars.com affiliate integration.
     - **Journey Sharing System**: Three sharing modes (Collaborative Edit, Fork Copy, View Only) with selective sharing, email invitations, multi-recipient support, and optional expiration dates.
     - **Universal Airport Timezone System**: Commercial-grade timezone-aware flight duration calculations for any airport worldwide using a 3-tier lookup strategy, UTC-based math, and intelligent null-safe design.
+    - **Multi-Channel Notification System**: Comprehensive pre-travel communication strategy with Rachel AI-powered briefings at 48-hour and 24-hour marks. Email notifications via Resend integration, web push notifications (browser-based with VAPID), and real-time flight alerts. SMS notifications via Twilio are DEFERRED until Phase 4 (App Store launch) for cost optimization - will be implemented as premium feature before standalone app release.
 
 ### Database Schema
 - **Core Data**: Cities, Destinations, Restaurants.
@@ -69,7 +70,9 @@ Testing Notes:
 
 - **Database**: PostgreSQL (Neon serverless)
 - **AI Providers**: Anthropic Claude API, DeepSeek AI (via OpenRouter API)
-- **Email Service**: Resend
+- **Email Service**: Resend (transactional emails, pre-flight briefings)
+- **Push Notifications**: Web Push API with VAPID (browser notifications)
+- **SMS Service**: Twilio (DEFERRED until Phase 4 - planned for critical flight alerts within 120-min window)
 - **Authentication**: Firebase Auth, Google Cloud Console
 - **Maps/Places**: OpenStreetMap Nominatim
 - **Weather**: OpenMeteo API
