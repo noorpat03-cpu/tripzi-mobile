@@ -4949,6 +4949,17 @@ The Tripzi Team
       const userId = req.user!.uid;
       const { z } = await import("zod");
       
+      // Verify trip ownership
+      const trip = await storage.getTripById(tripId);
+      if (!trip) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      
+      if (trip.userId !== userId) {
+        console.error(`[Trip Guest] User ${userId} attempted to add guest to trip ${tripId} owned by ${trip.userId}`);
+        return res.status(403).json({ message: "You don't have permission to add guests to this trip" });
+      }
+      
       // Validate permission value first
       const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
       const permissionValidation = permissionSchema.safeParse(req.body.permission || 'view_only');
@@ -4979,8 +4990,7 @@ The Tripzi Team
 
       const guest = await storage.addTripGuest(validation.data);
       
-      // Get trip details for the email
-      const trip = await storage.getTripById(tripId);
+      // Get inviter details for the email
       const inviter = await storage.getUserById(userId);
       
       if (trip && inviter) {
