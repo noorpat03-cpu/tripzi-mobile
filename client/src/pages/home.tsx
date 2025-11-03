@@ -11,7 +11,7 @@ import TopDestinations from "@/components/top-destinations";
 import RestaurantRecommendations from "@/components/restaurant-recommendations";
 
 import FloatingActionButton from "@/components/floating-action-button";
-import TripziLogo from "@/components/tripzi-logo";
+import { TripziLogo } from "@/components/tripzi-logo";
 import HeaderWeather from "@/components/header-weather";
 import CurrencyConverter from "@/components/currency-converter";
 import LiveTranslation from "@/components/live-translation";

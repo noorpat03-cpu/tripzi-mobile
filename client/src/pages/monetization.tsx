@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowLeft, MapPin, User } from 'lucide-react';
 import { Link } from 'wouter';
-import TripziLogo from '@/components/tripzi-logo';
+import { TripziLogo } from '@/components/tripzi-logo';
 import type { City } from '@shared/schema';
 
 export default function MonetizationPage() {

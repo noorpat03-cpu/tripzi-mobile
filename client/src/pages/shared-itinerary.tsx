@@ -16,7 +16,7 @@ import {
   Home
 } from "lucide-react";
 import { Link } from "wouter";
-import TripziLogo from "@/components/tripzi-logo";
+import { TripziLogo } from "@/components/tripzi-logo";
 import type { TravelBooking } from "@shared/schema";
 
 // Get URL parameters
