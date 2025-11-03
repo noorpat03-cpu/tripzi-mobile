@@ -325,7 +325,7 @@ export async function sendJourneyShareWelcome(
         </div>
 
         <p style="text-align: center;">
-          <a href="https://tripzi.app/shared-journey/${shareCode}" class="cta-button">View Your Trip →</a>
+          <a href="https://tripzi.app/share/journey/${shareCode}" class="cta-button">View Your Trip →</a>
         </p>
 
         <h3>Getting Started with Tripzi</h3>

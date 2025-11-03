@@ -7011,10 +7011,19 @@ The Tripzi Team
         // Extract recipient name from email (before @ symbol)
         const recipientName = recipientEmail.split('@')[0].charAt(0).toUpperCase() + recipientEmail.split('@')[0].slice(1);
         
-        // Map shareType to permission
-        const permission = shareType === 'collaborative_edit' ? 'edit' : shareType === 'fork_copy' ? 'copy' : 'view';
+        // Map shareType to permission (using correct enum values: view_only, can_edit, admin)
+        const guestPermission = shareType === 'collaborative_edit' ? 'can_edit' : 'view_only';
+        const emailPermission = shareType === 'collaborative_edit' ? 'edit' : shareType === 'fork_copy' ? 'copy' : 'view';
 
         try {
+          // Create guest record for email invitation (matching single trip behavior)
+          await storage.addJourneyGuest({
+            journeyId,
+            email: recipientEmail,
+            permission: guestPermission,
+            invitedBy: userId,
+          });
+          
           console.log(`[Rachel Email] Sending welcome to ${recipientEmail}...`);
           const success = await sendJourneyShareWelcome(
             recipientEmail,
@@ -7022,11 +7031,11 @@ The Tripzi Team
             journey.name,
             userName,
             share.shareCode,
-            permission
+            emailPermission
           );
           
           if (success) {
-            console.log(`✅ Rachel welcome email sent to ${recipientEmail}`);
+            console.log(`✅ Rachel welcome email sent to ${recipientEmail} (guest record created)`);
             return { email: recipientEmail, success: true };
           } else {
             console.error(`❌ Failed to send Rachel email to ${recipientEmail}`);

@@ -35,6 +35,7 @@ import { EnhancedCarCard } from "./enhanced-car-card";
 import { EnhancedActivityCard } from "./enhanced-activity-card";
 import CityEnvironmentalBar from "./city-environmental-bar";
 import { JourneyShareDialog } from "./journey-share-dialog";
+import { JourneyGuests } from "./journey-guests";
 
 // Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
 const parseTimeString = (timeStr: string | null | undefined, bookingType?: string, isEndTime: boolean = false): { hours: number; minutes: number } => {
@@ -801,6 +802,13 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               ))}
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {/* Journey Guests Section */}
+      {isExpanded && (
+        <div className="ml-4 sm:ml-6 max-w-full mt-4">
+          <JourneyGuests journeyId={journey.id} />
         </div>
       )}
 
