@@ -439,12 +439,12 @@ export default function TripziHome() {
                 </thead>
                 <tbody>
                   <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Real-Time Flight Monitoring (15s)</td>
+                    <td className="py-4 px-6 text-gray-700">15-Second Flight Polling</td>
                     <td className="text-center py-4 px-6">
                       <Check className="w-6 h-6 text-green-600 mx-auto" />
                     </td>
                     <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                      <span className="text-xs text-gray-400">Standard</span>
                     </td>
                     <td className="text-center py-4 px-6">
                       <X className="w-6 h-6 text-gray-300 mx-auto" />
@@ -499,12 +499,27 @@ export default function TripziHome() {
                     </td>
                   </tr>
                   <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Journey Collaboration</td>
+                    <td className="py-4 px-6 text-gray-700">Real-Time Flight Booking</td>
                     <td className="text-center py-4 px-6">
                       <Check className="w-6 h-6 text-green-600 mx-auto" />
                     </td>
                     <td className="text-center py-4 px-6">
                       <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Advanced Trip Sharing (3 modes)</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <span className="text-xs text-gray-400">Basic</span>
                     </td>
                     <td className="text-center py-4 px-6">
                       <X className="w-6 h-6 text-gray-300 mx-auto" />
@@ -526,6 +541,36 @@ export default function TripziHome() {
                     </td>
                     <td className="text-center py-4 px-6">
                       <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Hotels & Activities Booking</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <span className="text-xs text-gray-400">Hotels only</span>
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Price</td>
+                    <td className="text-center py-4 px-6">
+                      <span className="font-semibold text-green-600">Free</span>
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <span className="text-xs text-gray-600">$49/year</span>
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <span className="font-semibold text-green-600">Free</span>
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <span className="font-semibold text-green-600">Free</span>
                     </td>
                   </tr>
                 </tbody>
