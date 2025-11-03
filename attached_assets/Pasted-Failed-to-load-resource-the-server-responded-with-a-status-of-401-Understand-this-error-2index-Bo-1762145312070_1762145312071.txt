@@ -1,0 +1,404 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+2index-Bokhzlgg.js:2587 === SETTING UP AUTH LISTENER ===
+index-Bokhzlgg.js:1939 === CHECKING REDIRECT RESULT ===
+index-Bokhzlgg.js:1939 Current URL: https://tripzi.app/trips/252
+index-Bokhzlgg.js:1939 Auth state before getRedirectResult: null
+index-Bokhzlgg.js:2587 === SETTING UP AUTH LISTENER ===
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:1939 Redirect result: null
+index-Bokhzlgg.js:1939 No redirect result found
+index-Bokhzlgg.js:1939 Current auth user after check: il
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2587 Cleaning up auth listener
+2index-Bokhzlgg.js:2587 === SETTING UP AUTH LISTENER ===
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+2index-Bokhzlgg.js:2587 Cleaning up auth listener
+3index-Bokhzlgg.js:2587 === SETTING UP AUTH LISTENER ===
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+3index-Bokhzlgg.js:2587 Cleaning up auth listener
+2index-Bokhzlgg.js:2587 === SETTING UP AUTH LISTENER ===
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+2index-Bokhzlgg.js:2587 Cleaning up auth listener
+index-Bokhzlgg.js:2587 === SETTING UP AUTH LISTENER ===
+index-Bokhzlgg.js:2587 🔥 Auth state changed: User logged in
+index-Bokhzlgg.js:2587 User details: Object
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+252:1 Mixed Content: The page at 'https://tripzi.app/trips/252' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/WN@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+252:1 Mixed Content: The page at 'https://tripzi.app/trips/252' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/B6@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+/api/trips/252/guests:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+/api/trips/252/guests:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+/api/trips/252/guests:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: Array(1)
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Houston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Houston']
+index-Bokhzlgg.js:2890   Checking part 0: "Houston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Houston"
+index-Bokhzlgg.js:2890 🔍 Extracting city from: "Boston"
+index-Bokhzlgg.js:2890 📋 Parts: ['Boston']
+index-Bokhzlgg.js:2890   Checking part 0: "Boston"
+index-Bokhzlgg.js:2890     ✅ Found city: "Boston"
