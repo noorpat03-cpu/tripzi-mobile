@@ -561,7 +561,10 @@ export default function TripziHome() {
                   <tr className="border-b border-gray-100 hover:bg-blue-50/30">
                     <td className="py-4 px-6 text-gray-700">Price</td>
                     <td className="text-center py-4 px-6">
-                      <span className="font-semibold text-green-600">Free</span>
+                      <div className="flex flex-col items-center">
+                        <span className="font-semibold text-green-600">Free</span>
+                        <span className="text-xs text-gray-500">$9.99-19.99/mo premium</span>
+                      </div>
                     </td>
                     <td className="text-center py-4 px-6">
                       <span className="text-xs text-gray-600">$49/year</span>
