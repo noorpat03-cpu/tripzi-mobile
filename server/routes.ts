@@ -7273,22 +7273,26 @@ The Tripzi Team
                   ` : ''}
                   
                   <div class="rachel-intro">
-                    <p style="margin: 0 0 10px 0; font-size: 15px;">
-                      <strong>✨ Meet Rachel – Your AI Travel Companion</strong>
+                    <p style="margin: 0 0 12px 0; font-size: 16px;">
+                      <strong>👩‍✈️ Meet Rachel – Your AI Travel Companion</strong>
                     </p>
-                    <p style="margin: 0; font-size: 14px; line-height: 1.7;">
-                      I'm Rachel, your AI travel companion! I'm here to help you plan, organize, and enjoy every moment of your journey. I can:
+                    <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.7;">
+                      Hi! I'm Rachel, your personal AI travel companion at Tripzi. I'm here to make your travel experience incredible! Here's what I can help with:
                     </p>
-                    <ul style="margin: 10px 0 0 0; padding-left: 20px; font-size: 14px;">
-                      <li>Answer travel questions 24/7 in any language</li>
-                      <li>Find flights, hotels, activities, and restaurants</li>
-                      <li>Provide real-time updates and personalized recommendations</li>
-                      <li>Help manage bookings, documents, and itineraries</li>
-                      <li>Share local insights and visa requirements</li>
-                    </ul>
-                    <p style="margin: 15px 0 0 0; font-size: 14px;">
-                      Think of me as your personal travel assistant who never sleeps! 😊
-                    </p>
+                    
+                    <div style="margin: 15px 0;">
+                      <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Real-Time Flight Updates</strong> - I'll monitor all your flights and alert you about delays, gate changes, and status updates</p>
+                      
+                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Pre-Flight Briefings</strong> - Get personalized briefings 24 hours before each flight with terminal info, weather, and local tips</p>
+                      
+                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Destination Assistance</strong> - Upon arrival, I'll welcome you and suggest transportation options (Uber, taxi, public transit)</p>
+                      
+                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Local Expertise</strong> - Ask me about restaurants, activities, weather, currency, or anything about your destinations</p>
+                      
+                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Booking Help</strong> - I can help you find hotels, activities, car rentals, and more</p>
+                      
+                      <p style="margin: 15px 0 0 0; font-size: 14px;"><strong>24/7 Support</strong> - I'm always available to answer questions and help during your travels</p>
+                    </div>
                   </div>
                   
                   <div style="background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 25px 0; border: 1px solid #E2E8F0;">
@@ -7302,19 +7306,29 @@ The Tripzi Team
                   </div>
                   
                   <div style="text-align: center; margin: 30px 0;">
-                    <a href="${shareUrl}" class="button">View Journey & Meet Rachel →</a>
+                    <a href="${shareUrl}" class="button">View Your Trip →</a>
                   </div>
                   
-                  <p style="font-size: 14px; color: #64748B; margin-top: 30px; padding-top: 20px; border-top: 1px solid #E2E8F0;">
-                    💡 <strong>Pro tip:</strong> Sign in with the same email address (${recipientEmail}) to access this journey and start chatting with me for personalized travel assistance!
+                  <h3 style="color: #0EA5E9; font-size: 18px; margin-top: 30px; margin-bottom: 15px;">Getting Started with Tripzi</h3>
+                  <ol style="line-height: 1.8; margin: 0 0 25px 0; padding-left: 20px; font-size: 14px;">
+                    <li><strong>Click the button above</strong> to access your shared trip</li>
+                    <li><strong>Sign in or create a free account</strong> to get the full experience</li>
+                    <li><strong>Chat with me anytime</strong> by clicking the "AI Companion" button</li>
+                    <li><strong>Add your flights</strong> and I'll automatically start monitoring them</li>
+                  </ol>
+                  
+                  <p style="font-size: 14px; line-height: 1.7; margin-bottom: 20px;">
+                    I'm excited to be your companion on this journey! Feel free to ask me anything - from visa requirements to restaurant recommendations. I'm here to help! 🌍✨
+                  </p>
+                  
+                  <p style="font-size: 14px; font-style: italic;">
+                    Safe travels,<br>
+                    Rachel 👩‍✈️
                   </p>
                 </div>
                 <div class="footer">
-                  <div style="font-size: 24px; margin-bottom: 10px;">✈️ Tripzi</div>
-                  <p style="margin: 10px 0; opacity: 0.9;">Your AI-Powered Travel Companion</p>
-                  <p style="font-size: 13px; opacity: 0.7; margin: 20px 0 0 0;">
-                    Invited by ${inviter?.displayName || inviter?.email || userName} via <a href="https://tripzi.app">tripzi.app</a>
-                  </p>
+                  <p style="margin: 0 0 10px 0; font-weight: 600; font-size: 16px;"><strong>Tripzi</strong> - Your AI-Powered Travel Platform</p>
+                  <p style="margin: 0; font-size: 14px; opacity: 0.9;">Questions? Just reply to this email or chat with Rachel in the app!</p>
                 </div>
               </div>
             </body>
