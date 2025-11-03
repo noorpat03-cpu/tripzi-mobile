@@ -64,10 +64,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
-      return await apiRequest(`/api/travel-bookings/${bookingId}`, {
-        method: 'PUT',
-        body: JSON.stringify({ confirmationNumber }),
-      });
+      return await apiRequest('PUT', `/api/travel-bookings/${bookingId}`, { confirmationNumber });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
@@ -75,6 +72,17 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       setIsEditing(false);
+      toast({
+        title: "Success",
+        description: "Confirmation number updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update failed",
+        description: error.message || "Failed to update confirmation number. Please try again.",
+        variant: "destructive",
+      });
     },
   });
   

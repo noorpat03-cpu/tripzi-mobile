@@ -463,15 +463,53 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
 
 function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterType?: 'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity' }) {
   const [isExpanded, setIsExpanded] = useState(true);
-  const [useFahrenheit, setUseFahrenheit] = useState(false);
+  const [useFahrenheit, setUseFahrenheit] = useState(() => {
+    const saved = localStorage.getItem('preferredTempUnit');
+    return saved === 'F';
+  });
   
   // Fetch city data to get city ID
   const { data: cities, isLoading: citiesLoading, isError: citiesError } = useQuery<any[]>({
     queryKey: ['/api/cities'],
   });
   
-  // Find matching city by name
-  const city = cities?.find(c => c.name === group.cityName);
+  // Find matching city by name (try exact match, then partial match, then airport code)
+  const city = cities?.find(c => {
+    const groupCityLower = group.cityName.toLowerCase().trim();
+    const cityNameLower = c.name.toLowerCase();
+    
+    // Exact match
+    if (cityNameLower === groupCityLower) return true;
+    
+    // Partial match (city name contains search term or vice versa)
+    if (cityNameLower.includes(groupCityLower) || groupCityLower.includes(cityNameLower)) return true;
+    
+    // Airport code to city mapping (common cases)
+    const airportToCity: {[key: string]: string} = {
+      'iah': 'houston',
+      'sfo': 'san francisco',
+      'jfk': 'new york',
+      'lax': 'los angeles',
+      'ord': 'chicago',
+      'dfw': 'dallas',
+      'den': 'denver',
+      'atl': 'atlanta',
+      'mia': 'miami',
+      'sea': 'seattle',
+      'bos': 'boston',
+      'lhr': 'london',
+      'cdg': 'paris',
+      'fra': 'frankfurt',
+      'nrt': 'tokyo',
+      'dxb': 'dubai',
+      'cai': 'cairo',
+    };
+    
+    const mappedCity = airportToCity[groupCityLower];
+    if (mappedCity && cityNameLower.includes(mappedCity)) return true;
+    
+    return false;
+  });
   
   // Fetch weather data if we have a city ID
   const { data: weatherData, isLoading: weatherLoading, isError: weatherError } = useQuery<{
@@ -580,7 +618,11 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
                     <>
                       <span className="text-gray-400">•</span>
                       <button
-                        onClick={() => setUseFahrenheit(!useFahrenheit)}
+                        onClick={() => {
+                          const newValue = !useFahrenheit;
+                          setUseFahrenheit(newValue);
+                          localStorage.setItem('preferredTempUnit', newValue ? 'F' : 'C');
+                        }}
                         className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-medium cursor-pointer"
                         data-testid="button-toggle-temperature"
                       >

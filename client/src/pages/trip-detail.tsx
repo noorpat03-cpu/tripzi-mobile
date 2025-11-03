@@ -136,7 +136,10 @@ export default function TripDetail() {
   const [selectedImage, setSelectedImage] = useState<POIImage | null>(null);
   const [customImageForEdit, setCustomImageForEdit] = useState<string | null>(null);
   const [customEditAttribution, setCustomEditAttribution] = useState<string>('');
-  const [isCelsius, setIsCelsius] = useState(true);
+  const [isCelsius, setIsCelsius] = useState(() => {
+    const saved = localStorage.getItem('preferredTempUnit');
+    return saved !== 'F'; // Default to Celsius, only false if user prefers F
+  });
   
   // Flight-specific fields
   const [airline, setAirline] = useState("");
@@ -960,7 +963,11 @@ export default function TripDetail() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setIsCelsius(!isCelsius)}
+                        onClick={() => {
+                          const newValue = !isCelsius;
+                          setIsCelsius(newValue);
+                          localStorage.setItem('preferredTempUnit', newValue ? 'C' : 'F');
+                        }}
                       >
                         {isCelsius ? '°C Celsius' : '°F Fahrenheit'}
                       </Button>
@@ -1167,7 +1174,11 @@ export default function TripDetail() {
               {cityInfo.temperature !== null && (
                 <div className="flex items-center gap-1">
                   <button 
-                    onClick={() => setIsCelsius(!isCelsius)}
+                    onClick={() => {
+                      const newValue = !isCelsius;
+                      setIsCelsius(newValue);
+                      localStorage.setItem('preferredTempUnit', newValue ? 'C' : 'F');
+                    }}
                     className="hover:underline cursor-pointer"
                     data-testid="button-temp-toggle"
                   >

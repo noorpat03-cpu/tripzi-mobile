@@ -40,7 +40,8 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
     departureCity: '',
     arrivalCity: '',
     date: '',
-    airline: ''
+    airline: '',
+    flightNumber: ''
   });
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<FlightResult[]>([]);
@@ -166,12 +167,26 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
   };
 
   const handleSelectFlight = (flight: FlightResult) => {
+    // Extract date from ISO timestamp without timezone conversion
+    // Parse the timestamp and extract YYYY-MM-DD directly to preserve the original date
+    let formattedDate = searchParams.date; // Fallback to search date
+    
+    if (flight.departureTime) {
+      // Extract date portion from ISO string (e.g., "2024-11-06T14:30:00Z" -> "2024-11-06")
+      // This preserves the date as-is without timezone conversion
+      const isoString = flight.departureTime;
+      const datePart = isoString.split('T')[0];
+      if (datePart && /^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+        formattedDate = datePart;
+      }
+    }
+    
     // Format flight data for booking
     const flightData = {
       type: 'flight',
       title: `${flight.departureAirport.iata} to ${flight.arrivalAirport.iata}`,
       confirmationNumber: flight.flightNumber,
-      startDate: searchParams.date,
+      startDate: formattedDate,
       startTime: formatTime(flight.departureTime),
       location: `${flight.departureAirport.iata} → ${flight.arrivalAirport.iata}`,
       details: {
@@ -330,12 +345,27 @@ export function FlightSearchDialog({ onFlightSelect, isLoading = false }: Flight
             <Label htmlFor="airline">Airline (Optional)</Label>
             <Input
               id="airline"
-              placeholder="e.g., EgyptAir, Emirates"
+              placeholder="e.g., United"
               value={searchParams.airline}
               onChange={(e) => setSearchParams({ ...searchParams, airline: e.target.value })}
               data-testid="input-airline-filter"
             />
           </div>
+        </div>
+
+        <div>
+          <Label htmlFor="flightNumber">Flight Number (Optional - for faster search)</Label>
+          <Input
+            id="flightNumber"
+            placeholder="e.g., UA2855"
+            value={searchParams.flightNumber}
+            onChange={(e) => setSearchParams({ ...searchParams, flightNumber: e.target.value.toUpperCase() })}
+            data-testid="input-flight-number"
+            className="font-mono"
+          />
+          <p className="text-xs text-gray-500 mt-1">
+            Providing a flight number will search for that specific flight, making results much faster
+          </p>
         </div>
 
         <Button 
