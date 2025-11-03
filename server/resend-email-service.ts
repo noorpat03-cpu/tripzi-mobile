@@ -2,7 +2,7 @@ import { Resend } from 'resend';
 
 // Rachel's email address - gives AI travel companion a personality
 const RACHEL_EMAIL = 'rachel@tripzi.app';
-const RACHEL_NAME = 'Rachel';
+const RACHEL_NAME = 'Rachel from Tripzi';
 
 let connectionSettings: any;
 
