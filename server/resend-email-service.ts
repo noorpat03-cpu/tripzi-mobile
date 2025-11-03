@@ -1,5 +1,9 @@
 import { Resend } from 'resend';
 
+// Rachel's email address - gives AI travel companion a personality
+const RACHEL_EMAIL = 'rachel@tripzi.app';
+const RACHEL_NAME = 'Rachel';
+
 let connectionSettings: any;
 
 async function getCredentials() {
@@ -36,14 +40,11 @@ async function getCredentials() {
 // WARNING: Never cache this client.
 // Access tokens expire, so a new client must be created each time.
 async function getUncachableResendClient() {
-  const { apiKey, fromEmail } = await getCredentials();
-  if (!fromEmail) {
-    throw new Error('Resend from_email not configured. Please set up the Resend integration properly.');
-  }
+  const { apiKey } = await getCredentials();
   
   return {
     client: new Resend(apiKey),
-    fromEmail
+    fromEmail: RACHEL_EMAIL // Always use Rachel's email for consistency
   };
 }
 
@@ -87,11 +88,12 @@ export async function sendTravelPlanEmail(
 
   try {
     const { data, error } = await client.emails.send({
-      from: fromEmail,
+      from: `${RACHEL_NAME} <${fromEmail}>`,
       to: recipientEmail,
       subject: subject,
       html: emailContent,
       text: content, // Plain text fallback
+      replyTo: fromEmail
     });
 
     if (error) {
@@ -208,10 +210,11 @@ export async function sendImportConfirmation(
 
   try {
     const { data, error } = await client.emails.send({
-      from: fromEmail,
+      from: `${RACHEL_NAME} <${fromEmail}>`,
       to: toEmail,
       subject: '✅ TripIt Import Complete - Tripzi',
-      html
+      html,
+      replyTo: fromEmail
     });
 
     if (error) {
@@ -238,7 +241,7 @@ export async function forwardBookingEmail(
 
   try {
     const { data, error } = await client.emails.send({
-      from: fromEmail,
+      from: `${RACHEL_NAME} <${fromEmail}>`,
       to: 'notifications@tripzi.app', // Internal processing email
       subject: `[Trip ${tripId}] ${subject}`,
       html: `
@@ -251,6 +254,7 @@ export async function forwardBookingEmail(
         </div>
       `,
       text: emailContent,
+      replyTo: fromEmail
     });
 
     if (error) {
@@ -350,7 +354,7 @@ export async function sendJourneyShareWelcome(
 
   try {
     const { data, error } = await client.emails.send({
-      from: `Rachel from Tripzi <${fromEmail}>`,
+      from: `${RACHEL_NAME} <${fromEmail}>`,
       to: recipientEmail,
       subject: `✈️ ${sharedByName} invited you to ${journeyName} - Meet Rachel!`,
       html,
@@ -445,7 +449,7 @@ export async function sendArrivalWelcome(
 
   try {
     const { data, error } = await client.emails.send({
-      from: `Rachel from Tripzi <${fromEmail}>`,
+      from: `${RACHEL_NAME} <${fromEmail}>`,
       to: recipientEmail,
       subject: `🎉 Welcome to ${cityName}! - Transportation & Tips`,
       html,
