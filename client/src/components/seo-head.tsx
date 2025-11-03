@@ -20,47 +20,47 @@ interface PageSEOConfig {
 
 const pageSEOConfig: Record<string, PageSEOConfig> = {
   '/': {
-    title: 'Purvice - World\'s Most Advanced AI Travel Platform',
-    description: 'Revolutionary AI travel platform that creates perfect itineraries, discovers hidden destinations, and personalizes every journey. Advanced travel planning reimagined with cutting-edge artificial intelligence.',
-    keywords: 'AI travel planner, smart itinerary, travel companion, trip planning, destination discovery, travel booking, AI travel agent, personalized travel, travel recommendations',
+    title: 'Tripzi - AI Travel Platform with Real-Time Flight Monitoring',
+    description: 'Revolutionary AI travel platform with 15-second flight monitoring, gate change alerts, and email-to-itinerary magic. Never miss a boarding call again. Available on web, iOS, and Android.',
+    keywords: 'AI travel planner, flight monitoring, real-time alerts, smart itinerary, travel companion, trip planning, destination discovery, travel booking, AI travel agent, personalized travel',
     type: 'website'
   },
   '/ai-travel-agent': {
-    title: 'AI Travel Expert & Companion - Purvice',
-    description: 'Get instant travel advice from our advanced AI travel expert. Plan perfect trips, discover hidden gems, and receive real-time travel assistance powered by artificial intelligence.',
-    keywords: 'AI travel expert, travel planning assistant, AI companion, travel advice, trip planning, AI chatbot, travel recommendations, intelligent travel guide',
+    title: 'AI Travel Expert & Trip Planner - Tripzi',
+    description: 'Get instant travel advice from Rachel, your advanced AI travel companion. Plan perfect trips, discover hidden gems, and receive real-time travel assistance with journey context.',
+    keywords: 'AI travel expert, travel planning assistant, Rachel AI, AI companion, travel advice, trip planning, AI chatbot, travel recommendations, intelligent travel guide',
     type: 'article'
   },
   '/explore': {
-    title: 'Explore Destinations - Discover Cities Worldwide | Purvice',
+    title: 'Explore Destinations - Discover Cities Worldwide | Tripzi',
     description: 'Explore thousands of destinations worldwide with AI-powered insights. Discover hidden gems, popular attractions, local experiences, and plan your perfect trip to any city.',
     keywords: 'explore destinations, city discovery, travel destinations, world cities, travel insights, destination guide, city explorer, travel planning',
     type: 'website'
   },
   '/pricing': {
-    title: 'Pricing Plans - AI Travel Platform | Purvice',
-    description: 'Choose the perfect plan for your travel needs. From free exploration to premium AI-powered trip planning with advanced features and personalized recommendations.',
-    keywords: 'travel platform pricing, AI travel plans, premium travel features, travel subscription, trip planning costs',
+    title: 'Pricing Plans - AI Travel Platform | Tripzi',
+    description: 'Choose the perfect plan for your travel needs. From free flight monitoring to premium AI-powered trip planning with advanced features and real-time alerts.',
+    keywords: 'travel platform pricing, AI travel plans, flight monitoring, premium travel features, travel subscription, trip planning costs',
     type: 'website'
   },
   '/profile': {
-    title: 'User Profile - Manage Your Travel Preferences | Purvice',
+    title: 'User Profile - Manage Your Travel Preferences | Tripzi',
     description: 'Manage your travel preferences, saved destinations, and personalized settings. Customize your AI travel experience for better recommendations.',
     keywords: 'user profile, travel preferences, account settings, travel dashboard, personalized travel',
     type: 'profile'
   },
   '/auth': {
-    title: 'Sign In - Join the AI Travel Revolution | Purvice',
-    description: 'Sign in to access personalized AI travel planning, save your favorite destinations, and get tailored travel recommendations based on your preferences.',
-    keywords: 'sign in, travel account, user login, AI travel access, personalized travel',
+    title: 'Sign In - Join the AI Travel Revolution | Tripzi',
+    description: 'Sign in to access personalized AI travel planning, real-time flight monitoring, and get tailored travel recommendations based on your preferences.',
+    keywords: 'sign in, travel account, user login, AI travel access, personalized travel, flight tracking',
     type: 'website'
   }
 };
 
 const defaultSEO: PageSEOConfig = {
-  title: 'Purvice - AI Travel Platform',
-  description: 'Advanced AI travel platform for intelligent trip planning and destination discovery worldwide.',
-  keywords: 'AI travel, smart travel planning, trip planner, destination discovery',
+  title: 'Tripzi - AI Travel Platform',
+  description: 'AI travel platform with real-time flight monitoring, intelligent trip planning, and instant booking. Never miss a gate change again.',
+  keywords: 'AI travel, flight monitoring, smart travel planning, trip planner, destination discovery, real-time alerts',
   type: 'website'
 };
 
@@ -75,8 +75,8 @@ export default function SEOHead({ title, description, keywords, image, url, type
     const finalDescription = description || pageConfig.description;
     const finalKeywords = keywords || pageConfig.keywords;
     const finalType = type || pageConfig.type || 'website';
-    const finalImage = image || 'https://purvice.com/icons/icon-512x512.png';
-    const finalUrl = url || `https://purvice.com${location}`;
+    const finalImage = image || 'https://tripzi.app/icons/icon-512x512.png';
+    const finalUrl = url || `https://tripzi.app${location}`;
     
     // Update document title
     document.title = finalTitle;
@@ -142,8 +142,8 @@ export function useSEO(config: SEOHeadProps) {
     const finalDescription = config.description || pageConfig.description;
     const finalKeywords = config.keywords || pageConfig.keywords;
     const finalType = config.type || pageConfig.type || 'website';
-    const finalImage = config.image || 'https://purvice.com/icons/icon-512x512.png';
-    const finalUrl = config.url || `https://purvice.com${location}`;
+    const finalImage = config.image || 'https://tripzi.app/icons/icon-512x512.png';
+    const finalUrl = config.url || `https://tripzi.app${location}`;
     
     // Update document title
     document.title = finalTitle;

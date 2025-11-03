@@ -20,6 +20,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -54,6 +61,11 @@ import {
   Copy,
   Info,
   Camera,
+  Trash2,
+  Edit,
+  Archive,
+  UserPlus,
+  Eye,
 } from "lucide-react";
 import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
@@ -110,6 +122,9 @@ export default function TripDetail() {
   const [showPdfDocDialog, setShowPdfDocDialog] = useState(false);
   const [showLinkDocDialog, setShowLinkDocDialog] = useState(false);
   const [shareUrlCopied, setShareUrlCopied] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [emailDocText, setEmailDocText] = useState("");
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
@@ -877,33 +892,158 @@ export default function TripDetail() {
             >
               <ImageIcon className="h-5 w-5" />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={copyShareUrl}
-              className="text-white hover:bg-white/20"
-              data-testid="button-share-trip"
-            >
-              {shareUrlCopied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toast({ title: "Trip Settings", description: "Trip settings feature coming soon!" })}
-              className="text-white hover:bg-white/20"
-              data-testid="button-trip-settings"
-            >
-              <Settings className="h-5 w-5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toast({ title: "More Options", description: "Additional options coming soon!" })}
-              className="text-white hover:bg-white/20"
-              data-testid="button-more"
-            >
-              <MoreHorizontal className="h-5 w-5" />
-            </Button>
+            <Dialog open={showShareDialog} onOpenChange={setShowShareDialog}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-white hover:bg-white/20"
+                  data-testid="button-share-trip"
+                >
+                  <Share2 className="h-5 w-5" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Share Trip</DialogTitle>
+                  <DialogDescription>
+                    Share this trip with friends and family
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Share Link</label>
+                    <div className="flex gap-2">
+                      <Input 
+                        value={`${window.location.origin}/share/${tripId}`}
+                        readOnly
+                        className="flex-1"
+                      />
+                      <Button
+                        onClick={copyShareUrl}
+                        variant="outline"
+                        size="sm"
+                      >
+                        {shareUrlCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-500">Anyone with this link can view your trip</p>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-white hover:bg-white/20"
+                  data-testid="button-trip-settings"
+                >
+                  <Settings className="h-5 w-5" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Trip Settings</DialogTitle>
+                  <DialogDescription>
+                    Manage your trip preferences
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <h3 className="font-medium">Display</h3>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Temperature Unit</span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsCelsius(!isCelsius)}
+                      >
+                        {isCelsius ? '°C Celsius' : '°F Fahrenheit'}
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-medium">Privacy</h3>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-medium">Trip Visibility</div>
+                        <div className="text-xs text-gray-500">Who can see this trip</div>
+                      </div>
+                      <Badge variant="secondary">
+                        <Eye className="h-3 w-3 mr-1" />
+                        Private
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <DropdownMenu open={showMoreMenu} onOpenChange={setShowMoreMenu}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-white hover:bg-white/20"
+                  data-testid="button-more"
+                >
+                  <MoreHorizontal className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => {
+                  setShowMoreMenu(false);
+                  setShowEditPhotoDialog(true);
+                }}>
+                  <Camera className="h-4 w-4 mr-2" />
+                  Change Cover Photo
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  setShowMoreMenu(false);
+                  navigate(`/trips/${tripId}/edit`);
+                }}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit Trip Details
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  setShowMoreMenu(false);
+                  setShowShareDialog(true);
+                }}>
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Invite Collaborators
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => {
+                  setShowMoreMenu(false);
+                  toast({
+                    title: "Archive Trip",
+                    description: "Archive feature coming soon!",
+                  });
+                }}>
+                  <Archive className="h-4 w-4 mr-2" />
+                  Archive Trip
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    if (confirm('Are you sure you want to delete this trip? This cannot be undone.')) {
+                      toast({
+                        title: "Delete Trip",
+                        description: "Delete feature coming soon!",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Trip
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
