@@ -4960,6 +4960,19 @@ The Tripzi Team
         return res.status(403).json({ message: "You don't have permission to add guests to this trip" });
       }
       
+      // Check for duplicate email
+      const existingGuests = await storage.getTripGuests(tripId);
+      const emailToAdd = req.body.email?.toLowerCase().trim();
+      const isDuplicate = existingGuests.some(
+        guest => guest.email.toLowerCase().trim() === emailToAdd
+      );
+      
+      if (isDuplicate) {
+        return res.status(400).json({ 
+          message: `${req.body.email} is already a guest on this trip` 
+        });
+      }
+      
       // Validate permission value first
       const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
       const permissionValidation = permissionSchema.safeParse(req.body.permission || 'view_only');
@@ -5230,6 +5243,19 @@ The Tripzi Team
       if (journey.userId !== userId) {
         console.error(`[Journey Guest] User ${userId} attempted to add guest to journey ${journeyId} owned by ${journey.userId}`);
         return res.status(403).json({ message: "You don't have permission to add guests to this journey" });
+      }
+      
+      // Check for duplicate email
+      const existingGuests = await storage.getJourneyGuests(journeyId);
+      const emailToAdd = req.body.email?.toLowerCase().trim();
+      const isDuplicate = existingGuests.some(
+        guest => guest.email.toLowerCase().trim() === emailToAdd
+      );
+      
+      if (isDuplicate) {
+        return res.status(400).json({ 
+          message: `${req.body.email} is already a guest on this journey` 
+        });
       }
       
       // Validate permission value first
