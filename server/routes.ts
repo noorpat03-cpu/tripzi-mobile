@@ -5334,18 +5334,20 @@ The Tripzi Team
             <html>
             <head>
               <style>
-                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; margin: 0; padding: 0; }
+                body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; margin: 0; padding: 0; }
                 .container { max-width: 600px; margin: 0 auto; background: white; }
                 .header { background: linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%); color: white; padding: 40px 30px; text-align: center; }
-                .rachel-intro { background: #FFF8E7; border-left: 4px solid #F59E0B; padding: 20px; margin: 25px 0; border-radius: 8px; }
+                .rachel-intro { background: #F0F9FF; border-left: 4px solid #0EA5E9; padding: 20px; margin: 20px 0; border-radius: 8px; }
+                .features { background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                .feature-item { margin: 15px 0; padding-left: 30px; position: relative; font-size: 14px; }
+                .feature-item::before { content: '✅'; position: absolute; left: 0; top: 0; }
                 .content { padding: 30px; background: white; }
-                .button { display: inline-block; background: #0EA5E9; color: white; padding: 14px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: 600; box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2); }
-                .journey-details { background: #F8FAFC; padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #E2E8F0; }
+                .button { display: inline-block; background: #0EA5E9; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
                 .permission-badge { display: inline-block; background: #10b981; color: white; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-                .footer { background: #1F2937; color: white; padding: 30px; text-align: center; }
-                .footer a { color: #60A5FA; text-decoration: none; }
+                .footer { background-color: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; margin-top: 30px; }
                 h1 { margin: 0; font-size: 32px; font-weight: 700; }
                 h2 { margin-top: 0; color: #0EA5E9; font-size: 24px; }
+                h3 { color: #333; font-size: 18px; }
                 .greeting { font-size: 18px; margin-bottom: 20px; }
                 .trip-card { position: relative; border-radius: 12px; overflow: hidden; margin: 12px 0; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
                 .trip-card-bg { background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 41, 59, 0.75) 100%); background-size: cover; background-position: center; padding: 25px 20px; position: relative; }
@@ -7224,18 +7226,20 @@ The Tripzi Team
             <html>
             <head>
               <style>
-                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; margin: 0; padding: 0; }
+                body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; margin: 0; padding: 0; }
                 .container { max-width: 600px; margin: 0 auto; background: white; }
                 .header { background: linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%); color: white; padding: 40px 30px; text-align: center; }
-                .rachel-intro { background: #FFF8E7; border-left: 4px solid #F59E0B; padding: 20px; margin: 25px 0; border-radius: 8px; }
+                .rachel-intro { background: #F0F9FF; border-left: 4px solid #0EA5E9; padding: 20px; margin: 20px 0; border-radius: 8px; }
+                .features { background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                .feature-item { margin: 15px 0; padding-left: 30px; position: relative; font-size: 14px; }
+                .feature-item::before { content: '✅'; position: absolute; left: 0; top: 0; }
                 .content { padding: 30px; background: white; }
-                .button { display: inline-block; background: #0EA5E9; color: white; padding: 14px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: 600; box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2); }
-                .journey-details { background: #F8FAFC; padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid #E2E8F0; }
+                .button { display: inline-block; background: #0EA5E9; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
                 .permission-badge { display: inline-block; background: #10b981; color: white; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-                .footer { background: #1F2937; color: white; padding: 30px; text-align: center; }
-                .footer a { color: #60A5FA; text-decoration: none; }
+                .footer { background-color: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; margin-top: 30px; }
                 h1 { margin: 0; font-size: 32px; font-weight: 700; }
                 h2 { margin-top: 0; color: #0EA5E9; font-size: 24px; }
+                h3 { color: #333; font-size: 18px; }
                 .greeting { font-size: 18px; margin-bottom: 20px; }
                 .trip-card { position: relative; border-radius: 12px; overflow: hidden; margin: 12px 0; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
                 .trip-card-bg { background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 41, 59, 0.75) 100%); background-size: cover; background-position: center; padding: 25px 20px; position: relative; }
@@ -7273,26 +7277,17 @@ The Tripzi Team
                   ` : ''}
                   
                   <div class="rachel-intro">
-                    <p style="margin: 0 0 12px 0; font-size: 16px;">
-                      <strong>👩‍✈️ Meet Rachel – Your AI Travel Companion</strong>
-                    </p>
-                    <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.7;">
-                      Hi! I'm Rachel, your personal AI travel companion at Tripzi. I'm here to make your travel experience incredible! Here's what I can help with:
-                    </p>
-                    
-                    <div style="margin: 15px 0;">
-                      <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Real-Time Flight Updates</strong> - I'll monitor all your flights and alert you about delays, gate changes, and status updates</p>
-                      
-                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Pre-Flight Briefings</strong> - Get personalized briefings 24 hours before each flight with terminal info, weather, and local tips</p>
-                      
-                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Destination Assistance</strong> - Upon arrival, I'll welcome you and suggest transportation options (Uber, taxi, public transit)</p>
-                      
-                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Local Expertise</strong> - Ask me about restaurants, activities, weather, currency, or anything about your destinations</p>
-                      
-                      <p style="margin: 15px 0 8px 0; font-size: 14px;"><strong>Booking Help</strong> - I can help you find hotels, activities, car rentals, and more</p>
-                      
-                      <p style="margin: 15px 0 0 0; font-size: 14px;"><strong>24/7 Support</strong> - I'm always available to answer questions and help during your travels</p>
-                    </div>
+                    <h3>👩‍✈️ Meet Rachel - Your AI Travel Companion</h3>
+                    <p>Hi! I'm Rachel, your personal AI travel companion at Tripzi. I'm here to make your travel experience incredible! Here's what I can help with:</p>
+                  </div>
+
+                  <div class="features">
+                    <div class="feature-item"><strong>Real-Time Flight Updates</strong> - I'll monitor all your flights and alert you about delays, gate changes, and status updates</div>
+                    <div class="feature-item"><strong>Pre-Flight Briefings</strong> - Get personalized briefings 24 hours before each flight with terminal info, weather, and local tips</div>
+                    <div class="feature-item"><strong>Destination Assistance</strong> - Upon arrival, I'll welcome you and suggest transportation options (Uber, taxi, public transit)</div>
+                    <div class="feature-item"><strong>Local Expertise</strong> - Ask me about restaurants, activities, weather, currency, or anything about your destinations</div>
+                    <div class="feature-item"><strong>Booking Help</strong> - I can help you find hotels, activities, car rentals, and more</div>
+                    <div class="feature-item"><strong>24/7 Support</strong> - I'm always available to answer questions and help during your travels</div>
                   </div>
                   
                   <div style="background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 25px 0; border: 1px solid #E2E8F0;">
