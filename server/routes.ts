@@ -4825,10 +4825,10 @@ The Tripzi Team
     }
   });
 
-  app.post("/api/trips/:id/guests", async (req, res) => {
+  app.post("/api/trips/:id/guests", requireFirebaseAuth, async (req, res) => {
     try {
       const tripId = parseInt(req.params.id);
-      const userId = "anonymous"; // Current user
+      const userId = req.user!.uid;
       const { z } = await import("zod");
       
       // Validate permission value first
@@ -4858,6 +4858,87 @@ The Tripzi Team
       }
 
       const guest = await storage.addTripGuest(validation.data);
+      
+      // Get trip details for the email
+      const trip = await storage.getTripById(tripId);
+      const inviter = await storage.getUserById(userId);
+      
+      if (trip && inviter) {
+        try {
+          // Send email invitation using Resend
+          const permissionLabels: Record<string, string> = {
+            view_only: 'View Only',
+            can_edit: 'Can Edit',
+            admin: 'Admin'
+          };
+          
+          const tripUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/trips/${tripId}`;
+          
+          await resend.emails.send({
+            from: 'Tripzi <trips@tripzi.app>',
+            to: req.body.email,
+            subject: `You're invited to collaborate on "${trip.name}" 🌍`,
+            html: `
+              <!DOCTYPE html>
+              <html>
+              <head>
+                <style>
+                  body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                  .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                  .header { background: linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center; }
+                  .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; }
+                  .button { display: inline-block; background: #0EA5E9; color: white; padding: 14px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
+                  .trip-details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                  .permission-badge { display: inline-block; background: #10b981; color: white; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+                  .footer { text-align: center; color: #666; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; }
+                </style>
+              </head>
+              <body>
+                <div class="container">
+                  <div class="header">
+                    <h1 style="margin: 0; font-size: 28px;">🌍 Trip Invitation</h1>
+                  </div>
+                  <div class="content">
+                    <p style="font-size: 18px;"><strong>${inviter.displayName || inviter.email}</strong> has invited you to collaborate on their trip!</p>
+                    
+                    <div class="trip-details">
+                      <h2 style="margin-top: 0; color: #0EA5E9;">${trip.name}</h2>
+                      ${trip.description ? `<p>${trip.description}</p>` : ''}
+                      ${trip.startDate ? `<p><strong>📅 Dates:</strong> ${trip.startDate}${trip.endDate ? ` - ${trip.endDate}` : ''}</p>` : ''}
+                      ${trip.cityName ? `<p><strong>📍 Location:</strong> ${trip.cityName}</p>` : ''}
+                      <p><strong>🔑 Your Access:</strong> <span class="permission-badge">${permissionLabels[guest.permission]}</span></p>
+                    </div>
+                    
+                    <p>Sign in to Tripzi to view and collaborate on this trip:</p>
+                    
+                    <div style="text-align: center;">
+                      <a href="${tripUrl}" class="button">View Trip →</a>
+                    </div>
+                    
+                    <p style="font-size: 14px; color: #666; margin-top: 30px;">
+                      💡 <strong>What you can do:</strong><br>
+                      ${guest.permission === 'admin' ? '• Full access - manage guests, bookings, and trip settings<br>• Edit all trip details and activities<br>• View all trip information' : ''}
+                      ${guest.permission === 'can_edit' ? '• Edit trip activities and bookings<br>• Add and modify documents<br>• View all trip information' : ''}
+                      ${guest.permission === 'view_only' ? '• View trip itinerary and details<br>• Access shared documents<br>• Follow along with the trip' : ''}
+                    </p>
+                  </div>
+                  <div class="footer">
+                    <p>This invitation was sent by Tripzi on behalf of ${inviter.displayName || inviter.email}</p>
+                    <p>Tripzi - Your AI Travel Companion | <a href="https://tripzi.app">tripzi.app</a></p>
+                  </div>
+                </div>
+              </body>
+              </html>
+            `
+          });
+          
+          console.log(`✉️ [Trip Guest] Invitation email sent to ${req.body.email} for trip ${tripId}`);
+        } catch (emailError) {
+          console.error('Failed to send invitation email:', emailError);
+          // Don't fail the whole request if email fails
+        }
+      }
+      
       res.json(guest);
     } catch (error) {
       console.error("Error adding trip guest:", error);
