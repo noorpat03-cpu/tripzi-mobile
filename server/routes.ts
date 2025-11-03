@@ -5186,6 +5186,165 @@ The Tripzi Team
     }
   });
 
+  // Journey guest management - identical structure to trip guests
+  app.get("/api/journeys/:id/guests", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      
+      // Verify journey ownership or guest membership
+      const journey = await storage.getJourneyById(journeyId);
+      if (!journey) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      if (journey.userId !== userId) {
+        // Check if user is a guest
+        const guests = await storage.getJourneyGuests(journeyId);
+        const isGuest = guests.some(g => g.email === req.user!.email || g.userId === userId);
+        if (!isGuest) {
+          return res.status(403).json({ message: "You don't have permission to view guests for this journey" });
+        }
+      }
+      
+      const guests = await storage.getJourneyGuests(journeyId);
+      res.json(guests);
+    } catch (error) {
+      console.error("Error fetching journey guests:", error);
+      res.status(500).json({ message: "Failed to fetch journey guests" });
+    }
+  });
+
+  app.post("/api/journeys/:id/guests", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      const { z } = await import("zod");
+      
+      // Verify journey ownership
+      const journey = await storage.getJourneyById(journeyId);
+      if (!journey) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      if (journey.userId !== userId) {
+        console.error(`[Journey Guest] User ${userId} attempted to add guest to journey ${journeyId} owned by ${journey.userId}`);
+        return res.status(403).json({ message: "You don't have permission to add guests to this journey" });
+      }
+      
+      // Validate permission value first
+      const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
+      const permissionValidation = permissionSchema.safeParse(req.body.permission || 'view_only');
+
+      if (!permissionValidation.success) {
+        return res.status(400).json({ 
+          message: "Invalid permission value. Must be 'view_only', 'can_edit', or 'admin'" 
+        });
+      }
+      
+      // Validate request body with Zod (omit nullable fields instead of passing null)
+      const { insertJourneyGuestSchema } = await import("../shared/schema");
+      const validation = insertJourneyGuestSchema.safeParse({
+        journeyId,
+        email: req.body.email,
+        permission: permissionValidation.data,
+        invitedBy: userId,
+      });
+
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: validation.error.errors 
+        });
+      }
+
+      const guest = await storage.addJourneyGuest(validation.data);
+      
+      // Get inviter details for the email
+      const inviter = await storage.getUser(userId);
+      
+      // TODO: Send invitation email with journey details (Task 5)
+      
+      res.json(guest);
+    } catch (error) {
+      console.error("Error adding journey guest:", error);
+      res.status(500).json({ message: "Failed to add journey guest" });
+    }
+  });
+
+  app.patch("/api/journeys/:id/guests/:guestId", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const guestId = parseInt(req.params.guestId);
+      const userId = req.user!.uid;
+      const { z } = await import("zod");
+      
+      // Verify journey ownership
+      const journey = await storage.getJourneyById(journeyId);
+      if (!journey) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      if (journey.userId !== userId) {
+        return res.status(403).json({ message: "You don't have permission to update guests for this journey" });
+      }
+      
+      // Verify guest belongs to this journey
+      const guests = await storage.getJourneyGuests(journeyId);
+      const targetGuest = guests.find(g => g.id === guestId);
+      if (!targetGuest) {
+        return res.status(404).json({ message: "Guest not found in this journey" });
+      }
+      
+      // Validate permission value
+      const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
+      const validation = permissionSchema.safeParse(req.body.permission);
+
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid permission value. Must be 'view_only', 'can_edit', or 'admin'" 
+        });
+      }
+
+      const updatedGuest = await storage.updateJourneyGuestPermission(guestId, validation.data);
+      res.json(updatedGuest);
+    } catch (error) {
+      console.error("Error updating journey guest:", error);
+      res.status(500).json({ message: "Failed to update journey guest" });
+    }
+  });
+
+  app.delete("/api/journeys/:id/guests/:guestId", requireFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const guestId = parseInt(req.params.guestId);
+      const userId = req.user!.uid;
+      
+      // Verify journey ownership
+      const journey = await storage.getJourneyById(journeyId);
+      if (!journey) {
+        return res.status(404).json({ message: "Journey not found" });
+      }
+      
+      if (journey.userId !== userId) {
+        return res.status(403).json({ message: "You don't have permission to remove guests from this journey" });
+      }
+      
+      // Verify guest belongs to this journey
+      const guests = await storage.getJourneyGuests(journeyId);
+      const targetGuest = guests.find(g => g.id === guestId);
+      if (!targetGuest) {
+        return res.status(404).json({ message: "Guest not found in this journey" });
+      }
+      
+      await storage.removeJourneyGuest(guestId);
+      res.json({ message: "Guest removed successfully" });
+    } catch (error) {
+      console.error("Error removing journey guest:", error);
+      res.status(500).json({ message: "Failed to remove journey guest" });
+    }
+  });
+
   // City weather and info API
   app.get("/api/cities/:id/weather", async (req, res) => {
     try {

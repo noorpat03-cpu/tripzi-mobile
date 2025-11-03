@@ -243,6 +243,19 @@ export const tripGuests = pgTable("trip_guests", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Journey Guests - Track guests invited to journeys via email (mirrors tripGuests structure)
+export const journeyGuests = pgTable("journey_guests", {
+  id: serial("id").primaryKey(),
+  journeyId: integer("journey_id").notNull().references(() => tripJourneys.id, { onDelete: 'cascade' }),
+  userId: text("user_id"), // Guest's user ID (null if not registered)
+  email: text("email").notNull(), // Guest's email
+  permission: text("permission").notNull().$type<'view_only' | 'can_edit' | 'admin'>().default('view_only'),
+  invitedBy: text("invited_by").notNull(), // User ID of who invited them
+  invitedAt: timestamp("invited_at").notNull().defaultNow(),
+  acceptedAt: timestamp("accepted_at"), // When they accepted the invite
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Journey Sharing - Track shared journeys and invite links
 export const journeyShares = pgTable("journey_shares", {
   id: serial("id").primaryKey(),
@@ -698,6 +711,7 @@ export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit
 export const insertTripJourneySchema = createInsertSchema(tripJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: true, createdAt: true, invitedAt: true });
+export const insertJourneyGuestSchema = createInsertSchema(journeyGuests).omit({ id: true, createdAt: true, invitedAt: true });
 export const insertJourneyShareSchema = createInsertSchema(journeyShares).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertJourneyMemberSchema = createInsertSchema(journeyMembers).omit({ id: true, createdAt: true, updatedAt: true, joinedAt: true });
 export const insertJourneyVersionRootSchema = createInsertSchema(journeyVersionRoots).omit({ id: true, createdAt: true, forkedAt: true });
@@ -731,6 +745,7 @@ export type TravelBooking = typeof travelBookings.$inferSelect;
 export type TripJourney = typeof tripJourneys.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripGuest = typeof tripGuests.$inferSelect;
+export type JourneyGuest = typeof journeyGuests.$inferSelect;
 export type JourneyShare = typeof journeyShares.$inferSelect;
 export type JourneyMember = typeof journeyMembers.$inferSelect;
 export type JourneyVersionRoot = typeof journeyVersionRoots.$inferSelect;

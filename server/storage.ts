@@ -7,6 +7,7 @@ import {
   tripJourneys,
   trips,
   tripGuests,
+  journeyGuests,
   currencyRates,
   translations,
   travelMemories,
@@ -43,6 +44,8 @@ import {
   type Trip,
   type TripGuest,
   type InsertTripGuest,
+  type JourneyGuest,
+  type InsertJourneyGuest,
   type UpsertUser,
   googlePlacesCache,
   cityIngestionStatus,
@@ -173,6 +176,12 @@ export interface IStorage {
   addTripGuest(guest: InsertTripGuest): Promise<TripGuest>;
   updateTripGuestPermission(guestId: number, permission: 'view_only' | 'can_edit' | 'admin'): Promise<TripGuest | undefined>;
   removeTripGuest(guestId: number): Promise<boolean>;
+
+  // Journey Guests
+  getJourneyGuests(journeyId: number): Promise<JourneyGuest[]>;
+  addJourneyGuest(guest: InsertJourneyGuest): Promise<JourneyGuest>;
+  updateJourneyGuestPermission(guestId: number, permission: 'view_only' | 'can_edit' | 'admin'): Promise<JourneyGuest | undefined>;
+  removeJourneyGuest(guestId: number): Promise<boolean>;
 
   // Travel Bookings
   getTravelBookingsByUser(userId: string): Promise<TravelBooking[]>;
@@ -1261,6 +1270,30 @@ export class DatabaseStorage implements IStorage {
 
   async removeTripGuest(guestId: number): Promise<boolean> {
     const result = await db.delete(tripGuests).where(eq(tripGuests.id, guestId));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Journey Guest Management
+  async getJourneyGuests(journeyId: number): Promise<JourneyGuest[]> {
+    return await db.select().from(journeyGuests).where(eq(journeyGuests.journeyId, journeyId));
+  }
+
+  async addJourneyGuest(guest: InsertJourneyGuest): Promise<JourneyGuest> {
+    const [newGuest] = await db.insert(journeyGuests).values(guest).returning();
+    return newGuest;
+  }
+
+  async updateJourneyGuestPermission(guestId: number, permission: 'view_only' | 'can_edit' | 'admin'): Promise<JourneyGuest | undefined> {
+    const [updatedGuest] = await db
+      .update(journeyGuests)
+      .set({ permission })
+      .where(eq(journeyGuests.id, guestId))
+      .returning();
+    return updatedGuest;
+  }
+
+  async removeJourneyGuest(guestId: number): Promise<boolean> {
+    const result = await db.delete(journeyGuests).where(eq(journeyGuests.id, guestId));
     return (result.rowCount ?? 0) > 0;
   }
 
