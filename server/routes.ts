@@ -5012,7 +5012,7 @@ The Tripzi Team
           
           const tripUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/trips/${tripId}`;
           
-          // Personalized email with Rachel's introduction
+          // Personalized email with Rachel's introduction and visual trip card
           const emailHtml = `
             <!DOCTYPE html>
             <html>
@@ -5031,6 +5031,14 @@ The Tripzi Team
                 h1 { margin: 0; font-size: 32px; font-weight: 700; }
                 h2 { margin-top: 0; color: #0EA5E9; font-size: 24px; }
                 .greeting { font-size: 18px; margin-bottom: 20px; }
+                .trip-card { position: relative; border-radius: 16px; overflow: hidden; margin: 25px 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }
+                .trip-card-bg { background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%), url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzY0NzhmZiIvPjwvc3ZnPg=='); background-size: cover; background-position: center; padding: 40px 30px 30px 30px; min-height: 180px; }
+                .trip-card-title { color: white; font-size: 26px; font-weight: 700; margin: 0 0 20px 0; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); line-height: 1.3; }
+                .trip-card-info { display: table; width: 100%; }
+                .trip-card-item { display: table-row; color: white; font-size: 15px; margin: 8px 0; }
+                .trip-card-icon { display: table-cell; padding-right: 12px; vertical-align: middle; font-size: 18px; opacity: 0.95; }
+                .trip-card-text { display: table-cell; vertical-align: middle; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); padding: 6px 0; }
+                .ongoing-badge { position: absolute; top: 20px; right: 20px; background: rgba(16, 185, 129, 0.95); color: white; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
               </style>
             </head>
             <body>
@@ -5045,6 +5053,27 @@ The Tripzi Team
                   <p style="font-size: 16px;">
                     <strong>${inviter.displayName || inviter.email}</strong> has invited you to collaborate on their upcoming trip and wants you to be part of the adventure!
                   </p>
+                  
+                  <div class="trip-card">
+                    <div class="trip-card-bg">
+                      <div class="ongoing-badge">✈️ Upcoming</div>
+                      <h3 class="trip-card-title">${trip.name}</h3>
+                      <div class="trip-card-info">
+                        ${trip.cityName ? `
+                          <div class="trip-card-item">
+                            <span class="trip-card-icon">📍</span>
+                            <span class="trip-card-text">${trip.cityName}</span>
+                          </div>
+                        ` : ''}
+                        ${trip.startDate ? `
+                          <div class="trip-card-item">
+                            <span class="trip-card-icon">📅</span>
+                            <span class="trip-card-text">${trip.startDate}${trip.endDate ? ` - ${trip.endDate}` : ''}</span>
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
                   
                   <div class="rachel-intro">
                     <p style="margin: 0 0 10px 0; font-size: 15px;">
@@ -5065,20 +5094,21 @@ The Tripzi Team
                     </p>
                   </div>
                   
-                  <div class="trip-details">
-                    <h2>${trip.name}</h2>
-                    ${trip.description ? `<p style="color: #64748B; margin: 10px 0;">${trip.description}</p>` : ''}
-                    ${trip.startDate ? `<p style="margin: 15px 0;"><strong>📅 Dates:</strong> ${trip.startDate}${trip.endDate ? ` - ${trip.endDate}` : ''}</p>` : ''}
-                    ${trip.cityName ? `<p style="margin: 15px 0;"><strong>📍 Destination:</strong> ${trip.cityName}</p>` : ''}
-                    <p style="margin: 15px 0 0 0;"><strong>🔑 Your Access Level:</strong> <span class="permission-badge">${permissionLabels[guest.permission]}</span></p>
-                  </div>
+                  ${trip.description ? `
+                    <div style="background: #F0F9FF; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 3px solid #0EA5E9;">
+                      <p style="color: #0C4A6E; margin: 0; font-size: 14px; line-height: 1.6;">${trip.description}</p>
+                    </div>
+                  ` : ''}
                   
-                  <p><strong>What you can do with ${permissionLabels[guest.permission]} access:</strong></p>
-                  <ul style="color: #64748B; line-height: 1.8;">
-                    ${guest.permission === 'admin' ? '<li>Manage guests and trip settings</li><li>Edit all trip details and activities</li><li>Full access to bookings and documents</li><li>Chat with Rachel for personalized assistance</li>' : ''}
-                    ${guest.permission === 'can_edit' ? '<li>Edit trip activities and bookings</li><li>Add and modify documents</li><li>View all trip information</li><li>Chat with Rachel for travel help</li>' : ''}
-                    ${guest.permission === 'view_only' ? '<li>View complete trip itinerary</li><li>Access shared documents and bookings</li><li>Follow along with trip updates</li><li>Chat with Rachel for destination insights</li>' : ''}
-                  </ul>
+                  <div style="background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 25px 0; border: 1px solid #E2E8F0;">
+                    <p style="margin: 0 0 12px 0;"><strong>🔑 Your Access Level:</strong> <span class="permission-badge">${permissionLabels[guest.permission]}</span></p>
+                    <p style="margin: 12px 0 0 0; font-size: 14px; color: #475569;"><strong>What you can do:</strong></p>
+                    <ul style="color: #64748B; line-height: 1.8; margin: 8px 0 0 0; padding-left: 20px; font-size: 14px;">
+                      ${guest.permission === 'admin' ? '<li>Manage guests and trip settings</li><li>Edit all trip details and activities</li><li>Full access to bookings and documents</li><li>Chat with Rachel for personalized assistance</li>' : ''}
+                      ${guest.permission === 'can_edit' ? '<li>Edit trip activities and bookings</li><li>Add and modify documents</li><li>View all trip information</li><li>Chat with Rachel for travel help</li>' : ''}
+                      ${guest.permission === 'view_only' ? '<li>View complete trip itinerary</li><li>Access shared documents and bookings</li><li>Follow along with trip updates</li><li>Chat with Rachel for destination insights</li>' : ''}
+                    </ul>
+                  </div>
                   
                   <div style="text-align: center; margin: 30px 0;">
                     <a href="${tripUrl}" class="button">View Trip & Meet Rachel →</a>
