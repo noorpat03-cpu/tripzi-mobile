@@ -5102,12 +5102,6 @@ The Tripzi Team
                     </p>
                   </div>
                   
-                  ${trip.description ? `
-                    <div style="background: #F0F9FF; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 3px solid #0EA5E9;">
-                      <p style="color: #0C4A6E; margin: 0; font-size: 14px; line-height: 1.6;">${trip.description}</p>
-                    </div>
-                  ` : ''}
-                  
                   <div style="background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 25px 0; border: 1px solid #E2E8F0;">
                     <p style="margin: 0 0 12px 0;"><strong>🔑 Your Access Level:</strong> <span class="permission-badge">${permissionLabels[guest.permission]}</span></p>
                     <p style="margin: 12px 0 0 0; font-size: 14px; color: #475569;"><strong>What you can do:</strong></p>
