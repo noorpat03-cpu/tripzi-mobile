@@ -22,13 +22,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const toast = useCallback(({ title, description, variant = 'default' }: ToastProps) => {
+    console.log('[🍞 Toast] Function called with:', { title, description, variant });
     const id = Math.random().toString(36).substring(2, 9);
     const newToast: Toast = { id, title, description, variant };
+    console.log('[🍞 Toast] Created toast:', newToast);
     
-    setToasts(prev => [...prev, newToast]);
+    setToasts(prev => {
+      console.log('[🍞 Toast] Previous toasts:', prev);
+      const updated = [...prev, newToast];
+      console.log('[🍞 Toast] Updated toasts array:', updated);
+      return updated;
+    });
     
     // Auto-dismiss after 3 seconds
     setTimeout(() => {
+      console.log('[🍞 Toast] Auto-dismissing toast:', id);
       setToasts(prev => prev.filter(t => t.id !== id));
     }, 3000);
   }, []);
@@ -37,6 +45,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts(prev => prev.filter(t => t.id !== toastId));
   }, []);
 
+  console.log('[🍞 Toast] Rendering provider, toasts count:', toasts.length, toasts);
+  
   return (
     <ToastContext.Provider value={{ toast, dismiss, toasts }}>
       {children}

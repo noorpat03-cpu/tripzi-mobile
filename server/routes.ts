@@ -5293,7 +5293,7 @@ The Tripzi Team
       if (journey && inviter) {
         try {
           // Get all trips in the journey with their images
-          const journeyTrips = await storage.getTripsForJourney(journeyId);
+          const journeyTrips = await storage.getTripsByJourney(journeyId);
           const tripsWithImages = journeyTrips.filter(t => t.imageUrl && !t.imageUrl.startsWith('data:'));
           
           // Extract first name from email (e.g., "john.doe@email.com" -> "John")
