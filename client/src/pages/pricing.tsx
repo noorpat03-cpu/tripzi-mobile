@@ -18,7 +18,7 @@ import {
   Plane
 } from "lucide-react";
 import { Link } from "wouter";
-import TripziLogo from "@/components/tripzi-logo";
+import { TripziLogo } from "@/components/tripzi-logo";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
