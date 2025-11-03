@@ -13,14 +13,19 @@ import {
   MessageSquare,
   Brain,
   DollarSign,
-  Calendar
+  Calendar,
+  Plane,
+  Bell,
+  Users,
+  Clock,
+  Shield,
+  X
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { TripziHeader } from "@/components/tripzi-header";
 import { TripziLogo } from "@/components/tripzi-logo";
 
-// Import city images
 import tokyoImg from "@assets/stock_images/tokyo_skyline_with_m_f2841023.jpg";
 import londonImg from "@assets/stock_images/london_big_ben_tower_e9e90b8f.jpg";
 import barcelonaImg from "@assets/stock_images/barcelona_sagrada_fa_9ca83826.jpg";
@@ -102,18 +107,16 @@ export default function TripziHome() {
     },
   ];
 
-  // Rotate images every 60 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % cityImages.length);
-    }, 60000); // 60 seconds
+    }, 60000);
 
     return () => clearInterval(interval);
   }, [cityImages.length]);
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Structured Data for SEO */}
       <script 
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -123,19 +126,17 @@ export default function TripziHome() {
             "name": "Tripzi",
             "applicationCategory": "TravelApplication",
             "operatingSystem": "Web, iOS, Android",
-            "description": "AI-powered travel companion for planning trips, organizing bookings, and discovering destinations.",
+            "description": "AI-powered travel platform with real-time flight monitoring, instant booking, and intelligent trip planning. Monitor flights every 15 seconds with proactive gate change and delay alerts.",
             "url": "https://tripzi.app",
             "publisher": { "@type": "Organization", "name": "Tripzi", "url": "https://tripzi.app" }
           })
         }}
       />
 
-      {/* Header */}
       <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
 
-      {/* Hero Section - AI-First */}
+      {/* Hero Section */}
       <section className="relative overflow-hidden py-24 md:py-32 bg-gradient-to-br from-blue-50 via-white to-cyan-50">
-        {/* Rotating City Background Images */}
         {cityImages.map((image, index) => (
           <div
             key={image.name}
@@ -150,15 +151,12 @@ export default function TripziHome() {
           />
         ))}
         
-        {/* Light Gradient Overlay for readability */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-blue-50/30 to-white/50" style={{ zIndex: 1 }} />
 
         <div className="container mx-auto px-6 relative" style={{ zIndex: 10 }}>
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
-              {/* Left: Content */}
               <div className="space-y-8">
-                {/* Personalized Welcome Message */}
                 {isAuthenticated && user && (
                   <div className="animate-in fade-in slide-in-from-top-4 duration-700">
                     <p className="text-lg md:text-xl text-gray-600 font-medium">
@@ -170,61 +168,54 @@ export default function TripziHome() {
                   </div>
                 )}
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    AI-Powered Travel App
+                    <Plane className="w-4 h-4 mr-2" />
+                    Real-Time Flight Monitoring
                   </Badge>
-                  <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
-                    <Button 
-                      size="lg"
-                      className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-semibold px-8 rounded-full shadow-lg hover:shadow-xl transition-all"
-                      data-testid="button-get-started-badge"
-                    >
-                      Try Free
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </Link>
+                  <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white border-0 px-4 py-2 text-sm font-semibold">
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    AI-Powered Planning
+                  </Badge>
                 </div>
 
                 <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
-                  <span className="block text-gray-900">Travel Planning</span>
+                  <span className="block text-gray-900">Never Miss</span>
                   <span className="block mt-2 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-                    Powered by AI
+                    A Gate Change Again
                   </span>
                 </h1>
 
                 <p className="text-xl md:text-2xl font-semibold leading-relaxed text-gray-800">
-                  The only travel platform that combines AI planning, real-time flight pricing, and instant booking—all in one place. No more switching between apps.
+                  The only platform with <span className="text-blue-600">15-second flight monitoring</span>, AI trip planning, and instant booking—all in one place.
                 </p>
 
-                {/* Competitive Advantages */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
                   <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
+                    <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Bell className="w-5 h-5 text-red-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900 text-sm">Live Alerts</h3>
+                      <p className="text-xs text-gray-600 mt-1">Gate changes, delays, boarding notifications</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
                     <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Sparkles className="w-5 h-5 text-blue-600" />
+                      <Mail className="w-5 h-5 text-blue-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 text-sm">AI Planning</h3>
-                      <p className="text-xs text-gray-600 mt-1">Instant itineraries with smart recommendations</p>
+                      <h3 className="font-semibold text-gray-900 text-sm">Email Magic</h3>
+                      <p className="text-xs text-gray-600 mt-1">Forward to trips@tripzi.app</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
-                    <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <DollarSign className="w-5 h-5 text-emerald-600" />
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Users className="w-5 h-5 text-purple-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 text-sm">Real Pricing</h3>
-                      <p className="text-xs text-gray-600 mt-1">Live flight prices, not estimates</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3 p-4 bg-white/60 backdrop-blur rounded-xl">
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Calendar className="w-5 h-5 text-orange-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900 text-sm">One Platform</h3>
-                      <p className="text-xs text-gray-600 mt-1">Plan, book, and organize everything</p>
+                      <h3 className="font-semibold text-gray-900 text-sm">Collaborate</h3>
+                      <p className="text-xs text-gray-600 mt-1">Share trips with family & friends</p>
                     </div>
                   </div>
                 </div>
@@ -236,24 +227,22 @@ export default function TripziHome() {
                       className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white text-lg px-10 py-7 rounded-full shadow-xl hover:shadow-2xl transition-all transform hover:scale-105"
                       data-testid="button-start-free"
                     >
-                      <Brain className="w-6 h-6 mr-2" />
-                      Start with AI
+                      <Zap className="w-6 h-6 mr-2" />
+                      Start Free Today
                     </Button>
                   </Link>
                 </div>
               </div>
 
-              {/* Right: Visual */}
               <div className="relative">
                 <div className="relative bg-gradient-to-br from-blue-600 to-cyan-500 rounded-3xl p-1 shadow-2xl transform hover:scale-105 transition-transform duration-500">
                   <div className="bg-white rounded-3xl p-8 space-y-6">
-                    {/* AI Chat Interface Mock */}
                     <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
                       <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-full flex items-center justify-center">
                         <Bot className="w-6 h-6 text-white" />
                       </div>
                       <div>
-                        <div className="font-semibold text-gray-900">AI Travel Assistant</div>
+                        <div className="font-semibold text-gray-900">Rachel AI</div>
                         <div className="text-sm text-green-500 flex items-center gap-1">
                           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                           Online
@@ -261,7 +250,6 @@ export default function TripziHome() {
                       </div>
                     </div>
 
-                    {/* Conversation */}
                     <div className="space-y-4">
                       <div className="bg-gray-50 rounded-2xl p-4">
                         <p className="text-gray-700">"{cityImages[currentImageIndex].prompt}"</p>
@@ -281,7 +269,7 @@ export default function TripziHome() {
 
                     <Button className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl">
                       <MessageSquare className="w-4 h-4 mr-2" />
-                      Ask AI Anything
+                      Ask Rachel Anything
                     </Button>
                   </div>
                 </div>
@@ -291,64 +279,317 @@ export default function TripziHome() {
         </div>
       </section>
 
-      {/* AI Features Section */}
-      <section className="py-24 bg-white">
+      {/* Features Grid - 6 Cards */}
+      <section className="py-24 bg-gray-50">
         <div className="container mx-auto px-6">
           <div className="max-w-6xl mx-auto">
             <div className="text-center space-y-4 mb-16">
+              <Badge className="bg-blue-100 text-blue-700 border-0 px-4 py-2">
+                Complete Travel Solution
+              </Badge>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                AI That Understands Travel
+                Everything You Need, One Platform
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Three powerful AI features that make Tripzi your smartest travel companion
+                From planning to landing, Tripzi monitors, organizes, and optimizes every step of your journey
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
-              {/* AI Trip Generator */}
-              <Card className="p-8 border-2 border-gray-100 hover:border-blue-200 transition-all hover:shadow-xl group">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {/* Real-Time Flight Monitoring */}
+              <Card className="p-8 border-2 border-blue-100 hover:border-blue-300 transition-all hover:shadow-xl group bg-white">
                 <div className="space-y-6">
                   <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
-                    <Sparkles className="w-8 h-8 text-white" />
+                    <Plane className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-3">AI Trip Generator</h3>
+                    <Badge className="bg-red-100 text-red-700 border-0 mb-3 text-xs">
+                      15-Second Polling
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Flight Monitoring</h3>
                     <p className="text-gray-600 leading-relaxed">
-                      Describe your dream trip and watch AI create a complete itinerary in seconds. Hotels, activities, restaurants—all personalized for you.
+                      Industry-leading 15-second flight tracking. Get instant alerts for gate changes, delays, and boarding—never miss a thing.
                     </p>
                   </div>
                 </div>
               </Card>
 
-              {/* AI Travel Assistant */}
-              <Card className="p-8 border-2 border-gray-100 hover:border-cyan-200 transition-all hover:shadow-xl group">
+              {/* Proactive Alerts */}
+              <Card className="p-8 border-2 border-red-100 hover:border-red-300 transition-all hover:shadow-xl group bg-white">
                 <div className="space-y-6">
-                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-600 to-cyan-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
-                    <Bot className="w-8 h-8 text-white" />
+                  <div className="w-16 h-16 bg-gradient-to-br from-red-600 to-red-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                    <Bell className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Real-Time AI Assistant</h3>
+                    <Badge className="bg-blue-100 text-blue-700 border-0 mb-3 text-xs">
+                      Smart Notifications
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Proactive Alerts</h3>
                     <p className="text-gray-600 leading-relaxed">
-                      Ask anything during your trip. Get instant restaurant recommendations, local tips, translations, and directions.
+                      Push notifications for gate changes, delays, and boarding. We monitor 90 mins before departure and 60 mins before landing.
                     </p>
                   </div>
                 </div>
               </Card>
 
-              {/* Auto-Organize Bookings */}
-              <Card className="p-8 border-2 border-gray-100 hover:border-purple-200 transition-all hover:shadow-xl group">
+              {/* Email Magic */}
+              <Card className="p-8 border-2 border-purple-100 hover:border-purple-300 transition-all hover:shadow-xl group bg-white">
                 <div className="space-y-6">
                   <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
                     <Mail className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Forward Emails</h3>
+                    <Badge className="bg-purple-100 text-purple-700 border-0 mb-3 text-xs">
+                      trips@tripzi.app
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Email Magic</h3>
                     <p className="text-gray-600 leading-relaxed">
-                      Send us your booking confirmations and we'll automatically organize everything into a beautiful timeline. Any airline, any hotel.
+                      Forward any booking confirmation to trips@tripzi.app and watch AI automatically organize flights, hotels, and activities.
                     </p>
                   </div>
                 </div>
               </Card>
+
+              {/* Rachel AI Companion */}
+              <Card className="p-8 border-2 border-cyan-100 hover:border-cyan-300 transition-all hover:shadow-xl group bg-white">
+                <div className="space-y-6">
+                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-600 to-cyan-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                    <Bot className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <Badge className="bg-cyan-100 text-cyan-700 border-0 mb-3 text-xs">
+                      Personalized AI
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Rachel AI Companion</h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      Your personal AI travel assistant with journey context. Get recommendations, translations, visa info, and local tips instantly.
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              {/* AI Trip Planning */}
+              <Card className="p-8 border-2 border-emerald-100 hover:border-emerald-300 transition-all hover:shadow-xl group bg-white">
+                <div className="space-y-6">
+                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <Badge className="bg-emerald-100 text-emerald-700 border-0 mb-3 text-xs">
+                      Smart Planning
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">AI Trip Planning</h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      Describe your dream trip and AI creates complete itineraries in seconds—flights, hotels, activities, restaurants, all personalized.
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Journey Sharing */}
+              <Card className="p-8 border-2 border-orange-100 hover:border-orange-300 transition-all hover:shadow-xl group bg-white">
+                <div className="space-y-6">
+                  <div className="w-16 h-16 bg-gradient-to-br from-orange-600 to-orange-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                    <Users className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <Badge className="bg-orange-100 text-orange-700 border-0 mb-3 text-xs">
+                      Collaborate
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Journey Sharing</h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      Share trips with family and friends. Three modes: collaborative editing, view-only, or fork your own copy. Perfect for group travel.
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Comparison Section */}
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center space-y-4 mb-16">
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Why Tripzi vs Others?
+              </h2>
+              <p className="text-xl text-gray-600">
+                See how we stack up against traditional travel platforms
+              </p>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-gray-200">
+                    <th className="text-left py-4 px-6 text-gray-700 font-semibold">Feature</th>
+                    <th className="text-center py-4 px-6">
+                      <div className="flex flex-col items-center">
+                        <TripziLogo size="sm" />
+                        <span className="text-sm font-semibold text-blue-600 mt-1">Tripzi</span>
+                      </div>
+                    </th>
+                    <th className="text-center py-4 px-6 text-gray-500 text-sm">TripIt</th>
+                    <th className="text-center py-4 px-6 text-gray-500 text-sm">Kayak</th>
+                    <th className="text-center py-4 px-6 text-gray-500 text-sm">Google Flights</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Real-Time Flight Monitoring (15s)</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Gate Change Alerts</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">AI Trip Planning</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Email Auto-Import</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Journey Collaboration</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
+                    <td className="py-4 px-6 text-gray-700">Personalized AI Assistant</td>
+                    <td className="text-center py-4 px-6">
+                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-4 px-6">
+                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-12 text-center">
+              <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white text-lg px-10 py-6 rounded-full shadow-xl"
+                >
+                  Experience the Difference
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Email Feature Highlight */}
+      <section className="py-24 bg-gradient-to-br from-purple-50 to-pink-50">
+        <div className="container mx-auto px-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+              <div className="grid md:grid-cols-2 gap-0">
+                <div className="p-12 flex flex-col justify-center">
+                  <Badge className="bg-purple-100 text-purple-700 border-0 w-fit mb-4">
+                    Magic Email Address
+                  </Badge>
+                  <h2 className="text-4xl font-bold text-gray-900 mb-6">
+                    Just Forward Your Bookings
+                  </h2>
+                  <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+                    No app downloads. No copy-pasting. Just forward any booking confirmation to <span className="font-mono bg-purple-100 text-purple-700 px-2 py-1 rounded">trips@tripzi.app</span> and watch the magic happen.
+                  </p>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Check className="w-5 h-5 text-green-600" />
+                      <span className="text-gray-700">Works with any airline</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Check className="w-5 h-5 text-green-600" />
+                      <span className="text-gray-700">Auto-organizes by date</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Check className="w-5 h-5 text-green-600" />
+                      <span className="text-gray-700">Instant flight monitoring</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-600 to-pink-600 p-12 flex items-center justify-center">
+                  <div className="text-center text-white">
+                    <Mail className="w-24 h-24 mx-auto mb-6 opacity-90" />
+                    <div className="font-mono text-2xl font-bold bg-white/20 backdrop-blur px-6 py-4 rounded-xl">
+                      trips@tripzi.app
+                    </div>
+                    <p className="mt-4 text-purple-100">
+                      Your personal travel inbox
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -359,10 +600,10 @@ export default function TripziHome() {
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto text-center space-y-8 text-white">
             <h2 className="text-5xl md:text-6xl font-bold">
-              Start Your AI-Powered Journey
+              Start Traveling Smarter Today
             </h2>
             <p className="text-2xl opacity-95 font-light">
-              Join travelers using AI to plan smarter trips
+              Join thousands using AI and real-time monitoring for stress-free travel
             </p>
             <div className="pt-6">
               <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
@@ -382,32 +623,31 @@ export default function TripziHome() {
                 No Credit Card Required
               </div>
               <div className="flex items-center gap-2">
-                <Check className="w-5 h-5" />
-                Web, iOS & Android
+                <Shield className="w-5 h-5" />
+                Free Flight Monitoring
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-5 h-5" />
+                Setup in 30 Seconds
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* AI Assistant - Always show when button is clicked */}
       <SupportAIAgent 
         forceOpen={showAIAssistant} 
         onClose={() => setShowAIAssistant(false)}
       />
 
-      {/* Footer */}
       <footer className="border-t border-gray-100 bg-white">
         <div className="container mx-auto px-6 py-12">
           <div className="max-w-6xl mx-auto">
-            {/* Simple, Clean Footer */}
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-              {/* Logo */}
               <div className="flex items-center gap-2">
                 <TripziLogo size="sm" />
               </div>
 
-              {/* Navigation Links */}
               <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
                 <Link 
                   href="/purvice"
@@ -446,7 +686,6 @@ export default function TripziHome() {
                 </Link>
               </nav>
 
-              {/* Copyright */}
               <div className="text-gray-500 text-sm">
                 © 2025 Tripzi
               </div>
