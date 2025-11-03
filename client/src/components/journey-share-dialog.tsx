@@ -118,10 +118,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
       });
 
       try {
-        const response = await apiRequest(`/api/journeys/${journeyId}/share`, {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
+        const response = await apiRequest('POST', `/api/journeys/${journeyId}/share`, payload);
 
         console.log('[ShareDialog] Share link created successfully:', response);
 
@@ -165,10 +162,7 @@ export function JourneyShareDialog({ journeyId, journeyName }: JourneyShareDialo
         emailPayload
       });
       
-      const response = await apiRequest(`/api/journeys/${journeyId}/invite`, {
-        method: 'POST',
-        body: JSON.stringify(emailPayload),
-      });
+      const response = await apiRequest('POST', `/api/journeys/${journeyId}/invite`, emailPayload);
       
       console.log('[ShareDialog] Email invitations sent:', response);
       
