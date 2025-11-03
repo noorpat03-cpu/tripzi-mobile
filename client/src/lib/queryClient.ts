@@ -8,11 +8,13 @@ async function throwIfResNotOk(res: Response) {
     try {
       const errorData = JSON.parse(text);
       const message = errorData.message || text;
+      console.error('[API Error]', { status: res.status, message, errorData });
       const error: any = new Error(message);
       error.status = res.status;
       throw error;
-    } catch {
+    } catch (parseError) {
       // If not JSON, throw with status and text
+      console.error('[API Error - Not JSON]', { status: res.status, text, parseError });
       throw new Error(`${res.status}: ${text}`);
     }
   }
