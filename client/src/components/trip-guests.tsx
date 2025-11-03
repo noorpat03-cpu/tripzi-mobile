@@ -68,12 +68,21 @@ export function TripGuests({ tripId }: TripGuestsProps) {
   // Add guest mutation
   const addGuestMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", `/api/trips/${tripId}/guests`, {
-        email: guestEmail,
-        permission: guestPermission
-      });
+      console.log('[AddGuest] Starting mutation for:', guestEmail);
+      try {
+        const result = await apiRequest("POST", `/api/trips/${tripId}/guests`, {
+          email: guestEmail,
+          permission: guestPermission
+        });
+        console.log('[AddGuest] Success:', result);
+        return result;
+      } catch (error) {
+        console.error('[AddGuest] Error caught in mutationFn:', error);
+        throw error;
+      }
     },
     onSuccess: () => {
+      console.log('[AddGuest] onSuccess called');
       queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/guests`] });
       toast({
         title: "Guest invited",
@@ -84,6 +93,7 @@ export function TripGuests({ tripId }: TripGuestsProps) {
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
+      console.error('[AddGuest] onError called with:', error);
       const errorMessage = error?.message || "Failed to invite guest. Please try again.";
       toast({
         title: "Error",
