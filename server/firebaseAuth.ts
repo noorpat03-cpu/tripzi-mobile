@@ -88,11 +88,17 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
 export const requireFirebaseAuth: RequestHandler = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   
+  console.log(`🔐 requireFirebaseAuth - ${req.method} ${req.path}`);
+  console.log(`🔐 requireFirebaseAuth - Auth header present: ${!!authHeader}`);
+  
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    console.error('❌ requireFirebaseAuth - Missing or invalid auth header format');
     return res.status(401).json({ success: false, error: "Authentication required" });
   }
 
   const token = authHeader.split('Bearer ')[1];
+  console.log(`🔐 requireFirebaseAuth - Token length: ${token?.length || 0} chars`);
+  console.log(`🔐 requireFirebaseAuth - Token starts with: ${token?.substring(0, 30)}...`);
 
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
@@ -103,9 +109,11 @@ export const requireFirebaseAuth: RequestHandler = async (req, res, next) => {
       name: decodedToken.name,
     };
     
+    console.log(`✅ requireFirebaseAuth - Token verified for user: ${decodedToken.uid}`);
     next();
   } catch (error) {
-    console.error('Firebase token verification error:', error);
+    console.error('❌ requireFirebaseAuth - Token verification error:', error);
+    console.error(`❌ requireFirebaseAuth - Failed token preview: ${token?.substring(0, 50)}...`);
     return res.status(401).json({ success: false, error: "Invalid authentication token" });
   }
 };
