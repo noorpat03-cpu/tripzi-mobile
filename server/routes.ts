@@ -5012,6 +5012,10 @@ The Tripzi Team
           
           const tripUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/trips/${tripId}`;
           
+          // Check if imageUrl is a data URI (base64) - email clients don't support these
+          const isDataUri = trip.imageUrl && trip.imageUrl.startsWith('data:');
+          const emailSafeImageUrl = (!trip.imageUrl || isDataUri) ? null : trip.imageUrl;
+          
           // Personalized email with Rachel's introduction and visual trip card
           const emailHtml = `
             <!DOCTYPE html>
@@ -5056,8 +5060,8 @@ The Tripzi Team
                   </p>
                   
                   <div class="trip-card">
-                    <div class="trip-card-bg" style="${trip.imageUrl ? '' : 'background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%);'}">
-                      ${trip.imageUrl ? `<img src="${trip.imageUrl}" alt="${trip.name}" class="trip-card-image" />` : ''}
+                    <div class="trip-card-bg" style="${emailSafeImageUrl ? '' : 'background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%);'}">
+                      ${emailSafeImageUrl ? `<img src="${emailSafeImageUrl}" alt="${trip.name}" class="trip-card-image" />` : ''}
                       <div class="ongoing-badge">✈️ Upcoming</div>
                       <h3 class="trip-card-title">${trip.name}</h3>
                       <div class="trip-card-info">
