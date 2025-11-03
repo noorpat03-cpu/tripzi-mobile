@@ -93,3 +93,6 @@ export function useToast() {
   }
   return context;
 }
+
+// Export from hooks directory for compatibility
+export { useToast as default };
