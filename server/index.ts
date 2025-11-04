@@ -90,8 +90,11 @@ app.use((req, res, next) => {
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
+  console.log('[DEBUG] Environment:', app.get("env"));
   if (app.get("env") === "development") {
+    console.log('[DEBUG] Setting up Vite...');
     await setupVite(app, server);
+    console.log('[DEBUG] Vite setup complete');
   } else {
     serveStatic(app);
   }

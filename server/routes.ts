@@ -16,7 +16,7 @@ interface AuthenticatedUser {
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing } from "@shared/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, inArray } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
