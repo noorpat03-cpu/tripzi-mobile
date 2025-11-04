@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { format, parseISO } from "date-fns";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Users, Plus, Trash2, Edit2, Mail, Shield, Eye, Edit3 } from "lucide-react";
+import { Users, Plus, Trash2, Edit2, Mail, Shield, Eye, Edit3, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -38,6 +39,7 @@ interface TripGuest {
 
 interface TripGuestsProps {
   tripId: number;
+  tripName?: string;
 }
 
 const permissionLabels = {
@@ -52,7 +54,7 @@ const permissionDescriptions = {
   admin: "Full access - can manage guests and trip settings"
 };
 
-export function TripGuests({ tripId }: TripGuestsProps) {
+export function TripGuests({ tripId, tripName }: TripGuestsProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPermission, setGuestPermission] = useState<'view_only' | 'can_edit' | 'admin'>('view_only');
@@ -63,6 +65,11 @@ export function TripGuests({ tripId }: TripGuestsProps) {
   // Fetch guests
   const { data: guests = [], isLoading } = useQuery<TripGuest[]>({
     queryKey: [`/api/trips/${tripId}/guests`],
+  });
+
+  // Fetch trip data for sharing
+  const { data: tripData } = useQuery({
+    queryKey: [`/api/trips/${tripId}`],
   });
 
   // Add guest mutation
@@ -158,6 +165,166 @@ export function TripGuests({ tripId }: TripGuestsProps) {
     addGuestMutation.mutate();
   };
 
+  // Format trip data for text message sharing
+  const formatTripForSharing = () => {
+    if (!tripData) return '';
+    
+    const trip = tripData;
+    const bookings = trip.bookings || [];
+    
+    let text = `✈️ ${trip.name?.toUpperCase() || 'TRIP'}\n\n`;
+    
+    // Add dates if available
+    if (trip.startDate) {
+      const startDate = parseISO(trip.startDate);
+      text += `📅 ${format(startDate, 'MMM d, yyyy')}`;
+      if (trip.endDate) {
+        const endDate = parseISO(trip.endDate);
+        text += ` - ${format(endDate, 'MMM d, yyyy')}`;
+      }
+      text += `\n`;
+    }
+    
+    if (trip.cityName) {
+      text += `🌍 ${trip.cityName}\n`;
+    }
+    
+    text += `\n`;
+    
+    // Sort bookings chronologically
+    const sortedBookings = [...bookings].sort((a: any, b: any) => {
+      const dateA = a.startDate || a.checkInDate || a.activityDate || a.pickupDate || a.departureDate || '';
+      const dateB = b.startDate || b.checkInDate || b.activityDate || b.pickupDate || b.departureDate || '';
+      return dateA.localeCompare(dateB);
+    });
+    
+    // Format each booking
+    sortedBookings.forEach((booking: any) => {
+      const details = booking.details || {};
+      
+      if (booking.type === 'flight') {
+        const departureAirport = details.departure?.airport || '';
+        const arrivalAirport = details.arrival?.airport || '';
+        const connections = details.connections || [];
+        const stopoverInfo = connections.length > 0 
+          ? `(${connections.length} stop${connections.length > 1 ? 's' : ''})`
+          : '(Direct)';
+        
+        text += `✈️ Flight ${stopoverInfo}\n`;
+        if (departureAirport && arrivalAirport) {
+          text += `${departureAirport} → ${arrivalAirport}\n`;
+        }
+        text += `${booking.title}\n`;
+        if (booking.startDate) {
+          const flightDate = parseISO(booking.startDate);
+          text += `${format(flightDate, 'EEE, MMM d, yyyy')}\n`;
+        }
+        const depTime = booking.startTime || details.departure?.time || '';
+        const arrTime = details.arrival?.time || booking.endTime || '';
+        if (depTime) text += `Depart: ${depTime}`;
+        if (arrTime) text += ` → Arrive: ${arrTime}`;
+        if (depTime || arrTime) text += `\n`;
+        text += `\n`;
+      }
+      else if (booking.type === 'hotel') {
+        text += `🏨 Hotel\n`;
+        text += `${booking.title}\n`;
+        if (booking.checkInDate) {
+          const checkIn = parseISO(booking.checkInDate);
+          text += `${format(checkIn, 'EEE, MMM d')}`;
+          if (booking.checkOutDate) {
+            const checkOut = parseISO(booking.checkOutDate);
+            text += ` - ${format(checkOut, 'MMM d, yyyy')}`;
+          }
+          text += `\n`;
+        }
+        text += `\n`;
+      }
+      else if (booking.type === 'activity') {
+        text += `🎭 Activity\n`;
+        text += `${booking.title}\n`;
+        if (booking.activityDate) {
+          const actDate = parseISO(booking.activityDate);
+          text += `${format(actDate, 'EEE, MMM d, yyyy')}`;
+          if (booking.startTime) text += ` at ${booking.startTime}`;
+          text += `\n`;
+        }
+        text += `\n`;
+      }
+      else if (booking.type === 'car') {
+        text += `🚗 Car Rental\n`;
+        text += `${booking.title}\n`;
+        if (booking.pickupDate) {
+          const pickupDate = parseISO(booking.pickupDate);
+          text += `${format(pickupDate, 'EEE, MMM d')}`;
+          if (booking.dropoffDate) {
+            const dropoffDate = parseISO(booking.dropoffDate);
+            text += ` - ${format(dropoffDate, 'MMM d, yyyy')}`;
+          }
+          text += `\n`;
+        }
+        text += `\n`;
+      }
+      else if (booking.type === 'train') {
+        const trainDep = details.departure?.time || booking.startTime || '';
+        const trainArr = details.arrival?.time || '';
+        
+        text += `🚂 Train\n`;
+        text += `${booking.title}\n`;
+        if (booking.departureDate) {
+          const trainDate = parseISO(booking.departureDate);
+          text += `${format(trainDate, 'EEE, MMM d, yyyy')}\n`;
+        }
+        if (trainDep) text += `Depart: ${trainDep}`;
+        if (trainArr) text += ` → Arrive: ${trainArr}`;
+        if (trainDep || trainArr) text += `\n`;
+        text += `\n`;
+      }
+    });
+    
+    // Footer
+    text += `\nShared from Tripzi\n`;
+    text += `${window.location.origin}\n`;
+    
+    return text;
+  };
+
+  // Handle native share (for text message, WhatsApp, etc.)
+  const handleNativeShare = async () => {
+    if (!navigator.share) {
+      toast({
+        title: "Share not supported",
+        description: "Your browser doesn't support native sharing",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const shareText = formatTripForSharing();
+      
+      await navigator.share({
+        title: tripName || tripData?.name || 'My Trip',
+        text: shareText,
+      });
+      
+      toast({
+        title: "Shared successfully!",
+        description: "Your trip has been shared",
+      });
+    } catch (error: any) {
+      // User cancelled or error occurred
+      if (error.name !== 'AbortError') {
+        console.error('Native share error:', error);
+        toast({
+          title: "Share failed",
+          description: "Please try again",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
   return (
     <Card className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700">
       <div className="p-6">
@@ -166,17 +333,28 @@ export function TripGuests({ tripId }: TripGuestsProps) {
             <Users className="h-5 w-5 text-gray-600 dark:text-gray-400" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Trip Guests</h2>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button
-                size="sm"
-                className="bg-sky-600 hover:bg-sky-700 text-white"
-                data-testid="button-add-guest"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Guest
-              </Button>
-            </DialogTrigger>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleNativeShare}
+              data-testid="button-share-trip"
+              className="border-sky-300 text-sky-600 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-400 dark:hover:bg-sky-900/20"
+            >
+              <MessageSquare className="h-4 w-4 mr-2" />
+              Share Trip
+            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="sm"
+                  className="bg-sky-600 hover:bg-sky-700 text-white"
+                  data-testid="button-add-guest"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Guest
+                </Button>
+              </DialogTrigger>
             <DialogContent data-testid="dialog-add-guest">
               <DialogHeader>
                 <DialogTitle>Invite Guest</DialogTitle>
@@ -239,6 +417,7 @@ export function TripGuests({ tripId }: TripGuestsProps) {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
 
         {isLoading ? (
