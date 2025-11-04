@@ -2315,7 +2315,7 @@ export default function TripDetail() {
         </Card>
 
         {/* Trip Guests Section */}
-        <TripGuests tripId={trip.id} tripName={trip.name} />
+        <TripGuests tripId={trip.id} tripName={trip.name} tripData={trip} />
 
         {/* Trip Expenses (Pro Feature) */}
         <Card className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 opacity-75">

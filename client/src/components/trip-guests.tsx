@@ -40,6 +40,7 @@ interface TripGuest {
 interface TripGuestsProps {
   tripId: number;
   tripName?: string;
+  tripData?: any; // Full trip object with bookings from parent
 }
 
 const permissionLabels = {
@@ -54,7 +55,7 @@ const permissionDescriptions = {
   admin: "Full access - can manage guests and trip settings"
 };
 
-export function TripGuests({ tripId, tripName }: TripGuestsProps) {
+export function TripGuests({ tripId, tripName, tripData }: TripGuestsProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPermission, setGuestPermission] = useState<'view_only' | 'can_edit' | 'admin'>('view_only');
@@ -65,11 +66,6 @@ export function TripGuests({ tripId, tripName }: TripGuestsProps) {
   // Fetch guests
   const { data: guests = [], isLoading } = useQuery<TripGuest[]>({
     queryKey: [`/api/trips/${tripId}/guests`],
-  });
-
-  // Fetch trip data for sharing
-  const { data: tripData } = useQuery({
-    queryKey: [`/api/trips/${tripId}`],
   });
 
   // Add guest mutation
