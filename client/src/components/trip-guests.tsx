@@ -164,14 +164,10 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
 
   // Format trip data for text message sharing
   const formatTripForSharing = () => {
-    console.log('[ShareTrip] Starting formatTripForSharing');
-    console.log('[ShareTrip] tripData:', tripData);
-    console.log('[ShareTrip] bookings:', bookings);
-    console.log('[ShareTrip] bookings length:', bookings.length);
-    
     if (!tripData) return '';
     
     const trip = tripData;
+    const now = new Date();
     
     let text = `✈️ ${trip.name?.toUpperCase() || 'TRIP'}\n\n`;
     
@@ -192,6 +188,13 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
     
     text += `\n`;
     
+    // Helper function to check if a booking is in the past
+    const isPast = (dateString: string) => {
+      if (!dateString) return false;
+      const bookingDate = parseISO(dateString);
+      return bookingDate < now;
+    };
+    
     // Sort bookings chronologically
     const sortedBookings = [...bookings].sort((a: any, b: any) => {
       const dateA = a.startDate || a.checkInDate || a.activityDate || a.pickupDate || a.departureDate || '';
@@ -210,8 +213,9 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
         const stopoverInfo = connections.length > 0 
           ? `(${connections.length} stop${connections.length > 1 ? 's' : ''})`
           : '(Direct)';
+        const timeLabel = isPast(booking.startDate) ? ' - Past' : ' - Upcoming';
         
-        text += `✈️ Flight ${stopoverInfo}\n`;
+        text += `✈️ Flight ${stopoverInfo}${timeLabel}\n`;
         if (departureAirport && arrivalAirport) {
           text += `${departureAirport} → ${arrivalAirport}\n`;
         }
@@ -228,7 +232,8 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
         text += `\n`;
       }
       else if (booking.type === 'hotel') {
-        text += `🏨 Hotel\n`;
+        const hotelTimeLabel = isPast(booking.checkOutDate || booking.checkInDate) ? ' - Past' : ' - Upcoming';
+        text += `🏨 Hotel${hotelTimeLabel}\n`;
         text += `${booking.title}\n`;
         if (booking.checkInDate) {
           const checkIn = parseISO(booking.checkInDate);
@@ -242,7 +247,8 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
         text += `\n`;
       }
       else if (booking.type === 'activity') {
-        text += `🎭 Activity\n`;
+        const activityTimeLabel = isPast(booking.activityDate) ? ' - Past' : ' - Upcoming';
+        text += `🎭 Activity${activityTimeLabel}\n`;
         text += `${booking.title}\n`;
         if (booking.activityDate) {
           const actDate = parseISO(booking.activityDate);
@@ -253,7 +259,8 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
         text += `\n`;
       }
       else if (booking.type === 'car') {
-        text += `🚗 Car Rental\n`;
+        const carTimeLabel = isPast(booking.dropoffDate || booking.pickupDate) ? ' - Past' : ' - Upcoming';
+        text += `🚗 Car Rental${carTimeLabel}\n`;
         text += `${booking.title}\n`;
         if (booking.pickupDate) {
           const pickupDate = parseISO(booking.pickupDate);
@@ -269,8 +276,9 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
       else if (booking.type === 'train') {
         const trainDep = details.departure?.time || booking.startTime || '';
         const trainArr = details.arrival?.time || '';
+        const trainTimeLabel = isPast(booking.departureDate) ? ' - Past' : ' - Upcoming';
         
-        text += `🚂 Train\n`;
+        text += `🚂 Train${trainTimeLabel}\n`;
         text += `${booking.title}\n`;
         if (booking.departureDate) {
           const trainDate = parseISO(booking.departureDate);
