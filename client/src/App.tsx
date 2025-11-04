@@ -24,6 +24,7 @@ import Pricing from "./pages/pricing";
 import MarketingDashboard from "./pages/marketing-basic";
 import MarketingActivation from "./pages/marketing-activation";
 import Profile from "./pages/profile";
+import LocationPermissionsPage from "./pages/location-permissions";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
 import Onboarding from "./pages/onboarding";
@@ -97,6 +98,7 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/profile" component={Profile} />
+      <Route path="/location/permissions" component={LocationPermissionsPage} />
       <Route path="/import" component={TripItImport} />
       <Route path="/status" component={SystemStatus} />
       <Route path="/system-status" component={SystemStatus} />
@@ -114,7 +116,7 @@ export default function App() {
   const hideFloatingAI = true;
   
   // Hide old mobile navigation on pages with new TripziHeader or trip detail pages
-  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/book", "/pricing", "/auth", "/itinerary", "/trips", "/profile", "/onboarding"];
+  const tripziHeaderPages = ["/", "/ai-travel-agent", "/ai-travel-guru", "/add-trip", "/explore", "/book", "/pricing", "/auth", "/itinerary", "/trips", "/profile", "/onboarding", "/location/permissions"];
   const showMobileNav = !tripziHeaderPages.includes(location) && !location.startsWith("/trips/");
   
   return (

@@ -15,7 +15,7 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
@@ -3971,7 +3971,77 @@ The Tripzi Team
     try {
       const userId = (req as any).firebaseUser?.uid || 'anonymous';
       const journeysWithSegments = await storage.getJourneysByUserWithSegments(userId);
-      res.json(journeysWithSegments);
+      
+      // Defensive fallback for undefined segments
+      const safeJourneys = journeysWithSegments.map((j: any) => ({
+        journey: j.journey,
+        segments: j.segments || []
+      }));
+      
+      // Batch-fetch all journey and trip sharing statuses to avoid N+1 queries
+      const journeyIds = safeJourneys.map((j: any) => String(j.journey.id));
+      const allTripIds = safeJourneys.flatMap((j: any) => 
+        j.segments.map((t: any) => String(t.id))
+      );
+      
+      const [journeySharingStatuses, tripSharingStatuses] = await Promise.all([
+        journeyIds.length > 0
+          ? db
+              .select()
+              .from(journeyLocationSharing)
+              .where(
+                and(
+                  eq(journeyLocationSharing.userId, userId),
+                  sql`${journeyLocationSharing.journeyId} = ANY(${journeyIds})`
+                )
+              )
+          : Promise.resolve([]),
+        allTripIds.length > 0
+          ? db
+              .select()
+              .from(tripLocationSharing)
+              .where(
+                and(
+                  eq(tripLocationSharing.userId, userId),
+                  sql`${tripLocationSharing.tripId} = ANY(${allTripIds})`
+                )
+              )
+          : Promise.resolve([])
+      ]);
+      
+      // Create lookup maps for O(1) access - use string keys to match lookup pattern
+      const journeySharingMap = new Map(
+        journeySharingStatuses.map(j => [String(j.journeyId), j])
+      );
+      const tripSharingMap = new Map(
+        tripSharingStatuses.map(t => [String(t.tripId), t])
+      );
+      
+      // Enrich with location sharing status using batched data
+      const enrichedJourneys = safeJourneys.map((j: any) => {
+        const { journey, segments } = j;
+        const journeySharing = journeySharingMap.get(String(journey.id));
+        
+        const isShared = journeySharing?.isEnabled || false;
+        const shareAllTrips = journeySharing?.shareAllTrips || false;
+        
+        const enrichedTrips = segments.map((trip: any) => {
+          const tripSharing = tripSharingMap.get(String(trip.id));
+          return {
+            ...trip,
+            locationSharingEnabled: tripSharing?.isEnabled || false
+          };
+        });
+        
+        return {
+          ...journey,
+          trips: enrichedTrips,
+          isShared,
+          shareAllTrips
+        };
+      });
+      
+      res.json(enrichedJourneys);
     } catch (error) {
       console.error("Error fetching journeys:", error);
       res.status(500).json({ message: "Failed to fetch journeys" });

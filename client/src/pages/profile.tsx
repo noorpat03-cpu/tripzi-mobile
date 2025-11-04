@@ -135,6 +135,13 @@ export default function ProfilePage() {
     emailNotificationsEnabled: true,
     journeyNotificationsEnabled: true,
     userTimezone: "UTC",
+    locationSharingEnabled: false,
+    locationSharingMode: "selected_trips" as "all_journeys" | "selected_trips" | "never",
+    defaultSharingDuration: "until_end_of_trip" as "1_hour" | "end_of_day" | "until_end_of_trip" | "custom",
+    locationAccuracyLevel: "precise" as "precise" | "approximate",
+    batteryOptimization: true,
+    notifyArriveDeparture: true,
+    notifyOffline: true,
   });
 
   const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
@@ -192,6 +199,13 @@ export default function ProfilePage() {
         emailNotificationsEnabled: preferences.emailNotificationsEnabled ?? true,
         journeyNotificationsEnabled: preferences.journeyNotificationsEnabled ?? true,
         userTimezone: preferences.userTimezone || "UTC",
+        locationSharingEnabled: preferences.locationSharingEnabled ?? false,
+        locationSharingMode: (preferences.locationSharingMode as any) || "selected_trips",
+        defaultSharingDuration: (preferences.defaultSharingDuration as any) || "until_end_of_trip",
+        locationAccuracyLevel: (preferences.locationAccuracyLevel as any) || "precise",
+        batteryOptimization: preferences.batteryOptimization ?? true,
+        notifyArriveDeparture: preferences.notifyArriveDeparture ?? true,
+        notifyOffline: preferences.notifyOffline ?? true,
       });
     }
   }, [preferences]);
@@ -286,6 +300,14 @@ export default function ProfilePage() {
                           pushNotificationsEnabled: preferences.pushNotificationsEnabled ?? true,
                           emailNotificationsEnabled: preferences.emailNotificationsEnabled ?? true,
                           journeyNotificationsEnabled: preferences.journeyNotificationsEnabled ?? true,
+                          userTimezone: preferences.userTimezone || "UTC",
+                          locationSharingEnabled: preferences.locationSharingEnabled ?? false,
+                          locationSharingMode: (preferences.locationSharingMode as any) || "selected_trips",
+                          defaultSharingDuration: (preferences.defaultSharingDuration as any) || "until_end_of_trip",
+                          locationAccuracyLevel: (preferences.locationAccuracyLevel as any) || "precise",
+                          batteryOptimization: preferences.batteryOptimization ?? true,
+                          notifyArriveDeparture: preferences.notifyArriveDeparture ?? true,
+                          notifyOffline: preferences.notifyOffline ?? true,
                         });
                       }
                     }}
@@ -698,6 +720,134 @@ export default function ProfilePage() {
                       data-testid="switch-journey-notifications"
                     />
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/50 to-teal-50/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPinned className="w-5 h-5 text-emerald-600" />
+                  Real-Time Location Sharing
+                  <span className="ml-auto text-xs font-normal px-2 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white">
+                    Explorer Pro
+                  </span>
+                </CardTitle>
+                <CardDescription>
+                  Share your real-time location with journey participants for safety and coordination
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center justify-between" data-testid="control-location-sharing-master">
+                  <div className="flex-1">
+                    <div className="text-sm font-medium">Enable Location Sharing</div>
+                    <div className="text-xs text-gray-500">Share your real-time location with journey participants</div>
+                  </div>
+                  <Switch
+                    checked={formData.locationSharingEnabled}
+                    onCheckedChange={(checked) => isEditing && setFormData({ ...formData, locationSharingEnabled: checked })}
+                    disabled={!isEditing}
+                    data-testid="switch-location-sharing-enabled"
+                  />
+                </div>
+
+                {formData.locationSharingEnabled && (
+                  <div className="space-y-4 pt-4 border-t border-emerald-200">
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">Location Accuracy</label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div
+                          onClick={() => isEditing && setFormData({ ...formData, locationAccuracyLevel: "precise" })}
+                          className={`p-3 rounded-lg border-2 transition-all ${
+                            formData.locationAccuracyLevel === "precise"
+                              ? "border-emerald-500 bg-emerald-50"
+                              : "border-gray-200 bg-white"
+                          } ${isEditing ? "cursor-pointer hover:border-emerald-300" : ""}`}
+                          data-testid="option-accuracy-precise"
+                        >
+                          <div className="font-medium text-sm">📍 Precise (GPS)</div>
+                          <div className="text-xs text-gray-500">3-30m accuracy</div>
+                        </div>
+                        <div
+                          onClick={() => isEditing && setFormData({ ...formData, locationAccuracyLevel: "approximate" })}
+                          className={`p-3 rounded-lg border-2 transition-all ${
+                            formData.locationAccuracyLevel === "approximate"
+                              ? "border-emerald-500 bg-emerald-50"
+                              : "border-gray-200 bg-white"
+                          } ${isEditing ? "cursor-pointer hover:border-emerald-300" : ""}`}
+                          data-testid="option-accuracy-approximate"
+                        >
+                          <div className="font-medium text-sm">📶 Approximate (WiFi)</div>
+                          <div className="text-xs text-gray-500">50-200m accuracy</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between" data-testid="control-battery-optimization">
+                      <div className="flex items-center gap-2">
+                        <div>
+                          <div className="text-sm font-medium">Battery Optimization</div>
+                          <div className="text-xs text-gray-500">Auto-pause when battery {'<'} 20%</div>
+                        </div>
+                      </div>
+                      <Switch
+                        checked={formData.batteryOptimization}
+                        onCheckedChange={(checked) => isEditing && setFormData({ ...formData, batteryOptimization: checked })}
+                        disabled={!isEditing}
+                        data-testid="switch-battery-optimization"
+                      />
+                    </div>
+
+                    <div className="pt-3 border-t border-gray-200">
+                      <div className="text-sm font-medium mb-3">Participant Notifications</div>
+                      
+                      <div className="flex items-center justify-between mb-3" data-testid="control-notify-arrive-departure">
+                        <div>
+                          <div className="text-sm">Arrive/Depart Alerts</div>
+                          <div className="text-xs text-gray-500">When participants reach destinations</div>
+                        </div>
+                        <Switch
+                          checked={formData.notifyArriveDeparture}
+                          onCheckedChange={(checked) => isEditing && setFormData({ ...formData, notifyArriveDeparture: checked })}
+                          disabled={!isEditing}
+                          data-testid="switch-notify-arrive-departure"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between" data-testid="control-notify-offline">
+                        <div>
+                          <div className="text-sm">Offline Alerts</div>
+                          <div className="text-xs text-gray-500">When participants go offline unexpectedly</div>
+                        </div>
+                        <Switch
+                          checked={formData.notifyOffline}
+                          onCheckedChange={(checked) => isEditing && setFormData({ ...formData, notifyOffline: checked })}
+                          disabled={!isEditing}
+                          data-testid="switch-notify-offline"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-gray-200">
+                      <Button
+                        variant="outline"
+                        className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                        onClick={() => navigate("/location/permissions")}
+                        data-testid="button-manage-journey-permissions"
+                      >
+                        <MapPin className="w-4 h-4 mr-2" />
+                        Manage Journey Permissions
+                      </Button>
+                      <p className="text-xs text-gray-500 mt-2 text-center">
+                        Control which journeys and trips share your location
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-gray-700">
+                  <div className="font-medium mb-1">🔒 Privacy First</div>
+                  <p>Location data is encrypted, auto-deleted after 30 days, and only visible to journey participants. You control sharing at journey or trip level.</p>
                 </div>
               </CardContent>
             </Card>
