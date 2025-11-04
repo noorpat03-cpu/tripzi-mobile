@@ -691,6 +691,15 @@ export default function ItineraryPage() {
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+  
+  // DEBUG: Log journeys data to see what's being returned
+  useEffect(() => {
+    console.log('[DEBUG] Journeys data:', journeys);
+    console.log('[DEBUG] Journeys count:', journeys.length);
+    if (journeys.length > 0) {
+      console.log('[DEBUG] First journey:', journeys[0]);
+    }
+  }, [journeys]);
 
   // Add booking mutation (uses smart auto-detection to assign to existing trips)
   const addBookingMutation = useMutation({
