@@ -7,6 +7,7 @@ import { log } from './vite';
 import { eq } from 'drizzle-orm';
 import { pushNotificationService } from './push-notification-service';
 import { sendRachelNotificationEmail } from './resend-email-service';
+import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 
 /**
  * Journey Monitoring Cron
@@ -17,9 +18,36 @@ import { sendRachelNotificationEmail } from './resend-email-service';
  * - Departure reminders 3 hours before flight
  * - Welcome messages on arrival
  * - Evening check-ins during trip
+ * 
+ * TIMEZONE-AWARE: All notifications respect user's local timezone.
  */
 
 let isRunning = false;
+
+/**
+ * Check if current time in user's timezone matches target hour (with 30-min window)
+ */
+function isUserLocalHour(userTimezone: string, targetHour: number): boolean {
+  try {
+    const now = new Date();
+    const userLocalTime = toZonedTime(now, userTimezone);
+    const localHour = userLocalTime.getHours();
+    const localMinute = userLocalTime.getMinutes();
+    
+    // Check if we're in the target hour window (e.g., 8:00-8:29 for hour 8)
+    return localHour === targetHour && localMinute < 30;
+  } catch (error) {
+    log(`[Timezone] Error checking local hour for timezone ${userTimezone}: ${error}`);
+    return false;
+  }
+}
+
+/**
+ * Check if current time in user's timezone is one of the target hours
+ */
+function isUserLocalHours(userTimezone: string, targetHours: number[]): boolean {
+  return targetHours.some(hour => isUserLocalHour(userTimezone, hour));
+}
 
 /**
  * Check all users with active journeys and send appropriate notifications
@@ -118,11 +146,12 @@ async function checkActiveJourneys() {
 }
 
 /**
- * Send morning briefings to users at their destination
+ * Send morning briefings to users at their destination (TIMEZONE-AWARE)
+ * Only sends if it's 8 AM in the user's local timezone
  */
 async function sendMorningBriefings() {
   try {
-    log('[Journey Monitoring] Sending morning briefings...');
+    log('[Journey Monitoring] Checking for morning briefings (timezone-aware)...');
     
     const users = await db
       .select()
@@ -135,6 +164,11 @@ async function sendMorningBriefings() {
       try {
         if (user.rachelProactivityLevel === 'stand_down') {
           continue;
+        }
+
+        // Check if it's 8 AM in user's local timezone
+        if (!isUserLocalHour(user.userTimezone || 'UTC', 8)) {
+          continue; // Not the right time for this user
         }
 
         const journeyState = await JourneyStateService.getUserJourneyState(user.userId);
@@ -199,11 +233,12 @@ async function sendMorningBriefings() {
 }
 
 /**
- * Check for users with upcoming departures and send reminders
+ * Check for users with upcoming departures and send reminders (TIMEZONE-AWARE)
+ * Only sends if it's 6 AM or 12 PM in the user's local timezone
  */
 async function sendDepartureReminders() {
   try {
-    log('[Journey Monitoring] Checking for departure reminders...');
+    log('[Journey Monitoring] Checking for departure reminders (timezone-aware)...');
     
     const users = await db
       .select()
@@ -216,6 +251,11 @@ async function sendDepartureReminders() {
       try {
         if (user.rachelProactivityLevel === 'stand_down') {
           continue;
+        }
+
+        // Check if it's 6 AM or 12 PM in user's local timezone
+        if (!isUserLocalHours(user.userTimezone || 'UTC', [6, 12])) {
+          continue; // Not the right time for this user
         }
 
         const journeyState = await JourneyStateService.getUserJourneyState(user.userId);
@@ -280,29 +320,27 @@ async function sendDepartureReminders() {
 }
 
 /**
- * Start the journey monitoring cron jobs
+ * Start the journey monitoring cron jobs (TIMEZONE-AWARE)
  */
 export function startJourneyMonitoring() {
-  // General journey check every 2 hours
-  cron.schedule('0 */2 * * *', async () => {
-    log('[Journey Monitoring] Running scheduled journey check...');
-    await checkActiveJourneys();
-  });
-
-  // Morning briefings at 8 AM UTC (adjust for user timezone in future)
-  cron.schedule('0 8 * * *', async () => {
-    log('[Journey Monitoring] Running morning briefings...');
-    await sendMorningBriefings();
-  });
-
-  // Departure reminders at 6 AM and 12 PM UTC
-  cron.schedule('0 6,12 * * *', async () => {
-    log('[Journey Monitoring] Checking for departure reminders...');
-    await sendDepartureReminders();
+  // Comprehensive check every 30 minutes (timezone-aware)
+  // This checks for:
+  // - General journey updates
+  // - Morning briefings at 8 AM local time
+  // - Departure reminders at 6 AM & 12 PM local time
+  cron.schedule('*/30 * * * *', async () => {
+    log('[Journey Monitoring] Running timezone-aware checks...');
+    
+    // Run all checks in parallel for efficiency
+    await Promise.allSettled([
+      checkActiveJourneys(),
+      sendMorningBriefings(),
+      sendDepartureReminders()
+    ]);
   });
 
   log('🗺️ Rachel journey monitoring system initialized');
-  log('   - General checks: Every 2 hours');
-  log('   - Morning briefings: 8 AM UTC daily');
-  log('   - Departure reminders: 6 AM & 12 PM UTC');
+  log('   - Timezone-aware checks: Every 30 minutes');
+  log('   - Morning briefings: 8:00-8:29 AM local time');
+  log('   - Departure reminders: 6:00-6:29 AM & 12:00-12:29 PM local time');
 }
