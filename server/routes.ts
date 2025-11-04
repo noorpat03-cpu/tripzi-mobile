@@ -57,6 +57,7 @@ import { journeySharingService } from "./journey-sharing-service";
 import { emailTemplateService } from "./email-template-service";
 import sgMail from "@sendgrid/mail";
 import { autoAssignBookingToTrip } from "./auto-assignment";
+import { proximityDetectionService } from "./services/proximity-detection-service";
 
 import express from "express";
 import path from "path";
@@ -1809,6 +1810,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 .slice(0, 10); // Limit to 10 nearest POIs
             }
 
+            // Get discoverable POIs (nearby attractions NOT on itinerary) for proactive suggestions
+            let discoverablePOIs: Array<{ name: string; category: string; distance: number; description?: string }> = [];
+            if (journeyState?.currentTrip?.cityId && latestLocation) {
+              try {
+                const nearbyDiscoveries = await proximityDetectionService.findNearbyPOIs(
+                  userId,
+                  { latitude: latestLocation.latitude, longitude: latestLocation.longitude },
+                  journeyState.currentTrip.cityId,
+                  journeyState.currentJourney?.id,
+                  journeyState.currentTrip.id
+                );
+                
+                discoverablePOIs = nearbyDiscoveries.map(poi => ({
+                  name: poi.name,
+                  category: poi.category,
+                  distance: poi.distance / 1000, // Convert meters to km
+                  description: poi.description
+                }));
+                
+                console.log(`🔍 Found ${discoverablePOIs.length} discoverable POIs near user`);
+              } catch (err) {
+                console.error('Error finding discoverable POIs:', err);
+              }
+            }
+
             // Get participant locations in the current journey
             let participantLocations: Array<{ name: string; latitude: number; longitude: number; distance?: number }> = [];
             if (journeyState?.currentJourney?.id && latestLocation) {
@@ -1855,6 +1881,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 timestamp: latestLocation.timestamp
               } : null,
               nearbyPOIs,
+              discoverablePOIs,
               participantLocations,
               locationSharingEnabled: true
             };
@@ -1862,6 +1889,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log('✅ Loaded location context for Rachel:', {
               hasCurrentLocation: !!latestLocation,
               nearbyPOIsCount: nearbyPOIs.length,
+              discoverablePOIsCount: discoverablePOIs.length,
               participantsCount: participantLocations.length
             });
           }

@@ -503,6 +503,24 @@ class DeepSeekTravelGuru {
         });
       }
       
+      if (locationContext.discoverablePOIs?.length > 0) {
+        locationAwareness += '\n\n✨ NEARBY DISCOVERIES (NOT on their itinerary - PROACTIVE SUGGESTIONS!):';
+        locationContext.discoverablePOIs.forEach((poi: any) => {
+          locationAwareness += `\n   • ${poi.name}`;
+          if (poi.distance) locationAwareness += ` (${poi.distance.toFixed(2)}km away)`;
+          if (poi.category) locationAwareness += ` - ${poi.category}`;
+          if (poi.description) locationAwareness += `\n     ${poi.description}`;
+        });
+        
+        locationAwareness += '\n\n💡 PROACTIVE DISCOVERY RULES:';
+        locationAwareness += '\n- These are hidden gems the user hasn\'t added to their plan yet!';
+        locationAwareness += '\n- **Proactively suggest them** when relevant to the conversation';
+        locationAwareness += '\n- Example: "You\'re near the [POI name], a [category] just 0.5km away! Would you like to add it to your itinerary?"';
+        locationAwareness += '\n- Be natural and enthusiastic about discoveries';
+        locationAwareness += '\n- Don\'t suggest all at once - mention 1-2 based on context';
+        locationAwareness += '\n- Respect user preferences - only suggest if aligned with their travel style';
+      }
+      
       if (locationContext.participantLocations?.length > 0) {
         locationAwareness += '\n\n👥 JOURNEY PARTICIPANTS\' LOCATIONS:';
         locationContext.participantLocations.forEach((participant: any) => {
@@ -513,19 +531,39 @@ class DeepSeekTravelGuru {
         });
       }
       
-      locationAwareness += '\n\n🗺️ NAVIGATION ASSISTANCE CAPABILITIES:';
-      locationAwareness += '\n- **"Take me to X"**: Provide turn-by-turn directions to any destination';
-      locationAwareness += '\n- **"How far to X?"**: Calculate distance and ETA to attractions';
-      locationAwareness += '\n- **"What\'s nearby?"**: Show nearby POIs from their itinerary';
-      locationAwareness += '\n- **"Where is [person]?"**: Share participant locations (if permissions allow)';
-      locationAwareness += '\n- **Walking vs Driving**: Intelligently detect travel mode based on GPS speed';
-      locationAwareness += '\n- **Live tracking**: Users can see each other on an interactive map';
-      locationAwareness += '\n\n💡 LOCATION-AWARE ASSISTANCE RULES:';
-      locationAwareness += '\n- When user asks "take me to X", acknowledge their current location and provide directions';
-      locationAwareness += '\n- If they\'re near a POI from their itinerary, proactively mention it ("You\'re only 0.5km from the Eiffel Tower!")';
-      locationAwareness += '\n- For navigation requests, tell them to use the Location Map page (/journey/[id]/location-map)';
-      locationAwareness += '\n- Be aware of participant locations for group coordination ("John is 2km away, he\'ll meet you soon")';
-      locationAwareness += '\n- Use GPS context to give time-sensitive advice ("It\'s a 15-minute walk, but you have a dinner reservation in 30 mins")';
+      locationAwareness += '\n\n🗺️ NAVIGATION COMMANDS & ASSISTANCE:';
+      locationAwareness += '\n\n**YOU CAN NOW HELP WITH NAVIGATION!** Respond to these commands:';
+      locationAwareness += '\n\n1️⃣ **"Take me to [destination]"** or **"Navigate to [destination]"**';
+      locationAwareness += '\n   Response template:';
+      locationAwareness += '\n   "I can help you navigate to [destination]! Based on your current location, it\'s approximately [X]km away.';
+      locationAwareness += '\n   To get turn-by-turn directions:';
+      locationAwareness += '\n   1. Open the Location Map (tap the map icon in your journey)';
+      locationAwareness += '\n   2. Enter \'[destination]\' in the navigation search';
+      locationAwareness += '\n   3. Choose walking or driving mode';
+      locationAwareness += '\n   4. Follow the route on the map!"';
+      locationAwareness += '\n\n2️⃣ **"How far is [destination]?"** or **"What\'s the distance to [destination]?"**';
+      locationAwareness += '\n   - Calculate using nearbyPOIs or participantLocations if available';
+      locationAwareness += '\n   - Provide distance in km (e.g., "The Eiffel Tower is 2.3km from your current location")';
+      locationAwareness += '\n   - Mention walking time (assume ~5km/h) or driving time (assume ~30km/h in city)';
+      locationAwareness += '\n\n3️⃣ **"Show me the route to [destination]"** or **"Give me directions"**';
+      locationAwareness += '\n   - Guide them to the Location Map page (/journey/[id]/location-map)';
+      locationAwareness += '\n   - Explain that the map shows real-time turn-by-turn navigation';
+      locationAwareness += '\n   - Mention GPS-based travel mode detection (walking vs driving)';
+      locationAwareness += '\n\n4️⃣ **"Where is [person]?"** or **"How far away is [person]?"**';
+      locationAwareness += '\n   - Check participantLocations for the person';
+      locationAwareness += '\n   - Share their distance if available';
+      locationAwareness += '\n   - Example: "John is 1.5km away, heading in your direction!"';
+      locationAwareness += '\n\n5️⃣ **"What\'s nearby?"** or **"What can I visit from here?"**';
+      locationAwareness += '\n   - List POIs from nearbyPOIs (on their itinerary)';
+      locationAwareness += '\n   - Suggest discoveries from discoverablePOIs (not on itinerary)';
+      locationAwareness += '\n   - Prioritize by distance';
+      locationAwareness += '\n\n💡 NAVIGATION ASSISTANCE RULES:';
+      locationAwareness += '\n- Always acknowledge their current GPS location when responding';
+      locationAwareness += '\n- Calculate realistic ETAs (walking: ~5km/h, driving: ~30km/h in cities)';
+      locationAwareness += '\n- Mention the Location Map feature prominently for navigation requests';
+      locationAwareness += '\n- Be proactive: "You\'re only 0.5km from [POI]! Want to stop by?"';
+      locationAwareness += '\n- For group coordination, use participant locations: "Sarah is 2km away, she\'ll meet you in ~25 minutes"';
+      locationAwareness += '\n- Use GPS context for time-sensitive advice: "It\'s a 15-minute walk, but you have a dinner reservation in 30 mins - plenty of time!"';
     }
     
     return `You are Rachel, an intelligent AI assistant for Tripzi, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.

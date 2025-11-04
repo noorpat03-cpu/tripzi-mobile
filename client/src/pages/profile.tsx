@@ -845,9 +845,56 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-gray-700">
-                  <div className="font-medium mb-1">🔒 Privacy First</div>
-                  <p>Location data is encrypted, auto-deleted after 30 days, and only visible to journey participants. You control sharing at journey or trip level.</p>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-xs text-gray-700 space-y-3">
+                  <div>
+                    <div className="font-semibold mb-2 text-sm flex items-center gap-2">
+                      🔒 Privacy & Data Protection
+                    </div>
+                    <div className="space-y-2">
+                      <p><span className="font-medium">Data Collected:</span> GPS coordinates, timestamp, accuracy, battery level</p>
+                      <p><span className="font-medium">Retention:</span> Automatically deleted after 30 days (GDPR compliant)</p>
+                      <p><span className="font-medium">Visibility:</span> Only journey participants you authorize</p>
+                      <p><span className="font-medium">Encryption:</span> All location data is encrypted in transit and at rest</p>
+                      <p><span className="font-medium">Control:</span> Granular permissions per journey/trip, disable anytime</p>
+                    </div>
+                  </div>
+                  
+                  {formData.locationSharingEnabled && (
+                    <div className="pt-3 border-t border-blue-200">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full text-red-600 border-red-300 hover:bg-red-50"
+                        onClick={async () => {
+                          if (confirm('Delete all your location history? This cannot be undone.')) {
+                            try {
+                              await apiRequest("DELETE", "/api/location/history");
+                              toast({
+                                title: "Location history deleted",
+                                description: "All your location data has been permanently removed"
+                              });
+                            } catch (err) {
+                              toast({
+                                variant: "destructive",
+                                title: "Error",
+                                description: "Failed to delete location history"
+                              });
+                            }
+                          }
+                        }}
+                        data-testid="button-delete-location-history"
+                      >
+                        🗑️ Delete All Location History
+                      </Button>
+                      <p className="text-gray-500 mt-2 text-center">
+                        Removes all GPS data older than current session
+                      </p>
+                    </div>
+                  )}
+                  
+                  <p className="text-gray-600 italic">
+                    By enabling location sharing, you consent to collection and processing of your location data as described above. You can withdraw consent anytime by disabling this feature.
+                  </p>
                 </div>
               </CardContent>
             </Card>
