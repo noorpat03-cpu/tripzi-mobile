@@ -1279,6 +1279,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async addJourneyGuest(guest: InsertJourneyGuest): Promise<JourneyGuest> {
+    // Check for duplicate email before inserting (protects ALL code paths)
+    const existingGuests = await this.getJourneyGuests(guest.journeyId);
+    const emailToAdd = guest.email.toLowerCase().trim();
+    const isDuplicate = existingGuests.some(
+      g => g.email.toLowerCase().trim() === emailToAdd
+    );
+    
+    if (isDuplicate) {
+      throw new Error(`${guest.email} is already a guest on this journey`);
+    }
+    
     const [newGuest] = await db.insert(journeyGuests).values(guest).returning();
     return newGuest;
   }

@@ -272,7 +272,10 @@ export const journeyGuests = pgTable("journey_guests", {
   invitedAt: timestamp("invited_at").notNull().defaultNow(),
   acceptedAt: timestamp("accepted_at"), // When they accepted the invite
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => [
+  // Prevent duplicate guests per journey (unique combination of journey + email)
+  unique("journey_guests_journey_email_unique").on(table.journeyId, table.email)
+]);
 
 // Journey Sharing - Track shared journeys and invite links
 export const journeyShares = pgTable("journey_shares", {

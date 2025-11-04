@@ -5560,19 +5560,6 @@ The Tripzi Team
         return res.status(403).json({ message: "You don't have permission to add guests to this journey" });
       }
       
-      // Check for duplicate email
-      const existingGuests = await storage.getJourneyGuests(journeyId);
-      const emailToAdd = req.body.email?.toLowerCase().trim();
-      const isDuplicate = existingGuests.some(
-        guest => guest.email.toLowerCase().trim() === emailToAdd
-      );
-      
-      if (isDuplicate) {
-        return res.status(400).json({ 
-          message: `${req.body.email} is already a guest on this journey` 
-        });
-      }
-      
       // Validate permission value first
       const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
       const permissionValidation = permissionSchema.safeParse(req.body.permission || 'view_only');
@@ -5759,6 +5746,12 @@ The Tripzi Team
       res.json(guest);
     } catch (error) {
       console.error("Error adding journey guest:", error);
+      
+      // Handle duplicate guest error from storage layer
+      if (error instanceof Error && error.message.includes("is already a guest on this journey")) {
+        return res.status(400).json({ message: error.message });
+      }
+      
       res.status(500).json({ message: "Failed to add journey guest" });
     }
   });
