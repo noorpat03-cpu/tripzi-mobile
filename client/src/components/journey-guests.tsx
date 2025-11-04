@@ -81,10 +81,10 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
 
   // Initialize with all trips selected when dialog opens
   useEffect(() => {
-    if (isDialogOpen && sortedTrips.length > 0) {
+    if (isDialogOpen && sortedTrips.length > 0 && selectedTripIds.length === 0) {
       setSelectedTripIds(sortedTrips.map(t => t.id));
     }
-  }, [isDialogOpen, sortedTrips.length]);
+  }, [isDialogOpen, sortedTrips.length, selectedTripIds.length]);
 
   // Add guest mutation
   const addGuestMutation = useMutation({
