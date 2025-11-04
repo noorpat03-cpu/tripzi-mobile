@@ -4193,7 +4193,7 @@ The Tripzi Team
               .where(
                 and(
                   eq(journeyLocationSharing.userId, userId),
-                  sql`${journeyLocationSharing.journeyId} = ANY(ARRAY[${sql.raw(journeyIds.join(','))}]::integer[])`
+                  inArray(journeyLocationSharing.journeyId, journeyIds.map(id => parseInt(id)))
                 )
               )
           : Promise.resolve([]),
@@ -4204,7 +4204,7 @@ The Tripzi Team
               .where(
                 and(
                   eq(tripLocationSharing.userId, userId),
-                  sql`${tripLocationSharing.tripId} = ANY(ARRAY[${sql.raw(allTripIds.join(','))}]::integer[])`
+                  inArray(tripLocationSharing.tripId, allTripIds.map(id => parseInt(id)))
                 )
               )
           : Promise.resolve([])
