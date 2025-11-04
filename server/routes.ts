@@ -7652,6 +7652,21 @@ The Tripzi Team
       const successCount = results.filter(r => r.success).length;
       const failureCount = results.filter(r => !r.success).length;
 
+      // If all invitations failed, return error status
+      if (successCount === 0) {
+        const firstError = results.find(r => !r.success)?.error || 'Failed to send invitations';
+        return res.status(400).json({ 
+          success: false,
+          error: firstError,
+          results: {
+            total: emails.length,
+            successful: 0,
+            failed: failureCount,
+            details: results
+          }
+        });
+      }
+
       res.json({ 
         success: true,
         message: `Sent ${successCount} invitation${successCount !== 1 ? 's' : ''}`,
