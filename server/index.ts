@@ -95,6 +95,10 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
+  // Initialize WebSocket server for location sharing
+  const { locationWebSocketServer } = await import("./location-websocket-server");
+  await locationWebSocketServer.initialize(server);
+  
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
   // It is the only port that is not firewalled.

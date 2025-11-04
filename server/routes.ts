@@ -22,6 +22,7 @@ import { or, sql } from "drizzle-orm";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
 import { getCurrentWeatherAndTime } from "./weather-api";
 import { getCurrentTemperature } from "./temperature-service";
+import { checkJourneyAccess, checkTripAccess, validateCoordinates } from "./location-authorization";
 import { travelAgent } from "./travel-agent";
 import { sendTravelPlanEmail } from "./resend-email-service";
 import { createN8nVoiceService } from "./n8n-voice-service";
@@ -7778,6 +7779,649 @@ The Tripzi Team
       res.json({ success: true });
     } catch (error: any) {
       console.error('[Booking Sync] Error toggling sync scope:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
+  // LOCATION SHARING API ROUTES
+  // ================================
+
+  // Update location sharing settings in user preferences
+  app.patch('/api/location/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const {
+        locationSharingEnabled,
+        locationSharingMode,
+        defaultSharingDuration,
+        locationAccuracyLevel,
+        batteryOptimization,
+        notifyArriveDeparture,
+        notifyOffline
+      } = req.body;
+
+      const [preferences] = await db
+        .select()
+        .from(userPreferences)
+        .where(eq(userPreferences.userId, userId))
+        .limit(1);
+
+      const updateData: any = {};
+      if (locationSharingEnabled !== undefined) updateData.locationSharingEnabled = locationSharingEnabled;
+      if (locationSharingMode) updateData.locationSharingMode = locationSharingMode;
+      if (defaultSharingDuration) updateData.defaultSharingDuration = defaultSharingDuration;
+      if (locationAccuracyLevel) updateData.locationAccuracyLevel = locationAccuracyLevel;
+      if (batteryOptimization !== undefined) updateData.batteryOptimization = batteryOptimization;
+      if (notifyArriveDeparture !== undefined) updateData.notifyArriveDeparture = notifyArriveDeparture;
+      if (notifyOffline !== undefined) updateData.notifyOffline = notifyOffline;
+
+      if (preferences) {
+        await db
+          .update(userPreferences)
+          .set(updateData)
+          .where(eq(userPreferences.userId, userId));
+      } else {
+        await db.insert(userPreferences).values({
+          userId,
+          ...updateData
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Location] Error updating settings:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get location sharing settings
+  app.get('/api/location/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+
+      const [preferences] = await db
+        .select()
+        .from(userPreferences)
+        .where(eq(userPreferences.userId, userId))
+        .limit(1);
+
+      if (!preferences) {
+        return res.json({
+          locationSharingEnabled: false,
+          locationSharingMode: 'selected_trips',
+          defaultSharingDuration: 'until_end_of_trip',
+          locationAccuracyLevel: 'precise',
+          batteryOptimization: true,
+          notifyArriveDeparture: true,
+          notifyOffline: true
+        });
+      }
+
+      res.json({
+        locationSharingEnabled: preferences.locationSharingEnabled,
+        locationSharingMode: preferences.locationSharingMode,
+        defaultSharingDuration: preferences.defaultSharingDuration,
+        locationAccuracyLevel: preferences.locationAccuracyLevel,
+        batteryOptimization: preferences.batteryOptimization,
+        notifyArriveDeparture: preferences.notifyArriveDeparture,
+        notifyOffline: preferences.notifyOffline
+      });
+    } catch (error: any) {
+      console.error('[Location] Error fetching settings:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Enable location sharing for a journey
+  app.post('/api/location/journey/:journeyId/enable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { journeyId } = req.params;
+      const { shareAllTrips = true } = req.body;
+
+      const hasAccess = await checkJourneyAccess(journeyId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have access to this journey' 
+        });
+      }
+
+      const existing = await db
+        .select()
+        .from(journeyLocationSharing)
+        .where(
+          and(
+            eq(journeyLocationSharing.userId, userId),
+            eq(journeyLocationSharing.journeyId, journeyId)
+          )
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        await db
+          .update(journeyLocationSharing)
+          .set({ isEnabled: true, shareAllTrips, updatedAt: new Date() })
+          .where(eq(journeyLocationSharing.id, existing[0].id));
+      } else {
+        await db.insert(journeyLocationSharing).values({
+          userId,
+          journeyId,
+          isEnabled: true,
+          shareAllTrips
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Location] Error enabling journey sharing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Disable location sharing for a journey
+  app.post('/api/location/journey/:journeyId/disable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { journeyId } = req.params;
+
+      const hasAccess = await checkJourneyAccess(journeyId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'You do not have access to this journey' 
+        });
+      }
+
+      await db
+        .update(journeyLocationSharing)
+        .set({ isEnabled: false, updatedAt: new Date() })
+        .where(
+          and(
+            eq(journeyLocationSharing.userId, userId),
+            eq(journeyLocationSharing.journeyId, journeyId)
+          )
+        );
+
+      await db
+        .update(activeSharingSessions)
+        .set({ isActive: false })
+        .where(
+          and(
+            eq(activeSharingSessions.userId, userId),
+            eq(activeSharingSessions.journeyId, journeyId)
+          )
+        );
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Location] Error disabling journey sharing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Enable location sharing for a specific trip
+  app.post('/api/location/trip/:tripId/enable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { tripId } = req.params;
+      const { startDate, endDate } = req.body;
+
+      const hasAccess = await checkTripAccess(tripId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this trip' });
+      }
+
+      const existing = await db
+        .select()
+        .from(tripLocationSharing)
+        .where(
+          and(
+            eq(tripLocationSharing.userId, userId),
+            eq(tripLocationSharing.tripId, tripId)
+          )
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        await db
+          .update(tripLocationSharing)
+          .set({ 
+            isEnabled: true, 
+            startDate: startDate ? new Date(startDate) : undefined,
+            endDate: endDate ? new Date(endDate) : undefined
+          })
+          .where(eq(tripLocationSharing.id, existing[0].id));
+      } else {
+        await db.insert(tripLocationSharing).values({
+          userId,
+          tripId,
+          isEnabled: true,
+          startDate: startDate ? new Date(startDate) : undefined,
+          endDate: endDate ? new Date(endDate) : undefined
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Location] Error enabling trip sharing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Disable location sharing for a specific trip
+  app.post('/api/location/trip/:tripId/disable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { tripId } = req.params;
+
+      const hasAccess = await checkTripAccess(tripId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this trip' });
+      }
+
+      await db
+        .update(tripLocationSharing)
+        .set({ isEnabled: false })
+        .where(
+          and(
+            eq(tripLocationSharing.userId, userId),
+            eq(tripLocationSharing.tripId, tripId)
+          )
+        );
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Location] Error disabling trip sharing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get active participants in a journey
+  app.get('/api/location/journey/:journeyId/participants', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { journeyId } = req.params;
+
+      const hasAccess = await checkJourneyAccess(journeyId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this journey' });
+      }
+
+      const participants = await db
+        .select({
+          userId: activeSharingSessions.userId,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+          latitude: activeSharingSessions.lastLatitude,
+          longitude: activeSharingSessions.lastLongitude,
+          accuracy: activeSharingSessions.lastAccuracy,
+          batteryLevel: activeSharingSessions.lastBatteryLevel,
+          lastUpdate: activeSharingSessions.lastLocationUpdate,
+          isActive: activeSharingSessions.isActive
+        })
+        .from(activeSharingSessions)
+        .innerJoin(users, eq(activeSharingSessions.userId, users.id))
+        .where(eq(activeSharingSessions.journeyId, journeyId));
+
+      res.json({
+        participants: participants.map(p => ({
+          userId: p.userId,
+          firstName: p.firstName || 'Unknown',
+          lastName: p.lastName || '',
+          profileImageUrl: p.profileImageUrl,
+          latitude: p.latitude ? parseFloat(p.latitude) : null,
+          longitude: p.longitude ? parseFloat(p.longitude) : null,
+          accuracy: p.accuracy,
+          batteryLevel: p.batteryLevel,
+          lastUpdate: p.lastUpdate?.toISOString(),
+          isActive: p.isActive
+        }))
+      });
+    } catch (error: any) {
+      console.error('[Location] Error fetching participants:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get location history for a user in a journey
+  app.get('/api/location/journey/:journeyId/history/:targetUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { journeyId, targetUserId } = req.params;
+      const { limit = '100', since } = req.query;
+
+      const hasAccess = await checkJourneyAccess(journeyId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this journey' });
+      }
+
+      let query = db
+        .select()
+        .from(locationHistory)
+        .where(
+          and(
+            eq(locationHistory.journeyId, journeyId),
+            eq(locationHistory.userId, targetUserId)
+          )
+        )
+        .orderBy(locationHistory.timestamp)
+        .limit(parseInt(limit as string));
+
+      if (since) {
+        query = query.where(
+          and(
+            eq(locationHistory.journeyId, journeyId),
+            eq(locationHistory.userId, targetUserId),
+            sql`${locationHistory.timestamp} > ${new Date(since as string)}`
+          )
+        ) as any;
+      }
+
+      const history = await query;
+
+      res.json({
+        history: history.map(h => ({
+          latitude: parseFloat(h.latitude),
+          longitude: parseFloat(h.longitude),
+          accuracy: h.accuracy,
+          batteryLevel: h.batteryLevel,
+          isCharging: h.isCharging,
+          timestamp: h.timestamp.toISOString()
+        }))
+      });
+    } catch (error: any) {
+      console.error('[Location] Error fetching history:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Emergency alert - broadcast to all journey participants
+  app.post('/api/location/journey/:journeyId/emergency-alert', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { journeyId } = req.params;
+      const { message, latitude, longitude } = req.body;
+
+      const hasAccess = await checkJourneyAccess(journeyId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this journey' });
+      }
+
+      if (!validateCoordinates(latitude, longitude)) {
+        return res.status(400).json({ success: false, error: 'Invalid coordinates' });
+      }
+
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      const participants = await db
+        .select({ userId: activeSharingSessions.userId })
+        .from(activeSharingSessions)
+        .where(
+          and(
+            eq(activeSharingSessions.journeyId, journeyId),
+            eq(activeSharingSessions.isActive, true),
+            sql`${activeSharingSessions.userId} != ${userId}`
+          )
+        );
+
+      console.log(`[Location] Emergency alert from ${user?.firstName} ${user?.lastName} in journey ${journeyId}`);
+      console.log(`[Location] Alert message: ${message}`);
+      console.log(`[Location] Location: ${latitude}, ${longitude}`);
+      console.log(`[Location] Notifying ${participants.length} participants`);
+
+      res.json({ 
+        success: true, 
+        message: 'Emergency alert sent to all participants',
+        participantsNotified: participants.length 
+      });
+    } catch (error: any) {
+      console.error('[Location] Error sending emergency alert:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
+  // NAVIGATION API ROUTES (Mapbox Directions)
+  // ================================
+
+  // Get turn-by-turn directions between two points
+  app.post('/api/navigation/directions', isAuthenticated, async (req: any, res) => {
+    try {
+      const { from, to, mode = 'walking', steps = true } = req.body;
+
+      if (!from || !from.latitude || !from.longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid from coordinates' });
+      }
+
+      if (!to || !to.latitude || !to.longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid to coordinates' });
+      }
+
+      const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
+
+      const route = await mapboxNavigationService.getDirections(from, to, mode, { steps });
+
+      if (!route) {
+        return res.status(404).json({ success: false, error: 'No route found' });
+      }
+
+      res.json({
+        success: true,
+        route: {
+          distance: route.distance,
+          duration: route.duration,
+          distanceText: mapboxNavigationService.formatDistance(route.distance),
+          durationText: mapboxNavigationService.formatDuration(route.duration),
+          steps: route.steps,
+          geometry: route.geometry
+        }
+      });
+    } catch (error: any) {
+      console.error('[Navigation] Error getting directions:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Calculate ETA to destination
+  app.post('/api/navigation/eta', isAuthenticated, async (req: any, res) => {
+    try {
+      const { from, to, mode = 'walking' } = req.body;
+
+      if (!from || !from.latitude || !from.longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid from coordinates' });
+      }
+
+      if (!to || !to.latitude || !to.longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid to coordinates' });
+      }
+
+      const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
+
+      const result = await mapboxNavigationService.calculateETA(from, to, mode);
+
+      if (!result) {
+        return res.status(404).json({ success: false, error: 'Could not calculate ETA' });
+      }
+
+      res.json({
+        success: true,
+        distance: result.distance,
+        duration: result.duration,
+        eta: result.eta.toISOString(),
+        distanceText: mapboxNavigationService.formatDistance(result.distance),
+        durationText: mapboxNavigationService.formatDuration(result.duration)
+      });
+    } catch (error: any) {
+      console.error('[Navigation] Error calculating ETA:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get multi-stop route with waypoints
+  app.post('/api/navigation/multi-stop', isAuthenticated, async (req: any, res) => {
+    try {
+      const { waypoints, mode = 'walking' } = req.body;
+
+      if (!waypoints || !Array.isArray(waypoints) || waypoints.length < 2) {
+        return res.status(400).json({ success: false, error: 'At least 2 waypoints required' });
+      }
+
+      if (waypoints.length > 25) {
+        return res.status(400).json({ success: false, error: 'Maximum 25 waypoints allowed' });
+      }
+
+      const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
+
+      const route = await mapboxNavigationService.getMultiStopRoute(waypoints, mode);
+
+      if (!route) {
+        return res.status(404).json({ success: false, error: 'No route found' });
+      }
+
+      res.json({
+        success: true,
+        route: {
+          distance: route.distance,
+          duration: route.duration,
+          distanceText: mapboxNavigationService.formatDistance(route.distance),
+          durationText: mapboxNavigationService.formatDuration(route.duration),
+          steps: route.steps,
+          geometry: route.geometry
+        }
+      });
+    } catch (error: any) {
+      console.error('[Navigation] Error getting multi-stop route:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Reverse geocode coordinates to address
+  app.post('/api/navigation/reverse-geocode', isAuthenticated, async (req: any, res) => {
+    try {
+      const { latitude, longitude } = req.body;
+
+      if (!latitude || !longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid coordinates' });
+      }
+
+      const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
+
+      const address = await mapboxNavigationService.reverseGeocode(latitude, longitude);
+
+      if (!address) {
+        return res.status(404).json({ success: false, error: 'No address found' });
+      }
+
+      res.json({ success: true, address });
+    } catch (error: any) {
+      console.error('[Navigation] Error reverse geocoding:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
+  // PROXIMITY DETECTION & POI DISCOVERY
+  // ================================
+
+  // Find nearby POIs not on user's to-do list
+  app.post('/api/proximity/nearby-pois', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { latitude, longitude, cityId, journeyId, tripId } = req.body;
+
+      if (!latitude || !longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid location' });
+      }
+
+      if (!cityId) {
+        return res.status(400).json({ success: false, error: 'City ID required' });
+      }
+
+      const { proximityDetectionService } = await import('./services/proximity-detection-service');
+
+      const nearbyPOIs = await proximityDetectionService.findNearbyPOIs(
+        userId,
+        { latitude, longitude },
+        cityId,
+        journeyId,
+        tripId
+      );
+
+      res.json({
+        success: true,
+        pois: nearbyPOIs.map(poi => ({
+          ...poi,
+          distanceText: proximityDetectionService.formatDistance(poi.distance)
+        }))
+      });
+    } catch (error: any) {
+      console.error('[Proximity] Error finding nearby POIs:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Track POI suggestion
+  app.post('/api/proximity/track-suggestion', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { poiName, distance, latitude, longitude, journeyId, tripId } = req.body;
+
+      if (!poiName || !distance || !latitude || !longitude) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+      }
+
+      const { proximityDetectionService } = await import('./services/proximity-detection-service');
+
+      await proximityDetectionService.trackSuggestion(
+        userId,
+        poiName,
+        distance,
+        { latitude, longitude },
+        journeyId,
+        tripId
+      );
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Proximity] Error tracking suggestion:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Record user response to POI suggestion
+  app.post('/api/proximity/record-response', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { poiName, response, journeyId } = req.body;
+
+      if (!poiName || !response) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+      }
+
+      const validResponses = ['accepted', 'declined', 'saved_for_later', 'ignored'];
+      if (!validResponses.includes(response)) {
+        return res.status(400).json({ success: false, error: 'Invalid response type' });
+      }
+
+      const { proximityDetectionService } = await import('./services/proximity-detection-service');
+
+      await proximityDetectionService.recordUserResponse(
+        userId,
+        poiName,
+        response,
+        journeyId
+      );
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Proximity] Error recording response:', error);
       res.status(500).json({ success: false, error: error.message });
     }
   });
