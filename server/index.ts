@@ -125,8 +125,10 @@ app.use((req, res, next) => {
       await flightWatchService.cleanup();
     }, 5 * 60 * 1000);
     
-    // Rachel's proactive journey monitoring (coming soon)
-    // log('🗺️ Rachel journey monitoring system activated (hourly proactive engagement)');
+    // Start Rachel's proactive journey monitoring
+    const { startJourneyMonitoring } = await import("./journey-monitoring-cron");
+    startJourneyMonitoring();
+    log('🗺️ Rachel proactive journey monitoring activated');
     
     // Start visa refresh cron job
     visaRefreshCron.start();

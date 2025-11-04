@@ -1660,7 +1660,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }
 
-      // Enhance request with journey history, trip history, user preferences, and profile
+      // Get current journey state for location awareness
+      let journeyState = null;
+      if (userId) {
+        try {
+          const { JourneyStateService } = await import('./journey-state-service');
+          journeyState = await JourneyStateService.getUserJourneyState(userId);
+          if (journeyState) {
+            console.log('✅ Loaded journey state for Rachel:', {
+              phase: journeyState.phase,
+              currentCity: journeyState.currentCity,
+              todaysBookings: journeyState.todaysBookings.length,
+              activeFlights: journeyState.activeFlights.length
+            });
+          }
+        } catch (err) {
+          console.error('Error loading journey state for Rachel:', err);
+        }
+      }
+
+      // Enhance request with journey history, trip history, user preferences, profile, and journey state
       const enhancedRequest = {
         ...req.body,
         context: {
@@ -1668,7 +1687,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           journeyHistory,
           tripHistory,
           userPreferences,
-          userProfile
+          userProfile,
+          journeyState
         }
       };
 
