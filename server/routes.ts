@@ -8414,18 +8414,56 @@ The Tripzi Team
           )
         );
 
-      console.log(`[Location] Emergency alert from ${user?.firstName} ${user?.lastName} in journey ${journeyId}`);
-      console.log(`[Location] Alert message: ${message}`);
-      console.log(`[Location] Location: ${latitude}, ${longitude}`);
-      console.log(`[Location] Notifying ${participants.length} participants`);
+      console.log(`🚨 [Emergency Alert] From: ${user?.firstName} ${user?.lastName} (${userId})`);
+      console.log(`🚨 [Emergency Alert] Journey: ${journeyId}`);
+      console.log(`🚨 [Emergency Alert] Message: "${message}"`);
+      console.log(`🚨 [Emergency Alert] Location: ${latitude}, ${longitude}`);
+      console.log(`🚨 [Emergency Alert] Notifying ${participants.length} participants`);
+
+      // Prepare emergency alert payload
+      const senderName = `${user?.firstName || 'Someone'} ${user?.lastName || ''}`.trim();
+      const alertPayload = {
+        type: 'emergency_alert',
+        from: userId,
+        senderName,
+        journeyId,
+        message,
+        latitude,
+        longitude,
+        timestamp: new Date().toISOString()
+      };
+
+      // Send push notifications to all participants
+      const { pushNotificationService } = await import('./push-notification-service');
+      let pushCount = 0;
+      for (const participant of participants) {
+        const sent = await pushNotificationService.sendToUser(participant.userId, {
+          title: '🚨 Emergency Alert!',
+          body: `${senderName}: ${message}`,
+          tag: 'emergency',
+          severity: 'critical',
+          data: alertPayload
+        });
+        pushCount += sent;
+      }
+
+      // Broadcast via WebSocket to all active participants
+      const { locationWebSocketServer } = await import('./location-websocket-server');
+      const wsCount = locationWebSocketServer.broadcastToJourney(journeyId, alertPayload, userId);
+
+      console.log(`✅ [Emergency Alert] Push notifications: ${pushCount} sent`);
+      console.log(`✅ [Emergency Alert] WebSocket broadcasts: ${wsCount} sent`);
+      console.log(`🚨 [Emergency Alert] Total participants notified: ${participants.length}`);
 
       res.json({ 
         success: true, 
         message: 'Emergency alert sent to all participants',
-        participantsNotified: participants.length 
+        participantsNotified: participants.length,
+        pushNotificationsSent: pushCount,
+        webSocketBroadcasts: wsCount
       });
     } catch (error: any) {
-      console.error('[Location] Error sending emergency alert:', error);
+      console.error('❌ [Emergency Alert] Error sending alert:', error);
       res.status(500).json({ success: false, error: error.message });
     }
   });

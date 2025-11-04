@@ -332,7 +332,7 @@ class LocationWebSocketServer {
     this.broadcastToJourney(ws.journeyId, {
       type: 'participant_offline',
       data: { userId: ws.userId }
-    }, ws);
+    }, undefined, ws); // Pass excludeWs as 4th parameter
 
     console.log(`[LocationWS] User ${ws.userId} stopped sharing location`);
   }
@@ -351,17 +351,33 @@ class LocationWebSocketServer {
     }
   }
 
-  private broadcastToJourney(journeyId: string, message: any, excludeWs?: WSClient) {
+  /**
+   * Broadcast a message to all participants in a journey
+   * @param journeyId Journey ID to broadcast to
+   * @param message Message payload to send
+   * @param excludeUserId Optional user ID to exclude from broadcast (for emergency alerts from external routes)
+   * @param excludeWs Optional WebSocket client to exclude (for internal broadcasts)
+   * @returns Number of clients that received the broadcast
+   */
+  broadcastToJourney(journeyId: string, message: any, excludeUserId?: string, excludeWs?: WSClient): number {
     const journeyClients = this.clients.get(journeyId);
-    if (!journeyClients) return;
+    if (!journeyClients) return 0;
 
     const messageStr = JSON.stringify(message);
+    let broadcastCount = 0;
     
     journeyClients.forEach(client => {
-      if (client !== excludeWs && client.readyState === WebSocket.OPEN) {
+      const shouldExclude = 
+        client === excludeWs || 
+        (excludeUserId && client.userId === excludeUserId);
+        
+      if (!shouldExclude && client.readyState === WebSocket.OPEN) {
         client.send(messageStr);
+        broadcastCount++;
       }
     });
+
+    return broadcastCount;
   }
 
   private startHeartbeat() {
