@@ -493,6 +493,16 @@ export default function LocationMapPage() {
             }
             break;
 
+          case 'emergency_alert':
+            console.warn('[LocationMap] 🚨 Emergency alert received:', message);
+            toast({
+              variant: 'destructive',
+              title: '🚨 Emergency Alert',
+              description: `${message.senderName}: ${message.message}`,
+              duration: 10000,
+            });
+            break;
+
           case 'error':
             console.error('[LocationMap] Error:', message.message);
             toast({
