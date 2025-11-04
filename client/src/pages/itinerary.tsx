@@ -942,6 +942,7 @@ export default function ItineraryPage() {
   const upcomingJourneys = journeys
     .filter((journeyData: any) => {
       const journey = journeyData.journey;
+      if (!journey || !journey.endDate) return false;
       const endDate = new Date(journey.endDate);
       endDate.setHours(0, 0, 0, 0);
       return endDate >= today;
@@ -955,6 +956,7 @@ export default function ItineraryPage() {
   const pastJourneys = journeys
     .filter((journeyData: any) => {
       const journey = journeyData.journey;
+      if (!journey || !journey.endDate) return false;
       const endDate = new Date(journey.endDate);
       endDate.setHours(0, 0, 0, 0);
       return endDate < today;

@@ -1,0 +1,25 @@
+    at ItineraryPage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/itinerary.tsx:1122:61)
+    at Route (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=4e4dba31:323:16)
+    at Switch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=4e4dba31:379:17)
+    at Router (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=7pxbfCTJnoNq5t__e3eI0:56:48)
+    at div
+    at ToastProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/toast-provider.tsx:20:33)
+    at CityProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/city-context.tsx:22:32)
+    at QueryClientProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=4e4dba31:2805:3)
+    at App (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=7pxbfCTJnoNq5t__e3eI0:255:22)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-RPCDYKBN.js?v=4e4dba31:14032Understand this error
+chunk-RPCDYKBN.js?v=4e4dba31:9129 Uncaught TypeError: Cannot read properties of undefined (reading 'endDate')
+    at itinerary.tsx:945:40
+    at Array.filter (<anonymous>)
+    at ItineraryPage (itinerary.tsx:943:6)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=4e4dba31:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=4e4dba31:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=4e4dba31:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=4e4dba31:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=4e4dba31:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=4e4dba31:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=4e4dba31:19116:15)Understand this error
+4useAuth.ts:35 Cleaning up auth listener
