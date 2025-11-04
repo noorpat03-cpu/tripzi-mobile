@@ -9,9 +9,10 @@ import {
   timestamp, 
   jsonb,
   index,
-  unique
+  unique,
+  decimal
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -136,6 +137,15 @@ export const userPreferences = pgTable("user_preferences", {
   emailNotificationsEnabled: boolean("email_notifications_enabled").notNull().default(true), // Email briefings
   journeyNotificationsEnabled: boolean("journey_notifications_enabled").notNull().default(true), // Daily journey check-ins
   userTimezone: text("user_timezone").notNull().default("UTC"), // IANA timezone (e.g., "America/New_York", "Europe/London", "Asia/Tokyo")
+  
+  // Location Sharing Settings (Premium Feature - Explorer Pro)
+  locationSharingEnabled: boolean("location_sharing_enabled").notNull().default(false), // Master toggle for location sharing
+  locationSharingMode: text("location_sharing_mode").notNull().default("selected_trips"), // "all_journeys" | "selected_trips" | "never"
+  defaultSharingDuration: text("default_sharing_duration").notNull().default("until_end_of_trip"), // "1_hour" | "end_of_day" | "until_end_of_trip" | "custom"
+  locationAccuracyLevel: text("location_accuracy_level").notNull().default("precise"), // "precise" (GPS 3-30m) | "approximate" (WiFi 50-200m)
+  batteryOptimization: boolean("battery_optimization").notNull().default(true), // Auto-pause location sharing when battery < 20%
+  notifyArriveDeparture: boolean("notify_arrive_departure").notNull().default(true), // Notify when participants arrive/depart locations
+  notifyOffline: boolean("notify_offline").notNull().default(true), // Alert if participant goes offline unexpectedly
   
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -789,6 +799,127 @@ export const insertVisaRequirementsSchema = createInsertSchema(visaRequirements)
 
 export type VisaRequirement = typeof visaRequirements.$inferSelect;
 export type InsertVisaRequirement = z.infer<typeof insertVisaRequirementsSchema>;
+
+// ================================
+// LOCATION SHARING SYSTEM (Premium Feature)
+// ================================
+
+// Journey-level location sharing permissions
+export const journeyLocationSharing = pgTable("journey_location_sharing", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  journeyId: varchar("journey_id").notNull(), // References tripJourneys.id
+  userId: varchar("user_id").notNull(), // Who's sharing their location
+  isEnabled: boolean("is_enabled").notNull().default(false),
+  shareAllTrips: boolean("share_all_trips").notNull().default(true), // Share location in all trips within this journey
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Trip-level (city-specific) location sharing permissions
+export const tripLocationSharing = pgTable("trip_location_sharing", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tripId: varchar("trip_id").notNull(), // References trips.id
+  userId: varchar("user_id").notNull(), // Who's sharing their location
+  isEnabled: boolean("is_enabled").notNull().default(true),
+  startDate: timestamp("start_date"), // Optional: custom start date for sharing
+  endDate: timestamp("end_date"), // Optional: custom end date for sharing
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Real-time location data (ephemeral - auto-delete after 30 days)
+export const locationHistory = pgTable("location_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  journeyId: varchar("journey_id"), // Optional: associate with journey
+  tripId: varchar("trip_id"), // Optional: associate with specific trip
+  latitude: decimal("latitude", { precision: 10, scale: 8 }).notNull(), // Max: ±90.00000000 (8 decimal places = ~1mm precision)
+  longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(), // Max: ±180.00000000
+  accuracy: integer("accuracy"), // Accuracy in meters (from Geolocation API)
+  batteryLevel: integer("battery_level"), // Battery percentage (0-100)
+  isCharging: boolean("is_charging"), // Whether device is charging
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+}, (table) => [
+  index("location_history_user_idx").on(table.userId),
+  index("location_history_journey_idx").on(table.journeyId),
+  index("location_history_timestamp_idx").on(table.timestamp), // For cleanup cron
+]);
+
+// Active location sharing sessions
+export const activeSharingSessions = pgTable("active_sharing_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  journeyId: varchar("journey_id").notNull(),
+  tripId: varchar("trip_id"), // Optional: specific trip if sharing only one city
+  isActive: boolean("is_active").notNull().default(true),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at"), // Null = shares until manually stopped
+  lastLocationUpdate: timestamp("last_location_update"), // Last time we received location from this user
+  lastLatitude: decimal("last_latitude", { precision: 10, scale: 8 }), // Cache for quick display
+  lastLongitude: decimal("last_longitude", { precision: 11, scale: 8 }),
+  lastAccuracy: integer("last_accuracy"),
+  lastBatteryLevel: integer("last_battery_level"),
+}, (table) => [
+  index("active_sessions_journey_idx").on(table.journeyId),
+  index("active_sessions_user_idx").on(table.userId),
+]);
+
+// Rachel's POI suggestions tracking (prevent spam)
+export const rachelPOISuggestions = pgTable("rachel_poi_suggestions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  journeyId: varchar("journey_id"),
+  tripId: varchar("trip_id"),
+  poiName: varchar("poi_name").notNull(),
+  poiType: varchar("poi_type"), // "destination" | "restaurant" | "activity"
+  proximityMeters: integer("proximity_meters"), // How close user was when suggestion was made
+  userLatitude: decimal("user_latitude", { precision: 10, scale: 8 }),
+  userLongitude: decimal("user_longitude", { precision: 11, scale: 8 }),
+  suggestedAt: timestamp("suggested_at").notNull().defaultNow(),
+  userResponse: varchar("user_response"), // "accepted" | "declined" | "saved_for_later" | "ignored"
+  respondedAt: timestamp("responded_at"),
+}, (table) => [
+  index("poi_suggestions_user_idx").on(table.userId),
+  index("poi_suggestions_journey_idx").on(table.journeyId),
+]);
+
+// Completed activities tracking (for "you just finished X, here's what's nearby" feature)
+export const completedActivities = pgTable("completed_activities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  journeyId: varchar("journey_id"),
+  tripId: varchar("trip_id"),
+  itineraryId: integer("itinerary_id"), // Optional reference to itinerary
+  activityTitle: varchar("activity_title").notNull(),
+  activityType: varchar("activity_type"), // "destination" | "restaurant" | "activity"
+  completedAt: timestamp("completed_at").notNull().defaultNow(),
+  completionLatitude: decimal("completion_latitude", { precision: 10, scale: 8 }), // Where they marked it complete
+  completionLongitude: decimal("completion_longitude", { precision: 11, scale: 8 }),
+  durationMinutes: integer("duration_minutes"), // How long they spent there
+}, (table) => [
+  index("completed_activities_user_idx").on(table.userId),
+  index("completed_activities_journey_idx").on(table.journeyId),
+]);
+
+export const insertJourneyLocationSharingSchema = createInsertSchema(journeyLocationSharing).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertTripLocationSharingSchema = createInsertSchema(tripLocationSharing).omit({ id: true, createdAt: true });
+export const insertLocationHistorySchema = createInsertSchema(locationHistory).omit({ id: true, timestamp: true });
+export const insertActiveSharingSessionSchema = createInsertSchema(activeSharingSessions).omit({ id: true, startedAt: true });
+export const insertRachelPOISuggestionSchema = createInsertSchema(rachelPOISuggestions).omit({ id: true, suggestedAt: true });
+export const insertCompletedActivitySchema = createInsertSchema(completedActivities).omit({ id: true, completedAt: true });
+
+export type JourneyLocationSharing = typeof journeyLocationSharing.$inferSelect;
+export type TripLocationSharing = typeof tripLocationSharing.$inferSelect;
+export type LocationHistory = typeof locationHistory.$inferSelect;
+export type ActiveSharingSession = typeof activeSharingSessions.$inferSelect;
+export type RachelPOISuggestion = typeof rachelPOISuggestions.$inferSelect;
+export type CompletedActivity = typeof completedActivities.$inferSelect;
+
+export type InsertJourneyLocationSharing = z.infer<typeof insertJourneyLocationSharingSchema>;
+export type InsertTripLocationSharing = z.infer<typeof insertTripLocationSharingSchema>;
+export type InsertLocationHistory = z.infer<typeof insertLocationHistorySchema>;
+export type InsertActiveSharingSession = z.infer<typeof insertActiveSharingSessionSchema>;
+export type InsertRachelPOISuggestion = z.infer<typeof insertRachelPOISuggestionSchema>;
+export type InsertCompletedActivity = z.infer<typeof insertCompletedActivitySchema>;
 
 // API Usage Tracking Table
 export const apiUsageTracking = pgTable("api_usage_tracking", {
