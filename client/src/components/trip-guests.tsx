@@ -40,7 +40,8 @@ interface TripGuest {
 interface TripGuestsProps {
   tripId: number;
   tripName?: string;
-  tripData?: any; // Full trip object with bookings from parent
+  tripData?: any; // Trip metadata from parent
+  bookings?: any[]; // Bookings array from parent
 }
 
 const permissionLabels = {
@@ -55,7 +56,7 @@ const permissionDescriptions = {
   admin: "Full access - can manage guests and trip settings"
 };
 
-export function TripGuests({ tripId, tripName, tripData }: TripGuestsProps) {
+export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGuestsProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPermission, setGuestPermission] = useState<'view_only' | 'can_edit' | 'admin'>('view_only');
@@ -166,7 +167,6 @@ export function TripGuests({ tripId, tripName, tripData }: TripGuestsProps) {
     if (!tripData) return '';
     
     const trip = tripData;
-    const bookings = trip.bookings || [];
     
     let text = `✈️ ${trip.name?.toUpperCase() || 'TRIP'}\n\n`;
     
