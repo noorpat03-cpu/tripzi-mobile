@@ -949,30 +949,30 @@ export default function ItineraryPage() {
   
   // Filter and sort journeys chronologically by start date
   const upcomingJourneys = journeys
-    .filter((journeyData: any) => {
-      const journey = journeyData.journey;
+    .filter((journey: any) => {
+      // API returns journey fields directly, not nested under "journey" property
       if (!journey || !journey.endDate) return false;
       const endDate = new Date(journey.endDate);
       endDate.setHours(0, 0, 0, 0);
       return endDate >= today;
     })
     .sort((a: any, b: any) => {
-      const dateA = new Date(a.journey.startDate);
-      const dateB = new Date(b.journey.startDate);
+      const dateA = new Date(a.startDate);
+      const dateB = new Date(b.startDate);
       return dateA.getTime() - dateB.getTime();
     });
   
   const pastJourneys = journeys
-    .filter((journeyData: any) => {
-      const journey = journeyData.journey;
+    .filter((journey: any) => {
+      // API returns journey fields directly, not nested under "journey" property
       if (!journey || !journey.endDate) return false;
       const endDate = new Date(journey.endDate);
       endDate.setHours(0, 0, 0, 0);
       return endDate < today;
     })
     .sort((a: any, b: any) => {
-      const dateA = new Date(a.journey.startDate);
-      const dateB = new Date(b.journey.startDate);
+      const dateA = new Date(a.startDate);
+      const dateB = new Date(b.startDate);
       return dateB.getTime() - dateA.getTime(); // Reverse order for past (most recent first)
     });
 
@@ -1253,8 +1253,8 @@ export default function ItineraryPage() {
           ) : (
             <div className="space-y-6">
               {/* Upcoming Journey Parent Cards */}
-              {upcomingJourneys.map((journeyData: any) => (
-                <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
+              {upcomingJourneys.map((journey: any) => (
+                <JourneyParentCard key={journey.id} journeyData={{ journey, segments: journey.trips || [] }} />
               ))}
               
               {/* Upcoming Standalone Trips */}
