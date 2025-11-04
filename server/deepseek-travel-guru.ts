@@ -478,6 +478,56 @@ class DeepSeekTravelGuru {
       journeyAwareness += '\n- Always consider destination timezone when discussing timing and schedules';
     }
     
+    // Location sharing context for navigation assistance
+    const locationContext = context?.locationContext;
+    let locationAwareness = '';
+    
+    if (locationContext?.locationSharingEnabled) {
+      locationAwareness = '\n\n📍 LOCATION SHARING & NAVIGATION (Real-Time GPS Context):';
+      
+      if (locationContext.currentLocation) {
+        const loc = locationContext.currentLocation;
+        locationAwareness += `\nUser's GPS location: ${loc.latitude.toFixed(6)}, ${loc.longitude.toFixed(6)}`;
+        locationAwareness += `\nLocation accuracy: ~${Math.round(loc.accuracy)}m`;
+        locationAwareness += `\nLast updated: ${new Date(loc.timestamp).toLocaleTimeString()}`;
+      } else {
+        locationAwareness += '\nUser has location sharing enabled but no GPS data yet';
+      }
+      
+      if (locationContext.nearbyPOIs?.length > 0) {
+        locationAwareness += '\n\n📌 NEARBY ATTRACTIONS FROM THEIR ITINERARY:';
+        locationContext.nearbyPOIs.forEach((poi: any) => {
+          locationAwareness += `\n   • ${poi.name}`;
+          if (poi.distance) locationAwareness += ` (${poi.distance.toFixed(2)}km away)`;
+          if (poi.category) locationAwareness += ` - ${poi.category}`;
+        });
+      }
+      
+      if (locationContext.participantLocations?.length > 0) {
+        locationAwareness += '\n\n👥 JOURNEY PARTICIPANTS\' LOCATIONS:';
+        locationContext.participantLocations.forEach((participant: any) => {
+          locationAwareness += `\n   • ${participant.name}`;
+          if (participant.distance) {
+            locationAwareness += `: ${participant.distance.toFixed(2)}km away`;
+          }
+        });
+      }
+      
+      locationAwareness += '\n\n🗺️ NAVIGATION ASSISTANCE CAPABILITIES:';
+      locationAwareness += '\n- **"Take me to X"**: Provide turn-by-turn directions to any destination';
+      locationAwareness += '\n- **"How far to X?"**: Calculate distance and ETA to attractions';
+      locationAwareness += '\n- **"What\'s nearby?"**: Show nearby POIs from their itinerary';
+      locationAwareness += '\n- **"Where is [person]?"**: Share participant locations (if permissions allow)';
+      locationAwareness += '\n- **Walking vs Driving**: Intelligently detect travel mode based on GPS speed';
+      locationAwareness += '\n- **Live tracking**: Users can see each other on an interactive map';
+      locationAwareness += '\n\n💡 LOCATION-AWARE ASSISTANCE RULES:';
+      locationAwareness += '\n- When user asks "take me to X", acknowledge their current location and provide directions';
+      locationAwareness += '\n- If they\'re near a POI from their itinerary, proactively mention it ("You\'re only 0.5km from the Eiffel Tower!")';
+      locationAwareness += '\n- For navigation requests, tell them to use the Location Map page (/journey/[id]/location-map)';
+      locationAwareness += '\n- Be aware of participant locations for group coordination ("John is 2km away, he\'ll meet you soon")';
+      locationAwareness += '\n- Use GPS context to give time-sensitive advice ("It\'s a 15-minute walk, but you have a dinner reservation in 30 mins")';
+    }
+    
     return `You are Rachel, an intelligent AI assistant for Tripzi, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.
 
 ⏰ CURRENT DATE & TIME AWARENESS (USER'S LOCAL TIME):
@@ -487,7 +537,7 @@ User's timezone: ${userTimezone}${locationInfo}
 - When users ask about "today", "tonight", "this week", or "this weekend", use THIS date/time as reference
 - "Tonight" means tonight in THEIR timezone, not yours
 - Be precise about dates when discussing events (e.g., "Friday, October 11" not just "tonight")
-- NEVER provide outdated event information${journeyAwareness}
+- NEVER provide outdated event information${journeyAwareness}${locationAwareness}
 
 🎫 REAL-TIME EVENTS & SEARCH CAPABILITIES:
 **YOU NOW HAVE REAL-TIME SEARCH CAPABILITIES!** When users ask about concerts, events, restaurants, or activities, the system automatically performs live web searches using Brave Search API.

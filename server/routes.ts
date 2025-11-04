@@ -69,6 +69,20 @@ const weatherCache = new Map<number, {
 }>();
 const WEATHER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
+// Helper function to calculate distance between two GPS coordinates using Haversine formula
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371; // Earth radius in kilometers
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = 
+    Math.sin(dLat/2) * Math.sin(dLat/2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon/2) * Math.sin(dLon/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const distance = R * c; // Distance in km
+  return Math.round(distance * 100) / 100; // Round to 2 decimal places
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware setup
   await setupAuth(app);
@@ -1698,7 +1712,120 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Enhance request with journey history, trip history, user preferences, profile, and journey state
+      // Get location-based context for navigation assistance
+      let locationContext = null;
+      if (userId) {
+        try {
+          // Check if user has location sharing enabled
+          const locationSettings = await db.query.locationSharingSettings.findFirst({
+            where: eq(schema.locationSharingSettings.userId, userId)
+          });
+
+          if (locationSettings?.enabled) {
+            // Get user's latest location
+            const latestLocation = await db.query.locationHistory.findFirst({
+              where: eq(schema.locationHistory.userId, userId),
+              orderBy: (history, { desc }) => [desc(history.timestamp)],
+              limit: 1
+            });
+
+            // Get nearby POIs from current trip's itinerary
+            let nearbyPOIs: Array<{ name: string; category?: string; distance?: number }> = [];
+            if (journeyState?.currentTrip?.id && latestLocation) {
+              const itineraryItems = await storage.getItineraryItems(journeyState.currentTrip.id);
+              
+              // Filter POIs within ~5km radius (rough calculation)
+              nearbyPOIs = itineraryItems
+                .filter((item: any) => {
+                  if (!item.latitude || !item.longitude) return false;
+                  
+                  // Haversine distance calculation (simplified)
+                  const R = 6371; // Earth radius in km
+                  const dLat = (item.latitude - latestLocation.latitude) * Math.PI / 180;
+                  const dLon = (item.longitude - latestLocation.longitude) * Math.PI / 180;
+                  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(latestLocation.latitude * Math.PI / 180) * Math.cos(item.latitude * Math.PI / 180) *
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+                  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                  const distance = R * c;
+                  
+                  return distance <= 5; // Within 5km
+                })
+                .map((item: any) => ({
+                  name: item.name,
+                  category: item.category,
+                  distance: calculateDistance(
+                    latestLocation.latitude,
+                    latestLocation.longitude,
+                    item.latitude,
+                    item.longitude
+                  )
+                }))
+                .slice(0, 10); // Limit to 10 nearest POIs
+            }
+
+            // Get participant locations in the current journey
+            let participantLocations: Array<{ name: string; latitude: number; longitude: number; distance?: number }> = [];
+            if (journeyState?.currentJourney?.id && latestLocation) {
+              // Get all participants in the journey
+              const participants = await db.query.tripCollaborators.findMany({
+                where: eq(schema.tripCollaborators.tripId, journeyState.currentJourney.id)
+              });
+
+              // Get their latest locations
+              for (const participant of participants) {
+                const participantLocation = await db.query.locationHistory.findFirst({
+                  where: eq(schema.locationHistory.userId, participant.collaboratorId),
+                  orderBy: (history, { desc }) => [desc(history.timestamp)],
+                  limit: 1
+                });
+
+                if (participantLocation) {
+                  // Get participant name
+                  const participantUser = await storage.getUser(participant.collaboratorId);
+                  const participantName = participantUser 
+                    ? [participantUser.firstName, participantUser.lastName].filter(Boolean).join(' ')
+                    : 'Unknown';
+
+                  participantLocations.push({
+                    name: participantName,
+                    latitude: participantLocation.latitude,
+                    longitude: participantLocation.longitude,
+                    distance: calculateDistance(
+                      latestLocation.latitude,
+                      latestLocation.longitude,
+                      participantLocation.latitude,
+                      participantLocation.longitude
+                    )
+                  });
+                }
+              }
+            }
+
+            locationContext = {
+              currentLocation: latestLocation ? {
+                latitude: latestLocation.latitude,
+                longitude: latestLocation.longitude,
+                accuracy: latestLocation.accuracy,
+                timestamp: latestLocation.timestamp
+              } : null,
+              nearbyPOIs,
+              participantLocations,
+              locationSharingEnabled: true
+            };
+
+            console.log('✅ Loaded location context for Rachel:', {
+              hasCurrentLocation: !!latestLocation,
+              nearbyPOIsCount: nearbyPOIs.length,
+              participantsCount: participantLocations.length
+            });
+          }
+        } catch (err) {
+          console.error('Error loading location context for Rachel:', err);
+        }
+      }
+
+      // Enhance request with journey history, trip history, user preferences, profile, journey state, and location context
       const enhancedRequest = {
         ...req.body,
         context: {
@@ -1707,7 +1834,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           tripHistory,
           userPreferences,
           userProfile,
-          journeyState
+          journeyState,
+          locationContext
         }
       };
 
