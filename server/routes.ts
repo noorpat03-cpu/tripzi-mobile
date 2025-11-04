@@ -1310,6 +1310,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Journey State endpoint
+  app.get("/api/user/journey-state", verifyFirebaseToken, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { JourneyStateService } = await import('./journey-state-service');
+      const journeyState = await JourneyStateService.getUserJourneyState(userId);
+      
+      res.json(journeyState);
+    } catch (error) {
+      console.error("Error fetching journey state:", error);
+      res.status(500).json({ message: "Failed to fetch journey state" });
+    }
+  });
+
   // Travel Agent AI endpoints
   app.post("/api/travel-agent/start", async (req, res) => {
     try {

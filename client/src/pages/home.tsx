@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
 import { Menu, User, LogOut } from "lucide-react";
+import { RachelJourneyWidget } from "@/components/rachel-journey-widget";
 
 export default function Home() {
   const { widgets, toggleWidget, isWidgetEnabled } = useWidgetPreferences();
@@ -88,6 +89,13 @@ export default function Home() {
                 </Button>
               </Link>
             </div>
+          </div>
+        )}
+
+        {/* Rachel Journey Widget */}
+        {isAuthenticated && (
+          <div className="mb-6">
+            <RachelJourneyWidget />
           </div>
         )}
 

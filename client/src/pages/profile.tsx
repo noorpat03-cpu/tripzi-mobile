@@ -5,12 +5,13 @@ import { TripziHeader } from "@/components/tripzi-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock } from "lucide-react";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail } from "lucide-react";
 import { format } from "date-fns";
 import type { UserPreferences } from "@shared/schema";
 import { COUNTRIES } from "@shared/countries";
@@ -96,6 +97,11 @@ export default function ProfilePage() {
     groupPreference: "",
     passportCountry: "",
     passportExpiryDate: undefined as Date | undefined,
+    rachelProactivityLevel: "always_engaged" as "always_engaged" | "moderate" | "stand_down",
+    locationTrackingConsent: false,
+    pushNotificationsEnabled: true,
+    emailNotificationsEnabled: true,
+    journeyNotificationsEnabled: true,
   });
 
   const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
@@ -147,6 +153,11 @@ export default function ProfilePage() {
         groupPreference: preferences.groupPreference || "",
         passportCountry: preferences.passportCountry || "",
         passportExpiryDate: preferences.passportExpiryDate ? new Date(`${preferences.passportExpiryDate}T00:00:00`) : undefined,
+        rachelProactivityLevel: preferences.rachelProactivityLevel || "always_engaged",
+        locationTrackingConsent: preferences.locationTrackingConsent ?? false,
+        pushNotificationsEnabled: preferences.pushNotificationsEnabled ?? true,
+        emailNotificationsEnabled: preferences.emailNotificationsEnabled ?? true,
+        journeyNotificationsEnabled: preferences.journeyNotificationsEnabled ?? true,
       });
     }
   }, [preferences]);
@@ -236,6 +247,11 @@ export default function ProfilePage() {
                           groupPreference: preferences.groupPreference || "",
                           passportCountry: preferences.passportCountry || "",
                           passportExpiryDate: preferences.passportExpiryDate ? new Date(`${preferences.passportExpiryDate}T00:00:00`) : undefined,
+                          rachelProactivityLevel: preferences.rachelProactivityLevel || "always_engaged",
+                          locationTrackingConsent: preferences.locationTrackingConsent ?? false,
+                          pushNotificationsEnabled: preferences.pushNotificationsEnabled ?? true,
+                          emailNotificationsEnabled: preferences.emailNotificationsEnabled ?? true,
+                          journeyNotificationsEnabled: preferences.journeyNotificationsEnabled ?? true,
                         });
                       }
                     }}
@@ -504,6 +520,130 @@ export default function ProfilePage() {
                 </CardContent>
               </Card>
             </div>
+
+            <Card className="border-purple-200 bg-gradient-to-br from-purple-50/50 to-blue-50/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bot className="w-5 h-5 text-purple-600" />
+                  Rachel AI Assistant Settings
+                </CardTitle>
+                <CardDescription>
+                  Control how Rachel helps you during your journeys
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-4">
+                  <label className="text-sm font-medium text-gray-700 block">Rachel's Proactivity Level</label>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div
+                      onClick={() => isEditing && setFormData({ ...formData, rachelProactivityLevel: "always_engaged" })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.rachelProactivityLevel === "always_engaged"
+                          ? "border-purple-500 bg-purple-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-purple-300" : ""}`}
+                      data-testid="option-rachel-always-engaged"
+                    >
+                      <div className="text-2xl mb-1">🤖</div>
+                      <div className="font-medium text-sm">Always Engaged</div>
+                      <div className="text-xs text-gray-500">Full assistance throughout your journey</div>
+                    </div>
+                    <div
+                      onClick={() => isEditing && setFormData({ ...formData, rachelProactivityLevel: "moderate" })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.rachelProactivityLevel === "moderate"
+                          ? "border-purple-500 bg-purple-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-purple-300" : ""}`}
+                      data-testid="option-rachel-moderate"
+                    >
+                      <div className="text-2xl mb-1">🔔</div>
+                      <div className="font-medium text-sm">Moderate</div>
+                      <div className="text-xs text-gray-500">Important updates only</div>
+                    </div>
+                    <div
+                      onClick={() => isEditing && setFormData({ ...formData, rachelProactivityLevel: "stand_down" })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        formData.rachelProactivityLevel === "stand_down"
+                          ? "border-purple-500 bg-purple-50"
+                          : "border-gray-200 bg-white"
+                      } ${isEditing ? "cursor-pointer hover:border-purple-300" : ""}`}
+                      data-testid="option-rachel-stand-down"
+                    >
+                      <div className="text-2xl mb-1">🔕</div>
+                      <div className="font-medium text-sm">Stand Down</div>
+                      <div className="text-xs text-gray-500">Manual chat only</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t border-gray-200">
+                  <div className="flex items-center justify-between" data-testid="control-location-tracking">
+                    <div className="flex items-center gap-2">
+                      <MapPinned className="w-4 h-4 text-gray-600" />
+                      <div>
+                        <div className="text-sm font-medium">Location Tracking</div>
+                        <div className="text-xs text-gray-500">Enable location-aware suggestions</div>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={formData.locationTrackingConsent}
+                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, locationTrackingConsent: checked })}
+                      disabled={!isEditing}
+                      data-testid="switch-location-tracking"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between" data-testid="control-push-notifications">
+                    <div className="flex items-center gap-2">
+                      <Bell className="w-4 h-4 text-gray-600" />
+                      <div>
+                        <div className="text-sm font-medium">Push Notifications</div>
+                        <div className="text-xs text-gray-500">Get instant updates</div>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={formData.pushNotificationsEnabled}
+                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, pushNotificationsEnabled: checked })}
+                      disabled={!isEditing}
+                      data-testid="switch-push-notifications"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between" data-testid="control-email-notifications">
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-gray-600" />
+                      <div>
+                        <div className="text-sm font-medium">Email Notifications</div>
+                        <div className="text-xs text-gray-500">Receive updates via email</div>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={formData.emailNotificationsEnabled}
+                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, emailNotificationsEnabled: checked })}
+                      disabled={!isEditing}
+                      data-testid="switch-email-notifications"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between" data-testid="control-journey-notifications">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-gray-600" />
+                      <div>
+                        <div className="text-sm font-medium">Journey Notifications</div>
+                        <div className="text-xs text-gray-500">Trip briefings and reminders</div>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={formData.journeyNotificationsEnabled}
+                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, journeyNotificationsEnabled: checked })}
+                      disabled={!isEditing}
+                      data-testid="switch-journey-notifications"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             <Card>
               <CardHeader>
