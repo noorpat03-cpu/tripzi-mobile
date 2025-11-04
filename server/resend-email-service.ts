@@ -468,3 +468,85 @@ export async function sendArrivalWelcome(
     return false;
   }
 }
+
+/**
+ * Send Rachel AI notification email
+ * Used for proactive journey notifications (briefings, reminders, etc.)
+ */
+export async function sendRachelNotificationEmail(
+  recipientEmail: string,
+  title: string,
+  message: string
+): Promise<boolean> {
+  const { client, fromEmail } = await getUncachableResendClient();
+
+  const emailContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #1f2937; margin: 0; padding: 0; background-color: #f9fafb; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; }
+        .header { background: linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%); color: white; padding: 32px 24px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .header p { margin: 8px 0 0 0; opacity: 0.9; font-size: 14px; }
+        .content { padding: 32px 24px; }
+        .message { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); padding: 20px; border-left: 4px solid #a855f7; border-radius: 8px; margin: 16px 0; }
+        .message p { margin: 8px 0; color: #4b5563; line-height: 1.7; }
+        .cta { text-align: center; margin: 24px 0; }
+        .cta a { display: inline-block; background: linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%); color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 500; }
+        .footer { background-color: #f9fafb; padding: 24px; text-align: center; border-top: 1px solid #e5e7eb; }
+        .footer p { margin: 4px 0; font-size: 12px; color: #6b7280; }
+        .rachel-signature { margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb; font-style: italic; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Rachel from Tripzi</h1>
+            <p>Your AI Travel Companion</p>
+        </div>
+        <div class="content">
+            <div class="message">
+                <p>${message.replace(/\n/g, '<br>')}</p>
+            </div>
+            <div class="rachel-signature">
+                <p>✨ Rachel</p>
+                <p>Your AI Travel Companion</p>
+            </div>
+            <div class="cta">
+                <a href="https://tripzi.app" target="_blank">Open Tripzi</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p><strong>Tripzi</strong> - AI-Powered Travel Planning</p>
+            <p>You're receiving this because you enabled Rachel's journey notifications</p>
+            <p>Manage your notification preferences in your Tripzi profile</p>
+        </div>
+    </div>
+</body>
+</html>
+`;
+
+  try {
+    const { data, error } = await client.emails.send({
+      from: `${RACHEL_NAME} <${fromEmail}>`,
+      to: recipientEmail,
+      subject: title,
+      html: emailContent,
+      text: message,
+      replyTo: fromEmail
+    });
+
+    if (error) {
+      console.error('❌ Rachel notification email error:', error);
+      throw error;
+    }
+
+    console.log('✅ Rachel notification email sent:', data?.id);
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to send Rachel notification email:', error);
+    throw error;
+  }
+}

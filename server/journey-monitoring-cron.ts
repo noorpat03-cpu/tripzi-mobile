@@ -5,8 +5,8 @@ import { RachelProactiveService } from './rachel-proactive-service';
 import { JourneyStateService } from './journey-state-service';
 import { log } from './vite';
 import { eq } from 'drizzle-orm';
-
-// TODO: Integrate with push notification service once API is refined
+import { pushNotificationService } from './push-notification-service';
+import { sendRachelNotificationEmail } from './resend-email-service';
 
 /**
  * Journey Monitoring Cron
@@ -65,13 +65,39 @@ async function checkActiveJourneys() {
           user
         );
 
-        if (message && user.pushNotificationsEnabled) {
-          // TODO: Send push notification when service is integrated
-          log(`[Journey Monitoring] Would send ${message.type}: ${message.title}`);
-          log(`[Journey Monitoring] Message: ${message.body}`);
+        if (message) {
+          // Send push notification if enabled
+          if (user.pushNotificationsEnabled) {
+            try {
+              const pushCount = await pushNotificationService.sendToUser(user.userId, {
+                title: message.title,
+                body: message.body,
+                tag: message.type,
+                severity: message.priority === 'high' ? 'critical' : 'info'
+              });
+              
+              if (pushCount > 0) {
+                log(`[Journey Monitoring] ✅ Sent push notification: ${message.title}`);
+                notificationsSent++;
+              }
+            } catch (error) {
+              log(`[Journey Monitoring] ❌ Push notification failed: ${error}`);
+            }
+          }
           
-          notificationsSent++;
-          log(`[Journey Monitoring] Logged ${message.type} for user ${user.userId}`);
+          // Send email notification if enabled
+          if (user.emailNotificationsEnabled && user.email) {
+            try {
+              await sendRachelNotificationEmail(
+                user.email,
+                message.title,
+                message.body
+              );
+              log(`[Journey Monitoring] ✅ Sent email notification: ${message.title}`);
+            } catch (error) {
+              log(`[Journey Monitoring] ❌ Email notification failed: ${error}`);
+            }
+          }
         }
 
         // Respect rate limits between users
@@ -123,13 +149,39 @@ async function sendMorningBriefings() {
           journeyState
         );
 
-        if (briefing && user.pushNotificationsEnabled) {
-          // TODO: Send push notification when service is integrated
-          log(`[Journey Monitoring] Would send briefing: ${briefing.title}`);
-          log(`[Journey Monitoring] Message: ${briefing.body}`);
+        if (briefing) {
+          // Send push notification if enabled
+          if (user.pushNotificationsEnabled) {
+            try {
+              const pushCount = await pushNotificationService.sendToUser(user.userId, {
+                title: briefing.title,
+                body: briefing.body,
+                tag: briefing.type,
+                severity: 'info'
+              });
+              
+              if (pushCount > 0) {
+                log(`[Journey Monitoring] ✅ Sent push briefing: ${briefing.title}`);
+                briefingsSent++;
+              }
+            } catch (error) {
+              log(`[Journey Monitoring] ❌ Push briefing failed: ${error}`);
+            }
+          }
           
-          briefingsSent++;
-          log(`[Journey Monitoring] Sent morning briefing to user ${user.userId}`);
+          // Send email briefing if enabled
+          if (user.emailNotificationsEnabled && user.email) {
+            try {
+              await sendRachelNotificationEmail(
+                user.email,
+                briefing.title,
+                briefing.body
+              );
+              log(`[Journey Monitoring] ✅ Sent email briefing: ${briefing.title}`);
+            } catch (error) {
+              log(`[Journey Monitoring] ❌ Email briefing failed: ${error}`);
+            }
+          }
         }
 
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -178,13 +230,39 @@ async function sendDepartureReminders() {
           journeyState
         );
 
-        if (reminder && user.pushNotificationsEnabled) {
-          // TODO: Send push notification when service is integrated
-          log(`[Journey Monitoring] Would send departure reminder: ${reminder.title}`);
-          log(`[Journey Monitoring] Message: ${reminder.body}`);
+        if (reminder) {
+          // Send push notification if enabled
+          if (user.pushNotificationsEnabled) {
+            try {
+              const pushCount = await pushNotificationService.sendToUser(user.userId, {
+                title: reminder.title,
+                body: reminder.body,
+                tag: reminder.type,
+                severity: 'critical'
+              });
+              
+              if (pushCount > 0) {
+                log(`[Journey Monitoring] ✅ Sent push reminder: ${reminder.title}`);
+                remindersSent++;
+              }
+            } catch (error) {
+              log(`[Journey Monitoring] ❌ Push reminder failed: ${error}`);
+            }
+          }
           
-          remindersSent++;
-          log(`[Journey Monitoring] Logged departure reminder for user ${user.userId}`);
+          // Send email reminder if enabled
+          if (user.emailNotificationsEnabled && user.email) {
+            try {
+              await sendRachelNotificationEmail(
+                user.email,
+                reminder.title,
+                reminder.body
+              );
+              log(`[Journey Monitoring] ✅ Sent email reminder: ${reminder.title}`);
+            } catch (error) {
+              log(`[Journey Monitoring] ❌ Email reminder failed: ${error}`);
+            }
+          }
         }
 
         await new Promise(resolve => setTimeout(resolve, 100));
