@@ -83,6 +83,51 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   return Math.round(distance * 100) / 100; // Round to 2 decimal places
 }
 
+// Middleware to require Pro subscription for premium features
+const requiresProSubscription = async (req: any, res: any, next: any) => {
+  try {
+    // Get userId from Firebase auth
+    const userId = req.user?.uid;
+    
+    if (!userId) {
+      return res.status(401).json({ 
+        message: "Unauthorized",
+        requiresUpgrade: false
+      });
+    }
+    
+    // Fetch user subscription status
+    const user = await storage.getUser(userId);
+    
+    if (!user) {
+      return res.status(401).json({ 
+        message: "User not found",
+        requiresUpgrade: false
+      });
+    }
+    
+    // Check if user has Pro subscription
+    if (user.subscriptionPlan !== 'pro' || user.subscriptionStatus !== 'active') {
+      return res.status(403).json({ 
+        message: "This feature requires an Explorer Pro subscription",
+        requiresUpgrade: true,
+        currentPlan: user.subscriptionPlan,
+        requiredPlan: 'pro',
+        upgradeUrl: '/profile?tab=subscription'
+      });
+    }
+    
+    // User has Pro subscription, proceed
+    next();
+  } catch (error) {
+    console.error('[ProCheck] Error checking subscription:', error);
+    return res.status(500).json({ 
+      message: "Failed to verify subscription status",
+      requiresUpgrade: false
+    });
+  }
+};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware setup
   await setupAuth(app);
@@ -8034,7 +8079,7 @@ The Tripzi Team
   });
 
   // Get location sharing settings
-  app.get('/api/location/settings', isAuthenticated, async (req: any, res) => {
+  app.get('/api/location/settings', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
 
@@ -8072,7 +8117,7 @@ The Tripzi Team
   });
 
   // Enable location sharing for a journey
-  app.post('/api/location/journey/:journeyId/enable', isAuthenticated, async (req: any, res) => {
+  app.post('/api/location/journey/:journeyId/enable', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { journeyId } = req.params;
@@ -8119,7 +8164,7 @@ The Tripzi Team
   });
 
   // Disable location sharing for a journey
-  app.post('/api/location/journey/:journeyId/disable', isAuthenticated, async (req: any, res) => {
+  app.post('/api/location/journey/:journeyId/disable', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { journeyId } = req.params;
@@ -8160,7 +8205,7 @@ The Tripzi Team
   });
 
   // Enable location sharing for a specific trip
-  app.post('/api/location/trip/:tripId/enable', isAuthenticated, async (req: any, res) => {
+  app.post('/api/location/trip/:tripId/enable', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { tripId } = req.params;
@@ -8209,7 +8254,7 @@ The Tripzi Team
   });
 
   // Disable location sharing for a specific trip
-  app.post('/api/location/trip/:tripId/disable', isAuthenticated, async (req: any, res) => {
+  app.post('/api/location/trip/:tripId/disable', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { tripId } = req.params;
@@ -8237,7 +8282,7 @@ The Tripzi Team
   });
 
   // Get active participants in a journey
-  app.get('/api/location/journey/:journeyId/participants', isAuthenticated, async (req: any, res) => {
+  app.get('/api/location/journey/:journeyId/participants', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { journeyId } = req.params;
@@ -8285,7 +8330,7 @@ The Tripzi Team
   });
 
   // Get location history for a user in a journey
-  app.get('/api/location/journey/:journeyId/history/:targetUserId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/location/journey/:journeyId/history/:targetUserId', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { journeyId, targetUserId } = req.params;
@@ -8337,7 +8382,7 @@ The Tripzi Team
   });
 
   // Emergency alert - broadcast to all journey participants
-  app.post('/api/location/journey/:journeyId/emergency-alert', isAuthenticated, async (req: any, res) => {
+  app.post('/api/location/journey/:journeyId/emergency-alert', requireFirebaseAuth, requiresProSubscription, async (req: any, res) => {
     try {
       const userId = req.user!.uid;
       const { journeyId } = req.params;
