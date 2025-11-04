@@ -79,6 +79,38 @@ const groupOptions = [
   { value: "group", label: "Friends/Group", icon: "👥" },
 ];
 
+const timezones = [
+  { value: "UTC", label: "UTC (Coordinated Universal Time)" },
+  { value: "America/New_York", label: "Eastern Time (US & Canada)" },
+  { value: "America/Chicago", label: "Central Time (US & Canada)" },
+  { value: "America/Denver", label: "Mountain Time (US & Canada)" },
+  { value: "America/Los_Angeles", label: "Pacific Time (US & Canada)" },
+  { value: "America/Anchorage", label: "Alaska" },
+  { value: "Pacific/Honolulu", label: "Hawaii" },
+  { value: "Europe/London", label: "London (GMT/BST)" },
+  { value: "Europe/Paris", label: "Paris (CET/CEST)" },
+  { value: "Europe/Berlin", label: "Berlin (CET/CEST)" },
+  { value: "Europe/Rome", label: "Rome (CET/CEST)" },
+  { value: "Europe/Madrid", label: "Madrid (CET/CEST)" },
+  { value: "Europe/Athens", label: "Athens (EET/EEST)" },
+  { value: "Europe/Moscow", label: "Moscow (MSK)" },
+  { value: "Asia/Dubai", label: "Dubai (GST)" },
+  { value: "Asia/Kolkata", label: "India (IST)" },
+  { value: "Asia/Bangkok", label: "Bangkok (ICT)" },
+  { value: "Asia/Singapore", label: "Singapore (SGT)" },
+  { value: "Asia/Shanghai", label: "China (CST)" },
+  { value: "Asia/Tokyo", label: "Tokyo (JST)" },
+  { value: "Asia/Seoul", label: "Seoul (KST)" },
+  { value: "Australia/Sydney", label: "Sydney (AEDT/AEST)" },
+  { value: "Australia/Melbourne", label: "Melbourne (AEDT/AEST)" },
+  { value: "Pacific/Auckland", label: "Auckland (NZDT/NZST)" },
+  { value: "America/Sao_Paulo", label: "São Paulo (BRT)" },
+  { value: "America/Mexico_City", label: "Mexico City (CST)" },
+  { value: "America/Toronto", label: "Toronto (EST/EDT)" },
+  { value: "Africa/Cairo", label: "Cairo (EET)" },
+  { value: "Africa/Johannesburg", label: "Johannesburg (SAST)" },
+];
+
 export default function ProfilePage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -102,6 +134,7 @@ export default function ProfilePage() {
     pushNotificationsEnabled: true,
     emailNotificationsEnabled: true,
     journeyNotificationsEnabled: true,
+    userTimezone: "UTC",
   });
 
   const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
@@ -158,6 +191,7 @@ export default function ProfilePage() {
         pushNotificationsEnabled: preferences.pushNotificationsEnabled ?? true,
         emailNotificationsEnabled: preferences.emailNotificationsEnabled ?? true,
         journeyNotificationsEnabled: preferences.journeyNotificationsEnabled ?? true,
+        userTimezone: preferences.userTimezone || "UTC",
       });
     }
   }, [preferences]);
@@ -575,6 +609,29 @@ export default function ProfilePage() {
                       <div className="text-xs text-gray-500">Manual chat only</div>
                     </div>
                   </div>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t border-gray-200">
+                  <label className="text-sm font-medium text-gray-700 block">Your Timezone</label>
+                  <Select
+                    value={formData.userTimezone}
+                    onValueChange={(value) => isEditing && setFormData({ ...formData, userTimezone: value })}
+                    disabled={!isEditing}
+                  >
+                    <SelectTrigger className="w-full" data-testid="select-timezone">
+                      <SelectValue placeholder="Select timezone" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {timezones.map((tz) => (
+                        <SelectItem key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-gray-500">
+                    Rachel will send notifications and briefings at appropriate times for your timezone
+                  </p>
                 </div>
 
                 <div className="space-y-4 pt-4 border-t border-gray-200">

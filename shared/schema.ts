@@ -135,6 +135,7 @@ export const userPreferences = pgTable("user_preferences", {
   pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(true), // Browser push notifications
   emailNotificationsEnabled: boolean("email_notifications_enabled").notNull().default(true), // Email briefings
   journeyNotificationsEnabled: boolean("journey_notifications_enabled").notNull().default(true), // Daily journey check-ins
+  userTimezone: text("user_timezone").notNull().default("UTC"), // IANA timezone (e.g., "America/New_York", "Europe/London", "Asia/Tokyo")
   
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
