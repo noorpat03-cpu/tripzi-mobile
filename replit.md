@@ -61,6 +61,7 @@ Testing Notes:
     - **Journey Guest Collaboration**: Email-based guest invitations for multi-trip journeys with three-tier permission system (view_only, can_edit, admin) matching single trip collaboration. Personalized invitation emails with Rachel AI introduction and journey details.
     - **Universal Airport Timezone System**: Commercial-grade timezone-aware flight duration calculations for any airport worldwide using a 3-tier lookup strategy, UTC-based math, and intelligent null-safe design.
     - **Multi-Channel Notification System**: Comprehensive pre-travel communication strategy with Rachel AI-powered briefings at 48-hour and 24-hour marks. Email notifications via Resend integration, web push notifications (browser-based with VAPID), and real-time flight alerts. SMS notifications via Twilio are DEFERRED until Phase 4 (App Store launch) for cost optimization - will be implemented as premium feature before standalone app release.
+    - **Rachel Proactivity System (IN PROGRESS)**: Database schema extended with user preferences for Rachel's engagement level (always_engaged/moderate/stand_down), location tracking consent, and notification toggles. Journey State Service tracks user journey phases (pre_departure, departure_soon, in_transit, at_destination, returning_home, post_trip) using booking completion times for accurate state detection. Remaining work: proactive notification cron, AI-powered message generation, location-aware suggestions, and frontend UI controls.
 
 ### Database Schema
 - **Core Data**: Cities, Destinations, Restaurants.

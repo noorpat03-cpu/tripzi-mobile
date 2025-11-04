@@ -129,6 +129,13 @@ export const userPreferences = pgTable("user_preferences", {
   passportCountry: text("passport_country"), // ISO country name (e.g., "United States", "United Kingdom", "India")
   passportExpiryDate: text("passport_expiry_date"), // ISO date string (YYYY-MM-DD) for passport expiry tracking
   
+  // Rachel AI Proactivity & Journey Engagement
+  rachelProactivityLevel: text("rachel_proactivity_level").notNull().default("always_engaged"), // "always_engaged", "moderate", "stand_down"
+  locationTrackingConsent: boolean("location_tracking_consent").notNull().default(true), // Allow Rachel to be location-aware
+  pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(true), // Browser push notifications
+  emailNotificationsEnabled: boolean("email_notifications_enabled").notNull().default(true), // Email briefings
+  journeyNotificationsEnabled: boolean("journey_notifications_enabled").notNull().default(true), // Daily journey check-ins
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
