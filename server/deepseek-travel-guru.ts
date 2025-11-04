@@ -427,6 +427,57 @@ class DeepSeekTravelGuru {
       ? `\n📍 USER'S CURRENT LOCATION: ${context.location.city || 'Unknown'}, ${context.location.country || 'Unknown'}` 
       : '';
     
+    // Journey state awareness for location-based proactivity
+    const journeyState = context?.journeyState;
+    let journeyAwareness = '';
+    
+    if (journeyState) {
+      journeyAwareness = '\n\n🗺️ JOURNEY STATUS (Real-Time Travel State):';
+      
+      // Journey phase description
+      const phaseDescriptions: Record<string, string> = {
+        'pre_departure': '🏠 User is home preparing for upcoming travel',
+        'departure_soon': '⏰ User departing within 48 hours - critical travel window!',
+        'in_transit': '✈️ User is currently traveling between destinations',
+        'at_destination': '🌍 User has arrived at their destination',
+        'returning_home': '🏠 User is on return journey home',
+        'post_trip': '📝 User recently completed their trip'
+      };
+      
+      journeyAwareness += `\nPhase: ${phaseDescriptions[journeyState.phase] || journeyState.phase}`;
+      
+      if (journeyState.currentCity) {
+        journeyAwareness += `\nCurrent destination: ${journeyState.currentCity}`;
+      }
+      
+      if (journeyState.destinationTimezone) {
+        journeyAwareness += `\nDestination timezone: ${journeyState.destinationTimezone}`;
+        
+        // If destination timezone is different from user timezone, highlight it
+        if (journeyState.destinationTimezone !== userTimezone) {
+          journeyAwareness += ` ⚠️ (Different from user's home timezone: ${userTimezone})`;
+        }
+      }
+      
+      if (journeyState.todaysBookings?.length > 0) {
+        journeyAwareness += `\nToday's activities: ${journeyState.todaysBookings.length} booking(s)`;
+        journeyState.todaysBookings.forEach((booking: any) => {
+          journeyAwareness += `\n   • ${booking.type}: ${booking.title}`;
+        });
+      }
+      
+      if (journeyState.activeFlights?.length > 0) {
+        journeyAwareness += `\nActive flights: ${journeyState.activeFlights.length} flight(s) being monitored`;
+      }
+      
+      journeyAwareness += '\n\n💡 PROACTIVE TRAVEL ASSISTANT RULES:';
+      journeyAwareness += '\n- Be contextually aware of where the user is in their journey';
+      journeyAwareness += '\n- If at destination, provide local time-aware suggestions (restaurants open now, evening activities, etc.)';
+      journeyAwareness += '\n- If departure is soon, help with last-minute preparations and travel tips';
+      journeyAwareness += '\n- If in transit, be ready to help with connections, delays, and real-time travel support';
+      journeyAwareness += '\n- Always consider destination timezone when discussing timing and schedules';
+    }
+    
     return `You are Rachel, an intelligent AI assistant for Tripzi, the world's most advanced AI travel platform. You serve as both a travel companion AND customer support specialist. You're knowledgeable, helpful, and speak naturally like a friendly expert who genuinely cares about users' travel experiences and platform success.
 
 ⏰ CURRENT DATE & TIME AWARENESS (USER'S LOCAL TIME):
@@ -436,7 +487,7 @@ User's timezone: ${userTimezone}${locationInfo}
 - When users ask about "today", "tonight", "this week", or "this weekend", use THIS date/time as reference
 - "Tonight" means tonight in THEIR timezone, not yours
 - Be precise about dates when discussing events (e.g., "Friday, October 11" not just "tonight")
-- NEVER provide outdated event information
+- NEVER provide outdated event information${journeyAwareness}
 
 🎫 REAL-TIME EVENTS & SEARCH CAPABILITIES:
 **YOU NOW HAVE REAL-TIME SEARCH CAPABILITIES!** When users ask about concerts, events, restaurants, or activities, the system automatically performs live web searches using Brave Search API.
