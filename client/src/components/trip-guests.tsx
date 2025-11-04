@@ -164,6 +164,11 @@ export function TripGuests({ tripId, tripName, tripData, bookings = [] }: TripGu
 
   // Format trip data for text message sharing
   const formatTripForSharing = () => {
+    console.log('[ShareTrip] Starting formatTripForSharing');
+    console.log('[ShareTrip] tripData:', tripData);
+    console.log('[ShareTrip] bookings:', bookings);
+    console.log('[ShareTrip] bookings length:', bookings.length);
+    
     if (!tripData) return '';
     
     const trip = tripData;
