@@ -5,6 +5,7 @@ import { authenticDailyMarketingReporter } from "./authentic-daily-report";
 import { marketingDailyAutomation } from "./marketing-daily-automation";
 import { flightMonitoringCron } from "./flight-monitoring-cron";
 import { visaRefreshCron } from "./visa-refresh-cron";
+import { locationCleanupCron } from "./location-cleanup-cron";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
@@ -142,6 +143,10 @@ app.use((req, res, next) => {
     const { airportRefreshCron } = await import("./airport-refresh-cron");
     airportRefreshCron.start();
     log('Airport data refresh system activated (29k+ airports, updates weekly)');
+    
+    // Start location history cleanup cron job (GDPR compliance)
+    locationCleanupCron.start();
+    log('Location history cleanup system activated (30-day retention)');
     
     // Initialize Gmail Watch Service (Google Cloud Pub/Sub push notifications)
     const { gmailWatchService } = await import("./gmail-watch-service");
