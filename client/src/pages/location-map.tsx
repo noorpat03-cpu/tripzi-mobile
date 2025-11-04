@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { 
   ArrowLeft, 
@@ -17,9 +19,15 @@ import {
   Users,
   Navigation as NavigationIcon,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  Car,
+  PersonStanding,
+  Bike,
+  X,
+  MapPinned,
 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 
 interface Participant {
   userId: string;
@@ -34,6 +42,30 @@ interface Participant {
   lastUpdate?: string;
 }
 
+interface RouteStep {
+  instruction: string;
+  distance: number;
+  duration: number;
+  coordinates: [number, number][];
+  maneuver: {
+    type: string;
+    modifier?: string;
+    location: [number, number];
+  };
+}
+
+interface NavigationRoute {
+  distance: number;
+  duration: number;
+  steps: RouteStep[];
+  geometry: {
+    coordinates: [number, number][];
+    type: 'LineString';
+  };
+}
+
+type TravelMode = 'walking' | 'driving' | 'cycling';
+
 export default function LocationMapPage() {
   const { journeyId } = useParams();
   const [, navigate] = useWouterLocation();
@@ -45,6 +77,18 @@ export default function LocationMapPage() {
   const [isSharing, setIsSharing] = useState(false);
   const [currentUserLocation, setCurrentUserLocation] = useState<GeolocationPosition | null>(null);
   
+  // Navigation state
+  const [activeTab, setActiveTab] = useState<'participants' | 'navigation'>('participants');
+  const [destination, setDestination] = useState<string>('');
+  const [travelMode, setTravelMode] = useState<TravelMode>('walking');
+  const [currentRoute, setCurrentRoute] = useState<NavigationRoute | null>(null);
+  const [destinationCoords, setDestinationCoords] = useState<{lat: number; lon: number} | null>(null);
+  const [geocodeSuggestions, setGeocodeSuggestions] = useState<Array<{
+    place_name: string;
+    center: [number, number];
+  }>>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  
   const wsRef = useRef<WebSocket | null>(null);
   const locationWatchRef = useRef<number | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -54,6 +98,8 @@ export default function LocationMapPage() {
   const reconnectAttemptsRef = useRef<number>(0);
   const hasInitialLocationRef = useRef<boolean>(false);
   const isMountedRef = useRef<boolean>(true);
+  const routeLayerAddedRef = useRef<boolean>(false);
+  const destinationMarkerRef = useRef<mapboxgl.Marker | null>(null);
 
   // Fetch journey details
   const { data: journey } = useQuery({
@@ -68,6 +114,181 @@ export default function LocationMapPage() {
     if (!user) throw new Error('Not authenticated');
     return await user.getIdToken();
   };
+
+  // Navigation mutation
+  const getDirectionsMutation = useMutation({
+    mutationFn: async (params: { 
+      from: { latitude: number; longitude: number };
+      to: { latitude: number; longitude: number };
+      mode: TravelMode;
+    }) => {
+      const result = await apiRequest('/api/navigation/directions', {
+        method: 'POST',
+        body: JSON.stringify(params)
+      });
+      return result as NavigationRoute;
+    },
+    onSuccess: (route) => {
+      setCurrentRoute(route);
+      displayRouteOnMap(route);
+      setIsBottomSheetExpanded(true);
+      toast({
+        title: 'Route Found',
+        description: `${formatDistance(route.distance)} • ${formatDuration(route.duration)}`
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'destructive',
+        title: 'Route Error',
+        description: error.message || 'Failed to calculate route'
+      });
+    }
+  });
+
+  // Geocode search for destination autocomplete
+  const searchDestination = useCallback(async (query: string) => {
+    if (!query.trim() || query.length < 3) {
+      setGeocodeSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    try {
+      const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
+      const response = await fetch(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&limit=5&types=poi,address,place`
+      );
+      
+      const data = await response.json();
+      
+      if (data.features && data.features.length > 0) {
+        setGeocodeSuggestions(
+          data.features.map((f: any) => ({
+            place_name: f.place_name,
+            center: f.center
+          }))
+        );
+        setShowSuggestions(true);
+      } else {
+        setGeocodeSuggestions([]);
+        setShowSuggestions(false);
+      }
+    } catch (error) {
+      console.error('[LocationMap] Geocode error:', error);
+      setGeocodeSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, []);
+
+  // Handle destination selection
+  const selectDestination = useCallback((placeName: string, coords: [number, number]) => {
+    setDestination(placeName);
+    setDestinationCoords({ lat: coords[1], lon: coords[0] });
+    setShowSuggestions(false);
+    setGeocodeSuggestions([]);
+
+    if (currentUserLocation) {
+      getDirectionsMutation.mutate({
+        from: { latitude: currentUserLocation.coords.latitude, longitude: currentUserLocation.coords.longitude },
+        to: { latitude: coords[1], longitude: coords[0] },
+        mode: travelMode
+      });
+    }
+  }, [currentUserLocation, travelMode, getDirectionsMutation]);
+
+  // Format distance helper
+  const formatDistance = (meters: number): string => {
+    if (meters < 1000) {
+      return `${Math.round(meters)}m`;
+    }
+    return `${(meters / 1000).toFixed(1)}km`;
+  };
+
+  // Format duration helper
+  const formatDuration = (seconds: number): string => {
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 60) {
+      return `${minutes} min`;
+    }
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    if (remainingMinutes === 0) {
+      return `${hours} hr`;
+    }
+    return `${hours} hr ${remainingMinutes} min`;
+  };
+
+  // Display route on map
+  const displayRouteOnMap = useCallback((route: NavigationRoute) => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+
+    // Remove existing route layer if it exists
+    if (routeLayerAddedRef.current) {
+      if (map.getLayer('route')) map.removeLayer('route');
+      if (map.getSource('route')) map.removeSource('route');
+      routeLayerAddedRef.current = false;
+    }
+
+    // Add route source
+    map.addSource('route', {
+      type: 'geojson',
+      data: {
+        type: 'Feature',
+        properties: {},
+        geometry: route.geometry
+      }
+    });
+
+    // Add route layer
+    map.addLayer({
+      id: 'route',
+      type: 'line',
+      source: 'route',
+      layout: {
+        'line-join': 'round',
+        'line-cap': 'round'
+      },
+      paint: {
+        'line-color': '#3b82f6',
+        'line-width': 5,
+        'line-opacity': 0.8
+      }
+    });
+
+    routeLayerAddedRef.current = true;
+
+    // Fit map to route bounds
+    const coordinates = route.geometry.coordinates;
+    const bounds = coordinates.reduce((bounds, coord) => {
+      return bounds.extend(coord as [number, number]);
+    }, new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]));
+
+    map.fitBounds(bounds, {
+      padding: 100
+    });
+  }, []);
+
+  // Clear route
+  const clearRoute = useCallback(() => {
+    if (mapRef.current && routeLayerAddedRef.current) {
+      const map = mapRef.current;
+      if (map.getLayer('route')) map.removeLayer('route');
+      if (map.getSource('route')) map.removeSource('route');
+      routeLayerAddedRef.current = false;
+    }
+
+    if (destinationMarkerRef.current) {
+      destinationMarkerRef.current.remove();
+      destinationMarkerRef.current = null;
+    }
+
+    setCurrentRoute(null);
+    setDestination('');
+    setDestinationCoords(null);
+  }, []);
 
   // Initialize Mapbox map
   useEffect(() => {
@@ -511,12 +732,12 @@ export default function LocationMapPage() {
         </Badge>
       </div>
 
-      {/* Bottom Sheet - Participant List */}
+      {/* Bottom Sheet - Tabbed Interface */}
       <div 
         className={`absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-3xl shadow-2xl transition-all duration-300 ${
-          isBottomSheetExpanded ? 'h-2/3' : 'h-48'
+          isBottomSheetExpanded ? 'h-2/3' : 'h-56'
         }`}
-        data-testid="sheet-participants"
+        data-testid="sheet-bottom"
       >
         {/* Sheet Handle */}
         <div 
@@ -527,27 +748,21 @@ export default function LocationMapPage() {
           <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full" />
         </div>
 
-        {/* Sheet Header */}
-        <div className="px-6 pb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold" data-testid="text-participants-header">
-            Active Participants ({participants.length})
-          </h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsBottomSheetExpanded(!isBottomSheetExpanded)}
-            data-testid="button-expand-sheet"
-          >
-            {isBottomSheetExpanded ? (
-              <ChevronDown className="w-5 h-5" />
-            ) : (
-              <ChevronUp className="w-5 h-5" />
-            )}
-          </Button>
-        </div>
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'participants' | 'navigation')} className="px-6">
+          <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsTrigger value="participants" data-testid="tab-participants">
+              <Users className="w-4 h-4 mr-2" />
+              Participants ({participants.length})
+            </TabsTrigger>
+            <TabsTrigger value="navigation" data-testid="tab-navigation">
+              <NavigationIcon className="w-4 h-4 mr-2" />
+              Navigation
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Participants List */}
-        <div className="px-6 overflow-y-auto" style={{ maxHeight: 'calc(100% - 80px)' }}>
+          {/* Participants Tab Content */}
+          <TabsContent value="participants" className="overflow-y-auto m-0" style={{ maxHeight: isBottomSheetExpanded ? 'calc(100vh / 3 * 2 - 140px)' : 'calc(14rem - 100px)' }}>
           {participants.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground" data-testid="text-no-participants">
               <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
@@ -649,7 +864,183 @@ export default function LocationMapPage() {
               ))}
             </div>
           )}
-        </div>
+          </TabsContent>
+
+          {/* Navigation Tab Content */}
+          <TabsContent value="navigation" className="overflow-y-auto m-0" style={{ maxHeight: isBottomSheetExpanded ? 'calc(100vh / 3 * 2 - 140px)' : 'calc(14rem - 100px)' }}>
+            {!currentUserLocation ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <MapPinned className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p>Start sharing your location to use navigation</p>
+              </div>
+            ) : (
+              <div className="space-y-4 pb-6">
+                {/* Destination Input */}
+                <Card>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="space-y-2 relative">
+                      <label className="text-sm font-medium">Destination</label>
+                      <div className="flex gap-2">
+                        <div className="flex-1 relative">
+                          <Input
+                            placeholder="Search for a place or address..."
+                            value={destination}
+                            onChange={(e) => {
+                              setDestination(e.target.value);
+                              searchDestination(e.target.value);
+                            }}
+                            onFocus={() => {
+                              if (geocodeSuggestions.length > 0) {
+                                setShowSuggestions(true);
+                              }
+                            }}
+                            data-testid="input-destination"
+                          />
+                          
+                          {/* Autocomplete Dropdown */}
+                          {showSuggestions && geocodeSuggestions.length > 0 && (
+                            <Card className="absolute z-50 w-full mt-1 max-h-60 overflow-y-auto">
+                              <CardContent className="p-0">
+                                {geocodeSuggestions.map((suggestion, index) => (
+                                  <div
+                                    key={index}
+                                    className="px-4 py-3 hover:bg-muted cursor-pointer border-b last:border-0 transition-colors"
+                                    onClick={() => selectDestination(suggestion.place_name, suggestion.center)}
+                                    data-testid={`suggestion-${index}`}
+                                  >
+                                    <p className="text-sm font-medium">{suggestion.place_name}</p>
+                                  </div>
+                                ))}
+                              </CardContent>
+                            </Card>
+                          )}
+                        </div>
+                        <Button
+                          onClick={() => {
+                            if (destinationCoords && currentUserLocation) {
+                              getDirectionsMutation.mutate({
+                                from: { latitude: currentUserLocation.coords.latitude, longitude: currentUserLocation.coords.longitude },
+                                to: { latitude: destinationCoords.lat, longitude: destinationCoords.lon },
+                                mode: travelMode
+                              });
+                            } else {
+                              toast({
+                                variant: 'destructive',
+                                title: 'No Destination',
+                                description: 'Please search and select a destination from the dropdown'
+                              });
+                            }
+                          }}
+                          disabled={!destinationCoords || getDirectionsMutation.isPending}
+                          data-testid="button-get-directions"
+                        >
+                          {getDirectionsMutation.isPending ? 'Loading...' : 'Go'}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Type to search for addresses, POIs, or places worldwide
+                      </p>
+                    </div>
+
+                    {/* Travel Mode Selector */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Travel Mode</label>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={travelMode === 'walking' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setTravelMode('walking')}
+                          data-testid="button-mode-walking"
+                        >
+                          <PersonStanding className="w-4 h-4 mr-1" />
+                          Walk
+                        </Button>
+                        <Button
+                          variant={travelMode === 'driving' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setTravelMode('driving')}
+                          data-testid="button-mode-driving"
+                        >
+                          <Car className="w-4 h-4 mr-1" />
+                          Drive
+                        </Button>
+                        <Button
+                          variant={travelMode === 'cycling' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setTravelMode('cycling')}
+                          data-testid="button-mode-cycling"
+                        >
+                          <Bike className="w-4 h-4 mr-1" />
+                          Bike
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Route Summary */}
+                {currentRoute && (
+                  <>
+                    <Card className="bg-primary/5">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Total Distance</p>
+                            <p className="text-2xl font-bold">{formatDistance(currentRoute.distance)}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm text-muted-foreground">Estimated Time</p>
+                            <p className="text-2xl font-bold">{formatDuration(currentRoute.duration)}</p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={clearRoute}
+                          className="w-full"
+                          data-testid="button-clear-route"
+                        >
+                          <X className="w-4 h-4 mr-2" />
+                          Clear Route
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    {/* Turn-by-Turn Directions */}
+                    <Card>
+                      <CardContent className="p-4">
+                        <h3 className="font-semibold mb-3" data-testid="text-directions-header">
+                          Turn-by-Turn Directions ({currentRoute.steps.length} steps)
+                        </h3>
+                        <div className="space-y-3">
+                          {currentRoute.steps.map((step, index) => (
+                            <div
+                              key={index}
+                              className="flex gap-3 pb-3 border-b last:border-0"
+                              data-testid={`step-${index}`}
+                            >
+                              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-sm">
+                                {index + 1}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium">{step.instruction}</p>
+                                <div className="flex gap-3 mt-1 text-xs text-muted-foreground">
+                                  <span>{formatDistance(step.distance)}</span>
+                                  <span>•</span>
+                                  <span>{formatDuration(step.duration)}</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </>
+                )}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Control Buttons */}
