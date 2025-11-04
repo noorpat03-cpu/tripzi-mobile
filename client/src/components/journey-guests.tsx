@@ -68,9 +68,17 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
   });
 
   // Fetch journey trips for selection
-  const { data: journeyTrips = [] } = useQuery<any[]>({
+  const { data: journeyTrips = [], isLoading: tripsLoading } = useQuery<any[]>({
     queryKey: [`/api/trips/journey/${journeyId}`],
     enabled: isDialogOpen,
+  });
+
+  console.log('JourneyGuests Debug:', {
+    isDialogOpen,
+    journeyTripsLength: journeyTrips.length,
+    tripsLoading,
+    sortedTripsLength: journeyTrips.length,
+    selectedTripIdsLength: selectedTripIds.length
   });
 
   // Sort trips chronologically
