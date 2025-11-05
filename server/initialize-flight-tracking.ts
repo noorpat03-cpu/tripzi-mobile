@@ -48,25 +48,53 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
     }
 
     // Parse departure and arrival times
-    const departureAirport = details.departure?.airport || details.from || '';
-    const arrivalAirport = details.arrival?.airport || details.to || '';
-    const departureTimeStr = details.departure?.time || '';
-    const arrivalTimeStr = details.arrival?.time || '';
+    const departureAirport = details.departureAirport || details.departure?.airport || details.from || '';
+    const arrivalAirport = details.arrivalAirport || details.arrival?.airport || details.to || '';
+    
+    let scheduledDepartureUtc: Date;
+    let scheduledArrivalUtc: Date;
 
-    if (!departureTimeStr || !arrivalTimeStr) {
+    // Priority 1: Use ISO timestamps with timezone if available
+    if (details.departureTime) {
+      scheduledDepartureUtc = new Date(details.departureTime);
+      
+      // If arrivalTime is also available, use it
+      if (details.arrivalTime) {
+        scheduledArrivalUtc = new Date(details.arrivalTime);
+      }
+      // Otherwise, calculate arrival from nested time and departure date
+      else if (details.arrival?.time) {
+        const arrivalTimeStr = details.arrival.time;
+        // Use the departure date as base
+        scheduledArrivalUtc = parseTimeWithDate(arrivalTimeStr, scheduledDepartureUtc);
+        
+        // If arrival is before departure, it's next day
+        if (scheduledArrivalUtc < scheduledDepartureUtc) {
+          scheduledArrivalUtc = new Date(scheduledArrivalUtc.getTime() + 24 * 60 * 60 * 1000);
+        }
+      } else {
+        console.error(`❌ Flight booking ${bookingId} missing arrival time`);
+        return null;
+      }
+    } 
+    // Fallback to nested structure (departure.time, arrival.time)
+    else if (details.departure?.time && details.arrival?.time) {
+      const departureTimeStr = details.departure.time;
+      const arrivalTimeStr = details.arrival.time;
+      
+      const tripStartDate = new Date(trip.startDate);
+      scheduledDepartureUtc = parseTimeWithDate(departureTimeStr, tripStartDate);
+      
+      // Arrival might be next day
+      scheduledArrivalUtc = parseTimeWithDate(arrivalTimeStr, tripStartDate);
+      if (scheduledArrivalUtc < scheduledDepartureUtc) {
+        // Arrival is next day
+        scheduledArrivalUtc = new Date(scheduledArrivalUtc.getTime() + 24 * 60 * 60 * 1000);
+      }
+    } 
+    else {
       console.error(`❌ Flight booking ${bookingId} missing departure/arrival times`);
       return null;
-    }
-
-    // Construct full timestamps using trip dates
-    const tripStartDate = new Date(trip.startDate);
-    const scheduledDepartureUtc = parseTimeWithDate(departureTimeStr, tripStartDate);
-    
-    // Arrival might be next day
-    let scheduledArrivalUtc = parseTimeWithDate(arrivalTimeStr, tripStartDate);
-    if (scheduledArrivalUtc < scheduledDepartureUtc) {
-      // Arrival is next day
-      scheduledArrivalUtc = new Date(scheduledArrivalUtc.getTime() + 24 * 60 * 60 * 1000);
     }
 
     const service = new FlightTrackingService();

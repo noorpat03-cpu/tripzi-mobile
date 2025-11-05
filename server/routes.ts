@@ -2252,6 +2252,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await autoAssignBookingToTrip(userId, bookingData, storage);
       
       const booking = await storage.createTravelBooking(bookingData);
+      
+      // Auto-initialize flight tracking for flight bookings
+      if (booking.type === 'flight' && booking.id) {
+        try {
+          const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+          await initializeFlightTrackingForBooking(booking.id);
+          console.log(`✅ Auto-initialized flight tracking for booking ${booking.id}`);
+        } catch (error) {
+          console.error(`⚠️ Failed to initialize tracking for flight ${booking.id}:`, error);
+        }
+      }
+      
       res.json(booking);
     } catch (error) {
       console.error("Error creating travel booking:", error);
@@ -6044,16 +6056,36 @@ The Tripzi Team
   });
 
   // Enhanced booking import with trip creation
-  app.post("/api/bookings/import-with-trip", async (req, res) => {
+  app.post("/api/bookings/import-with-trip", requireFirebaseAuth, async (req, res) => {
     try {
       const { tripName, bookings } = req.body;
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       
       if (!tripName || !Array.isArray(bookings) || bookings.length === 0) {
         return res.status(400).json({ message: "Trip name and bookings array are required" });
       }
       
       const result = await storage.createBookingsWithTrip(tripName, bookings, userId);
+      
+      // Auto-initialize flight tracking for any flights in the result
+      if (result?.bookings?.length > 0) {
+        const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+        for (const booking of result.bookings) {
+          if (booking.type === 'flight') {
+            try {
+              await initializeFlightTrackingForBooking(booking.id);
+              console.log(`✅ Auto-initialized tracking for flight booking ${booking.id}`);
+            } catch (error) {
+              console.error(`⚠️ Failed to initialize tracking for flight ${booking.id}:`, error);
+            }
+          }
+        }
+      }
+      
       res.json(result);
     } catch (error) {
       console.error("Error importing bookings with trip:", error);
@@ -6572,6 +6604,37 @@ The Tripzi Team
       });
     } catch (error: any) {
       console.error("Flight tracking initialization error:", error);
+      res.status(500).json({ error: error.message || "Failed to initialize flight tracking" });
+    }
+  });
+
+  // Initialize flight tracking for specific booking IDs (dev endpoint)
+  app.post("/api/dev/initialize-flight-tracking", async (req, res) => {
+    try {
+      const { bookingIds } = req.body;
+      
+      if (!Array.isArray(bookingIds)) {
+        return res.status(400).json({ error: "bookingIds must be an array" });
+      }
+      
+      const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+      const results = [];
+      
+      for (const bookingId of bookingIds) {
+        try {
+          const result = await initializeFlightTrackingForBooking(bookingId);
+          results.push({ bookingId, success: true, data: result });
+        } catch (error: any) {
+          results.push({ bookingId, success: false, error: error.message });
+        }
+      }
+      
+      res.json({
+        message: `Initialized ${results.filter(r => r.success).length}/${bookingIds.length} flights`,
+        results
+      });
+    } catch (error: any) {
+      console.error(`Error initializing flight tracking:`, error);
       res.status(500).json({ error: error.message || "Failed to initialize flight tracking" });
     }
   });
