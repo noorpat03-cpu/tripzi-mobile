@@ -114,26 +114,6 @@ class LocationWebSocketServer {
       return;
     }
 
-    // Check if user has Pro subscription
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    if (!user || user.subscriptionPlan !== 'pro' || user.subscriptionStatus !== 'active') {
-      console.log(`[LocationWS] User ${userId} doesn't have Pro subscription (plan: ${user?.subscriptionPlan})`);
-      ws.send(JSON.stringify({ 
-        type: 'auth_error', 
-        message: 'Location sharing requires an Explorer Pro subscription',
-        requiresUpgrade: true,
-        currentPlan: user?.subscriptionPlan || 'explorer',
-        requiredPlan: 'pro'
-      }));
-      ws.close();
-      return;
-    }
-
     const hasPermission = await db
       .select()
       .from(journeyLocationSharing)

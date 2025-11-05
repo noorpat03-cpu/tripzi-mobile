@@ -24,9 +24,11 @@ import { SupportAIAgent } from "@/components/support-ai-agent";
 import { AutoAdSense } from "@/components/conditional-adsense";
 import SEOHead from "@/components/seo-head";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
-import { Menu, User, LogOut } from "lucide-react";
+import { Menu, User, LogOut, Bell, MapPin, Clock, Plane, MessageSquare, Sparkles, Globe2 } from "lucide-react";
 import { RachelJourneyWidget } from "@/components/rachel-journey-widget";
 
 export default function Home() {
@@ -179,6 +181,142 @@ export default function Home() {
             />
           </div>
         )}
+
+        {/* Rachel AI & Location Sharing Features Showcase */}
+        <section className="bg-gradient-to-br from-purple-900/20 via-blue-900/20 to-indigo-900/20 py-12 sm:py-16 border-y border-purple-800/30">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10 sm:mb-12">
+              <Badge className="mb-4 bg-purple-600/20 text-purple-300 border-purple-500/50 px-4 py-1.5">
+                <Sparkles className="w-4 h-4 mr-2 inline" />
+                AI-Powered Intelligence
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
+                Your AI Travel Companion
+              </h2>
+              <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
+                Meet Rachel - Your personal AI assistant that keeps you informed, connected, and stress-free throughout your journey
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-12">
+              {/* Rachel AI Notifications */}
+              <Card className="bg-gradient-to-br from-blue-900/40 to-purple-900/40 border-blue-700/50 hover:border-blue-600 transition-all duration-300 hover:shadow-xl hover:shadow-blue-900/50">
+                <CardContent className="p-6 sm:p-8">
+                  <div className="flex items-start mb-6">
+                    <div className="p-3 bg-blue-600/20 rounded-lg mr-4">
+                      <Bell className="w-8 h-8 text-blue-400" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                        Smart Travel Notifications
+                      </h3>
+                      <p className="text-slate-300 text-sm sm:text-base">
+                        Rachel monitors your journey 24/7 with timezone-aware alerts
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex items-center space-x-3 p-3 bg-blue-950/30 rounded-lg">
+                      <Plane className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">48-Hour Executive Briefing</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Complete trip overview before departure</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-blue-950/30 rounded-lg">
+                      <Clock className="w-5 h-5 text-purple-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">24-Hour Check-In Reminder</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Never miss online check-in windows</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-blue-950/30 rounded-lg">
+                      <MessageSquare className="w-5 h-5 text-green-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Daily Morning Briefings</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Wake up to today's itinerary & weather</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-blue-950/30 rounded-lg">
+                      <Globe2 className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Timezone-Aware Delivery</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Alerts sent at perfect local times</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Real-Time Location Sharing */}
+              <Card className="bg-gradient-to-br from-emerald-900/40 to-teal-900/40 border-emerald-700/50 hover:border-emerald-600 transition-all duration-300 hover:shadow-xl hover:shadow-emerald-900/50">
+                <CardContent className="p-6 sm:p-8">
+                  <div className="flex items-start mb-6">
+                    <div className="p-3 bg-emerald-600/20 rounded-lg mr-4">
+                      <MapPin className="w-8 h-8 text-emerald-400" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                        Live Location Sharing
+                      </h3>
+                      <p className="text-slate-300 text-sm sm:text-base">
+                        Stay connected with travel companions in real-time
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <MapPin className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Interactive Map View</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">See all participants on beautiful Mapbox maps</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <User className="w-5 h-5 text-teal-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Participant Tracking</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Battery levels, accuracy, last update time</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <Sparkles className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">AI Navigation Assistance</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Rachel provides directions & nearby POIs</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <Bell className="w-5 h-5 text-red-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Emergency Alerts</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Instant notifications to all participants</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="text-center">
+              <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                  data-testid="button-try-rachel"
+                >
+                  <Sparkles className="w-5 h-5 mr-2" />
+                  {isAuthenticated ? "Chat with Rachel AI" : "Get Started Free"}
+                </Button>
+              </Link>
+              <p className="text-slate-400 mt-4 text-sm">
+                All features free during beta • No credit card required
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
@@ -195,12 +333,21 @@ export default function Home() {
               </p>
             </div>
             <div>
-              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Features</h6>
+              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">AI Features</h6>
               <ul className="space-y-2 text-text-secondary text-sm">
-                <li>AI-powered recommendations</li>
-                <li>Smart trip planning</li>
-                <li>Currency conversion</li>
-                <li>Live translation</li>
+                <li>Rachel AI Travel Companion</li>
+                <li>Smart Notifications (5 types)</li>
+                <li>Timezone-Aware Alerts</li>
+                <li>Real-Time Location Sharing</li>
+              </ul>
+            </div>
+            <div>
+              <h6 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Travel Tools</h6>
+              <ul className="space-y-2 text-text-secondary text-sm">
+                <li>AI Trip Planning</li>
+                <li>Flight Tracking & Monitoring</li>
+                <li>Currency Conversion</li>
+                <li>Live Translation</li>
               </ul>
             </div>
           </div>
