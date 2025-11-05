@@ -5572,6 +5572,14 @@ The Tripzi Team
         return res.status(403).json({ message: "You don't have permission to add guests to this journey" });
       }
       
+      // Prevent self-invitation: Check if user is trying to invite themselves
+      const journeyOwner = await storage.getUser(userId);
+      if (journeyOwner && journeyOwner.email && journeyOwner.email.toLowerCase() === req.body.email.toLowerCase()) {
+        return res.status(400).json({ 
+          message: "You cannot invite yourself as a guest. You're already the journey owner." 
+        });
+      }
+      
       // Validate permission value first
       const permissionSchema = z.enum(['view_only', 'can_edit', 'admin']);
       const permissionValidation = permissionSchema.safeParse(req.body.permission || 'view_only');
@@ -7507,7 +7515,30 @@ The Tripzi Team
       const inviter = await storage.getUser(userId);
       const { sendTravelPlanEmail } = await import('./resend-email-service');
       
-      const emailPromises = emails.map(async (recipientEmail) => {
+      // Prevent self-invitation: Filter out journey owner's email from recipient list
+      const journeyOwner = await storage.getUser(userId);
+      const ownerEmail = journeyOwner?.email?.toLowerCase();
+      const validEmails = emails.filter(email => {
+        const recipientEmail = email.toLowerCase();
+        if (ownerEmail && recipientEmail === ownerEmail) {
+          console.log(`[Journey Invite] Skipping self-invitation for ${email}`);
+          return false;
+        }
+        return true;
+      });
+
+      if (validEmails.length === 0) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "Cannot invite yourself as a guest. You're already the journey owner." 
+        });
+      }
+
+      if (validEmails.length < emails.length) {
+        console.log(`[Journey Invite] Removed ${emails.length - validEmails.length} self-invitation(s)`);
+      }
+      
+      const emailPromises = validEmails.map(async (recipientEmail) => {
         // Map shareType to permission (using correct enum values: view_only, can_edit, admin)
         const guestPermission = shareType === 'collaborative_edit' ? 'can_edit' : 'view_only';
 
