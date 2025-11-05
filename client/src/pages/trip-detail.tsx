@@ -937,6 +937,17 @@ export default function TripDetail() {
               </DialogContent>
             </Dialog>
 
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(`/location/map/${tripId}`)}
+              className="text-white hover:bg-white/20"
+              data-testid="button-live-location"
+              title="Live Location Sharing"
+            >
+              <MapPin className="h-5 w-5 fill-white" />
+            </Button>
+
             <Dialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog}>
               <DialogTrigger asChild>
                 <Button
