@@ -256,6 +256,11 @@ export class JourneyStateService {
   }
   
   private static getBookingDate(booking: any): string {
+    // Check for departureTime in details JSON (for normalized flight data)
+    if (booking.details?.departureTime) {
+      return booking.details.departureTime;
+    }
+    
     return booking.startDate || 
            booking.checkInDate || 
            booking.activityDate || 
