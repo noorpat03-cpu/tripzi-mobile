@@ -9,7 +9,129 @@ Rachel is Tripzi's AI-powered travel companion that provides timezone-aware, pro
 
 ## Notification Types & Schedule
 
-### 1. 🔔 24-Hour Check-In Reminder (Immediate)
+### 1. 📋 48-Hour Executive Trip Briefing (Comprehensive)
+
+**Trigger:** Flight enters 48-hour window (47.5-48.5 hours before departure)
+
+**Delivery Method:**
+- 📧 **Email** to user's registered address (comprehensive HTML email)
+- **Priority:** High importance
+- **Format:** Professional executive-style briefing with multiple sections
+
+**When It Sends:**
+- Runs every 30 minutes checking all tracked flights
+- Catches flights in the 47.5-48.5 hour window
+- Example: Flight at 2:50 PM Wednesday → Briefing at ~2:30 PM Monday
+
+**Message Content:**
+```
+Subject: 📋 Your Trip Briefing: Departing Wednesday - Executive Summary from Rachel
+
+EXECUTIVE TRAVEL BRIEFING
+48-Hour Pre-Travel Summary
+Comprehensive Trip Overview
+
+Sections Include:
+1. Trip Overview - Brief snapshot of the journey
+2. Flight Details - Complete flight information
+3. Accommodations & Transportation - Hotels and car rentals status
+4. Activities & Dining - Scheduled activities and reservations
+5. Weather & What to Pack - 48-hour forecast + packing recommendations
+6. Pre-Departure Checklist:
+   • Passport/ID verification (6+ months validity)
+   • Travel insurance check
+   • Download offline maps
+   • Notify bank/credit cards
+   • Charge all devices
+   • Print/save boarding passes
+7. Local Insights - Currency, customs, transportation tips
+
+Statistics Summary:
+- 1 Flight
+- X Hotels
+- X Car Rentals  
+- X Activities
+
+Weather: Temperature forecast + conditions
+Destination Info: Currency, timezone, local tips
+```
+
+**AI Generation:**
+- Uses **DeepSeek AI** to create personalized executive summary
+- Analyzes all trip bookings (hotels, activities, restaurants)
+- Provides destination weather forecast
+- Identifies missing bookings (hotel/car) and offers helpful reminders
+- Professional yet warm tone
+
+**Purpose:**
+- Comprehensive trip preparation 2 days before departure
+- Complete visibility into all bookings and arrangements
+- Pre-departure checklist to ensure nothing is forgotten
+- Weather-based packing recommendations
+- Local insights for destination (currency, customs, tips)
+
+**Example Email:**
+```
+Hello John! 👋
+
+Rachel here with your comprehensive 48-hour travel briefing. I've 
+compiled everything you need to know for your upcoming journey to 
+Houston. Take a few minutes to review this summary and ensure 
+you're fully prepared.
+
+TRIP OVERVIEW 🌍
+Your journey to Houston departs in 48 hours on Wednesday, November 6. 
+This is a business trip with accommodations and ground transportation 
+arranged.
+
+FLIGHT DETAILS ✈️
+United Airlines UA 776
+SFO → IAH
+Departure: Wednesday, November 6 at 2:50 PM PST
+Arrival: Wednesday, November 6 at 8:39 PM CST
+Duration: 3h 49m
+
+ACCOMMODATIONS & TRANSPORTATION 🏨
+✅ Hotel: Hilton Americas-Houston
+   Check-in: Nov 6 at 3:00 PM
+   Check-out: Nov 10 at 11:00 AM
+   Location: Downtown Houston
+
+✅ Car Rental: Enterprise Full-Size
+   Pickup: Nov 6 at 9:00 PM (IAH Airport)
+   Return: Nov 10 at 7:00 AM
+
+WEATHER & PACKING 🌤️
+Houston 48-hour forecast: 75°F, Partly cloudy
+Recommendation: Pack light layers, comfortable shoes for walking.
+Rain unlikely - no umbrella needed.
+
+PRE-DEPARTURE CHECKLIST ✓
+- [ ] Verify passport/ID
+- [ ] Notify bank of travel dates
+- [ ] Download offline Houston maps
+- [ ] Save boarding pass to phone
+- [ ] Charge laptop and phone
+- [ ] Print hotel confirmation
+
+LOCAL INSIGHTS 💰
+Currency: USD ($)
+Timezone: Central Time (CST) - 2 hours ahead of PST
+Transportation: Uber/Lyft readily available, car rental convenient
+Tip: Downtown Houston has excellent walkability, but car useful
+for suburban meetings
+
+WHAT'S NEXT
+Tomorrow (24 hours): Online check-in opens + final reminder
+Departure Day: Morning reminder at 6 AM PST
+
+Safe travels!
+— Rachel, your Tripzi AI companion
+```
+
+---
+
+### 2. 🔔 24-Hour Check-In Reminder (Immediate)
 
 **Trigger:** Flight enters 24-hour window (23.5-24.5 hours before departure)
 
@@ -136,6 +258,26 @@ want to start planning your next adventure."
 - Friendly trip conclusion
 - Encourage future travel planning
 - Maintain engagement post-trip
+
+---
+
+## Complete Notification Timeline
+
+Here's how Rachel's notifications work for a typical trip:
+
+**Example: Flight departing Wednesday, Nov 6 at 2:50 PM PST**
+
+| Time Before Flight | Notification | Channel | Content |
+|-------------------|--------------|---------|---------|
+| **48 hours** (Mon 2:30 PM) | 📋 Executive Briefing | Email | Comprehensive trip summary, weather, checklist |
+| **24 hours** (Tue 2:30 PM) | 🔔 Check-In Reminder | Email + Push | "Check-in is now open!" |
+| **Same day** (Wed 6:00 AM) | 🌅 Departure Reminder | Email + Push | "Don't forget your flight today!" |
+| **Same day** (Wed 12:00 PM) | 🌅 Departure Reminder | Email + Push | "Final reminder - depart soon!" |
+| **At destination** (Thu 8:00 AM) | ☀️ Morning Briefing | Email + Push | "Good morning! Here's today's itinerary" |
+| **Each morning** (Fri-Sun 8:00 AM) | ☀️ Morning Briefing | Email + Push | Daily activity summaries |
+| **Return flight** (Mon departure) | 🏠 Safe Travels | Email + Push | "Hope you had an amazing trip!" |
+
+**Total Notifications per Trip:** 7-10 (depending on trip duration)
 
 ---
 
@@ -1049,6 +1191,7 @@ Solo in Paris, Friends at Home:
 
 | Notification | Trigger | Timing | Priority | Channels |
 |--------------|---------|--------|----------|----------|
+| 48h Executive Briefing | Flight enters 48h window | Immediate (within 30 min) | High | Email (HTML) |
 | 24h Check-in | Flight enters 24h window | Immediate (within 30 min) | Critical | Email + Push |
 | Departure Reminder | Flight same day | 6 AM or 12 PM local | Critical | Email + Push |
 | Morning Briefing | At destination | 8 AM local | Medium | Email + Push |
