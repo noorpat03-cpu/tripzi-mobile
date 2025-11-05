@@ -1,6 +1,7 @@
 import { db } from "./db";
-import { trips, travelBookings, tripJourneys } from "@shared/schema";
+import { trips, travelBookings, tripJourneys, userPreferences } from "@shared/schema";
 import { eq, and, gte, lte, sql } from "drizzle-orm";
+import { toZonedTime, formatInTimeZone } from 'date-fns-tz';
 
 export type JourneyPhase = 
   | "pre_departure" // More than 24h before first booking
@@ -29,12 +30,19 @@ export class JourneyStateService {
   /**
    * Get the current journey state for a user
    * Analyzes all trips and bookings to determine where the user is in their travel journey
+   * TIMEZONE-AWARE: Uses user's local timezone for all calculations
    */
   static async getUserJourneyState(userId: string): Promise<JourneyState | null> {
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const todayEnd = new Date(todayStart);
-    todayEnd.setDate(todayEnd.getDate() + 1);
+    
+    // Get user's timezone from preferences
+    const [userPrefs] = await db
+      .select()
+      .from(userPreferences)
+      .where(eq(userPreferences.userId, userId))
+      .limit(1);
+    
+    const userTimezone = userPrefs?.userTimezone || 'UTC';
     
     // Get all user trips with their bookings
     const userTrips = await db
@@ -75,13 +83,13 @@ export class JourneyStateService {
     // Get bookings for current trip
     const tripBookings = allBookings.filter(b => b.tripId === currentTrip.id);
     
-    // Analyze booking dates to determine phase
+    // Analyze booking dates to determine phase (TIMEZONE-AWARE)
     const phase = this.determinePhase(tripBookings, now);
     
-    // Get today's bookings
-    const todaysBookings = this.getTodaysBookings(tripBookings, now);
+    // Get today's bookings (TIMEZONE-AWARE using user's local timezone)
+    const todaysBookings = this.getTodaysBookings(tripBookings, now, userTimezone);
     
-    // Get upcoming bookings (next 7 days)
+    // Get upcoming bookings (next 7 days, TIMEZONE-AWARE)
     const upcomingBookings = this.getUpcomingBookings(tripBookings, now, 7);
     
     // Find active flights (currently in progress)
@@ -180,14 +188,22 @@ export class JourneyStateService {
     return "at_destination";
   }
   
-  private static getTodaysBookings(bookings: any[], now: Date) {
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  private static getTodaysBookings(bookings: any[], now: Date, userTimezone: string) {
+    // Convert current time to user's local timezone
+    const userLocalTime = toZonedTime(now, userTimezone);
+    
+    // Get start and end of today in user's timezone
+    const todayStart = new Date(userLocalTime.getFullYear(), userLocalTime.getMonth(), userLocalTime.getDate());
     const todayEnd = new Date(todayStart);
     todayEnd.setDate(todayEnd.getDate() + 1);
     
+    // Convert back to UTC for comparison
+    const todayStartUTC = toZonedTime(todayStart, userTimezone);
+    const todayEndUTC = toZonedTime(todayEnd, userTimezone);
+    
     return bookings.filter(booking => {
       const bookingDate = new Date(this.getBookingDate(booking));
-      return bookingDate >= todayStart && bookingDate < todayEnd;
+      return bookingDate >= todayStartUTC && bookingDate < todayEndUTC;
     });
   }
   
