@@ -624,6 +624,16 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={() => window.location.href = `/location/map/${journey.id}`}
+                className="text-sky-600 hover:text-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20 min-w-[44px]"
+                data-testid="button-journey-live-location"
+                title="Live Location Sharing"
+              >
+                <MapPin className="h-4 w-4 sm:h-5 sm:w-5 fill-current" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowDeleteDialog(true)}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 min-w-[44px]"
                 data-testid="button-delete-journey"
