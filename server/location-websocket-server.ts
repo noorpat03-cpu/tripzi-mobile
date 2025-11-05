@@ -104,7 +104,7 @@ class LocationWebSocketServer {
     let userId: string;
     
     try {
-      const { firebaseAdmin } = await import('./firebase-admin');
+      const { firebaseAdmin } = await import('./firebaseAuth');
       const decodedToken = await firebaseAdmin.auth().verifyIdToken(firebaseToken);
       userId = decodedToken.uid;
     } catch (error) {

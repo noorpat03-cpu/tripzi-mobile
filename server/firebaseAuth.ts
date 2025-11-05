@@ -117,3 +117,5 @@ export const requireFirebaseAuth: RequestHandler = async (req, res, next) => {
     return res.status(401).json({ success: false, error: "Invalid authentication token" });
   }
 };
+
+export const firebaseAdmin = admin;
