@@ -70,6 +70,37 @@ const weatherCache = new Map<number, {
 }>();
 const WEATHER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
+/**
+ * Normalize flight booking data to ensure Rachel AI can detect it
+ * CRITICAL: Adds details.departureTime field for timezone-aware monitoring
+ */
+function normalizeFlightBooking(bookingData: any): any {
+  // Only process if it's a flight and doesn't already have departureTime
+  if (bookingData.type !== 'flight' || bookingData.details?.departureTime) {
+    return bookingData;
+  }
+
+  // Ensure details object exists
+  if (!bookingData.details) {
+    bookingData.details = {};
+  }
+
+  // Create ISO 8601 timestamp from startDate + startTime
+  if (bookingData.startDate && bookingData.startTime) {
+    // Combine date + time (defaults to UTC if no timezone specified)
+    const departureTimestamp = `${bookingData.startDate}T${bookingData.startTime}:00Z`;
+    bookingData.details.departureTime = departureTimestamp;
+    console.log(`[Flight Normalization] Added departureTime: ${departureTimestamp}`);
+  } else if (bookingData.details.departure?.time && bookingData.startDate) {
+    // Fallback: use departure.time from details
+    const departureTimestamp = `${bookingData.startDate}T${bookingData.details.departure.time}:00Z`;
+    bookingData.details.departureTime = departureTimestamp;
+    console.log(`[Flight Normalization] Added departureTime from details: ${departureTimestamp}`);
+  }
+
+  return bookingData;
+}
+
 // Helper function to calculate distance between two GPS coordinates using Haversine formula
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Earth radius in kilometers
@@ -2255,6 +2286,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Log validation warnings (these are informational, not blocking)
       if (validation.warnings.length > 0) {
         console.log(`[Booking Creation] Validation warnings:`, validation.warnings);
+      }
+      
+      // CRITICAL: Normalize flight data for Rachel AI monitoring
+      if (bookingData.type === 'flight') {
+        bookingData = normalizeFlightBooking(bookingData);
       }
       
       // Auto-detect trip for flights and trains using reusable function

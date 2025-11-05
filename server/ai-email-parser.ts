@@ -471,6 +471,10 @@ Return a JSON array of ParsedBooking objects with this structure:
         const title = `${flight.airline} ${flight.flightNumber}: ${flight.departureCity} → ${flight.arrivalCity}`;
         const location = `${flight.departureAirport} → ${flight.arrivalAirport}`;
         
+        // Combine date + time into ISO 8601 timestamp for Rachel AI monitoring
+        // Default to UTC if no timezone info available (will be refined by airport lookup)
+        const departureTimestamp = `${flight.departureDate}T${flight.departureTime}:00Z`;
+        
         dbBookings.push({
           userId,
           type: 'flight' as const,
@@ -504,6 +508,10 @@ Return a JSON array of ParsedBooking objects with this structure:
             terminal: flight.terminal,
             gate: flight.gate,
             baggage: null, // Can be extracted from email if available
+            
+            // CRITICAL: ISO 8601 timestamp for Rachel AI timezone-aware monitoring
+            // Format: YYYY-MM-DDTHH:MM:SS±HH:MM (will be refined by airport timezone lookup)
+            departureTime: departureTimestamp,
             
             // Booking metadata
             travelers: aiBooking.travelers,
