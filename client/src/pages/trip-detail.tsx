@@ -211,13 +211,12 @@ export default function TripDetail() {
   // DEBUG: Log trip data to see if journeyId is present
   useEffect(() => {
     if (trip) {
-      console.log('🔍 [TripDetail] Trip data received:', {
-        id: trip.id,
-        name: trip.name,
-        journeyId: trip.journeyId,
-        hasJourneyId: !!trip.journeyId,
-        fullTrip: trip
-      });
+      console.log('🔍 [TripDetail] Trip ID:', trip.id);
+      console.log('🔍 [TripDetail] Trip Name:', trip.name);
+      console.log('🔍 [TripDetail] journeyId VALUE:', trip.journeyId);
+      console.log('🔍 [TripDetail] journeyId TYPE:', typeof trip.journeyId);
+      console.log('🔍 [TripDetail] Has journeyId?:', !!trip.journeyId);
+      console.log('🔍 [TripDetail] Full trip object:', JSON.stringify(trip, null, 2));
     }
   }, [trip]);
 
