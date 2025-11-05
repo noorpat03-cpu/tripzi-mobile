@@ -116,7 +116,14 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 // Middleware to require Pro subscription for premium features
+// TEMPORARILY DISABLED FOR TESTING - Re-enable before production launch
 const requiresProSubscription = async (req: any, res: any, next: any) => {
+  // TESTING MODE: Allow all authenticated users access to location features
+  console.log('[ProCheck] Premium gating DISABLED - allowing access for testing');
+  next();
+  return;
+  
+  /* PRODUCTION CODE - UNCOMMENT TO RE-ENABLE PREMIUM GATING
   try {
     // Get userId from Firebase auth
     const userId = req.user?.uid;
@@ -158,6 +165,7 @@ const requiresProSubscription = async (req: any, res: any, next: any) => {
       requiresUpgrade: false
     });
   }
+  */
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
