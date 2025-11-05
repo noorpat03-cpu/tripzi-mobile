@@ -233,6 +233,108 @@ async function sendMorningBriefings() {
 }
 
 /**
+ * Check for flights crossing 24-hour threshold and send check-in reminders
+ * Runs every 30 minutes to catch flights entering the 24-hour window
+ */
+async function send24HourCheckInReminders() {
+  try {
+    log('[Journey Monitoring] Checking for 24-hour check-in opportunities...');
+    
+    const users = await db
+      .select()
+      .from(userPreferences)
+      .where(eq(userPreferences.journeyNotificationsEnabled, true));
+
+    let remindersSent = 0;
+    const { travelBookings: travelBookingsTable } = await import('@shared/schema');
+
+    for (const user of users) {
+      try {
+        if (user.rachelProactivityLevel === 'stand_down') {
+          continue;
+        }
+
+        // Get all user's upcoming flights
+        const upcomingFlights = await db
+          .select()
+          .from(travelBookingsTable)
+          .where(
+            eq(travelBookingsTable.userId, user.userId)
+          );
+
+        const flights = upcomingFlights.filter(b => b.type === 'flight');
+
+        for (const flight of flights) {
+          // Check if flight has departureTime in details
+          const departureTime = flight.details?.departureTime;
+          if (!departureTime) continue;
+
+          const now = new Date();
+          const departure = new Date(departureTime);
+          const hoursUntil = (departure.getTime() - now.getTime()) / (1000 * 60 * 60);
+
+          // Check if flight is in the 23.5-24.5 hour window (catches 24h mark in 30-min intervals)
+          if (hoursUntil >= 23.5 && hoursUntil <= 24.5) {
+            log(`[24h Check-in] Flight ${flight.id} is ${hoursUntil.toFixed(1)}h away - sending check-in reminder`);
+
+            // Generate check-in reminder
+            const reminder = await RachelProactiveService.generate24HourCheckInReminder(
+              user.userId,
+              flight
+            );
+
+            if (reminder) {
+              // Send push notification if enabled
+              if (user.pushNotificationsEnabled) {
+                try {
+                  const pushCount = await pushNotificationService.sendToUser(user.userId, {
+                    title: reminder.title,
+                    body: reminder.body,
+                    tag: `checkin-${flight.id}`, // Unique tag to prevent duplicates
+                    severity: 'critical'
+                  });
+                  
+                  if (pushCount > 0) {
+                    log(`[24h Check-in] ✅ Sent push notification for flight ${flight.id}`);
+                    remindersSent++;
+                  }
+                } catch (error) {
+                  log(`[24h Check-in] ❌ Push notification failed: ${error}`);
+                }
+              }
+              
+              // Send email notification if enabled
+              if (user.emailNotificationsEnabled && user.email) {
+                try {
+                  await sendRachelNotificationEmail(
+                    user.email,
+                    reminder.title,
+                    reminder.body
+                  );
+                  log(`[24h Check-in] ✅ Sent email for flight ${flight.id}`);
+                } catch (error) {
+                  log(`[24h Check-in] ❌ Email notification failed: ${error}`);
+                }
+              }
+            }
+          }
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+      } catch (error) {
+        log(`[24h Check-in] Error processing user ${user.userId}: ${error}`);
+      }
+    }
+
+    log(`[Journey Monitoring] Sent ${remindersSent} 24-hour check-in reminders.`);
+    
+  } catch (error) {
+    log(`[Journey Monitoring] Error sending 24-hour check-in reminders: ${error}`);
+  }
+}
+
+/**
  * Check for users with upcoming departures and send reminders (TIMEZONE-AWARE)
  * Only sends if it's 6 AM or 12 PM in the user's local timezone
  */
@@ -326,6 +428,7 @@ export function startJourneyMonitoring() {
   // Comprehensive check every 30 minutes (timezone-aware)
   // This checks for:
   // - General journey updates
+  // - 24-hour check-in reminders (immediate when flight enters 24h window)
   // - Morning briefings at 8 AM local time
   // - Departure reminders at 6 AM & 12 PM local time
   cron.schedule('*/30 * * * *', async () => {
@@ -334,6 +437,7 @@ export function startJourneyMonitoring() {
     // Run all checks in parallel for efficiency
     await Promise.allSettled([
       checkActiveJourneys(),
+      send24HourCheckInReminders(), // NEW: Immediate check-in reminders at 24h mark
       sendMorningBriefings(),
       sendDepartureReminders()
     ]);
@@ -341,6 +445,7 @@ export function startJourneyMonitoring() {
 
   log('🗺️ Rachel journey monitoring system initialized');
   log('   - Timezone-aware checks: Every 30 minutes');
+  log('   - 24-hour check-in reminders: When flight enters 24h window');
   log('   - Morning briefings: 8:00-8:29 AM local time');
   log('   - Departure reminders: 6:00-6:29 AM & 12:00-12:29 PM local time');
 }

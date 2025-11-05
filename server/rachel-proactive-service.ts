@@ -152,6 +152,69 @@ Keep it concise and actionable.`;
   }
 
   /**
+   * Generate 24-hour check-in reminder
+   * Sent when flight is exactly 24 hours away (airlines open check-in at this time)
+   */
+  static async generate24HourCheckInReminder(
+    userId: string,
+    flight: any
+  ): Promise<ProactiveMessage | null> {
+    try {
+      const flightDetails = flight.details || {};
+      const airline = flightDetails.airline || flight.airline || 'Unknown';
+      const flightNumber = flightDetails.flightNumber || flight.flightNumber || 'Unknown';
+      const departureAirport = flightDetails.departure?.airport || 'your departure airport';
+      const arrivalAirport = flightDetails.arrival?.airport || 'your destination';
+
+      const prompt = `You are Rachel, an AI travel companion. A traveler's flight is now 24 hours away and online check-in just opened.
+
+Flight details:
+- Airline: ${airline}
+- Flight: ${flightNumber}
+- Route: ${departureAirport} → ${arrivalAirport}
+
+Create an enthusiastic check-in reminder (2-3 sentences) that:
+1. Informs them check-in is now open
+2. Encourages them to check in early to secure better seats
+3. Offers to help with any last-minute trip needs
+
+Keep it upbeat and helpful.`;
+
+      const response = await axios.post(
+        'https://openrouter.ai/api/v1/chat/completions',
+        {
+          model: 'deepseek/deepseek-chat',
+          messages: [
+            { role: 'system', content: 'You are Rachel, an enthusiastic AI travel companion. Be upbeat and helpful.' },
+            { role: 'user', content: prompt }
+          ],
+          temperature: 0.7,
+          max_tokens: 200
+        },
+        {
+          headers: {
+            'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      const messageBody = response.data.choices[0]?.message?.content || 
+        `✈️ Check-in is now open for your ${airline} flight! I recommend checking in early to secure the best seat. Let me know if you need any help preparing for your trip!`;
+
+      return {
+        title: `Check-In Now Open! ✈️`,
+        body: messageBody,
+        type: 'departure_reminder',
+        priority: 'high'
+      };
+    } catch (error) {
+      log(`[Rachel Proactive] Error generating 24-hour check-in reminder: ${error}`);
+      return null;
+    }
+  }
+
+  /**
    * Generate departure day reminder
    */
   static async generateDepartureReminder(
