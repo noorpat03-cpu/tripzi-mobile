@@ -73,13 +73,6 @@ export function JourneyGuests({ journeyId }: JourneyGuestsProps) {
     enabled: isDialogOpen,
   });
 
-  console.log('🔍 JourneyGuests Debug:');
-  console.log('  - isDialogOpen:', isDialogOpen);
-  console.log('  - journeyTripsLength:', journeyTrips.length);
-  console.log('  - tripsLoading:', tripsLoading);
-  console.log('  - selectedTripIdsLength:', selectedTripIds.length);
-  console.log('  - journeyTrips:', journeyTrips);
-
   // Sort trips chronologically
   const sortedTrips = [...journeyTrips].sort((a, b) => {
     if (!a.startDate || !b.startDate) return 0;

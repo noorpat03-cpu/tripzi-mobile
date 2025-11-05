@@ -4265,6 +4265,18 @@ The Tripzi Team
     }
   });
 
+  // Get all trips for a journey (for guest invitation trip selection)
+  app.get("/api/trips/journey/:id", optionalFirebaseAuth, async (req, res) => {
+    try {
+      const journeyId = parseInt(req.params.id);
+      const trips = await storage.getTripsByJourney(journeyId);
+      res.json(trips);
+    } catch (error) {
+      console.error("Error fetching journey trips:", error);
+      res.status(500).json({ message: "Failed to fetch journey trips" });
+    }
+  });
+
   app.post("/api/journeys", optionalFirebaseAuth, async (req, res) => {
     try {
       const userId = (req as any).firebaseUser?.uid || 'anonymous';
