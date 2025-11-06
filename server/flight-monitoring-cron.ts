@@ -104,7 +104,11 @@ class FlightMonitoringCron {
                 if (user?.email) {
                   // Get TSA wait time
                   const { TSAWaitTimeService } = await import('./tsa-wait-time-service');
-                  const tsaWaitTime = await TSAWaitTimeService.getTSAWaitTime(flight.departureAirport);
+                  const tsaData = await TSAWaitTimeService.getWaitTime(
+                    flight.departureAirport, 
+                    flight.scheduledDepartureUtc
+                  );
+                  const tsaWaitTime = tsaData.currentWaitTime;
                   
                   const minutesUntil = Math.floor(hoursUntilDeparture * 60);
                   
