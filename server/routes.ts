@@ -6684,6 +6684,64 @@ The Tripzi Team
     }
   });
   
+  // Rachel system health monitoring
+  app.get("/api/rachel/health", async (req, res) => {
+    try {
+      const { RachelMonitoringService } = await import('./rachel-monitoring-service');
+      const health = await RachelMonitoringService.getSystemHealth();
+      res.json(health);
+    } catch (error: any) {
+      console.error("Error getting Rachel system health:", error);
+      res.status(500).json({ 
+        success: false,
+        error: error.message 
+      });
+    }
+  });
+  
+  // Rachel user journey diagnostics
+  app.get("/api/rachel/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { RachelMonitoringService } = await import('./rachel-monitoring-service');
+      const details = await RachelMonitoringService.getUserJourneyDetails(userId);
+      res.json(details);
+    } catch (error: any) {
+      console.error("Error getting user journey details:", error);
+      res.status(500).json({ 
+        success: false,
+        error: error.message 
+      });
+    }
+  });
+  
+  // Test Rachel notification generation (dry run)
+  app.post("/api/rachel/test-notification", async (req, res) => {
+    try {
+      const { userId, notificationType } = req.body;
+      
+      if (!userId || !notificationType) {
+        return res.status(400).json({ 
+          error: "Missing userId or notificationType" 
+        });
+      }
+      
+      const { RachelMonitoringService } = await import('./rachel-monitoring-service');
+      const result = await RachelMonitoringService.testNotificationGeneration(
+        userId, 
+        notificationType
+      );
+      
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error testing notification:", error);
+      res.status(500).json({ 
+        success: false,
+        error: error.message 
+      });
+    }
+  });
+  
   // Manual trigger for flight monitoring (testing purposes)
   app.post("/api/flights/tracking/check-now", async (req, res) => {
     try {
