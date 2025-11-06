@@ -1373,6 +1373,23 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
+                    {/* MapPin button - only visible for journey-linked trips */}
+                    {trip.journeyId && (
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="absolute top-3 right-16 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-sky-200 dark:border-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
+                        title="Live Location Sharing"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          window.location.href = `/location/map/${trip.journeyId}`;
+                        }}
+                        data-testid={`button-trip-live-location-${trip.id}`}
+                      >
+                        <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400 fill-current" />
+                      </Button>
+                    )}
                     {/* Merge button - always visible with tooltip */}
                     <Button
                       variant="outline"
@@ -1498,6 +1515,23 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
+                    {/* MapPin button - only visible for journey-linked trips */}
+                    {trip.journeyId && (
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="absolute top-3 right-16 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-sky-200 dark:border-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
+                        title="Live Location Sharing"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          window.location.href = `/location/map/${trip.journeyId}`;
+                        }}
+                        data-testid={`button-past-trip-live-location-${trip.id}`}
+                      >
+                        <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400 fill-current" />
+                      </Button>
+                    )}
                     {/* Merge button for past trips - always visible */}
                     <Button
                       variant="outline"
