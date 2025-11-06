@@ -13,7 +13,7 @@
 
 import { db } from './db';
 import { flightArrivalTracking, flightTracking, travelBookings, trips } from '../shared/schema';
-import { eq, and, gte, lte, isNull, inArray } from 'drizzle-orm';
+import { eq, and, gte, lte, isNull, inArray, sql } from 'drizzle-orm';
 import { OpenSkyService } from './opensky-service';
 import { aerodataboxService } from './aerodatabox-service';
 import { sendArrivalWelcome } from './resend-email-service';
@@ -278,7 +278,7 @@ class FlightWatchService {
       await db
         .update(flightArrivalTracking)
         .set({ 
-          pollCount: db.$increment(flightArrivalTracking.pollCount, 1),
+          pollCount: sql`${flightArrivalTracking.pollCount} + 1`,
           lastPolledAt: new Date(),
         })
         .where(eq(flightArrivalTracking.flightTrackingId, watcher.trackingId));
@@ -336,7 +336,7 @@ class FlightWatchService {
       await db
         .update(flightArrivalTracking)
         .set({ 
-          errorCount: db.$increment(flightArrivalTracking.errorCount, 1),
+          errorCount: sql`${flightArrivalTracking.errorCount} + 1`,
           lastError: error instanceof Error ? error.message : String(error),
           updatedAt: new Date(),
         })

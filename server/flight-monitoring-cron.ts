@@ -90,6 +90,80 @@ class FlightMonitoringCron {
             await flightTrackingService.createCheckInReminder(flight.id);
           }
           
+          // Send 90-minute departure reminder with TSA wait times
+          if (hoursUntilDeparture > 1 && hoursUntilDeparture < 2) {
+            const departureReminderKey = 'rachel_departure_90min';
+            if (!(flight.alertsSent || []).includes(departureReminderKey)) {
+              try {
+                // Get user email
+                const user = await db.query.users.findFirst({
+                  where: eq(users.id, flight.userId)
+                });
+
+                if (user?.email) {
+                  // Get TSA wait time
+                  const { TSAWaitTimeService } = await import('./tsa-wait-time-service');
+                  const tsaWaitTime = await TSAWaitTimeService.getTSAWaitTime(flight.departureAirport);
+                  
+                  const minutesUntil = Math.floor(hoursUntilDeparture * 60);
+                  
+                  const title = `✈️ Departure Reminder: ${flight.airline} ${flight.flightNumber}`;
+                  const body = `Hey there! 👋
+
+Your flight is departing in ${minutesUntil} minutes from ${flight.departureAirport}.
+
+🛂 **TSA Security Wait Time at ${flight.departureAirport}:**
+${tsaWaitTime}
+
+✈️ **Flight Details:**
+• ${flight.airline} ${flight.flightNumber}
+• ${flight.departureAirport} → ${flight.arrivalAirport}
+• Departure: ${flight.scheduledDepartureUtc.toLocaleString('en-US', { 
+  timeZone: 'America/Los_Angeles',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZoneName: 'short'
+})}
+
+📋 **Pre-Flight Checklist:**
+✓ Check in online (if you haven't already)
+✓ Download boarding pass to phone
+✓ Arrive at airport 2 hours before departure
+✓ Have ID and boarding pass ready
+✓ Check TSA security line status
+
+Have a fantastic flight! 🌟
+
+— Rachel, your AI travel companion`;
+
+                  await sendRachelNotificationEmail(user.email, title, body);
+                  
+                  // Also send push notification
+                  await pushNotificationService.sendToUser(flight.userId, {
+                    title,
+                    body: `Your flight departs in ${minutesUntil} min from ${flight.departureAirport}. TSA wait: ${tsaWaitTime}`,
+                    tag: 'departure-90min',
+                    severity: 'critical'
+                  });
+
+                  await db.update(require('../shared/schema').flightTracking)
+                    .set({
+                      alertsSent: [...(flight.alertsSent || []), departureReminderKey],
+                      lastAlertSentAt: new Date()
+                    })
+                    .where(eq(require('../shared/schema').flightTracking.id, flight.id));
+                  
+                  console.log(`✅ Rachel's 90-minute departure reminder sent for ${flight.airline}${flight.flightNumber} to ${user.email}`);
+                }
+              } catch (error) {
+                console.error(`❌ Error sending 90-min reminder:`, error);
+              }
+            }
+          }
+          
           if (hoursUntilDeparture < 0 && hoursUntilDeparture > -6) {
             // Flight in progress - use OpenSky for real-time position tracking
             await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);

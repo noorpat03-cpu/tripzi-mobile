@@ -143,7 +143,26 @@ export class JourneyStateService {
   private static determinePhase(bookings: any[], now: Date): JourneyPhase {
     if (bookings.length === 0) return "post_trip";
     
-    const firstBooking = this.getFirstBooking(bookings);
+    // CRITICAL FIX: Use FIRST FLIGHT for pre-departure/departure_soon detection
+    // Hotels/cars with date-only (no time) are parsed as midnight UTC and incorrectly trigger "at_destination"
+    const flights = bookings.filter(b => b.type === 'flight');
+    const firstFlight = flights.length > 0 ? this.getFirstBooking(flights) : null;
+    
+    // If there's a flight, use it for departure phase detection
+    if (firstFlight) {
+      const firstFlightDate = new Date(this.getBookingDate(firstFlight));
+      const hoursUntilDeparture = (firstFlightDate.getTime() - now.getTime()) / (1000 * 60 * 60);
+      
+      // Pre-departure or departure_soon based on FLIGHT time
+      if (hoursUntilDeparture > 24) {
+        return "pre_departure";
+      } else if (hoursUntilDeparture > 0) {
+        return "departure_soon";
+      }
+    }
+    
+    // Fall back to first booking if no flights
+    const firstBooking = firstFlight || this.getFirstBooking(bookings);
     const lastBooking = this.getLastBooking(bookings);
     
     if (!firstBooking || !lastBooking) return "post_trip";
@@ -151,14 +170,14 @@ export class JourneyStateService {
     const firstDate = new Date(this.getBookingDate(firstBooking));
     const lastEndDate = new Date(this.getBookingEndDate(lastBooking));
     
-    // Calculate hours until first booking
-    const hoursUntilDeparture = (firstDate.getTime() - now.getTime()) / (1000 * 60 * 60);
-    
-    // Pre-departure phase
-    if (hoursUntilDeparture > 24) {
-      return "pre_departure";
-    } else if (hoursUntilDeparture > 0 && hoursUntilDeparture <= 24) {
-      return "departure_soon";
+    // If no flight, check non-flight booking
+    if (!firstFlight) {
+      const hoursUntilDeparture = (firstDate.getTime() - now.getTime()) / (1000 * 60 * 60);
+      if (hoursUntilDeparture > 24) {
+        return "pre_departure";
+      } else if (hoursUntilDeparture > 0) {
+        return "departure_soon";
+      }
     }
     
     // Trip has started - check if it's complete by comparing to LAST booking's END date
@@ -173,7 +192,6 @@ export class JourneyStateService {
     }
     
     // Check if on return journey (last leg)
-    const flights = bookings.filter(b => b.type === 'flight');
     if (flights.length > 0) {
       const lastFlight = flights[flights.length - 1];
       const lastFlightStartDate = new Date(this.getBookingDate(lastFlight));
