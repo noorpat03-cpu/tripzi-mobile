@@ -4,6 +4,7 @@ import { handleEmailImportFromGmail } from './email-import-handler';
 import { db } from './db';
 import { users } from '@shared/schema';
 import { eq } from 'drizzle-orm';
+import Tesseract from 'tesseract.js';
 
 interface ProcessedEmail {
   messageId: string;
@@ -96,7 +97,21 @@ export class GmailImportService {
       const attachments = await this.extractAttachments(gmail, messageId, message.payload);
 
       // Extract email body for parsing (in case there are no attachments)
-      const emailBody = this.extractEmailBody(message.payload);
+      let emailBody = this.extractEmailBody(message.payload);
+      
+      // Extract text from image attachments using OCR
+      const imageAttachments = await this.extractImageAttachments(gmail, messageId, message.payload);
+      if (imageAttachments.length > 0) {
+        console.log(`📷 [Gmail Import] Found ${imageAttachments.length} image attachment(s), running OCR...`);
+        const ocrTexts = await this.extractTextFromImages(imageAttachments);
+        
+        if (ocrTexts.length > 0) {
+          // Append OCR text to email body
+          const combinedOcrText = ocrTexts.join('\n\n---\n\n');
+          emailBody = emailBody ? `${emailBody}\n\n=== TEXT FROM IMAGES ===\n${combinedOcrText}` : combinedOcrText;
+          console.log(`✅ [Gmail Import] Successfully extracted text from ${ocrTexts.length} image(s)`);
+        }
+      }
       
       // Call the Gmail-specific import handler (AI will determine if it's a travel booking)
       await handleEmailImportFromGmail(
@@ -160,6 +175,81 @@ export class GmailImportService {
     await processPart(payload);
     
     return attachments;
+  }
+
+  private async extractImageAttachments(gmail: any, messageId: string, payload: any): Promise<Array<{
+    filename: string;
+    data: Buffer;
+    mimeType: string;
+  }>> {
+    const imageAttachments: Array<{ filename: string; data: Buffer; mimeType: string }> = [];
+
+    const processPart = async (part: any) => {
+      // Check if this part has an attachment
+      if (part.filename && part.body?.attachmentId) {
+        const filename = part.filename.toLowerCase();
+        
+        // Process image files (PNG, JPG, JPEG, GIF, BMP, TIFF)
+        if (filename.match(/\.(png|jpg|jpeg|gif|bmp|tiff?)$/i)) {
+          try {
+            const attachmentResponse = await gmail.users.messages.attachments.get({
+              userId: 'me',
+              messageId: messageId,
+              id: part.body.attachmentId,
+            });
+
+            const data = Buffer.from(attachmentResponse.data.data || '', 'base64');
+            
+            imageAttachments.push({
+              filename: part.filename,
+              data: data,
+              mimeType: part.mimeType || 'image/png',
+            });
+          } catch (error) {
+            console.error(`❌ Error downloading image attachment ${part.filename}:`, error);
+          }
+        }
+      }
+
+      // Recursively process nested parts
+      if (part.parts && Array.isArray(part.parts)) {
+        for (const subPart of part.parts) {
+          await processPart(subPart);
+        }
+      }
+    };
+
+    await processPart(payload);
+    
+    return imageAttachments;
+  }
+
+  private async extractTextFromImages(imageAttachments: Array<{ filename: string; data: Buffer; mimeType: string }>): Promise<string[]> {
+    const ocrTexts: string[] = [];
+
+    for (const image of imageAttachments) {
+      try {
+        console.log(`🔍 [OCR] Processing image: ${image.filename}`);
+        
+        // Run Tesseract OCR on the image
+        const result = await Tesseract.recognize(image.data, 'eng', {
+          logger: () => {}, // Suppress verbose logging
+        });
+
+        const extractedText = result.data.text.trim();
+        
+        if (extractedText) {
+          console.log(`✅ [OCR] Extracted ${extractedText.length} characters from ${image.filename}`);
+          ocrTexts.push(`IMAGE: ${image.filename}\n${extractedText}`);
+        } else {
+          console.log(`⚠️ [OCR] No text found in ${image.filename}`);
+        }
+      } catch (error) {
+        console.error(`❌ [OCR] Error processing ${image.filename}:`, error);
+      }
+    }
+
+    return ocrTexts;
   }
 
   private extractEmail(fromString: string): string {
