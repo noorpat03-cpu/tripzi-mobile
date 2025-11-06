@@ -16,6 +16,39 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
+## Recent Changes (Nov 6, 2025)
+
+### Journey Phase Bug Fix
+**Problem:** Hotel/car bookings with date-only (no time) were parsed as midnight UTC, causing premature "at_destination" phase before flight departure.
+
+**Solution:** Modified `journey-state-service.ts` to prioritize first FLIGHT for determining departure/departure_soon phases instead of first booking (any type).
+
+**Impact:** Correctly shows pre-departure phases when users have hotel reservations before their flight.
+
+### 90-Minute Departure Notification
+**Feature Added:** Implemented missing 90-minute pre-departure notification in `flight-monitoring-cron.ts`.
+
+**Capabilities:**
+- Automatic email + push notification 90 minutes before departure
+- TSA wait time estimates for departure airport
+- Pre-flight checklist (check-in, boarding pass, ID, security tips)
+- One-time per flight (tracked via `rachel_departure_90min` alert key)
+- Runs every 30 minutes via cron job
+
+**Files Modified:**
+- `server/flight-monitoring-cron.ts` - Added notification logic (lines 96-168)
+- `server/resend-email-service.ts` - Reused existing `sendRachelNotificationEmail` function
+
+### FlightWatch Stability Fix
+**Problem:** Server crashed with "sql is not defined" error when tracking flights.
+
+**Solution:** Replaced non-existent `db.$increment()` with Drizzle's `sql` template literal syntax:
+```typescript
+pollCount: sql`${flightArrivalTracking.pollCount} + 1`
+```
+
+**Impact:** FlightWatch service now runs without crashes, properly tracking poll counts and error counts.
+
 ## System Architecture
 
 ### Frontend
