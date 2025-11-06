@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { JourneyStateService, type JourneyState, type JourneyPhase } from './journey-state-service';
 import { log } from './vite';
+import { TSAWaitTimeService } from './tsa-wait-time-service';
 
 /**
  * Rachel Proactive Service
@@ -215,7 +216,7 @@ Keep it upbeat and helpful.`;
   }
 
   /**
-   * Generate departure day reminder
+   * Generate departure day reminder with TSA wait time
    */
   static async generateDepartureReminder(
     userId: string,
@@ -232,17 +233,35 @@ Keep it upbeat and helpful.`;
       if (!departureFlight) return null;
 
       const departureTime = departureFlight.departureDate || departureFlight.startDate;
+      const departureAirport = departureFlight.departureAirport || 'Unknown';
+      
+      // Get TSA wait time estimate for departure airport
+      let tsaInfo = null;
+      if (departureAirport !== 'Unknown') {
+        try {
+          const flightDepartureTime = new Date(departureTime);
+          tsaInfo = await TSAWaitTimeService.getWaitTime(departureAirport, flightDepartureTime);
+          log(`[Rachel] TSA wait time for ${departureAirport}: ${tsaInfo.currentWaitTime} (${tsaInfo.source})`);
+        } catch (error) {
+          log(`[Rachel] Failed to get TSA wait time: ${error}`);
+        }
+      }
+      
       const prompt = `You are Rachel, an AI travel companion. A traveler has a departure flight today from ${currentCity}.
 
 Flight details:
 - Airline: ${departureFlight.airline || 'Unknown'}
 - Flight: ${departureFlight.flightNumber || 'Unknown'}
 - Departure: ${departureTime}
-- Airport: ${departureFlight.departureAirport || 'Unknown'}
+- Airport: ${departureAirport}
+
+${tsaInfo ? `Security checkpoint info:
+- Current TSA wait time: ${tsaInfo.currentWaitTime}
+- ${tsaInfo.recommendation}` : ''}
 
 Create a helpful departure reminder (2-3 sentences) that:
 1. Reminds them about the flight
-2. Suggests arriving at airport with sufficient time
+2. ${tsaInfo ? 'Mentions the current security wait time' : 'Suggests arriving at airport with sufficient time'}
 3. Offers last-minute assistance
 
 Keep it helpful and reassuring.`;
@@ -256,7 +275,7 @@ Keep it helpful and reassuring.`;
             { role: 'user', content: prompt }
           ],
           temperature: 0.7,
-          max_tokens: 200
+          max_tokens: 250
         },
         {
           headers: {
@@ -267,7 +286,7 @@ Keep it helpful and reassuring.`;
       );
 
       const messageBody = response.data.choices[0]?.message?.content || 
-        `Don't forget your flight today! Make sure to arrive at the airport with plenty of time. Safe travels!`;
+        `Don't forget your flight today! ${tsaInfo ? `Current TSA wait time is ${tsaInfo.currentWaitTime}.` : ''} Make sure to arrive at the airport with plenty of time. Safe travels!`;
 
       return {
         title: `Departure Day Reminder ✈️`,

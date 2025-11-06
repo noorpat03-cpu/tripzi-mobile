@@ -6658,6 +6658,32 @@ The Tripzi Team
     }
   });
 
+  // Test endpoint for TSA wait times
+  app.get("/api/tsa/wait-time/:airport", async (req, res) => {
+    try {
+      const { airport } = req.params;
+      const { TSAWaitTimeService } = await import('./tsa-wait-time-service');
+      
+      // Use current time + 2 hours as test departure time
+      const departureTime = new Date(Date.now() + 2 * 60 * 60 * 1000);
+      
+      const waitTime = await TSAWaitTimeService.getWaitTime(airport.toUpperCase(), departureTime);
+      
+      res.json({
+        success: true,
+        airport: airport.toUpperCase(),
+        departureTime: departureTime.toISOString(),
+        ...waitTime
+      });
+    } catch (error: any) {
+      console.error("Error getting TSA wait time:", error);
+      res.status(500).json({ 
+        success: false,
+        error: error.message 
+      });
+    }
+  });
+  
   // Manual trigger for flight monitoring (testing purposes)
   app.post("/api/flights/tracking/check-now", async (req, res) => {
     try {
