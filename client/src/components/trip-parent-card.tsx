@@ -163,6 +163,35 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
           const toAirport = booking.details?.toAirport || booking.details?.arrival?.airport || '';
           cityName = airportToCity[toAirport] || toAirport || 'In Transit';
         }
+      } else if (booking.type === 'car') {
+        // Car rentals: Check location field first (simple), then drill into details
+        if (booking.location) {
+          cityName = extractCityName(booking.location);
+        } else {
+          const pickupCity = booking.details?.pickupCity || '';
+          if (pickupCity) {
+            cityName = extractCityName(pickupCity);
+          } else {
+            // Fallback: Try extracting from pickup location address
+            const pickupLocation = booking.details?.pickupLocation || '';
+            if (pickupLocation) {
+              cityName = extractCityName(pickupLocation);
+            }
+          }
+        }
+      } else if (booking.type === 'train') {
+        // Trains: Use arrival city or extract from location
+        const arrivalCity = booking.details?.arrivalCity || booking.details?.arrivalStation || '';
+        if (arrivalCity) {
+          cityName = extractCityName(arrivalCity);
+        } else if (booking.location) {
+          cityName = extractCityName(booking.location);
+        }
+      } else if (booking.type === 'activity') {
+        // Activities: Extract from location
+        if (booking.location) {
+          cityName = extractCityName(booking.location);
+        }
       }
       
       const bookingDate = booking.startDate;

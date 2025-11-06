@@ -126,6 +126,9 @@ export class AIEmailParser {
    * Parse using DeepSeek via OpenRouter (same as Rachel AI companion)
    */
   private static async parseWithDeepSeek(emailBody: string, subject: string): Promise<ParsedBooking[]> {
+    const currentYear = new Date().getFullYear();
+    const nextYear = currentYear + 1;
+    
     const systemPrompt = `You are an expert at extracting structured travel booking information from confirmation emails.
 
 Your task is to analyze booking confirmation emails from ANY source (airlines, hotels, car rentals, trains, Expedia, Booking.com, American Express, etc.) and extract ALL booking details into a structured JSON format.
@@ -141,6 +144,7 @@ CRITICAL RULES:
 8. Extract airport codes (IATA) for flights
 9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
 10. HOTEL CITY IS CRITICAL: For hotels, ALWAYS try to extract city from: hotel name (e.g., "Omni Houston Hotel" → "Houston"), address, or email context. Only use null if absolutely no city information exists anywhere in the email
+11. SMART YEAR DETECTION: If the email/screenshot doesn't show a clear year, or if you extract a date from an image, default to ${currentYear} or ${nextYear}. Travel bookings are NEVER for past years (2023, 2022, etc.). If you see "Nov 6" without a year in an image, assume it's ${currentYear} or ${nextYear}. For OCR text from screenshots, years are often misread - use ${currentYear} as default.
 
 Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`;
 
@@ -286,6 +290,9 @@ Return a JSON array of ParsedBooking objects with this structure:
    * Parse using Claude as backup
    */
   private static async parseWithClaude(emailBody: string, subject: string): Promise<ParsedBooking[]> {
+    const currentYear = new Date().getFullYear();
+    const nextYear = currentYear + 1;
+    
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 4000,
@@ -305,6 +312,7 @@ CRITICAL RULES:
 8. Extract airport codes (IATA) for flights
 9. Identify the booking source (airline name, hotel chain, OTA like Expedia)
 10. HOTEL CITY IS CRITICAL: For hotels, ALWAYS try to extract city from: hotel name (e.g., "Omni Houston Hotel" → "Houston"), address, or email context. Only use null if absolutely no city information exists anywhere in the email
+11. SMART YEAR DETECTION: If the email/screenshot doesn't show a clear year, or if you extract a date from an image, default to ${currentYear} or ${nextYear}. Travel bookings are NEVER for past years (2023, 2022, etc.). If you see "Nov 6" without a year in an image, assume it's ${currentYear} or ${nextYear}. For OCR text from screenshots, years are often misread - use ${currentYear} as default.
 
 Return ONLY valid JSON array of bookings. No explanations, no markdown, just JSON.`,
         messages: [
@@ -460,6 +468,48 @@ Return a JSON array of ParsedBooking objects with this structure:
   }
   
   /**
+   * Smart date normalization - fixes past dates from OCR/AI extraction
+   * If a date is more than 1 year in the past, it's clearly an OCR error (wrong year)
+   * Adjusts to current or next year to match the most likely correct date
+   * Uses conservative 1-year threshold to avoid breaking near-term cross-year trips
+   */
+  private static normalizeDateYear(dateString: string): string {
+    if (!dateString || !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+      return dateString; // Invalid format, return as-is
+    }
+
+    const date = new Date(dateString);
+    const now = new Date();
+    const yearDifference = now.getFullYear() - date.getFullYear();
+
+    // Only fix dates that are clearly wrong (more than 1 year old)
+    // This preserves recent past dates (last-minute bookings, late imports)
+    if (yearDifference > 1 || (yearDifference === 1 && now.getMonth() - date.getMonth() > 6)) {
+      console.log(`⚠️ [Date Normalizer] Date ${dateString} is ${yearDifference}+ years old - likely OCR error`);
+      
+      const currentYear = now.getFullYear();
+      const month = date.getMonth();
+      const day = date.getDate();
+      
+      // Try current year first
+      const thisYear = new Date(currentYear, month, day);
+      if (thisYear.getTime() >= now.getTime() - (30 * 24 * 60 * 60 * 1000)) { // Allow 30 days in past for immediate travel
+        const correctedDate = thisYear.toISOString().split('T')[0];
+        console.log(`✅ [Date Normalizer] Corrected ${dateString} → ${correctedDate} (current year)`);
+        return correctedDate;
+      }
+      
+      // If that's too far in past, use next year
+      const nextYear = new Date(currentYear + 1, month, day);
+      const correctedDate = nextYear.toISOString().split('T')[0];
+      console.log(`✅ [Date Normalizer] Corrected ${dateString} → ${correctedDate} (next year)`);
+      return correctedDate;
+    }
+
+    return dateString; // Date is recent enough, keep as-is
+  }
+
+  /**
    * Convert AI-parsed bookings to database format
    * Stores booking-specific data in the `details` JSONB column
    */
@@ -471,17 +521,21 @@ Return a JSON array of ParsedBooking objects with this structure:
         const title = `${flight.airline} ${flight.flightNumber}: ${flight.departureCity} → ${flight.arrivalCity}`;
         const location = `${flight.departureAirport} → ${flight.arrivalAirport}`;
         
+        // Normalize dates (fix OCR errors with wrong years)
+        const normalizedDepartureDate = this.normalizeDateYear(flight.departureDate);
+        const normalizedArrivalDate = this.normalizeDateYear(flight.arrivalDate);
+        
         // Combine date + time into ISO 8601 timestamp for Rachel AI monitoring
         // Default to UTC if no timezone info available (will be refined by airport lookup)
-        const departureTimestamp = `${flight.departureDate}T${flight.departureTime}:00Z`;
+        const departureTimestamp = `${normalizedDepartureDate}T${flight.departureTime}:00Z`;
         
         dbBookings.push({
           userId,
           type: 'flight' as const,
           title,
           confirmationNumber: aiBooking.confirmationNumber,
-          startDate: flight.departureDate,
-          endDate: flight.arrivalDate,
+          startDate: normalizedDepartureDate,
+          endDate: normalizedArrivalDate,
           startTime: flight.departureTime,
           endTime: flight.arrivalTime,
           location,
@@ -548,8 +602,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         type: 'hotel' as const,
         title,
         confirmationNumber: aiBooking.confirmationNumber,
-        startDate: aiBooking.hotel.checkInDate,
-        endDate: aiBooking.hotel.checkOutDate,
+        startDate: this.normalizeDateYear(aiBooking.hotel.checkInDate),
+        endDate: this.normalizeDateYear(aiBooking.hotel.checkOutDate),
         startTime: aiBooking.hotel.checkInTime,
         endTime: aiBooking.hotel.checkOutTime,
         location,
@@ -575,8 +629,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         type: 'car' as const,
         title,
         confirmationNumber: aiBooking.confirmationNumber,
-        startDate: aiBooking.car.pickupDate,
-        endDate: aiBooking.car.dropoffDate,
+        startDate: this.normalizeDateYear(aiBooking.car.pickupDate),
+        endDate: this.normalizeDateYear(aiBooking.car.dropoffDate),
         startTime: aiBooking.car.pickupTime,
         endTime: aiBooking.car.dropoffTime,
         location,
@@ -604,8 +658,8 @@ Return a JSON array of ParsedBooking objects with this structure:
         type: 'train' as const,
         title,
         confirmationNumber: aiBooking.confirmationNumber,
-        startDate: aiBooking.train.departureDate,
-        endDate: aiBooking.train.arrivalDate,
+        startDate: this.normalizeDateYear(aiBooking.train.departureDate),
+        endDate: this.normalizeDateYear(aiBooking.train.arrivalDate),
         startTime: aiBooking.train.departureTime,
         endTime: aiBooking.train.arrivalTime,
         location,
