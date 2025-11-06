@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm';
 import { sendFlightAlertEmail } from './resend-flight-alerts';
 import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
 import { send48HourExecutiveSummary } from './rachel-48h-executive-summary';
+import { sendRachelNotificationEmail } from './resend-email-service';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
