@@ -159,9 +159,9 @@ export class RachelMonitoringService {
         message: (process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_DEEPSEEKBACKUP_KEY) ? 'DeepSeek AI available for Rachel' : 'Missing API key'
       };
       
-      systemChecks.sendGridEmail = {
-        status: process.env.SENDGRID_API_KEY ? 'pass' : 'fail',
-        message: process.env.SENDGRID_API_KEY ? 'SendGrid email service active' : 'Missing API key'
+      systemChecks.resendEmail = {
+        status: process.env.REPLIT_CONNECTORS_HOSTNAME ? 'pass' : 'fail',
+        message: process.env.REPLIT_CONNECTORS_HOSTNAME ? 'Resend email service active (Replit integration)' : 'Resend integration not configured'
       };
       
       systemChecks.pushNotifications = {
