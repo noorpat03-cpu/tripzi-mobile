@@ -1,0 +1,46 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=B72LwBjxl7fR' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=B72LwBjxl7fR' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=4e4dba31:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+itinerary.tsx:697 [DEBUG] Journeys data: Array(0)
+itinerary.tsx:698 [DEBUG] Journeys count: 0
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/itinerary
+firebase.ts:130 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: _UserImpl
+itinerary.tsx:697 [DEBUG] Journeys data: Array(0)
+itinerary.tsx:698 [DEBUG] Journeys count: 0
+itinerary.tsx:697 [DEBUG] Journeys data: Array(0)
+itinerary.tsx:698 [DEBUG] Journeys count: 0
+itinerary.tsx:697 [DEBUG] Journeys data: Array(0)
+itinerary.tsx:698 [DEBUG] Journeys count: 0
+itinerary.tsx:697 [DEBUG] Journeys data: Array(1)
+itinerary.tsx:698 [DEBUG] Journeys count: 1
+itinerary.tsx:700 [DEBUG] First journey: Object
+2journey-parent-card.tsx:971 ✅ Image loaded for Istanbul: https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Aswan: https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Cairo: https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Luxor: https://images.unsplash.com/photo-1553913861-c0fddf2619ee?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Casablanca: https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Tangier: https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Madrid: https://images.unsplash.com/photo-1600298881974-6be191ceeda1?w=800&h=600&fit=crop&q=80
+journey-parent-card.tsx:971 ✅ Image loaded for Sevilla: https://images.unsplash.com/photo-1580896867247-80b50fd0f823?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MDMzMDh8MHwxfHNlYXJjaHwxfHxTZXZpbGxhJTIwbGFuZG1hcmt8ZW58MHwwfHx8MTc2MDI1NTM2OXww&ixlib=rb-4.1.0&q=80&w=1080
+6Mixed Content: The page at '<URL>' was loaded over HTTPS, but requested an insecure element '<URL>'. This request was automatically upgraded to HTTPS, For more information see <URL>Understand this warning
