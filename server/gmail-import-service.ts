@@ -92,22 +92,13 @@ export class GmailImportService {
 
       console.log(`📧 [Gmail Import] Processing email from: ${fromEmail}, subject: ${subject}`);
 
-      // Validate sender is a registered user
-      const user = await db.select().from(users).where(eq(users.email, fromEmail)).limit(1);
-      
-      if (!user || user.length === 0) {
-        console.log(`⚠️ [Gmail Import] Email from ${fromEmail} - sender not registered, skipping`);
-        await this.markAsRead(gmail, messageId);
-        return;
-      }
-
       // Extract attachments
       const attachments = await this.extractAttachments(gmail, messageId, message.payload);
 
       // Extract email body for parsing (in case there are no attachments)
       const emailBody = this.extractEmailBody(message.payload);
       
-      // Call the Gmail-specific import handler
+      // Call the Gmail-specific import handler (AI will determine if it's a travel booking)
       await handleEmailImportFromGmail(
         message,
         fromEmail,

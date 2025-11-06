@@ -147,19 +147,19 @@ export async function handleEmailImportFromGmail(
     console.log('From:', fromEmail);
     console.log('Subject:', subject);
 
-    // Authenticate sender
-    const user = await db.select()
-      .from(users)
-      .where(eq(users.email, fromEmail))
-      .limit(1);
-
-    if (!user || user.length === 0) {
-      console.log(`⚠️ Unauthorized: ${fromEmail} is not registered with Tripzi`);
+    // Get the Gmail account owner (authenticated user)
+    // TODO: For multi-user support, we need to map OAuth tokens to user IDs
+    // For now, using a default user ID for development
+    const allUsers = await db.select().from(users).limit(10);
+    
+    if (allUsers.length === 0) {
+      console.log(`⚠️ No users found in database`);
       return;
     }
 
-    const userId = user[0].id;
-    console.log(`✅ Authenticated user: ${userId}`);
+    // Use the first registered user (for single-user development)
+    const userId = allUsers[0].id;
+    console.log(`✅ Processing email for user: ${userId}`);
 
     // Extract attachments from Gmail message
     const attachments = await extractGmailAttachments(message);
