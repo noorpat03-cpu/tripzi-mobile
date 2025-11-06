@@ -306,21 +306,16 @@ class TripItImportService {
 
               result.bookingsCreated++;
 
-              // Create flight tracking if it's a flight
-              if (booking.type === 'flight' && booking.data.airline && booking.data.flightNumber) {
-                await db.insert(flightTracking).values({
-                  bookingId: travelBooking.id,
-                  tripId: trip.id,
-                  userId,
-                  airline: booking.data.airline,
-                  flightNumber: booking.data.flightNumber,
-                  departureAirport: booking.data.departureAirport,
-                  arrivalAirport: booking.data.arrivalAirport,
-                  scheduledDepartureUtc: new Date(booking.data.scheduledDeparture),
-                  scheduledArrivalUtc: new Date(booking.data.scheduledArrival),
-                  status: 'scheduled',
-                  trackingEnabled: true
-                });
+              // Auto-initialize flight tracking for flight bookings
+              if (travelBooking.type === 'flight' && travelBooking.id) {
+                try {
+                  const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+                  await initializeFlightTrackingForBooking(travelBooking.id);
+                  console.log(`✅ Auto-initialized flight tracking for TripIt booking ${travelBooking.id}`);
+                } catch (trackingError) {
+                  console.error(`⚠️ Failed to initialize tracking for flight ${travelBooking.id}:`, trackingError);
+                  result.errors.push(`Flight tracking init failed for ${travelBooking.id}`);
+                }
               }
             } catch (error) {
               result.errors.push(`Failed to create booking: ${error}`);

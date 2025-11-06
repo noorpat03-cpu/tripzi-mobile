@@ -157,7 +157,7 @@ export class JourneySharingService {
         .where(eq(travelBookings.tripId, oldTripId));
 
       for (const booking of originBookings) {
-        await db.insert(travelBookings).values({
+        const [newBooking] = await db.insert(travelBookings).values({
           userId: newUserId,
           tripId: newTripId,
           type: booking.type,
@@ -172,7 +172,18 @@ export class JourneySharingService {
           details: booking.details,
           status: booking.status,
           syncScope: 'local', // Always start as local copy
-        });
+        }).returning();
+        
+        // Auto-initialize flight tracking for copied flight bookings
+        if (newBooking.type === 'flight' && newBooking.id) {
+          try {
+            const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+            await initializeFlightTrackingForBooking(newBooking.id);
+            console.log(`✅ Auto-initialized flight tracking for copied booking ${newBooking.id}`);
+          } catch (trackingError) {
+            console.error(`⚠️ Failed to initialize tracking for copied flight ${newBooking.id}:`, trackingError);
+          }
+        }
       }
     }
 

@@ -240,10 +240,21 @@ export async function handleEmailImportFromGmail(
               await autoAssignBookingToTrip(userId, dbBooking, storage);
               
               // Insert the booking (with tripId if auto-assigned)
-              await db.insert(travelBookings).values(dbBooking);
+              const [insertedBooking] = await db.insert(travelBookings).values(dbBooking).returning();
               totalInserted++;
               
               console.log(`✅ Inserted ${dbBooking.type} booking: ${dbBooking.confirmationNumber}`);
+              
+              // Auto-initialize flight tracking for flight bookings
+              if (insertedBooking.type === 'flight' && insertedBooking.id) {
+                try {
+                  const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+                  await initializeFlightTrackingForBooking(insertedBooking.id);
+                  console.log(`✅ Auto-initialized flight tracking for booking ${insertedBooking.id}`);
+                } catch (trackingError) {
+                  console.error(`⚠️ Failed to initialize tracking for flight ${insertedBooking.id}:`, trackingError);
+                }
+              }
             } catch (insertError) {
               console.error(`❌ Failed to insert booking ${dbBooking.confirmationNumber}:`, insertError);
             }
