@@ -146,6 +146,20 @@ class GoogleCloudOAuthService {
     }
     return this.oauth2Client;
   }
+
+  /**
+   * Get the email address of the authenticated Gmail account
+   */
+  async getAuthenticatedEmail(): Promise<string | null> {
+    try {
+      const gmail = await this.getGmailClient();
+      const profile = await gmail.users.getProfile({ userId: 'me' });
+      return profile.data.emailAddress || null;
+    } catch (error) {
+      console.error('Error getting Gmail profile:', error);
+      return null;
+    }
+  }
 }
 
 // Singleton instance

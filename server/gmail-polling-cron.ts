@@ -1,10 +1,11 @@
 import cron from 'node-cron';
 import { gmailImportService } from './gmail-import-service';
+import { googleCloudOAuth } from './google-cloud-oauth';
 
 class GmailPollingCron {
   private cronJob: cron.ScheduledTask | null = null;
 
-  start() {
+  async start() {
     // Check for new emails every 5 minutes
     this.cronJob = cron.schedule('*/5 * * * *', async () => {
       try {
@@ -16,7 +17,16 @@ class GmailPollingCron {
       }
     });
 
-    console.log('✅ [Gmail Cron] Gmail polling started (every 5 minutes)');
+    // Log which Gmail account we're accessing
+    try {
+      const email = await googleCloudOAuth.getAuthenticatedEmail();
+      console.log(`✅ [Gmail Cron] Gmail polling started (every 5 minutes)`);
+      if (email) {
+        console.log(`📧 [Gmail Cron] Monitoring inbox: ${email}`);
+      }
+    } catch (error) {
+      console.log('✅ [Gmail Cron] Gmail polling started (every 5 minutes)');
+    }
   }
 
   stop() {
