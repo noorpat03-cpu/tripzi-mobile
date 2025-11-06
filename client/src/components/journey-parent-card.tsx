@@ -668,6 +668,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
             <CitySegmentCard 
               key={segment.id} 
               segment={segment}
+              journeyId={journey.id}
               isExpanded={expandedSegmentIds.includes(segment.id)}
               onExpandChange={(expand) => {
                 if (expand) {
@@ -866,8 +867,8 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
 
 const CitySegmentCard = React.forwardRef<
   { element: HTMLDivElement | null; expand: () => void },
-  { segment: TripSegment; isExpanded: boolean; onExpandChange: (expand: boolean) => void }
->(({ segment, isExpanded, onExpandChange }, ref) => {
+  { segment: TripSegment; isExpanded: boolean; onExpandChange: (expand: boolean) => void; journeyId: number }
+>(({ segment, isExpanded, onExpandChange, journeyId }, ref) => {
   const [imageError, setImageError] = useState(false);
   const divRef = useRef<HTMLDivElement>(null);
   
@@ -1024,18 +1025,30 @@ const CitySegmentCard = React.forwardRef<
             </div>
           )}
           
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onExpandChange(!isExpanded)}
-            data-testid={`button-toggle-segment-${segment.id}`}
-          >
-            {isExpanded ? (
-              <ChevronUp className="h-4 w-4" />
-            ) : (
-              <ChevronDown className="h-4 w-4" />
-            )}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => window.location.href = `/location/map/${journeyId}`}
+              className="text-sky-600 hover:text-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+              data-testid={`button-segment-live-location-${segment.id}`}
+              title="Live Location Sharing"
+            >
+              <MapPin className="h-4 w-4 fill-current" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onExpandChange(!isExpanded)}
+              data-testid={`button-toggle-segment-${segment.id}`}
+            >
+              {isExpanded ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
         </div>
       </CardHeader>
       

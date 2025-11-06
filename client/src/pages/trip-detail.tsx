@@ -208,18 +208,6 @@ export default function TripDetail() {
     enabled: !!tripId,
   });
 
-  // DEBUG: Log trip data to see if journeyId is present
-  useEffect(() => {
-    if (trip) {
-      console.log('🔍 [TripDetail] Trip ID:', trip.id);
-      console.log('🔍 [TripDetail] Trip Name:', trip.name);
-      console.log('🔍 [TripDetail] journeyId VALUE:', trip.journeyId);
-      console.log('🔍 [TripDetail] journeyId TYPE:', typeof trip.journeyId);
-      console.log('🔍 [TripDetail] Has journeyId?:', !!trip.journeyId);
-      console.log('🔍 [TripDetail] Full trip object:', JSON.stringify(trip, null, 2));
-    }
-  }, [trip]);
-
   const { data: bookings = [] } = useQuery<TripActivity[]>({
     queryKey: [`/api/trips/${tripId}/bookings`],
     enabled: !!tripId,
