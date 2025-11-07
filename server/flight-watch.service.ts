@@ -311,6 +311,29 @@ class FlightWatchService {
 
       if (!currentState) {
         console.log(`⚠️ [FlightWatch] No data for ${watcher.flightNumber}`);
+        
+        // CRITICAL FALLBACK: If no real-time data and arrival time has passed,
+        // assume the flight has landed (prevents missing arrival notifications)
+        const now = new Date();
+        const scheduledArrival = new Date(watcher.scheduledArrivalUtc);
+        const minutesSinceArrival = (now.getTime() - scheduledArrival.getTime()) / (1000 * 60);
+        
+        if (minutesSinceArrival > 30) {
+          console.log(`🛬 [FlightWatch] ${watcher.flightNumber} - No tracking data but ${Math.floor(minutesSinceArrival)} minutes past scheduled arrival. Assuming landed.`);
+          
+          // Create synthetic landed state
+          const syntheticState: FlightState = {
+            onGround: true,
+            altitude: 0,
+            velocity: 0,
+            latitude: 0,
+            longitude: 0,
+            timestamp: now.getTime() / 1000,
+          };
+          
+          await this.handleLanding(watcher, syntheticState, 'scheduled_timeout');
+        }
+        
         return;
       }
 
