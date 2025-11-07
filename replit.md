@@ -16,7 +16,20 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
-## Recent Changes (Nov 6, 2025)
+## Recent Changes (Nov 7, 2025)
+
+### FlightWatch Critical Fix - Missing Arrival Notifications
+**Problem:** System failed to detect flight landings when tracking APIs (OpenSky, AeroDataBox) returned no data. FlightWatch would return early without checking if the scheduled arrival time had passed, causing missed arrival notifications.
+
+**Root Cause:** API data gaps for landed flights - OpenSky doesn't track landed flights, AeroDataBox occasionally returns 404 for valid flights.
+
+**Solution:** Added time-based fallback in `flight-watch.service.ts`. If no real-time data AND 30+ minutes past scheduled arrival, system assumes landing and triggers notifications using `scheduled_timeout` method.
+
+**Impact:** Arrival notifications now work reliably even when APIs fail. System uses synthetic FlightState (grounded, zero altitude/velocity) to trigger standard landing workflow.
+
+**Trade-off:** 30-minute threshold risks false positives for flights delayed >30min. Future enhancement: confirm departure before assuming landing.
+
+## Previous Changes (Nov 6, 2025)
 
 ### Journey Phase Bug Fix
 **Problem:** Hotel/car bookings with date-only (no time) were parsed as midnight UTC, causing premature "at_destination" phase before flight departure.
