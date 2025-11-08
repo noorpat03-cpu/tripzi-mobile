@@ -15,6 +15,7 @@ import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Cal
 import { format } from "date-fns";
 import type { UserPreferences } from "@shared/schema";
 import { COUNTRIES } from "@shared/countries";
+import { registerPushNotifications, unregisterPushNotifications } from "@/lib/push-notifications";
 
 const travelStyles = [
   { value: "adventurer", label: "Adventurer", icon: "🏔️", description: "Off the beaten path" },
@@ -683,7 +684,35 @@ export default function ProfilePage() {
                     </div>
                     <Switch
                       checked={formData.pushNotificationsEnabled}
-                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, pushNotificationsEnabled: checked })}
+                      onCheckedChange={async (checked) => {
+                        if (!isEditing) return;
+                        
+                        if (checked) {
+                          // Register push notifications with browser
+                          const result = await registerPushNotifications();
+                          if (!result.success) {
+                            toast({
+                              title: "Push Notifications Unavailable",
+                              description: result.error || "Failed to enable push notifications. Please check browser permissions.",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          toast({
+                            title: "Push Notifications Enabled",
+                            description: "You'll now receive instant updates from Rachel."
+                          });
+                        } else {
+                          // Unregister push notifications
+                          await unregisterPushNotifications();
+                          toast({
+                            title: "Push Notifications Disabled",
+                            description: "You won't receive push notifications anymore."
+                          });
+                        }
+                        
+                        setFormData({ ...formData, pushNotificationsEnabled: checked });
+                      }}
                       disabled={!isEditing}
                       data-testid="switch-push-notifications"
                     />

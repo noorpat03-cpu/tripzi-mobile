@@ -4557,7 +4557,11 @@ The Tripzi Team
 
   app.post("/api/push/subscribe", async (req, res) => {
     try {
-      const userId = "anonymous"; // Will be updated with real auth
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const userId = req.user.uid;
       const { subscription } = req.body;
       
       if (!subscription || !subscription.endpoint) {
@@ -4566,13 +4570,17 @@ The Tripzi Team
       
       const { pushSubscriptions } = await import("../shared/schema");
       
-      // Check if subscription already exists
+      // Check if subscription already exists for this user
       const existing = await db.select()
         .from(pushSubscriptions)
-        .where(sql`subscription->>'endpoint' = ${subscription.endpoint}`)
+        .where(and(
+          eq(pushSubscriptions.userId, userId),
+          sql`subscription->>'endpoint' = ${subscription.endpoint}`
+        ))
         .limit(1);
       
       if (existing.length > 0) {
+        console.log(`ℹ️  Push subscription already exists for user ${userId}`);
         return res.json({ message: "Subscription already exists" });
       }
       
@@ -4592,6 +4600,11 @@ The Tripzi Team
 
   app.post("/api/push/unsubscribe", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const userId = req.user.uid;
       const { endpoint } = req.body;
       
       if (!endpoint) {
@@ -4600,9 +4613,14 @@ The Tripzi Team
       
       const { pushSubscriptions } = await import("../shared/schema");
       
+      // Only delete subscriptions owned by this user
       await db.delete(pushSubscriptions)
-        .where(sql`subscription->>'endpoint' = ${endpoint}`);
+        .where(and(
+          eq(pushSubscriptions.userId, userId),
+          sql`subscription->>'endpoint' = ${endpoint}`
+        ));
       
+      console.log(`✅ Push subscription removed for user ${userId}`);
       res.json({ message: "Unsubscribed successfully" });
     } catch (error) {
       console.error("Error unsubscribing:", error);
