@@ -494,6 +494,27 @@ export const flightAlerts = pgTable("flight_alerts", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const rachelAlerts = pgTable("rachel_alerts", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  
+  // Alert identification
+  alertKey: text("alert_key").notNull(), // Unique key like "daily_briefing_2025-11-08_user123"
+  alertType: text("alert_type").notNull().$type<'daily_briefing' | 'welcome_message' | 'departure_reminder' | 'check_in_reminder' | 'safe_travels'>(),
+  
+  // Alert content
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  
+  // Notification status
+  emailSent: boolean("email_sent").notNull().default(false),
+  pushSent: boolean("push_sent").notNull().default(false),
+  
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  unique("unique_rachel_alert").on(table.userId, table.alertKey)
+]);
+
 export const pushSubscriptions = pgTable("push_subscriptions", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull(),
