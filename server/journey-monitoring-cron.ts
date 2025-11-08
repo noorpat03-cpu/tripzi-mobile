@@ -9,6 +9,7 @@ import { pushNotificationService } from './push-notification-service';
 import { sendRachelNotificationEmail } from './resend-email-service';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { EffectiveTimezoneService } from './effective-timezone-service';
+import { AlertTrackingService } from './alert-tracking-service';
 
 /**
  * Journey Monitoring Cron
@@ -148,7 +149,7 @@ async function checkActiveJourneys() {
 
 /**
  * Send morning briefings to users at their destination (TIMEZONE-AWARE)
- * Only sends if it's 8 AM in the user's local timezone
+ * Only sends if it's 8 AM in the user's local timezone AND not already sent today
  */
 async function sendMorningBriefings() {
   try {
@@ -164,6 +165,13 @@ async function sendMorningBriefings() {
     for (const user of usersData) {
       try {
         if (user.rachelProactivityLevel === 'stand_down') {
+          continue;
+        }
+
+        // Check if daily briefing already sent today (DEDUPLICATION)
+        const alreadySent = await AlertTrackingService.hasDailyBriefingBeenSentToday(user.id);
+        if (alreadySent) {
+          log(`[Journey Monitoring] Daily briefing already sent to user ${user.id} today - skipping`);
           continue;
         }
 
@@ -188,6 +196,9 @@ async function sendMorningBriefings() {
         );
 
         if (briefing) {
+          let emailSent = false;
+          let pushSent = false;
+
           // Send push notification if enabled
           if (user.pushNotificationsEnabled) {
             try {
@@ -200,6 +211,7 @@ async function sendMorningBriefings() {
               
               if (pushCount > 0) {
                 log(`[Journey Monitoring] ✅ Sent push briefing: ${briefing.title}`);
+                pushSent = true;
                 briefingsSent++;
               }
             } catch (error) {
@@ -216,10 +228,20 @@ async function sendMorningBriefings() {
                 briefing.body
               );
               log(`[Journey Monitoring] ✅ Sent email briefing: ${briefing.title}`);
+              emailSent = true;
             } catch (error) {
               log(`[Journey Monitoring] ❌ Email briefing failed: ${error}`);
             }
           }
+
+          // Record that we sent this briefing (PREVENTS DUPLICATES)
+          await AlertTrackingService.recordDailyBriefing(
+            user.id,
+            briefing.title,
+            briefing.body,
+            emailSent,
+            pushSent
+          );
         }
 
         await new Promise(resolve => setTimeout(resolve, 100));

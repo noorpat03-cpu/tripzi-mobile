@@ -367,6 +367,7 @@ Keep it helpful and reassuring.`;
       log(`[Rachel Proactive] 🎯 Phase: ${phase}, City: ${currentCity || 'unknown'}, Today's bookings: ${todaysBookings.length}`);
 
       // Determine what notification to send based on phase
+      // NOTE: Daily briefings at 8 AM are handled by sendMorningBriefings() in journey-monitoring-cron
       switch (phase) {
         case 'departure_soon':
           log(`[Rachel Proactive] Generating departure reminder`);
@@ -374,9 +375,9 @@ Keep it helpful and reassuring.`;
           return await this.generateDepartureReminder(userId, journeyState);
           
         case 'at_destination':
-          log(`[Rachel Proactive] Generating daily briefing for ${currentCity}`);
-          // Send daily briefing in the morning (this will be called by cron at specific time)
-          return await this.generateDailyBriefing(userId, journeyState);
+          log(`[Rachel Proactive] User at destination - daily briefings handled by sendMorningBriefings()`);
+          // Daily briefings are sent by sendMorningBriefings() at 8 AM with deduplication
+          return null;
           
         case 'in_transit':
           log(`[Rachel Proactive] User in transit - skipping notifications`);
