@@ -43,6 +43,16 @@ export const users = pgTable("users", {
   stripeSubscriptionId: varchar("stripe_subscription_id"),
   aiMessagesUsedToday: integer("ai_messages_used_today").notNull().default(0),
   lastMessageResetDate: timestamp("last_message_reset_date").defaultNow(),
+  
+  // Rachel AI & Notification Settings (stored in users table for performance)
+  userTimezone: text("user_timezone").notNull().default("UTC"), // Current/active timezone - auto-switches between home and destination
+  homeTimezone: text("home_timezone"), // Permanent home timezone (e.g., America/Los_Angeles)
+  rachelProactivityLevel: text("rachel_proactivity_level").notNull().default("always_engaged"),
+  locationTrackingConsent: boolean("location_tracking_consent").notNull().default(true),
+  pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(true),
+  emailNotificationsEnabled: boolean("email_notifications_enabled").notNull().default(true),
+  journeyNotificationsEnabled: boolean("journey_notifications_enabled").notNull().default(true),
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -130,13 +140,7 @@ export const userPreferences = pgTable("user_preferences", {
   passportCountry: text("passport_country"), // ISO country name (e.g., "United States", "United Kingdom", "India")
   passportExpiryDate: text("passport_expiry_date"), // ISO date string (YYYY-MM-DD) for passport expiry tracking
   
-  // Rachel AI Proactivity & Journey Engagement
-  rachelProactivityLevel: text("rachel_proactivity_level").notNull().default("always_engaged"), // "always_engaged", "moderate", "stand_down"
-  locationTrackingConsent: boolean("location_tracking_consent").notNull().default(true), // Allow Rachel to be location-aware
-  pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(true), // Browser push notifications
-  emailNotificationsEnabled: boolean("email_notifications_enabled").notNull().default(true), // Email briefings
-  journeyNotificationsEnabled: boolean("journey_notifications_enabled").notNull().default(true), // Daily journey check-ins
-  userTimezone: text("user_timezone").notNull().default("UTC"), // IANA timezone (e.g., "America/New_York", "Europe/London", "Asia/Tokyo")
+  // Note: Rachel AI settings (proactivity, notifications, timezone) are stored in users table for performance
   
   // Location Sharing Settings (Premium Feature - Explorer Pro)
   locationSharingEnabled: boolean("location_sharing_enabled").notNull().default(false), // Master toggle for location sharing
