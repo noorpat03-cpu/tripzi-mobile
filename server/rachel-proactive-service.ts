@@ -85,20 +85,59 @@ Keep it friendly, concise, and helpful.`;
 
   /**
    * Generate daily morning briefing during trip
+   * Comprehensive briefing with sightseeing, food, and weather
    */
   static async generateDailyBriefing(
     userId: string,
     journeyState: JourneyState
   ): Promise<ProactiveMessage | null> {
     try {
-      const { currentCity, todaysBookings, upcomingBookings, phase } = journeyState;
+      const { currentCity, todaysBookings, upcomingBookings, phase, currentTrip } = journeyState;
       
       if (!currentCity || phase === 'post_trip' || phase === 'pre_departure') {
         return null;
       }
 
-      // Generate AI briefing about today
-      const prompt = `You are Rachel, an AI travel companion. Generate a morning briefing for a traveler currently in ${currentCity}.
+      // Find hotel booking to get location context
+      let hotelLocation = currentCity;
+      let hotelName = '';
+      const hotelBooking = todaysBookings.find(b => b.type === 'hotel') || 
+                          upcomingBookings.find(b => b.type === 'hotel');
+      
+      if (hotelBooking) {
+        hotelName = hotelBooking.hotelName || '';
+        hotelLocation = hotelBooking.location || currentCity;
+      }
+
+      // Fetch weather data for the city
+      let weatherInfo = '';
+      try {
+        const { getCityById } = await import('./db');
+        const city = currentTrip?.cityId ? await getCityById(currentTrip.cityId) : null;
+        
+        if (city?.latitude && city?.longitude) {
+          const weatherResponse = await axios.get(
+            `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`
+          );
+          
+          const current = weatherResponse.data.current;
+          const daily = weatherResponse.data.daily;
+          const temp = Math.round(current.temperature_2m);
+          const high = Math.round(daily.temperature_2m_max[0]);
+          const low = Math.round(daily.temperature_2m_min[0]);
+          
+          weatherInfo = `Today's weather: ${temp}°F (High: ${high}°F, Low: ${low}°F)`;
+        }
+      } catch (error) {
+        log(`[Rachel Proactive] Could not fetch weather: ${error}`);
+      }
+
+      // Generate comprehensive AI briefing
+      const prompt = `You are Rachel, an AI travel companion. Generate a comprehensive morning briefing for a traveler in ${currentCity}.
+
+CONTEXT:
+${hotelName ? `Staying at: ${hotelName} in ${hotelLocation}` : `Location: ${currentCity}`}
+${weatherInfo}
 
 Today's bookings: ${todaysBookings.length > 0 ? JSON.stringify(todaysBookings.map(b => ({
         type: b.type,
@@ -106,28 +145,25 @@ Today's bookings: ${todaysBookings.length > 0 ? JSON.stringify(todaysBookings.ma
         time: b.startDate || b.checkInDate || b.activityDate
       }))) : 'Free day - no bookings'}
 
-Upcoming bookings: ${upcomingBookings.slice(0, 2).map(b => ({
-        type: b.type,
-        when: b.startDate || b.checkInDate || b.activityDate
-      }))}
+Create a warm, comprehensive morning briefing that includes:
 
-Create a brief morning briefing (2-3 sentences) that:
-1. Summarizes today's activities
-2. Provides a helpful tip or reminder
-3. Maintains an upbeat, supportive tone
+1. **Greeting & Today's Overview** - Mention today's activities or that it's a free day
+2. **Sightseeing Suggestions** - ${todaysBookings.length === 0 ? `Recommend 2-3 must-see attractions or activities near ${hotelLocation}. Be specific with names.` : 'If there\'s free time, suggest one nearby attraction'}
+3. **Food Recommendations** - Suggest 1-2 local food specialties or restaurants to try in ${currentCity}
+4. **Weather Tip** - ${weatherInfo ? `Based on the weather (${weatherInfo}), provide a practical tip (what to wear, bring umbrella, etc.)` : 'Remind them to check the weather'}
 
-Keep it concise and actionable.`;
+Keep it conversational, warm, and actionable. Make it feel like a friend giving travel tips. Use natural paragraphs, not numbered lists.`;
 
       const response = await axios.post(
         'https://openrouter.ai/api/v1/chat/completions',
         {
           model: 'deepseek/deepseek-chat',
           messages: [
-            { role: 'system', content: 'You are Rachel, a friendly AI travel companion. Be helpful and concise.' },
+            { role: 'system', content: 'You are Rachel, a warm and knowledgeable AI travel companion. Write like a helpful friend who knows the city well.' },
             { role: 'user', content: prompt }
           ],
-          temperature: 0.7,
-          max_tokens: 200
+          temperature: 0.8,
+          max_tokens: 500
         },
         {
           headers: {
@@ -138,7 +174,7 @@ Keep it concise and actionable.`;
       );
 
       const messageBody = response.data.choices[0]?.message?.content || 
-        `Good morning! ${todaysBookings.length > 0 ? 'You have activities planned today.' : 'It looks like you have a free day today.'} Let me know if you need any help!`;
+        `Good morning! ${todaysBookings.length > 0 ? 'You have activities planned today.' : `Today is your free day in ${currentCity}—perfect for exploring at your own pace.`} ${weatherInfo ? weatherInfo + '. ' : ''}Let me know if you need any recommendations!`;
 
       return {
         title: `Good Morning! ☀️`,
