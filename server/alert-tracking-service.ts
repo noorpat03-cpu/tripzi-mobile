@@ -1,0 +1,121 @@
+import { db } from './db';
+import { rachelAlerts } from '@shared/schema';
+import { and, eq } from 'drizzle-orm';
+import { log } from './vite';
+
+/**
+ * Alert Tracking Service
+ * 
+ * Prevents duplicate Rachel AI notifications by tracking sent alerts.
+ * Each alert has a unique key (e.g., "daily_briefing_2025-11-08") that
+ * prevents the same notification from being sent multiple times.
+ */
+
+export class AlertTrackingService {
+  /**
+   * Check if an alert has already been sent to a user
+   * @param userId User ID
+   * @param alertKey Unique alert identifier (e.g., "daily_briefing_2025-11-08")
+   * @returns true if alert has already been sent, false otherwise
+   */
+  static async hasAlertBeenSent(userId: string, alertKey: string): Promise<boolean> {
+    try {
+      const existing = await db
+        .select()
+        .from(rachelAlerts)
+        .where(
+          and(
+            eq(rachelAlerts.userId, userId),
+            eq(rachelAlerts.alertKey, alertKey)
+          )
+        )
+        .limit(1);
+
+      return existing.length > 0;
+    } catch (error) {
+      log(`[AlertTracking] Error checking alert: ${error}`);
+      return false; // Fail open - allow sending if check fails
+    }
+  }
+
+  /**
+   * Record that an alert has been sent to a user
+   * @param userId User ID
+   * @param alertKey Unique alert identifier
+   * @param alertType Type of alert
+   * @param title Alert title
+   * @param message Alert message
+   * @param emailSent Whether email was sent
+   * @param pushSent Whether push notification was sent
+   */
+  static async recordAlert(
+    userId: string,
+    alertKey: string,
+    alertType: 'daily_briefing' | 'welcome_message' | 'departure_reminder' | 'check_in_reminder' | 'safe_travels',
+    title: string,
+    message: string,
+    emailSent: boolean = false,
+    pushSent: boolean = false
+  ): Promise<void> {
+    try {
+      await db.insert(rachelAlerts).values({
+        userId,
+        alertKey,
+        alertType,
+        title,
+        message,
+        emailSent,
+        pushSent
+      });
+
+      log(`[AlertTracking] ✅ Recorded alert: ${alertType} (key: ${alertKey})`);
+    } catch (error) {
+      // Ignore duplicate key errors (unique constraint violation)
+      if (error instanceof Error && error.message.includes('unique')) {
+        log(`[AlertTracking] Alert already recorded: ${alertKey}`);
+      } else {
+        log(`[AlertTracking] ❌ Error recording alert: ${error}`);
+      }
+    }
+  }
+
+  /**
+   * Generate a daily briefing alert key for a specific date
+   * @param userId User ID
+   * @param date Date for the briefing (defaults to today)
+   * @returns Unique alert key like "daily_briefing_2025-11-08_user123"
+   */
+  static generateDailyBriefingKey(userId: string, date: Date = new Date()): string {
+    const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+    return `daily_briefing_${dateStr}_${userId}`;
+  }
+
+  /**
+   * Check if a daily briefing has been sent today
+   * @param userId User ID
+   * @returns true if daily briefing already sent today, false otherwise
+   */
+  static async hasDailyBriefingBeenSentToday(userId: string): Promise<boolean> {
+    const alertKey = this.generateDailyBriefingKey(userId);
+    return await this.hasAlertBeenSent(userId, alertKey);
+  }
+
+  /**
+   * Record that a daily briefing was sent
+   * @param userId User ID
+   * @param title Briefing title
+   * @param message Briefing message
+   * @param emailSent Whether email was sent
+   * @param pushSent Whether push notification was sent
+   */
+  static async recordDailyBriefing(
+    userId: string,
+    title: string,
+    message: string,
+    emailSent: boolean = false,
+    pushSent: boolean = false
+  ): Promise<void> {
+    const alertKey = this.generateDailyBriefingKey(userId);
+    await this.recordAlert(userId, alertKey, 'daily_briefing', title, message, emailSent, pushSent);
+  }
+}
