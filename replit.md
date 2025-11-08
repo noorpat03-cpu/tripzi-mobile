@@ -16,7 +16,38 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
-## Recent Changes (Nov 7, 2025)
+## Recent Changes (Nov 8, 2025)
+
+### Rachel AI Email Spam Fix - Daily Briefings
+**Problem:** Rachel sending multiple emails every few minutes instead of ONE consolidated daily briefing at 8 AM local time.
+
+**Root Cause:** 
+1. `checkActiveJourneys()` called `determineProactiveAction()` which generated daily briefings every 30 minutes (no time restriction)
+2. No deduplication system to prevent duplicate notifications
+
+**Solution:** 
+1. Created `rachelAlerts` table with UNIQUE constraint on (userId, alertKey) to track sent notifications and prevent race conditions
+2. Created `AlertTrackingService` with deduplication logic (`hasDailyBriefingBeenSentToday()`, `recordDailyBriefing()`)
+3. Enhanced `generateDailyBriefing()` to include comprehensive content in ONE email:
+   - Sightseeing suggestions based on hotel location
+   - Food recommendations for the city
+   - Weather forecast with practical tips
+4. Updated `sendMorningBriefings()` in journey-monitoring-cron to check for duplicates before sending
+5. Removed daily briefing generation from `determineProactiveAction()` - now exclusively handled by `sendMorningBriefings()` at 8:00-8:29 AM
+
+**Impact:** 
+- Email spam eliminated - Rachel sends exactly ONE daily briefing per day
+- Briefings only sent at 8:00-8:29 AM in user's effective timezone (home or destination)
+- Comprehensive content (sightseeing, food, weather) in single beautiful email
+- Production-ready with race condition protection via database UNIQUE constraint
+
+**Files Modified:**
+- `shared/schema.ts` - Added rachelAlerts table
+- `server/alert-tracking-service.ts` - New deduplication service
+- `server/rachel-proactive-service.ts` - Enhanced daily briefing content
+- `server/journey-monitoring-cron.ts` - Added deduplication checks
+
+## Previous Changes (Nov 7, 2025)
 
 ### FlightWatch Critical Fix - Missing Arrival Notifications
 **Problem:** System failed to detect flight landings when tracking APIs (OpenSky, AeroDataBox) returned no data. FlightWatch would return early without checking if the scheduled arrival time had passed, causing missed arrival notifications.
