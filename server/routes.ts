@@ -1316,14 +1316,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/preferences", verifyFirebaseToken, async (req, res) => {
     try {
       const userId = (req as any).firebaseUser?.uid;
+      
+      if (!userId) {
+        console.error("❌ [Preferences] No user ID found - user not authenticated");
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      console.log(`✅ [Preferences] Saving preferences for user ${userId}`);
+      
       const validatedData = insertUserPreferencesSchema.parse({
         ...req.body,
         userId
       });
       
       const preferences = await storage.createOrUpdateUserPreferences(validatedData);
+      console.log(`✅ [Preferences] Preferences saved successfully for user ${userId}`);
       res.json(preferences);
     } catch (error) {
+      console.error("❌ [Preferences] Error saving preferences:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       res.status(500).json({ message: "Failed to save preferences" });
     }
   });
