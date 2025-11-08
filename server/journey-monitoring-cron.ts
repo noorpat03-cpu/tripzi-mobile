@@ -425,14 +425,16 @@ async function sendDepartureReminders() {
  * Start the journey monitoring cron jobs (TIMEZONE-AWARE)
  */
 export function startJourneyMonitoring() {
+  log('[Journey Monitoring] 🔧 Setting up cron job...');
+  
   // Comprehensive check every 30 minutes (timezone-aware)
   // This checks for:
   // - General journey updates
   // - 24-hour check-in reminders (immediate when flight enters 24h window)
   // - Morning briefings at 8 AM local time
   // - Departure reminders at 6 AM & 12 PM local time
-  cron.schedule('*/30 * * * *', async () => {
-    log('[Journey Monitoring] Running timezone-aware checks...');
+  const task = cron.schedule('*/30 * * * *', async () => {
+    log('[Journey Monitoring] 🔔 Running timezone-aware checks...');
     
     // Run all checks in parallel for efficiency
     await Promise.allSettled([
@@ -441,11 +443,32 @@ export function startJourneyMonitoring() {
       sendMorningBriefings(),
       sendDepartureReminders()
     ]);
+    
+    log('[Journey Monitoring] ✅ Completed checks');
   });
+
+  // Verify the cron task was created
+  if (task) {
+    log('[Journey Monitoring] ✅ Cron task created successfully');
+    log('[Journey Monitoring] 📋 Schedule: */30 * * * * (every 30 minutes)');
+  } else {
+    log('[Journey Monitoring] ❌ FAILED to create cron task!');
+  }
 
   log('🗺️ Rachel journey monitoring system initialized');
   log('   - Timezone-aware checks: Every 30 minutes');
   log('   - 24-hour check-in reminders: When flight enters 24h window');
   log('   - Morning briefings: 8:00-8:29 AM local time');
   log('   - Departure reminders: 6:00-6:29 AM & 12:00-12:29 PM local time');
+  
+  // Run immediately on startup for testing
+  log('[Journey Monitoring] 🚀 Running initial check...');
+  setTimeout(async () => {
+    await Promise.allSettled([
+      checkActiveJourneys(),
+      send24HourCheckInReminders(),
+      sendMorningBriefings(),
+      sendDepartureReminders()
+    ]);
+  }, 5000); // Run after 5 seconds
 }
