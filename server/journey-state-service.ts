@@ -1,7 +1,8 @@
 import { db } from "./db";
-import { trips, travelBookings, tripJourneys, userPreferences } from "@shared/schema";
+import { trips, travelBookings, tripJourneys, users } from "@shared/schema";
 import { eq, and, gte, lte, sql } from "drizzle-orm";
 import { toZonedTime, formatInTimeZone } from 'date-fns-tz';
+import { EffectiveTimezoneService } from "./effective-timezone-service";
 
 export type JourneyPhase = 
   | "pre_departure" // More than 24h before first booking
@@ -38,15 +39,9 @@ export class JourneyStateService {
     console.log(`[JourneyState] 🔍 Getting journey state for user ${userId}`);
     console.log(`[JourneyState] Current time: ${now.toISOString()}`);
     
-    // Get user's timezone from preferences
-    const [userPrefs] = await db
-      .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.userId, userId))
-      .limit(1);
-    
-    const userTimezone = userPrefs?.userTimezone || 'UTC';
-    console.log(`[JourneyState] User timezone: ${userTimezone}`);
+    // Get user's effective timezone (auto-switches between home and destination)
+    const userTimezone = await EffectiveTimezoneService.getEffectiveTimezone(userId);
+    console.log(`[JourneyState] User effective timezone: ${userTimezone}`);
     
     // Get all user trips with their bookings
     const userTrips = await db

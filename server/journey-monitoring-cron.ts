@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { db } from './db';
-import { userPreferences } from '@shared/schema';
+import { users } from '@shared/schema';
 import { RachelProactiveService } from './rachel-proactive-service';
 import { JourneyStateService } from './journey-state-service';
 import { log } from './vite';
@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import { pushNotificationService } from './push-notification-service';
 import { sendRachelNotificationEmail } from './resend-email-service';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
+import { EffectiveTimezoneService } from './effective-timezone-service';
 
 /**
  * Journey Monitoring Cron
@@ -64,24 +65,24 @@ async function checkActiveJourneys() {
     log('[Journey Monitoring] Starting journey check...');
     
     // Get all users with notification preferences enabled
-    const users = await db
+    const usersWithNotifs = await db
       .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.journeyNotificationsEnabled, true));
+      .from(users)
+      .where(eq(users.journeyNotificationsEnabled, true));
 
-    log(`[Journey Monitoring] Found ${users.length} users with notifications enabled`);
+    log(`[Journey Monitoring] Found ${usersWithNotifs.length} users with notifications enabled`);
 
     let notificationsSent = 0;
 
-    for (const user of users) {
+    for (const user of usersWithNotifs) {
       try {
         // Skip if user is in stand_down mode
         if (user.rachelProactivityLevel === 'stand_down') {
           continue;
         }
 
-        // Get user's current journey state
-        const journeyState = await JourneyStateService.getUserJourneyState(user.userId);
+        // Get user's current journey state (now uses effective timezone)
+        const journeyState = await JourneyStateService.getUserJourneyState(user.id);
         
         if (!journeyState) {
           continue; // No active journey
@@ -89,7 +90,7 @@ async function checkActiveJourneys() {
 
         // Determine what notification to send based on journey phase and time
         const message = await RachelProactiveService.determineProactiveAction(
-          user.userId,
+          user.id,
           user
         );
 
@@ -97,7 +98,7 @@ async function checkActiveJourneys() {
           // Send push notification if enabled
           if (user.pushNotificationsEnabled) {
             try {
-              const pushCount = await pushNotificationService.sendToUser(user.userId, {
+              const pushCount = await pushNotificationService.sendToUser(user.id, {
                 title: message.title,
                 body: message.body,
                 tag: message.type,
@@ -132,7 +133,7 @@ async function checkActiveJourneys() {
         await new Promise(resolve => setTimeout(resolve, 100));
         
       } catch (error) {
-        log(`[Journey Monitoring] Error processing user ${user.userId}: ${error}`);
+        log(`[Journey Monitoring] Error processing user ${user.id}: ${error}`);
       }
     }
 
@@ -153,25 +154,28 @@ async function sendMorningBriefings() {
   try {
     log('[Journey Monitoring] Checking for morning briefings (timezone-aware)...');
     
-    const users = await db
+    const usersData = await db
       .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.journeyNotificationsEnabled, true));
+      .from(users)
+      .where(eq(users.journeyNotificationsEnabled, true));
 
     let briefingsSent = 0;
 
-    for (const user of users) {
+    for (const user of usersData) {
       try {
         if (user.rachelProactivityLevel === 'stand_down') {
           continue;
         }
 
-        // Check if it's 8 AM in user's local timezone
-        if (!isUserLocalHour(user.userTimezone || 'UTC', 8)) {
+        // Get effective timezone (home when at home, destination when traveling)
+        const effectiveTimezone = await EffectiveTimezoneService.getEffectiveTimezone(user.id);
+        
+        // Check if it's 8 AM in user's effective timezone
+        if (!isUserLocalHour(effectiveTimezone, 8)) {
           continue; // Not the right time for this user
         }
 
-        const journeyState = await JourneyStateService.getUserJourneyState(user.userId);
+        const journeyState = await JourneyStateService.getUserJourneyState(user.id);
         
         if (!journeyState || journeyState.phase !== 'at_destination') {
           continue;
@@ -179,7 +183,7 @@ async function sendMorningBriefings() {
 
         // Generate daily briefing
         const briefing = await RachelProactiveService.generateDailyBriefing(
-          user.userId,
+          user.id,
           journeyState
         );
 
@@ -187,7 +191,7 @@ async function sendMorningBriefings() {
           // Send push notification if enabled
           if (user.pushNotificationsEnabled) {
             try {
-              const pushCount = await pushNotificationService.sendToUser(user.userId, {
+              const pushCount = await pushNotificationService.sendToUser(user.id, {
                 title: briefing.title,
                 body: briefing.body,
                 tag: briefing.type,
@@ -221,7 +225,7 @@ async function sendMorningBriefings() {
         await new Promise(resolve => setTimeout(resolve, 100));
         
       } catch (error) {
-        log(`[Journey Monitoring] Error sending briefing to user ${user.userId}: ${error}`);
+        log(`[Journey Monitoring] Error sending briefing to user ${user.id}: ${error}`);
       }
     }
 
@@ -240,15 +244,15 @@ async function send24HourCheckInReminders() {
   try {
     log('[Journey Monitoring] Checking for 24-hour check-in opportunities...');
     
-    const users = await db
+    const usersData = await db
       .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.journeyNotificationsEnabled, true));
+      .from(users)
+      .where(eq(users.journeyNotificationsEnabled, true));
 
     let remindersSent = 0;
     const { travelBookings: travelBookingsTable } = await import('@shared/schema');
 
-    for (const user of users) {
+    for (const user of usersData) {
       try {
         if (user.rachelProactivityLevel === 'stand_down') {
           continue;
@@ -259,7 +263,7 @@ async function send24HourCheckInReminders() {
           .select()
           .from(travelBookingsTable)
           .where(
-            eq(travelBookingsTable.userId, user.userId)
+            eq(travelBookingsTable.userId, user.id)
           );
 
         const flights = upcomingFlights.filter(b => b.type === 'flight');
@@ -279,7 +283,7 @@ async function send24HourCheckInReminders() {
 
             // Generate check-in reminder
             const reminder = await RachelProactiveService.generate24HourCheckInReminder(
-              user.userId,
+              user.id,
               flight
             );
 
@@ -287,7 +291,7 @@ async function send24HourCheckInReminders() {
               // Send push notification if enabled
               if (user.pushNotificationsEnabled) {
                 try {
-                  const pushCount = await pushNotificationService.sendToUser(user.userId, {
+                  const pushCount = await pushNotificationService.sendToUser(user.id, {
                     title: reminder.title,
                     body: reminder.body,
                     tag: `checkin-${flight.id}`, // Unique tag to prevent duplicates
@@ -323,7 +327,7 @@ async function send24HourCheckInReminders() {
         await new Promise(resolve => setTimeout(resolve, 100));
         
       } catch (error) {
-        log(`[24h Check-in] Error processing user ${user.userId}: ${error}`);
+        log(`[24h Check-in] Error processing user ${user.id}: ${error}`);
       }
     }
 
@@ -342,25 +346,28 @@ async function sendDepartureReminders() {
   try {
     log('[Journey Monitoring] Checking for departure reminders (timezone-aware)...');
     
-    const users = await db
+    const usersData = await db
       .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.journeyNotificationsEnabled, true));
+      .from(users)
+      .where(eq(users.journeyNotificationsEnabled, true));
 
     let remindersSent = 0;
 
-    for (const user of users) {
+    for (const user of usersData) {
       try {
         if (user.rachelProactivityLevel === 'stand_down') {
           continue;
         }
 
-        // Check if it's 6 AM or 12 PM in user's local timezone
-        if (!isUserLocalHours(user.userTimezone || 'UTC', [6, 12])) {
+        // Get effective timezone (home when at home, destination when traveling)
+        const effectiveTimezone = await EffectiveTimezoneService.getEffectiveTimezone(user.id);
+        
+        // Check if it's 6 AM or 12 PM in user's effective timezone
+        if (!isUserLocalHours(effectiveTimezone, [6, 12])) {
           continue; // Not the right time for this user
         }
 
-        const journeyState = await JourneyStateService.getUserJourneyState(user.userId);
+        const journeyState = await JourneyStateService.getUserJourneyState(user.id);
         
         if (!journeyState || journeyState.phase !== 'departure_soon') {
           continue;
@@ -368,7 +375,7 @@ async function sendDepartureReminders() {
 
         // Generate departure reminder
         const reminder = await RachelProactiveService.generateDepartureReminder(
-          user.userId,
+          user.id,
           journeyState
         );
 
@@ -376,7 +383,7 @@ async function sendDepartureReminders() {
           // Send push notification if enabled
           if (user.pushNotificationsEnabled) {
             try {
-              const pushCount = await pushNotificationService.sendToUser(user.userId, {
+              const pushCount = await pushNotificationService.sendToUser(user.id, {
                 title: reminder.title,
                 body: reminder.body,
                 tag: reminder.type,
@@ -410,7 +417,7 @@ async function sendDepartureReminders() {
         await new Promise(resolve => setTimeout(resolve, 100));
         
       } catch (error) {
-        log(`[Journey Monitoring] Error sending reminder to user ${user.userId}: ${error}`);
+        log(`[Journey Monitoring] Error sending reminder to user ${user.id}: ${error}`);
       }
     }
 
