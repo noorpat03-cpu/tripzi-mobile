@@ -35,6 +35,9 @@ export class JourneyStateService {
   static async getUserJourneyState(userId: string): Promise<JourneyState | null> {
     const now = new Date();
     
+    console.log(`[JourneyState] 🔍 Getting journey state for user ${userId}`);
+    console.log(`[JourneyState] Current time: ${now.toISOString()}`);
+    
     // Get user's timezone from preferences
     const [userPrefs] = await db
       .select()
@@ -43,12 +46,15 @@ export class JourneyStateService {
       .limit(1);
     
     const userTimezone = userPrefs?.userTimezone || 'UTC';
+    console.log(`[JourneyState] User timezone: ${userTimezone}`);
     
     // Get all user trips with their bookings
     const userTrips = await db
       .select()
       .from(trips)
       .where(eq(trips.userId, userId));
+    
+    console.log(`[JourneyState] Found ${userTrips.length} trips for user`);
     
     if (userTrips.length === 0) {
       return null; // No trips planned
@@ -65,10 +71,16 @@ export class JourneyStateService {
         )})`
       );
     
+    console.log(`[JourneyState] Found ${allBookings.length} total bookings`);
+    
     // Find active/upcoming trips
     const activeTrip = this.findActiveTrip(userTrips, now);
     const upcomingTrip = this.findUpcomingTrip(userTrips, now);
     const currentTrip = activeTrip || upcomingTrip;
+    
+    console.log(`[JourneyState] Active trip: ${activeTrip?.name || 'none'} (ID: ${activeTrip?.id || 'N/A'})`);
+    console.log(`[JourneyState] Upcoming trip: ${upcomingTrip?.name || 'none'} (ID: ${upcomingTrip?.id || 'N/A'})`);
+    console.log(`[JourneyState] Current trip: ${currentTrip?.name || 'none'} (ID: ${currentTrip?.id || 'N/A'})`);
     
     if (!currentTrip) {
       return {
@@ -83,11 +95,17 @@ export class JourneyStateService {
     // Get bookings for current trip
     const tripBookings = allBookings.filter(b => b.tripId === currentTrip.id);
     
+    console.log(`[JourneyState] Trip bookings count: ${tripBookings.length}`);
+    
     // Analyze booking dates to determine phase (TIMEZONE-AWARE)
     const phase = this.determinePhase(tripBookings, now);
     
+    console.log(`[JourneyState] ⭐ Journey Phase: ${phase}`);
+    
     // Get today's bookings (TIMEZONE-AWARE using user's local timezone)
     const todaysBookings = this.getTodaysBookings(tripBookings, now, userTimezone);
+    
+    console.log(`[JourneyState] Today's bookings: ${todaysBookings.length}`);
     
     // Get upcoming bookings (next 7 days, TIMEZONE-AWARE)
     const upcomingBookings = this.getUpcomingBookings(tripBookings, now, 7);
@@ -107,6 +125,8 @@ export class JourneyStateService {
     const daysUntilReturn = lastBooking
       ? Math.ceil((new Date(this.getBookingEndDate(lastBooking)).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
       : undefined;
+    
+    console.log(`[JourneyState] Days until departure: ${daysUntilDeparture}, Days until return: ${daysUntilReturn}`);
     
     return {
       phase,

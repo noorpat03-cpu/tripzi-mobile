@@ -311,32 +311,44 @@ Keep it helpful and reassuring.`;
       // Check user's proactivity preference
       const proactivityLevel = userPreferences?.rachelProactivityLevel || 'moderate';
       
+      log(`[Rachel Proactive] Checking user ${userId}, proactivity level: ${proactivityLevel}`);
+      
       if (proactivityLevel === 'stand_down') {
+        log(`[Rachel Proactive] User is in stand_down mode - skipping`);
         return null; // User requested no proactive messages
       }
 
       // Get current journey state
       const journeyState = await JourneyStateService.getUserJourneyState(userId);
       
-      if (!journeyState) return null;
+      if (!journeyState) {
+        log(`[Rachel Proactive] No journey state found`);
+        return null;
+      }
 
-      const { phase, todaysBookings } = journeyState;
+      const { phase, todaysBookings, currentCity } = journeyState;
+      
+      log(`[Rachel Proactive] 🎯 Phase: ${phase}, City: ${currentCity || 'unknown'}, Today's bookings: ${todaysBookings.length}`);
 
       // Determine what notification to send based on phase
       switch (phase) {
         case 'departure_soon':
+          log(`[Rachel Proactive] Generating departure reminder`);
           // Send departure reminder if flight is today
           return await this.generateDepartureReminder(userId, journeyState);
           
         case 'at_destination':
+          log(`[Rachel Proactive] Generating daily briefing for ${currentCity}`);
           // Send daily briefing in the morning (this will be called by cron at specific time)
           return await this.generateDailyBriefing(userId, journeyState);
           
         case 'in_transit':
+          log(`[Rachel Proactive] User in transit - skipping notifications`);
           // Don't send notifications while in flight
           return null;
           
         case 'returning_home':
+          log(`[Rachel Proactive] User returning home - sending safe travels message`);
           // Send safe travels message
           return {
             title: 'Safe Travels Home! 🏠',
@@ -346,6 +358,7 @@ Keep it helpful and reassuring.`;
           };
           
         default:
+          log(`[Rachel Proactive] Phase "${phase}" - no notification to send`);
           return null;
       }
     } catch (error) {
