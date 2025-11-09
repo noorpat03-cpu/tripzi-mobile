@@ -151,7 +151,7 @@ async function checkActiveJourneys() {
  * Send morning briefings to users at their destination (TIMEZONE-AWARE)
  * Only sends if it's 8 AM in the user's local timezone AND not already sent today
  */
-async function sendMorningBriefings() {
+export async function sendMorningBriefings() {
   try {
     log('[Journey Monitoring] Checking for morning briefings (timezone-aware)...');
     

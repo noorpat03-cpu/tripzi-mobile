@@ -8956,6 +8956,58 @@ The Tripzi Team
   });
 
   // ================================
+  // EXTERNAL CRON WEBHOOK - Morning Briefings
+  // ================================
+  // This endpoint is called by external cron service (cron-job.org) to trigger
+  // timezone-aware morning briefings. The internal logic checks each user's 
+  // effective timezone and only sends if it's 8:00-8:29 AM in their local time.
+  app.post('/api/cron/morning-briefings', async (req: any, res) => {
+    try {
+      // Authenticate using CRON_SECRET
+      const authHeader = req.headers.authorization;
+      const cronSecret = process.env.CRON_SECRET;
+      
+      if (!cronSecret) {
+        console.error('[Cron Webhook] CRON_SECRET not configured');
+        return res.status(500).json({ 
+          success: false, 
+          error: 'Webhook not configured' 
+        });
+      }
+      
+      if (!authHeader || authHeader !== `Bearer ${cronSecret}`) {
+        console.error('[Cron Webhook] Unauthorized access attempt');
+        return res.status(401).json({ 
+          success: false, 
+          error: 'Unauthorized' 
+        });
+      }
+      
+      console.log('[Cron Webhook] ✅ Authenticated - triggering morning briefings check...');
+      
+      // Import the cron function
+      const { sendMorningBriefings } = await import('./journey-monitoring-cron');
+      
+      // Call the same function used by internal cron
+      // This function is timezone-aware and only sends to users in 8 AM window
+      await sendMorningBriefings();
+      
+      res.json({ 
+        success: true,
+        message: 'Morning briefings check completed',
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error: any) {
+      console.error('[Cron Webhook] Error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: error.message 
+      });
+    }
+  });
+
+  // ================================
   // TEST: Manual Daily Briefing Trigger
   // ================================
   app.post('/api/test/send-daily-briefing', isAuthenticated, async (req: any, res) => {
