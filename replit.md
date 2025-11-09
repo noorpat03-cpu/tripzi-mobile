@@ -16,7 +16,36 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
-## Recent Changes (Nov 8, 2025)
+## Recent Changes (Nov 9, 2025)
+
+### External Cron Architecture - Replit Hibernation Solution
+**Problem:** Replit Workspace servers hibernate after periods of inactivity, causing internal cron jobs to stop running. This prevented morning briefings from being sent reliably at 8 AM local time.
+
+**Solution:** Implemented webhook-based architecture using external cron service (cron-job.org) that pings server hourly to ensure availability during critical morning briefing windows (7-9 AM across all timezones).
+
+**Implementation:**
+1. Created secure webhook endpoint `/api/cron/morning-briefings` with Bearer token authentication
+2. Added `CRON_SECRET` environment variable for webhook security (auto-generated UUID)
+3. External cron-job.org calls webhook hourly (every hour on the hour)
+4. Webhook wakes server if hibernating and triggers `sendMorningBriefings()`
+5. Zero-cost operation using free tier of cron-job.org (15 requests/hour limit)
+
+**Security:**
+- Webhook requires `Authorization: Bearer <CRON_SECRET>` header
+- Returns 401 Unauthorized if secret missing/invalid
+- CRON_SECRET never committed to repository (environment variable only)
+
+**Impact:**
+- Morning briefings work reliably even when server hibernates
+- Automatic server wake-up during critical hours
+- Production-ready with comprehensive setup guide (CRON_SETUP_GUIDE.md)
+- Maintains zero operational cost architecture
+
+**Files Modified:**
+- `server/routes.ts` - Added webhook endpoint
+- `CRON_SETUP_GUIDE.md` - External cron setup instructions
+
+## Previous Changes (Nov 8, 2025)
 
 ### Rachel AI Email Spam Fix - Daily Briefings
 **Problem:** Rachel sending multiple emails every few minutes instead of ONE consolidated daily briefing at 8 AM local time.
