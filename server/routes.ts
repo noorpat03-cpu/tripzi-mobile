@@ -8955,6 +8955,69 @@ The Tripzi Team
     }
   });
 
+  // ================================
+  // TEST: Manual Daily Briefing Trigger
+  // ================================
+  app.post('/api/test/send-daily-briefing', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+
+      const { JourneyStateService } = await import('./journey-state-service');
+      const { RachelProactiveService } = await import('./rachel-proactive-service');
+      const { sendRachelNotificationEmail } = await import('./resend-email-service');
+      const { users } = await import('@shared/schema');
+      
+      // Get user data
+      const userData = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (userData.length === 0) {
+        return res.status(404).json({ success: false, error: 'User not found' });
+      }
+      
+      const user = userData[0];
+      
+      // Get journey state
+      const journeyState = await JourneyStateService.getUserJourneyState(userId);
+      
+      if (!journeyState || journeyState.phase !== 'at_destination') {
+        return res.json({ 
+          success: false, 
+          error: 'Not at destination',
+          phase: journeyState?.phase || 'none'
+        });
+      }
+
+      // Generate daily briefing
+      const briefing = await RachelProactiveService.generateDailyBriefing(
+        userId,
+        journeyState
+      );
+
+      if (!briefing) {
+        return res.json({ success: false, error: 'Failed to generate briefing' });
+      }
+
+      // Send email
+      if (user.email) {
+        await sendRachelNotificationEmail(
+          user.email,
+          briefing.title,
+          briefing.body
+        );
+      }
+
+      res.json({ 
+        success: true, 
+        briefing: {
+          title: briefing.title,
+          preview: briefing.body.substring(0, 200) + '...'
+        }
+      });
+    } catch (error: any) {
+      console.error('[Test] Error sending daily briefing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
