@@ -32,17 +32,8 @@ export async function getAirportTimezoneOffset(
   
   const code = iataCode.toUpperCase();
   
-  // Strategy 1: Static mapping (fastest, covers 90% of flights)
-  if (AIRPORT_UTC_OFFSETS[code] !== undefined) {
-    const offset = AIRPORT_UTC_OFFSETS[code];
-    return {
-      utcOffset: offset,
-      timezone: `UTC${offset >= 0 ? '+' : ''}${offset}`,
-      source: 'static'
-    };
-  }
-  
-  // Strategy 2: Database lookup (29k+ airports worldwide)
+  // Strategy 1: Database lookup (29k+ airports worldwide - provides IANA timezones)
+  // Prioritize database because it returns valid IANA identifiers like "America/Chicago"
   try {
     const airports = await airportDataService.getAirports();
     
@@ -64,6 +55,19 @@ export async function getAirportTimezoneOffset(
     }
   } catch (error) {
     console.error(`[AirportTimezone] Database lookup failed for ${code}:`, error);
+  }
+  
+  // Strategy 2: Static mapping fallback (numeric offsets only - not valid IANA identifiers)
+  // NOTE: This returns "UTC±X" format which is NOT a valid IANA timezone
+  // Only use for numeric calculations, not for date formatting
+  if (AIRPORT_UTC_OFFSETS[code] !== undefined) {
+    const offset = AIRPORT_UTC_OFFSETS[code];
+    console.warn(`[AirportTimezone] ⚠️ Static fallback for ${code}: UTC${offset >= 0 ? '+' : ''}${offset} (not IANA-compliant)`);
+    return {
+      utcOffset: offset,
+      timezone: `UTC${offset >= 0 ? '+' : ''}${offset}`,
+      source: 'static'
+    };
   }
   
   // No data found

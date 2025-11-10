@@ -61,9 +61,11 @@ The server will automatically restart and load the new secret.
 
 2. **Fill in Details**:
    - **Title**: `Tripzi - Morning Briefings (Timezone-Aware)`
-   - **URL**: `https://[YOUR-REPLIT-URL]/api/cron/morning-briefings`
-     - Replace `[YOUR-REPLIT-URL]` with your actual Replit deployment URL
-     - Example: `https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/cron/morning-briefings`
+   - **URL**: `https://[YOUR-PRODUCTION-URL]/api/cron/morning-briefings`
+     - ⚠️ **IMPORTANT**: Use your **PRODUCTION** deployment URL, NOT development URL
+     - **How to find it**: In Replit, go to "Publishing" tab → "Overview" → copy the "Domain" URL
+     - Example: `https://tripzi-production.replit.app/api/cron/morning-briefings`
+     - **Why production?** Development workspaces hibernate frequently (causing 503 errors), but production deployments stay awake
 
 3. **Schedule** - Choose ONE of these options:
 

@@ -102,6 +102,26 @@ class FlightMonitoringCron {
                 });
 
                 if (user?.email) {
+                  // Get departure airport timezone
+                  const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
+                  const airportTz = await getAirportTimezoneOffset(flight.departureAirport);
+                  
+                  // Validate timezone is IANA-compliant (not "UTC±X" format from static map)
+                  let departureTimezone = 'UTC';
+                  if (airportTz?.timezone) {
+                    if (airportTz.source === 'database') {
+                      // Database returns valid IANA timezones like "America/Chicago"
+                      departureTimezone = airportTz.timezone;
+                      console.log(`[90min Reminder] Using ${departureTimezone} for ${flight.departureAirport}`);
+                    } else if (airportTz.source === 'static') {
+                      // Static map returns invalid "UTC±X" - fall back to UTC
+                      console.warn(`[90min Reminder] ⚠️ ${flight.departureAirport} timezone from static map (${airportTz.timezone}) is not IANA-compliant, falling back to UTC`);
+                      departureTimezone = 'UTC';
+                    }
+                  } else {
+                    console.warn(`[90min Reminder] ⚠️ No timezone found for ${flight.departureAirport}, using UTC`);
+                  }
+                  
                   // Get TSA wait time
                   const { TSAWaitTimeService } = await import('./tsa-wait-time-service');
                   const tsaData = await TSAWaitTimeService.getWaitTime(
@@ -124,7 +144,7 @@ ${tsaWaitTime}
 • ${flight.airline} ${flight.flightNumber}
 • ${flight.departureAirport} → ${flight.arrivalAirport}
 • Departure: ${flight.scheduledDepartureUtc.toLocaleString('en-US', { 
-  timeZone: 'America/Los_Angeles',
+  timeZone: departureTimezone,
   weekday: 'short',
   month: 'short',
   day: 'numeric',
