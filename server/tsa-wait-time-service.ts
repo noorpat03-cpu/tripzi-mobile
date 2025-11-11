@@ -130,12 +130,14 @@ export class TSAWaitTimeService {
    * Get arrival recommendation based on wait time
    */
   private static getRecommendation(minutes: number): string {
+    const disclaimer = '\n\n⚠️ **Disclaimer:** Wait times are estimates based on historical patterns and can change rapidly. Always check airport monitors for real-time status.';
+    
     if (minutes <= 10) {
-      return 'Security wait times are looking good! TSA recommends arriving 2 hours early for domestic flights.';
+      return 'Security wait times are looking good! TSA recommends arriving 2 hours early for domestic flights.' + disclaimer;
     } else if (minutes <= 20) {
-      return 'Moderate security wait expected. TSA recommends arriving 2 hours early for domestic flights.';
+      return 'Moderate security wait expected. TSA recommends arriving 2 hours early for domestic flights.' + disclaimer;
     } else {
-      return 'Higher than usual wait times expected. Consider arriving 2.5 hours before your flight.';
+      return 'Higher than usual wait times expected. Consider arriving 2.5 hours before your flight.' + disclaimer;
     }
   }
 }

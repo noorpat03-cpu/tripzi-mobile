@@ -122,6 +122,20 @@ class FlightMonitoringCron {
                     console.warn(`[90min Reminder] ⚠️ No timezone found for ${flight.departureAirport}, using UTC`);
                   }
                   
+                  // Get travel time to airport
+                  const { TravelTimeService } = await import('./travel-time-service');
+                  const travelTime = await TravelTimeService.getTravelTimeToAirport(
+                    flight.userId,
+                    flight.departureAirport,
+                    flight.scheduledDepartureUtc
+                  );
+                  
+                  let travelTimeSection = '';
+                  if (travelTime) {
+                    const formattedTime = TravelTimeService.formatTravelTime(travelTime);
+                    travelTimeSection = `\n🚗 **Travel Time to ${flight.departureAirport}:**\n${formattedTime}\n`;
+                  }
+                  
                   // Get TSA wait time
                   const { TSAWaitTimeService } = await import('./tsa-wait-time-service');
                   const tsaData = await TSAWaitTimeService.getWaitTime(
@@ -129,6 +143,7 @@ class FlightMonitoringCron {
                     flight.scheduledDepartureUtc
                   );
                   const tsaWaitTime = tsaData.currentWaitTime;
+                  const tsaRecommendation = tsaData.recommendation;
                   
                   const minutesUntil = Math.floor(hoursUntilDeparture * 60);
                   
@@ -136,9 +151,11 @@ class FlightMonitoringCron {
                   const body = `Hey there! 👋
 
 Your flight is departing in ${minutesUntil} minutes from ${flight.departureAirport}.
-
+${travelTimeSection}
 🛂 **TSA Security Wait Time at ${flight.departureAirport}:**
 ${tsaWaitTime}
+
+${tsaRecommendation}
 
 ✈️ **Flight Details:**
 • ${flight.airline} ${flight.flightNumber}
