@@ -641,16 +641,77 @@ class FlightWatchService {
         }
       }
 
+      // Fetch fresh AeroDataBox data for gate/terminal/actual arrival time
+      let gate: string | undefined;
+      let terminal: string | undefined;
+      let actualArrivalTime: string | undefined;
+      let flightStatus = 'Landed';
+      
+      try {
+        const departureDate = watcher.scheduledArrivalUtc.toISOString().split('T')[0];
+        const flightData = await aerodataboxService.lookupFlight(watcher.flightNumber, departureDate);
+        
+        if (flightData?.arrival) {
+          gate = flightData.arrival.gate || undefined;
+          terminal = flightData.arrival.terminal || undefined;
+          actualArrivalTime = flightData.arrival.actualTime || flightData.arrival.scheduledTime;
+          flightStatus = flightData.status || 'Landed';
+          console.log(`📊 [FlightWatch] AeroDataBox data: Gate ${gate || 'TBA'}, Terminal ${terminal || 'TBA'}`);
+        }
+      } catch (aeroError) {
+        console.warn(`⚠️ [FlightWatch] Could not fetch AeroDataBox data for ${watcher.flightNumber}:`, aeroError);
+      }
+      
+      // Get timezone context
+      const { AirportTimezoneService } = await import('./airport-timezone-service');
+      const { EffectiveTimezoneService } = await import('./effective-timezone-service');
+      
+      const userEffectiveTimezone = await EffectiveTimezoneService.getUserEffectiveTimezone(
+        watcher.userId,
+        new Date()
+      );
+      
+      // Get arrival airport timezone with fallback to user effective timezone
+      let arrivalTimezone = await AirportTimezoneService.getAirportTimezone(watcher.arrivalAirport);
+      if (!arrivalTimezone) {
+        console.warn(`⚠️ [FlightWatch] No timezone found for ${watcher.arrivalAirport}, using user effective timezone`);
+        arrivalTimezone = userEffectiveTimezone;
+      }
+      
+      // Format arrival time with timezone awareness
+      const arrivalTimeFormatted = actualArrivalTime
+        ? new Date(actualArrivalTime).toLocaleString('en-US', {
+            timeZone: arrivalTimezone,
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+          })
+        : landedAt.toLocaleString('en-US', {
+            timeZone: arrivalTimezone,
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+          });
+
       // Send push notification
       try {
+        const gateInfo = gate ? ` Gate ${gate}` : '';
         await pushNotificationService.sendToUser(watcher.userId, {
           title: `Welcome to ${cityName}! ✈️`,
-          body: `Your flight ${watcher.flightNumber} has landed. Rachel has transportation suggestions ready for you!`,
+          body: `Your flight ${watcher.flightNumber} has landed${gateInfo}. Rachel has transportation suggestions ready for you!`,
           data: {
             type: 'flight_arrival',
             flightNumber: watcher.flightNumber,
             tripId: watcher.tripId?.toString(),
             bookingId: watcher.bookingId.toString(),
+            gate: gate,
+            terminal: terminal,
           },
         });
         pushSent = true;
@@ -659,7 +720,7 @@ class FlightWatchService {
         console.error(`❌ [FlightWatch] Push notification failed:`, pushError);
       }
 
-      // Send arrival welcome email
+      // Send arrival welcome email with rich context
       try {
         const booking = await db
           .select()
@@ -668,12 +729,20 @@ class FlightWatchService {
           .limit(1);
 
         if (booking.length > 0) {
-          await sendArrivalWelcome(
-            watcher.userId,
+          await sendArrivalWelcome({
+            userId: watcher.userId,
             cityName,
-            watcher.arrivalAirport,
-            tripName
-          );
+            airportCode: watcher.arrivalAirport,
+            tripName,
+            flightNumber: watcher.flightNumber,
+            landedAt,
+            arrivalTimeFormatted,
+            gate,
+            terminal,
+            arrivalTimezone,
+            userEffectiveTimezone,
+            flightStatus,
+          });
           emailSent = true;
           console.log(`✅ [FlightWatch] Welcome email sent to user ${watcher.userId}`);
         }

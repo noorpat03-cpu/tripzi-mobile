@@ -374,15 +374,60 @@ export async function sendJourneyShareWelcome(
   }
 }
 
-// Rachel AI: Arrival welcome notification
-export async function sendArrivalWelcome(
-  recipientEmail: string,
-  recipientName: string,
-  cityName: string,
-  arrivalTime: string,
-  nextDestination?: string
-): Promise<boolean> {
+interface ArrivalNotificationPayload {
+  userId: string;
+  cityName: string;
+  airportCode: string;
+  tripName: string;
+  flightNumber: string;
+  landedAt: Date;
+  arrivalTimeFormatted: string;
+  gate?: string;
+  terminal?: string;
+  arrivalTimezone: string;
+  userEffectiveTimezone: string;
+  flightStatus: string;
+}
+
+// Rachel AI: Arrival welcome notification with rich context
+export async function sendArrivalWelcome(payload: ArrivalNotificationPayload): Promise<boolean> {
   const { client, fromEmail } = await getUncachableResendClient();
+
+  // Get user details
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, payload.userId)
+  });
+  
+  if (!user?.email) {
+    console.error('No user email found for arrival welcome');
+    return false;
+  }
+
+  const recipientName = user.displayName || 'there';
+  const recipientEmail = user.email;
+
+  // Build gate/terminal section
+  let arrivalDetailsHtml = '';
+  if (payload.gate || payload.terminal) {
+    arrivalDetailsHtml = `
+      <div style="background: #EFF6FF; border-left: 4px solid #3B82F6; padding: 20px; margin: 20px 0; border-radius: 8px;">
+        <h3 style="margin-top: 0; color: #1E40AF;">✈️ Arrival Information</h3>
+        <p style="margin: 8px 0;"><strong>Flight:</strong> ${payload.flightNumber}</p>
+        <p style="margin: 8px 0;"><strong>Status:</strong> ${payload.flightStatus}</p>
+        <p style="margin: 8px 0;"><strong>Actual Arrival:</strong> ${payload.arrivalTimeFormatted}</p>
+        ${payload.terminal ? `<p style="margin: 8px 0;"><strong>Terminal:</strong> ${payload.terminal}</p>` : ''}
+        ${payload.gate ? `<p style="margin: 8px 0;"><strong>Gate:</strong> ${payload.gate}</p>` : ''}
+        <p style="margin: 8px 0; font-size: 14px; color: #6B7280;"><strong>Baggage Claim:</strong> Check airport monitors for carousel information</p>
+      </div>
+    `;
+  } else {
+    arrivalDetailsHtml = `
+      <div style="background: #FEF3C7; border-left: 4px solid #F59E0B; padding: 20px; margin: 20px 0; border-radius: 8px;">
+        <p style="margin: 0;"><strong>✈️ Flight ${payload.flightNumber}</strong> has landed at ${payload.airportCode}</p>
+        <p style="margin: 8px 0; font-size: 14px; color: #6B7280;">Gate and baggage claim info will be displayed on airport monitors</p>
+      </div>
+    `;
+  }
 
   const html = `
     <!DOCTYPE html>
@@ -400,15 +445,17 @@ export async function sendArrivalWelcome(
     <body>
       <div class="header">
         <div style="font-size: 48px; margin-bottom: 10px;">🎉</div>
-        <h1>Welcome to ${cityName}!</h1>
-        <p>You've arrived at your destination</p>
+        <h1>Welcome to ${payload.cityName}!</h1>
+        <p>${payload.tripName}</p>
       </div>
       <div class="content">
         <div class="welcome-box">
           <h2>Hi ${recipientName}! 👋</h2>
-          <p>I hope your flight went smoothly! You've just arrived in <strong>${cityName}</strong> at ${arrivalTime}.</p>
+          <p>I hope your flight went smoothly! You've just arrived in <strong>${payload.cityName}</strong>.</p>
           <p>I'm here to help you get settled and make the most of your time here! Let me know if you need anything.</p>
         </div>
+
+        ${arrivalDetailsHtml}
 
         <h3>🚕 Need Transportation?</h3>
         <p>I can help you find the best way to get to your destination:</p>
@@ -433,9 +480,7 @@ export async function sendArrivalWelcome(
           <li>🗺️ Navigation and directions</li>
         </ul>
 
-        ${nextDestination ? `<p><strong>Next Up:</strong> Your journey continues to ${nextDestination}. I'll keep you updated!</p>` : ''}
-
-        <p style="margin-top: 30px;">Have an amazing time in ${cityName}! I'm here if you need anything. 🌟</p>
+        <p style="margin-top: 30px;">Have an amazing time in ${payload.cityName}! I'm here if you need anything. 🌟</p>
 
         <p><em>Your AI Companion,<br>Rachel 👩‍✈️</em></p>
       </div>
@@ -451,7 +496,7 @@ export async function sendArrivalWelcome(
     const { data, error } = await client.emails.send({
       from: `${RACHEL_NAME} <${fromEmail}>`,
       to: recipientEmail,
-      subject: `🎉 Welcome to ${cityName}! - Transportation & Tips`,
+      subject: `🎉 Welcome to ${payload.cityName}! - ${payload.flightNumber} Arrived`,
       html,
       replyTo: fromEmail
     });
@@ -461,7 +506,7 @@ export async function sendArrivalWelcome(
       return false;
     }
 
-    console.log(`✅ Arrival welcome sent to ${recipientEmail} for ${cityName}:`, data?.id);
+    console.log(`✅ Arrival welcome sent to ${recipientEmail} for ${payload.cityName}:`, data?.id);
     return true;
   } catch (error: any) {
     console.error('Error sending arrival welcome:', error);
