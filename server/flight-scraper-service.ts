@@ -65,45 +65,85 @@ export class FlightScraperService {
       // Wait for page content to fully load
       await page.waitForSelector('body', { timeout: 5000 });
       
-      // Debug: Log page title and HTML structure
-      const pageDebug = await page.evaluate(() => ({
-        title: document.title,
-        hasFlightData: !!document.querySelector('.flightPageSummary'),
-        bodyText: document.body?.innerText?.substring(0, 500) || 'No body text',
-        htmlSnippet: document.documentElement.outerHTML.substring(0, 1000)
-      }));
-      console.log('[Flight Scraper] Page debug:', JSON.stringify(pageDebug, null, 2));
-      
-      // Extract flight data using page evaluation
-      const flightData = await page.evaluate(() => {
-        // Get route from page title or main content
-        const pageTitle = document.title;
-        const routeMatch = pageTitle.match(/([A-Z]{3})\s*-\s*([A-Z]{3})/);
+      // Extract flight data using page evaluation (handles both current and historical flights)
+      const flightData = await page.evaluate((requestedDate) => {
+        // Parse requested date for comparison
+        const targetDate = requestedDate ? new Date(requestedDate) : new Date();
+        const today = new Date();
+        const isHistorical = targetDate < today;
         
-        if (!routeMatch) return null;
+        // Helper to extract route from various page elements
+        function extractRoute() {
+          // Try page title first
+          const pageTitle = document.title;
+          const titleMatch = pageTitle.match(/([A-Z]{3})\s*-\s*([A-Z]{3})/);
+          if (titleMatch) return { from: titleMatch[1], to: titleMatch[2] };
+          
+          // Try BOS / SFO format in text
+          const bodyText = document.body.innerText;
+          const bodyMatch = bodyText.match(/([A-Z]{3})[^\w]*([A-Z]{3})/);
+          if (bodyMatch) return { from: bodyMatch[1], to: bodyMatch[2] };
+          
+          return null;
+        }
         
-        const departureIata = routeMatch[1];
-        const arrivalIata = routeMatch[2];
+        // For historical flights, check "Past flights" table
+        if (isHistorical && requestedDate) {
+          const pastFlightsTable = Array.from(document.querySelectorAll('table'))
+            .find(table => table.innerText.includes('Past flights'));
+          
+          if (pastFlightsTable) {
+            const rows = Array.from(pastFlightsTable.querySelectorAll('tr'));
+            
+            // Format target date to match FlightAware format (e.g., "10-Nov-2025")
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const targetDay = targetDate.getDate().toString().padStart(2, '0');
+            const targetMonth = monthNames[targetDate.getMonth()];
+            const targetYear = targetDate.getFullYear();
+            const targetDateStr = `${targetDay}-${targetMonth}-${targetYear}`;
+            
+            // Find row matching the date
+            for (const row of rows) {
+              if (row.innerText.includes(targetDateStr)) {
+                const cells = Array.from(row.querySelectorAll('td'));
+                if (cells.length >= 3) {
+                  const route = extractRoute();
+                  if (!route) continue;
+                  
+                  const depText = cells[1]?.innerText || '';
+                  const arrText = cells[2]?.innerText || '';
+                  
+                  return {
+                    departureIata: route.from,
+                    arrivalIata: route.to,
+                    status: 'Arrived',
+                    departureAirport: `${route.from} Airport`,
+                    arrivalAirport: `${route.to} Airport`,
+                    departureCity: route.from,
+                    arrivalCity: route.to,
+                    isHistorical: true
+                  };
+                }
+              }
+            }
+          }
+        }
         
-        // Try to extract times and status from the page
-        const statusElement = document.querySelector('.flightPageSummaryStatus');
-        const status = statusElement?.textContent?.trim() || 'Scheduled';
-        
-        // Extract airport names
-        const airportLinks = Array.from(document.querySelectorAll('.flightPageSummaryAirports a'));
-        const departureAirport = airportLinks[0]?.textContent?.trim() || `${departureIata} Airport`;
-        const arrivalAirport = airportLinks[1]?.textContent?.trim() || `${arrivalIata} Airport`;
+        // For current/upcoming flights, use main page content
+        const route = extractRoute();
+        if (!route) return null;
         
         return {
-          departureIata,
-          arrivalIata,
-          status,
-          departureAirport,
-          arrivalAirport,
-          departureCity: departureAirport.split('(')[0].trim(),
-          arrivalCity: arrivalAirport.split('(')[0].trim()
+          departureIata: route.from,
+          arrivalIata: route.to,
+          status: isHistorical ? 'Unknown' : 'Scheduled',
+          departureAirport: `${route.from} Airport`,
+          arrivalAirport: `${route.to} Airport`,
+          departureCity: route.from,
+          arrivalCity: route.to,
+          isHistorical: false
         };
-      });
+      }, date);
       
       await browser.close();
       
