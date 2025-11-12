@@ -276,6 +276,35 @@ export default function AddTrip() {
   const handleCreateTrip = () => {
     if (!selectedCity || !selectedImage) return;
 
+    // If user selected "AI Generated", route to Rachel AI with trip context
+    if (aiGenerated) {
+      const formatLocalDate = (date: Date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+
+      const tripContext = {
+        city: selectedCity.name,
+        country: selectedCity.country,
+        startDate: startDate ? formatLocalDate(startDate) : null,
+        endDate: endDate ? formatLocalDate(endDate) : null,
+      };
+
+      // Store trip context in sessionStorage for Rachel to use
+      sessionStorage.setItem('rachelTripContext', JSON.stringify(tripContext));
+      
+      toast({
+        title: "🌟 Taking you to Rachel AI",
+        description: `Let Rachel help you plan your ${selectedCity.name} trip!`,
+      });
+      
+      // Navigate to Rachel AI Travel Agent
+      navigate('/ai-travel-agent');
+      return;
+    }
+
     // Format dates without timezone conversion (use local date as-is)
     const formatLocalDate = (date: Date) => {
       const year = date.getFullYear();
@@ -296,7 +325,7 @@ export default function AddTrip() {
       imageAuthor: customImageFile 
         ? (customImageAttribution.trim() || null)  // Use custom attribution or null if empty
         : selectedImage.name,  // Use Unsplash author name for API images
-      aiGenerated,
+      aiGenerated: false,
       destinations: [],
     };
 
