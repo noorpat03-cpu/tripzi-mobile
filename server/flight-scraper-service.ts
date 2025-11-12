@@ -1,5 +1,6 @@
 import type { FlightLookupResult } from './aerodatabox-service';
 import puppeteer from 'puppeteer';
+import { execSync } from 'child_process';
 
 export class FlightScraperService {
   /**
@@ -25,25 +26,50 @@ export class FlightScraperService {
       
       console.log(`🔍 [Flight Scraper] Looking up ${flightIdent} (${airline} ${cleanFlightNumber}) via Puppeteer web scraping (FREE, unlimited)`);
 
-      // Launch browser
+      // Get system Chromium path (NixOS-compatible)
+      // This avoids all the libxkbcommon.so.0 dependency issues
+      let chromiumPath;
+      try {
+        chromiumPath = execSync('which chromium').toString().trim();
+        console.log(`[Flight Scraper] Using system Chromium: ${chromiumPath}`);
+      } catch (error) {
+        console.warn('[Flight Scraper] System chromium not found, falling back to bundled Chrome');
+        chromiumPath = undefined;
+      }
+
+      // Launch browser with stealth mode to avoid bot detection
       browser = await puppeteer.launch({
+        executablePath: chromiumPath,
         headless: true,
         args: [
           '--no-sandbox',
           '--disable-setuid-sandbox',
           '--disable-dev-shm-usage',
-          '--disable-web-security'
+          '--disable-web-security',
+          '--disable-blink-features=AutomationControlled',
+          '--disable-features=site-per-process',
+          '--window-size=1920,1080'
         ]
       });
 
       const page = await browser.newPage();
       
-      // Set user agent to avoid bot detection
-      await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+      // Set viewport
+      await page.setViewport({ width: 1920, height: 1080 });
       
-      // Navigate to FlightAware flight page
+      // Set user agent to avoid bot detection
+      await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36');
+      
+      // Remove webdriver property
+      await page.evaluateOnNewDocument(() => {
+        Object.defineProperty(navigator, 'webdriver', {
+          get: () => false,
+        });
+      });
+      
+      // Navigate to FlightAware flight page with longer timeout
       const url = `https://www.flightaware.com/live/flight/${flightIdent}`;
-      await page.goto(url, { waitUntil: 'networkidle0', timeout: 15000 });
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       
       // Extract flight data using page evaluation
       const flightData = await page.evaluate(() => {
