@@ -534,9 +534,44 @@
     max-width: var(--content-desktop);
   }
   
+  /* iOS Safe Area Support */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-left {
+    padding-left: env(safe-area-inset-left);
+  }
+  
+  .safe-right {
+    padding-right: env(safe-area-inset-right);
+  }
+  
+  .safe-area-full {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  
   /* Bottom navigation safe area */
   .bottom-nav-safe {
     padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
+  }
+  
+  /* Page container with safe areas */
+  .page-container {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  /* Mobile-optimized full height */
+  .mobile-full-height {
+    min-height: 100vh;
+    min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: -webkit-fill-available;
   }
   
   /* Scroll snap utilities for mobile carousels */
