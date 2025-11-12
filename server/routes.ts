@@ -7023,7 +7023,14 @@ The Tripzi Team
       }
 
       // Format times in 12-hour format
-      const formatTime = (isoTime: string) => {
+      const formatTime = (isoTime?: string) => {
+        if (!isoTime) return undefined;
+        
+        // Handle FlightStats format: "17:57 EST" (already formatted)
+        if (isoTime.match(/\d{1,2}:\d{2}\s+[A-Z]{3}/)) {
+          return isoTime; // Return as-is (already formatted with timezone)
+        }
+        
         // Handle AeroDataBox format: "2025-11-06 18:46-06:00"
         // Extract just the time part (HH:MM) from formats like "2025-11-06 18:46-06:00" or "18:46"
         let timeStr = isoTime;
@@ -7038,7 +7045,11 @@ The Tripzi Team
         }
         
         // Parse HH:MM format
-        const [hours, minutes] = timeStr.split(':').map(Number);
+        const timeParts = timeStr.split(':');
+        if (timeParts.length < 2) return isoTime; // Return original if can't parse
+        
+        const [hours, minutes] = timeParts.map(Number);
+        if (isNaN(hours) || isNaN(minutes)) return isoTime; // Return original if invalid
         
         // Convert to 12-hour format
         const period = hours >= 12 ? 'PM' : 'AM';

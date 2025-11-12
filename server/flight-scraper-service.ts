@@ -68,30 +68,61 @@ export class FlightScraperService {
       
       // Extract flight data from FlightStats page
       const flightData = await page.evaluate(() => {
-        // FlightStats has a simple, consistent structure
-        // Look for airport codes in the page
+        // Check for "No Flight Information Available" or error messages
         const bodyText = document.body.innerText;
+        if (bodyText.includes('No Flight Information Available') || 
+            bodyText.includes('flight is not scheduled to fly') ||
+            bodyText.includes('not found')) {
+          return null;
+        }
         
-        // Extract route from airport codes (e.g., "BOS" and "SFO")
-        const airportMatches = bodyText.match(/\b([A-Z]{3})\b/g);
-        if (!airportMatches || airportMatches.length < 2) return null;
+        // FlightStats structure: Look for airport IATA codes in specific context
+        // Target elements containing airport codes (more robust than body text)
+        const airportLinks = Array.from(document.querySelectorAll('a[href*="/airport-conditions/"]'));
+        const airportCodes = airportLinks
+          .map(link => link.getAttribute('href')?.match(/\/([A-Z]{3})$/)?.[1])
+          .filter(Boolean) as string[];
         
-        const departureIata = airportMatches[0];
-        const arrivalIata = airportMatches[1];
+        if (airportCodes.length < 2) {
+          // Fallback: Extract from page text if DOM parsing fails
+          const airportMatches = bodyText.match(/\b([A-Z]{3})\b/g);
+          if (!airportMatches || airportMatches.length < 2) return null;
+          airportCodes.push(airportMatches[0], airportMatches[1]);
+        }
         
-        // Extract airport names (e.g., "Boston Logan International Airport")
+        const departureIata = airportCodes[0];
+        const arrivalIata = airportCodes[1];
+        
+        // Extract airport full names (e.g., "Boston Logan International Airport")
         const airportNameRegex = /([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:International\s+)?Airport/g;
         const airportNames = Array.from(bodyText.matchAll(airportNameRegex)).map(m => m[0]);
         
         const departureAirport = airportNames[0] || `${departureIata} Airport`;
         const arrivalAirport = airportNames[1] || `${arrivalIata} Airport`;
         
-        // Determine status (look for "Scheduled", "Delayed", "Departed", etc.)
+        // Determine flight status (look for status indicators)
         let status = 'Scheduled';
         if (bodyText.includes('Delayed')) status = 'Delayed';
         else if (bodyText.includes('Departed')) status = 'Departed';
         else if (bodyText.includes('Arrived')) status = 'Arrived';
         else if (bodyText.includes('Cancelled')) status = 'Cancelled';
+        else if (bodyText.includes('Diverted')) status = 'Diverted';
+        
+        // Extract actual times if available (don't fabricate timestamps)
+        // FlightStats shows times in format like "17:57 EST" and "21:50 PST"
+        let departureTime: string | undefined;
+        let arrivalTime: string | undefined;
+        
+        // Look for "Scheduled" or "Estimated" time labels
+        const scheduledMatch = bodyText.match(/Scheduled\s+(\d{1,2}:\d{2}\s+[A-Z]{3})/);
+        if (scheduledMatch) {
+          departureTime = scheduledMatch[1];
+        }
+        
+        const arrivalMatch = bodyText.match(/Arrival.*?(\d{1,2}:\d{2}\s+[A-Z]{3})/);
+        if (arrivalMatch) {
+          arrivalTime = arrivalMatch[1];
+        }
         
         return {
           departureIata,
@@ -100,20 +131,23 @@ export class FlightScraperService {
           departureAirport,
           arrivalAirport,
           departureCity: departureIata,
-          arrivalCity: arrivalIata
+          arrivalCity: arrivalIata,
+          departureTime,
+          arrivalTime
         };
       });
       
       await browser.close();
       
       if (!flightData) {
-        console.log(`⚠️ [Flight Scraper] Could not extract route information for ${flightIdent}`);
+        console.log(`⚠️ [Flight Scraper] Could not extract route information for ${flightIdent} (flight not found or error page)`);
         return null;
       }
       
-      const { departureIata, arrivalIata, status, departureAirport, arrivalAirport, departureCity, arrivalCity } = flightData;
+      const { departureIata, arrivalIata, status, departureAirport, arrivalAirport, departureCity, arrivalCity, departureTime, arrivalTime } = flightData;
       
-      // Create basic result with route info (times will come from AeroDataBox fallback if needed)
+      // Create result with route info and actual times if scraped
+      // Don't fabricate timestamps - omit if not available
       const result: FlightLookupResult = {
         airline: airline,
         flightNumber: flightIdent,
@@ -122,17 +156,17 @@ export class FlightScraperService {
           airport: departureAirport,
           city: departureCity,
           iata: departureIata,
-          scheduledTime: new Date().toISOString() // Placeholder - will use AeroDataBox for precise times
+          ...(departureTime && { scheduledTime: departureTime })
         },
         arrival: {
           airport: arrivalAirport,
           city: arrivalCity,
           iata: arrivalIata,
-          scheduledTime: new Date().toISOString() // Placeholder - will use AeroDataBox for precise times
+          ...(arrivalTime && { scheduledTime: arrivalTime })
         }
       };
 
-      console.log(`✅ [Flight Scraper] Found ${flightIdent}: ${departureIata} → ${arrivalIata} (${status}) - FREE unlimited Puppeteer scraping`);
+      console.log(`✅ [Flight Scraper] Found ${flightIdent}: ${departureIata} → ${arrivalIata} (${status})${departureTime ? ` | Depart: ${departureTime}` : ''} - FREE unlimited scraping`);
       
       return result;
     } catch (error: any) {
