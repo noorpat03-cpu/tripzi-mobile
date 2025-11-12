@@ -35,7 +35,7 @@ Testing Notes:
     - **Onboarding System**: Privacy-first questionnaire for travel style, budget, interests.
     - **Monetization**: Affiliate programs, dynamic deals, click tracking, conditional AdSense.
     - **Booking Import**: AI-powered email parser (DeepSeek/Claude) for extracting bookings.
-    - **Flight Data**: Unified Flight Search System with multi-source aggregation, caching, affiliate deep-linking. AeroDataBox for schedules, delays, gate info. OpenSky Network & FlightAware AeroAPI for real-time tracking.
+    - **Flight Data**: Unified Flight Search System with multi-source aggregation, caching, affiliate deep-linking. AeroDataBox for schedules, delays, gate/terminal info (reliable when available, typically 1-2 hours before arrival; does NOT provide baggage carousel data). OpenSky Network & FlightAware AeroAPI for real-time tracking. Future upgrade to AirLabs ($45-75/month) or Cirium planned for Phase 4 (mobile launch or revenue) to add baggage carousel information.
     - **White-Label Flight Booking Interface**: Combines Kiwi.com + Expedia features.
     - **Dynamic AI Hero Messages**: DeepSeek-powered rotating messages.
     - **Comprehensive Airport Database**: 29k+ worldwide airports with intelligent search.
