@@ -51,7 +51,7 @@ Testing Notes:
     - **Monitoring & Uptime**: Health check endpoints, internal status dashboard, external monitoring.
     - **Car Rental Search**: RentalCars.com affiliate integration.
     - **Journey Sharing System**: Three modes (Collaborative Edit, Fork Copy, View Only) with granular permissions.
-    - **Universal Airport Timezone System**: Commercial-grade timezone-aware flight duration calculations.
+    - **Universal Airport Timezone System**: Commercial-grade timezone-aware flight duration calculations. **U.S. Timezone Reference** - States/territories that do NOT observe Daylight Saving Time: Hawaii (Pacific/Honolulu), Arizona except Navajo Nation (America/Phoenix), American Samoa (Pacific/Pago_Pago), Guam (Pacific/Guam), Northern Mariana Islands (Pacific/Saipan), Puerto Rico (America/Puerto_Rico), U.S. Virgin Islands (America/St_Thomas). Phoenix uses MST year-round (America/Phoenix, NOT America/Denver).
     - **Multi-Channel Notification System**: Rachel AI-powered pre-travel briefings (48hr/24hr) via email (Resend) and web push notifications.
     - **Rachel Proactivity System**: Comprehensive journey monitoring across 6 phases with timezone-aware cron scheduling for personalized morning briefings and departure reminders. Rachel AI chat enhanced with journey state awareness and location-specific assistance.
     - **Real-Time Location Sharing System**: ZERO OPERATIONAL COST using Browser Geolocation API, WebSockets, and Mapbox APIs (free tier). Features granular permissions, real-time participant tracking, interactive Mapbox map, intelligent GPS-based travel mode detection. Rachel AI provides location intelligence including proactive POI discovery, navigation commands. Emergency Alert System. GDPR Privacy Compliance.
