@@ -1,6 +1,10 @@
 import type { FlightLookupResult } from './aerodatabox-service';
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-extra';
+import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import { execSync } from 'child_process';
+
+// Use stealth plugin for comprehensive bot detection evasion
+puppeteer.use(StealthPlugin());
 
 export class FlightScraperService {
   /**
@@ -37,7 +41,7 @@ export class FlightScraperService {
         chromiumPath = undefined;
       }
 
-      // Launch browser with stealth mode to avoid bot detection
+      // Launch browser with stealth plugin (comprehensive bot detection evasion)
       browser = await puppeteer.launch({
         executablePath: chromiumPath,
         headless: true,
@@ -45,9 +49,6 @@ export class FlightScraperService {
           '--no-sandbox',
           '--disable-setuid-sandbox',
           '--disable-dev-shm-usage',
-          '--disable-web-security',
-          '--disable-blink-features=AutomationControlled',
-          '--disable-features=site-per-process',
           '--window-size=1920,1080'
         ]
       });
@@ -57,19 +58,21 @@ export class FlightScraperService {
       // Set viewport
       await page.setViewport({ width: 1920, height: 1080 });
       
-      // Set user agent to avoid bot detection
-      await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36');
-      
-      // Remove webdriver property
-      await page.evaluateOnNewDocument(() => {
-        Object.defineProperty(navigator, 'webdriver', {
-          get: () => false,
-        });
-      });
-      
-      // Navigate to FlightAware flight page with longer timeout
+      // Navigate to FlightAware flight page
       const url = `https://www.flightaware.com/live/flight/${flightIdent}`;
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
+      
+      // Wait for page content to fully load
+      await page.waitForSelector('body', { timeout: 5000 });
+      
+      // Debug: Log page title and HTML structure
+      const pageDebug = await page.evaluate(() => ({
+        title: document.title,
+        hasFlightData: !!document.querySelector('.flightPageSummary'),
+        bodyText: document.body?.innerText?.substring(0, 500) || 'No body text',
+        htmlSnippet: document.documentElement.outerHTML.substring(0, 1000)
+      }));
+      console.log('[Flight Scraper] Page debug:', JSON.stringify(pageDebug, null, 2));
       
       // Extract flight data using page evaluation
       const flightData = await page.evaluate(() => {
