@@ -58,8 +58,21 @@ export class FlightScraperService {
       // Set viewport
       await page.setViewport({ width: 1920, height: 1080 });
       
-      // Navigate to FlightStats flight page (more scraper-friendly than FlightAware)
-      const url = `https://www.flightstats.com/v2/flight-tracker/${airlineCode}/${cleanFlightNumber}`;
+      // Navigate to FlightStats flight page with specific date
+      // FlightStats URL format: /v2/flight-tracker/{AIRLINE}/{FLIGHT}?year=YYYY&month=M&date=D
+      let url = `https://www.flightstats.com/v2/flight-tracker/${airlineCode}/${cleanFlightNumber}`;
+      
+      if (date) {
+        // Parse date string (format: YYYY-MM-DD)
+        const dateParts = date.split('-');
+        if (dateParts.length === 3) {
+          const year = dateParts[0];
+          const month = parseInt(dateParts[1], 10); // Remove leading zero
+          const day = parseInt(dateParts[2], 10);   // Remove leading zero
+          url += `?year=${year}&month=${month}&date=${day}`;
+        }
+      }
+      
       console.log(`[Flight Scraper] Loading FlightStats: ${url}`);
       await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
       
@@ -72,7 +85,9 @@ export class FlightScraperService {
         const bodyText = document.body.innerText;
         if (bodyText.includes('No Flight Information Available') || 
             bodyText.includes('flight is not scheduled to fly') ||
-            bodyText.includes('not found')) {
+            bodyText.includes('not found') ||
+            bodyText.includes('OUT OF RANGE') ||
+            bodyText.includes('Date is out of range')) {
           return null;
         }
         
