@@ -8,10 +8,158 @@ puppeteer.use(StealthPlugin());
 
 export class FlightScraperService {
   /**
-   * Scrape flight data from FlightAware.com using Puppeteer (JavaScript-enabled)
+   * Multi-source scraper: Tries Flightradar24 (7+ days) → FlightStats (±3 days)
    * FREE, no API limits, handles dynamic content
    */
   async lookupFlight(
+    airline: string,
+    flightNumber: string,
+    date?: string
+  ): Promise<FlightLookupResult | null> {
+    // Try Flightradar24 first (supports 7+ days in future)
+    const fr24Result = await this.scrapeFlightradar24(airline, flightNumber, date);
+    if (fr24Result) return fr24Result;
+    
+    // Fallback to FlightStats (only ±3 days from today)
+    return await this.scrapeFlightStats(airline, flightNumber, date);
+  }
+  
+  /**
+   * Scrape from Flightradar24 - supports 7+ days of future flights
+   */
+  private async scrapeFlightradar24(
+    airline: string,
+    flightNumber: string,
+    date?: string
+  ): Promise<FlightLookupResult | null> {
+    let browser;
+    try {
+      const { AirlineDataService } = await import('./shared-data-utils');
+      const cleanFlightNumber = flightNumber.replace(/^[A-Z]{2,3}/i, '');
+      const airlineCode = AirlineDataService.getAirlineCode(airline);
+      const flightIdent = `${airlineCode}${cleanFlightNumber}`;
+      
+      console.log(`🔍 [FR24 Scraper] Trying Flightradar24 for ${flightIdent}...`);
+
+      let chromiumPath;
+      try {
+        chromiumPath = execSync('which chromium').toString().trim();
+      } catch (error) {
+        chromiumPath = undefined;
+      }
+
+      browser = await puppeteer.launch({
+        executablePath: chromiumPath,
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+      });
+
+      const page = await browser.newPage();
+      await page.setViewport({ width: 1920, height: 1080 });
+      
+      // Flightradar24 URL pattern
+      const url = `https://www.flightradar24.com/data/flights/${flightIdent.toLowerCase()}`;
+      console.log(`[FR24 Scraper] Loading: ${url}`);
+      
+      await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
+      await page.waitForSelector('body', { timeout: 5000 });
+      
+      // Extract flight data from table
+      const flightData = await page.evaluate((targetDate) => {
+        // Check for error messages
+        const bodyText = document.body.innerText;
+        if (bodyText.includes('No flights found') || bodyText.includes('not available')) {
+          return null;
+        }
+        
+        // Parse target date if provided (format: YYYY-MM-DD)
+        let searchDate = targetDate;
+        if (!searchDate) {
+          // Default to today
+          const today = new Date();
+          const dd = String(today.getDate()).padStart(2, '0');
+          const mm = String(today.getMonth() + 1).padStart(2, '0');
+          const yyyy = today.getFullYear();
+          searchDate = `${yyyy}-${mm}-${dd}`;
+        }
+        
+        // Convert to "DD MMM YYYY" format for matching (e.g., "13 Nov 2025")
+        const [year, month, day] = searchDate.split('-');
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const targetDateStr = `${parseInt(day)} ${monthNames[parseInt(month) - 1]} ${year}`;
+        
+        // Find the table row containing the target date
+        const rows = Array.from(document.querySelectorAll('tr'));
+        const targetRow = rows.find(row => row.innerText.includes(targetDateStr));
+        
+        if (!targetRow) return null;
+        
+        // Extract data from row cells
+        const cells = Array.from(targetRow.querySelectorAll('td'));
+        if (cells.length < 4) return null;
+        
+        // Typical structure: Date | From | To | Aircraft | Flight Time | STD | ATD | STA | Status
+        const fromText = cells[1]?.innerText || '';
+        const toText = cells[2]?.innerText || '';
+        const stdTime = cells[5]?.innerText || '';
+        const staTime = cells[8]?.innerText || '';
+        const status = cells[10]?.innerText || 'Scheduled';
+        
+        // Extract airport codes (e.g., "Boston (BOS)" → "BOS")
+        const fromMatch = fromText.match(/\(([A-Z]{3})\)/);
+        const toMatch = toText.match(/\(([A-Z]{3})\)/);
+        
+        if (!fromMatch || !toMatch) return null;
+        
+        return {
+          departureIata: fromMatch[1],
+          arrivalIata: toMatch[1],
+          departureAirport: fromText.replace(/\s*\([A-Z]{3}\)/, ''),
+          arrivalAirport: toText.replace(/\s*\([A-Z]{3}\)/, ''),
+          departureTime: stdTime,
+          arrivalTime: staTime,
+          status: status
+        };
+      }, date);
+      
+      await browser.close();
+      
+      if (!flightData) {
+        console.log(`⚠️ [FR24 Scraper] No data found for date: ${date || 'today'}`);
+        return null;
+      }
+      
+      const result: FlightLookupResult = {
+        airline: airline,
+        flightNumber: flightIdent,
+        status: flightData.status,
+        departure: {
+          airport: flightData.departureAirport,
+          city: flightData.departureIata,
+          iata: flightData.departureIata,
+          ...(flightData.departureTime && { scheduledTime: flightData.departureTime })
+        },
+        arrival: {
+          airport: flightData.arrivalAirport,
+          city: flightData.arrivalIata,
+          iata: flightData.arrivalIata,
+          ...(flightData.arrivalTime && { scheduledTime: flightData.arrivalTime })
+        }
+      };
+      
+      console.log(`✅ [FR24 Scraper] Found ${flightIdent}: ${flightData.departureIata} → ${flightData.arrivalIata} (${flightData.status})`);
+      return result;
+    } catch (error: any) {
+      if (browser) await browser.close().catch(() => {});
+      console.warn(`⚠️ [FR24 Scraper] Failed:`, error.message);
+      return null;
+    }
+  }
+  
+  /**
+   * Scrape from FlightStats - supports ±3 days from today
+   */
+  private async scrapeFlightStats(
     airline: string,
     flightNumber: string,
     date?: string
