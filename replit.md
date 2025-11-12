@@ -24,6 +24,8 @@ Testing Notes:
 - **State Management**: TanStack React Query, React hooks
 - **Routing**: Wouter
 - **UI/UX Decisions**: Responsive design, consistent navigation, Trip Detail View, Flight Cards (TripIt-style with timeline, status badges, expandable details), Journey Hierarchy System, Intelligent Duplicate Detection, Optimized Unsplash integration, Guest Permissions (three-tier system), Zero-Cost City Search, Authentication UX, City Environmental Data Bar.
+- **Mobile-First Design**: iOS safe area support (notch, home indicator), MobileSafeAreaLayout component for consistent viewport behavior, responsive touch targets (44px+), PWA-ready with manifest.json and service worker.
+- **iOS Safari Limitations**: Web push notifications are NOT supported on iOS Safari (Apple restriction). Rachel notifications work via email (Resend) on all devices; web push only works on Android/Desktop browsers. Native iOS app required for push notifications on iPhone/iPad.
 
 ### Backend
 - **Runtime**: Node.js 20 (TypeScript, Express.js RESTful API)
