@@ -154,7 +154,8 @@ function normalizeHotelBooking(bookingData: any): any {
   const fieldsToMigrate = [
     'checkInDate', 'checkInTime', 'checkOutDate', 'checkOutTime',
     'phone', 'website', 'email', 'totalCost',
-    'roomType', 'guests', 'amenities', 'hotelAddress', 'address'
+    'roomType', 'guests', 'amenities', 'hotelAddress', 'address',
+    'city', 'state', 'country', 'latitude', 'longitude', 'postcode'
   ];
 
   let migrationCount = 0;
@@ -3608,7 +3609,12 @@ The Tripzi Team
         };
       });
       
-      res.json(results);
+      // Deduplicate results by placeId to prevent duplicate addresses
+      const uniqueResults = results.filter((result: any, index: number, self: any[]) => 
+        index === self.findIndex((r: any) => r.placeId === result.placeId)
+      );
+      
+      res.json(uniqueResults);
     } catch (error) {
       console.error('[AddressSearch] Error:', error);
       res.status(500).json({ message: "Address search failed" });

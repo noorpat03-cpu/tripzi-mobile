@@ -175,9 +175,9 @@ export default function TripDetail() {
   
   // Hotel-specific fields
   const [checkInDate, setCheckInDate] = useState("");
-  const [checkInTime, setCheckInTime] = useState("");
+  const [checkInTime, setCheckInTime] = useState("15:00"); // Default to 3pm
   const [checkOutDate, setCheckOutDate] = useState("");
-  const [checkOutTime, setCheckOutTime] = useState("");
+  const [checkOutTime, setCheckOutTime] = useState("11:00"); // Default to 11am
   const [hotelAddress, setHotelAddress] = useState("");
   const [selectedHotelAddressData, setSelectedHotelAddressData] = useState<any>(null);
   const [roomType, setRoomType] = useState("");
@@ -1819,6 +1819,7 @@ export default function TripDetail() {
                           <Input
                             type="date"
                             value={checkOutDate}
+                            min={checkInDate || undefined}
                             onChange={(e) => setCheckOutDate(e.target.value)}
                             data-testid="input-checkout-date"
                           />
@@ -1875,12 +1876,18 @@ export default function TripDetail() {
                         onChange={(e) => setConfirmationNumber(e.target.value)}
                         data-testid="input-confirmation"
                       />
-                      <Input
-                        placeholder="Total Cost"
-                        value={totalCost}
-                        onChange={(e) => setTotalCost(e.target.value)}
-                        data-testid="input-total-cost"
-                      />
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                          $
+                        </span>
+                        <Input
+                          placeholder="Total Cost"
+                          value={totalCost}
+                          onChange={(e) => setTotalCost(e.target.value)}
+                          className="pl-7"
+                          data-testid="input-total-cost"
+                        />
+                      </div>
                     </>
                   )}
 
