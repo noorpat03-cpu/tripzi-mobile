@@ -917,16 +917,24 @@ export default function TripDetail() {
       payload.title = activityTitle;
       payload.date = checkInDate; // Map checkInDate to the main date field
       payload.location = hotelAddress; // Use hotel-specific address state
-      payload.checkInDate = checkInDate;
-      payload.checkInTime = checkInTime;
-      payload.checkOutDate = checkOutDate;
-      payload.checkOutTime = checkOutTime;
-      payload.address = hotelAddress;
-      payload.phone = phone;
-      payload.website = website;
-      payload.email = email;
       payload.confirmation = confirmationNumber;
-      payload.totalCost = totalCost;
+      
+      // Store all hotel-specific details in the details object
+      payload.details = {
+        ...payload.details,
+        checkInDate,
+        checkInTime,
+        checkOutDate,
+        checkOutTime,
+        hotelAddress,
+        phone,
+        website,
+        email,
+        totalCost,
+        roomType,
+        guests,
+        amenities,
+      };
       
       // Include extracted city data from address autocomplete
       if (selectedHotelAddressData) {
