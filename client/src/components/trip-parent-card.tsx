@@ -625,11 +625,7 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
                 </span>
               )}
               
-              {!citiesLoading && !citiesError && !city && (
-                <span className="text-xs text-gray-400">
-                  City info not found
-                </span>
-              )}
+              {/* Don't show "City info not found" - just hide the weather bar if city isn't in database */}
               
               {weatherError && !weatherLoading && !citiesLoading && city && (
                 <span className="text-xs text-amber-600 dark:text-amber-400">

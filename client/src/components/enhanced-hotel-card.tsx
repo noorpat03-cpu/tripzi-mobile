@@ -35,6 +35,34 @@ interface EnhancedHotelCardProps {
   bookingId: number;
 }
 
+// Helper function to get currency symbol
+function getCurrencySymbol(booking: any): string {
+  // Check if details has a currency or currencySymbol field
+  if (booking?.details?.currencySymbol) {
+    return booking.details.currencySymbol;
+  }
+  if (booking?.details?.currency) {
+    // Map common currency codes to symbols
+    const currencyMap: Record<string, string> = {
+      'USD': '$',
+      'EUR': '€',
+      'GBP': '£',
+      'JPY': '¥',
+      'CNY': '¥',
+      'INR': '₹',
+      'AUD': 'A$',
+      'CAD': 'C$',
+      'CHF': 'Fr',
+      'MXN': '$',
+      'BRL': 'R$',
+      'ZAR': 'R',
+    };
+    return currencyMap[booking.details.currency] || '$';
+  }
+  // Default to $
+  return '$';
+}
+
 export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -362,7 +390,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
               {details.totalCost && (
                 <div className="flex items-center gap-2">
                   <span className="text-gray-600 dark:text-gray-300 font-semibold">
-                    Total Cost: {details.totalCost}
+                    Total Cost: {getCurrencySymbol(booking)}{details.totalCost}
                   </span>
                 </div>
               )}
