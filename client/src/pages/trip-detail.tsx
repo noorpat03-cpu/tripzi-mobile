@@ -180,6 +180,9 @@ export default function TripDetail() {
   const [checkOutTime, setCheckOutTime] = useState("");
   const [hotelAddress, setHotelAddress] = useState("");
   const [selectedHotelAddressData, setSelectedHotelAddressData] = useState<any>(null);
+  const [roomType, setRoomType] = useState("");
+  const [guests, setGuests] = useState("");
+  const [amenities, setAmenities] = useState("");
   
   // Restaurant-specific fields
   const [reservationTime, setReservationTime] = useState("");
