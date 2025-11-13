@@ -135,6 +135,51 @@ function normalizeFlightBooking(bookingData: any): any {
   return bookingData;
 }
 
+/**
+ * Normalize hotel booking data to ensure consistent structure
+ * CRITICAL: Migrates legacy top-level fields to details object
+ * CRITICAL: Provides backward compatibility for existing hotel bookings
+ */
+function normalizeHotelBooking(bookingData: any): any {
+  if (bookingData.type !== 'hotel') {
+    return bookingData;
+  }
+
+  // Ensure details object exists
+  if (!bookingData.details) {
+    bookingData.details = {};
+  }
+
+  // Migrate legacy top-level fields to details object if they exist and aren't already in details
+  const fieldsToMigrate = [
+    'checkInDate', 'checkInTime', 'checkOutDate', 'checkOutTime',
+    'phone', 'website', 'email', 'totalCost',
+    'roomType', 'guests', 'amenities', 'hotelAddress', 'address'
+  ];
+
+  let migrationCount = 0;
+  fieldsToMigrate.forEach(field => {
+    // Only migrate if field exists at top level (even if falsy like 0 or "") and doesn't exist in details
+    if (bookingData.hasOwnProperty(field) && bookingData.details[field] === undefined) {
+      bookingData.details[field] = bookingData[field];
+      migrationCount++;
+    }
+  });
+
+  if (migrationCount > 0) {
+    console.log(`[Hotel Normalization] Migrated ${migrationCount} legacy fields to details object`);
+  }
+
+  // Handle both 'address' and 'hotelAddress' fields for backward compatibility
+  if (!bookingData.details.hotelAddress && bookingData.details.address) {
+    bookingData.details.hotelAddress = bookingData.details.address;
+  } else if (!bookingData.details.address && bookingData.details.hotelAddress) {
+    bookingData.details.address = bookingData.details.hotelAddress;
+  }
+
+  return bookingData;
+}
+
 // Helper function to calculate distance between two GPS coordinates using Haversine formula
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Earth radius in kilometers
@@ -2289,7 +2334,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/travel-bookings", optionalFirebaseAuth, async (req, res) => {
     try {
       const userId = (req as any).firebaseUser?.uid || 'anonymous';
-      const bookings = await storage.getTravelBookingsByUser(userId);
+      let bookings = await storage.getTravelBookingsByUser(userId);
+      
+      // Normalize all bookings to ensure consistent structure
+      bookings = bookings.map((booking: any) => {
+        if (booking.type === 'hotel') {
+          return normalizeHotelBooking(booking);
+        } else if (booking.type === 'flight') {
+          return normalizeFlightBooking(booking);
+        }
+        return booking;
+      });
+      
       res.json(bookings);
     } catch (error) {
       console.error("Error fetching travel bookings:", error);
@@ -2349,6 +2405,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.warn('[Timezone] Failed to calculate flight duration, continuing without timezone data:', error);
           }
         }
+      }
+      
+      // Normalize hotel data for consistent structure
+      if (bookingData.type === 'hotel') {
+        bookingData = normalizeHotelBooking(bookingData);
       }
       
       // Auto-detect trip for flights and trains using reusable function
@@ -2437,6 +2498,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Continue without abbreviations
           }
         }
+      }
+      
+      // Normalize hotel bookings to ensure consistent structure (legacy compatibility)
+      if (booking.type === 'hotel') {
+        booking = normalizeHotelBooking(booking);
       }
       
       res.json(booking);
