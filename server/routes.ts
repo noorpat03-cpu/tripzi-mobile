@@ -7006,10 +7006,20 @@ The Tripzi Team
         const airlineIata = offer.validatingAirlineCodes[0];
         const airlineName = AirlineDataService.getFullAirlineName(airlineIata);
 
+        // Generate airline logo URL
+        const airlineLogoUrl = airlineIata 
+          ? `http://img.wway.io/pics/root/${airlineIata}@png?exar=1&rs=fit:100:100`
+          : null;
+
+        // Get aircraft type if available
+        const aircraft = outboundSegment.aircraft?.code || null;
+
         const flight = {
           flightNumber: `${outboundSegment.carrierCode}${outboundSegment.number}`,
           airline: airlineName,  // Full airline name (e.g., "EgyptAir", "Nile Air")
           airlineIata: airlineIata,  // IATA code (e.g., "MS", "NP")
+          airlineLogoUrl: airlineLogoUrl,  // Airline logo URL
+          aircraft: aircraft,  // Aircraft type code (e.g., "738", "320")
           departureAirport: {
             name: departureCity,
             iata: outboundSegment.departure.iataCode
