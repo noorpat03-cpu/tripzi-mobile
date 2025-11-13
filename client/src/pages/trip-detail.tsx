@@ -1532,7 +1532,7 @@ export default function TripDetail() {
                       />
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Flight Number*"
+                          placeholder="Flight Number (Optional)"
                           value={flightNumber}
                           onChange={(e) => setFlightNumber(e.target.value)}
                           data-testid="input-flight-number"
@@ -1542,7 +1542,7 @@ export default function TripDetail() {
                           type="button"
                           variant="outline"
                           onClick={handleFlightLookup}
-                          disabled={!airline || !flightNumber || isLookingUpFlight}
+                          disabled={!airline || isLookingUpFlight}
                           className="whitespace-nowrap"
                           data-testid="button-lookup-flight"
                         >
