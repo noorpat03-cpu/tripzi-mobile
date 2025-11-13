@@ -293,7 +293,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   };
 
   const details = booking.details || {};
-  const isGeneratedConfirmation = booking.confirmationNumber?.startsWith('CONF') || booking.confirmationNumber?.startsWith('ACT-');
+  // Only treat confirmations with hyphen + timestamp as auto-generated (e.g., ACT-1763069723447)
+  // Real confirmations like "CONF73YHTX" or "Z39XCR" should be shown as-is
+  const isGeneratedConfirmation = /^(ACT|CONF)-\d{13}$/.test(booking.confirmationNumber || '');
   const displayConfirmation = isGeneratedConfirmation ? 'TBD' : booking.confirmationNumber;
   
   // Parse flight details - support both nested (AI parser) and flat (manual entry) structures
