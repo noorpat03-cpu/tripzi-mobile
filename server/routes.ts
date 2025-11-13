@@ -3480,15 +3480,28 @@ The Tripzi Team
       }
       
       const results = data.features.map((feature: any) => {
-        // Extract city from context
+        // Extract city, state, country from context
+        // Mapbox uses different context types: place, locality, district, neighborhood
         let city = "";
         let state = "";
         let country = "";
+        let postcode = "";
         
         if (feature.context) {
-          const placeContext = feature.context.find((ctx: any) => ctx.id.startsWith('place'));
-          if (placeContext) {
-            city = placeContext.text;
+          // Try multiple city-level context types (place > locality > district > neighborhood)
+          const cityContext = feature.context.find((ctx: any) => 
+            ctx.id.startsWith('place') || 
+            ctx.id.startsWith('locality') || 
+            ctx.id.startsWith('district')
+          );
+          if (cityContext) {
+            city = cityContext.text;
+          }
+          
+          // If no city found in context, try feature text as fallback
+          if (!city && feature.properties?.wikidata) {
+            // For POIs with wikidata, the feature text might be the place name
+            city = feature.text;
           }
           
           const regionContext = feature.context.find((ctx: any) => ctx.id.startsWith('region'));
@@ -3500,6 +3513,20 @@ The Tripzi Team
           if (countryContext) {
             country = countryContext.text;
           }
+          
+          const postcodeContext = feature.context.find((ctx: any) => ctx.id.startsWith('postcode'));
+          if (postcodeContext) {
+            postcode = postcodeContext.text;
+          }
+        }
+        
+        // Final fallback: if still no city and this is a POI, extract from place_name
+        if (!city && feature.place_type?.includes('poi')) {
+          const parts = feature.place_name.split(',').map((p: string) => p.trim());
+          // City is typically the second-to-last part before country
+          if (parts.length >= 3) {
+            city = parts[parts.length - 2];
+          }
         }
         
         return {
@@ -3508,6 +3535,7 @@ The Tripzi Team
           city: city,
           state: state,
           country: country,
+          postcode: postcode,
           latitude: feature.center[1],
           longitude: feature.center[0],
           placeId: feature.id

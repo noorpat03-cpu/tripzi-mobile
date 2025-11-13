@@ -71,6 +71,7 @@ import { format } from "date-fns";
 import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
 import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
 import { TripParentCard } from "@/components/trip-parent-card";
+import { AddressAutocomplete } from "@/components/address-autocomplete";
 
 interface Trip {
   id: number;
@@ -178,6 +179,7 @@ export default function TripDetail() {
   const [checkOutDate, setCheckOutDate] = useState("");
   const [checkOutTime, setCheckOutTime] = useState("");
   const [hotelAddress, setHotelAddress] = useState("");
+  const [selectedHotelAddressData, setSelectedHotelAddressData] = useState<any>(null);
   
   // Restaurant-specific fields
   const [reservationTime, setReservationTime] = useState("");
@@ -215,6 +217,7 @@ export default function TripDetail() {
   const [endDateTime, setEndDateTime] = useState("");
   const [venue, setVenue] = useState("");
   const [address, setAddress] = useState("");
+  const [selectedAddressData, setSelectedAddressData] = useState<any>(null);
   
   // Trip/Journey selector state
   const [selectedTripIdForBooking, setSelectedTripIdForBooking] = useState<number | null>(null);
@@ -913,17 +916,30 @@ export default function TripDetail() {
       }
       payload.title = activityTitle;
       payload.date = checkInDate; // Map checkInDate to the main date field
-      payload.location = address; // Set location for backend
+      payload.location = hotelAddress; // Use hotel-specific address state
       payload.checkInDate = checkInDate;
       payload.checkInTime = checkInTime;
       payload.checkOutDate = checkOutDate;
       payload.checkOutTime = checkOutTime;
-      payload.address = address;
+      payload.address = hotelAddress;
       payload.phone = phone;
       payload.website = website;
       payload.email = email;
       payload.confirmation = confirmationNumber;
       payload.totalCost = totalCost;
+      
+      // Include extracted city data from address autocomplete
+      if (selectedHotelAddressData) {
+        payload.details = {
+          ...payload.details,
+          city: selectedHotelAddressData.city || "",
+          state: selectedHotelAddressData.state || "",
+          country: selectedHotelAddressData.country || "",
+          latitude: selectedHotelAddressData.latitude,
+          longitude: selectedHotelAddressData.longitude,
+          postcode: selectedHotelAddressData.postcode || "",
+        };
+      }
     } else if (activityType === 'restaurant') {
       if (!activityTitle || !activityDate) {
         toast({
@@ -1804,11 +1820,24 @@ export default function TripDetail() {
                           data-testid="input-checkout-time"
                         />
                       </div>
-                      <Input
+                      <AddressAutocomplete
+                        value={hotelAddress}
+                        onChange={(value) => {
+                          setHotelAddress(value);
+                          // Reset selected data if user manually types (not from selection)
+                          if (selectedHotelAddressData && value !== selectedHotelAddressData.formattedAddress) {
+                            setSelectedHotelAddressData(null);
+                          }
+                        }}
+                        onAddressSelect={(result) => {
+                          setHotelAddress(result.formattedAddress);
+                          setSelectedHotelAddressData(result);
+                        }}
+                        onError={(error) => {
+                          toast({ title: "Address search error", description: error, variant: "destructive" });
+                        }}
                         placeholder="Address"
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        data-testid="input-address"
+                        testId="input-hotel-address"
                       />
                       <Input
                         placeholder="Phone"
