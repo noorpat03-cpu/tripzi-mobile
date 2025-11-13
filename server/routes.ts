@@ -74,10 +74,10 @@ const WEATHER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 /**
  * Normalize flight booking data to ensure Rachel AI can detect it
  * CRITICAL: Adds details.departureTime field for timezone-aware monitoring
+ * CRITICAL: Derives startDate/startTime from nested data when missing
  */
 function normalizeFlightBooking(bookingData: any): any {
-  // Only process if it's a flight and doesn't already have departureTime
-  if (bookingData.type !== 'flight' || bookingData.details?.departureTime) {
+  if (bookingData.type !== 'flight') {
     return bookingData;
   }
 
@@ -86,17 +86,35 @@ function normalizeFlightBooking(bookingData: any): any {
     bookingData.details = {};
   }
 
-  // Create ISO 8601 timestamp from startDate + startTime
-  if (bookingData.startDate && bookingData.startTime) {
-    // Combine date + time (defaults to UTC if no timezone specified)
+  // Derive startDate from nested departure.date if missing
+  if (!bookingData.startDate && bookingData.details.departure?.date) {
+    bookingData.startDate = bookingData.details.departure.date;
+    console.log(`[Flight Normalization] Derived startDate: ${bookingData.startDate}`);
+  }
+
+  // Derive startTime from nested departure.time if missing
+  if (!bookingData.startTime && bookingData.details.departure?.time) {
+    bookingData.startTime = bookingData.details.departure.time;
+    console.log(`[Flight Normalization] Derived startTime: ${bookingData.startTime}`);
+  }
+
+  // Derive endDate from nested arrival.date if missing
+  if (!bookingData.endDate && bookingData.details.arrival?.date) {
+    bookingData.endDate = bookingData.details.arrival.date;
+    console.log(`[Flight Normalization] Derived endDate: ${bookingData.endDate}`);
+  }
+
+  // Derive endTime from nested arrival.time if missing
+  if (!bookingData.endTime && bookingData.details.arrival?.time) {
+    bookingData.endTime = bookingData.details.arrival.time;
+    console.log(`[Flight Normalization] Derived endTime: ${bookingData.endTime}`);
+  }
+
+  // Create ISO 8601 timestamp for details.departureTime if not present
+  if (!bookingData.details.departureTime && bookingData.startDate && bookingData.startTime) {
     const departureTimestamp = `${bookingData.startDate}T${bookingData.startTime}:00Z`;
     bookingData.details.departureTime = departureTimestamp;
     console.log(`[Flight Normalization] Added departureTime: ${departureTimestamp}`);
-  } else if (bookingData.details.departure?.time && bookingData.startDate) {
-    // Fallback: use departure.time from details
-    const departureTimestamp = `${bookingData.startDate}T${bookingData.details.departure.time}:00Z`;
-    bookingData.details.departureTime = departureTimestamp;
-    console.log(`[Flight Normalization] Added departureTime from details: ${departureTimestamp}`);
   }
 
   return bookingData;
@@ -2286,13 +2304,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         bookingData = normalizeFlightBooking(bookingData);
         
         // Calculate timezone-aware flight duration and UTC timestamps
-        const departureAirport = bookingData.details?.departureAirport;
-        const arrivalAirport = bookingData.details?.arrivalAirport;
+        // Support both flat (details.departureAirport) and nested (details.departure.airport) formats
+        const departureAirport = bookingData.details?.departureAirport || bookingData.details?.departure?.airport;
+        const arrivalAirport = bookingData.details?.arrivalAirport || bookingData.details?.arrival?.airport;
         
         if (departureAirport && arrivalAirport && bookingData.startDate && bookingData.startTime) {
           try {
             const arrivalDate = bookingData.endDate || bookingData.startDate;
-            const arrivalTime = bookingData.endTime || bookingData.startTime;
+            const arrivalTime = bookingData.endTime || bookingData.startTime || bookingData.details?.arrival?.time;
             
             const tzData = await calculateFlightDuration({
               departureAirport,
@@ -2382,12 +2401,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Fetch existing booking to hydrate missing fields for partial updates
         const existingBooking = await storage.getTravelBookingById(id);
         
-        const departureAirport = bookingData.details?.departureAirport || existingBooking?.details?.departureAirport;
-        const arrivalAirport = bookingData.details?.arrivalAirport || existingBooking?.details?.arrivalAirport;
+        // Support both flat and nested formats, with fallback to existing values
+        const departureAirport = bookingData.details?.departureAirport || bookingData.details?.departure?.airport || existingBooking?.details?.departureAirport || existingBooking?.details?.departure?.airport;
+        const arrivalAirport = bookingData.details?.arrivalAirport || bookingData.details?.arrival?.airport || existingBooking?.details?.arrivalAirport || existingBooking?.details?.arrival?.airport;
         const startDate = bookingData.startDate || existingBooking?.startDate;
-        const startTime = bookingData.startTime || existingBooking?.startTime;
-        const endDate = bookingData.endDate || existingBooking?.endDate;
-        const endTime = bookingData.endTime || existingBooking?.endTime;
+        const startTime = bookingData.startTime || bookingData.details?.departure?.time || existingBooking?.startTime || existingBooking?.details?.departure?.time;
+        const endDate = bookingData.endDate || bookingData.details?.arrival?.date || existingBooking?.endDate || existingBooking?.details?.arrival?.date;
+        const endTime = bookingData.endTime || bookingData.details?.arrival?.time || existingBooking?.endTime || existingBooking?.details?.arrival?.time;
         
         // Only recalculate if we have all required fields
         if (departureAirport && arrivalAirport && startDate && startTime && endDate && endTime) {
@@ -2409,34 +2429,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
               bookingData.durationText = tzData.durationText;
               console.log(`[Timezone Update] Calculated flight duration: ${tzData.durationText} (${departureAirport}→${arrivalAirport})`);
             } else {
-              // Preserve existing timezone data if recalculation failed
-              // Delete undefined timezone keys to prevent NULL overwrites
-              delete bookingData.departureTimezone;
-              delete bookingData.arrivalTimezone;
-              delete bookingData.departureUtc;
-              delete bookingData.arrivalUtc;
-              delete bookingData.durationText;
-              console.log('[Timezone Update] Preserving existing timezone data after recalculation failure');
+              // Only log warning, don't delete existing timezone data
+              console.log('[Timezone Update] Recalculation returned null, preserving existing timezone data');
             }
           } catch (error) {
-            // Preserve existing timezone data on error
-            // Delete undefined timezone keys to prevent NULL overwrites
-            delete bookingData.departureTimezone;
-            delete bookingData.arrivalTimezone;
-            delete bookingData.departureUtc;
-            delete bookingData.arrivalUtc;
-            delete bookingData.durationText;
+            // Only log error, don't delete existing timezone data
             console.warn('[Timezone Update] Failed to calculate flight duration, preserving existing timezone data:', error);
           }
         } else {
-          // Preserve existing timezone data when input is incomplete
-          // Delete undefined timezone keys to prevent NULL overwrites
-          delete bookingData.departureTimezone;
-          delete bookingData.arrivalTimezone;
-          delete bookingData.departureUtc;
-          delete bookingData.arrivalUtc;
-          delete bookingData.durationText;
-          console.log('[Timezone Update] Skipping duration recalculation - incomplete flight data, preserving existing timezone data');
+          // Partial update - preserve existing timezone data by not including undefined fields
+          console.log('[Timezone Update] Skipping duration recalculation - incomplete flight data (partial update), preserving existing timezone data');
         }
       }
       

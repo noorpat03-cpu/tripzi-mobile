@@ -495,7 +495,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   </p>
                   {aircraft && (
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {aircraft}
+                      Aircraft: {aircraft}
                     </p>
                   )}
                 </div>
@@ -740,6 +740,16 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   <Plane className="h-4 w-4 text-gray-400" />
                   <span className="text-gray-700 dark:text-gray-200">
                     {airline} {flightNumber}
+                  </span>
+                </div>
+              )}
+
+              {/* Aircraft Type */}
+              {aircraft && (
+                <div className="flex items-center gap-2">
+                  <Plane className="h-4 w-4 text-gray-400" />
+                  <span className="text-gray-700 dark:text-gray-200">
+                    Aircraft: {aircraft}
                   </span>
                 </div>
               )}

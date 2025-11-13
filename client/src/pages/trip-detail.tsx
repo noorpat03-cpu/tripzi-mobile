@@ -738,9 +738,19 @@ export default function TripDetail() {
     setDepartureTime(flight.departureTime);
     setArrivalTime(flight.arrivalTime);
     
-    // CRITICAL FIX: Set airline and flight number from lookup result
-    setAirline(flight.airline || '');
-    setFlightNumber(flight.flightNumber || '');
+    // CRITICAL FIX: Set airline and flight number from lookup result with fallbacks
+    // Support multiple API provider formats (marketingCarrier, operatingCarrier, etc.)
+    const airlineName = flight.airline || 
+                        flight.marketingCarrier?.name || 
+                        flight.operatingCarrier?.name || 
+                        '';
+    const flightNum = flight.flightNumber || 
+                      flight.marketingCarrier?.flightNumber || 
+                      flight.operatingCarrier?.flightNumber || 
+                      '';
+    
+    setAirline(airlineName);
+    setFlightNumber(flightNum);
     
     // Close the selection dialog
     setShowFlightOptions(false);
