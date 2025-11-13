@@ -183,3 +183,21 @@ export async function calculateFlightDuration(params: {
 export function clearTimezoneCache() {
   Object.keys(timezoneCache).forEach(key => delete timezoneCache[key]);
 }
+
+export function getTimezoneAbbreviation(timezone: string, date?: Date): string {
+  try {
+    const targetDate = date || new Date();
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      timeZoneName: 'short'
+    });
+    
+    const parts = formatter.formatToParts(targetDate);
+    const timeZonePart = parts.find(part => part.type === 'timeZoneName');
+    
+    return timeZonePart?.value || '';
+  } catch (error) {
+    console.error(`[TimezoneHelpers] Error getting abbreviation for ${timezone}:`, error);
+    return '';
+  }
+}

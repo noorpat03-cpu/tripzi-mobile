@@ -738,6 +738,10 @@ export default function TripDetail() {
     setDepartureTime(flight.departureTime);
     setArrivalTime(flight.arrivalTime);
     
+    // CRITICAL FIX: Set airline and flight number from lookup result
+    setAirline(flight.airline || '');
+    setFlightNumber(flight.flightNumber || '');
+    
     // Close the selection dialog
     setShowFlightOptions(false);
     
@@ -806,6 +810,8 @@ export default function TripDetail() {
         payload.details = {
           airline: airline,
           ...(flightNumber && { flightNumber: flightNumber }),
+          // Include airline IATA code from lookup for logo display
+          ...(lookupResult?.airlineIata && { airlineIata: lookupResult.airlineIata }),
           departure: {
             airport: departureAirport,
             city: departureData.city,
@@ -850,6 +856,8 @@ export default function TripDetail() {
         payload.details = {
           airline: airline,
           ...(flightNumber && { flightNumber: flightNumber }),
+          // Include airline IATA code from lookup for logo display
+          ...(lookupResult?.airlineIata && { airlineIata: lookupResult.airlineIata }),
           departure: {
             airport: departureAirport,
             city: "Unknown",

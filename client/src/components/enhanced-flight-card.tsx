@@ -664,7 +664,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               <div className="text-sm text-gray-600 dark:text-gray-300">
                 Depart {departureAirport} {booking.startDate && format(parseISO(booking.startDate), 'MMM d')}
               </div>
-              <div className="text-2xl font-bold">{departureTime || '—'}</div>
+              <div className="flex items-baseline gap-2">
+                <div className="text-2xl font-bold">{departureTime || '—'}</div>
+                {booking.departureTimezoneAbbr && (
+                  <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                    {booking.departureTimezoneAbbr}
+                  </div>
+                )}
+              </div>
               <a 
                 href={`https://www.google.com/maps/search/${departureAirport}+airport`}
                 target="_blank"
@@ -692,7 +699,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   Arrive {arrivalAirport} {booking.endDate && format(parseISO(booking.endDate), 'MMM d')}
                   {booking.endDate !== booking.startDate && ' (+1 day)'}
                 </div>
-                <div className="text-2xl font-bold">{arrivalTime}</div>
+                <div className="flex items-baseline gap-2">
+                  <div className="text-2xl font-bold">{arrivalTime}</div>
+                  {booking.arrivalTimezoneAbbr && (
+                    <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">
+                      {booking.arrivalTimezoneAbbr}
+                    </div>
+                  )}
+                </div>
                 <a 
                   href={`https://www.google.com/maps/search/${arrivalAirport}+airport`}
                   target="_blank"

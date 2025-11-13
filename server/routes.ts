@@ -2347,6 +2347,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!booking) {
         return res.status(404).json({ message: "Travel booking not found" });
       }
+      
+      // Add timezone abbreviations for flight bookings
+      if (booking.type === 'flight' && booking.departureTimezone && booking.arrivalTimezone) {
+        try {
+          const { getTimezoneAbbreviation } = await import('./utils/timezone-helpers');
+          
+          // Get timezone abbreviations for the flight dates
+          const depDate = booking.departureUtc ? new Date(booking.departureUtc) : new Date();
+          const arrDate = booking.arrivalUtc ? new Date(booking.arrivalUtc) : new Date();
+          
+          booking.departureTimezoneAbbr = getTimezoneAbbreviation(booking.departureTimezone, depDate);
+          booking.arrivalTimezoneAbbr = getTimezoneAbbreviation(booking.arrivalTimezone, arrDate);
+        } catch (error) {
+          console.error('[Booking API] Error getting timezone abbreviations:', error);
+          // Continue without abbreviations
+        }
+      }
+      
       res.json(booking);
     } catch (error) {
       console.error("Error fetching travel booking:", error);
