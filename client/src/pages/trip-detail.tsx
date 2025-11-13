@@ -631,6 +631,7 @@ export default function TripDetail() {
             airline: flight.airline,
             flightNumber: flight.flightNumber,
             airlineIata: flight.airlineIata,
+            airlineLogoUrl: flight.airlineLogoUrl,
             departureAirport: flight.departureAirport.iata,
             arrivalAirport: flight.arrivalAirport.iata,
             departureCity: flight.departureAirport.name,
@@ -1570,9 +1571,16 @@ export default function TripDetail() {
                                   }}
                                 />
                               )}
-                              <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                {lookupResult.airline}
-                              </span>
+                              <div>
+                                <div className="text-sm font-medium text-gray-900 dark:text-white">
+                                  {lookupResult.airline}
+                                </div>
+                                {lookupResult.flightNumber && (
+                                  <div className="text-xs text-gray-600 dark:text-gray-400">
+                                    Flight {lookupResult.flightNumber}
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           )}
                           
