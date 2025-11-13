@@ -2386,6 +2386,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (booking.type === 'flight') {
         booking = normalizeFlightBooking(booking);
         
+        // Calculate timezone data if missing (for legacy bookings)
+        if (!booking.departureTimezone || !booking.arrivalTimezone) {
+          const departureAirport = booking.details?.departureAirport || booking.details?.departure?.airport;
+          const arrivalAirport = booking.details?.arrivalAirport || booking.details?.arrival?.airport;
+          
+          if (departureAirport && arrivalAirport && booking.startDate && booking.startTime) {
+            try {
+              const arrivalDate = booking.endDate || booking.startDate;
+              const arrivalTime = booking.endTime || booking.startTime || booking.details?.arrival?.time;
+              
+              const tzData = await calculateFlightDuration({
+                departureAirport,
+                arrivalAirport,
+                departureDate: booking.startDate,
+                departureTime: booking.startTime,
+                arrivalDate,
+                arrivalTime
+              });
+              
+              if (tzData) {
+                booking.departureTimezone = tzData.departureTimezone;
+                booking.arrivalTimezone = tzData.arrivalTimezone;
+                booking.departureUtc = tzData.departureUtc;
+                booking.arrivalUtc = tzData.arrivalUtc;
+                booking.durationText = tzData.durationText;
+                console.log(`[Booking API] Calculated missing timezone data for booking ${id}`);
+              }
+            } catch (error) {
+              console.warn('[Booking API] Failed to calculate timezone data:', error);
+            }
+          }
+        }
+        
         // Add timezone abbreviations for flight bookings
         if (booking.departureTimezone && booking.arrivalTimezone) {
           try {
@@ -2397,6 +2430,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             booking.departureTimezoneAbbr = getTimezoneAbbreviation(booking.departureTimezone, depDate);
             booking.arrivalTimezoneAbbr = getTimezoneAbbreviation(booking.arrivalTimezone, arrDate);
+            
+            console.log(`[Booking API] Added timezone abbrs: ${booking.departureTimezoneAbbr} / ${booking.arrivalTimezoneAbbr}`);
           } catch (error) {
             console.error('[Booking API] Error getting timezone abbreviations:', error);
             // Continue without abbreviations
