@@ -56,6 +56,21 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
               </div>
             )}
 
+            {/* Login/Signup Button - Shows when logged out */}
+            {!isAuthenticated && (
+              <Link href="/auth">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-xs font-medium px-3"
+                  data-testid="button-login-signup"
+                >
+                  <User className="w-4 h-4 mr-1.5" />
+                  Log in or sign up
+                </Button>
+              </Link>
+            )}
+
             {/* AI Assistant Button - Icon only on mobile */}
             {onAIAssistantClick && (
               <Button
