@@ -331,6 +331,42 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
                 </div>
               )}
 
+              {/* Phone */}
+              {details.phone && (
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-600 dark:text-gray-300">
+                    Phone: <a href={`tel:${details.phone}`} className="text-sky-600 dark:text-sky-400 hover:underline">{details.phone}</a>
+                  </span>
+                </div>
+              )}
+
+              {/* Website */}
+              {details.website && (
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-600 dark:text-gray-300">
+                    Website: <a href={details.website} target="_blank" rel="noopener noreferrer" className="text-sky-600 dark:text-sky-400 hover:underline">{details.website}</a>
+                  </span>
+                </div>
+              )}
+
+              {/* Email */}
+              {details.email && (
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-600 dark:text-gray-300">
+                    Email: <a href={`mailto:${details.email}`} className="text-sky-600 dark:text-sky-400 hover:underline">{details.email}</a>
+                  </span>
+                </div>
+              )}
+
+              {/* Total Cost */}
+              {details.totalCost && (
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-600 dark:text-gray-300 font-semibold">
+                    Total Cost: {details.totalCost}
+                  </span>
+                </div>
+              )}
+
               {/* Amenities */}
               {details.amenities && (
                 <div className="text-gray-600 dark:text-gray-300">
