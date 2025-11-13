@@ -392,6 +392,13 @@ export const travelBookings = pgTable("travel_bookings", {
   details: jsonb("details").$type<Record<string, any>>().notNull().default({}),
   status: text("status").notNull().default("confirmed").$type<'confirmed' | 'pending' | 'cancelled'>(),
   
+  // Timezone-aware flight metadata (computed on server, primarily for flights)
+  departureTimezone: text("departure_timezone"), // e.g., "America/Los_Angeles" (PST/PDT)
+  arrivalTimezone: text("arrival_timezone"), // e.g., "America/Phoenix" (MST, no DST)
+  departureUtc: timestamp("departure_utc", { withTimezone: true }), // Canonical UTC departure instant
+  arrivalUtc: timestamp("arrival_utc", { withTimezone: true }), // Canonical UTC arrival instant
+  durationText: text("duration_text"), // Precomputed "2h 5m" format for flights
+  
   // Collaborative editing fields
   syncScope: text("sync_scope").notNull().$type<'local' | 'global'>().default('local'), // Local = personal copy, Global = shared across group
   globalOwnerId: text("global_owner_id"), // User who initiated global edit mode for this booking

@@ -445,8 +445,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   // Get the intelligent status
   const displayStatus = getIntelligentStatus();
 
-  // Prefer AI-extracted duration, fall back to calculated duration
-  const duration = extractedDuration || calculateDuration();
+  // Prefer backend timezone-aware duration, then AI-extracted, then calculated
+  const duration = booking.durationText || extractedDuration || calculateDuration();
 
   const statusColors = {
     'Scheduled': "bg-green-500 text-white",

@@ -58,6 +58,7 @@ import { emailTemplateService } from "./email-template-service";
 import sgMail from "@sendgrid/mail";
 import { autoAssignBookingToTrip } from "./auto-assignment";
 import { proximityDetectionService } from "./services/proximity-detection-service";
+import { calculateFlightDuration } from "./utils/timezone-helpers";
 
 import express from "express";
 import path from "path";
@@ -2283,6 +2284,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // CRITICAL: Normalize flight data for Rachel AI monitoring
       if (bookingData.type === 'flight') {
         bookingData = normalizeFlightBooking(bookingData);
+        
+        // Calculate timezone-aware flight duration and UTC timestamps
+        const departureAirport = bookingData.details?.departureAirport;
+        const arrivalAirport = bookingData.details?.arrivalAirport;
+        
+        if (departureAirport && arrivalAirport && bookingData.startDate && bookingData.startTime) {
+          try {
+            const arrivalDate = bookingData.endDate || bookingData.startDate;
+            const arrivalTime = bookingData.endTime || bookingData.startTime;
+            
+            const tzData = await calculateFlightDuration({
+              departureAirport,
+              arrivalAirport,
+              departureDate: bookingData.startDate,
+              departureTime: bookingData.startTime,
+              arrivalDate,
+              arrivalTime
+            });
+            
+            if (tzData) {
+              bookingData.departureTimezone = tzData.departureTimezone;
+              bookingData.arrivalTimezone = tzData.arrivalTimezone;
+              bookingData.departureUtc = tzData.departureUtc;
+              bookingData.arrivalUtc = tzData.arrivalUtc;
+              bookingData.durationText = tzData.durationText;
+              console.log(`[Timezone] Calculated flight duration: ${tzData.durationText} (${departureAirport}→${arrivalAirport})`);
+            }
+          } catch (error) {
+            console.warn('[Timezone] Failed to calculate flight duration, continuing without timezone data:', error);
+          }
+        }
       }
       
       // Auto-detect trip for flights and trains using reusable function
@@ -2325,7 +2357,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/travel-bookings/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const booking = await storage.updateTravelBooking(id, req.body);
+      let bookingData = req.body;
+      
+      // Calculate timezone-aware flight duration for flight updates
+      if (bookingData.type === 'flight') {
+        // Fetch existing booking to hydrate missing fields for partial updates
+        const existingBooking = await storage.getTravelBookingById(id);
+        
+        const departureAirport = bookingData.details?.departureAirport || existingBooking?.details?.departureAirport;
+        const arrivalAirport = bookingData.details?.arrivalAirport || existingBooking?.details?.arrivalAirport;
+        const startDate = bookingData.startDate || existingBooking?.startDate;
+        const startTime = bookingData.startTime || existingBooking?.startTime;
+        const endDate = bookingData.endDate || existingBooking?.endDate;
+        const endTime = bookingData.endTime || existingBooking?.endTime;
+        
+        // Only recalculate if we have all required fields
+        if (departureAirport && arrivalAirport && startDate && startTime && endDate && endTime) {
+          try {
+            const tzData = await calculateFlightDuration({
+              departureAirport,
+              arrivalAirport,
+              departureDate: startDate,
+              departureTime: startTime,
+              arrivalDate: endDate,
+              arrivalTime: endTime
+            });
+            
+            if (tzData) {
+              bookingData.departureTimezone = tzData.departureTimezone;
+              bookingData.arrivalTimezone = tzData.arrivalTimezone;
+              bookingData.departureUtc = tzData.departureUtc;
+              bookingData.arrivalUtc = tzData.arrivalUtc;
+              bookingData.durationText = tzData.durationText;
+              console.log(`[Timezone Update] Calculated flight duration: ${tzData.durationText} (${departureAirport}→${arrivalAirport})`);
+            } else {
+              // Preserve existing timezone data if recalculation failed
+              // Delete undefined timezone keys to prevent NULL overwrites
+              delete bookingData.departureTimezone;
+              delete bookingData.arrivalTimezone;
+              delete bookingData.departureUtc;
+              delete bookingData.arrivalUtc;
+              delete bookingData.durationText;
+              console.log('[Timezone Update] Preserving existing timezone data after recalculation failure');
+            }
+          } catch (error) {
+            // Preserve existing timezone data on error
+            // Delete undefined timezone keys to prevent NULL overwrites
+            delete bookingData.departureTimezone;
+            delete bookingData.arrivalTimezone;
+            delete bookingData.departureUtc;
+            delete bookingData.arrivalUtc;
+            delete bookingData.durationText;
+            console.warn('[Timezone Update] Failed to calculate flight duration, preserving existing timezone data:', error);
+          }
+        } else {
+          // Preserve existing timezone data when input is incomplete
+          // Delete undefined timezone keys to prevent NULL overwrites
+          delete bookingData.departureTimezone;
+          delete bookingData.arrivalTimezone;
+          delete bookingData.departureUtc;
+          delete bookingData.arrivalUtc;
+          delete bookingData.durationText;
+          console.log('[Timezone Update] Skipping duration recalculation - incomplete flight data, preserving existing timezone data');
+        }
+      }
+      
+      const booking = await storage.updateTravelBooking(id, bookingData);
       if (!booking) {
         return res.status(404).json({ message: "Travel booking not found" });
       }
