@@ -3453,6 +3453,74 @@ The Tripzi Team
     }
   });
 
+  // Address autocomplete: Mapbox geocoding for hotel/restaurant/activity addresses
+  app.get("/api/search/addresses", async (req, res) => {
+    try {
+      const q = req.query.q as string;
+      if (!q || q.length < 3) return res.json([]);
+      
+      const mapboxToken = process.env.VITE_MAPBOX_ACCESS_TOKEN;
+      if (!mapboxToken) {
+        console.error('[AddressSearch] Mapbox token not configured');
+        return res.status(500).json({ message: "Mapbox token not configured" });
+      }
+      
+      // Use Mapbox Geocoding API with address types
+      const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?access_token=${mapboxToken}&types=address,poi&language=en&limit=5`;
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Mapbox API returned ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      if (!data.features || data.features.length === 0) {
+        return res.json([]);
+      }
+      
+      const results = data.features.map((feature: any) => {
+        // Extract city from context
+        let city = "";
+        let state = "";
+        let country = "";
+        
+        if (feature.context) {
+          const placeContext = feature.context.find((ctx: any) => ctx.id.startsWith('place'));
+          if (placeContext) {
+            city = placeContext.text;
+          }
+          
+          const regionContext = feature.context.find((ctx: any) => ctx.id.startsWith('region'));
+          if (regionContext) {
+            state = regionContext.text;
+          }
+          
+          const countryContext = feature.context.find((ctx: any) => ctx.id.startsWith('country'));
+          if (countryContext) {
+            country = countryContext.text;
+          }
+        }
+        
+        return {
+          address: feature.place_name,
+          formattedAddress: feature.place_name,
+          city: city,
+          state: state,
+          country: country,
+          latitude: feature.center[1],
+          longitude: feature.center[0],
+          placeId: feature.id
+        };
+      });
+      
+      res.json(results);
+    } catch (error) {
+      console.error('[AddressSearch] Error:', error);
+      res.status(500).json({ message: "Address search failed" });
+    }
+  });
+
   // Translation endpoint
   app.get("/api/translate", async (req, res) => {
     try {
