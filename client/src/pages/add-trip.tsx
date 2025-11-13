@@ -120,13 +120,36 @@ export default function AddTrip() {
     },
     onSuccess: (data) => {
       console.log('[CreateTrip] onSuccess called with data:', data);
-      toast({
-        title: "✨ Trip created!",
-        description: "Your trip has been created successfully.",
-      });
       queryClient.invalidateQueries({ queryKey: ["/api/trips"] });
-      console.log('[CreateTrip] Navigating to:', `/trips/${data.id}`);
-      navigate(`/trips/${data.id}`);
+      
+      // If AI-generated, navigate to Rachel with trip context
+      if (data.aiGenerated) {
+        // Store trip info for Rachel to use
+        const tripContext = {
+          tripId: data.id,
+          city: data.cityName,
+          country: selectedCity?.country,
+          startDate: data.startDate,
+          endDate: data.endDate,
+        };
+        sessionStorage.setItem('rachelTripContext', JSON.stringify(tripContext));
+        
+        toast({
+          title: "🌟 Taking you to Rachel AI",
+          description: `Let Rachel help you plan your ${data.cityName} trip!`,
+        });
+        
+        console.log('[CreateTrip] Navigating to Rachel with trip:', data.id);
+        navigate('/ai-travel-agent');
+      } else {
+        // Manual trip - navigate to trip detail page
+        toast({
+          title: "✨ Trip created!",
+          description: "Your trip has been created successfully.",
+        });
+        console.log('[CreateTrip] Navigating to:', `/trips/${data.id}`);
+        navigate(`/trips/${data.id}`);
+      }
     },
     onError: (error: Error) => {
       console.error('[CreateTrip] onError called:', error);
@@ -276,34 +299,13 @@ export default function AddTrip() {
   const handleCreateTrip = () => {
     if (!selectedCity || !selectedImage) return;
 
-    // If user selected "AI Generated", route to Rachel AI with trip context
-    if (aiGenerated) {
-      const formatLocalDate = (date: Date) => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      };
-
-      const tripContext = {
-        city: selectedCity.name,
-        country: selectedCity.country,
-        startDate: startDate ? formatLocalDate(startDate) : null,
-        endDate: endDate ? formatLocalDate(endDate) : null,
-      };
-
-      // Store trip context in sessionStorage for Rachel to use
-      sessionStorage.setItem('rachelTripContext', JSON.stringify(tripContext));
-      
-      toast({
-        title: "🌟 Taking you to Rachel AI",
-        description: `Let Rachel help you plan your ${selectedCity.name} trip!`,
-      });
-      
-      // Navigate to Rachel AI Travel Agent
-      navigate('/ai-travel-agent');
-      return;
-    }
+    // Capture city and AI flag in stable variables before mutation
+    // (prevents null reference if component unmounts during mutation)
+    const cityData = {
+      name: selectedCity.name,
+      country: selectedCity.country,
+    };
+    const isAiGenerated = aiGenerated;
 
     // Format dates without timezone conversion (use local date as-is)
     const formatLocalDate = (date: Date) => {
@@ -325,11 +327,46 @@ export default function AddTrip() {
       imageAuthor: customImageFile 
         ? (customImageAttribution.trim() || null)  // Use custom attribution or null if empty
         : selectedImage.name,  // Use Unsplash author name for API images
-      aiGenerated: false,
+      aiGenerated: isAiGenerated,  // Set based on user's choice
       destinations: [],
     };
 
-    createTripMutation.mutate(tripData);
+    // Pass city data as context for onSuccess handler
+    createTripMutation.mutate(tripData, {
+      onSuccess: (data) => {
+        console.log('[CreateTrip] onSuccess called with data:', data);
+        queryClient.invalidateQueries({ queryKey: ["/api/trips"] });
+        
+        // If AI-generated, navigate to Rachel with trip context
+        if (data.aiGenerated) {
+          // Store trip info for Rachel to use (use stable cityData)
+          const tripContext = {
+            tripId: data.id,
+            city: cityData.name,
+            country: cityData.country,
+            startDate: data.startDate,
+            endDate: data.endDate,
+          };
+          sessionStorage.setItem('rachelTripContext', JSON.stringify(tripContext));
+          
+          toast({
+            title: "🌟 Taking you to Rachel AI",
+            description: `Let Rachel help you plan your ${cityData.name} trip!`,
+          });
+          
+          console.log('[CreateTrip] Navigating to Rachel with trip:', data.id);
+          navigate('/ai-travel-agent');
+        } else {
+          // Manual trip - navigate to trip detail page
+          toast({
+            title: "✨ Trip created!",
+            description: "Your trip has been created successfully.",
+          });
+          console.log('[CreateTrip] Navigating to:', `/trips/${data.id}`);
+          navigate(`/trips/${data.id}`);
+        }
+      }
+    });
   };
 
   const handleBack = () => {
