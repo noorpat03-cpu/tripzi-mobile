@@ -42,7 +42,7 @@ function getCurrencySymbol(booking: any): string {
     return booking.details.currencySymbol;
   }
   if (booking?.details?.currency) {
-    // Map common currency codes to symbols
+    // Map common currency codes to symbols (normalize to uppercase)
     const currencyMap: Record<string, string> = {
       'USD': '$',
       'EUR': '€',
@@ -57,7 +57,8 @@ function getCurrencySymbol(booking: any): string {
       'BRL': 'R$',
       'ZAR': 'R',
     };
-    return currencyMap[booking.details.currency] || '$';
+    const currencyCode = booking.details.currency.toUpperCase();
+    return currencyMap[currencyCode] || '$';
   }
   // Default to $
   return '$';
