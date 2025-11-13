@@ -2377,25 +2377,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/travel-bookings/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const booking = await storage.getTravelBookingById(id);
+      let booking = await storage.getTravelBookingById(id);
       if (!booking) {
         return res.status(404).json({ message: "Travel booking not found" });
       }
       
-      // Add timezone abbreviations for flight bookings
-      if (booking.type === 'flight' && booking.departureTimezone && booking.arrivalTimezone) {
-        try {
-          const { getTimezoneAbbreviation } = await import('./utils/timezone-helpers');
-          
-          // Get timezone abbreviations for the flight dates
-          const depDate = booking.departureUtc ? new Date(booking.departureUtc) : new Date();
-          const arrDate = booking.arrivalUtc ? new Date(booking.arrivalUtc) : new Date();
-          
-          booking.departureTimezoneAbbr = getTimezoneAbbreviation(booking.departureTimezone, depDate);
-          booking.arrivalTimezoneAbbr = getTimezoneAbbreviation(booking.arrivalTimezone, arrDate);
-        } catch (error) {
-          console.error('[Booking API] Error getting timezone abbreviations:', error);
-          // Continue without abbreviations
+      // Normalize flight bookings to ensure aircraft translation and other enhancements
+      if (booking.type === 'flight') {
+        booking = normalizeFlightBooking(booking);
+        
+        // Add timezone abbreviations for flight bookings
+        if (booking.departureTimezone && booking.arrivalTimezone) {
+          try {
+            const { getTimezoneAbbreviation } = await import('./utils/timezone-helpers');
+            
+            // Get timezone abbreviations for the flight dates
+            const depDate = booking.departureUtc ? new Date(booking.departureUtc) : new Date();
+            const arrDate = booking.arrivalUtc ? new Date(booking.arrivalUtc) : new Date();
+            
+            booking.departureTimezoneAbbr = getTimezoneAbbreviation(booking.departureTimezone, depDate);
+            booking.arrivalTimezoneAbbr = getTimezoneAbbreviation(booking.arrivalTimezone, arrDate);
+          } catch (error) {
+            console.error('[Booking API] Error getting timezone abbreviations:', error);
+            // Continue without abbreviations
+          }
         }
       }
       

@@ -293,7 +293,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   };
 
   const details = booking.details || {};
-  const isGeneratedConfirmation = booking.confirmationNumber?.startsWith('CONF');
+  const isGeneratedConfirmation = booking.confirmationNumber?.startsWith('CONF') || booking.confirmationNumber?.startsWith('ACT-');
+  const displayConfirmation = isGeneratedConfirmation ? 'TBD' : booking.confirmationNumber;
   
   // Parse flight details - support both nested (AI parser) and flat (manual entry) structures
   // Nested structure: details.departure.airport, details.arrival.airport
@@ -554,10 +555,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   <span className="text-xs text-gray-500">Confirmation:</span>
                   <code className={`text-xs font-mono px-2 py-0.5 rounded ${
                     isGeneratedConfirmation
-                      ? 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200'
+                      ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 italic'
                       : 'bg-sky-100 dark:bg-sky-900/20 text-sky-800 dark:text-sky-200'
                   }`}>
-                    {booking.confirmationNumber}
+                    {displayConfirmation || 'Please add'}
                   </code>
                   <Button
                     variant="ghost"
