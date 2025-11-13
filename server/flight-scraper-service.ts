@@ -311,13 +311,25 @@ export class FlightScraperService {
       
       // Calculate timezone-aware flight duration
       let duration: string | undefined;
-      if (departureTime && arrivalTime && date) {
+      if (departureTime && arrivalTime) {
         try {
           const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
           
-          // Get timezone offsets for both airports
-          const depOffset = await getAirportTimezoneOffset(departureIata);
-          const arrOffset = await getAirportTimezoneOffset(arrivalIata);
+          // Parse flight date for DST-aware offset calculation (only if date is provided)
+          let flightDate: Date | undefined;
+          if (date) {
+            const dateParts = date.split('-');
+            if (dateParts.length === 3) {
+              const [year, month, day] = dateParts.map(Number);
+              flightDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0)); // Noon UTC on flight date
+            } else {
+              console.warn(`[Flight Scraper] Invalid date format: ${date}, skipping DST adjustment`);
+            }
+          }
+          
+          // Get timezone offsets for both airports on the specific flight date (or current date if not provided)
+          const depOffset = await getAirportTimezoneOffset(departureIata, flightDate);
+          const arrOffset = await getAirportTimezoneOffset(arrivalIata, flightDate);
           
           if (depOffset && arrOffset) {
             // Parse time strings (format: "17:57 EST" or "5:38 PM")

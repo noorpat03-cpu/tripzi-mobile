@@ -608,16 +608,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const code = req.params.code.toUpperCase();
       
+      // Always return 200 OK with {found: false} for invalid codes
+      // This prevents frontend try/catch loops and ensures graceful degradation
       if (!code || code.length !== 3) {
-        return res.status(400).json({ error: "Invalid airport code" });
+        console.warn(`[AirportLookup] ⚠️ Invalid airport code: ${code}`);
+        return res.json({ 
+          city: code || 'UNKNOWN',
+          iata: code || 'UNKNOWN', 
+          name: `Airport ${code || 'UNKNOWN'}`, // Add name field for consistency
+          source: 'error',
+          found: false
+        });
       }
       
       const { airportDataService } = await import('./airport-data-service');
       const airport = await airportDataService.getAirportByCode(code);
       
       if (!airport) {
-        // Fallback: return the code as the city name if not found
-        return res.json({ city: code, iata: code, name: code });
+        // Airport not found - return fallback payload for backward compatibility
+        // Add metadata so smart consumers know to warn users
+        console.warn(`[AirportLookup] ⚠️ Airport ${code} not found in database, returning fallback`);
+        return res.json({ 
+          city: code, 
+          iata: code, 
+          name: code,
+          source: 'fallback',
+          found: false
+        });
       }
       
       res.json({
@@ -625,12 +642,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         icao: airport.icao,
         name: airport.name,
         city: airport.city,
-        country: airport.country
+        country: airport.country,
+        source: 'database',
+        found: true
       });
     } catch (error) {
       console.error('[AirportLookup] Error:', error);
-      // Fallback: return the code as the city name on error
-      res.json({ city: req.params.code.toUpperCase(), iata: req.params.code.toUpperCase() });
+      // Return fallback payload for backward compatibility
+      res.json({ 
+        city: req.params.code.toUpperCase(), 
+        iata: req.params.code.toUpperCase(),
+        source: 'error',
+        found: false
+      });
     }
   });
 

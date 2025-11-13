@@ -31,11 +31,8 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
 
     const details = booking.details as any;
     
-    // Handle nested time structure (departure.time, arrival.time)
-    if (!details?.flightNumber) {
-      console.error(`❌ Flight booking ${bookingId} missing flight number`);
-      return null;
-    }
+    // Flight number is optional - we can track by route if missing
+    // No need to check for flight number here anymore
 
     // Get trip to construct full timestamps
     const trip = booking.tripId ? await db.query.trips.findFirst({
@@ -97,6 +94,11 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       return null;
     }
 
+    // Flight number is optional - if missing, still track by route
+    const flightNumber = details.flightNumber 
+      ? details.flightNumber.replace(/\s+/g, '') 
+      : `${departureAirport}-${arrivalAirport}`;
+    
     const service = new FlightTrackingService();
     const shouldTrack = await service.shouldTrackFlight(scheduledDepartureUtc);
     const nextCheckAt = service.calculateNextCheckTime(scheduledDepartureUtc);
@@ -106,7 +108,7 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       userId: booking.userId,
       tripId: booking.tripId,
       airline: details.airline || 'Unknown',
-      flightNumber: details.flightNumber.replace(/\s+/g, ''), // Remove spaces: "TK 290" -> "TK290"
+      flightNumber: flightNumber,
       departureAirport,
       arrivalAirport,
       scheduledDepartureUtc,
@@ -121,7 +123,7 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       lastApiPayload: {}
     }).returning();
 
-    console.log(`✅ Initialized tracking: ${details.flightNumber} (${departureAirport}→${arrivalAirport}) on ${scheduledDepartureUtc.toISOString()}`);
+    console.log(`✅ Initialized tracking: ${flightNumber} (${departureAirport}→${arrivalAirport}) on ${scheduledDepartureUtc.toISOString()}`);
     
     return trackingRecord;
   } catch (error: any) {

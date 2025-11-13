@@ -21,9 +21,12 @@ export interface TimezoneOffset {
 
 /**
  * Get UTC offset for an airport code (commercial-grade, works for ANY airport)
+ * @param iataCode - Airport IATA code (e.g., "SFO", "PHX")
+ * @param flightDate - Optional flight date for DST-aware offset calculation
  */
 export async function getAirportTimezoneOffset(
-  iataCode: string
+  iataCode: string,
+  flightDate?: Date
 ): Promise<TimezoneOffset | null> {
   if (!iataCode || iataCode.length !== 3) {
     console.warn(`[AirportTimezone] Invalid IATA code: ${iataCode}`);
@@ -40,11 +43,11 @@ export async function getAirportTimezoneOffset(
     // Find by IATA code
     for (const airport of Object.values(airports)) {
       if (airport.iata === code && airport.tz) {
-        // Parse timezone identifier to get UTC offset
+        // Parse timezone identifier to get UTC offset for the flight date
         // The tz field contains IANA timezone like "America/New_York"
-        const offset = await getUtcOffsetFromTimezone(airport.tz);
+        const offset = await getUtcOffsetFromTimezone(airport.tz, flightDate);
         
-        console.log(`[AirportTimezone] ✅ Database lookup for ${code}: ${airport.tz} (UTC${offset >= 0 ? '+' : ''}${offset})`);
+        console.log(`[AirportTimezone] ✅ Database lookup for ${code}: ${airport.tz} (UTC${offset >= 0 ? '+' : ''}${offset})${flightDate ? ` on ${flightDate.toISOString().split('T')[0]}` : ''}`);
         
         return {
           utcOffset: offset,
@@ -76,20 +79,64 @@ export async function getAirportTimezoneOffset(
 }
 
 /**
- * Get current UTC offset from IANA timezone identifier
- * Handles DST automatically
+ * Get UTC offset from IANA timezone identifier for a specific date
+ * Handles DST automatically using proper Intl.DateTimeFormat API
  */
-function getUtcOffsetFromTimezone(timezone: string): number {
+function getUtcOffsetFromTimezone(timezone: string, date?: Date): number {
   try {
-    // Get current UTC offset for the timezone (handles DST!)
-    const now = new Date();
-    const utcDate = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
-    const tzDate = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
+    const targetDate = date || new Date();
     
-    const offsetMs = tzDate.getTime() - utcDate.getTime();
+    // Use Intl.DateTimeFormat to get timezone offset correctly
+    // This properly handles DST for the target date
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      timeZoneName: 'short'
+    });
+    
+    // Get the offset by comparing UTC time to local time
+    // Method: Format both times and parse to get hour difference
+    const utcDate = new Date(targetDate.toISOString());
+    
+    // Get local time components in the target timezone
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).formatToParts(utcDate);
+    
+    const partsObj: Record<string, string> = {};
+    parts.forEach(part => {
+      if (part.type !== 'literal') {
+        partsObj[part.type] = part.value;
+      }
+    });
+    
+    // Create date object interpreting the local time AS IF it were UTC
+    // This allows us to compare the "fake UTC" representation with real UTC
+    const localDate = new Date(Date.UTC(
+      parseInt(partsObj.year),
+      parseInt(partsObj.month) - 1,
+      parseInt(partsObj.day),
+      parseInt(partsObj.hour),
+      parseInt(partsObj.minute),
+      parseInt(partsObj.second)
+    ));
+    
+    // Calculate offset in hours
+    // Example: PST is 8 hours behind UTC (offset = -8)
+    //   UTC:  2025-12-07T12:00:00Z
+    //   PST:  2025-12-07T04:00:00 (formatted in PST)
+    //   localDate (PST as UTC): 2025-12-07T04:00:00Z
+    //   Difference: 04:00 - 12:00 = -8 hours ✓
+    const offsetMs = localDate.getTime() - utcDate.getTime();
     const offsetHours = offsetMs / (1000 * 60 * 60);
     
-    return offsetHours;
+    return offsetHours; // Already correctly signed (PST = -8, EST = -5, etc.)
   } catch (error) {
     console.error(`[AirportTimezone] Failed to get offset for ${timezone}:`, error);
     

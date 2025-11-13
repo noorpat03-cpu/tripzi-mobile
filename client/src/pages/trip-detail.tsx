@@ -104,6 +104,22 @@ interface POIImage {
   name: string;
 }
 
+// Hardcoded airport-to-city mapping for common airports (fallback when database lookup fails)
+// Defined at file level to avoid re-instantiation on every render
+const COMMON_AIRPORTS: Record<string, string> = {
+  'ATL': 'Atlanta', 'DFW': 'Dallas', 'DEN': 'Denver', 'ORD': 'Chicago', 'LAX': 'Los Angeles',
+  'CLT': 'Charlotte', 'MCO': 'Orlando', 'LAS': 'Las Vegas', 'PHX': 'Phoenix', 'MIA': 'Miami',
+  'SEA': 'Seattle', 'EWR': 'Newark', 'SFO': 'San Francisco', 'IAH': 'Houston', 'BOS': 'Boston',
+  'MSP': 'Minneapolis', 'FLL': 'Fort Lauderdale', 'DTW': 'Detroit', 'PHL': 'Philadelphia',
+  'LGA': 'New York', 'BWI': 'Baltimore', 'SLC': 'Salt Lake City', 'DCA': 'Washington',
+  'SAN': 'San Diego', 'TPA': 'Tampa', 'PDX': 'Portland', 'STL': 'St. Louis',
+  'HNL': 'Honolulu', 'AUS': 'Austin', 'MDW': 'Chicago', 'BNA': 'Nashville',
+  'OAK': 'Oakland', 'DAL': 'Dallas', 'RDU': 'Raleigh', 'MSY': 'New Orleans',
+  'SJC': 'San Jose', 'SMF': 'Sacramento', 'SAT': 'San Antonio', 'RSW': 'Fort Myers',
+  'IND': 'Indianapolis', 'CLE': 'Cleveland', 'PIT': 'Pittsburgh', 'CVG': 'Cincinnati',
+  'CMH': 'Columbus', 'JAX': 'Jacksonville', 'SNA': 'Santa Ana', 'MCI': 'Kansas City'
+};
+
 export default function TripDetail() {
   const [, params] = useRoute("/trips/:id");
   const [, navigate] = useLocation();
@@ -532,10 +548,137 @@ export default function TripDetail() {
   };
 
   const handleFlightLookup = async () => {
+    // If we have departure and arrival airports, use route-based search (more reliable)
+    // This is the same API used by the working "Search Real-Time Flights" popup
+    if (departureAirport && arrivalAirport) {
+      setIsLookingUpFlight(true);
+      
+      try {
+        // Lookup city names from airport codes first
+        // The /api/flights/search endpoint expects city names, not codes
+        // Wrap each lookup in try/catch to handle HTTP errors gracefully
+        let depAirportData: any = null;
+        let arrAirportData: any = null;
+        
+        try {
+          depAirportData = await apiRequest('GET', `/api/airport/${departureAirport}`);
+        } catch (error) {
+          console.warn(`Airport lookup failed for ${departureAirport}:`, error);
+          // Set to null so hardcoded mapping can be tried
+          depAirportData = { found: false, city: null };
+        }
+        
+        try {
+          arrAirportData = await apiRequest('GET', `/api/airport/${arrivalAirport}`);
+        } catch (error) {
+          console.warn(`Airport lookup failed for ${arrivalAirport}:`, error);
+          // Set to null so hardcoded mapping can be tried
+          arrAirportData = { found: false, city: null };
+        }
+        
+        // Use database city if found, otherwise fall back to hardcoded mapping
+        // If neither works, stop the search to prevent sending invalid data
+        let departureCity: string | null = depAirportData?.found ? depAirportData.city : null;
+        let arrivalCity: string | null = arrAirportData?.found ? arrAirportData.city : null;
+        
+        // Try hardcoded mapping if database lookup failed
+        if (!depAirportData?.found && COMMON_AIRPORTS[departureAirport]) {
+          departureCity = COMMON_AIRPORTS[departureAirport];
+          toast({
+            title: "Using fallback data",
+            description: `Airport ${departureAirport} not in database, using ${departureCity}.`,
+            variant: "default"
+          });
+        }
+        
+        if (!arrAirportData?.found && COMMON_AIRPORTS[arrivalAirport]) {
+          arrivalCity = COMMON_AIRPORTS[arrivalAirport];
+          toast({
+            title: "Using fallback data",
+            description: `Airport ${arrivalAirport} not in database, using ${arrivalCity}.`,
+            variant: "default"
+          });
+        }
+        
+        // Guard: Don't proceed if we don't have valid city names
+        // This prevents sending airport codes to the search API
+        if (!departureCity || !arrivalCity) {
+          const missingAirports = [];
+          if (!departureCity) missingAirports.push(departureAirport);
+          if (!arrivalCity) missingAirports.push(arrivalAirport);
+          
+          toast({
+            title: "Airport lookup failed",
+            description: `Could not find city for ${missingAirports.join(', ')}. Please enter flight details manually.`,
+            variant: "default"
+          });
+          return; // Stop here - don't make the search request
+        }
+        
+        const searchParams = {
+          departureCity: departureCity,
+          arrivalCity: arrivalCity,
+          date: activityDate || new Date().toISOString().split('T')[0],
+          airline: airline || undefined
+        };
+        
+        const response = await apiRequest('POST', '/api/flights/search', searchParams);
+        
+        if (response.flights && response.flights.length > 0) {
+          // Convert flight search results to lookup format
+          // Preserve timezone information from the API response
+          const formattedFlights = response.flights.map((flight: any) => ({
+            airline: flight.airline,
+            flightNumber: flight.flightNumber,
+            airlineIata: flight.airlineIata,
+            departureAirport: flight.departureAirport.iata,
+            arrivalAirport: flight.arrivalAirport.iata,
+            departureCity: flight.departureAirport.name,
+            arrivalCity: flight.arrivalAirport.name,
+            // Preserve original time format with timezone info
+            departureTime: flight.departureTimeDisplay || flight.departureTime,
+            arrivalTime: flight.arrivalTimeDisplay || flight.arrivalTime,
+            departureTimeScheduled: flight.departureTime,
+            arrivalTimeScheduled: flight.arrivalTime,
+            duration: flight.duration ? `${Math.floor(flight.duration / 60)}h ${flight.duration % 60}m` : undefined,
+            aircraft: flight.aircraft
+          }));
+          
+          if (formattedFlights.length > 1) {
+            setFlightOptions(formattedFlights);
+            setShowFlightOptions(true);
+            toast({
+              title: `${formattedFlights.length} flights found`,
+              description: "Please select the correct flight",
+            });
+          } else {
+            selectFlightOption(formattedFlights[0]);
+          }
+        } else {
+          toast({
+            title: "No flights found",
+            description: response.searchDetails?.message || "Try entering details manually or check the route",
+            variant: "destructive"
+          });
+        }
+      } catch (error: any) {
+        console.error("Flight search error:", error);
+        toast({
+          title: "Search failed",
+          description: "Please enter the flight details manually",
+          variant: "destructive"
+        });
+      } finally {
+        setIsLookingUpFlight(false);
+      }
+      return;
+    }
+    
+    // Fallback: If we have airline + flight number but not airports, use old lookup method
     if (!airline || !flightNumber) {
       toast({
         title: "Missing information",
-        description: "Please enter both airline and flight number",
+        description: "Please enter departure/arrival airports OR airline and flight number",
         variant: "destructive"
       });
       return;
@@ -624,29 +767,47 @@ export default function TripDetail() {
 
     // Type-specific validation and payload construction
     if (activityType === 'flight') {
-      if (!airline || !flightNumber || !activityDate || !departureAirport || !arrivalAirport) {
+      if (!activityDate || !departureAirport || !arrivalAirport) {
         toast({
           title: "Missing information",
-          description: "Please provide airline, flight number, departure date, and airport codes.",
+          description: "Please provide departure date and airport codes (departure/arrival).",
           variant: "destructive",
         });
         return;
       }
-      payload.title = `${departureAirport} → ${arrivalAirport} - ${airline} ${flightNumber}`;
+      
+      // Flight number is now optional - warn if airline is provided without number
+      if (airline && !flightNumber) {
+        toast({
+          title: "Tip",
+          description: "You can add the flight number later to enable flight tracking.",
+        });
+      }
+      
+      // Build title - handle optional airline/flight number
+      let titleParts = [`${departureAirport} → ${arrivalAirport}`];
+      if (airline && flightNumber) {
+        titleParts.push(`${airline} ${flightNumber}`);
+      } else if (airline) {
+        titleParts.push(airline);
+      } else if (flightNumber) {
+        titleParts.push(flightNumber);
+      }
+      payload.title = titleParts.join(' - ');
       payload.confirmationNumber = confirmationNumber;
       
       // Lookup city names from airport codes
       try {
-        const departureData = await apiRequest('GET', `/api/airport/${departureAirport}`).catch(() => ({ city: departureAirport }));
-        const arrivalData = await apiRequest('GET', `/api/airport/${arrivalAirport}`).catch(() => ({ city: arrivalAirport }));
+        const departureData = await apiRequest('GET', `/api/airport/${departureAirport}`);
+        const arrivalData = await apiRequest('GET', `/api/airport/${arrivalAirport}`);
         
         // Structure flight data in nested format matching AI parser
         payload.details = {
           airline: airline,
-          flightNumber: flightNumber,
+          ...(flightNumber && { flightNumber: flightNumber }),
           departure: {
             airport: departureAirport,
-            city: departureData.city || departureAirport,
+            city: departureData.city,
             time: departureTime || 'N/A',
             // Include all lookup time variants if available
             ...(lookupResult && {
@@ -657,7 +818,7 @@ export default function TripDetail() {
           },
           arrival: {
             airport: arrivalAirport,
-            city: arrivalData.city || arrivalAirport,
+            city: arrivalData.city,
             time: arrivalTime || 'N/A',
             date: arrivalDate || activityDate,
             // Include all lookup time variants if available
@@ -677,13 +838,20 @@ export default function TripDetail() {
           })
         };
       } catch (error) {
-        // Fallback if city lookup fails
+        // Fallback if city lookup fails - use "Unknown" instead of airport code
+        // to prevent sending invalid data to flight search APIs
+        toast({
+          title: "Warning",
+          description: "Could not lookup airport cities. Saving with incomplete data.",
+          variant: "default"
+        });
+        
         payload.details = {
           airline: airline,
-          flightNumber: flightNumber,
+          ...(flightNumber && { flightNumber: flightNumber }),
           departure: {
             airport: departureAirport,
-            city: departureAirport,
+            city: "Unknown",
             time: departureTime || 'N/A',
             // Include all lookup time variants if available
             ...(lookupResult && {
@@ -694,7 +862,7 @@ export default function TripDetail() {
           },
           arrival: {
             airport: arrivalAirport,
-            city: arrivalAirport,
+            city: "Unknown",
             time: arrivalTime || 'N/A',
             date: arrivalDate || activityDate,
             // Include all lookup time variants if available
