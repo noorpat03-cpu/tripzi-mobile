@@ -309,6 +309,89 @@ export class FlightScraperService {
       
       const { departureIata, arrivalIata, status, departureAirport, arrivalAirport, departureCity, arrivalCity, departureTime, arrivalTime } = flightData;
       
+      // Calculate timezone-aware flight duration
+      let duration: string | undefined;
+      if (departureTime && arrivalTime && date) {
+        try {
+          const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
+          
+          // Get timezone offsets for both airports
+          const depOffset = await getAirportTimezoneOffset(departureIata);
+          const arrOffset = await getAirportTimezoneOffset(arrivalIata);
+          
+          if (depOffset && arrOffset) {
+            // Parse time strings (format: "17:57 EST" or "5:38 PM")
+            const parseTime = (timeStr: string): { hours: number; minutes: number } | null => {
+              // Handle 24-hour format: "17:57" or with timezone: "17:57 EST"
+              let match = timeStr.match(/(\d{1,2}):(\d{2})/);
+              if (match) {
+                return {
+                  hours: parseInt(match[1]),
+                  minutes: parseInt(match[2])
+                };
+              }
+              
+              // Handle 12-hour format: "5:38 PM"
+              match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+              if (match) {
+                let hours = parseInt(match[1]);
+                const minutes = parseInt(match[2]);
+                const period = match[3].toUpperCase();
+                
+                if (period === 'PM' && hours !== 12) hours += 12;
+                if (period === 'AM' && hours === 12) hours = 0;
+                
+                return { hours, minutes };
+              }
+              
+              return null;
+            };
+            
+            const depTime = parseTime(departureTime);
+            const arrTime = parseTime(arrivalTime);
+            
+            if (depTime && arrTime) {
+              // Create Date objects in UTC using airport offsets
+              const [year, month, day] = date.split('-').map(Number);
+              
+              // Convert local times to UTC
+              const depUtc = new Date(Date.UTC(
+                year,
+                month - 1,
+                day,
+                depTime.hours - depOffset.utcOffset,
+                depTime.minutes
+              ));
+              
+              const arrUtc = new Date(Date.UTC(
+                year,
+                month - 1,
+                day,
+                arrTime.hours - arrOffset.utcOffset,
+                arrTime.minutes
+              ));
+              
+              // If arrival is "earlier" than departure, it crossed midnight
+              if (arrUtc < depUtc) {
+                arrUtc.setUTCDate(arrUtc.getUTCDate() + 1);
+              }
+              
+              // Calculate duration in milliseconds
+              const durationMs = arrUtc.getTime() - depUtc.getTime();
+              const hours = Math.floor(durationMs / (1000 * 60 * 60));
+              const minutes = Math.floor((durationMs % (1000 * 60 * 60)) / (1000 * 60));
+              
+              duration = `${hours}h ${minutes}m`;
+              
+              console.log(`⏱️ [Flight Duration] ${departureIata} (UTC${depOffset.utcOffset >= 0 ? '+' : ''}${depOffset.utcOffset}) → ${arrivalIata} (UTC${arrOffset.utcOffset >= 0 ? '+' : ''}${arrOffset.utcOffset}): ${duration}`);
+            }
+          }
+        } catch (error) {
+          console.warn(`[Flight Duration] Could not calculate timezone-aware duration:`, error);
+          // Duration will remain undefined if calculation fails
+        }
+      }
+      
       // Create result with route info and actual times if scraped
       // Don't fabricate timestamps - omit if not available
       const result: FlightLookupResult = {
@@ -326,7 +409,8 @@ export class FlightScraperService {
           city: arrivalCity,
           iata: arrivalIata,
           ...(arrivalTime && { scheduledTime: arrivalTime })
-        }
+        },
+        ...(duration && { duration })
       };
 
       console.log(`✅ [Flight Scraper] Found ${flightIdent}: ${departureIata} → ${arrivalIata} (${status})${departureTime ? ` | Depart: ${departureTime}` : ''} - FREE unlimited scraping`);
