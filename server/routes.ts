@@ -59,6 +59,7 @@ import sgMail from "@sendgrid/mail";
 import { autoAssignBookingToTrip } from "./auto-assignment";
 import { proximityDetectionService } from "./services/proximity-detection-service";
 import { calculateFlightDuration } from "./utils/timezone-helpers";
+import { getAircraftName } from "./utils/aircraft-codes";
 
 import express from "express";
 import path from "path";
@@ -115,6 +116,20 @@ function normalizeFlightBooking(bookingData: any): any {
     const departureTimestamp = `${bookingData.startDate}T${bookingData.startTime}:00Z`;
     bookingData.details.departureTime = departureTimestamp;
     console.log(`[Flight Normalization] Added departureTime: ${departureTimestamp}`);
+  }
+
+  // Translate IATA aircraft code to full name (e.g., "738" → "Boeing 737-800")
+  if (bookingData.details.aircraft) {
+    const aircraftCode = bookingData.details.aircraft;
+    const aircraftName = getAircraftName(aircraftCode);
+    
+    // Only log if we found a translation
+    if (aircraftName && aircraftName !== aircraftCode) {
+      console.log(`[Flight Normalization] Translated aircraft code: ${aircraftCode} → ${aircraftName}`);
+      bookingData.details.aircraftName = aircraftName;
+    } else {
+      bookingData.details.aircraftName = aircraftCode;
+    }
   }
 
   return bookingData;

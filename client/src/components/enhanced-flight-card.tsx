@@ -159,6 +159,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
       setShowDeleteDialog(false);
       toast({
         title: "Flight deleted",
@@ -305,7 +307,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const airline = details.airline || booking.airline || '';
   const flightNumber = details.flightNumber || booking.flightNumber || '';
   const airlineIata = details.airlineIata || '';
-  const aircraft = details.aircraft || '';
+  const aircraft = details.aircraftName || details.aircraft || ''; // Prefer translated name over code
   const extractedDuration = details.duration || ''; // AI-extracted duration
   
   // Airline logo URL (Travelpayouts free API)
@@ -493,11 +495,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   <p className="text-sm text-gray-600 dark:text-gray-300">
                     {flightNumber} {airline && `(${airline})`}
                   </p>
-                  {aircraft && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Aircraft: {aircraft}
-                    </p>
-                  )}
                 </div>
                 <Badge className={statusColors[displayStatus as keyof typeof statusColors] || statusColors['Scheduled']}>
                   {displayStatus}
