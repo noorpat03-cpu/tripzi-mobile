@@ -6354,6 +6354,30 @@ The Tripzi Team
     }
   });
 
+  // Coordinate-based geo-context API (works globally without database)
+  app.get("/api/geo-context/coordinates", async (req, res) => {
+    try {
+      const lat = parseFloat(req.query.lat as string);
+      const lon = parseFloat(req.query.lon as string);
+      
+      if (isNaN(lat) || isNaN(lon)) {
+        return res.status(400).json({ message: "Valid latitude and longitude required" });
+      }
+      
+      const { resolveGeoContext } = await import("./geo-context-resolver");
+      const geoContext = await resolveGeoContext(lat, lon);
+      
+      if (!geoContext) {
+        return res.status(404).json({ message: "Could not resolve location context" });
+      }
+      
+      res.json(geoContext);
+    } catch (error) {
+      console.error("Error resolving geo-context:", error);
+      res.status(500).json({ message: "Failed to resolve geo-context" });
+    }
+  });
+
   // Travel stats API
   app.get("/api/stats/travel", async (req, res) => {
     try {
