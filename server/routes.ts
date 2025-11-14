@@ -9225,7 +9225,7 @@ The Tripzi Team
   // ================================
 
   // Get turn-by-turn directions between two points
-  app.post('/api/navigation/directions', isAuthenticated, async (req: any, res) => {
+  app.post('/api/navigation/directions', requireFirebaseAuth, async (req: any, res) => {
     try {
       const { from, to, mode = 'walking', steps = true } = req.body;
 

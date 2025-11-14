@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { auth } from '@/lib/firebase';
 
 interface Participant {
   userId: string;
@@ -67,7 +68,13 @@ interface NavigationRoute {
 type TravelMode = 'walking' | 'driving' | 'cycling';
 
 export default function LocationMapPage() {
-  const { journeyId } = useParams();
+  const { journeyId, tripId: tripIdParam } = useParams();
+  
+  // Parse tripId to number if it exists (URL params are always strings)
+  const parsedTripId = tripIdParam ? Number(tripIdParam) : undefined;
+  const contextType = parsedTripId ? 'trip' : 'journey';
+  const contextId = parsedTripId || journeyId;
+  
   const [, navigate] = useWouterLocation();
   const { toast } = useToast();
 
@@ -111,11 +118,15 @@ export default function LocationMapPage() {
   const manualModeOverrideRef = useRef<boolean>(false); // Use ref for geolocation watcher
   const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
 
-  // Fetch journey details
-  const { data: journey } = useQuery({
-    queryKey: ['/api/journeys', journeyId],
-    enabled: !!journeyId
+  // Fetch journey OR trip data depending on context
+  const { data: contextData } = useQuery({
+    queryKey: contextType === 'trip' ? ['/api/trips', contextId] : ['/api/journeys', contextId],
+    enabled: !!contextId
   });
+
+  // Use the fetched data appropriately
+  const journey = contextType === 'journey' ? contextData : null;
+  const trip = contextType === 'trip' ? contextData : null;
 
   // Get Firebase token
   const getFirebaseToken = async () => {
@@ -132,10 +143,13 @@ export default function LocationMapPage() {
       to: { latitude: number; longitude: number };
       mode: TravelMode;
     }) => {
-      const result = await apiRequest('/api/navigation/directions', {
-        method: 'POST',
-        body: JSON.stringify(params)
-      });
+      // Ensure Firebase auth is ready before making navigation request
+      const user = auth.currentUser;
+      if (!user) {
+        throw new Error('Not authenticated - please sign in to use navigation');
+      }
+      
+      const result = await apiRequest('POST', '/api/navigation/directions', params);
       return result as NavigationRoute;
     },
     onSuccess: (route) => {
@@ -312,6 +326,35 @@ export default function LocationMapPage() {
     setDestinationCoords(null);
   }, []);
 
+  // Navigate to participant
+  const navigateToParticipant = useCallback((participant: Participant) => {
+    if (!participant.latitude || !participant.longitude || !currentUserLocation) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Navigate',
+        description: 'Participant location not available'
+      });
+      return;
+    }
+
+    setDestination(participant.firstName + ' ' + participant.lastName);
+    setDestinationCoords({ lat: participant.latitude, lon: participant.longitude });
+    
+    getDirectionsMutation.mutate({
+      from: {
+        latitude: currentUserLocation.coords.latitude,
+        longitude: currentUserLocation.coords.longitude
+      },
+      to: {
+        latitude: participant.latitude,
+        longitude: participant.longitude
+      },
+      mode: travelMode
+    });
+
+    setActiveTab('navigation');
+  }, [currentUserLocation, travelMode, getDirectionsMutation, toast]);
+
   // Initialize Mapbox map
   useEffect(() => {
     const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
@@ -442,7 +485,8 @@ export default function LocationMapPage() {
         ws.send(JSON.stringify({
           type: 'auth',
           firebaseToken: token,
-          journeyId: journeyId
+          ...(contextType === 'journey' ? { journeyId: contextId } : {}),
+          ...(contextType === 'trip' ? { tripId: parsedTripId } : {})
         }));
       };
 
@@ -1051,27 +1095,43 @@ export default function LocationMapPage() {
                           </div>
                         )}
 
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (participant.latitude !== null && participant.latitude !== undefined &&
-                                participant.longitude !== null && participant.longitude !== undefined && 
-                                mapRef.current) {
-                              mapRef.current.flyTo({
-                                center: [participant.longitude, participant.latitude],
-                                zoom: 16,
-                                duration: 1500
-                              });
-                              setIsBottomSheetExpanded(false);
-                            }
-                          }}
-                          data-testid={`button-center-participant-${participant.userId}`}
-                        >
-                          <NavigationIcon className="w-4 h-4 mr-1" />
-                          Center
-                        </Button>
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (participant.latitude !== null && participant.latitude !== undefined &&
+                                  participant.longitude !== null && participant.longitude !== undefined && 
+                                  mapRef.current) {
+                                mapRef.current.flyTo({
+                                  center: [participant.longitude, participant.latitude],
+                                  zoom: 16,
+                                  duration: 1500
+                                });
+                                setIsBottomSheetExpanded(false);
+                              }
+                            }}
+                            data-testid={`button-center-participant-${participant.userId}`}
+                          >
+                            <MapPin className="w-4 h-4 mr-1" />
+                            Center
+                          </Button>
+                          
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigateToParticipant(participant);
+                            }}
+                            disabled={!participant.latitude || !participant.longitude || !currentUserLocation}
+                            data-testid={`button-navigate-${participant.userId}`}
+                          >
+                            <NavigationIcon className="w-4 h-4 mr-1" />
+                            Navigate
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </CardContent>

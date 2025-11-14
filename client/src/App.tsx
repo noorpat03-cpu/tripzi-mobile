@@ -102,6 +102,7 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/location/permissions" component={LocationPermissionsPage} />
       <Route path="/location/map/:journeyId" component={LocationMapPage} />
+      <Route path="/location/map/trip/:tripId" component={LocationMapPage} />
       <Route path="/import" component={TripItImport} />
       <Route path="/status" component={SystemStatus} />
       <Route path="/system-status" component={SystemStatus} />

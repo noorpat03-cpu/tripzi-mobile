@@ -25,6 +25,9 @@ interface LocationUpdate {
 interface WSClient extends WebSocket {
   userId?: string;
   journeyId?: string;
+  tripId?: string;
+  contextKey?: string;
+  contextType?: 'journey' | 'trip';
   isAlive?: boolean;
 }
 
@@ -83,8 +86,8 @@ class LocationWebSocketServer {
       }
     });
 
-    ws.on('close', () => {
-      this.handleDisconnect(ws);
+    ws.on('close', async () => {
+      await this.handleDisconnect(ws);
     });
 
     ws.on('error', (error) => {
@@ -93,10 +96,10 @@ class LocationWebSocketServer {
   }
 
   private async handleAuth(ws: WSClient, message: any) {
-    const { firebaseToken, journeyId } = message;
+    const { firebaseToken, journeyId, tripId } = message;
 
-    if (!firebaseToken || !journeyId) {
-      ws.send(JSON.stringify({ type: 'auth_error', message: 'Missing authentication token or journeyId' }));
+    if (!firebaseToken || (!journeyId && !tripId)) {
+      ws.send(JSON.stringify({ type: 'auth_error', message: 'Missing authentication token or context ID' }));
       ws.close();
       return;
     }
@@ -114,34 +117,63 @@ class LocationWebSocketServer {
       return;
     }
 
-    const hasPermission = await db
-      .select()
-      .from(journeyLocationSharing)
-      .where(
-        and(
-          eq(journeyLocationSharing.userId, userId),
-          eq(journeyLocationSharing.journeyId, journeyId),
-          eq(journeyLocationSharing.isEnabled, true)
+    // Ensure tripId is a number for database comparison (URL params are strings)
+    const numericTripId = tripId ? Number(tripId) : undefined;
+
+    // Determine context based on what's provided
+    const actualContextType = numericTripId ? 'trip' : 'journey';
+    const contextKey = numericTripId ? `trip:${numericTripId}` : `journey:${journeyId}`;
+
+    // Check permission based on actual context
+    let hasPermission;
+    if (numericTripId) {
+      // Check trip location sharing permission
+      hasPermission = await db
+        .select()
+        .from(tripLocationSharing)
+        .where(
+          and(
+            eq(tripLocationSharing.userId, userId),
+            eq(tripLocationSharing.tripId, numericTripId), // Use numeric value
+            eq(tripLocationSharing.isEnabled, true)
+          )
         )
-      )
-      .limit(1);
+        .limit(1);
+    } else {
+      // Check journey location sharing permission
+      hasPermission = await db
+        .select()
+        .from(journeyLocationSharing)
+        .where(
+          and(
+            eq(journeyLocationSharing.userId, userId),
+            eq(journeyLocationSharing.journeyId, journeyId),
+            eq(journeyLocationSharing.isEnabled, true)
+          )
+        )
+        .limit(1);
+    }
 
     if (hasPermission.length === 0) {
       ws.send(JSON.stringify({ 
         type: 'auth_error', 
-        message: 'Location sharing not enabled for this journey' 
+        message: `Location sharing not enabled for this ${actualContextType}` 
       }));
       ws.close();
       return;
     }
 
+    // Store using correct context with numeric tripId
     ws.userId = userId;
+    ws.contextKey = contextKey;
+    ws.contextType = actualContextType;
     ws.journeyId = journeyId;
+    ws.tripId = numericTripId; // Store numeric value
 
-    if (!this.clients.has(journeyId)) {
-      this.clients.set(journeyId, new Set());
+    if (!this.clients.has(contextKey)) {
+      this.clients.set(contextKey, new Set());
     }
-    this.clients.get(journeyId)!.add(ws);
+    this.clients.get(contextKey)!.add(ws);
 
     const session = await db
       .select()
@@ -149,7 +181,9 @@ class LocationWebSocketServer {
       .where(
         and(
           eq(activeSharingSessions.userId, userId),
-          eq(activeSharingSessions.journeyId, journeyId),
+          actualContextType === 'trip' 
+            ? eq(activeSharingSessions.tripId, numericTripId) // Use numeric value
+            : eq(activeSharingSessions.journeyId, journeyId),
           eq(activeSharingSessions.isActive, true)
         )
       )
@@ -158,28 +192,32 @@ class LocationWebSocketServer {
     if (session.length === 0) {
       await db.insert(activeSharingSessions).values({
         userId,
-        journeyId,
+        journeyId: actualContextType === 'journey' ? journeyId : null,
+        tripId: actualContextType === 'trip' ? numericTripId : null, // Use numeric value
+        contextType: actualContextType,
         isActive: true,
       });
     }
 
-    console.log(`[LocationWS] User ${userId} authenticated for journey ${journeyId}`);
+    console.log(`[LocationWS] User ${userId} authenticated for ${actualContextType} ${numericTripId || journeyId}`);
     ws.send(JSON.stringify({ 
       type: 'auth_success', 
       message: 'Connected to location sharing',
-      journeyId 
+      journeyId,
+      tripId: numericTripId,
+      contextType: actualContextType
     }));
 
     await this.sendParticipantLocations(ws);
   }
 
   private async handleLocationUpdate(ws: WSClient, message: any) {
-    if (!ws.userId || !ws.journeyId) {
+    if (!ws.userId || !ws.contextKey) {
       ws.send(JSON.stringify({ type: 'error', message: 'Not authenticated' }));
       return;
     }
 
-    const { latitude, longitude, accuracy, batteryLevel, isCharging, tripId } = message;
+    const { latitude, longitude, accuracy, batteryLevel, isCharging } = message;
 
     if (latitude === undefined || longitude === undefined) {
       ws.send(JSON.stringify({ type: 'error', message: 'Missing location data' }));
@@ -188,8 +226,8 @@ class LocationWebSocketServer {
 
     const locationUpdate: LocationUpdate = {
       userId: ws.userId,
-      journeyId: ws.journeyId,
-      tripId,
+      journeyId: ws.journeyId || '',
+      tripId: ws.tripId,
       latitude: parseFloat(latitude),
       longitude: parseFloat(longitude),
       accuracy: accuracy ? parseInt(accuracy) : undefined,
@@ -221,7 +259,9 @@ class LocationWebSocketServer {
       .where(
         and(
           eq(activeSharingSessions.userId, ws.userId),
-          eq(activeSharingSessions.journeyId, ws.journeyId)
+          ws.contextType === 'trip'
+            ? eq(activeSharingSessions.tripId, ws.tripId!)
+            : eq(activeSharingSessions.journeyId, ws.journeyId!)
         )
       );
 
@@ -251,13 +291,13 @@ class LocationWebSocketServer {
       }
     };
 
-    this.broadcastToJourney(ws.journeyId, broadcastMessage);
+    this.broadcastToContext(ws.contextKey, broadcastMessage);
 
-    console.log(`[LocationWS] Broadcasting location for user ${ws.userId} in journey ${ws.journeyId}`);
+    console.log(`[LocationWS] Broadcasting location for user ${ws.userId} in ${ws.contextType} ${ws.tripId || ws.journeyId}`);
   }
 
   private async sendParticipantLocations(ws: WSClient) {
-    if (!ws.journeyId) return;
+    if (!ws.contextType) return;
 
     const participants = await db
       .select({
@@ -275,7 +315,9 @@ class LocationWebSocketServer {
       .innerJoin(users, eq(activeSharingSessions.userId, users.id))
       .where(
         and(
-          eq(activeSharingSessions.journeyId, ws.journeyId),
+          ws.contextType === 'trip'
+            ? eq(activeSharingSessions.tripId, ws.tripId!)
+            : eq(activeSharingSessions.journeyId, ws.journeyId!),
           eq(activeSharingSessions.isActive, true)
         )
       );
@@ -297,7 +339,7 @@ class LocationWebSocketServer {
   }
 
   private async handleStopSharing(ws: WSClient) {
-    if (!ws.userId || !ws.journeyId) return;
+    if (!ws.userId || !ws.contextKey) return;
 
     await db
       .update(activeSharingSessions)
@@ -305,11 +347,13 @@ class LocationWebSocketServer {
       .where(
         and(
           eq(activeSharingSessions.userId, ws.userId),
-          eq(activeSharingSessions.journeyId, ws.journeyId)
+          ws.contextType === 'trip'
+            ? eq(activeSharingSessions.tripId, ws.tripId!)
+            : eq(activeSharingSessions.journeyId, ws.journeyId!)
         )
       );
 
-    this.broadcastToJourney(ws.journeyId, {
+    this.broadcastToContext(ws.contextKey, {
       type: 'participant_offline',
       data: { userId: ws.userId }
     }, undefined, ws); // Pass excludeWs as 4th parameter
@@ -317,36 +361,53 @@ class LocationWebSocketServer {
     console.log(`[LocationWS] User ${ws.userId} stopped sharing location`);
   }
 
-  private handleDisconnect(ws: WSClient) {
-    if (ws.journeyId && ws.userId) {
-      const journeyClients = this.clients.get(ws.journeyId);
-      if (journeyClients) {
-        journeyClients.delete(ws);
-        if (journeyClients.size === 0) {
-          this.clients.delete(ws.journeyId);
+  private async handleDisconnect(ws: WSClient) {
+    if (ws.contextKey && ws.userId) {
+      const contextClients = this.clients.get(ws.contextKey);
+      if (contextClients) {
+        contextClients.delete(ws);
+        if (contextClients.size === 0) {
+          this.clients.delete(ws.contextKey);
         }
       }
 
-      console.log(`[LocationWS] User ${ws.userId} disconnected from journey ${ws.journeyId}`);
+      await db
+        .update(activeSharingSessions)
+        .set({ isActive: false })
+        .where(
+          and(
+            eq(activeSharingSessions.userId, ws.userId),
+            ws.contextType === 'trip'
+              ? eq(activeSharingSessions.tripId, ws.tripId!)
+              : eq(activeSharingSessions.journeyId, ws.journeyId!)
+          )
+        );
+
+      this.broadcastToContext(ws.contextKey, {
+        type: 'participant_offline',
+        data: { userId: ws.userId }
+      });
+
+      console.log(`[LocationWS] User ${ws.userId} disconnected from ${ws.contextType} ${ws.tripId || ws.journeyId}`);
     }
   }
 
   /**
-   * Broadcast a message to all participants in a journey
-   * @param journeyId Journey ID to broadcast to
+   * Broadcast a message to all participants in a context (journey or trip)
+   * @param contextKey Context key to broadcast to (e.g., "journey:123" or "trip:456")
    * @param message Message payload to send
    * @param excludeUserId Optional user ID to exclude from broadcast (for emergency alerts from external routes)
    * @param excludeWs Optional WebSocket client to exclude (for internal broadcasts)
    * @returns Number of clients that received the broadcast
    */
-  broadcastToJourney(journeyId: string, message: any, excludeUserId?: string, excludeWs?: WSClient): number {
-    const journeyClients = this.clients.get(journeyId);
-    if (!journeyClients) return 0;
+  broadcastToContext(contextKey: string, message: any, excludeUserId?: string, excludeWs?: WSClient): number {
+    const contextClients = this.clients.get(contextKey);
+    if (!contextClients) return 0;
 
     const messageStr = JSON.stringify(message);
     let broadcastCount = 0;
     
-    journeyClients.forEach(client => {
+    contextClients.forEach(client => {
       const shouldExclude = 
         client === excludeWs || 
         (excludeUserId && client.userId === excludeUserId);
@@ -360,6 +421,14 @@ class LocationWebSocketServer {
     return broadcastCount;
   }
 
+  /**
+   * Legacy method for backward compatibility - broadcasts to journey context
+   * @deprecated Use broadcastToContext instead
+   */
+  broadcastToJourney(journeyId: string, message: any, excludeUserId?: string, excludeWs?: WSClient): number {
+    return this.broadcastToContext(`journey:${journeyId}`, message, excludeUserId, excludeWs);
+  }
+
   private startHeartbeat() {
     this.heartbeatInterval = setInterval(() => {
       if (!this.wss) return;
@@ -368,7 +437,9 @@ class LocationWebSocketServer {
         const client = ws as WSClient;
         
         if (client.isAlive === false) {
-          this.handleDisconnect(client);
+          this.handleDisconnect(client).catch(err => {
+            console.error('[LocationWS] Error in handleDisconnect:', err);
+          });
           return client.terminate();
         }
 

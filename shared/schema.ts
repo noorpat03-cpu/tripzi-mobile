@@ -883,8 +883,9 @@ export const locationHistory = pgTable("location_history", {
 export const activeSharingSessions = pgTable("active_sharing_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull(),
-  journeyId: varchar("journey_id").notNull(),
+  journeyId: varchar("journey_id"),
   tripId: varchar("trip_id"), // Optional: specific trip if sharing only one city
+  contextType: text("context_type").$type<'journey' | 'trip'>().notNull().default('journey'), // NEW FIELD: Context type for location sharing
   isActive: boolean("is_active").notNull().default(true),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   expiresAt: timestamp("expires_at"), // Null = shares until manually stopped
