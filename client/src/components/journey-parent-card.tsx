@@ -957,6 +957,18 @@ const CitySegmentCard = React.forwardRef<
     setImageError(false);
   }, [segment.imageUrl]);
   
+  // Calculate days until this segment starts
+  const calculateDaysUntil = () => {
+    if (!segment.startDate) return null;
+    const segmentStart = new Date(segment.startDate + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysUntil = Math.ceil((segmentStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return daysUntil;
+  };
+  
+  const daysUntil = calculateDaysUntil();
+  
   return (
     <div ref={divRef}>
       <Card className="border-sky-200 dark:border-sky-800 shadow-md overflow-hidden max-w-full transition-all duration-300">
@@ -979,6 +991,24 @@ const CitySegmentCard = React.forwardRef<
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           
+          {/* Countdown Badge - Top Right */}
+          {daysUntil !== null && (
+            <div className="absolute top-3 right-3">
+              <Badge 
+                className={`px-3 py-1 font-semibold backdrop-blur-sm ${
+                  daysUntil > 0 
+                    ? 'bg-white/90 text-sky-700 border border-sky-200' 
+                    : daysUntil === 0 
+                      ? 'bg-green-500/90 text-white border border-green-400'
+                      : 'bg-indigo-500/90 text-white border border-indigo-400'
+                }`}
+                data-testid={`badge-segment-countdown-${segment.id}`}
+              >
+                {daysUntil > 0 ? `in ${daysUntil} day${daysUntil === 1 ? '' : 's'}` : daysUntil === 0 ? 'Today!' : 'In progress'}
+              </Badge>
+            </div>
+          )}
+          
           {/* City Name on Image */}
           <div className="absolute bottom-0 left-0 right-0 p-4 pb-5">
             <h3 className="text-xl font-bold text-white truncate">
@@ -990,6 +1020,25 @@ const CitySegmentCard = React.forwardRef<
       ) : segment.imageUrl && imageError ? (
         <div className="relative h-40 overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600">
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+          
+          {/* Countdown Badge - Top Right */}
+          {daysUntil !== null && (
+            <div className="absolute top-3 right-3">
+              <Badge 
+                className={`px-3 py-1 font-semibold backdrop-blur-sm ${
+                  daysUntil > 0 
+                    ? 'bg-white/90 text-sky-700 border border-sky-200' 
+                    : daysUntil === 0 
+                      ? 'bg-green-500/90 text-white border border-green-400'
+                      : 'bg-indigo-500/90 text-white border border-indigo-400'
+                }`}
+                data-testid={`badge-segment-countdown-${segment.id}`}
+              >
+                {daysUntil > 0 ? `in ${daysUntil} day${daysUntil === 1 ? '' : 's'}` : daysUntil === 0 ? 'Today!' : 'In progress'}
+              </Badge>
+            </div>
+          )}
+          
           <div className="absolute bottom-0 left-0 right-0 p-4 pb-5">
             <h3 className="text-xl font-bold text-white truncate">
               {segment.cityName || segment.name}
@@ -1006,9 +1055,25 @@ const CitySegmentCard = React.forwardRef<
             <div className="flex items-center gap-3">
               <div className="w-3 h-3 rounded-full bg-sky-500" />
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  {segment.cityName || segment.name}
-                </h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                    {segment.cityName || segment.name}
+                  </h3>
+                  {daysUntil !== null && (
+                    <Badge 
+                      className={`px-2 py-0.5 text-xs font-semibold ${
+                        daysUntil > 0 
+                          ? 'bg-sky-100 text-sky-700 border border-sky-200 dark:bg-sky-900 dark:text-sky-300' 
+                          : daysUntil === 0 
+                            ? 'bg-green-100 text-green-700 border border-green-200 dark:bg-green-900 dark:text-green-300'
+                            : 'bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-900 dark:text-indigo-300'
+                      }`}
+                      data-testid={`badge-segment-countdown-${segment.id}`}
+                    >
+                      {daysUntil > 0 ? `in ${daysUntil}d` : daysUntil === 0 ? 'Today' : 'Now'}
+                    </Badge>
+                  )}
+                </div>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {segment.startDate && format(parseISO(segment.startDate), 'MMM d')}
                   {segment.endDate && segment.endDate !== segment.startDate && ` - ${format(parseISO(segment.endDate), 'MMM d')}`}
@@ -1019,9 +1084,11 @@ const CitySegmentCard = React.forwardRef<
           )}
           
           {segment.imageUrl && (
-            <div className="text-sm text-gray-600 dark:text-gray-300">
-              {segment.startDate && format(parseISO(segment.startDate), 'MMM d')}
-              {segment.endDate && segment.endDate !== segment.startDate && ` - ${format(parseISO(segment.endDate), 'MMM d')}`}
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <span>
+                {segment.startDate && format(parseISO(segment.startDate), 'MMM d')}
+                {segment.endDate && segment.endDate !== segment.startDate && ` - ${format(parseISO(segment.endDate), 'MMM d')}`}
+              </span>
             </div>
           )}
           
