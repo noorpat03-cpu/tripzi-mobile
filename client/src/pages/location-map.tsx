@@ -88,9 +88,9 @@ const smoothPosition = (newPos: GeolocationPosition, lastPos: GeolocationPositio
   // Always accept first position to show location immediately
   if (!lastPos) return newPos;
   
-  // Only reject extremely poor accuracy (>200m) - allow initial GPS locks to show through
-  // Initial GPS often starts at 50-100m accuracy before improving to 5-20m
-  if (newPos.coords.accuracy > 200) {
+  // Reject poor accuracy (>65m) while still accepting initial GPS locks
+  // This balances responsiveness with precision
+  if (newPos.coords.accuracy > 65) {
     return lastPos;
   }
   
@@ -1271,100 +1271,88 @@ export default function LocationMapPage() {
                       </p>
                     </div>
 
-                    {/* Intelligent Travel Mode Display + Manual Override */}
+                    {/* Travel Mode Selector - Always Visible */}
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Travel Mode</label>
-                      <Card className="bg-muted/50">
-                        <CardContent className="p-3 space-y-3">
-                          {/* Auto-Detected Mode */}
-                          <div className="flex items-center gap-3">
-                            {detectedMode === 'walking' ? (
-                              <>
-                                <PersonStanding className="w-5 h-5 text-primary" />
-                                <div className="flex-1">
-                                  <p className="font-medium">Walking</p>
-                                  <p className="text-xs text-muted-foreground">Auto-detected from GPS speed</p>
-                                </div>
-                              </>
-                            ) : detectedMode === 'driving' ? (
-                              <>
-                                <Car className="w-5 h-5 text-primary" />
-                                <div className="flex-1">
-                                  <p className="font-medium">Driving</p>
-                                  <p className="text-xs text-muted-foreground">Auto-detected from GPS speed</p>
-                                </div>
-                              </>
-                            ) : (
-                              <>
-                                <MapPin className="w-5 h-5 text-muted-foreground" />
-                                <div className="flex-1">
-                                  <p className="font-medium">Detecting...</p>
-                                  <p className="text-xs text-muted-foreground">Move to detect your travel mode</p>
-                                </div>
-                              </>
-                            )}
-                          </div>
-
-                          {/* Manual Override Controls */}
-                          <div className="flex gap-2 pt-2 border-t">
-                            {manualModeOverride ? (
-                              <>
-                                <Button
-                                  variant={travelMode === 'walking' ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => setTravelMode('walking')}
-                                  className="flex-1"
-                                  data-testid="button-manual-walking"
-                                >
-                                  <PersonStanding className="w-4 h-4 mr-1" />
-                                  Walk
-                                </Button>
-                                <Button
-                                  variant={travelMode === 'driving' ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => setTravelMode('driving')}
-                                  className="flex-1"
-                                  data-testid="button-manual-driving"
-                                >
-                                  <Car className="w-4 h-4 mr-1" />
-                                  Drive
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    setManualModeOverride(false);
-                                    manualModeOverrideRef.current = false;
-                                    toast({
-                                      title: 'Auto-Detection Enabled',
-                                      description: 'Travel mode will be detected from GPS speed'
-                                    });
-                                  }}
-                                  data-testid="button-reset-auto"
-                                >
-                                  Auto
-                                </Button>
-                              </>
-                            ) : (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setManualModeOverride(true);
-                                  manualModeOverrideRef.current = true;
-                                }}
-                                className="w-full"
-                                data-testid="button-enable-manual"
-                              >
-                                Switch to Manual Mode
-                              </Button>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                      <p className="text-xs text-muted-foreground">
-                        🎯 Smart detection: Walking ≤4 mph, Driving &gt;4 mph
-                      </p>
+                      
+                      {/* Manual Mode Selector (Always Visible) */}
+                      <div className="flex gap-2">
+                        <Button
+                          variant={!manualModeOverride && travelMode === 'walking' ? 'default' : manualModeOverride && travelMode === 'walking' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => {
+                            // Set ref FIRST to prevent race conditions with geolocation watcher
+                            manualModeOverrideRef.current = true;
+                            setManualModeOverride(true);
+                            setTravelMode('walking');
+                          }}
+                          className="flex-1"
+                          data-testid="button-manual-walking"
+                        >
+                          <PersonStanding className="w-4 h-4 mr-1" />
+                          Walk
+                        </Button>
+                        <Button
+                          variant={!manualModeOverride && travelMode === 'driving' ? 'default' : manualModeOverride && travelMode === 'driving' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => {
+                            // Set ref FIRST to prevent race conditions with geolocation watcher
+                            manualModeOverrideRef.current = true;
+                            setManualModeOverride(true);
+                            setTravelMode('driving');
+                          }}
+                          className="flex-1"
+                          data-testid="button-manual-driving"
+                        >
+                          <Car className="w-4 h-4 mr-1" />
+                          Drive
+                        </Button>
+                        <Button
+                          variant={manualModeOverride && travelMode === 'cycling' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => {
+                            // Set ref FIRST to prevent race conditions with geolocation watcher
+                            manualModeOverrideRef.current = true;
+                            setManualModeOverride(true);
+                            setTravelMode('cycling');
+                          }}
+                          className="flex-1"
+                          data-testid="button-manual-cycling"
+                        >
+                          <Bike className="w-4 h-4 mr-1" />
+                          Bike
+                        </Button>
+                        <Button
+                          variant={!manualModeOverride ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => {
+                            // Set ref FIRST to prevent race conditions
+                            manualModeOverrideRef.current = false;
+                            setManualModeOverride(false);
+                            toast({
+                              title: 'Auto-Detection Enabled',
+                              description: 'Travel mode will be detected from your movement speed'
+                            });
+                          }}
+                          className="flex-1"
+                          data-testid="button-auto-detect"
+                        >
+                          Auto
+                        </Button>
+                      </div>
+                      
+                      {/* Auto-Detected Mode Info */}
+                      {detectedMode && !manualModeOverride && (
+                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+                          <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                          Auto-detected: {detectedMode === 'walking' ? 'Walking' : 'Driving'} (based on GPS speed)
+                        </p>
+                      )}
+                      {manualModeOverride && (
+                        <p className="text-xs text-muted-foreground">
+                          Manual mode • {travelMode === 'walking' ? 'Walking' : travelMode === 'driving' ? 'Driving' : 'Cycling'} selected
+                        </p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
