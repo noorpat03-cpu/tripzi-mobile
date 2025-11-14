@@ -1397,25 +1397,6 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
-                    {/* MapPin button - visible for all trips (journey-linked and standalone) */}
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="absolute top-3 right-16 z-10 bg-sky-500/95 dark:bg-sky-600/95 backdrop-blur-sm border-2 border-sky-300 dark:border-sky-400 hover:bg-sky-600 dark:hover:bg-sky-700 shadow-lg hover:shadow-xl transition-all hover:scale-110 animate-pulse"
-                      title="Live Location Sharing"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        // Navigate to journey location map if trip is part of a journey, otherwise trip-specific map
-                        const locationUrl = trip.journeyId 
-                          ? `/location/map/${trip.journeyId}` 
-                          : `/location/map/trip/${trip.id}`;
-                        window.location.href = locationUrl;
-                      }}
-                      data-testid={`button-trip-live-location-${trip.id}`}
-                    >
-                      <MapPin className="h-5 w-5 text-white fill-current drop-shadow-md" />
-                    </Button>
                     {/* Merge button - positioned below the days badge to avoid overlap */}
                     <Button
                       variant="outline"
@@ -1541,25 +1522,6 @@ export default function ItineraryPage() {
                       </CardContent>
                     </Card>
                   </Link>
-                    {/* MapPin button - visible for all trips (journey-linked and standalone) */}
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="absolute top-3 right-16 z-10 bg-sky-500/95 dark:bg-sky-600/95 backdrop-blur-sm border-2 border-sky-300 dark:border-sky-400 hover:bg-sky-600 dark:hover:bg-sky-700 shadow-lg hover:shadow-xl transition-all hover:scale-110 animate-pulse"
-                      title="Live Location Sharing"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        // Navigate to journey location map if trip is part of a journey, otherwise trip-specific map
-                        const locationUrl = trip.journeyId 
-                          ? `/location/map/${trip.journeyId}` 
-                          : `/location/map/trip/${trip.id}`;
-                        window.location.href = locationUrl;
-                      }}
-                      data-testid={`button-past-trip-live-location-${trip.id}`}
-                    >
-                      <MapPin className="h-5 w-5 text-white fill-current drop-shadow-md" />
-                    </Button>
                     {/* Merge button for past trips - positioned below the days badge to avoid overlap */}
                     <Button
                       variant="outline"
