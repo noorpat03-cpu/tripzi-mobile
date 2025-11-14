@@ -1253,15 +1253,28 @@ export default function ItineraryPage() {
             </Card>
           ) : (
             <div className="space-y-6">
-              {/* Upcoming Journeys Header with Counter */}
-              {upcomingJourneys.length > 0 && (
-                <div className="flex items-center gap-3 mb-2">
-                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Journeys</h2>
-                  <Badge variant="secondary" className="px-3 py-1 bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800" data-testid="badge-journeys-count">
-                    {upcomingJourneys.length} {upcomingJourneys.length === 1 ? 'Journey' : 'Journeys'}
-                  </Badge>
-                </div>
-              )}
+              {/* Upcoming Journeys Header with Countdown */}
+              {upcomingJourneys.length > 0 && (() => {
+                const firstJourney = upcomingJourneys[0];
+                const journeyStart = new Date(firstJourney.startDate + 'T00:00:00');
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const daysUntil = Math.ceil((journeyStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                
+                return (
+                  <div className="flex items-center gap-3 mb-2">
+                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Journeys</h2>
+                    <Badge variant="secondary" className="px-3 py-1 bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800" data-testid="badge-journeys-countdown">
+                      {daysUntil > 0 ? `Starts in ${daysUntil} day${daysUntil === 1 ? '' : 's'}` : daysUntil === 0 ? 'Starts today!' : 'In progress'}
+                    </Badge>
+                    {upcomingJourneys.length > 1 && (
+                      <Badge variant="secondary" className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs" data-testid="badge-journeys-count">
+                        +{upcomingJourneys.length - 1} more
+                      </Badge>
+                    )}
+                  </div>
+                );
+              })()}
               
               {/* Upcoming Journey Parent Cards */}
               {upcomingJourneys.map((journey: any) => (
