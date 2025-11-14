@@ -55,6 +55,7 @@ Testing Notes:
     - **Multi-Channel Notification System**: Rachel AI-powered pre-travel briefings (48hr/24hr) via email (Resend) and web push notifications.
     - **Rachel Proactivity System**: Comprehensive journey monitoring across 6 phases with timezone-aware cron scheduling for personalized morning briefings and departure reminders. Rachel AI chat enhanced with journey state awareness and location-specific assistance.
     - **Real-Time Location Sharing System**: ZERO OPERATIONAL COST using Browser Geolocation API, WebSockets, and Mapbox APIs (free tier). Features granular permissions, real-time participant tracking, interactive Mapbox map, intelligent GPS-based travel mode detection. Rachel AI provides location intelligence including proactive POI discovery, navigation commands. Emergency Alert System. GDPR Privacy Compliance.
+    - **Global Geo-Context Resolution System**: ZERO-COST coordinate-based weather/currency/timezone resolver for suburbs and rural locations not in cities database. Uses Nominatim reverse geocoding + OpenMeteo weather + coordinate-based timezone lookup. Endpoint: GET /api/geo-context/coordinates with optionalFirebaseAuth (works for both logged-in users and anonymous planning sessions). Automatically displays weather/currency/time for any booking with latitude/longitude coordinates (e.g., Gilbert, AZ suburbs mapping to Phoenix metro context). 1-hour in-memory cache for performance.
 
 ### Database Schema
 - **Core Data**: Cities, Destinations, Restaurants.
