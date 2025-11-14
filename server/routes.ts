@@ -6355,7 +6355,7 @@ The Tripzi Team
   });
 
   // Coordinate-based geo-context API (works globally without database)
-  app.get("/api/geo-context/coordinates", async (req, res) => {
+  app.get("/api/geo-context/coordinates", optionalFirebaseAuth, async (req, res) => {
     try {
       const lat = parseFloat(req.query.lat as string);
       const lon = parseFloat(req.query.lon as string);
