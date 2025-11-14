@@ -145,6 +145,10 @@ export default function LocationMapPage() {
     center: [number, number];
   }>>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [distanceUnit, setDistanceUnit] = useState<'miles' | 'km'>(() => {
+    const saved = localStorage.getItem('tripzi-distance-unit');
+    return (saved === 'km' || saved === 'miles') ? saved : 'miles';
+  });
   
   // Manual positioning state
   const [showResumeButton, setShowResumeButton] = useState(false);
@@ -281,12 +285,27 @@ export default function LocationMapPage() {
     }
   }, [travelMode]); // Trigger on any travelMode change
 
+  // Persist distance unit preference to localStorage
+  useEffect(() => {
+    localStorage.setItem('tripzi-distance-unit', distanceUnit);
+  }, [distanceUnit]);
+
   // Format distance helper
   const formatDistance = (meters: number): string => {
-    if (meters < 1000) {
-      return `${Math.round(meters)}m`;
+    if (distanceUnit === 'miles') {
+      const miles = meters * 0.000621371; // Convert meters to miles
+      if (miles < 0.1) {
+        const feet = meters * 3.28084; // Convert to feet for short distances
+        return `${Math.round(feet)}ft`;
+      }
+      return `${miles.toFixed(1)}mi`;
+    } else {
+      // Kilometers
+      if (meters < 1000) {
+        return `${Math.round(meters)}m`;
+      }
+      return `${(meters / 1000).toFixed(1)}km`;
     }
-    return `${(meters / 1000).toFixed(1)}km`;
   };
 
   // Format duration helper
@@ -1353,6 +1372,31 @@ export default function LocationMapPage() {
                           Manual mode • {travelMode === 'walking' ? 'Walking' : travelMode === 'driving' ? 'Driving' : 'Cycling'} selected
                         </p>
                       )}
+                    </div>
+
+                    {/* Distance Unit Toggle */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Distance Unit</label>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={distanceUnit === 'miles' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setDistanceUnit('miles')}
+                          className="flex-1"
+                          data-testid="button-unit-miles"
+                        >
+                          Miles
+                        </Button>
+                        <Button
+                          variant={distanceUnit === 'km' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setDistanceUnit('km')}
+                          className="flex-1"
+                          data-testid="button-unit-km"
+                        >
+                          Kilometers
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
