@@ -103,6 +103,7 @@ export default function LocationMapPage() {
   const routeLayerAddedRef = useRef<boolean>(false);
   const destinationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const manualModeOverrideRef = useRef<boolean>(false); // Use ref for geolocation watcher
+  const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
 
   // Fetch journey details
   const { data: journey } = useQuery({
@@ -421,7 +422,9 @@ export default function LocationMapPage() {
     try {
       const token = await getFirebaseToken();
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws/location`;
+      const host = window.location.hostname;
+      const port = window.location.port ? `:${window.location.port}` : '';
+      const wsUrl = `${protocol}//${host}${port}/ws/location`;
       
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
@@ -586,6 +589,47 @@ export default function LocationMapPage() {
         
         setCurrentUserLocation(position);
 
+        // Create or update user location marker
+        if (mapRef.current) {
+          const { latitude, longitude, accuracy } = position.coords;
+          
+          if (!userLocationMarkerRef.current) {
+            // Create new user marker
+            const markerEl = document.createElement('div');
+            markerEl.innerHTML = `
+              <div class="relative" data-testid="marker-current-user">
+                <div class="w-12 h-12 rounded-full bg-sky-500 border-4 border-white shadow-xl flex items-center justify-center">
+                  <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/>
+                    <path d="M5 16h14"/>
+                    <path d="M8 22v-4"/>
+                    <path d="M12 22v-4"/>
+                    <path d="M16 22v-4"/>
+                  </svg>
+                </div>
+                <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-sky-500 rounded-full animate-pulse"></div>
+              </div>
+            `;
+
+            userLocationMarkerRef.current = new mapboxgl.Marker(markerEl)
+              .setLngLat([longitude, latitude])
+              .addTo(mapRef.current);
+
+            // Add accuracy circle if accuracy > 50m
+            if (accuracy && accuracy > 50) {
+              const accuracyCircle = document.createElement('div');
+              accuracyCircle.style.width = `${accuracy * 2}px`;
+              accuracyCircle.style.height = `${accuracy * 2}px`;
+              accuracyCircle.className = 'absolute rounded-full bg-sky-500/20 border-2 border-sky-500/50';
+              accuracyCircle.style.transform = 'translate(-50%, -50%)';
+              markerEl.prepend(accuracyCircle);
+            }
+          } else {
+            // Update existing marker position
+            userLocationMarkerRef.current.setLngLat([longitude, latitude]);
+          }
+        }
+
         // Intelligent travel mode detection based on GPS speed (only if not manually overridden)
         if (!manualModeOverrideRef.current && position.coords.speed !== null && position.coords.speed !== undefined) {
           const speedMph = position.coords.speed * 2.23694; // Convert m/s to mph
@@ -654,6 +698,12 @@ export default function LocationMapPage() {
 
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'stop_sharing' }));
+    }
+
+    // Remove user location marker
+    if (userLocationMarkerRef.current) {
+      userLocationMarkerRef.current.remove();
+      userLocationMarkerRef.current = null;
     }
 
     hasInitialLocationRef.current = false;
