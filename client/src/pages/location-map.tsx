@@ -76,6 +76,7 @@ export default function LocationMapPage() {
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [currentUserLocation, setCurrentUserLocation] = useState<GeolocationPosition | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
   
   // Navigation state
   const [activeTab, setActiveTab] = useState<'participants' | 'navigation'>('participants');
@@ -584,8 +585,8 @@ export default function LocationMapPage() {
 
     const options = {
       enableHighAccuracy: true,
-      timeout: 5000,
-      maximumAge: 0
+      timeout: 15000, // Increased from 5000ms to 15000ms for better accuracy
+      maximumAge: 0 // Always get fresh location
     };
 
     const watchId = navigator.geolocation.watchPosition(
@@ -775,8 +776,30 @@ export default function LocationMapPage() {
     setCurrentUserLocation(null);
   }, []);
 
-  // Initialize on mount
+  // Wait for Firebase auth before connecting
   useEffect(() => {
+    const initAuth = async () => {
+      const auth = (await import('firebase/auth')).getAuth();
+      const unsubscribe = auth.onAuthStateChanged((user) => {
+        if (user) {
+          setIsAuthReady(true);
+        }
+      });
+      return unsubscribe;
+    };
+
+    let unsubscribe: (() => void) | null = null;
+    initAuth().then(unsub => { unsubscribe = unsub; });
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, []);
+
+  // Initialize on mount (but only after auth is ready)
+  useEffect(() => {
+    if (!isAuthReady) return;
+
     isMountedRef.current = true;
     connectWebSocket();
     startSharing();
@@ -802,7 +825,7 @@ export default function LocationMapPage() {
       markersRef.current.forEach(marker => marker.remove());
       markersRef.current.clear();
     };
-  }, [connectWebSocket, startSharing, stopSharing]);
+  }, [isAuthReady, connectWebSocket, startSharing, stopSharing]);
 
   // Battery icon component
   const BatteryIcon = ({ level, isCharging }: { level?: number; isCharging?: boolean }) => {
