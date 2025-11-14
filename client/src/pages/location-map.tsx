@@ -83,15 +83,55 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * c; // Distance in meters
 };
 
-// Position smoothing filter to reduce GPS drift
-const smoothPosition = (newPos: GeolocationPosition, lastPos: GeolocationPosition | null): GeolocationPosition => {
+// Adaptive accuracy state (moved outside component to persist across renders)
+let consecutiveRejectionsCount = 0;
+let currentAccuracyThreshold = 65; // Start strict
+
+// Position smoothing filter with adaptive accuracy thresholds
+const smoothPosition = (
+  newPos: GeolocationPosition, 
+  lastPos: GeolocationPosition | null,
+  onAccuracyRelaxed?: (threshold: number, accuracy: number) => void
+): GeolocationPosition => {
   // Always accept first position to show location immediately
-  if (!lastPos) return newPos;
+  if (!lastPos) {
+    consecutiveRejectionsCount = 0;
+    currentAccuracyThreshold = 65; // Reset to strict
+    console.log('[GPS] First position accepted:', {
+      accuracy: newPos.coords.accuracy,
+      lat: newPos.coords.latitude.toFixed(6),
+      lng: newPos.coords.longitude.toFixed(6)
+    });
+    return newPos;
+  }
   
-  // Reject poor accuracy (>65m) while still accepting initial GPS locks
-  // This balances responsiveness with precision
-  if (newPos.coords.accuracy > 65) {
-    return lastPos;
+  // Adaptive accuracy threshold logic
+  // Start at 65m, relax to 100m after 3 rejections, then 150m after 6 rejections
+  if (newPos.coords.accuracy > currentAccuracyThreshold) {
+    consecutiveRejectionsCount++;
+    
+    console.log('[GPS] Position rejected:', {
+      accuracy: newPos.coords.accuracy,
+      threshold: currentAccuracyThreshold,
+      consecutiveRejections: consecutiveRejectionsCount,
+      reason: 'accuracy_too_low'
+    });
+    
+    // Relax threshold if we keep getting poor accuracy
+    if (consecutiveRejectionsCount >= 6 && currentAccuracyThreshold < 150) {
+      currentAccuracyThreshold = 150;
+      console.log('[GPS] Relaxed threshold to 150m after 6 rejections');
+      onAccuracyRelaxed?.(150, newPos.coords.accuracy);
+    } else if (consecutiveRejectionsCount >= 3 && currentAccuracyThreshold < 100) {
+      currentAccuracyThreshold = 100;
+      console.log('[GPS] Relaxed threshold to 100m after 3 rejections');
+      onAccuracyRelaxed?.(100, newPos.coords.accuracy);
+    }
+    
+    // If still above threshold after relaxing, keep old position
+    if (newPos.coords.accuracy > currentAccuracyThreshold) {
+      return lastPos;
+    }
   }
   
   // Calculate distance moved using Haversine formula
@@ -108,8 +148,27 @@ const smoothPosition = (newPos: GeolocationPosition, lastPos: GeolocationPositio
   const isTinyMovement = distance < (newPos.coords.accuracy / 2);
   
   if (isStationary && isTinyMovement) {
+    console.log('[GPS] Position rejected:', {
+      accuracy: newPos.coords.accuracy,
+      distance: distance.toFixed(2) + 'm',
+      speed: newPos.coords.speed,
+      reason: 'stationary_drift'
+    });
     return lastPos; // Ignore GPS drift when not moving
   }
+  
+  // Position accepted! Reset rejection counter and restore strict threshold if we have good accuracy
+  consecutiveRejectionsCount = 0;
+  if (newPos.coords.accuracy <= 65) {
+    currentAccuracyThreshold = 65; // Return to strict mode with good signal
+  }
+  
+  console.log('[GPS] Position accepted:', {
+    accuracy: newPos.coords.accuracy,
+    threshold: currentAccuracyThreshold,
+    distance: distance.toFixed(2) + 'm',
+    speed: newPos.coords.speed
+  });
   
   return newPos;
 };
@@ -704,8 +763,19 @@ export default function LocationMapPage() {
 
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
-        // Apply position smoothing to reduce GPS drift
-        const smoothedPosition = smoothPosition(position, lastPositionRef.current);
+        // Apply position smoothing to reduce GPS drift with adaptive accuracy
+        const smoothedPosition = smoothPosition(
+          position, 
+          lastPositionRef.current,
+          (threshold, accuracy) => {
+            // Show warning when accuracy threshold is relaxed
+            toast({
+              title: 'GPS Accuracy Adjusted',
+              description: `Using relaxed accuracy (±${threshold}m) due to weak signal. Current accuracy: ±${Math.round(accuracy)}m`,
+              variant: 'default',
+            });
+          }
+        );
         lastPositionRef.current = smoothedPosition;
         
         // Capture initial state before updating ref
