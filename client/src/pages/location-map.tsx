@@ -85,14 +85,16 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
 
 // Position smoothing filter to reduce GPS drift
 const smoothPosition = (newPos: GeolocationPosition, lastPos: GeolocationPosition | null): GeolocationPosition => {
+  // Always accept first position to show location immediately
   if (!lastPos) return newPos;
   
-  // If accuracy is poor (>50m), don't update position
-  if (newPos.coords.accuracy > 50) {
+  // Only reject extremely poor accuracy (>200m) - allow initial GPS locks to show through
+  // Initial GPS often starts at 50-100m accuracy before improving to 5-20m
+  if (newPos.coords.accuracy > 200) {
     return lastPos;
   }
   
-  // Calculate distance moved
+  // Calculate distance moved using Haversine formula
   const distance = calculateDistance(
     lastPos.coords.latitude,
     lastPos.coords.longitude,
@@ -100,9 +102,13 @@ const smoothPosition = (newPos: GeolocationPosition, lastPos: GeolocationPositio
     newPos.coords.longitude
   );
   
-  // If moved less than accuracy radius and stationary, it's likely GPS drift - ignore
-  if (distance < newPos.coords.accuracy && (newPos.coords.speed === null || newPos.coords.speed === 0)) {
-    return lastPos; // Don't update - likely drift
+  // Only filter drift when stationary (speed = 0 or null) AND movement is tiny
+  // If moved less than half the accuracy radius while stationary, it's likely GPS drift
+  const isStationary = newPos.coords.speed === null || newPos.coords.speed < 0.5; // <0.5 m/s
+  const isTinyMovement = distance < (newPos.coords.accuracy / 2);
+  
+  if (isStationary && isTinyMovement) {
+    return lastPos; // Ignore GPS drift when not moving
   }
   
   return newPos;
