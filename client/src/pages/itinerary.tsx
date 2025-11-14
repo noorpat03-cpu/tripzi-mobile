@@ -1388,6 +1388,27 @@ export default function ItineraryPage() {
                               {formatDate(tripStart)} - {formatDate(tripEnd)}
                             </span>
                           </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const locationUrl = trip.journeyId 
+                                ? `/location/map/${trip.journeyId}` 
+                                : `/location/map/trip/${trip.id}`;
+                              window.location.href = locationUrl;
+                            }}
+                            className="min-h-[44px] min-w-[44px] p-0 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+                            title="Live Location Sharing"
+                            data-testid={`button-trip-location-${trip.id}`}
+                          >
+                            <img 
+                              src="https://cdn-icons-gif.flaticon.com/18999/18999141.gif"
+                              alt="Live Location"
+                              className="h-6 w-6 object-contain"
+                            />
+                          </Button>
                         </div>
                         {trip.imageAuthor && (
                           <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-photographer-${trip.id}`}>
@@ -1513,6 +1534,27 @@ export default function ItineraryPage() {
                               {formatDate(tripStart)} - {formatDate(tripEnd)}
                             </span>
                           </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const locationUrl = trip.journeyId 
+                                ? `/location/map/${trip.journeyId}` 
+                                : `/location/map/trip/${trip.id}`;
+                              window.location.href = locationUrl;
+                            }}
+                            className="min-h-[44px] min-w-[44px] p-0 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+                            title="Live Location Sharing"
+                            data-testid={`button-past-trip-location-${trip.id}`}
+                          >
+                            <img 
+                              src="https://cdn-icons-gif.flaticon.com/18999/18999141.gif"
+                              alt="Live Location"
+                              className="h-6 w-6 object-contain"
+                            />
+                          </Button>
                         </div>
                         {trip.imageAuthor && (
                           <div className="text-xs text-muted-foreground mt-2 opacity-60" data-testid={`text-upcoming-photographer-${trip.id}`}>

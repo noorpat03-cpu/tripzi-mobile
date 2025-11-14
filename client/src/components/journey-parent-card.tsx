@@ -630,7 +630,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                 title="Live Location Sharing"
               >
                 <img 
-                  src="https://cdn.pixabay.com/animation/2023/04/06/16/10/16-10-43-442_512.gif" 
+                  src="https://cdn-icons-gif.flaticon.com/18999/18999141.gif"
                   alt="Live Location"
                   className="h-6 w-6 sm:h-7 sm:w-7 object-contain"
                 />
@@ -1101,11 +1101,15 @@ const CitySegmentCard = React.forwardRef<
               variant="ghost"
               size="sm"
               onClick={() => window.location.href = `/location/map/${journeyId}`}
-              className="text-sky-600 hover:text-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+              className="text-sky-600 hover:text-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20 min-h-[44px] min-w-[44px] p-0"
               data-testid={`button-segment-live-location-${segment.id}`}
               title="Live Location Sharing"
             >
-              <MapPin className="h-4 w-4 fill-current" />
+              <img 
+                src="https://cdn-icons-gif.flaticon.com/18999/18999141.gif"
+                alt="Live Location"
+                className="h-5 w-5 object-contain"
+              />
             </Button>
             <Button
               variant="ghost"
