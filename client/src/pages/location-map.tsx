@@ -67,6 +67,47 @@ interface NavigationRoute {
 
 type TravelMode = 'walking' | 'driving' | 'cycling';
 
+// Helper function to calculate distance between two coordinates using Haversine formula
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+  const R = 6371e3; // Earth's radius in meters
+  const φ1 = lat1 * Math.PI / 180;
+  const φ2 = lat2 * Math.PI / 180;
+  const Δφ = (lat2 - lat1) * Math.PI / 180;
+  const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+  const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return R * c; // Distance in meters
+};
+
+// Position smoothing filter to reduce GPS drift
+const smoothPosition = (newPos: GeolocationPosition, lastPos: GeolocationPosition | null): GeolocationPosition => {
+  if (!lastPos) return newPos;
+  
+  // If accuracy is poor (>50m), don't update position
+  if (newPos.coords.accuracy > 50) {
+    return lastPos;
+  }
+  
+  // Calculate distance moved
+  const distance = calculateDistance(
+    lastPos.coords.latitude,
+    lastPos.coords.longitude,
+    newPos.coords.latitude,
+    newPos.coords.longitude
+  );
+  
+  // If moved less than accuracy radius and stationary, it's likely GPS drift - ignore
+  if (distance < newPos.coords.accuracy && (newPos.coords.speed === null || newPos.coords.speed === 0)) {
+    return lastPos; // Don't update - likely drift
+  }
+  
+  return newPos;
+};
+
 export default function LocationMapPage() {
   const { journeyId, tripId: tripIdParam } = useParams();
   
@@ -117,6 +158,7 @@ export default function LocationMapPage() {
   const destinationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const manualModeOverrideRef = useRef<boolean>(false); // Use ref for geolocation watcher
   const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
+  const lastPositionRef = useRef<GeolocationPosition | null>(null); // Store last position for smoothing
 
   // Fetch journey OR trip data depending on context
   const { data: contextData } = useQuery({
@@ -297,14 +339,16 @@ export default function LocationMapPage() {
     routeLayerAddedRef.current = true;
 
     // Fit map to route bounds
-    const coordinates = route.geometry.coordinates;
-    const bounds = coordinates.reduce((bounds, coord) => {
-      return bounds.extend(coord as [number, number]);
-    }, new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]));
+    const coordinates = route.geometry?.coordinates || [];
+    if (coordinates.length > 0) {
+      const bounds = coordinates.reduce((bounds, coord) => {
+        return bounds.extend(coord as [number, number]);
+      }, new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]));
 
-    map.fitBounds(bounds, {
-      padding: 100
-    });
+      map.fitBounds(bounds, {
+        padding: 100
+      });
+    }
   }, []);
 
   // Clear route
@@ -635,6 +679,10 @@ export default function LocationMapPage() {
 
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
+        // Apply position smoothing to reduce GPS drift
+        const smoothedPosition = smoothPosition(position, lastPositionRef.current);
+        lastPositionRef.current = smoothedPosition;
+        
         // Capture initial state before updating ref
         const isInitialLocation = !hasInitialLocationRef.current;
         
@@ -646,10 +694,10 @@ export default function LocationMapPage() {
         
         // Only update state if NOT manually positioned
         if (!isManuallyPositionedRef.current) {
-          setCurrentUserLocation(position);
+          setCurrentUserLocation(smoothedPosition);
           // Create or update user location marker
           if (mapRef.current) {
-            const { latitude, longitude, accuracy } = position.coords;
+            const { latitude, longitude, accuracy } = smoothedPosition.coords;
             
             if (!userLocationMarkerRef.current) {
               // Create new user marker
@@ -724,8 +772,8 @@ export default function LocationMapPage() {
         }
 
         // Intelligent travel mode detection based on GPS speed (only if not manually overridden)
-        if (!manualModeOverrideRef.current && position.coords.speed !== null && position.coords.speed !== undefined) {
-          const speedMph = position.coords.speed * 2.23694; // Convert m/s to mph
+        if (!manualModeOverrideRef.current && smoothedPosition.coords.speed !== null && smoothedPosition.coords.speed !== undefined) {
+          const speedMph = smoothedPosition.coords.speed * 2.23694; // Convert m/s to mph
           
           // Heuristics: Walking <= 4 mph, Driving > 4 mph
           const WALKING_THRESHOLD_MPH = 4;
@@ -746,18 +794,18 @@ export default function LocationMapPage() {
           Promise.resolve(batteryData).then((battery: any) => {
             wsRef.current?.send(JSON.stringify({
               type: 'location_update',
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-              accuracy: position.coords.accuracy,
+              latitude: smoothedPosition.coords.latitude,
+              longitude: smoothedPosition.coords.longitude,
+              accuracy: smoothedPosition.coords.accuracy,
               batteryLevel: battery ? Math.round(battery.level * 100) : undefined,
               isCharging: battery?.charging,
             }));
           }).catch(() => {
             wsRef.current?.send(JSON.stringify({
               type: 'location_update',
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-              accuracy: position.coords.accuracy,
+              latitude: smoothedPosition.coords.latitude,
+              longitude: smoothedPosition.coords.longitude,
+              accuracy: smoothedPosition.coords.accuracy,
             }));
           });
         } else if (isManuallyPositionedRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
@@ -1347,10 +1395,10 @@ export default function LocationMapPage() {
                     <Card>
                       <CardContent className="p-4">
                         <h3 className="font-semibold mb-3" data-testid="text-directions-header">
-                          Turn-by-Turn Directions ({currentRoute.steps.length} steps)
+                          Turn-by-Turn Directions ({currentRoute.steps?.length || 0} steps)
                         </h3>
                         <div className="space-y-3">
-                          {currentRoute.steps.map((step, index) => (
+                          {currentRoute.steps?.map((step, index) => (
                             <div
                               key={index}
                               className="flex gap-3 pb-3 border-b last:border-0"
