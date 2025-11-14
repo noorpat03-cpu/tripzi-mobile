@@ -1,0 +1,56 @@
+Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at LocationMapPage (location-map.tsx:1350:72)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=fa7eda8a:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=fa7eda8a:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=fa7eda8a:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=fa7eda8a:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=fa7eda8a:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=fa7eda8a:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=fa7eda8a:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=fa7eda8a:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=fa7eda8a:19137:13)Understand this error
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+location-map.tsx:1350 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at LocationMapPage (location-map.tsx:1350:72)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=fa7eda8a:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=fa7eda8a:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=fa7eda8a:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=fa7eda8a:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=fa7eda8a:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=fa7eda8a:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=fa7eda8a:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=fa7eda8a:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=fa7eda8a:19137:13)Understand this error
+injected.js:27 The above error occurred in the <LocationMapPage> component:
+
+    at LocationMapPage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/location-map.tsx:48:46)
+    at Route (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=fa7eda8a:323:16)
+    at Switch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=fa7eda8a:379:17)
+    at Router (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=ZNWPRhhX9pVS3W9Jncmj3:57:48)
+    at div
+    at MobileSafeAreaLayout (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/layout/mobile-safe-area-layout.tsx:18:3)
+    at ToastProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/toast-provider.tsx:20:33)
+    at CityProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/city-context.tsx:22:32)
+    at QueryClientProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=fa7eda8a:2805:3)
+    at App (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=ZNWPRhhX9pVS3W9Jncmj3:261:22)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+(anonymous) @ injected.js:27Understand this error
+chunk-RPCDYKBN.js?v=fa7eda8a:19413 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at LocationMapPage (location-map.tsx:1350:72)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=fa7eda8a:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=fa7eda8a:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=fa7eda8a:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=fa7eda8a:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=fa7eda8a:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=fa7eda8a:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=fa7eda8a:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=fa7eda8a:18736:28)
+    at performConcurrentWorkOnRoot (chunk-RPCDYKBN.js?v=fa7eda8a:18684:30)Understand this error
+2injected.js:27 Cleaning up auth listener
+injected.js:27 [LocationMap] WebSocket closed
+injected.js:27 [LocationMap] Component unmounted, skipping reconnect
+injected.js:27 [🍞 Toast] Auto-dismissing toast: yxbxqd2
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
