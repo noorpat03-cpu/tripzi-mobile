@@ -4,6 +4,31 @@ import { Resend } from 'resend';
 const RACHEL_EMAIL = 'rachel@tripzi.app';
 const RACHEL_NAME = 'Rachel from Tripzi';
 
+/**
+ * Get environment-aware base app URL
+ * Returns production URL if deployed, otherwise uses Replit dev URL
+ */
+function getBaseAppUrl(): string {
+  // Check for explicit production URL override
+  if (process.env.APP_BASE_URL) {
+    return process.env.APP_BASE_URL;
+  }
+  
+  // In production deployment, use tripzi.app
+  if (process.env.WEB_REPL_RENEWAL || process.env.NODE_ENV === 'production') {
+    return 'https://tripzi.app';
+  }
+  
+  // In development, use Replit dev URL
+  const replitDevDomain = process.env.REPLIT_DEV_DOMAIN;
+  if (replitDevDomain) {
+    return `https://${replitDevDomain}`;
+  }
+  
+  // Fallback to tripzi.app
+  return 'https://tripzi.app';
+}
+
 let connectionSettings: any;
 
 async function getCredentials() {
@@ -199,7 +224,7 @@ export async function sendImportConfirmation(
             ${duplicatesSkipped > 0 ? `<li>${duplicatesSkipped} duplicate${duplicatesSkipped !== 1 ? 's' : ''} skipped</li>` : ''}
           </ul>
         </div>
-        <p>You can now view and manage your trips at <a href="https://tripzi.app" style="color: #0EA5E9;">tripzi.app</a></p>
+        <p>You can now view and manage your trips at <a href="${getBaseAppUrl()}" style="color: #0EA5E9;">tripzi.app</a></p>
       </div>
       <div class="footer">
         <p>Happy travels! ✈️<br>The Tripzi Team</p>
@@ -329,7 +354,7 @@ export async function sendJourneyShareWelcome(
         </div>
 
         <p style="text-align: center;">
-          <a href="https://tripzi.app/share/journey/${shareCode}" class="cta-button">View Your Trip →</a>
+          <a href="${getBaseAppUrl()}/share/journey/${shareCode}" class="cta-button">View Your Trip →</a>
         </p>
 
         <h3>Getting Started with Tripzi</h3>
@@ -486,7 +511,7 @@ export async function sendArrivalWelcome(payload: ArrivalNotificationPayload): P
       </div>
       <div class="footer">
         <p><strong>Tripzi</strong> - Your AI Travel Companion</p>
-        <p>Chat with me anytime at <a href="https://tripzi.app" style="color: #0EA5E9;">tripzi.app</a></p>
+        <p>Chat with me anytime at <a href="${getBaseAppUrl()}" style="color: #0EA5E9;">tripzi.app</a></p>
       </div>
     </body>
     </html>
@@ -560,7 +585,7 @@ export async function sendRachelNotificationEmail(
                 <p>Your AI Travel Companion</p>
             </div>
             <div class="cta">
-                <a href="https://tripzi.app" target="_blank">Open Tripzi</a>
+                <a href="${getBaseAppUrl()}" target="_blank">Open Tripzi</a>
             </div>
         </div>
         <div class="footer">

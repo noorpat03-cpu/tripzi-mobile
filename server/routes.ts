@@ -2642,50 +2642,145 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Migrate anonymous data to authenticated user
+  // Migrate anonymous data to authenticated user + link pending invitations
   app.post("/api/user/migrate-anonymous", optionalFirebaseAuth, async (req, res) => {
     try {
       const userId = (req as any).firebaseUser?.uid;
-      if (!userId) {
-        return res.status(401).json({ message: "Authentication required" });
+      const userEmail = (req as any).firebaseUser?.email;
+      const userName = (req as any).firebaseUser?.name;
+
+      if (!userId || !userEmail) {
+        return res.status(401).json({ message: "Authentication required with verified email" });
       }
 
       const { db } = await import("./db");
-      const { travelBookings, trips, tripJourneys } = await import("../shared/schema");
-      const { eq } = await import("drizzle-orm");
+      const { travelBookings, trips, tripJourneys, users, tripGuests, journeyGuests } = await import("../shared/schema");
+      const { eq, and, isNull } = await import("drizzle-orm");
 
-      // Migrate travel bookings
-      const bookingsResult = await db
-        .update(travelBookings)
-        .set({ userId, updatedAt: new Date() })
-        .where(eq(travelBookings.userId, 'anonymous'))
-        .returning();
+      // Use transaction for atomicity
+      const result = await db.transaction(async (tx) => {
+        // 1. Check for email conflict (same email, different UID)
+        const [existingUser] = await tx
+          .select()
+          .from(users)
+          .where(eq(users.email, userEmail));
 
-      // Migrate trips
-      const tripsResult = await db
-        .update(trips)
-        .set({ userId, updatedAt: new Date() })
-        .where(eq(trips.userId, 'anonymous'))
-        .returning();
+        if (existingUser && existingUser.id !== userId) {
+          console.error(`❌ Email conflict: ${userEmail} already registered to user ${existingUser.id}, attempted by ${userId}`);
+          throw new Error('EMAIL_CONFLICT');
+        }
 
-      // Migrate journeys
-      const journeysResult = await db
-        .update(tripJourneys)
-        .set({ userId, updatedAt: new Date() })
-        .where(eq(tripJourneys.userId, 'anonymous'))
-        .returning();
+        // 2. Upsert user in PostgreSQL (using tx for transaction consistency)
+        const nameParts = userName?.split(' ') || [];
+        const firstName = nameParts[0] || null;
+        const lastName = nameParts.slice(1).join(' ') || null;
 
-      console.log(`✅ Migrated ${bookingsResult.length} bookings, ${tripsResult.length} trips, and ${journeysResult.length} journeys to user ${userId}`);
+        await tx
+          .insert(users)
+          .values({
+            id: userId,
+            email: userEmail,
+            firstName,
+            lastName,
+          })
+          .onConflictDoUpdate({
+            target: users.id,
+            set: {
+              email: userEmail,
+              firstName,
+              lastName,
+              updatedAt: new Date(),
+            },
+          });
+
+        console.log(`✅ Upserted user ${userId} (${userEmail}) in PostgreSQL`);
+
+        // 3. Link pending trip invitations (set user_id, keep accepted_at null for explicit acceptance)
+        const linkedTripInvitations = await tx
+          .update(tripGuests)
+          .set({ userId })
+          .where(
+            and(
+              eq(tripGuests.email, userEmail),
+              isNull(tripGuests.userId)
+            )
+          )
+          .returning();
+
+        console.log(`🔗 Linked ${linkedTripInvitations.length} trip invitation(s) to user ${userId}`);
+
+        // 4. Link pending journey invitations
+        const linkedJourneyInvitations = await tx
+          .update(journeyGuests)
+          .set({ userId })
+          .where(
+            and(
+              eq(journeyGuests.email, userEmail),
+              isNull(journeyGuests.userId)
+            )
+          )
+          .returning();
+
+        console.log(`🔗 Linked ${linkedJourneyInvitations.length} journey invitation(s) to user ${userId}`);
+
+        // 5. Migrate anonymous travel bookings
+        const bookingsResult = await tx
+          .update(travelBookings)
+          .set({ userId, updatedAt: new Date() })
+          .where(eq(travelBookings.userId, 'anonymous'))
+          .returning();
+
+        // 6. Migrate anonymous trips
+        const tripsResult = await tx
+          .update(trips)
+          .set({ userId, updatedAt: new Date() })
+          .where(eq(trips.userId, 'anonymous'))
+          .returning();
+
+        // 7. Migrate anonymous journeys
+        const journeysResult = await tx
+          .update(tripJourneys)
+          .set({ userId, updatedAt: new Date() })
+          .where(eq(tripJourneys.userId, 'anonymous'))
+          .returning();
+
+        console.log(`✅ Migrated ${bookingsResult.length} bookings, ${tripsResult.length} trips, and ${journeysResult.length} journeys to user ${userId}`);
+
+        return {
+          bookingsMigrated: bookingsResult.length,
+          tripsMigrated: tripsResult.length,
+          journeysMigrated: journeysResult.length,
+          tripInvitationsLinked: linkedTripInvitations.length,
+          journeyInvitationsLinked: linkedJourneyInvitations.length,
+          pendingInvitations: linkedTripInvitations.map(inv => ({
+            id: inv.id,
+            tripId: inv.tripId,
+            permission: inv.permission
+          })).concat(linkedJourneyInvitations.map(inv => ({
+            id: inv.id,
+            journeyId: inv.journeyId,
+            permission: inv.permission
+          })))
+        };
+      });
 
       res.json({
         success: true,
-        bookingsMigrated: bookingsResult.length,
-        tripsMigrated: tripsResult.length,
-        journeysMigrated: journeysResult.length,
+        ...result,
       });
-    } catch (error) {
-      console.error("Error migrating anonymous data:", error);
-      res.status(500).json({ message: "Failed to migrate data" });
+    } catch (error: any) {
+      if (error.message === 'EMAIL_CONFLICT') {
+        return res.status(409).json({ 
+          message: "This email is already registered to another account",
+          code: "EMAIL_CONFLICT"
+        });
+      }
+      
+      console.error("Error during user authentication sync:", error);
+      res.status(500).json({ 
+        message: "Failed to sync user data",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
