@@ -91,6 +91,11 @@ export default function LocationMapPage() {
   }>>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   
+  // Manual positioning state
+  const [showResumeButton, setShowResumeButton] = useState(false);
+  const isManuallyPositionedRef = useRef<boolean>(false);
+  const manualPositionRef = useRef<{ lat: number; lng: number } | null>(null);
+  
   const wsRef = useRef<WebSocket | null>(null);
   const locationWatchRef = useRef<number | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -426,6 +431,8 @@ export default function LocationMapPage() {
       const port = window.location.port ? `:${window.location.port}` : '';
       const wsUrl = `${protocol}//${host}${port}/ws/location`;
       
+      console.log('[LocationMap] Connecting to WebSocket:', wsUrl);
+      
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
@@ -551,10 +558,15 @@ export default function LocationMapPage() {
 
     } catch (error) {
       console.error('[LocationMap] Failed to connect:', error);
+      console.error('[LocationMap] Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        type: typeof error
+      });
       toast({
         variant: 'destructive',
         title: 'Connection Failed',
-        description: 'Could not establish connection'
+        description: error instanceof Error ? error.message : 'Could not establish connection'
       });
     }
   }, [journeyId, toast]);
@@ -587,46 +599,82 @@ export default function LocationMapPage() {
           setIsSharing(true);
         }
         
-        setCurrentUserLocation(position);
-
-        // Create or update user location marker
-        if (mapRef.current) {
-          const { latitude, longitude, accuracy } = position.coords;
-          
-          if (!userLocationMarkerRef.current) {
-            // Create new user marker
-            const markerEl = document.createElement('div');
-            markerEl.innerHTML = `
-              <div class="relative" data-testid="marker-current-user">
-                <div class="w-12 h-12 rounded-full bg-sky-500 border-4 border-white shadow-xl flex items-center justify-center">
-                  <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/>
-                    <path d="M5 16h14"/>
-                    <path d="M8 22v-4"/>
-                    <path d="M12 22v-4"/>
-                    <path d="M16 22v-4"/>
-                  </svg>
+        // Only update state if NOT manually positioned
+        if (!isManuallyPositionedRef.current) {
+          setCurrentUserLocation(position);
+          // Create or update user location marker
+          if (mapRef.current) {
+            const { latitude, longitude, accuracy } = position.coords;
+            
+            if (!userLocationMarkerRef.current) {
+              // Create new user marker
+              const markerEl = document.createElement('div');
+              markerEl.innerHTML = `
+                <div class="relative" data-testid="marker-current-user">
+                  <div class="w-12 h-12 rounded-full bg-sky-500 border-4 border-white shadow-xl flex items-center justify-center">
+                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/>
+                      <path d="M5 16h14"/>
+                      <path d="M8 22v-4"/>
+                      <path d="M12 22v-4"/>
+                      <path d="M16 22v-4"/>
+                    </svg>
+                  </div>
+                  <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-sky-500 rounded-full animate-pulse"></div>
                 </div>
-                <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-sky-500 rounded-full animate-pulse"></div>
-              </div>
-            `;
+              `;
 
-            userLocationMarkerRef.current = new mapboxgl.Marker(markerEl)
-              .setLngLat([longitude, latitude])
-              .addTo(mapRef.current);
+              userLocationMarkerRef.current = new mapboxgl.Marker(markerEl, {
+                draggable: true
+              })
+                .setLngLat([longitude, latitude])
+                .addTo(mapRef.current);
 
-            // Add accuracy circle if accuracy > 50m
-            if (accuracy && accuracy > 50) {
-              const accuracyCircle = document.createElement('div');
-              accuracyCircle.style.width = `${accuracy * 2}px`;
-              accuracyCircle.style.height = `${accuracy * 2}px`;
-              accuracyCircle.className = 'absolute rounded-full bg-sky-500/20 border-2 border-sky-500/50';
-              accuracyCircle.style.transform = 'translate(-50%, -50%)';
-              markerEl.prepend(accuracyCircle);
+              // Add dragend event listener for manual position adjustment
+              userLocationMarkerRef.current.on('dragend', () => {
+                if (!userLocationMarkerRef.current) return;
+                
+                const lngLat = userLocationMarkerRef.current.getLngLat();
+                
+                // Always set manual override flag and position (regardless of WebSocket status)
+                isManuallyPositionedRef.current = true;
+                setShowResumeButton(true);
+                manualPositionRef.current = { lat: lngLat.lat, lng: lngLat.lng };
+                
+                // Update the current user location state
+                setCurrentUserLocation(prev => prev ? {
+                  ...prev,
+                  coords: {
+                    ...prev.coords,
+                    latitude: lngLat.lat,
+                    longitude: lngLat.lng
+                  }
+                } : prev);
+                
+                // Broadcast the manually adjusted location (only if WebSocket is open)
+                if (wsRef.current?.readyState === WebSocket.OPEN) {
+                  wsRef.current.send(JSON.stringify({
+                    type: 'location_update',
+                    latitude: lngLat.lat,
+                    longitude: lngLat.lng,
+                    accuracy: 0, // Set to 0 to indicate manual positioning
+                  }));
+                }
+              });
+
+              // Add accuracy circle if accuracy > 50m
+              if (accuracy && accuracy > 50) {
+                const accuracyCircle = document.createElement('div');
+                accuracyCircle.style.width = `${accuracy * 2}px`;
+                accuracyCircle.style.height = `${accuracy * 2}px`;
+                accuracyCircle.className = 'absolute rounded-full bg-sky-500/20 border-2 border-sky-500/50';
+                accuracyCircle.style.transform = 'translate(-50%, -50%)';
+                markerEl.prepend(accuracyCircle);
+              }
+            } else {
+              // Update existing marker position ONLY if not manually positioned
+              userLocationMarkerRef.current.setLngLat([longitude, latitude]);
             }
-          } else {
-            // Update existing marker position
-            userLocationMarkerRef.current.setLngLat([longitude, latitude]);
           }
         }
 
@@ -646,7 +694,8 @@ export default function LocationMapPage() {
           }
         }
         
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
+        // Only broadcast GPS location if NOT manually positioned
+        if (!isManuallyPositionedRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
           const batteryData = (navigator as any).getBattery?.();
           
           Promise.resolve(batteryData).then((battery: any) => {
@@ -666,6 +715,16 @@ export default function LocationMapPage() {
               accuracy: position.coords.accuracy,
             }));
           });
+        } else if (isManuallyPositionedRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
+          // Re-broadcast the manual position periodically
+          if (manualPositionRef.current) {
+            wsRef.current.send(JSON.stringify({
+              type: 'location_update',
+              latitude: manualPositionRef.current.lat,
+              longitude: manualPositionRef.current.lng,
+              accuracy: 0,
+            }));
+          }
         }
 
         // Center map on first location
@@ -705,6 +764,11 @@ export default function LocationMapPage() {
       userLocationMarkerRef.current.remove();
       userLocationMarkerRef.current = null;
     }
+
+    // Reset manual override
+    isManuallyPositionedRef.current = false;
+    setShowResumeButton(false);
+    manualPositionRef.current = null;
 
     hasInitialLocationRef.current = false;
     setIsSharing(false);
@@ -843,6 +907,22 @@ export default function LocationMapPage() {
           </Badge>
         )}
       </div>
+
+      {/* Resume GPS Button */}
+      {showResumeButton && (
+        <Button
+          onClick={() => {
+            isManuallyPositionedRef.current = false;
+            setShowResumeButton(false);
+            manualPositionRef.current = null;
+          }}
+          className="absolute top-44 right-4 z-10 bg-sky-600 hover:bg-sky-700 text-white shadow-lg"
+          data-testid="button-resume-gps"
+        >
+          <MapPinned className="h-4 w-4 mr-2" />
+          Resume GPS
+        </Button>
+      )}
 
       {/* Bottom Sheet - Tabbed Interface */}
       <div 
