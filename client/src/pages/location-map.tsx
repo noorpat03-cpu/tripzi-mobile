@@ -197,8 +197,8 @@ export default function LocationMapPage() {
         throw new Error('Not authenticated - please sign in to use navigation');
       }
       
-      const result = await apiRequest('POST', '/api/navigation/directions', params);
-      return result as NavigationRoute;
+      const result: any = await apiRequest('POST', '/api/navigation/directions', params);
+      return result.route as NavigationRoute;
     },
     onSuccess: (route) => {
       setCurrentRoute(route);
