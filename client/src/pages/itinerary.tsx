@@ -1252,6 +1252,16 @@ export default function ItineraryPage() {
             </Card>
           ) : (
             <div className="space-y-6">
+              {/* Upcoming Journeys Header with Counter */}
+              {upcomingJourneys.length > 0 && (
+                <div className="flex items-center gap-3 mb-2">
+                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Journeys</h2>
+                  <Badge variant="secondary" className="px-3 py-1 bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800" data-testid="badge-journeys-count">
+                    {upcomingJourneys.length} {upcomingJourneys.length === 1 ? 'Journey' : 'Journeys'}
+                  </Badge>
+                </div>
+              )}
+              
               {/* Upcoming Journey Parent Cards */}
               {upcomingJourneys.map((journey: any) => (
                 <JourneyParentCard key={journey.id} journeyData={{ journey, segments: journey.trips || [] }} />
@@ -1390,11 +1400,11 @@ export default function ItineraryPage() {
                         <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400 fill-current" />
                       </Button>
                     )}
-                    {/* Merge button - always visible with tooltip */}
+                    {/* Merge button - positioned below the days badge to avoid overlap */}
                     <Button
                       variant="outline"
                       size="icon"
-                      className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
+                      className="absolute top-16 right-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
                       title="Merge trip into journey"
                       onClick={(e) => {
                         e.preventDefault();
@@ -1532,11 +1542,11 @@ export default function ItineraryPage() {
                         <MapPin className="h-4 w-4 text-sky-600 dark:text-sky-400 fill-current" />
                       </Button>
                     )}
-                    {/* Merge button for past trips - always visible */}
+                    {/* Merge button for past trips - positioned below the days badge to avoid overlap */}
                     <Button
                       variant="outline"
                       size="icon"
-                      className="absolute top-3 right-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
+                      className="absolute top-16 right-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-2 border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900 shadow-md hover:shadow-lg transition-all hover:scale-110"
                       title="Merge trip into journey"
                       onClick={(e) => {
                         e.preventDefault();
@@ -1581,10 +1591,10 @@ export default function ItineraryPage() {
           tripId={selectedTripForMerge.id}
           tripName={selectedTripForMerge.name}
           existingJourneys={journeys.map((j: any) => ({
-            id: j.journey.id,
-            name: j.journey.name,
-            startDate: j.journey.startDate,
-            endDate: j.journey.endDate
+            id: j.id,
+            name: j.name,
+            startDate: j.startDate,
+            endDate: j.endDate
           }))}
           onMergeIntoExisting={(journeyId) => {
             mergeIntoExistingMutation.mutate({ 
