@@ -540,8 +540,23 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
     return false;
   });
   
-  // Fetch weather data if we have a city ID
-  const { data: weatherData, isLoading: weatherLoading, isError: weatherError } = useQuery<{
+  // Extract coordinates from bookings (prioritize hotels, then activities)
+  const coordinatesFromBookings = group.bookings
+    .filter(b => b.details?.coordinates?.latitude && b.details?.coordinates?.longitude)
+    .map(b => ({
+      latitude: b.details.coordinates.latitude,
+      longitude: b.details.coordinates.longitude,
+      bookingType: b.type
+    }));
+  
+  // Use first available coordinates (prioritize hotels)
+  const coordinates = coordinatesFromBookings.sort((a, b) => {
+    const priority: {[key: string]: number} = { hotel: 1, activity: 2, car: 3, flight: 4, train: 5 };
+    return (priority[a.bookingType] || 99) - (priority[b.bookingType] || 99);
+  })[0];
+  
+  // Fetch weather data from city database if we have a city ID
+  const { data: cityWeatherData, isLoading: cityWeatherLoading, isError: cityWeatherError } = useQuery<{
     currency: string;
     currencySymbol: string;
     temperature: number | null;
@@ -554,6 +569,27 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
     refetchInterval: 60000, // Refresh every minute for live time
     retry: 2, // Retry failed requests
   });
+  
+  // Fetch weather data from coordinates if no city match and we have coordinates
+  const { data: coordWeatherData, isLoading: coordWeatherLoading, isError: coordWeatherError } = useQuery<{
+    currency: string;
+    currencySymbol: string;
+    temperature: number | null;
+    weatherDescription: string;
+    localTime: string;
+    timezone: string;
+    cityName?: string;
+  }>({
+    queryKey: [`/api/geo-context/coordinates`, coordinates?.latitude, coordinates?.longitude],
+    enabled: !city?.id && !!coordinates?.latitude && !!coordinates?.longitude,
+    refetchInterval: 60000,
+    retry: 2,
+  });
+  
+  // Prioritize city weather data, fall back to coordinate-based data
+  const weatherData = cityWeatherData || coordWeatherData;
+  const weatherLoading = cityWeatherLoading || coordWeatherLoading;
+  const weatherError = cityWeatherError && coordWeatherError;
   
   // Temperature conversion
   const displayTemp = weatherData?.temperature !== null && weatherData?.temperature !== undefined
