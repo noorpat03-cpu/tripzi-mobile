@@ -3495,7 +3495,7 @@ The Tripzi Team
       };
 
       const samplePermission = 'admin';
-      const tripUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/trips/${sampleTrip.id}`;
+      const tripUrl = `https://tripzi.app/trips/${sampleTrip.id}`;
 
       await resend.emails.send({
         from: 'Tripzi <trips@tripzi.app>',
@@ -6040,7 +6040,7 @@ The Tripzi Team
             admin: 'Admin'
           };
           
-          const tripUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/trips/${tripId}`;
+          const tripUrl = `https://tripzi.app/trips/${tripId}`;
           
           // Check if imageUrl is a data URI (base64) - email clients don't support these
           const isDataUri = trip.imageUrl && trip.imageUrl.startsWith('data:');
@@ -6343,7 +6343,7 @@ The Tripzi Team
             admin: 'Admin'
           };
           
-          const journeyUrl = `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://tripzi.app'}/journeys`;
+          const journeyUrl = `https://tripzi.app/journeys`;
           
           // Personalized email with Rachel's introduction for journey collaboration
           const emailHtml = `

@@ -61,7 +61,7 @@ import {
   type InsertRestaurantCuration,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, or, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -1164,7 +1164,41 @@ export class DatabaseStorage implements IStorage {
 
   // Trip Management
   async getTripsByUser(userId: string): Promise<Trip[]> {
-    return await db.select().from(trips).where(eq(trips.userId, userId));
+    // Get trips owned by user
+    const ownedTrips = await db.select().from(trips).where(eq(trips.userId, userId));
+    
+    // Get user's email to match against tripGuests
+    const user = await this.getUser(userId);
+    
+    // Get trips where user is a guest (by userId or email)
+    const guestRecords = user?.email
+      ? await db.select().from(tripGuests).where(
+          or(
+            eq(tripGuests.userId, userId),
+            eq(tripGuests.email, user.email)
+          )
+        )
+      : await db.select().from(tripGuests).where(eq(tripGuests.userId, userId));
+    
+    // Get the trip IDs from guest records
+    const guestTripIds = guestRecords.map(g => g.tripId);
+    
+    // Fetch all guest trips
+    const guestTrips = guestTripIds.length > 0
+      ? await db.select().from(trips).where(inArray(trips.id, guestTripIds))
+      : [];
+    
+    // Combine owned and guest trips, removing duplicates
+    const allTrips = [...ownedTrips];
+    const ownedTripIds = new Set(ownedTrips.map(t => t.id));
+    
+    for (const guestTrip of guestTrips) {
+      if (!ownedTripIds.has(guestTrip.id)) {
+        allTrips.push(guestTrip);
+      }
+    }
+    
+    return allTrips;
   }
 
   async getTripById(id: number): Promise<Trip | undefined> {
