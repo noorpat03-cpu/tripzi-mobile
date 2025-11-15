@@ -1,0 +1,83 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-D-ocalaI.js:2622 === SETTING UP AUTH LISTENER ===
+index-D-ocalaI.js:1939 === CHECKING REDIRECT RESULT ===
+index-D-ocalaI.js:1939 Current URL: https://tripzi.app/location/map/trip/255
+index-D-ocalaI.js:1939 Auth state before getRedirectResult: null
+index-D-ocalaI.js:2622 === SETTING UP AUTH LISTENER ===
+index-D-ocalaI.js:2622 🔥 Auth state changed: User logged in
+index-D-ocalaI.js:2622 User details: Object
+index-D-ocalaI.js:2622 🔥 Auth state changed: User logged in
+index-D-ocalaI.js:2622 User details: Object
+index-D-ocalaI.js:1939 Redirect result: null
+index-D-ocalaI.js:1939 No redirect result found
+index-D-ocalaI.js:1939 Current auth user after check: Qp
+index-D-ocalaI.js:5884 [LocationMap] Connecting to WebSocket: wss://tripzi.app/ws/location
+index-D-ocalaI.js:5873 [GPS] First position accepted: Object
+index-D-ocalaI.js:5884 [LocationMap] WebSocket connected
+index-D-ocalaI.js:5884 [LocationMap] Auth error: Location sharing not enabled for this trip
+Hn.onmessage @ index-D-ocalaI.js:5884Understand this error
+index-D-ocalaI.js:1939 [🍞 Toast] Function called with: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Created toast: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Previous toasts: Array(0)
+index-D-ocalaI.js:1939 [🍞 Toast] Updated toasts array: Array(1)
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-D-ocalaI.js:5884 [LocationMap] WebSocket closed
+index-D-ocalaI.js:5884 [LocationMap] Attempting reconnect...
+index-D-ocalaI.js:5884 [LocationMap] Reconnecting (attempt 1)...
+index-D-ocalaI.js:5884 [LocationMap] Connecting to WebSocket: wss://tripzi.app/ws/location
+index-D-ocalaI.js:5884 [LocationMap] WebSocket connected
+index-D-ocalaI.js:5884 [LocationMap] Auth error: Location sharing not enabled for this trip
+Hn.onmessage @ index-D-ocalaI.js:5884Understand this error
+index-D-ocalaI.js:1939 [🍞 Toast] Function called with: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Created toast: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Previous toasts: Array(1)
+index-D-ocalaI.js:1939 [🍞 Toast] Updated toasts array: Array(2)
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+index-D-ocalaI.js:5884 [LocationMap] WebSocket closed
+index-D-ocalaI.js:5884 [LocationMap] Attempting reconnect...
+index-D-ocalaI.js:5873 [GPS] Position rejected: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Auto-dismissing toast: xitgtij
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-D-ocalaI.js:5884 [LocationMap] Reconnecting (attempt 2)...
+index-D-ocalaI.js:5884 [LocationMap] Connecting to WebSocket: wss://tripzi.app/ws/location
+index-D-ocalaI.js:5884 [LocationMap] WebSocket connected
+index-D-ocalaI.js:5884 [LocationMap] Auth error: Location sharing not enabled for this trip
+Hn.onmessage @ index-D-ocalaI.js:5884Understand this error
+index-D-ocalaI.js:1939 [🍞 Toast] Function called with: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Created toast: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Previous toasts: Array(1)
+index-D-ocalaI.js:1939 [🍞 Toast] Updated toasts array: Array(2)
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+index-D-ocalaI.js:5884 [LocationMap] WebSocket closed
+index-D-ocalaI.js:5884 [LocationMap] Attempting reconnect...
+index-D-ocalaI.js:1939 [🍞 Toast] Auto-dismissing toast: 299a3xr
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-D-ocalaI.js:1939 [🍞 Toast] Auto-dismissing toast: r6c8ilh
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-D-ocalaI.js:5884 [LocationMap] Reconnecting (attempt 3)...
+index-D-ocalaI.js:5884 [LocationMap] Connecting to WebSocket: wss://tripzi.app/ws/location
+index-D-ocalaI.js:5884 [LocationMap] WebSocket connected
+index-D-ocalaI.js:5884 [LocationMap] Auth error: Location sharing not enabled for this trip
+Hn.onmessage @ index-D-ocalaI.js:5884Understand this error
+index-D-ocalaI.js:1939 [🍞 Toast] Function called with: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Created toast: Object
+index-D-ocalaI.js:1939 [🍞 Toast] Previous toasts: Array(0)
+index-D-ocalaI.js:1939 [🍞 Toast] Updated toasts array: Array(1)
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-D-ocalaI.js:5884 [LocationMap] WebSocket closed
+index-D-ocalaI.js:5884 [LocationMap] Attempting reconnect...
+index-D-ocalaI.js:1939 [🍞 Toast] Auto-dismissing toast: ekn8fju
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 0 []
+index-D-ocalaI.js:5884 [LocationMap] Reconnecting (attempt 4)...
+index-D-ocalaI.js:5884 [LocationMap] Connecting to WebSocket: wss://tripzi.app/ws/location
+index-D-ocalaI.js:5884 [LocationMap] WebSocket connected
+index-D-ocalaI.js:5884 [LocationMap] Auth error: Location sharing not enabled for this trip
+Hn.onmessage @ index-D-ocalaI.js:5884Understand this error
+index-D-ocalaI.js:1939 [🍞 Toast] Function called with: {title: 'Connection Failed', description: 'Location sharing not enabled for this trip', variant: 'destructive'}
+index-D-ocalaI.js:1939 [🍞 Toast] Created toast: {id: '1ywr6l1', title: 'Connection Failed', description: 'Location sharing not enabled for this trip', variant: 'destructive'}
+index-D-ocalaI.js:1939 [🍞 Toast] Previous toasts: []
+index-D-ocalaI.js:1939 [🍞 Toast] Updated toasts array: [{…}]
+index-D-ocalaI.js:1939 [🍞 Toast] Rendering provider, toasts count: 1 [{…}]
+index-D-ocalaI.js:5884 [LocationMap] WebSocket closed
+index-D-ocalaI.js:5884 [LocationMap] Attempting reconnect...
