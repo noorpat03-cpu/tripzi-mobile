@@ -8,6 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { 
   ArrowLeft, 
@@ -25,6 +26,7 @@ import {
   Bike,
   X,
   MapPinned,
+  Radio,
 } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
@@ -171,6 +173,59 @@ const smoothPosition = (
   });
   
   return newPos;
+};
+
+// GPS Accuracy Classification Helper
+export const classifyGPSAccuracy = (accuracyMeters: number | null | undefined): {
+  level: 'excellent' | 'good' | 'fair' | 'poor' | 'none';
+  label: string;
+  color: string;
+  bgColor: string;
+  description: string;
+} => {
+  if (accuracyMeters === null || accuracyMeters === undefined) {
+    return {
+      level: 'none',
+      label: 'No GPS',
+      color: 'text-gray-400',
+      bgColor: 'bg-gray-500/20',
+      description: 'GPS location not available'
+    };
+  }
+  
+  if (accuracyMeters < 10) {
+    return {
+      level: 'excellent',
+      label: 'Excellent',
+      color: 'text-green-400',
+      bgColor: 'bg-green-500/20',
+      description: 'Precise GPS with clear sky view'
+    };
+  } else if (accuracyMeters < 50) {
+    return {
+      level: 'good',
+      label: 'Good',
+      color: 'text-blue-400',
+      bgColor: 'bg-blue-500/20',
+      description: 'Standard GPS accuracy'
+    };
+  } else if (accuracyMeters < 200) {
+    return {
+      level: 'fair',
+      label: 'Fair',
+      color: 'text-yellow-400',
+      bgColor: 'bg-yellow-500/20',
+      description: 'WiFi/cellular positioning'
+    };
+  } else {
+    return {
+      level: 'poor',
+      label: 'Poor',
+      color: 'text-orange-400',
+      bgColor: 'bg-orange-500/20',
+      description: 'IP-based location or weak signal'
+    };
+  }
 };
 
 export default function LocationMapPage() {
@@ -1657,7 +1712,41 @@ export default function LocationMapPage() {
       </div>
 
       {/* Control Buttons */}
-      <div className="absolute bottom-56 right-4 z-10 flex flex-col gap-2">
+      <div className="absolute bottom-56 right-4 z-10 flex flex-col gap-2 items-end">
+        {/* GPS Accuracy Indicator - Only show when sharing location */}
+        {isSharing && currentUserLocation && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge
+                  variant="secondary"
+                  className={`${classifyGPSAccuracy(currentUserLocation.coords.accuracy).bgColor} ${classifyGPSAccuracy(currentUserLocation.coords.accuracy).color} border-0 shadow-md backdrop-blur-sm cursor-help text-xs font-medium px-2.5 py-1`}
+                  data-testid="badge-gps-accuracy"
+                >
+                  <Radio className="w-3 h-3 mr-1.5" />
+                  {classifyGPSAccuracy(currentUserLocation.coords.accuracy).label}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs bg-slate-900 text-white border-slate-700">
+                <div className="space-y-1">
+                  <p className="font-semibold text-sm">
+                    {classifyGPSAccuracy(currentUserLocation.coords.accuracy).label} ({Math.round(currentUserLocation.coords.accuracy)}m)
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    {classifyGPSAccuracy(currentUserLocation.coords.accuracy).description}
+                  </p>
+                  <div className="pt-2 mt-2 border-t border-slate-700 text-xs text-slate-400 space-y-0.5">
+                    <div>• Excellent (&lt;10m): Clear sky view</div>
+                    <div>• Good (10-50m): Standard GPS</div>
+                    <div>• Fair (50-200m): WiFi/cellular</div>
+                    <div>• Poor (≥200m): Weak signal</div>
+                  </div>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
+        
         <Button
           variant={isSharing ? "destructive" : "default"}
           size="lg"

@@ -28,13 +28,15 @@ import {
   MicOff,
   Volume2,
   VolumeX,
-  RotateCcw
+  RotateCcw,
+  Radio
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
 import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
 import { getVoiceForPersonality } from "@/lib/voiceMapping";
 import { useVoicePreference } from "@/hooks/useVoicePreference";
+import { classifyGPSAccuracy } from "@/pages/location-map";
 
 // Helper function to parse markdown links and convert them to clickable links
 function parseMarkdownLinks(text: string): (string | JSX.Element)[] {
@@ -3079,6 +3081,31 @@ What can I help you explore today?`,
                   <div className="flex items-center space-x-1 text-xs opacity-90">
                     <MapPin className="w-3 h-3 shrink-0" />
                     <span className="truncate">{userLocation.city}</span>
+                    {userLocation.accuracy && (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Badge
+                              variant="secondary"
+                              className={`${classifyGPSAccuracy(userLocation.accuracy.meters).bgColor} ${classifyGPSAccuracy(userLocation.accuracy.meters).color} border-0 text-[10px] px-1 py-0 h-4 cursor-help ml-1`}
+                              data-testid="badge-rachel-gps"
+                            >
+                              <Radio className="w-2 h-2" />
+                            </Badge>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom" className="bg-slate-900 text-white border-slate-700 text-xs">
+                            <div className="space-y-0.5">
+                              <p className="font-semibold">
+                                {classifyGPSAccuracy(userLocation.accuracy.meters).label} ({Math.round(userLocation.accuracy.meters)}m)
+                              </p>
+                              <p className="text-[10px] text-slate-300">
+                                {classifyGPSAccuracy(userLocation.accuracy.meters).description}
+                              </p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    )}
                   </div>
                 )}
               </div>
