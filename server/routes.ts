@@ -1416,7 +1416,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const preferences = await storage.getUserPreferences(userId);
       
       // Get user data (includes timezone, location tracking, notifications)
-      const user = await storage.getUserById(userId);
+      const user = await storage.getUser(userId);
       
       // Merge data from both tables
       const combinedPreferences = {
