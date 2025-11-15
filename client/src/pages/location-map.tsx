@@ -1203,8 +1203,8 @@ export default function LocationMapPage() {
         )}
       </div>
 
-      {/* Sharing Status Badge */}
-      <div className="absolute top-20 right-4 z-10 flex flex-col gap-2">
+      {/* Sharing Status Badge - Moved to LEFT to avoid blocking map controls */}
+      <div className="absolute top-20 left-4 z-10 flex flex-col gap-2">
         <Badge 
           variant={isSharing ? "default" : "secondary"}
           className="shadow-lg"
@@ -1236,7 +1236,7 @@ export default function LocationMapPage() {
         )}
       </div>
 
-      {/* Resume GPS Button */}
+      {/* Resume GPS Button - Moved to LEFT to avoid blocking map controls */}
       {showResumeButton && (
         <Button
           onClick={() => {
@@ -1244,7 +1244,7 @@ export default function LocationMapPage() {
             setShowResumeButton(false);
             manualPositionRef.current = null;
           }}
-          className="absolute top-44 right-4 z-10 bg-sky-600 hover:bg-sky-700 text-white shadow-lg"
+          className="absolute top-44 left-4 z-10 bg-sky-600 hover:bg-sky-700 text-white shadow-lg"
           data-testid="button-resume-gps"
         >
           <MapPinned className="h-4 w-4 mr-2" />
