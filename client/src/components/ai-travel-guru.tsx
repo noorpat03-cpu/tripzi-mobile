@@ -3023,20 +3023,50 @@ What can I help you explore today?`,
             <h3 className="text-sm font-bold text-white">🌟 AI Travel Companion</h3>
             <span className="text-xs text-slate-300">✨</span>
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-white hover:bg-slate-500 h-6 w-6 p-0"
-            onClick={() => {
-              setMessages([]);
-              setSuggestions([]);
-              setInput('');
-            }}
-            data-testid="button-close-companion"
-            title="Clear chat"
-          >
-            <RotateCcw className="w-3 h-3" />
-          </Button>
+          <div className="flex items-center gap-1">
+            {/* Voice Gender Toggle Button */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className={`h-6 w-6 p-0 transition-colors ${
+                      gender === 'male' 
+                        ? 'text-blue-300 hover:bg-blue-500/20 hover:text-blue-200' 
+                        : 'text-pink-300 hover:bg-pink-500/20 hover:text-pink-200'
+                    }`}
+                    onClick={handleVoiceToggle}
+                    data-testid="button-voice-toggle-embedded"
+                    title={`${gender === 'male' ? 'Male' : 'Female'} - ${personality.charAt(0).toUpperCase() + personality.slice(1)}`}
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="bg-slate-900 text-white border-slate-700">
+                  <p className="text-xs">
+                    {gender === 'male' ? 'Male' : 'Female'} - {personality.charAt(0).toUpperCase() + personality.slice(1)}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            
+            {/* Clear Chat Button */}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-white hover:bg-slate-500 h-6 w-6 p-0"
+              onClick={() => {
+                setMessages([]);
+                setSuggestions([]);
+                setInput('');
+              }}
+              data-testid="button-close-companion"
+              title="Clear chat"
+            >
+              <RotateCcw className="w-3 h-3" />
+            </Button>
+          </div>
         </div>
 
         {/* Scrollable messages area - constrained height to ensure voice controls are visible */}
