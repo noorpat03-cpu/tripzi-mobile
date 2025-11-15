@@ -1571,6 +1571,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get User Profile endpoint (returns database-stored profile data)
+  app.get("/api/user/profile", verifyFirebaseToken, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const { db } = await import("./db");
+      const { users } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+
+      const [userProfile] = await db.select({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+        userTimezone: users.userTimezone,
+        homeTimezone: users.homeTimezone,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+      if (!userProfile) {
+        return res.status(404).json({ message: "User profile not found" });
+      }
+
+      res.json(userProfile);
+    } catch (error) {
+      console.error("❌ [User Profile] Error fetching profile:", error);
+      res.status(500).json({ message: "Failed to fetch user profile" });
+    }
+  });
+
   // Profile Picture Upload endpoint
   app.post("/api/user/profile-picture", verifyFirebaseToken, profilePictureMiddleware, async (req, res) => {
     try {

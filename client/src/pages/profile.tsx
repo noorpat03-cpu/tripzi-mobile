@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useVoicePreference } from "@/hooks/useVoicePreference";
@@ -9,14 +9,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail, Volume2, X, Camera, Upload } from "lucide-react";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail, Volume2, X, Camera, Upload, Edit } from "lucide-react";
 import { format } from "date-fns";
 import type { UserPreferences } from "@shared/schema";
 import { COUNTRIES } from "@shared/countries";
 import { registerPushNotifications, unregisterPushNotifications } from "@/lib/push-notifications";
+import Cropper from "react-easy-crop";
+import type { Area, Point } from "react-easy-crop";
+import imageCompression from "browser-image-compression";
 
 const travelStyles = [
   { value: "adventurer", label: "Adventurer", icon: "🏔️", description: "Off the beaten path" },
@@ -113,6 +118,63 @@ const timezones = [
   { value: "Africa/Johannesburg", label: "Johannesburg (SAST)" },
 ];
 
+interface UserProfile {
+  id: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  profileImageUrl: string | null;
+  userTimezone: string;
+  homeTimezone: string | null;
+}
+
+async function createImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener("load", () => resolve(image));
+    image.addEventListener("error", (error) => reject(error));
+    image.src = url;
+  });
+}
+
+async function getCroppedImg(
+  imageSrc: string,
+  pixelCrop: Area
+): Promise<Blob> {
+  const image = await createImage(imageSrc);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) {
+    throw new Error("No 2d context");
+  }
+
+  canvas.width = pixelCrop.width;
+  canvas.height = pixelCrop.height;
+
+  ctx.drawImage(
+    image,
+    pixelCrop.x,
+    pixelCrop.y,
+    pixelCrop.width,
+    pixelCrop.height,
+    0,
+    0,
+    pixelCrop.width,
+    pixelCrop.height
+  );
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error("Canvas is empty"));
+        return;
+      }
+      resolve(blob);
+    }, "image/webp", 0.95);
+  });
+}
+
 export default function ProfilePage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -120,7 +182,13 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [passportExpiryOpen, setPassportExpiryOpen] = useState(false);
   
-  // Voice preferences hook
+  const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState<string | null>(null);
+  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  
   const voicePreference = useVoicePreference();
   const [voiceFormData, setVoiceFormData] = useState({
     gender: "female" as "male" | "female",
@@ -154,6 +222,11 @@ export default function ProfilePage() {
     notifyOffline: true,
   });
 
+  const { data: userProfile, isLoading: profileLoading } = useQuery<UserProfile>({
+    queryKey: ['/api/user/profile'],
+    enabled: isAuthenticated,
+  });
+
   const { data: preferences, isLoading: preferencesLoading } = useQuery<UserPreferences>({
     queryKey: ['/api/preferences'],
     enabled: isAuthenticated,
@@ -183,8 +256,6 @@ export default function ProfilePage() {
       });
     },
   });
-
-  const [profilePictureUrl, setProfilePictureUrl] = useState(user?.photoURL || "");
   
   const uploadProfilePictureMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -202,8 +273,8 @@ export default function ProfilePage() {
       if (!response.ok) throw new Error('Upload failed');
       return await response.json();
     },
-    onSuccess: (data) => {
-      setProfilePictureUrl(data.profileImageUrl);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user/profile'] });
       toast({
         title: "Profile Picture Updated",
         description: "Your profile picture has been saved successfully.",
@@ -218,6 +289,50 @@ export default function ProfilePage() {
     },
   });
 
+  const onCropComplete = useCallback((croppedArea: Area, croppedAreaPixels: Area) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
+
+  const handleSaveCroppedImage = async () => {
+    if (!selectedImageFile || !croppedAreaPixels) return;
+
+    setIsProcessing(true);
+    try {
+      const croppedBlob = await getCroppedImg(selectedImageFile, croppedAreaPixels);
+      
+      const croppedFile = new File([croppedBlob], "profile.webp", {
+        type: "image/webp",
+      });
+
+      const options = {
+        maxSizeMB: 0.5,
+        maxWidthOrHeight: 600,
+        useWebWorker: true,
+        fileType: "image/webp",
+        initialQuality: 0.85,
+      };
+
+      const compressedFile = await imageCompression(croppedFile, options);
+
+      await uploadProfilePictureMutation.mutateAsync(compressedFile);
+
+      setIsImageEditorOpen(false);
+      setSelectedImageFile(null);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setCroppedAreaPixels(null);
+    } catch (error) {
+      console.error("Error processing image:", error);
+      toast({
+        title: "Processing Failed",
+        description: "Could not process the image. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -229,8 +344,15 @@ export default function ProfilePage() {
         });
         return;
       }
-      uploadProfilePictureMutation.mutate(file);
+
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        setSelectedImageFile(reader.result as string);
+        setIsImageEditorOpen(true);
+      });
+      reader.readAsDataURL(file);
     }
+    e.target.value = "";
   };
 
   useEffect(() => {
@@ -269,7 +391,6 @@ export default function ProfilePage() {
     }
   }, [preferences]);
 
-  // Sync voice form data with voice preference hook
   useEffect(() => {
     if (!voicePreference.isLoading) {
       setVoiceFormData({
@@ -295,11 +416,9 @@ export default function ProfilePage() {
   const handleSaveVoicePreferences = async () => {
     setIsSavingVoice(true);
     try {
-      // Update the hook's session state first
       voicePreference.setSessionGender(voiceFormData.gender);
       voicePreference.setSessionPersonality(voiceFormData.personality);
       
-      // Save to profile
       await voicePreference.saveToProfile();
       
       toast({
@@ -317,7 +436,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (authLoading || preferencesLoading) {
+  if (authLoading || preferencesLoading || profileLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
         <TripziHeader />
@@ -329,10 +448,82 @@ export default function ProfilePage() {
   }
 
   const hasPreferences = preferences?.onboardingCompleted;
+  const profilePictureUrl = userProfile?.profileImageUrl || "";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       <TripziHeader />
+      
+      <Dialog open={isImageEditorOpen} onOpenChange={setIsImageEditorOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Profile Picture</DialogTitle>
+            <DialogDescription>
+              Adjust your photo by panning and zooming to get the perfect crop
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="relative w-full h-96 bg-gray-100 rounded-lg overflow-hidden">
+              {selectedImageFile && (
+                <Cropper
+                  image={selectedImageFile}
+                  crop={crop}
+                  zoom={zoom}
+                  aspect={1}
+                  onCropChange={setCrop}
+                  onCropComplete={onCropComplete}
+                  onZoomChange={setZoom}
+                  cropShape="round"
+                  showGrid={false}
+                />
+              )}
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Zoom</label>
+              <Slider
+                value={[zoom]}
+                onValueChange={(value) => setZoom(value[0])}
+                min={1}
+                max={3}
+                step={0.1}
+                className="w-full"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsImageEditorOpen(false);
+                setSelectedImageFile(null);
+                setCrop({ x: 0, y: 0 });
+                setZoom(1);
+                setCroppedAreaPixels(null);
+              }}
+              disabled={isProcessing || uploadProfilePictureMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveCroppedImage}
+              disabled={isProcessing || uploadProfilePictureMutation.isPending}
+              className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700"
+            >
+              {isProcessing || uploadProfilePictureMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {isProcessing ? "Optimizing..." : "Uploading..."}
+                </>
+              ) : (
+                "Save"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       
       <div className="container mx-auto px-6 py-12 max-w-5xl">
         <div className="mb-8">
@@ -349,26 +540,34 @@ export default function ProfilePage() {
                   <User className="w-10 h-10 text-white" />
                 </div>
               )}
-              <label htmlFor="profile-picture-input" className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center cursor-pointer shadow-lg transition-colors">
-                {uploadProfilePictureMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 text-white animate-spin" />
-                ) : (
-                  <Camera className="w-4 h-4 text-white" />
-                )}
+              <label 
+                htmlFor="profile-picture-input" 
+                className="absolute bottom-0 right-0 px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center gap-1 cursor-pointer shadow-lg transition-colors text-xs text-white font-medium"
+              >
+                <Edit className="w-3 h-3" />
+                Edit
               </label>
               <input
                 id="profile-picture-input"
                 type="file"
                 accept="image/*"
-                capture="user"
                 onChange={handleProfilePictureChange}
                 className="hidden"
               />
             </div>
-            <div>
+            <div className="flex-1">
               <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
               <p className="text-gray-600">{user?.displayName || user?.email}</p>
-              <p className="text-xs text-gray-500 mt-1">📸 Tap camera icon to update photo</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => document.getElementById('profile-picture-input')?.click()}
+                data-testid="button-change-photo"
+              >
+                <Upload className="w-3 h-3 mr-2" />
+                Change Photo
+              </Button>
             </div>
           </div>
         </div>
@@ -760,78 +959,45 @@ export default function ProfilePage() {
                     onValueChange={(value) => isEditing && setFormData({ ...formData, userTimezone: value })}
                     disabled={!isEditing}
                   >
-                    <SelectTrigger className="w-full" data-testid="select-timezone">
-                      <SelectValue placeholder="Select timezone" />
+                    <SelectTrigger 
+                      className="w-full max-w-md"
+                      data-testid="select-user-timezone"
+                    >
+                      <SelectValue placeholder="Select your timezone" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-h-[300px]">
                       {timezones.map((tz) => (
-                        <SelectItem key={tz.value} value={tz.value}>
+                        <SelectItem 
+                          key={tz.value} 
+                          value={tz.value}
+                          data-testid={`option-timezone-${tz.value}`}
+                        >
                           {tz.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-gray-500">
-                    Rachel will send notifications and briefings at appropriate times for your timezone
-                  </p>
+                  {formData.userTimezone && (
+                    <p className="text-sm text-gray-600">
+                      🌍 Selected: <span className="font-medium">{timezones.find(tz => tz.value === formData.userTimezone)?.label}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-4 pt-4 border-t border-gray-200">
-                  <div className="flex items-center justify-between" data-testid="control-location-tracking">
-                    <div className="flex items-center gap-2">
-                      <MapPinned className="w-4 h-4 text-gray-600" />
-                      <div>
-                        <div className="text-sm font-medium">Location Tracking</div>
-                        <div className="text-xs text-gray-500">Enable location-aware suggestions</div>
-                      </div>
-                    </div>
-                    <Switch
-                      checked={formData.locationTrackingConsent}
-                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, locationTrackingConsent: checked })}
-                      disabled={!isEditing}
-                      data-testid="switch-location-tracking"
-                    />
-                  </div>
-
+                  <label className="text-sm font-medium text-gray-700 block">Notification Preferences</label>
+                  
                   <div className="flex items-center justify-between" data-testid="control-push-notifications">
                     <div className="flex items-center gap-2">
                       <Bell className="w-4 h-4 text-gray-600" />
                       <div>
                         <div className="text-sm font-medium">Push Notifications</div>
-                        <div className="text-xs text-gray-500">Get instant updates</div>
+                        <div className="text-xs text-gray-500">Real-time updates on your device</div>
                       </div>
                     </div>
                     <Switch
                       checked={formData.pushNotificationsEnabled}
-                      onCheckedChange={async (checked) => {
-                        if (!isEditing) return;
-                        
-                        if (checked) {
-                          // Register push notifications with browser
-                          const result = await registerPushNotifications();
-                          if (!result.success) {
-                            toast({
-                              title: "Push Notifications Unavailable",
-                              description: result.error || "Failed to enable push notifications. Please check browser permissions.",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-                          toast({
-                            title: "Push Notifications Enabled",
-                            description: "You'll now receive instant updates from Rachel."
-                          });
-                        } else {
-                          // Unregister push notifications
-                          await unregisterPushNotifications();
-                          toast({
-                            title: "Push Notifications Disabled",
-                            description: "You won't receive push notifications anymore."
-                          });
-                        }
-                        
-                        setFormData({ ...formData, pushNotificationsEnabled: checked });
-                      }}
+                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, pushNotificationsEnabled: checked })}
                       disabled={!isEditing}
                       data-testid="switch-push-notifications"
                     />
@@ -842,7 +1008,7 @@ export default function ProfilePage() {
                       <Mail className="w-4 h-4 text-gray-600" />
                       <div>
                         <div className="text-sm font-medium">Email Notifications</div>
-                        <div className="text-xs text-gray-500">Receive updates via email</div>
+                        <div className="text-xs text-gray-500">Updates sent to your inbox</div>
                       </div>
                     </div>
                     <Switch
@@ -855,10 +1021,10 @@ export default function ProfilePage() {
 
                   <div className="flex items-center justify-between" data-testid="control-journey-notifications">
                     <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-gray-600" />
+                      <MapPin className="w-4 h-4 text-gray-600" />
                       <div>
                         <div className="text-sm font-medium">Journey Notifications</div>
-                        <div className="text-xs text-gray-500">Trip briefings and reminders</div>
+                        <div className="text-xs text-gray-500">Location and travel alerts</div>
                       </div>
                     </div>
                     <Switch
@@ -876,102 +1042,74 @@ export default function ProfilePage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Volume2 className="w-5 h-5 text-violet-600" />
-                  Rachel AI Voice Preferences
+                  Voice Preferences
                 </CardTitle>
                 <CardDescription>
-                  Customize Rachel's voice to match your preference for all future sessions
+                  Customize Rachel's voice for a personalized experience
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {voicePreference.hasSessionOverride && (
-                  <div className="p-4 rounded-lg bg-amber-50 border border-amber-200" data-testid="banner-session-override">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-medium text-amber-900">Session Override Active</span>
-                        </div>
-                        <p className="text-xs text-amber-700">
-                          You have temporary voice settings for this session. Save to make them permanent.
-                        </p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          voicePreference.clearSessionPreference();
-                          toast({
-                            title: "Session Override Cleared",
-                            description: "Reverted to your saved profile preferences.",
-                          });
-                        }}
-                        className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
-                        data-testid="button-clear-session-override"
-                      >
-                        <X className="w-4 h-4 mr-1" />
-                        Clear
-                      </Button>
+                <div className="space-y-4">
+                  <label className="text-sm font-medium text-gray-700 block">Voice Gender</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div
+                      onClick={() => setVoiceFormData({ ...voiceFormData, gender: "female" })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        voiceFormData.gender === "female"
+                          ? "border-violet-500 bg-violet-50"
+                          : "border-gray-200 bg-white"
+                      } cursor-pointer hover:border-violet-300`}
+                      data-testid="option-voice-female"
+                    >
+                      <div className="text-2xl mb-1">👩</div>
+                      <div className="font-medium text-sm">Female Voice</div>
+                      <div className="text-xs text-gray-500">Rachel (default)</div>
+                    </div>
+                    <div
+                      onClick={() => setVoiceFormData({ ...voiceFormData, gender: "male" })}
+                      className={`p-4 rounded-xl border-2 transition-all ${
+                        voiceFormData.gender === "male"
+                          ? "border-violet-500 bg-violet-50"
+                          : "border-gray-200 bg-white"
+                      } cursor-pointer hover:border-violet-300`}
+                      data-testid="option-voice-male"
+                    >
+                      <div className="text-2xl mb-1">👨</div>
+                      <div className="font-medium text-sm">Male Voice</div>
+                      <div className="text-xs text-gray-500">Alternative option</div>
                     </div>
                   </div>
-                )}
+                </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">Voice Gender</label>
-                    <Select
-                      value={voiceFormData.gender}
-                      onValueChange={(value: "male" | "female") => setVoiceFormData({ ...voiceFormData, gender: value })}
-                      data-testid="select-voice-gender"
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select voice gender" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="female" data-testid="option-voice-gender-female">
-                          Female (Rachel's default)
-                        </SelectItem>
-                        <SelectItem value="male" data-testid="option-voice-gender-male">
-                          Male
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Choose the voice gender for Rachel's audio responses
+                <div className="space-y-4 pt-4 border-t border-gray-200">
+                  <label className="text-sm font-medium text-gray-700 block">Voice Personality</label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {(["calm", "enthusiastic", "professional", "warm"] as const).map((personality) => (
+                      <div
+                        key={personality}
+                        onClick={() => setVoiceFormData({ ...voiceFormData, personality })}
+                        className={`p-3 rounded-lg border-2 transition-all ${
+                          voiceFormData.personality === personality
+                            ? "border-violet-500 bg-violet-50"
+                            : "border-gray-200 bg-white"
+                        } cursor-pointer hover:border-violet-300`}
+                        data-testid={`option-personality-${personality}`}
+                      >
+                        <div className="font-medium text-sm capitalize">{personality}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-gray-200">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                    <p className="text-sm text-gray-700">
+                      <span className="font-medium">💡 Tip:</span> These settings affect Rachel's voice across all your devices. 
+                      You can also change voice settings mid-conversation by asking Rachel directly.
                     </p>
                   </div>
-
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">Voice Personality</label>
-                    <Select
-                      value={voiceFormData.personality}
-                      onValueChange={(value: "calm" | "enthusiastic" | "professional" | "warm") => 
-                        setVoiceFormData({ ...voiceFormData, personality: value })
-                      }
-                      data-testid="select-voice-personality"
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select voice personality" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="calm" data-testid="option-voice-personality-calm">
-                          Calm
-                        </SelectItem>
-                        <SelectItem value="enthusiastic" data-testid="option-voice-personality-enthusiastic">
-                          Enthusiastic
-                        </SelectItem>
-                        <SelectItem value="professional" data-testid="option-voice-personality-professional">
-                          Professional
-                        </SelectItem>
-                        <SelectItem value="warm" data-testid="option-voice-personality-warm">
-                          Warm
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Choose the speaking style and tone for Rachel's voice
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-200">
+                  
+                  <div className="space-y-3">
                     <Button
                       onClick={handleSaveVoicePreferences}
                       disabled={isSavingVoice || voicePreference.isLoading}
