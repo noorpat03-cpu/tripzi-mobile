@@ -288,12 +288,36 @@ export default function LocationMapPage() {
   // Save location data to sessionStorage for AI Companion to access
   useEffect(() => {
     if (currentUserLocation && isSharing) {
-      // Reverse geocode to get city name
-      fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${currentUserLocation.coords.longitude},${currentUserLocation.coords.latitude}.json?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}&types=place`)
+      // Reverse geocode to get city name (remove types filter for better results)
+      fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${currentUserLocation.coords.longitude},${currentUserLocation.coords.latitude}.json?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}`)
         .then(res => res.json())
         .then(data => {
-          const city = data.features?.[0]?.text || 'Unknown';
-          const country = data.features?.[0]?.context?.find((c: any) => c.id.startsWith('country'))?.text || 'Unknown';
+          console.log('[LocationMap] Geocoding response:', data);
+          
+          // Extract city and country from features
+          // Mapbox returns features in order: address, poi, locality/place, region, country
+          // We want to find the "place" (city) feature
+          const placeFeature = data.features?.find((f: any) => 
+            f.place_type?.includes('place') || f.place_type?.includes('locality')
+          );
+          
+          // Extract city name
+          let city = 'Unknown';
+          if (placeFeature) {
+            city = placeFeature.text || placeFeature.place_name?.split(',')[0] || 'Unknown';
+          } else if (data.features && data.features.length > 0) {
+            // Fallback: use the first feature's text or extract from place_name
+            const firstFeature = data.features[0];
+            city = firstFeature.text || firstFeature.place_name?.split(',')[0] || 'Unknown';
+          }
+          
+          // Extract country from context
+          let country = 'Unknown';
+          const anyFeature = placeFeature || data.features?.[0];
+          if (anyFeature && anyFeature.context) {
+            const countryContext = anyFeature.context.find((c: any) => c.id?.startsWith('country'));
+            country = countryContext?.text || countryContext?.short_code?.toUpperCase() || 'Unknown';
+          }
           
           const locationData = {
             city,
@@ -314,6 +338,22 @@ export default function LocationMapPage() {
         })
         .catch(err => {
           console.error('[LocationMap] Failed to geocode:', err);
+          
+          // Save location data with Unknown city but valid coordinates
+          const locationData = {
+            city: 'Unknown',
+            country: 'Unknown',
+            coordinates: {
+              lat: currentUserLocation.coords.latitude,
+              lng: currentUserLocation.coords.longitude
+            },
+            accuracy: {
+              meters: currentUserLocation.coords.accuracy,
+              level: classifyGPSAccuracy(currentUserLocation.coords.accuracy).level,
+              label: classifyGPSAccuracy(currentUserLocation.coords.accuracy).label
+            }
+          };
+          sessionStorage.setItem('active_location_sharing', JSON.stringify(locationData));
         });
     } else if (!isSharing) {
       // Clear sessionStorage when not sharing
