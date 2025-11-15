@@ -179,6 +179,17 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   // Voice preference management using the new hook
   const { gender, personality, setSessionGender, hasSessionOverride } = useVoicePreference();
 
+  // Sync database voice preferences with local state when they load
+  useEffect(() => {
+    // Only sync if we have a database preference AND no active session override from the UI
+    if (personality && !hasSessionOverride) {
+      console.log('🔄 Syncing voice preference from database:', { personality, gender });
+      setRachelPersonality(personality as 'calm' | 'enthusiastic' | 'professional' | 'warm');
+      // Also update localStorage to keep them in sync
+      localStorage.setItem('rachelPersonality', personality);
+    }
+  }, [personality, hasSessionOverride]);
+
   // Puter authentication status
   const [puterAuthenticated, setPuterAuthenticated] = useState<boolean>(false);
   const [checkingPuterAuth, setCheckingPuterAuth] = useState<boolean>(false);

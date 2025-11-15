@@ -1411,9 +1411,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/preferences", verifyFirebaseToken, async (req, res) => {
     try {
       const userId = (req as any).firebaseUser?.uid;
+      
+      // Get preferences from user_preferences table
       const preferences = await storage.getUserPreferences(userId);
-      res.json(preferences);
+      
+      // Get user data (includes timezone, location tracking, notifications)
+      const user = await storage.getUserById(userId);
+      
+      // Merge data from both tables
+      const combinedPreferences = {
+        ...preferences,
+        userTimezone: user?.userTimezone || 'UTC',
+        homeTimezone: user?.homeTimezone || null,
+        locationTrackingConsent: user?.locationTrackingConsent ?? true,
+        rachelProactivityLevel: user?.rachelProactivityLevel || 'always_engaged',
+        pushNotificationsEnabled: user?.pushNotificationsEnabled ?? true,
+        emailNotificationsEnabled: user?.emailNotificationsEnabled ?? true,
+        journeyNotificationsEnabled: user?.journeyNotificationsEnabled ?? true,
+      };
+      
+      res.json(combinedPreferences);
     } catch (error) {
+      console.error("❌ [Preferences GET] Error fetching preferences:", error);
       res.status(500).json({ message: "Failed to fetch user preferences" });
     }
   });
@@ -1429,8 +1448,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`✅ [Preferences] Saving preferences for user ${userId}`);
       
+      // Extract fields that belong to the users table
+      const {
+        userTimezone,
+        homeTimezone,
+        locationTrackingConsent,
+        rachelProactivityLevel,
+        pushNotificationsEnabled,
+        emailNotificationsEnabled,
+        journeyNotificationsEnabled,
+        ...userPreferencesData
+      } = req.body;
+      
+      // Update users table with timezone, location, and notification settings
+      if (
+        userTimezone !== undefined || 
+        homeTimezone !== undefined || 
+        locationTrackingConsent !== undefined ||
+        rachelProactivityLevel !== undefined ||
+        pushNotificationsEnabled !== undefined ||
+        emailNotificationsEnabled !== undefined ||
+        journeyNotificationsEnabled !== undefined
+      ) {
+        const userUpdates: any = {};
+        if (userTimezone !== undefined) userUpdates.userTimezone = userTimezone;
+        if (homeTimezone !== undefined) userUpdates.homeTimezone = homeTimezone;
+        if (locationTrackingConsent !== undefined) userUpdates.locationTrackingConsent = locationTrackingConsent;
+        if (rachelProactivityLevel !== undefined) userUpdates.rachelProactivityLevel = rachelProactivityLevel;
+        if (pushNotificationsEnabled !== undefined) userUpdates.pushNotificationsEnabled = pushNotificationsEnabled;
+        if (emailNotificationsEnabled !== undefined) userUpdates.emailNotificationsEnabled = emailNotificationsEnabled;
+        if (journeyNotificationsEnabled !== undefined) userUpdates.journeyNotificationsEnabled = journeyNotificationsEnabled;
+        
+        const [updatedUser] = await db.update(users)
+          .set({
+            ...userUpdates,
+            updatedAt: new Date(),
+          })
+          .where(eq(users.id, userId))
+          .returning();
+        
+        console.log(`✅ [Preferences] Updated users table for ${userId}:`, userUpdates);
+      }
+      
+      // Update user_preferences table with remaining preferences
       const validatedData = insertUserPreferencesSchema.parse({
-        ...req.body,
+        ...userPreferencesData,
         userId
       });
       
