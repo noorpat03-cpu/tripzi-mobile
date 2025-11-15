@@ -870,8 +870,8 @@ export default function LocationMapPage() {
           (threshold, accuracy) => {
             // Show warning when accuracy threshold is relaxed
             toast({
-              title: 'GPS Accuracy Adjusted',
-              description: `Using relaxed accuracy (±${threshold}m) due to weak signal. Current accuracy: ±${Math.round(accuracy)}m`,
+              title: 'Weak GPS Signal',
+              description: `GPS accuracy is ±${Math.round(accuracy)}m. Waiting for better signal...`,
               variant: 'default',
             });
           }
