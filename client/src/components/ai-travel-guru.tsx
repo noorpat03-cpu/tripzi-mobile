@@ -32,7 +32,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
 import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
-import { getVoiceForLanguageAndGender, getVoiceGender } from "@/lib/voiceMapping";
+import { getVoiceForLanguageAndGender, getVoiceGender, getVoiceForPersonality } from "@/lib/voiceMapping";
 import { detectGenderFromUserMessage, detectGenderFromAIMessage, saveUserGender } from "@/lib/genderDetection";
 
 // Helper function to parse markdown links and convert them to clickable links
@@ -1848,12 +1848,20 @@ What can I help you explore today?`,
       // Map language code to proper format (en-US-Wavenet-F for female voice)
       const languageCode = userLanguage.split('-').slice(0, 2).join('-'); // e.g., 'en-US'
       
-      // Get gender-appropriate voice for this language and user
-      // Male users get male voices, female users get female voices
-      const voiceName = getVoiceForLanguageAndGender(languageCode, userGender);
-      const voiceGenderParam = getVoiceGender(userGender);
+      // CRITICAL FIX: Use Rachel's personality to determine voice
+      // This ALWAYS uses female voices, ignoring stored userGender
+      // Rachel's personality setting takes priority over any gender detection
+      const personalityConfig = getVoiceForPersonality(languageCode, rachelPersonality);
+      const voiceName = personalityConfig.voice;
+      const pitch = personalityConfig.pitch || 0;
+      const speakingRate = personalityConfig.speakingRate || 1.0;
       
-      console.log(`🎙️ Using Google Cloud voice "${voiceName}" (${voiceGenderParam}) for language "${languageCode}"`);
+      console.log(`🎙️ Using Rachel personality "${rachelPersonality}" voice:`, {
+        voice: voiceName,
+        pitch,
+        speakingRate,
+        language: languageCode
+      });
       
       // Call backend API
       const response = await fetch('/api/google-cloud/tts', {
@@ -1865,7 +1873,9 @@ What can I help you explore today?`,
           text: finalText,
           language_code: languageCode,
           voice_name: voiceName,
-          voice_gender: voiceGenderParam
+          voice_gender: 'FEMALE', // Always FEMALE for Rachel
+          pitch: pitch,
+          speaking_rate: speakingRate
         }),
       });
 

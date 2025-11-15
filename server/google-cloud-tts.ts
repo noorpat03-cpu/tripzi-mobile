@@ -63,7 +63,9 @@ export class GoogleCloudTTS {
     text: string,
     languageCode: string = 'en-US',
     voiceName?: string,
-    voiceGender?: 'MALE' | 'FEMALE' | 'NEUTRAL'
+    voiceGender?: 'MALE' | 'FEMALE' | 'NEUTRAL',
+    pitch?: number,
+    speakingRate?: number
   ): Promise<Buffer> {
     if (!this.client || !this.apiKey) {
       throw new Error('Google Cloud TTS not configured');
@@ -89,11 +91,11 @@ export class GoogleCloudTTS {
         : protos.google.cloud.texttospeech.v1.SsmlVoiceGender.NEUTRAL;
     }
 
-    // Configure audio output
+    // Configure audio output with personality-based adjustments
     const audioConfig: protos.google.cloud.texttospeech.v1.IAudioConfig = {
       audioEncoding: protos.google.cloud.texttospeech.v1.AudioEncoding.MP3,
-      speakingRate: 1.0, // Normal speed
-      pitch: 0.0, // Normal pitch
+      speakingRate: speakingRate || 1.0,
+      pitch: pitch !== undefined ? pitch : 0.0,
     };
 
     const request: protos.google.cloud.texttospeech.v1.ISynthesizeSpeechRequest = {

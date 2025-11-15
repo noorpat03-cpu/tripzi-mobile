@@ -60,6 +60,7 @@ import { autoAssignBookingToTrip } from "./auto-assignment";
 import { proximityDetectionService } from "./services/proximity-detection-service";
 import { calculateFlightDuration } from "./utils/timezone-helpers";
 import { getAircraftName } from "./utils/aircraft-codes";
+import { normalizeContextLocations } from "./utils/location-normalizer";
 
 import express from "express";
 import path from "path";
@@ -2002,17 +2003,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Enhance request with journey history, trip history, user preferences, profile, journey state, and location context
+      const rawContext = {
+        ...req.body.context,
+        journeyHistory,
+        tripHistory,
+        userPreferences,
+        userProfile,
+        journeyState,
+        locationContext
+      };
+      
+      // CRITICAL: Normalize all location data to expand state abbreviations
+      // This ensures Rachel says "California" not "CA", "New York" not "NY", etc.
+      const normalizedContext = normalizeContextLocations(rawContext);
+      
       const enhancedRequest = {
         ...req.body,
-        context: {
-          ...req.body.context,
-          journeyHistory,
-          tripHistory,
-          userPreferences,
-          userProfile,
-          journeyState,
-          locationContext
-        }
+        context: normalizedContext
       };
 
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
@@ -2197,7 +2204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Google Cloud TTS API
   app.post("/api/google-cloud/tts", async (req, res) => {
     try {
-      const { text, language_code, voice_name, voice_gender } = req.body;
+      const { text, language_code, voice_name, voice_gender, pitch, speaking_rate } = req.body;
 
       if (!text) {
         return res.status(400).json({ error: "Text is required" });
@@ -2207,6 +2214,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ error: "Google Cloud TTS API not configured" });
       }
 
+      console.log('🎤 Google Cloud TTS request with personality:', {
+        voice_name,
+        voice_gender,
+        pitch,
+        speaking_rate
+      });
+
       // Try with the specified voice first
       let audioBuffer: Buffer | null = null;
       try {
@@ -2214,7 +2228,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           text,
           language_code || 'en-US',
           voice_name,
-          voice_gender || 'FEMALE'
+          voice_gender || 'FEMALE',
+          pitch,
+          speaking_rate
         );
       } catch (voiceError: any) {
         // If the voice doesn't exist, try fallbacks
@@ -2229,7 +2245,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 text,
                 language_code || 'en-US',
                 waveNetVoiceName,
-                voice_gender || 'FEMALE'
+                voice_gender || 'FEMALE',
+                pitch,
+                speaking_rate
               );
               console.log(`✅ WaveNet fallback successful: ${waveNetVoiceName}`);
             } catch (waveNetError) {
@@ -2239,7 +2257,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 text,
                 language_code || 'en-US',
                 undefined,
-                voice_gender || 'FEMALE'
+                voice_gender || 'FEMALE',
+                pitch,
+                speaking_rate
               );
             }
           } else {
