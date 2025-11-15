@@ -2642,6 +2642,14 @@ What can I help you explore today?`,
               <div className="flex items-center space-x-1 text-xs text-slate-300 mt-0.5">
                 <MapPin className="w-3 h-3 shrink-0" />
                 <span className="truncate">{userLocation.city}</span>
+                {(() => {
+                  console.log('[GPS Badge Debug] userLocation:', userLocation);
+                  console.log('[GPS Badge Debug] accuracy exists:', !!userLocation.accuracy);
+                  if (userLocation.accuracy) {
+                    console.log('[GPS Badge Debug] accuracy.meters:', userLocation.accuracy.meters);
+                  }
+                  return null;
+                })()}
                 {userLocation.accuracy && (
                   <TooltipProvider>
                     <Tooltip>
