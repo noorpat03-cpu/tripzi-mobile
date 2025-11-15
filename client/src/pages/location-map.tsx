@@ -1174,33 +1174,35 @@ export default function LocationMapPage() {
         data-testid="map-container"
       />
 
-      {/* Top Header */}
+      {/* Top Header - Simplified to keep right side clear for map controls */}
       <div className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-black/50 to-transparent p-4">
-        <div className="flex items-center justify-between text-white">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/trips')}
-            className="text-white hover:bg-white/20"
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5 mr-2" />
-            Back
-          </Button>
-
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5" />
-            <span className="font-medium">{participants.length} Active</span>
+        <div className="flex items-start justify-between text-white">
+          <div className="flex flex-col gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/trips')}
+              className="text-white hover:bg-white/20 w-fit"
+              data-testid="button-back"
+            >
+              <ArrowLeft className="w-5 h-5 mr-2" />
+              Back
+            </Button>
+            
+            <div className="flex items-center gap-2 px-2">
+              <Users className="w-4 h-4" />
+              <span className="text-sm font-medium">{participants.length} Active</span>
+            </div>
           </div>
+          
+          {journey && (
+            <div className="mt-1 text-right">
+              <h1 className="text-lg font-bold text-white drop-shadow-lg" data-testid="text-journey-name">
+                {journey.name}
+              </h1>
+            </div>
+          )}
         </div>
-
-        {journey && (
-          <div className="mt-2">
-            <h1 className="text-xl font-bold text-white drop-shadow-lg" data-testid="text-journey-name">
-              {journey.name}
-            </h1>
-          </div>
-        )}
       </div>
 
       {/* Sharing Status Badge - Moved to LEFT to avoid blocking map controls */}
