@@ -1,257 +1,373 @@
-// Voice gender mapping for Google Cloud TTS
-// DEPRECATED: Old gender-based voice mappings - NO LONGER USED
-// Rachel now uses personality-based voices (RACHEL_PERSONALITY_VOICES) which are ALWAYS female
+// Voice mapping system for Rachel AI
+// Supports both male and female voices across all personalities and languages
+// Defaults to female voice (Rachel's core identity) unless explicitly requested
 
-// Rachel Personality Voice Mapping for Google Cloud TTS
-// Each personality has a unique female voice with different characteristics
-// This ensures Rachel ALWAYS sounds female regardless of userGender setting
-export const RACHEL_PERSONALITY_VOICES: Record<string, Record<string, { voice: string; pitch?: number; speakingRate?: number }>> = {
+export type VoiceGender = 'male' | 'female';
+export type VoicePersonality = 'calm' | 'enthusiastic' | 'professional' | 'warm';
+
+export interface VoiceConfig {
+  voice: string;
+  pitch?: number;
+  speakingRate?: number;
+}
+
+// Dual-gender voice profiles per personality and language
+// Each personality has both male and female voice options
+export const VOICE_PROFILES: Record<string, Record<VoicePersonality, Record<VoiceGender, VoiceConfig>>> = {
   'en-US': {
-    calm: { voice: 'en-US-Neural2-F', pitch: 0, speakingRate: 0.95 },          // Soft, soothing
-    enthusiastic: { voice: 'en-US-Neural2-E', pitch: 1.5, speakingRate: 1.05 }, // Bright, energetic
-    professional: { voice: 'en-US-Neural2-C', pitch: -1, speakingRate: 1.0 },   // Clear, authoritative
-    warm: { voice: 'en-US-Neural2-A', pitch: 0.5, speakingRate: 0.98 }          // Friendly, welcoming
+    calm: {
+      female: { voice: 'en-US-Neural2-F', pitch: 0, speakingRate: 0.95 },      // Soft, soothing
+      male: { voice: 'en-US-Neural2-D', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'en-US-Neural2-E', pitch: 1.5, speakingRate: 1.05 },    // Bright, energetic
+      male: { voice: 'en-US-Neural2-A', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'en-US-Neural2-C', pitch: -1, speakingRate: 1.0 },      // Clear, authoritative
+      male: { voice: 'en-US-Neural2-I', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'en-US-Neural2-A', pitch: 0.5, speakingRate: 0.98 },    // Friendly, welcoming
+      male: { voice: 'en-US-Neural2-J', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'en-GB': {
-    calm: { voice: 'en-GB-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'en-GB-Neural2-C', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'en-GB-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'en-GB-Neural2-F', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'en-GB-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'en-GB-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'en-GB-Neural2-C', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'en-GB-Neural2-D', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'en-GB-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'en-GB-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'en-GB-Neural2-F', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'en-GB-Neural2-D', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'es-ES': {
-    calm: { voice: 'es-ES-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'es-ES-Neural2-C', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'es-ES-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'es-ES-Neural2-E', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'es-ES-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'es-ES-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'es-ES-Neural2-C', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'es-ES-Neural2-F', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'es-ES-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'es-ES-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'es-ES-Neural2-E', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'es-ES-Neural2-D', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'es-US': {
-    calm: { voice: 'es-US-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'es-US-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'es-US-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'es-US-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'es-US-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'es-US-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'es-US-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'es-US-Neural2-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'es-US-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'es-US-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'es-US-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'es-US-Neural2-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'fr-FR': {
-    calm: { voice: 'fr-FR-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'fr-FR-Neural2-E', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'fr-FR-Neural2-C', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'fr-FR-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'fr-FR-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'fr-FR-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'fr-FR-Neural2-E', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'fr-FR-Neural2-D', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'fr-FR-Neural2-C', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'fr-FR-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'fr-FR-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'fr-FR-Neural2-D', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'fr-CA': {
-    calm: { voice: 'fr-CA-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'fr-CA-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'fr-CA-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'fr-CA-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'fr-CA-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'fr-CA-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'fr-CA-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'fr-CA-Neural2-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'fr-CA-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'fr-CA-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'fr-CA-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'fr-CA-Neural2-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'de-DE': {
-    calm: { voice: 'de-DE-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'de-DE-Neural2-F', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'de-DE-Neural2-C', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'de-DE-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'de-DE-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'de-DE-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'de-DE-Neural2-F', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'de-DE-Neural2-D', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'de-DE-Neural2-C', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'de-DE-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'de-DE-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'de-DE-Neural2-D', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'it-IT': {
-    calm: { voice: 'it-IT-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'it-IT-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'it-IT-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'it-IT-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'it-IT-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'it-IT-Neural2-C', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'it-IT-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'it-IT-Neural2-D', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'it-IT-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'it-IT-Neural2-C', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'it-IT-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'it-IT-Neural2-D', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'pt-BR': {
-    calm: { voice: 'pt-BR-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'pt-BR-Neural2-C', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'pt-BR-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'pt-BR-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'pt-BR-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'pt-BR-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'pt-BR-Neural2-C', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'pt-BR-Neural2-B', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'pt-BR-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'pt-BR-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'pt-BR-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'pt-BR-Neural2-B', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'pt-PT': {
-    calm: { voice: 'pt-PT-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'pt-PT-Neural2-D', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'pt-PT-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'pt-PT-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'pt-PT-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'pt-PT-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'pt-PT-Neural2-D', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'pt-PT-Neural2-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'pt-PT-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'pt-PT-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'pt-PT-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'pt-PT-Neural2-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'ja-JP': {
-    calm: { voice: 'ja-JP-Neural2-B', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'ja-JP-Neural2-D', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'ja-JP-Neural2-B', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'ja-JP-Neural2-B', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'ja-JP-Neural2-B', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'ja-JP-Neural2-C', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'ja-JP-Neural2-D', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'ja-JP-Neural2-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'ja-JP-Neural2-B', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'ja-JP-Neural2-C', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'ja-JP-Neural2-B', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'ja-JP-Neural2-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'ko-KR': {
-    calm: { voice: 'ko-KR-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'ko-KR-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'ko-KR-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'ko-KR-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'ko-KR-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'ko-KR-Neural2-C', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'ko-KR-Neural2-B', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'ko-KR-Neural2-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'ko-KR-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'ko-KR-Neural2-C', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'ko-KR-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'ko-KR-Neural2-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'zh-CN': {
-    calm: { voice: 'cmn-CN-Wavenet-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'cmn-CN-Wavenet-D', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'cmn-CN-Wavenet-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'cmn-CN-Wavenet-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'cmn-CN-Wavenet-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'cmn-CN-Wavenet-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'cmn-CN-Wavenet-D', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'cmn-CN-Wavenet-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'cmn-CN-Wavenet-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'cmn-CN-Wavenet-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'cmn-CN-Wavenet-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'cmn-CN-Wavenet-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'ru-RU': {
-    calm: { voice: 'ru-RU-Wavenet-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'ru-RU-Wavenet-E', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'ru-RU-Wavenet-C', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'ru-RU-Wavenet-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'ru-RU-Wavenet-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'ru-RU-Wavenet-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'ru-RU-Wavenet-E', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'ru-RU-Wavenet-D', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'ru-RU-Wavenet-C', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'ru-RU-Wavenet-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'ru-RU-Wavenet-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'ru-RU-Wavenet-D', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'hi-IN': {
-    calm: { voice: 'hi-IN-Neural2-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'hi-IN-Neural2-D', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'hi-IN-Neural2-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'hi-IN-Neural2-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'hi-IN-Neural2-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'hi-IN-Neural2-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'hi-IN-Neural2-D', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'hi-IN-Neural2-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'hi-IN-Neural2-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'hi-IN-Neural2-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'hi-IN-Neural2-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'hi-IN-Neural2-C', pitch: 0, speakingRate: 0.98 }
+    }
   },
   'ar-SA': {
-    calm: { voice: 'ar-XA-Wavenet-A', pitch: 0, speakingRate: 0.95 },
-    enthusiastic: { voice: 'ar-XA-Wavenet-D', pitch: 1.5, speakingRate: 1.05 },
-    professional: { voice: 'ar-XA-Wavenet-A', pitch: -1, speakingRate: 1.0 },
-    warm: { voice: 'ar-XA-Wavenet-A', pitch: 0.5, speakingRate: 0.98 }
+    calm: {
+      female: { voice: 'ar-XA-Wavenet-A', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'ar-XA-Wavenet-B', pitch: -0.5, speakingRate: 0.95 }
+    },
+    enthusiastic: {
+      female: { voice: 'ar-XA-Wavenet-D', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'ar-XA-Wavenet-C', pitch: 1.0, speakingRate: 1.05 }
+    },
+    professional: {
+      female: { voice: 'ar-XA-Wavenet-A', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'ar-XA-Wavenet-B', pitch: -1.5, speakingRate: 1.0 }
+    },
+    warm: {
+      female: { voice: 'ar-XA-Wavenet-A', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'ar-XA-Wavenet-C', pitch: 0, speakingRate: 0.98 }
+    }
   }
 };
 
 /**
- * Get voice configuration for Rachel's personality
- * CRITICAL: This ALWAYS returns female voices, ignoring userGender
- * Rachel's personality setting takes priority over any gender detection
+ * Get voice configuration based on language, personality, and gender
+ * Defaults to female voice (Rachel's core identity) if gender not specified
+ * 
+ * @param languageCode - Language code (e.g., 'en-US', 'es-ES')
+ * @param personality - Voice personality ('calm', 'enthusiastic', 'professional', 'warm')
+ * @param gender - Voice gender ('male' or 'female'), defaults to 'female'
+ * @returns Voice configuration with voice name, pitch, and speaking rate
  */
 export function getVoiceForPersonality(
   languageCode: string,
-  personality: 'calm' | 'enthusiastic' | 'professional' | 'warm' = 'calm'
-): { voice: string; pitch?: number; speakingRate?: number } {
+  personality: VoicePersonality = 'calm',
+  gender: VoiceGender = 'female'
+): VoiceConfig {
   // Get personality-specific voices for this language
-  const personalityVoices = RACHEL_PERSONALITY_VOICES[languageCode];
+  const personalityVoices = VOICE_PROFILES[languageCode];
   
   if (personalityVoices && personalityVoices[personality]) {
-    return personalityVoices[personality];
+    const genderVoice = personalityVoices[personality][gender];
+    if (genderVoice) {
+      return genderVoice;
+    }
   }
   
-  // Fallback to calm female voice for this language
+  // Fallback to calm voice for this language with specified gender
   if (personalityVoices && personalityVoices.calm) {
-    return personalityVoices.calm;
+    const genderVoice = personalityVoices.calm[gender];
+    if (genderVoice) {
+      return genderVoice;
+    }
   }
   
-  // Ultimate fallback: English calm voice
-  return RACHEL_PERSONALITY_VOICES['en-US'].calm;
+  // Ultimate fallback: English calm female voice (Rachel's default)
+  return VOICE_PROFILES['en-US'].calm.female;
 }
 
-export const VOICE_MAPPING = {
-  // English - Neural2 voices
-  'en-US': {
-    male: 'en-US-Neural2-D',    // Male voice
-    female: 'en-US-Neural2-F',  // Female voice (original default)
-  },
-  'en-GB': {
-    male: 'en-GB-Neural2-B',
-    female: 'en-GB-Neural2-A',
-  },
-
-  // Spanish - Neural2 voices
-  'es-ES': {
-    male: 'es-ES-Neural2-B',
-    female: 'es-ES-Neural2-A',
-  },
-  'es-US': {
-    male: 'es-US-Neural2-B',
-    female: 'es-US-Neural2-A',
-  },
-
-  // French - Neural2 voices
-  'fr-FR': {
-    male: 'fr-FR-Neural2-B',
-    female: 'fr-FR-Neural2-A',
-  },
-  'fr-CA': {
-    male: 'fr-CA-Neural2-B',
-    female: 'fr-CA-Neural2-A',
-  },
-
-  // German - Neural2 voices
-  'de-DE': {
-    male: 'de-DE-Neural2-B',
-    female: 'de-DE-Neural2-A',
-  },
-
-  // Italian - Neural2 voices
-  'it-IT': {
-    male: 'it-IT-Neural2-C',
-    female: 'it-IT-Neural2-A',
-  },
-
-  // Portuguese - Neural2 voices
-  'pt-BR': {
-    male: 'pt-BR-Neural2-B',
-    female: 'pt-BR-Neural2-A',
-  },
-  'pt-PT': {
-    male: 'pt-PT-Neural2-B',
-    female: 'pt-PT-Neural2-A',
-  },
-
-  // Japanese - Neural2 voices
-  'ja-JP': {
-    male: 'ja-JP-Neural2-C',
-    female: 'ja-JP-Neural2-B',
-  },
-
-  // Korean - Neural2 voices
-  'ko-KR': {
-    male: 'ko-KR-Neural2-C',
-    female: 'ko-KR-Neural2-A',
-  },
-
-  // Chinese - Neural2 voices
-  'zh-CN': {
-    male: 'cmn-CN-Wavenet-B',    // Mandarin male (WaveNet)
-    female: 'cmn-CN-Wavenet-A',  // Mandarin female (WaveNet)
-  },
-
-  // Russian - WaveNet voices (Neural2 not available)
-  'ru-RU': {
-    male: 'ru-RU-Wavenet-B',
-    female: 'ru-RU-Wavenet-A',
-  },
-
-  // Hindi - Basic voices (Neural2/WaveNet not available)
-  'hi-IN': {
-    male: 'hi-IN-Neural2-B',     // Will fallback to basic if not available
-    female: 'hi-IN-Neural2-A',   // Will fallback to basic if not available
-  },
-
-  // Urdu - Basic voices (Neural2/WaveNet not available)
-  'ur-PK': {
-    male: 'ur-PK-Neural2-B',     // Will fallback to basic if not available
-    female: 'ur-PK-Neural2-A',   // Will fallback to basic if not available
-  },
-
-  // Arabic - WaveNet voices
-  'ar-SA': {
-    male: 'ar-XA-Wavenet-B',     // Standard Arabic male
-    female: 'ar-XA-Wavenet-A',   // Standard Arabic female
-  },
-} as const;
-
 /**
- * @deprecated Use getVoiceForPersonality instead - Rachel is ALWAYS female
- * This function exists for backward compatibility only and now ALWAYS returns female voices
+ * Get voice name and gender for Google Cloud TTS API
+ * Defaults to female voice (Rachel's core identity) if not specified
+ * 
+ * @param languageCode - Language code (e.g., 'en-US', 'es-ES')
+ * @param gender - Preferred gender ('male' or 'female'), defaults to 'female'
+ * @returns Object with voice name and API gender string
  */
 export function getVoiceForLanguageAndGender(
   languageCode: string, 
-  userGender: 'male' | 'female' | null | undefined
-): string {
-  // CRITICAL FIX: ALWAYS return female voice, ignore userGender parameter
-  // Rachel's identity is female regardless of user preference
-  const gender = 'female'; // Force female - no male voices allowed
+  gender: VoiceGender = 'female'
+): { voice: string; gender: 'MALE' | 'FEMALE' } {
+  // Get calm personality voice with specified gender
+  const voiceConfig = getVoiceForPersonality(languageCode, 'calm', gender);
   
-  const voiceConfig = VOICE_MAPPING[languageCode as keyof typeof VOICE_MAPPING];
-  
-  if (voiceConfig) {
-    return voiceConfig[gender];
-  }
-  
-  // Fallback: ALWAYS construct female voice name
-  return `${languageCode}-Neural2-A`;
+  return {
+    voice: voiceConfig.voice,
+    gender: gender === 'male' ? 'MALE' : 'FEMALE'
+  };
 }
 
 /**
- * @deprecated Use getVoiceForPersonality instead
- * Get appropriate gender for voice API - now ALWAYS returns 'FEMALE'
+ * Get API gender string from voice gender preference
+ * Defaults to FEMALE (Rachel's core identity) if not specified
+ * 
+ * @param gender - Voice gender preference ('male' or 'female')
+ * @returns API gender string ('MALE' or 'FEMALE')
  */
-export function getVoiceGender(userGender: 'male' | 'female' | null | undefined): 'MALE' | 'FEMALE' {
-  // CRITICAL FIX: ALWAYS return FEMALE to ensure Rachel's voice is consistently female
-  return 'FEMALE';
+export function getVoiceGender(gender: VoiceGender = 'female'): 'MALE' | 'FEMALE' {
+  return gender === 'male' ? 'MALE' : 'FEMALE';
 }
