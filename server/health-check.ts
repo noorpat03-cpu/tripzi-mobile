@@ -27,21 +27,49 @@ export class HealthCheckService {
   async checkDatabase(): Promise<ServiceHealth> {
     const start = Date.now();
     try {
-      await db.execute(sql`SELECT 1`);
+      // Test actual database query (not just SELECT 1)
+      const result = await db.execute(sql`
+        SELECT 
+          COUNT(*) as table_count,
+          pg_database_size(current_database()) as db_size
+        FROM information_schema.tables 
+        WHERE table_schema = 'public'
+      `);
+      
       const responseTime = Date.now() - start;
+      
+      // Get connection pool stats
+      const poolStats = {
+        total: (db as any)?.client?.pool?.totalCount || 'unknown',
+        idle: (db as any)?.client?.pool?.idleCount || 'unknown',
+        waiting: (db as any)?.client?.pool?.waitingCount || 'unknown'
+      };
+      
+      // Determine health based on response time and pool
+      let status: 'healthy' | 'degraded' | 'down' = 'healthy';
+      if (responseTime > 500) status = 'degraded';
+      if (responseTime > 2000) status = 'down';
       
       return {
         name: 'database',
-        status: responseTime < 100 ? 'healthy' : 'degraded',
+        status,
         responseTime,
-        details: 'PostgreSQL connection healthy',
+        details: `PostgreSQL healthy | Pool: ${poolStats.total} total, ${poolStats.idle} idle | Query: ${responseTime}ms`,
         lastChecked: new Date().toISOString()
       };
     } catch (error: any) {
+      // Check if it's the frozen Error crash we fixed
+      const isFrozenError = error.message?.includes('Cannot set property message');
+      const isWebSocketError = error.message?.includes('WebSocket');
+      
       return {
         name: 'database',
         status: 'down',
-        details: `Database error: ${error.message}`,
+        details: isFrozenError 
+          ? 'CRITICAL: Frozen Error crash detected - WebSocket config issue'
+          : isWebSocketError
+          ? 'WebSocket connection failed - using HTTP fallback'
+          : `Database error: ${error.message}`,
         lastChecked: new Date().toISOString()
       };
     }

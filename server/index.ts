@@ -123,6 +123,11 @@ app.use((req, res, next) => {
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
     
+    // Start production health monitoring and alerting (every 5 minutes)
+    const { productionMonitoringCron } = await import("./production-monitoring-cron");
+    productionMonitoringCron.start();
+    log('✅ Production monitoring activated (health checks every 5 minutes, email alerts enabled)');
+    
     // Initialize real-time FlightWatch service for immediate arrival notifications
     const { flightWatchService } = await import("./flight-watch.service");
     await flightWatchService.initialize();
