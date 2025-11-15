@@ -10,13 +10,10 @@ if (!process.env.DATABASE_URL) {
 }
 
 // Production-safe Neon configuration
-// Use REPLIT_CONTEXT to detect production deployments (not NODE_ENV which isn't set by Replit)
-// REPLIT_CONTEXT = 'prod' in production deployments, 'workspace' in development
+// Use REPLIT_CONTEXT to detect production deployments (NOT NODE_ENV which Replit doesn't set)
+// REPLIT_CONTEXT = 'prod' in production deployments, undefined/not set in development
 const isProduction = process.env.REPLIT_CONTEXT === 'prod';
 
-// Only configure WebSockets in development when explicitly enabled
-// In production, don't override anything - let Neon use default HTTP fetch behavior
-// This prevents frozen Error crashes in production deployments
 if (!isProduction) {
   // Development: Use WebSockets for better performance
   neonConfig.webSocketConstructor = ws;
@@ -24,15 +21,15 @@ if (!isProduction) {
   neonConfig.pipelineConnect = false;
   console.log('[Database] Development mode: Using WebSocket connection');
 } else {
-  // Production: Don't override webSocketConstructor - let Neon use HTTP fetch by default
-  // This avoids frozen Error object issues in production
-  console.log('[Database] Production mode: Using default HTTP fetch connection (no WebSocket override)');
+  // Production: Use HTTP fetch instead of WebSockets to avoid frozen Error crashes
+  neonConfig.fetchConnectionCache = true;
+  neonConfig.pipelineConnect = 'password';
+  console.log('[Database] Production mode: Using HTTP connection (frozen Error workaround)');
 }
 
-// Log environment detection for debugging
 console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, isProduction=${isProduction}`);
 
-// Create connection pool with environment-appropriate configuration
+// Create connection pool with production-safe configuration
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
   max: isProduction ? 10 : 20, // Lower max connections in production
