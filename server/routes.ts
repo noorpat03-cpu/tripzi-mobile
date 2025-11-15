@@ -9413,6 +9413,346 @@ The Tripzi Team
   });
 
   // ================================
+  // LOCATION SESSIONS API ROUTES (Standalone Location Sharing)
+  // ================================
+
+  // Create a new location session
+  app.post('/api/location/sessions', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { label, visibility = 'invite_only' } = req.body;
+
+      if (!label || label.trim().length === 0) {
+        return res.status(400).json({ success: false, error: 'Session label is required' });
+      }
+
+      const session = await storage.createLocationSession({
+        ownerId: userId,
+        label: label.trim(),
+        status: 'active',
+        visibility: visibility as 'private' | 'invite_only',
+      });
+
+      // Add owner as a member
+      const inviteToken = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      await storage.addLocationSessionMember({
+        sessionId: session.id,
+        userId,
+        role: 'owner',
+        joinedAt: new Date(),
+        inviteStatus: 'accepted',
+        inviteEmail: req.user!.email || '',
+        inviteToken,
+      });
+
+      res.json({ success: true, session });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error creating session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get user's location sessions
+  app.get('/api/location/sessions', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessions = await storage.getLocationSessionsByUser(userId);
+      res.json({ success: true, sessions });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error fetching sessions:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get specific location session
+  app.get('/api/location/sessions/:id', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      // Check if user is a member
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      res.json({ success: true, session });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error fetching session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Update location session
+  app.patch('/api/location/sessions/:id', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+      const { label, status, visibility } = req.body;
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      if (session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'Only the owner can update this session' });
+      }
+
+      const updatedSession = await storage.updateLocationSession(sessionId, {
+        ...(label && { label: label.trim() }),
+        ...(status && { status: status as 'active' | 'paused' | 'ended' }),
+        ...(visibility && { visibility: visibility as 'private' | 'invite_only' }),
+      });
+
+      res.json({ success: true, session: updatedSession });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error updating session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Start sharing in a session (update status to active)
+  app.post('/api/location/sessions/:id/start', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You are not a member of this session' });
+      }
+
+      const updatedSession = await storage.updateLocationSession(sessionId, { status: 'active' });
+      res.json({ success: true, session: updatedSession });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error starting session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Stop sharing in a session (update status to paused)
+  app.post('/api/location/sessions/:id/stop', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You are not a member of this session' });
+      }
+
+      const updatedSession = await storage.updateLocationSession(sessionId, { status: 'paused' });
+      res.json({ success: true, session: updatedSession });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error stopping session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get session members
+  app.get('/api/location/sessions/:id/members', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      res.json({ success: true, members });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error fetching members:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Send email invitation to join session
+  app.post('/api/location/sessions/:id/invitations', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+      const { email } = req.body;
+
+      if (!email || !email.includes('@')) {
+        return res.status(400).json({ success: false, error: 'Valid email is required' });
+      }
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      if (session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'Only the owner can invite members' });
+      }
+
+      // Generate unique invite token
+      const inviteToken = `${Date.now()}-${Math.random().toString(36).substring(2)}-${sessionId}`;
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+      // Add member with pending status
+      const member = await storage.addLocationSessionMember({
+        sessionId,
+        userId: null as any, // Will be set when they accept
+        role: 'member',
+        inviteStatus: 'pending',
+        inviteEmail: email,
+        inviteToken,
+        expiresAt,
+      });
+
+      // Get owner info for email
+      const owner = await storage.getUser(userId);
+      const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
+
+      // Send invitation email via Resend
+      const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
+      
+      try {
+        const { Resend } = await import('resend');
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        
+        await resend.emails.send({
+          from: 'Tripzi <notifications@tripzi.app>',
+          to: email,
+          subject: `${ownerName} invited you to join "${session.label}" on Tripzi`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <h2>You've been invited to share locations!</h2>
+              <p>${ownerName} invited you to join their location sharing session:</p>
+              <h3 style="color: #0ea5e9;">${session.label}</h3>
+              <p>Click the button below to accept the invitation:</p>
+              <a href="${inviteUrl}" style="display: inline-block; background: #0ea5e9; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+                Accept Invitation
+              </a>
+              <p style="color: #666; font-size: 14px;">This invitation expires in 7 days.</p>
+              <p style="color: #666; font-size: 14px;">Or copy this link: <br>${inviteUrl}</p>
+            </div>
+          `,
+        });
+      } catch (emailError) {
+        console.error('[Location Sessions] Error sending invitation email:', emailError);
+        // Continue even if email fails - user can still use invite link
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Invitation sent',
+        inviteUrl,
+        member 
+      });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error sending invitation:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Accept invitation (public endpoint - no auth required)
+  app.post('/api/location/invitations/:token/accept', async (req: any, res) => {
+    try {
+      const { token } = req.params;
+      const { userId } = req.body; // User must be logged in client-side
+
+      if (!userId) {
+        return res.status(400).json({ success: false, error: 'User ID is required' });
+      }
+
+      const invite = await storage.getInviteByToken(token);
+      if (!invite) {
+        return res.status(404).json({ success: false, error: 'Invalid or expired invitation' });
+      }
+
+      if (invite.expiresAt && new Date(invite.expiresAt) < new Date()) {
+        return res.status(400).json({ success: false, error: 'Invitation has expired' });
+      }
+
+      if (invite.inviteStatus !== 'pending') {
+        return res.status(400).json({ success: false, error: 'Invitation already processed' });
+      }
+
+      // Update member with user ID and accept status
+      const updatedMember = await storage.updateMemberInviteStatus(invite.id, 'accepted');
+      
+      // Also update userId if not set
+      if (!invite.userId && updatedMember) {
+        await db.update(locationSessionMembers)
+          .set({ userId })
+          .where(eq(locationSessionMembers.id, invite.id));
+      }
+
+      const session = await storage.getLocationSession(invite.sessionId);
+
+      res.json({ 
+        success: true, 
+        message: 'Invitation accepted',
+        session 
+      });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error accepting invitation:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get location fixes (history) for a session
+  app.get('/api/location/sessions/:id/fixes', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+      const { since } = req.query;
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      const sinceDate = since ? new Date(since as string) : undefined;
+      const fixes = await storage.getLocationFixes(sessionId, sinceDate);
+
+      res.json({ success: true, fixes });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error fetching location fixes:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
   // NAVIGATION API ROUTES (Mapbox Directions)
   // ================================
 

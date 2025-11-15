@@ -981,6 +981,75 @@ export const insertApiUsageTrackingSchema = createInsertSchema(apiUsageTracking)
 export type ApiUsageTracking = typeof apiUsageTracking.$inferSelect;
 export type InsertApiUsageTracking = z.infer<typeof insertApiUsageTrackingSchema>;
 
+// Location Sessions - Standalone location sharing sessions
+export const locationSessions = pgTable("location_sessions", {
+  id: serial("id").primaryKey(),
+  ownerId: varchar("owner_id").notNull().references(() => users.id),
+  label: text("label").notNull(), // e.g., "Family Road Trip"
+  status: text("status").notNull().$type<'active' | 'paused' | 'ended'>().default('active'),
+  visibility: text("visibility").notNull().$type<'private' | 'invite_only'>().default('invite_only'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertLocationSessionSchema = createInsertSchema(locationSessions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type LocationSession = typeof locationSessions.$inferSelect;
+export type InsertLocationSession = z.infer<typeof insertLocationSessionSchema>;
+
+// Location Session Members - Participants in location sharing sessions
+export const locationSessionMembers = pgTable("location_session_members", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull().references(() => locationSessions.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").references(() => users.id), // Nullable for pending invites
+  role: text("role").notNull().$type<'owner' | 'member'>().default('member'),
+  joinedAt: timestamp("joined_at"), // Nullable until invite accepted
+  inviteStatus: text("invite_status").notNull().$type<'pending' | 'accepted' | 'declined'>().default('pending'),
+  inviteEmail: text("invite_email").notNull(), // Email address for pending invites
+  inviteToken: varchar("invite_token", { length: 64 }).unique(), // Unique token for invitation link
+  expiresAt: timestamp("expires_at"), // Token expiration
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  // Prevent duplicate members per session
+  unique("location_session_members_session_email_unique").on(table.sessionId, table.inviteEmail)
+]);
+
+export const insertLocationSessionMemberSchema = createInsertSchema(locationSessionMembers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type LocationSessionMember = typeof locationSessionMembers.$inferSelect;
+export type InsertLocationSessionMember = z.infer<typeof insertLocationSessionMemberSchema>;
+
+// Location Fixes - GPS location updates from participants
+export const locationFixes = pgTable("location_fixes", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull().references(() => locationSessions.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  latitude: real("latitude").notNull(),
+  longitude: real("longitude").notNull(),
+  accuracy: real("accuracy").notNull(), // GPS accuracy in meters
+  battery: integer("battery"), // Battery percentage (nullable)
+  timestamp: timestamp("timestamp").notNull(), // When location was captured
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  // Index for efficient queries by session and time
+  index("location_fixes_session_timestamp_idx").on(table.sessionId, table.timestamp)
+]);
+
+export const insertLocationFixSchema = createInsertSchema(locationFixes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type LocationFix = typeof locationFixes.$inferSelect;
+export type InsertLocationFix = z.infer<typeof insertLocationFixSchema>;
+
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;

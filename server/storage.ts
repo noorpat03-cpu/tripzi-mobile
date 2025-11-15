@@ -15,6 +15,9 @@ import {
   memoryLikes,
   travelBookings,
   users,
+  locationSessions,
+  locationSessionMembers,
+  locationFixes,
   type City,
   type Destination,
   type Restaurant,
@@ -47,6 +50,12 @@ import {
   type JourneyGuest,
   type InsertJourneyGuest,
   type UpsertUser,
+  type LocationSession,
+  type InsertLocationSession,
+  type LocationSessionMember,
+  type InsertLocationSessionMember,
+  type LocationFix,
+  type InsertLocationFix,
   googlePlacesCache,
   cityIngestionStatus,
   restaurantSnapshots,
@@ -202,6 +211,23 @@ export interface IStorage {
   // City Ingestion Status
   getCityIngestionStatus(cityId: number): Promise<CityIngestionStatus | undefined>;
   upsertCityIngestionStatus(status: InsertCityIngestionStatus): Promise<CityIngestionStatus>;
+
+  // Location Sessions
+  createLocationSession(session: InsertLocationSession): Promise<LocationSession>;
+  getLocationSession(id: number): Promise<LocationSession | undefined>;
+  getLocationSessionsByUser(userId: string): Promise<LocationSession[]>;
+  updateLocationSession(id: number, data: Partial<InsertLocationSession>): Promise<LocationSession | undefined>;
+  deleteLocationSession(id: number): Promise<boolean>;
+
+  // Location Session Members
+  addLocationSessionMember(member: InsertLocationSessionMember): Promise<LocationSessionMember>;
+  getLocationSessionMembers(sessionId: number): Promise<LocationSessionMember[]>;
+  updateMemberInviteStatus(id: number, status: 'accepted' | 'declined'): Promise<LocationSessionMember | undefined>;
+  getInviteByToken(token: string): Promise<LocationSessionMember | undefined>;
+
+  // Location Fixes
+  createLocationFix(fix: InsertLocationFix): Promise<LocationFix>;
+  getLocationFixes(sessionId: number, since?: Date): Promise<LocationFix[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1493,6 +1519,115 @@ export class DatabaseStorage implements IStorage {
         eq(restaurantCurations.cuisine, cuisine)
       )
     );
+  }
+
+  // Location Sessions
+  async createLocationSession(session: InsertLocationSession): Promise<LocationSession> {
+    const [result] = await db
+      .insert(locationSessions)
+      .values(session)
+      .returning();
+    return result;
+  }
+
+  async getLocationSession(id: number): Promise<LocationSession | undefined> {
+    const [session] = await db
+      .select()
+      .from(locationSessions)
+      .where(eq(locationSessions.id, id));
+    return session;
+  }
+
+  async getLocationSessionsByUser(userId: string): Promise<LocationSession[]> {
+    return await db
+      .select()
+      .from(locationSessions)
+      .where(eq(locationSessions.ownerId, userId))
+      .orderBy(locationSessions.createdAt);
+  }
+
+  async updateLocationSession(id: number, data: Partial<InsertLocationSession>): Promise<LocationSession | undefined> {
+    const [result] = await db
+      .update(locationSessions)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(locationSessions.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteLocationSession(id: number): Promise<boolean> {
+    const result = await db
+      .delete(locationSessions)
+      .where(eq(locationSessions.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Location Session Members
+  async addLocationSessionMember(member: InsertLocationSessionMember): Promise<LocationSessionMember> {
+    const [result] = await db
+      .insert(locationSessionMembers)
+      .values(member)
+      .returning();
+    return result;
+  }
+
+  async getLocationSessionMembers(sessionId: number): Promise<LocationSessionMember[]> {
+    return await db
+      .select()
+      .from(locationSessionMembers)
+      .where(eq(locationSessionMembers.sessionId, sessionId))
+      .orderBy(locationSessionMembers.createdAt);
+  }
+
+  async updateMemberInviteStatus(id: number, status: 'accepted' | 'declined'): Promise<LocationSessionMember | undefined> {
+    const updateData: Partial<InsertLocationSessionMember> = { inviteStatus: status };
+    if (status === 'accepted') {
+      updateData.joinedAt = new Date();
+    }
+    
+    const [result] = await db
+      .update(locationSessionMembers)
+      .set(updateData)
+      .where(eq(locationSessionMembers.id, id))
+      .returning();
+    return result;
+  }
+
+  async getInviteByToken(token: string): Promise<LocationSessionMember | undefined> {
+    const [invite] = await db
+      .select()
+      .from(locationSessionMembers)
+      .where(eq(locationSessionMembers.inviteToken, token));
+    return invite;
+  }
+
+  // Location Fixes
+  async createLocationFix(fix: InsertLocationFix): Promise<LocationFix> {
+    const [result] = await db
+      .insert(locationFixes)
+      .values(fix)
+      .returning();
+    return result;
+  }
+
+  async getLocationFixes(sessionId: number, since?: Date): Promise<LocationFix[]> {
+    if (since) {
+      return await db
+        .select()
+        .from(locationFixes)
+        .where(
+          and(
+            eq(locationFixes.sessionId, sessionId),
+            sql`${locationFixes.timestamp} >= ${since}`
+          )
+        )
+        .orderBy(locationFixes.timestamp);
+    }
+    return await db
+      .select()
+      .from(locationFixes)
+      .where(eq(locationFixes.sessionId, sessionId))
+      .orderBy(locationFixes.timestamp);
   }
 }
 
