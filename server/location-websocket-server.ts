@@ -41,10 +41,26 @@ class LocationWebSocketServer {
 
     this.wss = new WebSocketServer({ 
       server: httpServer,
-      path: '/ws/location'
+      path: '/ws/location',
+      // Production-safe configuration
+      perMessageDeflate: false, // Disable compression to avoid edge cases
+      maxPayload: 100 * 1024 // 100KB max payload
     });
 
-    this.wss.on('connection', this.handleConnection.bind(this));
+    this.wss.on('connection', (ws, req) => {
+      // Wrap in try-catch to prevent production crashes from frozen Error objects
+      try {
+        this.handleConnection(ws as WSClient, req);
+      } catch (error) {
+        console.error('[LocationWS] Critical error during connection setup:', error);
+        // Safe cleanup without modifying error objects
+        try {
+          ws.close();
+        } catch (closeError) {
+          // Ignore close errors
+        }
+      }
+    });
 
     this.startHeartbeat();
 
@@ -78,28 +94,44 @@ class LocationWebSocketServer {
             await this.handleStopSharing(ws);
             break;
           default:
-            ws.send(JSON.stringify({ type: 'error', message: 'Unknown message type' }));
+            this.safeSend(ws, { type: 'error', message: 'Unknown message type' });
         }
       } catch (error) {
         console.error('[LocationWS] Error processing message:', error);
-        ws.send(JSON.stringify({ type: 'error', message: 'Invalid message format' }));
+        this.safeSend(ws, { type: 'error', message: 'Invalid message format' });
       }
     });
 
     ws.on('close', async () => {
-      await this.handleDisconnect(ws);
+      try {
+        await this.handleDisconnect(ws);
+      } catch (error) {
+        console.error('[LocationWS] Error during disconnect cleanup:', error);
+      }
     });
 
     ws.on('error', (error) => {
-      console.error('[LocationWS] WebSocket error:', error);
+      // Production-safe error logging without modifying error objects
+      console.error('[LocationWS] WebSocket error:', String(error));
     });
+  }
+
+  // Production-safe send method that won't crash on closed connections
+  private safeSend(ws: WSClient, data: any) {
+    try {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(data));
+      }
+    } catch (error) {
+      console.error('[LocationWS] Error sending message:', String(error));
+    }
   }
 
   private async handleAuth(ws: WSClient, message: any) {
     const { firebaseToken, journeyId, tripId } = message;
 
     if (!firebaseToken || (!journeyId && !tripId)) {
-      ws.send(JSON.stringify({ type: 'auth_error', message: 'Missing authentication token or context ID' }));
+      this.safeSend(ws, { type: 'auth_error', message: 'Missing authentication token or context ID' });
       ws.close();
       return;
     }
@@ -112,7 +144,7 @@ class LocationWebSocketServer {
       userId = decodedToken.uid;
     } catch (error) {
       console.error('[LocationWS] Firebase token verification failed:', error);
-      ws.send(JSON.stringify({ type: 'auth_error', message: 'Invalid authentication token' }));
+      this.safeSend(ws, { type: 'auth_error', message: 'Invalid authentication token' });
       ws.close();
       return;
     }
@@ -155,10 +187,10 @@ class LocationWebSocketServer {
     }
 
     if (hasPermission.length === 0) {
-      ws.send(JSON.stringify({ 
+      this.safeSend(ws, { 
         type: 'auth_error', 
         message: `Location sharing not enabled for this ${actualContextType}` 
-      }));
+      });
       ws.close();
       return;
     }
@@ -200,27 +232,27 @@ class LocationWebSocketServer {
     }
 
     console.log(`[LocationWS] User ${userId} authenticated for ${actualContextType} ${numericTripId || journeyId}`);
-    ws.send(JSON.stringify({ 
+    this.safeSend(ws, { 
       type: 'auth_success', 
       message: 'Connected to location sharing',
       journeyId,
       tripId: numericTripId,
       contextType: actualContextType
-    }));
+    });
 
     await this.sendParticipantLocations(ws);
   }
 
   private async handleLocationUpdate(ws: WSClient, message: any) {
     if (!ws.userId || !ws.contextKey) {
-      ws.send(JSON.stringify({ type: 'error', message: 'Not authenticated' }));
+      this.safeSend(ws, { type: 'error', message: 'Not authenticated' });
       return;
     }
 
     const { latitude, longitude, accuracy, batteryLevel, isCharging } = message;
 
     if (latitude === undefined || longitude === undefined) {
-      ws.send(JSON.stringify({ type: 'error', message: 'Missing location data' }));
+      this.safeSend(ws, { type: 'error', message: 'Missing location data' });
       return;
     }
 
@@ -322,7 +354,7 @@ class LocationWebSocketServer {
         )
       );
 
-    ws.send(JSON.stringify({
+    this.safeSend(ws, {
       type: 'participants',
       data: participants.map(p => ({
         userId: p.userId,
@@ -335,7 +367,7 @@ class LocationWebSocketServer {
         batteryLevel: p.batteryLevel,
         lastUpdate: p.lastUpdate?.toISOString(),
       }))
-    }));
+    });
   }
 
   private async handleStopSharing(ws: WSClient) {
