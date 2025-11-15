@@ -36,6 +36,36 @@ const upload = multer({
 
 export const uploadMiddleware = upload.single('file');
 
+// Configure multer for profile picture uploads
+const profilePictureUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit for images
+  },
+  fileFilter: (req, file, cb) => {
+    // Allow only image files
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/heic'
+    ];
+    
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.heic'];
+    const hasValidType = allowedTypes.includes(file.mimetype);
+    const hasValidExtension = allowedExtensions.some(ext => file.originalname.toLowerCase().endsWith(ext));
+    
+    if (hasValidType || hasValidExtension) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Please upload JPG, PNG, or WEBP images.'));
+    }
+  }
+});
+
+export const profilePictureMiddleware = profilePictureUpload.single('profilePicture');
+
 export async function extractTextFromFile(req: Request, res: Response) {
   try {
     if (!req.file) {

@@ -182,14 +182,43 @@ Format the response as a structured JSON object that matches the TravelPlan inte
     let locationContext = '';
     if (context?.location) {
       const loc = context.location;
-      locationContext = `\n\n🌍 **USER'S CURRENT LOCATION** (GPS-verified):\n`;
+      locationContext = `\n\n🌍 **USER'S CURRENT LOCATION**:\n`;
       if (loc.city && loc.country) {
         locationContext += `- City: ${loc.city}, ${loc.country}\n`;
       }
       if (loc.coordinates) {
         locationContext += `- GPS Coordinates: ${loc.coordinates.lat.toFixed(4)}, ${loc.coordinates.lng.toFixed(4)}\n`;
       }
-      locationContext += `\nYou HAVE GPS ACCESS! When the user asks for location-aware recommendations (restaurants, attractions, navigation), use their current location (${loc.city || 'provided coordinates'}) to provide precise, nearby suggestions. Do NOT tell them you don't have GPS access - you do!\n`;
+      
+      // Add accuracy information
+      if (loc.accuracy) {
+        const acc = loc.accuracy;
+        const qualityIcon = {
+          'excellent': '🎯',
+          'good': '✅',
+          'fair': '⚠️',
+          'poor': '❌'
+        }[acc.quality] || '📍';
+        
+        locationContext += `- Location Accuracy: ${qualityIcon} ${acc.type} (${Math.round(acc.meters)}m, ${acc.quality} quality)\n`;
+        
+        // Add guidance capabilities based on accuracy
+        if (acc.quality === 'excellent' || acc.quality === 'good') {
+          locationContext += `  → HIGH PRECISION: You can confidently suggest nearby restaurants, landmarks within 100m, precise walking directions\n`;
+        } else if (acc.quality === 'fair') {
+          locationContext += `  → MODERATE PRECISION: Good for neighborhood suggestions, but avoid ultra-precise directions\n`;
+        } else {
+          locationContext += `  → LOW PRECISION: Good for city-level suggestions only. User may need help enabling precise location.\n`;
+        }
+      }
+      
+      locationContext += `\n**LOCATION ASSISTANCE CAPABILITIES**:\n`;
+      locationContext += `You HAVE GPS ACCESS! When the user asks:\n`;
+      locationContext += `- "What's my location accuracy?" → Explain their current accuracy level and guide them to improve it\n`;
+      locationContext += `- For iOS users: Guide them to Settings > Safari > Location > "While Using the App" and enable "Precise Location"\n`;
+      locationContext += `- For Android users: Guide them to Settings > Apps > Browser > Permissions > Location > "Precise" toggle\n`;
+      locationContext += `- Provide location-aware recommendations (restaurants, attractions, navigation) using their current location (${loc.city || 'provided coordinates'})\n`;
+      locationContext += `\nDo NOT tell them you don't have GPS access - you do!\n`;
     }
 
     return `You are Purvice AI, an expert travel planning assistant with deep knowledge of global destinations, cultures, and travel logistics. You help users plan amazing trips by asking thoughtful questions and providing personalized recommendations.${locationContext}

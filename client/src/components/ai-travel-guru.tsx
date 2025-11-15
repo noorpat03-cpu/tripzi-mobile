@@ -93,6 +93,11 @@ interface LocationData {
   coordinates?: { lat: number; lng: number };
   timezone?: string;
   weather?: string;
+  accuracy?: {
+    meters: number;
+    type: 'GPS' | 'WiFi' | 'Cellular' | 'IP' | 'Unknown';
+    quality: 'excellent' | 'good' | 'fair' | 'poor';
+  };
 }
 
 interface AITravelGuruRef {
@@ -732,14 +737,16 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         console.log("✅ GPS location granted!", position);
+        console.log("📍 GPS accuracy:", position.coords.accuracy, "meters");
         setLocationProgress(80);
         
-        const { latitude, longitude } = position.coords;
+        const { latitude, longitude, accuracy } = position.coords;
         
         const locationData: LocationData = {
           city: "Current Location",
           country: "Unknown",
-          coordinates: { lat: latitude, lng: longitude }
+          coordinates: { lat: latitude, lng: longitude },
+          accuracy: classifyAccuracy(accuracy, 'GPS')
         };
 
         try {
@@ -755,13 +762,32 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
           console.log("Could not get city name from GPS coordinates");
         }
         
+        console.log("📍 Location accuracy classification:", locationData.accuracy);
+        
         setLocationProgress(100);
         setUserLocation(locationData);
         clearProgress();
         
+        // Build accuracy message for user
+        let accuracyInfo = '';
+        if (locationData.accuracy) {
+          const qualityEmoji = {
+            'excellent': '🎯',
+            'good': '✅',
+            'fair': '⚠️',
+            'poor': '❌'
+          }[locationData.accuracy.quality];
+          
+          accuracyInfo = `\n\n${qualityEmoji} Location accuracy: ${locationData.accuracy.type} (${Math.round(locationData.accuracy.meters)}m, ${locationData.accuracy.quality})`;
+          
+          if (locationData.accuracy.quality === 'fair' || locationData.accuracy.quality === 'poor') {
+            accuracyInfo += `\n\n💡 Tip: For better accuracy, make sure you've granted precise location permissions in your browser settings. Ask me "What's my location accuracy?" and I can guide you!`;
+          }
+        }
+        
         const locationMessage: Message = {
           role: 'assistant',
-          content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. I can now provide personalized recommendations for your area!`,
+          content: `Perfect! I can see you're in ${locationData.city}, ${locationData.country}. I can now provide personalized recommendations for your area!${accuracyInfo}`,
           timestamp: new Date(),
           location: locationData
         };
@@ -798,6 +824,52 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
     );
   };
 
+  // Helper function to classify GPS accuracy
+  const classifyAccuracy = (accuracyMeters: number | null | undefined, source: 'GPS' | 'IP'): LocationData['accuracy'] => {
+    if (!accuracyMeters && source === 'IP') {
+      return {
+        meters: 50000, // IP-based is very inaccurate (city-level)
+        type: 'IP',
+        quality: 'poor'
+      };
+    }
+    
+    if (!accuracyMeters) {
+      return {
+        meters: 0,
+        type: 'Unknown',
+        quality: 'poor'
+      };
+    }
+    
+    // Classify based on accuracy in meters
+    if (accuracyMeters < 10) {
+      return {
+        meters: accuracyMeters,
+        type: 'GPS',
+        quality: 'excellent'
+      };
+    } else if (accuracyMeters < 50) {
+      return {
+        meters: accuracyMeters,
+        type: 'GPS',
+        quality: 'good'
+      };
+    } else if (accuracyMeters < 200) {
+      return {
+        meters: accuracyMeters,
+        type: 'WiFi',
+        quality: 'fair'
+      };
+    } else {
+      return {
+        meters: accuracyMeters,
+        type: 'Cellular',
+        quality: 'poor'
+      };
+    }
+  };
+
   const tryIPLocation = async () => {
     try {
       const response = await fetch('https://ipapi.co/json/');
@@ -807,14 +879,15 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
         const locationData: LocationData = {
           city: data.city,
           country: data.country_name,
-          coordinates: { lat: data.latitude, lng: data.longitude }
+          coordinates: { lat: data.latitude, lng: data.longitude },
+          accuracy: classifyAccuracy(null, 'IP')
         };
         
         setUserLocation(locationData);
         
         const ipLocationMessage: Message = {
           role: 'assistant',
-          content: `Based on your IP location, it looks like you're in ${locationData.city}, ${locationData.country}. I can provide recommendations for this area! Let me know if this is correct or tell me your actual location.`,
+          content: `Based on your IP location, it looks like you're in ${locationData.city}, ${locationData.country}. I can provide recommendations for this area! Let me know if this is correct or tell me your actual location.\n\n⚠️ Note: IP-based location is less accurate (city-level only). For precise recommendations, enable GPS location sharing!`,
           timestamp: new Date(),
           location: locationData
         };

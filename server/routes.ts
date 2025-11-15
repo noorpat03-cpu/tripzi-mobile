@@ -32,7 +32,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { verifyFirebaseToken, optionalFirebaseAuth, requireFirebaseAuth } from "./firebaseAuth";
 import { deepSeekTravelGuru } from "./deepseek-travel-guru";
 import { BookingParser } from "./booking-parser";
-import { uploadMiddleware, extractTextFromFile } from "./file-upload";
+import { uploadMiddleware, extractTextFromFile, profilePictureMiddleware } from "./file-upload";
 import { subscriptionService } from "./subscription-service";
 import { registerSubscriptionRoutes } from "./subscription-routes";
 import { marketingAI } from "./marketing-ai-agent";
@@ -1568,6 +1568,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to update user preferences" });
+    }
+  });
+
+  // Profile Picture Upload endpoint
+  app.post("/api/user/profile-picture", verifyFirebaseToken, profilePictureMiddleware, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "No image file uploaded" });
+      }
+
+      // Convert image to base64 data URL
+      const base64Image = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+      
+      console.log(`📸 [Profile Picture] Uploading profile picture for user ${userId}, size: ${req.file.size} bytes`);
+
+      // Update user's profileImageUrl in database
+      const { db } = await import("./db");
+      const { users } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+
+      await db.update(users)
+        .set({ profileImageUrl: base64Image })
+        .where(eq(users.id, userId));
+
+      console.log(`✅ [Profile Picture] Profile picture updated successfully for user ${userId}`);
+      
+      res.json({ 
+        success: true,
+        profileImageUrl: base64Image,
+        message: "Profile picture uploaded successfully"
+      });
+    } catch (error) {
+      console.error("❌ [Profile Picture] Error uploading profile picture:", error);
+      res.status(500).json({ message: "Failed to upload profile picture" });
     }
   });
 

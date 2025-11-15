@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail, Volume2, X } from "lucide-react";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail, Volume2, X, Camera, Upload } from "lucide-react";
 import { format } from "date-fns";
 import type { UserPreferences } from "@shared/schema";
 import { COUNTRIES } from "@shared/countries";
@@ -184,6 +184,55 @@ export default function ProfilePage() {
     },
   });
 
+  const [profilePictureUrl, setProfilePictureUrl] = useState(user?.photoURL || "");
+  
+  const uploadProfilePictureMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('profilePicture', file);
+      
+      const response = await fetch('/api/user/profile-picture', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${await user?.getIdToken()}`,
+        },
+        body: formData
+      });
+      
+      if (!response.ok) throw new Error('Upload failed');
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      setProfilePictureUrl(data.profileImageUrl);
+      toast({
+        title: "Profile Picture Updated",
+        description: "Your profile picture has been saved successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Upload Failed",
+        description: "Could not upload profile picture. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File Too Large",
+          description: "Please select an image smaller than 5MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+      uploadProfilePictureMutation.mutate(file);
+    }
+  };
+
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       navigate("/auth");
@@ -287,13 +336,39 @@ export default function ProfilePage() {
       
       <div className="container mx-auto px-6 py-12 max-w-5xl">
         <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center">
-              <User className="w-6 h-6 text-white" />
+          <div className="flex items-center gap-4 mb-2">
+            <div className="relative">
+              {profilePictureUrl ? (
+                <img
+                  src={profilePictureUrl}
+                  alt="Profile"
+                  className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center border-4 border-white shadow-lg">
+                  <User className="w-10 h-10 text-white" />
+                </div>
+              )}
+              <label htmlFor="profile-picture-input" className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center cursor-pointer shadow-lg transition-colors">
+                {uploadProfilePictureMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 text-white animate-spin" />
+                ) : (
+                  <Camera className="w-4 h-4 text-white" />
+                )}
+              </label>
+              <input
+                id="profile-picture-input"
+                type="file"
+                accept="image/*"
+                capture="user"
+                onChange={handleProfilePictureChange}
+                className="hidden"
+              />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
               <p className="text-gray-600">{user?.displayName || user?.email}</p>
+              <p className="text-xs text-gray-500 mt-1">📸 Tap camera icon to update photo</p>
             </div>
           </div>
         </div>
