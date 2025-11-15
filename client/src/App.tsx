@@ -126,17 +126,17 @@ export default function App() {
   
   return (
     <QueryClientProvider client={queryClient}>
-      <CityProvider>
-        <LocationSharingProvider>
-          <ToastProvider>
+      <ToastProvider>
+        <CityProvider>
+          <LocationSharingProvider>
             <MobileSafeAreaLayout>
               {showMobileNav && <MobileNavigation />}
               <Router />
               {!hideFloatingAI && <FloatingAILauncher />}
             </MobileSafeAreaLayout>
-          </ToastProvider>
-        </LocationSharingProvider>
-      </CityProvider>
+          </LocationSharingProvider>
+        </CityProvider>
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

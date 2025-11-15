@@ -36,7 +36,7 @@ import { puterTTS } from "@/lib/puterTTS";
 import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
 import { getVoiceForPersonality } from "@/lib/voiceMapping";
 import { useVoicePreference } from "@/hooks/useVoicePreference";
-import { classifyGPSAccuracy } from "@/pages/location-map";
+import { classifyGPSAccuracy } from "@/contexts/LocationSharingContext";
 
 // Helper function to parse markdown links and convert them to clickable links
 function parseMarkdownLinks(text: string): (string | JSX.Element)[] {
