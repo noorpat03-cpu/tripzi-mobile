@@ -1512,7 +1512,7 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       // Update conversation history
       this.conversationHistory.set(sessionId, history);
 
-      const response: TravelGuruResponse = {
+      const result: TravelGuruResponse = {
         message: assistantMessage,
         locationRelevant: !!request.context?.location,
         suggestions: this.generateContextualSuggestions(request.context, assistantMessage),
@@ -1521,13 +1521,13 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       
       // Include voice change request if detected
       if (voiceChangeDetection.detected) {
-        response.voiceChangeRequest = {
+        result.voiceChangeRequest = {
           detected: true,
           requestedGender: voiceChangeDetection.requestedGender!
         };
       }
 
-      return response;
+      return result;
 
     } catch (error) {
       console.error('Rachel AI Companion error:', error);
