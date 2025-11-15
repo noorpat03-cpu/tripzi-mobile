@@ -32,7 +32,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
 import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
-import { getVoiceForLanguageAndGender, getVoiceGender, getVoiceForPersonality } from "@/lib/voiceMapping";
+import { getVoiceForPersonality } from "@/lib/voiceMapping"; // CRITICAL: Only personality-based voices (always female)
 import { detectGenderFromUserMessage, detectGenderFromAIMessage, saveUserGender } from "@/lib/genderDetection";
 
 // Helper function to parse markdown links and convert them to clickable links
@@ -226,6 +226,10 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const listeningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastTranscriptRef = useRef<string>('');
   const wasInterruptedRef = useRef<boolean>(false); // Track if Rachel was interrupted mid-speech
+  
+  // CRITICAL FIX: Track ALL active audio instances to prevent overlap
+  const activeAudioInstances = useRef<Set<HTMLAudioElement>>(new Set());
+  const conversationContextRef = useRef<string>(''); // Track conversation flow for context
   
   // iOS Speech Recognition Fix: Track user intent vs auto-end events
   const isMicHeldRef = useRef<boolean>(false); // True when user is actively holding mic button
@@ -956,6 +960,12 @@ What can I help you explore today?`,
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
       }
+      
+      // CRITICAL: Reset conversation interruption flags after response completes
+      // This prevents stale context from being sent with next message
+      wasInterruptedRef.current = false;
+      conversationContextRef.current = '';
+      console.log('🔄 Reset conversation interruption flags');
     },
     onError: () => {
       setIsTyping(false);
@@ -978,12 +988,17 @@ What can I help you explore today?`,
     
     if (!messageText.trim()) return;
     
-    // STOP any currently playing audio when sending a new message
+    // CRITICAL FIX: ALWAYS stop ALL audio before sending new message
+    console.log('🛑 New message - stopping all audio to prevent overlap');
+    stopSpeaking(); // This now stops ALL active audio instances
+    
+    // Track conversation interruption for context
     if (isPlayingAudio || isSpeaking) {
-      console.log('🛑 Auto-stopping speech for new message (isPlayingAudio:', isPlayingAudio, ', isSpeaking:', isSpeaking, ')');
-      stopSpeaking();
+      wasInterruptedRef.current = true;
+      conversationContextRef.current = 'User interrupted Rachel to ask: ' + messageText;
+      console.log('📝 Conversation context: User interrupted mid-response');
     } else {
-      console.log('ℹ️ No audio playing, proceeding with message');
+      conversationContextRef.current = 'Continuing conversation naturally';
     }
     
     // Prevent duplicate sends - check if already pending
@@ -1221,6 +1236,9 @@ What can I help you explore today?`,
         detectedLanguage: activeResponseLanguage, // Pass active language to backend
         timezone: userTimezone,
         localTime: userLocalTime,
+        // CRITICAL: Send conversation flow context for natural dialogue continuity
+        conversationFlow: conversationContextRef.current || 'Continuing conversation naturally',
+        wasInterrupted: wasInterruptedRef.current
       }
     });
   };
@@ -1555,8 +1573,20 @@ What can I help you explore today?`,
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       
+      // CRITICAL: Stop any existing audio BEFORE creating new instance
+      if (currentAudioRef.current) {
+        console.log('🛑 Stopping previous audio before playing new one');
+        activeAudioInstances.current.delete(currentAudioRef.current);
+        currentAudioRef.current.pause();
+        currentAudioRef.current.currentTime = 0;
+      }
+      
       // Store audio in ref so it can be stopped
       currentAudioRef.current = audio;
+      
+      // CRITICAL: Register this audio instance for tracking
+      activeAudioInstances.current.add(audio);
+      console.log(`📊 Active audio instances: ${activeAudioInstances.current.size}`);
       
       // Set additional properties for better compatibility
       audio.preload = 'auto';
@@ -1569,8 +1599,11 @@ What can I help you explore today?`,
           if (!hasResolved) {
             hasResolved = true;
             setIsSpeaking(false);
+            // CRITICAL: Unregister audio instance
+            activeAudioInstances.current.delete(audio);
             currentAudioRef.current = null;
             URL.revokeObjectURL(audioUrl);
+            console.log(`📊 Cleaned up audio. Remaining instances: ${activeAudioInstances.current.size}`);
           }
         };
         
@@ -2436,9 +2469,25 @@ What can I help you explore today?`,
     console.log('🛑 Stopping all speech...');
     console.log('📍 stopSpeaking called from:', new Error().stack);
     
+    // CRITICAL FIX: Stop ALL active audio instances, not just current ref
+    console.log(`🛑 Stopping ${activeAudioInstances.current.size} active audio instance(s)`);
+    activeAudioInstances.current.forEach((audio) => {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = ''; // Force unload
+        console.log('  ✅ Stopped audio instance');
+      } catch (err) {
+        console.warn('  ⚠️ Error stopping audio instance:', err);
+      }
+    });
+    // CRITICAL: Clear the Set to prevent memory leaks
+    activeAudioInstances.current.clear();
+    console.log('🧹 Cleared active audio instances Set');
+    
     // Stop audio (Google Cloud TTS, ElevenLabs, etc.) if playing
     if (currentAudioRef.current) {
-      console.log('🛑 Stopping audio playback');
+      console.log('🛑 Stopping current audio reference');
       currentAudioRef.current.pause();
       currentAudioRef.current.currentTime = 0;
       

@@ -1,5 +1,6 @@
 // Voice gender mapping for Google Cloud TTS
-// Maps language codes to male and female voice names
+// DEPRECATED: Old gender-based voice mappings - NO LONGER USED
+// Rachel now uses personality-based voices (RACHEL_PERSONALITY_VOICES) which are ALWAYS female
 
 // Rachel Personality Voice Mapping for Google Cloud TTS
 // Each personality has a unique female voice with different characteristics
@@ -224,12 +225,17 @@ export const VOICE_MAPPING = {
   },
 } as const;
 
+/**
+ * @deprecated Use getVoiceForPersonality instead - Rachel is ALWAYS female
+ * This function exists for backward compatibility only and now ALWAYS returns female voices
+ */
 export function getVoiceForLanguageAndGender(
   languageCode: string, 
   userGender: 'male' | 'female' | null | undefined
 ): string {
-  // Default to female if no gender specified (backward compatible)
-  const gender = userGender === 'male' ? 'male' : 'female';
+  // CRITICAL FIX: ALWAYS return female voice, ignore userGender parameter
+  // Rachel's identity is female regardless of user preference
+  const gender = 'female'; // Force female - no male voices allowed
   
   const voiceConfig = VOICE_MAPPING[languageCode as keyof typeof VOICE_MAPPING];
   
@@ -237,15 +243,15 @@ export function getVoiceForLanguageAndGender(
     return voiceConfig[gender];
   }
   
-  // Fallback: try to construct a voice name
-  if (gender === 'male') {
-    return `${languageCode}-Neural2-B`;
-  } else {
-    return `${languageCode}-Neural2-A`;
-  }
+  // Fallback: ALWAYS construct female voice name
+  return `${languageCode}-Neural2-A`;
 }
 
-// Get appropriate gender for voice API ('MALE' or 'FEMALE')
+/**
+ * @deprecated Use getVoiceForPersonality instead
+ * Get appropriate gender for voice API - now ALWAYS returns 'FEMALE'
+ */
 export function getVoiceGender(userGender: 'male' | 'female' | null | undefined): 'MALE' | 'FEMALE' {
-  return userGender === 'male' ? 'MALE' : 'FEMALE';
+  // CRITICAL FIX: ALWAYS return FEMALE to ensure Rachel's voice is consistently female
+  return 'FEMALE';
 }
