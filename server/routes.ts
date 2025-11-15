@@ -8939,16 +8939,6 @@ The Tripzi Team
           )
         );
 
-      await db
-        .update(activeSharingSessions)
-        .set({ isActive: false })
-        .where(
-          and(
-            eq(activeSharingSessions.userId, userId),
-            eq(activeSharingSessions.journeyId, journeyId)
-          )
-        );
-
       res.json({ success: true });
     } catch (error: any) {
       console.error('[Location] Error disabling journey sharing:', error);

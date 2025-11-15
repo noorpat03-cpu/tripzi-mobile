@@ -188,6 +188,7 @@ export default function LocationMapPage() {
   const [selectedParticipant, setSelectedParticipant] = useState<Participant | null>(null);
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+  const [isEnabling, setIsEnabling] = useState(false);
   const [currentUserLocation, setCurrentUserLocation] = useState<GeolocationPosition | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   
@@ -744,8 +745,95 @@ export default function LocationMapPage() {
     }
   }, [journeyId, toast]);
 
-  // Start sharing location
-  const startSharing = useCallback(() => {
+  // Enable location sharing in database (called when user clicks "Start Sharing")
+  const enableLocationSharing = useCallback(async () => {
+    try {
+      setIsEnabling(true);
+      
+      const user = auth.currentUser;
+      if (!user) {
+        console.error('[LocationMap] No authenticated user');
+        toast({
+          variant: 'destructive',
+          title: 'Authentication Required',
+          description: 'Please log in to share your location'
+        });
+        return false;
+      }
+
+      const token = await user.getIdToken();
+      const endpoint = parsedTripId
+        ? `/api/location/trip/${parsedTripId}/enable`
+        : `/api/location/journey/${journeyId}/enable`;
+
+      console.log(`[LocationMap] Enabling location sharing for ${contextType} ${contextId}`);
+      
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ shareAllTrips: true })
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+        console.error('[LocationMap] Failed to enable location sharing:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Setup Failed',
+          description: error.error || 'Could not enable location sharing. Please try again.'
+        });
+        return false;
+      }
+
+      console.log('[LocationMap] Location sharing enabled successfully');
+      return true;
+    } catch (error) {
+      console.error('[LocationMap] Error enabling location sharing:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Setup Failed',
+        description: error instanceof Error ? error.message : 'Could not enable location sharing'
+      });
+      return false;
+    } finally {
+      setIsEnabling(false);
+    }
+  }, [parsedTripId, journeyId, contextType, contextId, toast]);
+
+  // Disable location sharing in database (called when user clicks "Stop Sharing")
+  const disableLocationSharing = useCallback(async () => {
+    try {
+      const user = auth.currentUser;
+      if (!user) {
+        return;
+      }
+
+      const token = await user.getIdToken();
+      const endpoint = parsedTripId
+        ? `/api/location/trip/${parsedTripId}/disable`
+        : `/api/location/journey/${journeyId}/disable`;
+
+      console.log(`[LocationMap] Disabling location sharing for ${contextType} ${contextId}`);
+      
+      await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      console.log('[LocationMap] Location sharing disabled successfully');
+    } catch (error) {
+      console.error('[LocationMap] Error disabling location sharing:', error);
+    }
+  }, [parsedTripId, journeyId, contextType, contextId]);
+
+  // Start sharing location (async to enable database permissions first)
+  const startSharing = useCallback(async () => {
     if (!navigator.geolocation) {
       toast({
         variant: 'destructive',
@@ -755,14 +843,26 @@ export default function LocationMapPage() {
       return;
     }
 
-    const options = {
-      enableHighAccuracy: true,
-      timeout: 15000, // Increased from 5000ms to 15000ms for better accuracy
-      maximumAge: 0 // Always get fresh location
-    };
+    try {
+      // Step 1: Enable location sharing in database
+      const enabled = await enableLocationSharing();
+      if (!enabled) {
+        console.error('[LocationMap] Failed to enable location sharing, aborting');
+        return;
+      }
 
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
+      // Step 2: Connect to WebSocket (now that permission is granted)
+      connectWebSocket();
+
+      // Step 3: Start GPS tracking
+      const options = {
+        enableHighAccuracy: true,
+        timeout: 15000, // Increased from 5000ms to 15000ms for better accuracy
+        maximumAge: 0 // Always get fresh location
+      };
+
+      const watchId = navigator.geolocation.watchPosition(
+        (position) => {
         // Apply position smoothing to reduce GPS drift with adaptive accuracy
         const smoothedPosition = smoothPosition(
           position, 
@@ -921,9 +1021,13 @@ export default function LocationMapPage() {
           mapRef.current.setZoom(15);
         }
       },
-      (error) => {
+      async (error) => {
         console.error('[LocationMap] Geolocation error:', error);
-        setIsSharing(false); // Set to false on error
+        setIsSharing(false);
+        
+        // CRITICAL: Disable location sharing in database if GPS fails (privacy protection)
+        await disableLocationSharing();
+        
         toast({
           variant: 'destructive',
           title: 'Location Error',
@@ -933,11 +1037,23 @@ export default function LocationMapPage() {
       options
     );
 
-    locationWatchRef.current = watchId;
-  }, [toast]);
+      locationWatchRef.current = watchId;
+    } catch (error) {
+      // CRITICAL: If anything fails after enabling, roll back database state
+      console.error('[LocationMap] Error in startSharing:', error);
+      setIsSharing(false);
+      await disableLocationSharing();
+      
+      toast({
+        variant: 'destructive',
+        title: 'Sharing Failed',
+        description: error instanceof Error ? error.message : 'Could not start location sharing'
+      });
+    }
+  }, [toast, enableLocationSharing, connectWebSocket, disableLocationSharing]);
 
   // Stop sharing location
-  const stopSharing = useCallback(() => {
+  const stopSharing = useCallback(async () => {
     if (locationWatchRef.current !== null) {
       navigator.geolocation.clearWatch(locationWatchRef.current);
       locationWatchRef.current = null;
@@ -961,7 +1077,10 @@ export default function LocationMapPage() {
     hasInitialLocationRef.current = false;
     setIsSharing(false);
     setCurrentUserLocation(null);
-  }, []);
+
+    // Disable location sharing in database
+    await disableLocationSharing();
+  }, [disableLocationSharing]);
 
   // Wait for Firebase auth before connecting
   useEffect(() => {
@@ -984,12 +1103,11 @@ export default function LocationMapPage() {
   }, []);
 
   // Initialize on mount (but only after auth is ready)
+  // NOTE: We do NOT auto-enable location sharing - user must explicitly click "Start Sharing"
   useEffect(() => {
     if (!isAuthReady) return;
 
     isMountedRef.current = true;
-    connectWebSocket();
-    startSharing();
 
     return () => {
       // Mark as unmounted to prevent reconnection
@@ -1012,7 +1130,7 @@ export default function LocationMapPage() {
       markersRef.current.forEach(marker => marker.remove());
       markersRef.current.clear();
     };
-  }, [isAuthReady, connectWebSocket, startSharing, stopSharing]);
+  }, [isAuthReady, stopSharing]);
 
   // Battery icon component
   const BatteryIcon = ({ level, isCharging }: { level?: number; isCharging?: boolean }) => {
@@ -1542,11 +1660,12 @@ export default function LocationMapPage() {
           variant={isSharing ? "destructive" : "default"}
           size="lg"
           onClick={isSharing ? stopSharing : startSharing}
+          disabled={isEnabling}
           className="shadow-lg"
           data-testid="button-toggle-sharing"
         >
           <MapPin className="w-5 h-5 mr-2" />
-          {isSharing ? 'Stop Sharing' : 'Start Sharing'}
+          {isEnabling ? 'Enabling...' : (isSharing ? 'Stop Sharing' : 'Start Sharing')}
         </Button>
       </div>
     </div>
