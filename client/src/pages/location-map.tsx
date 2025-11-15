@@ -125,6 +125,7 @@ export default function LocationMapPage() {
   const destinationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const manualModeOverrideRef = useRef<boolean>(false);
   const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
+  const isProgrammaticMove = useRef<boolean>(false);
 
   // sessionStorage updates are now handled by the context
 
@@ -320,9 +321,13 @@ export default function LocationMapPage() {
         return bounds.extend(coord as [number, number]);
       }, new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]));
 
+      isProgrammaticMove.current = true;
       map.fitBounds(bounds, {
         padding: 100
       });
+      setTimeout(() => {
+        isProgrammaticMove.current = false;
+      }, 600); // fitBounds default duration ~500ms + buffer
     }
   }, []);
 
@@ -434,12 +439,16 @@ export default function LocationMapPage() {
       console.log('[LocationMap] Created user location marker at:', latitude, longitude);
 
       // Fly to user's position on first location (when sharing starts)
+      isProgrammaticMove.current = true;
       mapRef.current.flyTo({
         center: lngLat,
         zoom: 15,
         duration: 1500,
         essential: true
       });
+      setTimeout(() => {
+        isProgrammaticMove.current = false;
+      }, 1600); // 1500ms duration + buffer
 
       console.log('[LocationMap] Flying to user location (first position)');
     } else {
@@ -448,10 +457,14 @@ export default function LocationMapPage() {
 
       // Auto-center map if not manually positioned
       if (!isManuallyPositionedRef.current) {
+        isProgrammaticMove.current = true;
         mapRef.current.easeTo({
           center: lngLat,
           duration: 500
         });
+        setTimeout(() => {
+          isProgrammaticMove.current = false;
+        }, 600); // 500ms duration + buffer
       }
     }
   }, [currentUserLocation]);
@@ -461,6 +474,11 @@ export default function LocationMapPage() {
     if (!mapRef.current) return;
 
     const handleMoveStart = (e: any) => {
+      // Ignore programmatic movements
+      if (isProgrammaticMove.current) {
+        return;
+      }
+      
       // Only mark as manually positioned if user initiated the move (not programmatic)
       if (e.originalEvent) {
         isManuallyPositionedRef.current = true;
@@ -481,11 +499,15 @@ export default function LocationMapPage() {
     setShowResumeButton(false);
 
     if (currentUserLocation && mapRef.current) {
+      isProgrammaticMove.current = true;
       mapRef.current.flyTo({
         center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
         zoom: 15,
         duration: 1500
       });
+      setTimeout(() => {
+        isProgrammaticMove.current = false;
+      }, 1600); // 1500ms duration + buffer
     }
   }, [currentUserLocation]);
 
@@ -561,8 +583,12 @@ export default function LocationMapPage() {
       const avgLng = participants.reduce((sum, p) => 
         sum + (p.longitude || 0), 0) / participants.length;
       
+      isProgrammaticMove.current = true;
       mapRef.current.setCenter([avgLng, avgLat]);
       mapRef.current.setZoom(13);
+      setTimeout(() => {
+        isProgrammaticMove.current = false;
+      }, 500); // Instant but allow for any animation triggers
     }
   }, [participants, currentUserLocation]);
 
@@ -768,11 +794,15 @@ export default function LocationMapPage() {
                     if (participant.latitude !== null && participant.latitude !== undefined &&
                         participant.longitude !== null && participant.longitude !== undefined && 
                         mapRef.current) {
+                      isProgrammaticMove.current = true;
                       mapRef.current.flyTo({
                         center: [participant.longitude, participant.latitude],
                         zoom: 15,
                         duration: 1500
                       });
+                      setTimeout(() => {
+                        isProgrammaticMove.current = false;
+                      }, 1600); // 1500ms duration + buffer
                     }
                   }}
                   data-testid={`card-participant-${participant.userId}`}
@@ -829,11 +859,15 @@ export default function LocationMapPage() {
                               if (participant.latitude !== null && participant.latitude !== undefined &&
                                   participant.longitude !== null && participant.longitude !== undefined && 
                                   mapRef.current) {
+                                isProgrammaticMove.current = true;
                                 mapRef.current.flyTo({
                                   center: [participant.longitude, participant.latitude],
                                   zoom: 16,
                                   duration: 1500
                                 });
+                                setTimeout(() => {
+                                  isProgrammaticMove.current = false;
+                                }, 1600); // 1500ms duration + buffer
                                 setIsBottomSheetExpanded(false);
                               }
                             }}
