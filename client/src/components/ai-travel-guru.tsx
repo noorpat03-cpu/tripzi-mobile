@@ -2572,7 +2572,7 @@ What can I help you explore today?`,
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent className="bg-slate-900 text-white border-slate-700">
-                  <p className="text-xs">
+                  <p className="text-xs text-white">
                     {gender === 'male' ? 'Male' : 'Female'} - {personality.charAt(0).toUpperCase() + personality.slice(1)}
                   </p>
                 </TooltipContent>
@@ -3074,7 +3074,7 @@ What can I help you explore today?`,
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent className="bg-slate-900 text-white border-slate-700">
-                  <p className="text-xs">
+                  <p className="text-xs text-white">
                     {gender === 'male' ? 'Male' : 'Female'} - {personality.charAt(0).toUpperCase() + personality.slice(1)}
                   </p>
                 </TooltipContent>
