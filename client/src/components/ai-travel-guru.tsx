@@ -2551,22 +2551,52 @@ What can I help you explore today?`,
             <h3 className="text-lg font-bold text-white">🌟 AI Travel Companion</h3>
             <span className="text-sm text-slate-300">✨</span>
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-white hover:bg-slate-500 h-8 w-8 p-0"
-            onClick={() => {
-              // Clear messages for fresh start but maintain location context
-              setMessages([]);
-              setSuggestions([]);
-              setInput('');
-              // Location context is preserved via userLocation state
-            }}
-            data-testid="button-refresh-companion"
-            title="Start fresh conversation (keeps location context)"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Voice Gender Toggle Button */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className={`h-8 w-8 p-0 transition-colors ${
+                      gender === 'male' 
+                        ? 'text-blue-300 hover:bg-blue-500/20 hover:text-blue-200' 
+                        : 'text-pink-300 hover:bg-pink-500/20 hover:text-pink-200'
+                    }`}
+                    onClick={handleVoiceToggle}
+                    data-testid="button-voice-toggle-embedded"
+                    title={`${gender === 'male' ? 'Male' : 'Female'} - ${personality.charAt(0).toUpperCase() + personality.slice(1)}`}
+                  >
+                    <Volume2 className="w-4 h-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="bg-slate-900 text-white border-slate-700">
+                  <p className="text-xs">
+                    {gender === 'male' ? 'Male' : 'Female'} - {personality.charAt(0).toUpperCase() + personality.slice(1)}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            
+            {/* Refresh Chat Button */}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-white hover:bg-slate-500 h-8 w-8 p-0"
+              onClick={() => {
+                // Clear messages for fresh start but maintain location context
+                setMessages([]);
+                setSuggestions([]);
+                setInput('');
+                // Location context is preserved via userLocation state
+              }}
+              data-testid="button-refresh-companion"
+              title="Start fresh conversation (keeps location context)"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
         
         {/* Scrollable messages area - enlarged for better readability */}
