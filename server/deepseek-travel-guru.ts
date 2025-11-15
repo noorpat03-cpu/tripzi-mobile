@@ -27,6 +27,10 @@ interface TravelGuruResponse {
   suggestions?: string[];
   locationRelevant?: boolean;
   searchPerformed?: boolean;
+  voiceChangeRequest?: {
+    detected: boolean;
+    requestedGender: 'male' | 'female';
+  };
 }
 
 class DeepSeekTravelGuru {
@@ -229,6 +233,49 @@ class DeepSeekTravelGuru {
     }
     
     return suggestions.slice(0, 3);
+  }
+
+  private detectVoiceChangeRequest(message: string): { detected: boolean; requestedGender?: 'male' | 'female' } {
+    const lowerMessage = message.toLowerCase();
+    
+    // Male voice patterns
+    const malePatterns = [
+      /\b(use|switch\s+to|change\s+to|give\s+me)\s+(a\s+)?male\s+voice\b/i,
+      /\bmale\s+voice\b/i,
+      /\bswitch\s+to\s+male\b/i,
+      /\b(sound|speak)\s+like\s+(a\s+)?man\b/i,
+      /\buse\s+a\s+man'?s\s+voice\b/i,
+      /\bcan\s+you\s+sound\s+like\s+(a\s+)?man\b/i
+    ];
+    
+    // Female voice patterns
+    const femalePatterns = [
+      /\b(use|switch\s+to|change\s+to|give\s+me)\s+(a\s+)?female\s+voice\b/i,
+      /\bfemale\s+voice\b/i,
+      /\bswitch\s+to\s+female\b/i,
+      /\bswitch\s+back\s+to\s+rachel\b/i,
+      /\buse\s+rachel'?s\s+voice\b/i,
+      /\b(sound|speak)\s+like\s+(a\s+)?woman\b/i,
+      /\buse\s+a\s+woman'?s\s+voice\b/i
+    ];
+    
+    // Check for male voice request
+    for (const pattern of malePatterns) {
+      if (pattern.test(lowerMessage)) {
+        console.log('🎤 Voice change detected: Male voice requested');
+        return { detected: true, requestedGender: 'male' };
+      }
+    }
+    
+    // Check for female voice request
+    for (const pattern of femalePatterns) {
+      if (pattern.test(lowerMessage)) {
+        console.log('🎤 Voice change detected: Female voice requested');
+        return { detected: true, requestedGender: 'female' };
+      }
+    }
+    
+    return { detected: false };
   }
 
   private getSystemPrompt(context?: any): string {
@@ -1239,6 +1286,9 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
   }
 
   async chat(request: TravelGuruRequest): Promise<TravelGuruResponse> {
+    // Detect voice change requests early (before try block for error handling access)
+    const voiceChangeDetection = this.detectVoiceChangeRequest(request.message);
+    
     try {
       // Use user email or profile ID for personalized conversation tracking
       const sessionId = request.context?.userProfile?.email || 
@@ -1429,11 +1479,21 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
           
           this.conversationHistory.set(sessionId, history);
           
-          return {
+          const response: TravelGuruResponse = {
             message: assistantMessage,
             locationRelevant: !!request.context?.location,
             suggestions: this.generateContextualSuggestions(request.context, assistantMessage)
           };
+          
+          // Include voice change request if detected
+          if (voiceChangeDetection.detected) {
+            response.voiceChangeRequest = {
+              detected: true,
+              requestedGender: voiceChangeDetection.requestedGender!
+            };
+          }
+          
+          return response;
         }
         throw new Error(`OpenRouter API error: ${response.status}`);
       }
@@ -1452,20 +1512,41 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       // Update conversation history
       this.conversationHistory.set(sessionId, history);
 
-      return {
+      const response: TravelGuruResponse = {
         message: assistantMessage,
         locationRelevant: !!request.context?.location,
         suggestions: this.generateContextualSuggestions(request.context, assistantMessage),
         searchPerformed
       };
+      
+      // Include voice change request if detected
+      if (voiceChangeDetection.detected) {
+        response.voiceChangeRequest = {
+          detected: true,
+          requestedGender: voiceChangeDetection.requestedGender!
+        };
+      }
+
+      return response;
 
     } catch (error) {
       console.error('Rachel AI Companion error:', error);
       const userName = request.context?.userProfile?.displayName?.split(' ')[0] || 'traveler';
-      return {
+      
+      const response: TravelGuruResponse = {
         message: `I apologize ${userName}, but I'm experiencing technical difficulties. Please try again in a moment.`,
         locationRelevant: false
       };
+      
+      // Include voice change request even in error cases (frontend can still handle it)
+      if (voiceChangeDetection && voiceChangeDetection.detected) {
+        response.voiceChangeRequest = {
+          detected: true,
+          requestedGender: voiceChangeDetection.requestedGender!
+        };
+      }
+      
+      return response;
     }
   }
 
