@@ -136,6 +136,10 @@ export const userPreferences = pgTable("user_preferences", {
   // Gender preference for voice selection
   userGender: text("user_gender"), // "male", "female", null = unknown
   
+  // Voice preference fields for Rachel AI
+  preferredVoiceGender: text("preferred_voice_gender"), // "male", "female", null = default to Rachel (female)
+  preferredVoicePersonality: text("preferred_voice_personality"), // "calm", "enthusiastic", "professional", "warm", null = default to calm
+  
   // Passport/Nationality for visa requirements
   passportCountry: text("passport_country"), // ISO country name (e.g., "United States", "United Kingdom", "India")
   passportExpiryDate: text("passport_expiry_date"), // ISO date string (YYYY-MM-DD) for passport expiry tracking
