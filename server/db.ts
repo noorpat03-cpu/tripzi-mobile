@@ -3,29 +3,46 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
 import * as schema from "@shared/schema";
 
-// Configure Neon for serverless environment
-neonConfig.webSocketConstructor = ws;
-neonConfig.useSecureWebSocket = true;
-neonConfig.pipelineConnect = false;
-
 if (!process.env.DATABASE_URL) {
   throw new Error(
     "DATABASE_URL must be set. Did you forget to provision a database?",
   );
 }
 
-// Create connection pool with proper configuration
+// Production-safe Neon configuration
+// Only use WebSockets in development to avoid frozen Error object issues in production
+const isProduction = process.env.NODE_ENV === 'production';
+
+if (!isProduction) {
+  // Development: Use WebSockets for better performance
+  neonConfig.webSocketConstructor = ws;
+  neonConfig.useSecureWebSocket = true;
+  neonConfig.pipelineConnect = false;
+} else {
+  // Production: Use HTTP fetch instead of WebSockets to avoid frozen Error crashes
+  neonConfig.fetchConnectionCache = true;
+  neonConfig.pipelineConnect = 'password';
+  console.log('[Database] Production mode: Using HTTP connection (frozen Error workaround)');
+}
+
+// Create connection pool with production-safe configuration
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
-  max: 20,
+  max: isProduction ? 10 : 20, // Lower max connections in production
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: isProduction ? 10000 : 5000, // Longer timeout in production
 });
 
-// Handle connection errors gracefully
+// Production-safe error handler - log but don't crash the entire app
 pool.on('error', (err) => {
-  console.error('Unexpected error on idle client', err);
-  process.exit(-1);
+  console.error('[Database] Pool error:', String(err));
+  // Don't exit in production - let individual queries fail gracefully
+  if (!isProduction) {
+    console.error('[Database] Exiting due to pool error in development');
+    process.exit(-1);
+  } else {
+    console.error('[Database] Pool error in production - queries may fail temporarily');
+  }
 });
 
 export const db = drizzle({ client: pool, schema });
