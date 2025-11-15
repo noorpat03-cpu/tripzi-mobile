@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useVoicePreference } from "@/hooks/useVoicePreference";
 import { TripziHeader } from "@/components/tripzi-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail } from "lucide-react";
+import { Loader2, User, Compass, DollarSign, Hotel, UtensilsCrossed, MapPin, Calendar, Users, Globe, CalendarClock, Bot, Bell, MapPinned, Mail, Volume2, X } from "lucide-react";
 import { format } from "date-fns";
 import type { UserPreferences } from "@shared/schema";
 import { COUNTRIES } from "@shared/countries";
@@ -118,6 +119,14 @@ export default function ProfilePage() {
   const [, navigate] = useLocation();
   const [isEditing, setIsEditing] = useState(false);
   const [passportExpiryOpen, setPassportExpiryOpen] = useState(false);
+  
+  // Voice preferences hook
+  const voicePreference = useVoicePreference();
+  const [voiceFormData, setVoiceFormData] = useState({
+    gender: "female" as "male" | "female",
+    personality: "calm" as "calm" | "enthusiastic" | "professional" | "warm",
+  });
+  const [isSavingVoice, setIsSavingVoice] = useState(false);
 
   const [formData, setFormData] = useState({
     travelStyle: "",
@@ -211,6 +220,16 @@ export default function ProfilePage() {
     }
   }, [preferences]);
 
+  // Sync voice form data with voice preference hook
+  useEffect(() => {
+    if (!voicePreference.isLoading) {
+      setVoiceFormData({
+        gender: voicePreference.gender,
+        personality: voicePreference.personality,
+      });
+    }
+  }, [voicePreference.gender, voicePreference.personality, voicePreference.isLoading]);
+
   const handleActivityToggle = (value: string) => {
     setFormData(prev => ({
       ...prev,
@@ -222,6 +241,31 @@ export default function ProfilePage() {
 
   const handleSubmit = () => {
     updatePreferencesMutation.mutate(formData);
+  };
+
+  const handleSaveVoicePreferences = async () => {
+    setIsSavingVoice(true);
+    try {
+      // Update the hook's session state first
+      voicePreference.setSessionGender(voiceFormData.gender);
+      voicePreference.setSessionPersonality(voiceFormData.personality);
+      
+      // Save to profile
+      await voicePreference.saveToProfile();
+      
+      toast({
+        title: "Voice Preferences Saved",
+        description: "Your voice preferences have been saved to your profile.",
+      });
+    } catch (error) {
+      toast({
+        title: "Save Failed",
+        description: "Could not save voice preferences. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingVoice(false);
+    }
   };
 
   if (authLoading || preferencesLoading) {
@@ -748,6 +792,132 @@ export default function ProfilePage() {
                       disabled={!isEditing}
                       data-testid="switch-journey-notifications"
                     />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-violet-200 bg-gradient-to-br from-violet-50/50 to-purple-50/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Volume2 className="w-5 h-5 text-violet-600" />
+                  Rachel AI Voice Preferences
+                </CardTitle>
+                <CardDescription>
+                  Customize Rachel's voice to match your preference for all future sessions
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {voicePreference.hasSessionOverride && (
+                  <div className="p-4 rounded-lg bg-amber-50 border border-amber-200" data-testid="banner-session-override">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-sm font-medium text-amber-900">Session Override Active</span>
+                        </div>
+                        <p className="text-xs text-amber-700">
+                          You have temporary voice settings for this session. Save to make them permanent.
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          voicePreference.clearSessionPreference();
+                          toast({
+                            title: "Session Override Cleared",
+                            description: "Reverted to your saved profile preferences.",
+                          });
+                        }}
+                        className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
+                        data-testid="button-clear-session-override"
+                      >
+                        <X className="w-4 h-4 mr-1" />
+                        Clear
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">Voice Gender</label>
+                    <Select
+                      value={voiceFormData.gender}
+                      onValueChange={(value: "male" | "female") => setVoiceFormData({ ...voiceFormData, gender: value })}
+                      data-testid="select-voice-gender"
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select voice gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="female" data-testid="option-voice-gender-female">
+                          Female (Rachel's default)
+                        </SelectItem>
+                        <SelectItem value="male" data-testid="option-voice-gender-male">
+                          Male
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Choose the voice gender for Rachel's audio responses
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">Voice Personality</label>
+                    <Select
+                      value={voiceFormData.personality}
+                      onValueChange={(value: "calm" | "enthusiastic" | "professional" | "warm") => 
+                        setVoiceFormData({ ...voiceFormData, personality: value })
+                      }
+                      data-testid="select-voice-personality"
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select voice personality" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="calm" data-testid="option-voice-personality-calm">
+                          Calm
+                        </SelectItem>
+                        <SelectItem value="enthusiastic" data-testid="option-voice-personality-enthusiastic">
+                          Enthusiastic
+                        </SelectItem>
+                        <SelectItem value="professional" data-testid="option-voice-personality-professional">
+                          Professional
+                        </SelectItem>
+                        <SelectItem value="warm" data-testid="option-voice-personality-warm">
+                          Warm
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Choose the speaking style and tone for Rachel's voice
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-gray-200">
+                    <Button
+                      onClick={handleSaveVoicePreferences}
+                      disabled={isSavingVoice || voicePreference.isLoading}
+                      className="w-full bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700"
+                      data-testid="button-save-voice-preferences"
+                    >
+                      {isSavingVoice ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Saving Voice Preferences...
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="w-4 h-4 mr-2" />
+                          Save Voice Preferences
+                        </>
+                      )}
+                    </Button>
+                    <p className="text-xs text-gray-500 mt-2 text-center">
+                      These preferences will be used for all future sessions. You can change them anytime by asking Rachel.
+                    </p>
                   </div>
                 </div>
               </CardContent>

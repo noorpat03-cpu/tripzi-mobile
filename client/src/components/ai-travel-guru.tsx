@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { 
   MessageCircle, 
@@ -32,8 +33,8 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
 import { detectUserMessageLanguage, detectExplicitLanguageRequest } from "@/lib/languageDetection";
-import { getVoiceForPersonality } from "@/lib/voiceMapping"; // CRITICAL: Only personality-based voices (always female)
-import { detectGenderFromUserMessage, detectGenderFromAIMessage, saveUserGender } from "@/lib/genderDetection";
+import { getVoiceForPersonality } from "@/lib/voiceMapping";
+import { useVoicePreference } from "@/hooks/useVoicePreference";
 
 // Helper function to parse markdown links and convert them to clickable links
 function parseMarkdownLinks(text: string): (string | JSX.Element)[] {
@@ -175,14 +176,8 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
     return 'calm';
   });
 
-  // User gender for voice selection (male users get male voices, female users get female voices)
-  const [userGender, setUserGender] = useState<'male' | 'female' | null>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('aiCompanionUserGender');
-      return (saved as 'male' | 'female') || null;
-    }
-    return null;
-  });
+  // Voice preference management using the new hook
+  const { gender, personality, setSessionGender, hasSessionOverride } = useVoicePreference();
 
   // Puter authentication status
   const [puterAuthenticated, setPuterAuthenticated] = useState<boolean>(false);
@@ -932,14 +927,26 @@ What can I help you explore today?`,
       };
       setMessages(prev => [...prev, assistantMessage]);
       
-      // 👤 GENDER DETECTION - Check if AI's response reveals user's gender
-      if (!userGender) {
-        const genderResult = detectGenderFromAIMessage(data.message);
-        if (genderResult.gender && genderResult.confidence === 'high') {
-          console.log(`👤 Gender detected from AI response: ${genderResult.gender}`);
-          saveUserGender(genderResult.gender);
-          setUserGender(genderResult.gender);
-        }
+      // 🎙️ VOICE CHANGE REQUEST - Check if backend requested a voice gender change
+      if (data.voiceChangeRequest && data.voiceChangeRequest.requestedGender) {
+        const requestedGender = data.voiceChangeRequest.requestedGender;
+        console.log(`🎙️ Backend requested voice change to: ${requestedGender}`);
+        
+        // Update session gender preference
+        setSessionGender(requestedGender);
+        
+        // Show toast notification
+        const voiceNames = {
+          male: 'male voice',
+          female: 'Rachel'
+        };
+        toast({
+          title: `🎙️ Switched to ${voiceNames[requestedGender]}`,
+          description: requestedGender === 'male' 
+            ? 'Now using male voice as requested' 
+            : 'Switched back to Rachel voice',
+          duration: 3000
+        });
       }
       
       // Update suggestions from AI response
@@ -1192,16 +1199,6 @@ What can I help you explore today?`,
       }
     }
 
-    // 👤 GENDER DETECTION - Check if user's message reveals their gender
-    if (!userGender) {
-      const genderResult = detectGenderFromUserMessage(messageText);
-      if (genderResult.gender && genderResult.confidence === 'high') {
-        console.log(`👤 Gender detected from user message: ${genderResult.gender}`);
-        saveUserGender(genderResult.gender);
-        setUserGender(genderResult.gender);
-      }
-    }
-
     const userMessage: Message = {
       role: 'user',
       content: messageText,
@@ -1344,6 +1341,18 @@ What can I help you explore today?`,
 
   const handleSuggestionClick = (suggestion: string) => {
     sendMessage(suggestion);
+  };
+
+  // Voice gender toggle handler
+  const handleVoiceToggle = () => {
+    const newGender = gender === 'female' ? 'male' : 'female';
+    setSessionGender(newGender);
+    
+    toast({
+      title: `🎙️ Voice changed to ${newGender}`,
+      description: `Now using ${newGender === 'male' ? 'male' : 'female'} voice with ${personality} personality`,
+      duration: 3000,
+    });
   };
 
   // Voice conversation methods
@@ -1881,19 +1890,19 @@ What can I help you explore today?`,
       // Map language code to proper format (en-US-Wavenet-F for female voice)
       const languageCode = userLanguage.split('-').slice(0, 2).join('-'); // e.g., 'en-US'
       
-      // CRITICAL FIX: Use Rachel's personality to determine voice
-      // This ALWAYS uses female voices, ignoring stored userGender
-      // Rachel's personality setting takes priority over any gender detection
-      const personalityConfig = getVoiceForPersonality(languageCode, rachelPersonality);
+      // Use voice preference system for flexible gender-based voice selection
+      // Defaults to female/calm (Rachel) but can switch to male voice on request
+      const personalityConfig = getVoiceForPersonality(languageCode, rachelPersonality, gender);
       const voiceName = personalityConfig.voice;
       const pitch = personalityConfig.pitch || 0;
       const speakingRate = personalityConfig.speakingRate || 1.0;
       
-      console.log(`🎙️ Using Rachel personality "${rachelPersonality}" voice:`, {
+      console.log(`🎙️ Using ${gender} voice with "${rachelPersonality}" personality:`, {
         voice: voiceName,
         pitch,
         speakingRate,
-        language: languageCode
+        language: languageCode,
+        gender
       });
       
       // Call backend API
@@ -1906,7 +1915,7 @@ What can I help you explore today?`,
           text: finalText,
           language_code: languageCode,
           voice_name: voiceName,
-          voice_gender: 'FEMALE', // Always FEMALE for Rachel
+          voice_gender: gender === 'male' ? 'MALE' : 'FEMALE',
           pitch: pitch,
           speaking_rate: speakingRate
         }),
@@ -2960,21 +2969,51 @@ What can I help you explore today?`,
                 )}
               </div>
             </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-white hover:bg-white/20 h-7 w-7 p-0"
-              onClick={() => {
-                if (navigateOnClose) {
-                  navigate('/ai-travel-agent');
-                } else {
-                  controlledSetIsOpen(false);
-                }
-              }}
-              data-testid="button-close-ai-chat"
-            >
-              <X className="w-4 h-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              {/* Voice Toggle Button */}
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className={`h-7 w-7 p-0 transition-colors ${
+                        gender === 'male' 
+                          ? 'text-blue-300 hover:bg-blue-500/20 hover:text-blue-200' 
+                          : 'text-pink-300 hover:bg-pink-500/20 hover:text-pink-200'
+                      }`}
+                      onClick={handleVoiceToggle}
+                      data-testid="button-voice-toggle"
+                      title={`${gender === 'male' ? 'Male' : 'Female'} - ${personality.charAt(0).toUpperCase() + personality.slice(1)}`}
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="bg-slate-900 text-white border-slate-700">
+                    <p className="text-xs">
+                      {gender === 'male' ? 'Male' : 'Female'} - {personality.charAt(0).toUpperCase() + personality.slice(1)}
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              
+              {/* Close Button */}
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-white hover:bg-white/20 h-7 w-7 p-0"
+                onClick={() => {
+                  if (navigateOnClose) {
+                    navigate('/ai-travel-agent');
+                  } else {
+                    controlledSetIsOpen(false);
+                  }
+                }}
+                data-testid="button-close-ai-chat"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         </div>
 
