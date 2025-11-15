@@ -134,6 +134,32 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [userLocation, setUserLocation] = useState<LocationData | null>(null);
+  
+  // Subscribe to location sharing updates from sessionStorage
+  useEffect(() => {
+    const checkSharedLocation = () => {
+      const sharedLocation = sessionStorage.getItem('active_location_sharing');
+      if (sharedLocation) {
+        try {
+          const locationData = JSON.parse(sharedLocation);
+          console.log('[AI Companion] Received shared location:', locationData);
+          if (locationData.city && locationData.coordinates) {
+            setUserLocation(locationData);
+          }
+        } catch (e) {
+          console.error('[AI Companion] Failed to parse shared location:', e);
+        }
+      }
+    };
+    
+    // Check immediately
+    checkSharedLocation();
+    
+    // Check periodically for updates
+    const interval = setInterval(checkSharedLocation, 2000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   // Override setIsOpen when forceOpen is true (for embedded mode)
   const controlledSetIsOpen = (value: boolean) => {

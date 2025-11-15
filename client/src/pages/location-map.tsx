@@ -285,6 +285,43 @@ export default function LocationMapPage() {
   const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const lastPositionRef = useRef<GeolocationPosition | null>(null); // Store last position for smoothing
 
+  // Save location data to sessionStorage for AI Companion to access
+  useEffect(() => {
+    if (currentUserLocation && isSharing) {
+      // Reverse geocode to get city name
+      fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${currentUserLocation.coords.longitude},${currentUserLocation.coords.latitude}.json?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}&types=place`)
+        .then(res => res.json())
+        .then(data => {
+          const city = data.features?.[0]?.text || 'Unknown';
+          const country = data.features?.[0]?.context?.find((c: any) => c.id.startsWith('country'))?.text || 'Unknown';
+          
+          const locationData = {
+            city,
+            country,
+            coordinates: {
+              lat: currentUserLocation.coords.latitude,
+              lng: currentUserLocation.coords.longitude
+            },
+            accuracy: {
+              meters: currentUserLocation.coords.accuracy,
+              level: classifyGPSAccuracy(currentUserLocation.coords.accuracy).level,
+              label: classifyGPSAccuracy(currentUserLocation.coords.accuracy).label
+            }
+          };
+          
+          sessionStorage.setItem('active_location_sharing', JSON.stringify(locationData));
+          console.log('[LocationMap] Saved location to sessionStorage:', locationData);
+        })
+        .catch(err => {
+          console.error('[LocationMap] Failed to geocode:', err);
+        });
+    } else if (!isSharing) {
+      // Clear sessionStorage when not sharing
+      sessionStorage.removeItem('active_location_sharing');
+      console.log('[LocationMap] Cleared location from sessionStorage');
+    }
+  }, [currentUserLocation, isSharing]);
+
   // Fetch journey OR trip data depending on context
   const { data: contextData } = useQuery({
     queryKey: contextType === 'trip' ? ['/api/trips', contextId] : ['/api/journeys', contextId],
