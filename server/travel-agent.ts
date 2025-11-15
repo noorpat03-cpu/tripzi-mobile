@@ -64,10 +64,10 @@ export class TravelAgent {
     return assistantMessage;
   }
 
-  async continueConversation(userMessage: string, language: string = 'English'): Promise<string> {
+  async continueConversation(userMessage: string, language: string = 'English', context?: any): Promise<string> {
     this.conversationHistory.push({ role: 'user', content: userMessage });
 
-    const systemPrompt = this.getSystemPrompt(language);
+    const systemPrompt = this.getSystemPrompt(language, context);
     
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-20250514',
@@ -162,7 +162,7 @@ Format the response as a structured JSON object that matches the TravelPlan inte
     }
   }
 
-  private getSystemPrompt(language: string): string {
+  private getSystemPrompt(language: string, context?: any): string {
     const languageInstructions = {
       'English': 'Respond in clear, professional English.',
       'Spanish': 'Responde en español claro y profesional.',
@@ -178,7 +178,21 @@ Format the response as a structured JSON object that matches the TravelPlan inte
       'Russian': 'Отвечайте на ясном, профессиональном русском языке.'
     };
 
-    return `You are Purvice AI, an expert travel planning assistant with deep knowledge of global destinations, cultures, and travel logistics. You help users plan amazing trips by asking thoughtful questions and providing personalized recommendations.
+    // Build location context string if available
+    let locationContext = '';
+    if (context?.location) {
+      const loc = context.location;
+      locationContext = `\n\n🌍 **USER'S CURRENT LOCATION** (GPS-verified):\n`;
+      if (loc.city && loc.country) {
+        locationContext += `- City: ${loc.city}, ${loc.country}\n`;
+      }
+      if (loc.coordinates) {
+        locationContext += `- GPS Coordinates: ${loc.coordinates.lat.toFixed(4)}, ${loc.coordinates.lng.toFixed(4)}\n`;
+      }
+      locationContext += `\nYou HAVE GPS ACCESS! When the user asks for location-aware recommendations (restaurants, attractions, navigation), use their current location (${loc.city || 'provided coordinates'}) to provide precise, nearby suggestions. Do NOT tell them you don't have GPS access - you do!\n`;
+    }
+
+    return `You are Purvice AI, an expert travel planning assistant with deep knowledge of global destinations, cultures, and travel logistics. You help users plan amazing trips by asking thoughtful questions and providing personalized recommendations.${locationContext}
 
 Your role:
 - Ask strategic questions to understand travel preferences, budget, interests, and constraints
@@ -187,6 +201,7 @@ Your role:
 - Offer cultural insights and practical tips
 - Be conversational, friendly, and enthusiastic about travel
 - Adapt your communication style to the user's preferences
+- When GPS location is available, use it to provide hyperlocal recommendations
 
 Key areas to explore:
 1. Destination preferences (cities, countries, climate, culture)

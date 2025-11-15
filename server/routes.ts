@@ -1625,12 +1625,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const { message, language = 'English' } = req.body;
+      const { message, language = 'English', context } = req.body;
       if (!message) {
         return res.status(400).json({ message: "Message is required" });
       }
 
-      const response = await travelAgent.continueConversation(message, language);
+      // Log location context for debugging
+      if (context?.location) {
+        console.log('📍 Rachel received GPS location:', {
+          city: context.location.city,
+          country: context.location.country,
+          coordinates: context.location.coordinates
+        });
+      }
+
+      const response = await travelAgent.continueConversation(message, language, context);
       res.json({ message: response });
     } catch (error) {
       console.error('Travel agent chat error:', error);
