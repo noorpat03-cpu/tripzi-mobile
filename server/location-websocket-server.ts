@@ -39,32 +39,49 @@ class LocationWebSocketServer {
   async initialize(httpServer: HTTPServer) {
     console.log('[LocationWS] Initializing location sharing WebSocket server...');
 
-    this.wss = new WebSocketServer({ 
-      server: httpServer,
-      path: '/ws/location',
-      // Production-safe configuration
-      perMessageDeflate: false, // Disable compression to avoid edge cases
-      maxPayload: 100 * 1024 // 100KB max payload
-    });
+    try {
+      this.wss = new WebSocketServer({ 
+        server: httpServer,
+        path: '/ws/location',
+        // Production-safe configuration to prevent frozen Error issues
+        perMessageDeflate: false,
+        maxPayload: 100 * 1024,
+        clientTracking: true,
+        // Prevent automatic error event emission that causes frozen Error issues
+        skipUTF8Validation: false
+      });
 
-    this.wss.on('connection', (ws, req) => {
-      // Wrap in try-catch to prevent production crashes from frozen Error objects
-      try {
-        this.handleConnection(ws as WSClient, req);
-      } catch (error) {
-        console.error('[LocationWS] Critical error during connection setup:', error);
-        // Safe cleanup without modifying error objects
-        try {
-          ws.close();
-        } catch (closeError) {
-          // Ignore close errors
-        }
-      }
-    });
+      // Use arrow function to avoid this binding issues in production
+      this.wss.on('connection', (ws, req) => {
+        // Prevent any errors from bubbling to ws library internals
+        setImmediate(() => {
+          try {
+            this.handleConnection(ws as WSClient, req);
+          } catch (error) {
+            console.error('[LocationWS] Connection handler error:', String(error));
+            try {
+              if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+                ws.close(1011, 'Internal error');
+              }
+            } catch {
+              // Silently ignore cleanup errors
+            }
+          }
+        });
+      });
 
-    this.startHeartbeat();
+      // Handle server-level errors without letting ws library modify Error objects
+      this.wss.on('error', (error) => {
+        console.error('[LocationWS] Server error:', String(error));
+      });
 
-    console.log('[LocationWS] ✅ WebSocket server initialized on path /ws/location');
+      this.startHeartbeat();
+
+      console.log('[LocationWS] ✅ WebSocket server initialized on path /ws/location');
+    } catch (error) {
+      console.error('[LocationWS] Fatal initialization error:', String(error));
+      throw new Error('WebSocket server initialization failed');
+    }
   }
 
   private handleConnection(ws: WSClient, req: any) {
@@ -463,21 +480,41 @@ class LocationWebSocketServer {
 
   private startHeartbeat() {
     this.heartbeatInterval = setInterval(() => {
-      if (!this.wss) return;
+      try {
+        if (!this.wss) return;
 
-      this.wss.clients.forEach((ws: WebSocket) => {
-        const client = ws as WSClient;
-        
-        if (client.isAlive === false) {
-          this.handleDisconnect(client).catch(err => {
-            console.error('[LocationWS] Error in handleDisconnect:', err);
-          });
-          return client.terminate();
-        }
+        this.wss.clients.forEach((ws: WebSocket) => {
+          try {
+            const client = ws as WSClient;
+            
+            if (client.isAlive === false) {
+              // Use setImmediate to prevent errors from affecting timer
+              setImmediate(() => {
+                this.handleDisconnect(client).catch(err => {
+                  console.error('[LocationWS] Disconnect error:', String(err));
+                });
+              });
+              try {
+                client.terminate();
+              } catch (termErr) {
+                console.error('[LocationWS] Terminate error:', String(termErr));
+              }
+              return;
+            }
 
-        client.isAlive = false;
-        client.ping();
-      });
+            client.isAlive = false;
+            try {
+              client.ping();
+            } catch (pingErr) {
+              console.error('[LocationWS] Ping error:', String(pingErr));
+            }
+          } catch (clientErr) {
+            console.error('[LocationWS] Client heartbeat error:', String(clientErr));
+          }
+        });
+      } catch (error) {
+        console.error('[LocationWS] Heartbeat error:', String(error));
+      }
     }, 30000);
   }
 
