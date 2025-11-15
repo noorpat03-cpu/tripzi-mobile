@@ -1,0 +1,278 @@
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+72The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+72The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+d918a668a27ab011.js:2 [Coframe] Replit Enterprise watcher loaded
+SmartTravelCompanion:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+SmartTravelCompanion:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+SmartTravelCompanion:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+d918a668a27ab011.js:2 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+d918a668a27ab011.js:2 Download the Apollo DevTools for a better development experience: https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm
+d918a668a27ab011.js:2 [LaunchDarkly] LaunchDarkly client initialized
+2stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+50Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+ed1e693c96a75807.js:2 Unrecognized feature: 'ambient-light-sensor'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'battery'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-not-rendered'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-out-of-viewport'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'layout-animations'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'legacy-image-formats'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'navigation-override'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'oversized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'publickey-credentials'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'speaker-selection'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unoptimized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unsized-media'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'pointer-lock'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowfullscreen'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowpaymentrequest'.
+z @ ed1e693c96a75807.js:2Understand this warning
+stallwart.build.js:1 stallwart: failed ping 5
+stallwart.build.js:1 stallwart: session stalled
+d918a668a27ab011.js:2 Cache data may be lost when replacing the hostingBuildDeployActionUpdates field of a Subscription object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), either ensure all objects of type HostingBuildDeployLogAction and HostingBuildDeployStatusAction have an ID or a custom merge function, or define a custom merge function for the Subscription.hostingBuildDeployActionUpdates field, so InMemoryCache can safely merge these objects:
+
+  existing: {"__typename":"HostingBuildDeployLogAction","log":"\rnpm notice\r\nnpm notice New major version of npm available! 10.8.2 -> 11.6.2\r\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2\r\nnpm notice To update run: npm install -g npm@11.6.2\r\nnpm notice\r\n\r\n"}
+  incoming: {"__typename":"HostingBuildDeployStatusAction","status":"running","message":null,"debugSummary":null}
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ d918a668a27ab011.js:2Understand this warning
+attached_assets/image_1763169690214.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+150d918a668a27ab011.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ d918a668a27ab011.js:2Understand this warning
+d918a668a27ab011.js:2 [Coframe] Mutation callback infinite loop protection triggered, disconnecting mutation observer Object
+(anonymous) @ d918a668a27ab011.js:2Understand this error
+6d918a668a27ab011.js:2 If you do not provide children, you must specify an aria-label for accessibility
+(anonymous) @ d918a668a27ab011.js:2Understand this warning
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSWlxbmZ5QVlTQmdpcHhkL0lCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...xY3pnd1ZYRmFUbmxYTUU5a1luVnZhM2M0TTJ0R1VDVXlRakpMTUd0NE0ydFNSbTlPYlU1WWExbFNNRkJVV0RGTWJrNVVNVVF4TlVGS09GTjZlVkJRYURSSGRVMHhSbk0zUjAxa2NXeFRjVmxoZVNVeVJua3libWh3WnpZeFptc2xNa0pMVTNGa2FUQjVTRVJxYmpCUWQwOVNTRkE0WW1sSFdXaHhkWEZWVkZwR2VFWm1ialpxYlc5Sk1tMXdTMGRpUldWdFMwWldWbnB4UlNVeVJrZElVV2xDWlc5R2EzVlpjbU5wV2xKcGJTVXlSbXBCV1hobmVsRmhTV3hTZFhKS2JtaHhabUZVT1dob1JrTWxNa0pSVVNVelJDVXpSQT09lBTnoYep7prdooJePGr24VkKeR_PqlpfL8oaPeSQGHGNrV5UVEC1kZmNtB0zMnC07R8xK6ijoTCnUhXcazX8Ag.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 48f324d39e922734.js:2Understand this error
+48f324d39e922734.js:2 WebSocket connection to 'wss://eval.riker.platform.replit.com/wsv2/v2.public.Q2dZSWlxbmZ5QVlTQmdpcHhkL0lCaUlGY21sclpYSXdBRHJnQVFva09XSmhabVkyTURndE56ZzJZaTAwWVdGa0xXRTVOR1F0T1dNMVl6TmhNR016TkRBMkVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhKcGEyVnlJaFJUYldGeWRGUnlZWFpsYkVOdmJYQmhibWx2YmlvSmJtOXZjbkJoZERBeFFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF5YVd0bGNoSVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXlhV3RsY2hvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010Y21sclpYSktCd2pDbjl3VUVBRlFBRm9JWlhod2JHOXlaWEphRDJsdWRHVnVkRjl3WlhKemIyNWhiSGdBVWlVSUFSQ0F...xY3pnd1ZYRmFUbmxYTUU5a1luVnZhM2M0TTJ0R1VDVXlRakpMTUd0NE0ydFNSbTlPYlU1WWExbFNNRkJVV0RGTWJrNVVNVVF4TlVGS09GTjZlVkJRYURSSGRVMHhSbk0zUjAxa2NXeFRjVmxoZVNVeVJua3libWh3WnpZeFptc2xNa0pMVTNGa2FUQjVTRVJxYmpCUWQwOVNTRkE0WW1sSFdXaHhkWEZWVkZwR2VFWm1ialpxYlc5Sk1tMXdTMGRpUldWdFMwWldWbnB4UlNVeVJrZElVV2xDWlc5R2EzVlpjbU5wV2xKcGJTVXlSbXBCV1hobmVsRmhTV3hTZFhKS2JtaHhabUZVT1dob1JrTWxNa0pSVVNVelJDVXpSQT09lBTnoYep7prdooJePGr24VkKeR_PqlpfL8oaPeSQGHGNrV5UVEC1kZmNtB0zMnC07R8xK6ijoTCnUhXcazX8Ag.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: WebSocket is closed before the connection is established.
+cleanupSocket @ 48f324d39e922734.js:2Understand this warning
+attached_assets/IMG_6388_1763185671364.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+d918a668a27ab011.js:2 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ d918a668a27ab011.js:2Understand this warning
+d918a668a27ab011.js:2 Cache data may be lost when replacing the currentUserReplAgentStatuses field of a Subscription object.
+
+This could cause additional (usually avoidable) network requests to fetch data that were otherwise cached.
+
+To address this problem (which is not a bug in Apollo Client), define a custom merge function for the Subscription.currentUserReplAgentStatuses field, so InMemoryCache can safely merge these objects:
+
+  existing: [{"__typename":"AgentStatusUpdate","replId":"9baff608-786b-4aad-a94d-9c5c3a0c3406","statusV2":"PAUSED","label":"Waiting for you","updatedAt":"2025-11-15T18:41:31.506Z","appImageUrl":"https://storage.googleapis.com/screenshot-production-us-central1/9baff608-786b-4aad-a94d-9c5c3a0c3406/3e0b27ce-a4e3-4550-87a9-b700ab7a78d2/GeCvuVZ"},{"__typename":"AgentStatusUpdate","replId":"374f2617-ae23-4f65-844a-759237eab328","statusV2":"PAUSED","label":"Waiting for you","updatedAt":"2025-11-14T18:42:13.030Z","appImageUrl":"https://storage.googleapis.com/screenshot-production-us-central1/374f2617-ae23-4f65-844a-759237eab328/98d99db0-6fdb-4bcd-834c-d0c624d31e05/UaDvGR0"}]
+  incoming: [{"__typename":"AgentStatusUpdate","replId":"9baff608-786b-4aad-a94d-9c5c3a0c3406","statusV2":"PAUSED","label":"Waiting for you","updatedAt":"2025-11-15T18:42:35.818Z","appImageUrl":"https://storage.googleapis.com/screenshot-production-us-central1/9baff608-786b-4aad-a94d-9c5c3a0c3406/3e0b27ce-a4e3-4550-87a9-b700ab7a78d2/GeCvuVZ"}]
+
+For more information about these options, please refer to the documentation:
+
+  * Ensuring entity objects have IDs: https://go.apollo.dev/c/generating-unique-identifiers
+  * Defining custom merge functions: https://go.apollo.dev/c/merging-non-normalized-objects
+
+(anonymous) @ d918a668a27ab011.js:2Understand this warning
+2d918a668a27ab011.js:2 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ d918a668a27ab011.js:2Understand this warning
+t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://conversation...as&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://conversation...as/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar967%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CDh5c4AO-0lb' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CDh5c4AO-0lb' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=CDh5c4AO-0lb' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CDh5c4AO-0lb' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CDh5c4AO-0lb' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=CDh5c4AO-0lb' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2 === SETTING UP AUTH LISTENER ===
+ === CHECKING REDIRECT RESULT ===
+ Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/explore
+ Auth state before getRedirectResult: null
+ === SETTING UP AUTH LISTENER ===
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ Redirect result: null
+ No redirect result found
+ Current auth user after check: _UserImpl
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: _UserImpl
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+ Cleaning up auth listener
+3 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3 Cleaning up auth listener
+ === SETTING UP AUTH LISTENER ===
+ AITravelGuru props: Object
+ AITravelGuru state: Object
+2 === SETTING UP AUTH LISTENER ===
+ 🖥️ Not mobile, audio unlock not needed
+ 🎙️ Puter authentication status: false
+ 🎤 Mobile Audio Detection: Object
+ === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🎤 Speech recognition mode: CONTINUOUS (push-to-talk)
+ 🌐 Setting speech recognition language to: en-US
+    Device language: en-US
+    Saved preference: null
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/user/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/user/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4 Cleaning up auth listener
+3 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3 Cleaning up auth listener
+3 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/user/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/user/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3 Cleaning up auth listener
+ === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+ [🍞 Toast] Function called with: Object
+ [🍞 Toast] Created toast: Object
+ [🍞 Toast] Previous toasts: Array(0)
+ [🍞 Toast] Updated toasts array: Array(1)
+ [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+ [🍞 Toast] Function called with: Object
+ [🍞 Toast] Created toast: Object
+ [🍞 Toast] Previous toasts: Array(1)
+ [🍞 Toast] Updated toasts array: Array(2)
+ [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+ [🍞 Toast] Auto-dismissing toast: sq6e6y9
+ [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+ [🍞 Toast] Auto-dismissing toast: 9i33h5j
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/preferences:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+ [🍞 Toast] Function called with: Object
+ [🍞 Toast] Created toast: Object
+ [🍞 Toast] Previous toasts: Array(0)
+ [🍞 Toast] Updated toasts array: Array(1)
+ [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+ [🍞 Toast] Auto-dismissing toast: u9es2r5
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
