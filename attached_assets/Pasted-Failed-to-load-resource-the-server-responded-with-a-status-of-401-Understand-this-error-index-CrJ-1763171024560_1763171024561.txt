@@ -1,0 +1,39 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+index-CrJD8QP_.js:1939 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4index-CrJD8QP_.js:2622 === SETTING UP AUTH LISTENER ===
+index-CrJD8QP_.js:1939 === CHECKING REDIRECT RESULT ===
+index-CrJD8QP_.js:1939 Current URL: https://tripzi.app/
+index-CrJD8QP_.js:1939 Auth state before getRedirectResult: null
+index-CrJD8QP_.js:2622 === SETTING UP AUTH LISTENER ===
+api/cities:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:1939 Redirect result: null
+index-CrJD8QP_.js:1939 No redirect result found
+index-CrJD8QP_.js:1939 Current auth user after check: Qp
+api/user/migrate-anonymous:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/user/default-city:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-CrJD8QP_.js:1939 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3index-CrJD8QP_.js:2622 Cleaning up auth listener
+2index-CrJD8QP_.js:2622 === SETTING UP AUTH LISTENER ===
+index-CrJD8QP_.js:2904 [DEBUG] Journeys data: Array(0)
+index-CrJD8QP_.js:2904 [DEBUG] Journeys count: 0
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:2622 🔥 Auth state changed: User logged in
+index-CrJD8QP_.js:2622 User details: Object
+index-CrJD8QP_.js:2904 [DEBUG] Journeys data: Array(0)
+index-CrJD8QP_.js:2904 [DEBUG] Journeys count: 0
+api/journeys:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/travel-bookings:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-CrJD8QP_.js:2904 [DEBUG] Journeys data: Array(0)
+index-CrJD8QP_.js:2904 [DEBUG] Journeys count: 0
+api/trips:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
