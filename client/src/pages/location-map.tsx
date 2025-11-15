@@ -408,6 +408,87 @@ export default function LocationMapPage() {
     };
   }, []);
 
+  // Update user location marker and center map when user's location changes
+  useEffect(() => {
+    if (!mapRef.current || !currentUserLocation) return;
+
+    const { latitude, longitude } = currentUserLocation.coords;
+    const lngLat: [number, number] = [longitude, latitude];
+
+    // Create or update user location marker
+    if (!userLocationMarkerRef.current) {
+      // Create custom user marker (blue pulsing dot)
+      const userMarkerEl = document.createElement('div');
+      userMarkerEl.className = 'user-location-marker';
+      userMarkerEl.innerHTML = `
+        <div class="relative" data-testid="marker-user-location">
+          <div class="w-4 h-4 rounded-full bg-blue-500 border-2 border-white shadow-lg"></div>
+          <div class="absolute inset-0 w-4 h-4 rounded-full bg-blue-500 animate-ping opacity-75"></div>
+        </div>
+      `;
+
+      userLocationMarkerRef.current = new mapboxgl.Marker(userMarkerEl)
+        .setLngLat(lngLat)
+        .addTo(mapRef.current);
+
+      console.log('[LocationMap] Created user location marker at:', latitude, longitude);
+
+      // Fly to user's position on first location (when sharing starts)
+      mapRef.current.flyTo({
+        center: lngLat,
+        zoom: 15,
+        duration: 1500,
+        essential: true
+      });
+
+      console.log('[LocationMap] Flying to user location (first position)');
+    } else {
+      // Update existing marker position
+      userLocationMarkerRef.current.setLngLat(lngLat);
+
+      // Auto-center map if not manually positioned
+      if (!isManuallyPositionedRef.current) {
+        mapRef.current.easeTo({
+          center: lngLat,
+          duration: 500
+        });
+      }
+    }
+  }, [currentUserLocation]);
+
+  // Detect manual map positioning
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const handleMoveStart = (e: any) => {
+      // Only mark as manually positioned if user initiated the move (not programmatic)
+      if (e.originalEvent) {
+        isManuallyPositionedRef.current = true;
+        setShowResumeButton(true);
+      }
+    };
+
+    mapRef.current.on('movestart', handleMoveStart);
+
+    return () => {
+      mapRef.current?.off('movestart', handleMoveStart);
+    };
+  }, []);
+
+  // Resume tracking user location
+  const resumeTracking = useCallback(() => {
+    isManuallyPositionedRef.current = false;
+    setShowResumeButton(false);
+
+    if (currentUserLocation && mapRef.current) {
+      mapRef.current.flyTo({
+        center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
+        zoom: 15,
+        duration: 1500
+      });
+    }
+  }, [currentUserLocation]);
+
   // Update participant markers when participants change
   useEffect(() => {
     if (!mapRef.current) return;
@@ -626,11 +707,7 @@ export default function LocationMapPage() {
       {/* Resume GPS Button - Moved to LEFT to avoid blocking map controls */}
       {showResumeButton && (
         <Button
-          onClick={() => {
-            isManuallyPositionedRef.current = false;
-            setShowResumeButton(false);
-            manualPositionRef.current = null;
-          }}
+          onClick={resumeTracking}
           className="absolute top-44 left-4 z-10 bg-sky-600 hover:bg-sky-700 text-white shadow-lg"
           data-testid="button-resume-gps"
         >
