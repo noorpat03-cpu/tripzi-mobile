@@ -2,10 +2,11 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Home, Map, Calendar, Bot, User, LogOut, Share2, DollarSign, BarChart3, Menu } from "lucide-react";
+import { Home, Map, Calendar, Bot, User, LogOut, Share2, DollarSign, BarChart3, Menu, MapPin } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { signOutUser } from "@/lib/firebase";
+import { useLocationSharing } from "@/contexts/LocationSharingContext";
 import { useState } from "react";
 
 export function MobileNavigation() {
@@ -13,6 +14,7 @@ export function MobileNavigation() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [isTopNavExpanded, setIsTopNavExpanded] = useState(false);
+  const { isSharing, sharingContext } = useLocationSharing();
 
   // Check if current user is admin
   const adminEmails = [
@@ -24,12 +26,20 @@ export function MobileNavigation() {
   ];
   const isAdmin = user?.email && adminEmails.includes(user.email);
 
-  // Main bottom navigation items
+  // Build location sharing path dynamically from context
+  const locationSharingPath = isSharing && sharingContext.contextType
+    ? sharingContext.contextType === 'trip'
+      ? `/location/map/trip/${sharingContext.tripId}`
+      : `/location/map/${sharingContext.journeyId}` // Journey route is /:journeyId, not /journey/:journeyId
+    : null;
+
+  // Main bottom navigation items (with dynamic location sharing item)
   const bottomNavItems = [
     { path: "/", label: "Home", icon: Home },
     { path: "/add-trip", label: "Add Trip", icon: Map },
     { path: "/book", label: "Book", icon: Calendar },
     { path: "/ai-travel-agent", label: "AI Guide", icon: Bot },
+    ...(locationSharingPath ? [{ path: locationSharingPath, label: "Live Map", icon: MapPin, isDynamic: true }] : []),
     { path: "/itinerary", label: "Trips", icon: User },
   ];
 

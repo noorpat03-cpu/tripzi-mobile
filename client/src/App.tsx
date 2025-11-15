@@ -6,6 +6,7 @@ import { MobileNavigation } from "@/components/mobile-navigation";
 import { MobileSafeAreaLayout } from "@/components/layout/mobile-safe-area-layout";
 import FloatingAILauncher from "@/components/floating-ai-launcher";
 import { CityProvider } from "@/contexts/city-context";
+import { LocationSharingProvider } from "@/contexts/LocationSharingContext";
 import { useAuth } from "./hooks/useAuth";
 import { useEffect } from "react";
 import { handleRedirectResult } from "./lib/firebase";
@@ -126,13 +127,15 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <CityProvider>
-        <ToastProvider>
-          <MobileSafeAreaLayout>
-            {showMobileNav && <MobileNavigation />}
-            <Router />
-            {!hideFloatingAI && <FloatingAILauncher />}
-          </MobileSafeAreaLayout>
-        </ToastProvider>
+        <LocationSharingProvider>
+          <ToastProvider>
+            <MobileSafeAreaLayout>
+              {showMobileNav && <MobileNavigation />}
+              <Router />
+              {!hideFloatingAI && <FloatingAILauncher />}
+            </MobileSafeAreaLayout>
+          </ToastProvider>
+        </LocationSharingProvider>
       </CityProvider>
     </QueryClientProvider>
   );

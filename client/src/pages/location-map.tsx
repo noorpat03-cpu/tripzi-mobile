@@ -31,6 +31,7 @@ import {
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { auth } from '@/lib/firebase';
+import { useLocationSharing, classifyGPSAccuracy } from '@/contexts/LocationSharingContext';
 
 interface Participant {
   userId: string;
@@ -69,165 +70,6 @@ interface NavigationRoute {
 
 type TravelMode = 'walking' | 'driving' | 'cycling';
 
-// Helper function to calculate distance between two coordinates using Haversine formula
-const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
-  const R = 6371e3; // Earth's radius in meters
-  const φ1 = lat1 * Math.PI / 180;
-  const φ2 = lat2 * Math.PI / 180;
-  const Δφ = (lat2 - lat1) * Math.PI / 180;
-  const Δλ = (lon2 - lon1) * Math.PI / 180;
-
-  const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-            Math.cos(φ1) * Math.cos(φ2) *
-            Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-  return R * c; // Distance in meters
-};
-
-// Adaptive accuracy state (moved outside component to persist across renders)
-let consecutiveRejectionsCount = 0;
-let currentAccuracyThreshold = 65; // Start strict
-
-// Position smoothing filter with adaptive accuracy thresholds
-const smoothPosition = (
-  newPos: GeolocationPosition, 
-  lastPos: GeolocationPosition | null,
-  onAccuracyRelaxed?: (threshold: number, accuracy: number) => void
-): GeolocationPosition => {
-  // Always accept first position to show location immediately
-  if (!lastPos) {
-    consecutiveRejectionsCount = 0;
-    currentAccuracyThreshold = 65; // Reset to strict
-    console.log('[GPS] First position accepted:', {
-      accuracy: newPos.coords.accuracy,
-      lat: newPos.coords.latitude.toFixed(6),
-      lng: newPos.coords.longitude.toFixed(6)
-    });
-    return newPos;
-  }
-  
-  // Adaptive accuracy threshold logic
-  // Start at 65m, relax to 100m after 3 rejections, then 150m after 6 rejections
-  if (newPos.coords.accuracy > currentAccuracyThreshold) {
-    consecutiveRejectionsCount++;
-    
-    console.log('[GPS] Position rejected:', {
-      accuracy: newPos.coords.accuracy,
-      threshold: currentAccuracyThreshold,
-      consecutiveRejections: consecutiveRejectionsCount,
-      reason: 'accuracy_too_low'
-    });
-    
-    // Relax threshold if we keep getting poor accuracy
-    if (consecutiveRejectionsCount >= 6 && currentAccuracyThreshold < 150) {
-      currentAccuracyThreshold = 150;
-      console.log('[GPS] Relaxed threshold to 150m after 6 rejections');
-      onAccuracyRelaxed?.(150, newPos.coords.accuracy);
-    } else if (consecutiveRejectionsCount >= 3 && currentAccuracyThreshold < 100) {
-      currentAccuracyThreshold = 100;
-      console.log('[GPS] Relaxed threshold to 100m after 3 rejections');
-      onAccuracyRelaxed?.(100, newPos.coords.accuracy);
-    }
-    
-    // If still above threshold after relaxing, keep old position
-    if (newPos.coords.accuracy > currentAccuracyThreshold) {
-      return lastPos;
-    }
-  }
-  
-  // Calculate distance moved using Haversine formula
-  const distance = calculateDistance(
-    lastPos.coords.latitude,
-    lastPos.coords.longitude,
-    newPos.coords.latitude,
-    newPos.coords.longitude
-  );
-  
-  // Only filter drift when stationary (speed = 0 or null) AND movement is tiny
-  // If moved less than half the accuracy radius while stationary, it's likely GPS drift
-  const isStationary = newPos.coords.speed === null || newPos.coords.speed < 0.5; // <0.5 m/s
-  const isTinyMovement = distance < (newPos.coords.accuracy / 2);
-  
-  if (isStationary && isTinyMovement) {
-    console.log('[GPS] Position rejected:', {
-      accuracy: newPos.coords.accuracy,
-      distance: distance.toFixed(2) + 'm',
-      speed: newPos.coords.speed,
-      reason: 'stationary_drift'
-    });
-    return lastPos; // Ignore GPS drift when not moving
-  }
-  
-  // Position accepted! Reset rejection counter and restore strict threshold if we have good accuracy
-  consecutiveRejectionsCount = 0;
-  if (newPos.coords.accuracy <= 65) {
-    currentAccuracyThreshold = 65; // Return to strict mode with good signal
-  }
-  
-  console.log('[GPS] Position accepted:', {
-    accuracy: newPos.coords.accuracy,
-    threshold: currentAccuracyThreshold,
-    distance: distance.toFixed(2) + 'm',
-    speed: newPos.coords.speed
-  });
-  
-  return newPos;
-};
-
-// GPS Accuracy Classification Helper
-export const classifyGPSAccuracy = (accuracyMeters: number | null | undefined): {
-  level: 'excellent' | 'good' | 'fair' | 'poor' | 'none';
-  label: string;
-  color: string;
-  bgColor: string;
-  description: string;
-} => {
-  if (accuracyMeters === null || accuracyMeters === undefined) {
-    return {
-      level: 'none',
-      label: 'No GPS',
-      color: 'text-gray-400',
-      bgColor: 'bg-gray-500/20',
-      description: 'GPS location not available'
-    };
-  }
-  
-  if (accuracyMeters < 10) {
-    return {
-      level: 'excellent',
-      label: 'Excellent',
-      color: 'text-green-400',
-      bgColor: 'bg-green-500/20',
-      description: 'Precise GPS with clear sky view'
-    };
-  } else if (accuracyMeters < 50) {
-    return {
-      level: 'good',
-      label: 'Good',
-      color: 'text-blue-400',
-      bgColor: 'bg-blue-500/20',
-      description: 'Standard GPS accuracy'
-    };
-  } else if (accuracyMeters < 200) {
-    return {
-      level: 'fair',
-      label: 'Fair',
-      color: 'text-yellow-400',
-      bgColor: 'bg-yellow-500/20',
-      description: 'WiFi/cellular positioning'
-    };
-  } else {
-    return {
-      level: 'poor',
-      label: 'Poor',
-      color: 'text-orange-400',
-      bgColor: 'bg-orange-500/20',
-      description: 'IP-based location or weak signal'
-    };
-  }
-};
-
 export default function LocationMapPage() {
   const { journeyId, tripId: tripIdParam } = useParams();
   
@@ -239,13 +81,19 @@ export default function LocationMapPage() {
   const [, navigate] = useWouterLocation();
   const { toast } = useToast();
 
-  const [participants, setParticipants] = useState<Participant[]>([]);
+  // Use location sharing context
+  const { 
+    isSharing, 
+    currentUserLocation, 
+    participants, 
+    startSharing: contextStartSharing, 
+    stopSharing: contextStopSharing,
+    broadcastLocation 
+  } = useLocationSharing();
+
   const [selectedParticipant, setSelectedParticipant] = useState<Participant | null>(null);
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
   const [isEnabling, setIsEnabling] = useState(false);
-  const [currentUserLocation, setCurrentUserLocation] = useState<GeolocationPosition | null>(null);
-  const [isAuthReady, setIsAuthReady] = useState(false);
   
   // Navigation state
   const [activeTab, setActiveTab] = useState<'participants' | 'navigation'>('participants');
@@ -270,97 +118,15 @@ export default function LocationMapPage() {
   const isManuallyPositionedRef = useRef<boolean>(false);
   const manualPositionRef = useRef<{ lat: number; lng: number } | null>(null);
   
-  const wsRef = useRef<WebSocket | null>(null);
-  const locationWatchRef = useRef<number | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const reconnectAttemptsRef = useRef<number>(0);
-  const hasInitialLocationRef = useRef<boolean>(false);
-  const isMountedRef = useRef<boolean>(true);
   const routeLayerAddedRef = useRef<boolean>(false);
   const destinationMarkerRef = useRef<mapboxgl.Marker | null>(null);
-  const manualModeOverrideRef = useRef<boolean>(false); // Use ref for geolocation watcher
+  const manualModeOverrideRef = useRef<boolean>(false);
   const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
-  const lastPositionRef = useRef<GeolocationPosition | null>(null); // Store last position for smoothing
 
-  // Save location data to sessionStorage for AI Companion to access
-  useEffect(() => {
-    if (currentUserLocation && isSharing) {
-      // Reverse geocode to get city name (remove types filter for better results)
-      fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${currentUserLocation.coords.longitude},${currentUserLocation.coords.latitude}.json?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}`)
-        .then(res => res.json())
-        .then(data => {
-          console.log('[LocationMap] Geocoding response:', data);
-          
-          // Extract city and country from features
-          // Mapbox returns features in order: address, poi, locality/place, region, country
-          // We want to find the "place" (city) feature
-          const placeFeature = data.features?.find((f: any) => 
-            f.place_type?.includes('place') || f.place_type?.includes('locality')
-          );
-          
-          // Extract city name
-          let city = 'Unknown';
-          if (placeFeature) {
-            city = placeFeature.text || placeFeature.place_name?.split(',')[0] || 'Unknown';
-          } else if (data.features && data.features.length > 0) {
-            // Fallback: use the first feature's text or extract from place_name
-            const firstFeature = data.features[0];
-            city = firstFeature.text || firstFeature.place_name?.split(',')[0] || 'Unknown';
-          }
-          
-          // Extract country from context
-          let country = 'Unknown';
-          const anyFeature = placeFeature || data.features?.[0];
-          if (anyFeature && anyFeature.context) {
-            const countryContext = anyFeature.context.find((c: any) => c.id?.startsWith('country'));
-            country = countryContext?.text || countryContext?.short_code?.toUpperCase() || 'Unknown';
-          }
-          
-          const locationData = {
-            city,
-            country,
-            coordinates: {
-              lat: currentUserLocation.coords.latitude,
-              lng: currentUserLocation.coords.longitude
-            },
-            accuracy: {
-              meters: currentUserLocation.coords.accuracy,
-              level: classifyGPSAccuracy(currentUserLocation.coords.accuracy).level,
-              label: classifyGPSAccuracy(currentUserLocation.coords.accuracy).label
-            }
-          };
-          
-          sessionStorage.setItem('active_location_sharing', JSON.stringify(locationData));
-          console.log('[LocationMap] Saved location to sessionStorage:', locationData);
-        })
-        .catch(err => {
-          console.error('[LocationMap] Failed to geocode:', err);
-          
-          // Save location data with Unknown city but valid coordinates
-          const locationData = {
-            city: 'Unknown',
-            country: 'Unknown',
-            coordinates: {
-              lat: currentUserLocation.coords.latitude,
-              lng: currentUserLocation.coords.longitude
-            },
-            accuracy: {
-              meters: currentUserLocation.coords.accuracy,
-              level: classifyGPSAccuracy(currentUserLocation.coords.accuracy).level,
-              label: classifyGPSAccuracy(currentUserLocation.coords.accuracy).label
-            }
-          };
-          sessionStorage.setItem('active_location_sharing', JSON.stringify(locationData));
-        });
-    } else if (!isSharing) {
-      // Clear sessionStorage when not sharing
-      sessionStorage.removeItem('active_location_sharing');
-      console.log('[LocationMap] Cleared location from sessionStorage');
-    }
-  }, [currentUserLocation, isSharing]);
+  // sessionStorage updates are now handled by the context
 
   // Fetch journey OR trip data depending on context
   const { data: contextData } = useQuery({
@@ -371,14 +137,6 @@ export default function LocationMapPage() {
   // Use the fetched data appropriately
   const journey = contextType === 'journey' ? contextData : null;
   const trip = contextType === 'trip' ? contextData : null;
-
-  // Get Firebase token
-  const getFirebaseToken = async () => {
-    const auth = (await import('firebase/auth')).getAuth();
-    const user = auth.currentUser;
-    if (!user) throw new Error('Not authenticated');
-    return await user.getIdToken();
-  };
 
   // Navigation mutation
   const getDirectionsMutation = useMutation({
@@ -727,542 +485,37 @@ export default function LocationMapPage() {
     }
   }, [participants, currentUserLocation]);
 
-  // Initialize WebSocket connection
-  const connectWebSocket = useCallback(async () => {
+  // Wrapper to start sharing - delegates to context
+  const startSharing = useCallback(async () => {
+    setIsEnabling(true);
     try {
-      const token = await getFirebaseToken();
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.hostname;
-      const port = window.location.port ? `:${window.location.port}` : '';
-      const wsUrl = `${protocol}//${host}${port}/ws/location`;
-      
-      console.log('[LocationMap] Connecting to WebSocket:', wsUrl);
-      
-      const ws = new WebSocket(wsUrl);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        console.log('[LocationMap] WebSocket connected');
-        ws.send(JSON.stringify({
-          type: 'auth',
-          firebaseToken: token,
-          ...(contextType === 'journey' ? { journeyId: contextId } : {}),
-          ...(contextType === 'trip' ? { tripId: parsedTripId } : {})
-        }));
-      };
-
-      ws.onmessage = (event) => {
-        const message = JSON.parse(event.data);
-        
-        switch (message.type) {
-          case 'auth_success':
-            console.log('[LocationMap] Authenticated successfully');
-            reconnectAttemptsRef.current = 0; // Reset reconnect counter on successful auth
-            toast({
-              title: 'Connected',
-              description: 'Real-time location sharing active'
-            });
-            ws.send(JSON.stringify({ type: 'request_participants' }));
-            break;
-
-          case 'auth_error':
-            console.error('[LocationMap] Auth error:', message.message);
-            toast({
-              variant: 'destructive',
-              title: 'Connection Failed',
-              description: message.message
-            });
-            break;
-
-          case 'participants':
-            const validParticipants = message.data.filter((p: Participant) => 
-              p.latitude !== null && p.latitude !== undefined &&
-              p.longitude !== null && p.longitude !== undefined
-            );
-            setParticipants(validParticipants);
-            break;
-
-          case 'location_broadcast':
-            setParticipants(prev => {
-              const existingIndex = prev.findIndex(p => p.userId === message.data.userId);
-              const updatedParticipant: Participant = {
-                ...message.data,
-                lastUpdate: message.data.timestamp
-              };
-
-              if (existingIndex >= 0) {
-                const updated = [...prev];
-                updated[existingIndex] = updatedParticipant;
-                return updated;
-              } else {
-                return [...prev, updatedParticipant];
-              }
-            });
-            break;
-
-          case 'participant_offline':
-            setParticipants(prev => 
-              prev.filter(p => p.userId !== message.data.userId)
-            );
-            if (selectedParticipant?.userId === message.data.userId) {
-              setSelectedParticipant(null);
-            }
-            break;
-
-          case 'emergency_alert':
-            console.warn('[LocationMap] 🚨 Emergency alert received:', message);
-            toast({
-              variant: 'destructive',
-              title: '🚨 Emergency Alert',
-              description: `${message.senderName}: ${message.message}`,
-              duration: 10000,
-            });
-            break;
-
-          case 'error':
-            console.error('[LocationMap] Error:', message.message);
-            toast({
-              variant: 'destructive',
-              title: 'Error',
-              description: message.message
-            });
-            break;
-        }
-      };
-
-      ws.onerror = (error) => {
-        console.error('[LocationMap] WebSocket error:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Connection Error',
-          description: 'Failed to connect to location sharing service'
-        });
-      };
-
-      ws.onclose = () => {
-        console.log('[LocationMap] WebSocket closed');
-        wsRef.current = null;
-        
-        // Only reconnect if component is still mounted
-        if (!isMountedRef.current) {
-          console.log('[LocationMap] Component unmounted, skipping reconnect');
-          return;
-        }
-        
-        console.log('[LocationMap] Attempting reconnect...');
-        // Exponential backoff reconnection
-        const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
-        reconnectAttemptsRef.current += 1;
-        
-        reconnectTimeoutRef.current = setTimeout(() => {
-          if (isMountedRef.current) {
-            console.log(`[LocationMap] Reconnecting (attempt ${reconnectAttemptsRef.current})...`);
-            connectWebSocket();
-          }
-        }, delay);
-      };
-
+      await contextStartSharing(contextType, contextId, parsedTripId, journeyId);
     } catch (error) {
-      console.error('[LocationMap] Failed to connect:', error);
-      console.error('[LocationMap] Error details:', {
-        message: error instanceof Error ? error.message : 'Unknown error',
-        stack: error instanceof Error ? error.stack : undefined,
-        type: typeof error
-      });
-      toast({
-        variant: 'destructive',
-        title: 'Connection Failed',
-        description: error instanceof Error ? error.message : 'Could not establish connection'
-      });
-    }
-  }, [journeyId, toast]);
-
-  // Enable location sharing in database (called when user clicks "Start Sharing")
-  const enableLocationSharing = useCallback(async () => {
-    try {
-      setIsEnabling(true);
-      
-      const user = auth.currentUser;
-      if (!user) {
-        console.error('[LocationMap] No authenticated user');
-        toast({
-          variant: 'destructive',
-          title: 'Authentication Required',
-          description: 'Please log in to share your location'
-        });
-        return false;
-      }
-
-      const token = await user.getIdToken();
-      const endpoint = parsedTripId
-        ? `/api/location/trip/${parsedTripId}/enable`
-        : `/api/location/journey/${journeyId}/enable`;
-
-      console.log(`[LocationMap] Enabling location sharing for ${contextType} ${contextId}`);
-      
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ shareAllTrips: true })
-      });
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ error: 'Unknown error' }));
-        console.error('[LocationMap] Failed to enable location sharing:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Setup Failed',
-          description: error.error || 'Could not enable location sharing. Please try again.'
-        });
-        return false;
-      }
-
-      console.log('[LocationMap] Location sharing enabled successfully');
-      return true;
-    } catch (error) {
-      console.error('[LocationMap] Error enabling location sharing:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Setup Failed',
-        description: error instanceof Error ? error.message : 'Could not enable location sharing'
-      });
-      return false;
+      console.error('[LocationMap] Error starting sharing:', error);
     } finally {
       setIsEnabling(false);
     }
-  }, [parsedTripId, journeyId, contextType, contextId, toast]);
+  }, [contextStartSharing, contextType, contextId, parsedTripId, journeyId]);
 
-  // Disable location sharing in database (called when user clicks "Stop Sharing")
-  const disableLocationSharing = useCallback(async () => {
-    try {
-      const user = auth.currentUser;
-      if (!user) {
-        return;
-      }
-
-      const token = await user.getIdToken();
-      const endpoint = parsedTripId
-        ? `/api/location/trip/${parsedTripId}/disable`
-        : `/api/location/journey/${journeyId}/disable`;
-
-      console.log(`[LocationMap] Disabling location sharing for ${contextType} ${contextId}`);
-      
-      await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      console.log('[LocationMap] Location sharing disabled successfully');
-    } catch (error) {
-      console.error('[LocationMap] Error disabling location sharing:', error);
-    }
-  }, [parsedTripId, journeyId, contextType, contextId]);
-
-  // Start sharing location (async to enable database permissions first)
-  const startSharing = useCallback(async () => {
-    if (!navigator.geolocation) {
-      toast({
-        variant: 'destructive',
-        title: 'Not Supported',
-        description: 'Geolocation is not supported by your browser'
-      });
-      return;
-    }
-
-    try {
-      // Step 1: Enable location sharing in database
-      const enabled = await enableLocationSharing();
-      if (!enabled) {
-        console.error('[LocationMap] Failed to enable location sharing, aborting');
-        return;
-      }
-
-      // Step 2: Connect to WebSocket (now that permission is granted)
-      connectWebSocket();
-
-      // Step 3: Start GPS tracking
-      const options = {
-        enableHighAccuracy: true,
-        timeout: 15000, // Increased from 5000ms to 15000ms for better accuracy
-        maximumAge: 0 // Always get fresh location
-      };
-
-      const watchId = navigator.geolocation.watchPosition(
-        (position) => {
-        // Apply position smoothing to reduce GPS drift with adaptive accuracy
-        const smoothedPosition = smoothPosition(
-          position, 
-          lastPositionRef.current,
-          (threshold, accuracy) => {
-            // Show warning when accuracy threshold is relaxed
-            toast({
-              title: 'Weak GPS Signal',
-              description: `GPS accuracy is ±${Math.round(accuracy)}m. Waiting for better signal...`,
-              variant: 'default',
-            });
-          }
-        );
-        lastPositionRef.current = smoothedPosition;
-        
-        // Capture initial state before updating ref
-        const isInitialLocation = !hasInitialLocationRef.current;
-        
-        // Only set isSharing to true on first successful position
-        if (isInitialLocation) {
-          hasInitialLocationRef.current = true;
-          setIsSharing(true);
-        }
-        
-        // Only update state if NOT manually positioned
-        if (!isManuallyPositionedRef.current) {
-          setCurrentUserLocation(smoothedPosition);
-          // Create or update user location marker
-          if (mapRef.current) {
-            const { latitude, longitude, accuracy } = smoothedPosition.coords;
-            
-            if (!userLocationMarkerRef.current) {
-              // Create new user marker
-              const markerEl = document.createElement('div');
-              markerEl.innerHTML = `
-                <div class="relative" data-testid="marker-current-user">
-                  <div class="w-12 h-12 rounded-full bg-sky-500 border-4 border-white shadow-xl flex items-center justify-center">
-                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/>
-                      <path d="M5 16h14"/>
-                      <path d="M8 22v-4"/>
-                      <path d="M12 22v-4"/>
-                      <path d="M16 22v-4"/>
-                    </svg>
-                  </div>
-                  <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-sky-500 rounded-full animate-pulse"></div>
-                </div>
-              `;
-
-              userLocationMarkerRef.current = new mapboxgl.Marker(markerEl, {
-                draggable: true
-              })
-                .setLngLat([longitude, latitude])
-                .addTo(mapRef.current);
-
-              // Add dragend event listener for manual position adjustment
-              userLocationMarkerRef.current.on('dragend', () => {
-                if (!userLocationMarkerRef.current) return;
-                
-                const lngLat = userLocationMarkerRef.current.getLngLat();
-                
-                // Always set manual override flag and position (regardless of WebSocket status)
-                isManuallyPositionedRef.current = true;
-                setShowResumeButton(true);
-                manualPositionRef.current = { lat: lngLat.lat, lng: lngLat.lng };
-                
-                // Update the current user location state
-                setCurrentUserLocation(prev => prev ? {
-                  ...prev,
-                  coords: {
-                    ...prev.coords,
-                    latitude: lngLat.lat,
-                    longitude: lngLat.lng
-                  }
-                } : prev);
-                
-                // Broadcast the manually adjusted location (only if WebSocket is open)
-                if (wsRef.current?.readyState === WebSocket.OPEN) {
-                  wsRef.current.send(JSON.stringify({
-                    type: 'location_update',
-                    latitude: lngLat.lat,
-                    longitude: lngLat.lng,
-                    accuracy: 0, // Set to 0 to indicate manual positioning
-                  }));
-                }
-              });
-
-              // Add accuracy circle if accuracy > 50m
-              if (accuracy && accuracy > 50) {
-                const accuracyCircle = document.createElement('div');
-                accuracyCircle.style.width = `${accuracy * 2}px`;
-                accuracyCircle.style.height = `${accuracy * 2}px`;
-                accuracyCircle.className = 'absolute rounded-full bg-sky-500/20 border-2 border-sky-500/50';
-                accuracyCircle.style.transform = 'translate(-50%, -50%)';
-                markerEl.prepend(accuracyCircle);
-              }
-            } else {
-              // Update existing marker position ONLY if not manually positioned
-              userLocationMarkerRef.current.setLngLat([longitude, latitude]);
-            }
-          }
-        }
-
-        // Intelligent travel mode detection based on GPS speed (only if not manually overridden)
-        if (!manualModeOverrideRef.current && smoothedPosition.coords.speed !== null && smoothedPosition.coords.speed !== undefined) {
-          const speedMph = smoothedPosition.coords.speed * 2.23694; // Convert m/s to mph
-          
-          // Heuristics: Walking <= 4 mph, Driving > 4 mph
-          const WALKING_THRESHOLD_MPH = 4;
-          
-          if (speedMph <= WALKING_THRESHOLD_MPH) {
-            setDetectedMode('walking');
-            setTravelMode('walking');
-          } else {
-            setDetectedMode('driving');
-            setTravelMode('driving');
-          }
-        }
-        
-        // Only broadcast GPS location if NOT manually positioned
-        if (!isManuallyPositionedRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
-          const batteryData = (navigator as any).getBattery?.();
-          
-          Promise.resolve(batteryData).then((battery: any) => {
-            wsRef.current?.send(JSON.stringify({
-              type: 'location_update',
-              latitude: smoothedPosition.coords.latitude,
-              longitude: smoothedPosition.coords.longitude,
-              accuracy: smoothedPosition.coords.accuracy,
-              batteryLevel: battery ? Math.round(battery.level * 100) : undefined,
-              isCharging: battery?.charging,
-            }));
-          }).catch(() => {
-            wsRef.current?.send(JSON.stringify({
-              type: 'location_update',
-              latitude: smoothedPosition.coords.latitude,
-              longitude: smoothedPosition.coords.longitude,
-              accuracy: smoothedPosition.coords.accuracy,
-            }));
-          });
-        } else if (isManuallyPositionedRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
-          // Re-broadcast the manual position periodically
-          if (manualPositionRef.current) {
-            wsRef.current.send(JSON.stringify({
-              type: 'location_update',
-              latitude: manualPositionRef.current.lat,
-              longitude: manualPositionRef.current.lng,
-              accuracy: 0,
-            }));
-          }
-        }
-
-        // Center map on first location
-        if (isInitialLocation && mapRef.current) {
-          mapRef.current.setCenter([position.coords.longitude, position.coords.latitude]);
-          mapRef.current.setZoom(15);
-        }
-      },
-      async (error) => {
-        console.error('[LocationMap] Geolocation error:', error);
-        setIsSharing(false);
-        
-        // CRITICAL: Disable location sharing in database if GPS fails (privacy protection)
-        await disableLocationSharing();
-        
-        toast({
-          variant: 'destructive',
-          title: 'Location Error',
-          description: 'Failed to get your location. Please check permissions.'
-        });
-      },
-      options
-    );
-
-      locationWatchRef.current = watchId;
-    } catch (error) {
-      // CRITICAL: If anything fails after enabling, roll back database state
-      console.error('[LocationMap] Error in startSharing:', error);
-      setIsSharing(false);
-      await disableLocationSharing();
-      
-      toast({
-        variant: 'destructive',
-        title: 'Sharing Failed',
-        description: error instanceof Error ? error.message : 'Could not start location sharing'
-      });
-    }
-  }, [toast, enableLocationSharing, connectWebSocket, disableLocationSharing]);
-
-  // Stop sharing location
+  // Wrapper to stop sharing - delegates to context and cleans up UI
   const stopSharing = useCallback(async () => {
-    if (locationWatchRef.current !== null) {
-      navigator.geolocation.clearWatch(locationWatchRef.current);
-      locationWatchRef.current = null;
-    }
-
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'stop_sharing' }));
-    }
-
-    // Remove user location marker
+    // Remove user location marker from map
     if (userLocationMarkerRef.current) {
       userLocationMarkerRef.current.remove();
       userLocationMarkerRef.current = null;
     }
 
-    // Reset manual override
+    // Reset manual override UI state
     isManuallyPositionedRef.current = false;
     setShowResumeButton(false);
     manualPositionRef.current = null;
 
-    hasInitialLocationRef.current = false;
-    setIsSharing(false);
-    setCurrentUserLocation(null);
+    // Delegate to context
+    await contextStopSharing();
+  }, [contextStopSharing]);
 
-    // Disable location sharing in database
-    await disableLocationSharing();
-  }, [disableLocationSharing]);
+  // All WebSocket/GPS management now handled by LocationSharingContext
 
-  // Wait for Firebase auth before connecting
-  useEffect(() => {
-    const initAuth = async () => {
-      const auth = (await import('firebase/auth')).getAuth();
-      const unsubscribe = auth.onAuthStateChanged((user) => {
-        if (user) {
-          setIsAuthReady(true);
-        }
-      });
-      return unsubscribe;
-    };
-
-    let unsubscribe: (() => void) | null = null;
-    initAuth().then(unsub => { unsubscribe = unsub; });
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, []);
-
-  // Initialize on mount (but only after auth is ready)
-  // NOTE: We do NOT auto-enable location sharing - user must explicitly click "Start Sharing"
-  useEffect(() => {
-    if (!isAuthReady) return;
-
-    isMountedRef.current = true;
-
-    return () => {
-      // Mark as unmounted to prevent reconnection
-      isMountedRef.current = false;
-      
-      // Clear any pending reconnect timeout
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current);
-        reconnectTimeoutRef.current = null;
-      }
-      
-      // Stop sharing and close WebSocket
-      stopSharing();
-      if (wsRef.current) {
-        wsRef.current.close();
-        wsRef.current = null;
-      }
-      
-      // Clean up markers
-      markersRef.current.forEach(marker => marker.remove());
-      markersRef.current.clear();
-    };
-  }, [isAuthReady, stopSharing]);
 
   // Battery icon component
   const BatteryIcon = ({ level, isCharging }: { level?: number; isCharging?: boolean }) => {
