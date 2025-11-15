@@ -1446,10 +1446,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Legacy anonymous user preferences (keep for backward compatibility)
-  app.get("/api/user/preferences", async (req, res) => {
+  // Get user preferences (supports both authenticated and anonymous users)
+  app.get("/api/user/preferences", optionalFirebaseAuth, async (req, res) => {
     try {
-      const userId = "anonymous";
+      const userId = (req as any).firebaseUser?.uid || "anonymous";
       const preferences = await storage.getUserPreferences(userId);
       res.json(preferences);
     } catch (error) {
@@ -1468,6 +1468,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const preferences = await storage.createOrUpdateUserPreferences(validatedData);
       res.json(preferences);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update user preferences" });
+    }
+  });
+
+  // PATCH endpoint for updating user preferences (voice, timezone, location tracking, etc.)
+  app.patch("/api/user/preferences", verifyFirebaseToken, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      
+      if (!userId) {
+        console.error("❌ [User Preferences PATCH] No user ID found - user not authenticated");
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      console.log(`✅ [User Preferences PATCH] Updating preferences for user ${userId}`);
+      
+      // Get existing preferences first
+      const existing = await storage.getUserPreferences(userId);
+      
+      // Merge with existing data (partial update)
+      const validatedData = insertUserPreferencesSchema.parse({
+        ...existing,
+        ...req.body,
+        userId
+      });
+      
+      const preferences = await storage.createOrUpdateUserPreferences(validatedData);
+      console.log(`✅ [User Preferences PATCH] Preferences updated successfully for user ${userId}`);
+      res.json(preferences);
+    } catch (error) {
+      console.error("❌ [User Preferences PATCH] Error updating preferences:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
