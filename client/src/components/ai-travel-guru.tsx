@@ -2633,11 +2633,44 @@ What can I help you explore today?`,
       <div className="h-full bg-slate-700 flex flex-col overflow-hidden">
         {/* Header with refresh button for embedded mode */}
         <div className="flex items-center justify-between px-4 py-3 bg-slate-600 border-b border-slate-500">
-          <div className="flex items-center space-x-2">
-            <h3 className="text-lg font-bold text-white">🌟 AI Travel Companion</h3>
-            <span className="text-sm text-slate-300">✨</span>
+          <div className="flex flex-col flex-1 min-w-0">
+            <div className="flex items-center space-x-2">
+              <h3 className="text-lg font-bold text-white">🌟 AI Travel Companion</h3>
+              <span className="text-sm text-slate-300">✨</span>
+            </div>
+            {userLocation && (
+              <div className="flex items-center space-x-1 text-xs text-slate-300 mt-0.5">
+                <MapPin className="w-3 h-3 shrink-0" />
+                <span className="truncate">{userLocation.city}</span>
+                {userLocation.accuracy && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Badge
+                          variant="secondary"
+                          className={`${classifyGPSAccuracy(userLocation.accuracy.meters).bgColor} ${classifyGPSAccuracy(userLocation.accuracy.meters).color} border-0 text-[10px] px-1 py-0 h-4 cursor-help ml-1`}
+                          data-testid="badge-rachel-gps-page"
+                        >
+                          <Radio className="w-2.5 h-2.5" />
+                        </Badge>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" className="bg-slate-900 text-white border-slate-700 text-xs">
+                        <div className="space-y-0.5">
+                          <p className="font-semibold">
+                            {classifyGPSAccuracy(userLocation.accuracy.meters).label} ({Math.round(userLocation.accuracy.meters)}m)
+                          </p>
+                          <p className="text-[10px] text-slate-300">
+                            {classifyGPSAccuracy(userLocation.accuracy.meters).description}
+                          </p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Voice Gender Toggle Button */}
             <TooltipProvider>
               <Tooltip>
