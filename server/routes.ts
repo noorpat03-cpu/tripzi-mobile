@@ -9519,6 +9519,30 @@ The Tripzi Team
     }
   });
 
+  // Delete location session
+  app.delete('/api/location/sessions/:id', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      // Only the owner can delete a session
+      if (session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'Only the owner can delete this session' });
+      }
+
+      await storage.deleteLocationSession(sessionId);
+      res.json({ success: true, message: 'Session deleted successfully' });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error deleting session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Start sharing in a session (update status to active)
   app.post('/api/location/sessions/:id/start', requireFirebaseAuth, async (req: any, res) => {
     try {

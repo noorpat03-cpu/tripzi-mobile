@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -37,7 +38,8 @@ import {
   XCircle,
   Globe,
   Lock,
-  Send
+  Send,
+  Trash2
 } from 'lucide-react';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
@@ -109,6 +111,7 @@ function SessionSelector({
   onSessionChange: (sessionId: number | null) => void;
 }) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<LocationSession | null>(null);
   const { toast } = useToast();
 
   const { data: sessions, isLoading } = useQuery<LocationSession[]>({
@@ -159,6 +162,48 @@ function SessionSelector({
   const onSubmitCreateSession = (data: CreateSessionFormData) => {
     console.log('[SessionCreation] Attempting to create session:', data);
     createSessionMutation.mutate(data);
+  };
+
+  const deleteSessionMutation = useMutation({
+    mutationFn: async (data: { id: number; label: string }) => {
+      return await apiRequest('DELETE', `/api/location/sessions/${data.id}`);
+    },
+    onSuccess: (_result, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/location/sessions'] });
+      // If the deleted session was selected, clear the selection
+      if (selectedSessionId === variables.id) {
+        onSessionChange(null);
+      }
+      setSessionToDelete(null);
+      toast({
+        title: '🗑️ Session Deleted',
+        description: `"${variables.label}" has been permanently deleted`,
+        duration: 4000
+      });
+    },
+    onError: (error: Error, variables) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Delete Session',
+        description: error.message,
+        duration: 5000
+      });
+      setSessionToDelete(null);
+    }
+  });
+
+  const handleDeleteSession = (session: LocationSession, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent session selection when clicking delete
+    setSessionToDelete(session);
+  };
+
+  const confirmDelete = () => {
+    if (sessionToDelete) {
+      deleteSessionMutation.mutate({ 
+        id: sessionToDelete.id, 
+        label: sessionToDelete.label 
+      });
+    }
   };
 
   return (
@@ -240,39 +285,111 @@ function SessionSelector({
           </Dialog>
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         {isLoading ? (
           <Skeleton className="h-10 w-full" />
         ) : (
-          <Select
-            value={selectedSessionId?.toString() || ''}
-            onValueChange={(value) => onSessionChange(value ? parseInt(value) : null)}
-            data-testid="select-session"
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select a session..." />
-            </SelectTrigger>
-            <SelectContent>
-              {sessions && sessions.length > 0 ? (
-                sessions.map((session) => (
-                  <SelectItem key={session.id} value={session.id.toString()}>
-                    <div className="flex items-center gap-2">
-                      <Lock className="h-4 w-4" />
-                      <span>{session.label}</span>
-                      {session.status === 'active' && (
-                        <Badge variant="default" className="ml-2">Active</Badge>
-                      )}
-                    </div>
+          <div className="flex gap-2">
+            <Select
+              value={selectedSessionId?.toString() || ''}
+              onValueChange={(value) => onSessionChange(value ? parseInt(value) : null)}
+              data-testid="select-session"
+            >
+              <SelectTrigger className="flex-1">
+                <SelectValue placeholder="Select a session..." />
+              </SelectTrigger>
+              <SelectContent>
+                {sessions && sessions.length > 0 ? (
+                  sessions.map((session) => (
+                    <SelectItem key={session.id} value={session.id.toString()}>
+                      <div className="flex items-center gap-2">
+                        <Lock className="h-4 w-4" />
+                        <span>{session.label}</span>
+                        {session.status === 'active' && (
+                          <Badge variant="default" className="ml-2">Active</Badge>
+                        )}
+                      </div>
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="none" disabled>
+                    No sessions yet - create one above
                   </SelectItem>
-                ))
-              ) : (
-                <SelectItem value="none" disabled>
-                  No sessions yet - create one above
-                </SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+                )}
+              </SelectContent>
+            </Select>
+            {selectedSessionId && sessions && (
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => {
+                  const session = sessions.find(s => s.id === selectedSessionId);
+                  if (session) {
+                    setSessionToDelete(session);
+                  }
+                }}
+                className="shrink-0"
+                data-testid="button-delete-session"
+              >
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            )}
+          </div>
         )}
+
+        {/* Session List with Delete Options */}
+        {!isLoading && sessions && sessions.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">All Sessions:</p>
+            <div className="space-y-1">
+              {sessions.map((session) => (
+                <div 
+                  key={session.id}
+                  className="flex items-center justify-between p-2 rounded-md hover:bg-accent/50 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="text-sm">{session.label}</span>
+                    {session.status === 'active' && (
+                      <Badge variant="default" className="text-xs">Active</Badge>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => handleDeleteSession(session, e)}
+                    className="h-7 px-2 hover:bg-destructive/10"
+                    data-testid={`button-delete-${session.id}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={!!sessionToDelete} onOpenChange={(open) => !open && setSessionToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Session?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete <strong>"{sessionToDelete?.label}"</strong>? This action cannot be undone and will remove all associated data including location history and invitations.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmDelete}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                disabled={deleteSessionMutation.isPending}
+              >
+                {deleteSessionMutation.isPending ? 'Deleting...' : 'Delete Session'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );
