@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
+import { TripziHeader } from '@/components/tripzi-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -23,7 +24,6 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
-  ArrowLeft, 
   MapPin, 
   Plus, 
   Mail, 
@@ -272,7 +272,8 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
-  const { currentUserLocation, participants } = useLocationSharing();
+  const { currentUserLocation, participants, startSharing, isSharing } = useLocationSharing();
+  const { toast } = useToast();
 
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
@@ -285,6 +286,21 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     enabled: !!sessionId,
     refetchInterval: 60000 // Refresh every 60 seconds
   });
+
+  // Auto-start sharing when session is selected
+  useEffect(() => {
+    if (sessionId && !isSharing) {
+      console.log('[MapPanel] Auto-starting location sharing for session:', sessionId);
+      startSharing('session', sessionId, sessionId).catch(error => {
+        console.error('[MapPanel] Failed to auto-start sharing:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to Start Sharing',
+          description: error instanceof Error ? error.message : 'Could not start location sharing'
+        });
+      });
+    }
+  }, [sessionId, isSharing, startSharing, toast]);
 
   // Initialize map
   useEffect(() => {
@@ -729,8 +745,9 @@ export default function LocationSharingPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 p-4">
-        <div className="max-w-7xl mx-auto space-y-4">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+        <TripziHeader />
+        <div className="max-w-7xl mx-auto p-4 space-y-4">
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
@@ -739,18 +756,14 @@ export default function LocationSharingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+      <TripziHeader />
+      
       <div className="max-w-7xl mx-auto p-4 space-y-4">
-        {/* Header */}
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">Location Sharing</h1>
-            <p className="text-sm text-muted-foreground">Share your live location with friends and family</p>
-          </div>
+        {/* Page Header */}
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-gray-900">Location Sharing</h1>
+          <p className="text-gray-600 mt-2">Share your live location with friends and family</p>
         </div>
 
         {/* Session Selector */}
