@@ -9640,6 +9640,75 @@ The Tripzi Team
         return res.status(403).json({ success: false, error: 'Only the owner can invite members' });
       }
 
+      // Check if this email is already invited to this session
+      const existingMembers = await storage.getLocationSessionMembers(sessionId);
+      const existingMember = existingMembers.find(m => 
+        m.inviteEmail.toLowerCase() === email.toLowerCase()
+      );
+
+      if (existingMember) {
+        // Check if already accepted
+        if (existingMember.inviteStatus.toLowerCase() === 'accepted') {
+          return res.status(400).json({ 
+            success: false, 
+            error: 'This person is already a member of this session' 
+          });
+        }
+        
+        // For pending or declined invites, resend invitation with new token
+        const inviteToken = `${Date.now()}-${Math.random().toString(36).substring(2)}-${sessionId}`;
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+        // Update existing invitation with new token and reset to pending
+        const [updatedMember] = await db.update(locationSessionMembers)
+          .set({ 
+            inviteToken, 
+            expiresAt,
+            inviteStatus: 'pending'
+          })
+          .where(eq(locationSessionMembers.id, existingMember.id))
+          .returning();
+
+        const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
+        
+        // Send new invitation email
+        const owner = await storage.getUser(userId);
+        const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
+        
+        try {
+          const { Resend } = await import('resend');
+          const resend = new Resend(process.env.RESEND_API_KEY);
+          
+          await resend.emails.send({
+            from: 'Tripzi <notifications@tripzi.app>',
+            to: email,
+            subject: `Reminder: ${ownerName} invited you to "${session.label}" on Tripzi`,
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2>Reminder: You've been invited to share locations!</h2>
+                <p>${ownerName} sent you another invitation to join their location sharing session:</p>
+                <h3 style="color: #0ea5e9;">${session.label}</h3>
+                <p>Click the button below to accept the invitation:</p>
+                <a href="${inviteUrl}" style="display: inline-block; background: #0ea5e9; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+                  Accept Invitation
+                </a>
+                <p style="color: #666; font-size: 14px;">This invitation expires in 7 days.</p>
+                <p style="color: #666; font-size: 14px;">Or copy this link: <br>${inviteUrl}</p>
+              </div>
+            `,
+          });
+        } catch (emailError) {
+          console.error('[Location Sessions] Error sending invitation email:', emailError);
+        }
+
+        return res.json({ 
+          success: true, 
+          message: 'Invitation resent',
+          inviteUrl,
+          member: updatedMember || existingMember
+        });
+      }
+
       // Generate unique invite token
       const inviteToken = `${Date.now()}-${Math.random().toString(36).substring(2)}-${sessionId}`;
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
