@@ -34,6 +34,7 @@ import {
   BatteryCharging,
   Clock,
   Activity,
+  Check,
   CheckCircle,
   XCircle,
   Globe,
@@ -1443,6 +1444,12 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
     select: (data: any) => data.members || []
   });
 
+  const { data: invitations } = useQuery<SessionInvitation[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'invitations'],
+    enabled: !!sessionId,
+    refetchInterval: 30000
+  });
+
   const addContactForm = useForm({
     defaultValues: {
       contactEmail: '',
@@ -1521,6 +1528,12 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
 
   const isContactInSession = (email: string) => {
     return members?.some(m => m.email?.toLowerCase() === email.toLowerCase());
+  };
+
+  const getContactInvitationStatus = (email: string): 'accepted' | 'pending' | null => {
+    if (!invitations) return null;
+    const invitation = invitations.find(inv => inv.email?.toLowerCase() === email.toLowerCase());
+    return invitation ? invitation.status : null;
   };
 
   return (
@@ -1634,7 +1647,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
         ) : contacts && contacts.length > 0 ? (
           <div className="space-y-2">
             {contacts.map((contact: any) => {
-              const inCurrentSession = sessionId ? isContactInSession(contact.contactEmail) : false;
+              const invitationStatus = sessionId ? getContactInvitationStatus(contact.contactEmail) : null;
               return (
                 <div 
                   key={contact.id} 
@@ -1646,9 +1659,16 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                       <div className="font-medium">
                         {contact.nickname || contact.contactEmail}
                       </div>
-                      {inCurrentSession && (
-                        <Badge variant="default" className="text-xs">
-                          In Session
+                      {invitationStatus === 'accepted' && (
+                        <Badge variant="default" className="text-xs bg-green-600 hover:bg-green-700">
+                          <Check className="h-3 w-3 mr-1" />
+                          Active
+                        </Badge>
+                      )}
+                      {invitationStatus === 'pending' && (
+                        <Badge variant="secondary" className="text-xs bg-yellow-100 text-yellow-800 border-yellow-300">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Pending
                         </Badge>
                       )}
                     </div>
@@ -1660,7 +1680,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    {sessionId && !inCurrentSession && (
+                    {sessionId && !invitationStatus && (
                       <Button
                         size="sm"
                         variant="outline"
