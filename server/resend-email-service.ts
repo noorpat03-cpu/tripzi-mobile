@@ -620,3 +620,110 @@ export async function sendRachelNotificationEmail(
     throw error;
   }
 }
+
+/**
+ * Send location sharing invitation email
+ */
+export async function sendLocationSharingInvitation(
+  recipientEmail: string,
+  sessionLabel: string,
+  ownerName: string,
+  inviteToken: string,
+  isReminder: boolean = false
+): Promise<boolean> {
+  const { client, fromEmail } = await getUncachableResendClient();
+  
+  const inviteUrl = `${getBaseAppUrl()}/location-sharing/join?token=${inviteToken}`;
+  
+  const subject = isReminder 
+    ? `Reminder: ${ownerName} invited you to "${sessionLabel}" on Tripzi`
+    : `${ownerName} invited you to join "${sessionLabel}" on Tripzi`;
+
+  const headerText = isReminder
+    ? "Reminder: You've been invited to share locations!"
+    : "You've been invited to share locations!";
+
+  const introText = isReminder
+    ? `${ownerName} sent you another invitation to join their location sharing session:`
+    : `${ownerName} invited you to join their location sharing session:`;
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .header { background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: white; padding: 40px 20px; text-align: center; }
+        .content { padding: 30px 20px; max-width: 600px; margin: 0 auto; }
+        .session-info { background: #F0F9FF; border-left: 4px solid #0EA5E9; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .features { background: #F8FAFC; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .feature-item { margin: 10px 0; padding-left: 25px; position: relative; }
+        .feature-item::before { content: '📍'; position: absolute; left: 0; top: 0; }
+        .cta-button { display: inline-block; background: #0EA5E9; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
+        .footer { background-color: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div style="font-size: 48px; margin-bottom: 10px;">📍</div>
+        <h1>${headerText}</h1>
+        <p>Real-time location sharing on Tripzi</p>
+      </div>
+      <div class="content">
+        <p>${introText}</p>
+        
+        <div class="session-info">
+          <h2 style="margin-top: 0; color: #0EA5E9;">${sessionLabel}</h2>
+          <p style="margin: 0;">Share your location in real-time and stay connected with your travel companions.</p>
+        </div>
+
+        <div class="features">
+          <h3 style="margin-top: 0;">What you can do:</h3>
+          <div class="feature-item">See everyone's location on a live map</div>
+          <div class="feature-item">Get real-time distance and route calculations</div>
+          <div class="feature-item">View timezone and travel mode information</div>
+          <div class="feature-item">Privacy-first with granular permissions</div>
+        </div>
+
+        <p style="text-align: center;">
+          <a href="${inviteUrl}" class="cta-button">Accept Invitation →</a>
+        </p>
+
+        <p style="color: #666; font-size: 14px; text-align: center;">This invitation expires in 7 days.</p>
+        <p style="color: #666; font-size: 14px; text-align: center;">Or copy this link: <br><a href="${inviteUrl}" style="color: #0EA5E9; word-break: break-all;">${inviteUrl}</a></p>
+      </div>
+      <div class="footer">
+        <p><strong>Tripzi</strong> - Your AI-Powered Travel Platform</p>
+        <p>Location sharing is completely private and requires your explicit consent</p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  try {
+    const { data, error } = await client.emails.send({
+      from: `Tripzi <${fromEmail}>`, // Uses connector-provided authorized sender
+      to: recipientEmail,
+      subject,
+      html,
+      replyTo: fromEmail
+    });
+
+    if (error) {
+      console.error('❌ Location sharing invitation email error:', {
+        errorMessage: error.message,
+        errorCode: error.code
+      });
+      return false;
+    }
+
+    console.log(`✅ Location sharing invitation sent to ${recipientEmail}:`, data?.id);
+    return true;
+  } catch (error: any) {
+    console.error('❌ Failed to send location sharing invitation:', {
+      errorMessage: error.message,
+      errorCode: error.code
+    });
+    return false;
+  }
+}

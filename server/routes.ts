@@ -9685,36 +9685,22 @@ The Tripzi Team
           .where(eq(locationSessionMembers.id, existingMember.id))
           .returning();
 
-        const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
-        
-        // Send new invitation email
+        // Send invitation email
         const owner = await storage.getUser(userId);
         const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
         
         try {
-          const { Resend } = await import('resend');
-          const resend = new Resend(process.env.RESEND_API_KEY);
-          
-          await resend.emails.send({
-            from: 'Tripzi <notifications@tripzi.app>',
-            to: email,
-            subject: `Reminder: ${ownerName} invited you to "${session.label}" on Tripzi`,
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h2>Reminder: You've been invited to share locations!</h2>
-                <p>${ownerName} sent you another invitation to join their location sharing session:</p>
-                <h3 style="color: #0ea5e9;">${session.label}</h3>
-                <p>Click the button below to accept the invitation:</p>
-                <a href="${inviteUrl}" style="display: inline-block; background: #0ea5e9; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 16px 0;">
-                  Accept Invitation
-                </a>
-                <p style="color: #666; font-size: 14px;">This invitation expires in 7 days.</p>
-                <p style="color: #666; font-size: 14px;">Or copy this link: <br>${inviteUrl}</p>
-              </div>
-            `,
-          });
+          const { sendLocationSharingInvitation } = await import('./resend-email-service');
+          await sendLocationSharingInvitation(
+            email, 
+            session.label, 
+            ownerName, 
+            inviteToken,
+            true // isReminder = true for resending
+          );
         } catch (emailError) {
           console.error('[Location Sessions] Error sending invitation email:', emailError);
+          // Continue even if email fails - user can still use invite link
         }
 
         return res.json({ 
@@ -9745,35 +9731,22 @@ The Tripzi Team
       const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
 
       // Send invitation email via Resend
-      const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
-      
       try {
-        const { Resend } = await import('resend');
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        
-        await resend.emails.send({
-          from: 'Tripzi <notifications@tripzi.app>',
-          to: email,
-          subject: `${ownerName} invited you to join "${session.label}" on Tripzi`,
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2>You've been invited to share locations!</h2>
-              <p>${ownerName} invited you to join their location sharing session:</p>
-              <h3 style="color: #0ea5e9;">${session.label}</h3>
-              <p>Click the button below to accept the invitation:</p>
-              <a href="${inviteUrl}" style="display: inline-block; background: #0ea5e9; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 16px 0;">
-                Accept Invitation
-              </a>
-              <p style="color: #666; font-size: 14px;">This invitation expires in 7 days.</p>
-              <p style="color: #666; font-size: 14px;">Or copy this link: <br>${inviteUrl}</p>
-            </div>
-          `,
-        });
+        const { sendLocationSharingInvitation } = await import('./resend-email-service');
+        await sendLocationSharingInvitation(
+          email, 
+          session.label, 
+          ownerName, 
+          inviteToken,
+          false // isReminder = false for new invitation
+        );
       } catch (emailError) {
         console.error('[Location Sessions] Error sending invitation email:', emailError);
         // Continue even if email fails - user can still use invite link
       }
 
+      const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
+      
       res.json({ 
         success: true, 
         message: 'Invitation sent',
