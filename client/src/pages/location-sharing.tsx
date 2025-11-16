@@ -1734,7 +1734,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
 export default function LocationSharingPage() {
   const [, navigate] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { isSharing } = useLocationSharing();
+  const { isSharing, sharingContext } = useLocationSharing();
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
 
   // Redirect to auth if not authenticated
@@ -1743,6 +1743,17 @@ export default function LocationSharingPage() {
       navigate('/auth');
     }
   }, [isAuthenticated, authLoading, navigate]);
+
+  // Sync selectedSessionId with active sharing context (only when no manual selection)
+  useEffect(() => {
+    if (isSharing && 
+        sharingContext.contextType === 'session' && 
+        sharingContext.sessionId &&
+        selectedSessionId === null) {
+      // Auto-select the session when sharing is active and no manual selection exists
+      setSelectedSessionId(sharingContext.sessionId);
+    }
+  }, [isSharing, sharingContext.contextType, sharingContext.sessionId, selectedSessionId]);
 
   if (authLoading) {
     return (
