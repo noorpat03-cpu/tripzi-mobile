@@ -273,7 +273,9 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const { currentUserLocation, participants, startSharing, isSharing } = useLocationSharing();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const startAttemptedRef = useRef(false);
 
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
@@ -287,20 +289,42 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     refetchInterval: 60000 // Refresh every 60 seconds
   });
 
-  // Auto-start sharing when session is selected
+  // Auto-start sharing when session is selected (only after auth is ready)
   useEffect(() => {
-    if (sessionId && !isSharing) {
+    // Reset attempt flag when session changes
+    if (sessionId) {
+      startAttemptedRef.current = false;
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    const shouldAutoStart = 
+      sessionId && 
+      !isSharing && 
+      isAuthenticated && 
+      !authLoading && 
+      !startAttemptedRef.current &&
+      navigator.geolocation;
+
+    if (shouldAutoStart) {
+      startAttemptedRef.current = true;
       console.log('[MapPanel] Auto-starting location sharing for session:', sessionId);
+      
       startSharing('session', sessionId, sessionId).catch(error => {
         console.error('[MapPanel] Failed to auto-start sharing:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Failed to Start Sharing',
-          description: error instanceof Error ? error.message : 'Could not start location sharing'
-        });
+        startAttemptedRef.current = false; // Allow retry on next mount
+        
+        // Only show toast if it's not a geolocation permission error
+        if (!error.message?.includes('denied') && !error.message?.includes('permission')) {
+          toast({
+            variant: 'destructive',
+            title: 'Failed to Start Sharing',
+            description: error instanceof Error ? error.message : 'Could not start location sharing'
+          });
+        }
       });
     }
-  }, [sessionId, isSharing, startSharing, toast]);
+  }, [sessionId, isSharing, isAuthenticated, authLoading, startSharing, toast]);
 
   // Initialize map
   useEffect(() => {
