@@ -10392,6 +10392,30 @@ The Tripzi Team
     }
   });
 
+  // TEST ENDPOINT: Verify Resend email sending works
+  app.post('/api/test-resend', async (req, res) => {
+    try {
+      console.log('🧪 [TEST] Resend test endpoint called');
+      const { sendLocationSharingInvitation } = await import('./resend-email-service');
+      console.log('🧪 [TEST] sendLocationSharingInvitation imported successfully');
+      
+      await sendLocationSharingInvitation(
+        'noorpat01@gmail.com',
+        'Test Session',
+        'Test Owner',
+        'test-token-123',
+        'registered',
+        false
+      );
+      
+      console.log('🧪 [TEST] Email sent successfully!');
+      res.json({ success: true, message: 'Test email sent!' });
+    } catch (error: any) {
+      console.error('🧪 [TEST] Error:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
