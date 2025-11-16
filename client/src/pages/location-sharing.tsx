@@ -147,6 +147,7 @@ function SessionSelector({
   });
 
   const onSubmitCreateSession = (data: CreateSessionFormData) => {
+    console.log('[SessionCreation] Attempting to create session:', data);
     createSessionMutation.mutate(data);
   };
 
@@ -811,11 +812,13 @@ function CurrentLocationMap() {
   const markerRef = useRef<mapboxgl.Marker | null>(null);
   const [userPosition, setUserPosition] = useState<GeolocationPosition | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(true);
 
   // Get user's current location using browser geolocation
   useEffect(() => {
     if (!navigator.geolocation) {
       setGeoError('Geolocation not supported');
+      setIsLoadingLocation(false);
       return;
     }
 
@@ -823,9 +826,11 @@ function CurrentLocationMap() {
       (position) => {
         setUserPosition(position);
         setGeoError(null);
+        setIsLoadingLocation(false);
       },
       (error) => {
         setGeoError(error.message);
+        setIsLoadingLocation(false);
       },
       {
         enableHighAccuracy: true,
@@ -890,6 +895,41 @@ function CurrentLocationMap() {
     });
   }, [userPosition]);
 
+  // GPS quality indicator
+  const getGPSQuality = (accuracy: number) => {
+    if (accuracy <= 20) {
+      return {
+        label: 'Excellent',
+        color: 'text-green-700',
+        bgColor: 'bg-green-100',
+        description: 'GPS signal is very strong'
+      };
+    } else if (accuracy <= 50) {
+      return {
+        label: 'Good',
+        color: 'text-blue-700',
+        bgColor: 'bg-blue-100',
+        description: 'GPS signal is good'
+      };
+    } else if (accuracy <= 100) {
+      return {
+        label: 'Fair',
+        color: 'text-yellow-700',
+        bgColor: 'bg-yellow-100',
+        description: 'GPS signal is acceptable'
+      };
+    } else {
+      return {
+        label: 'Poor',
+        color: 'text-red-700',
+        bgColor: 'bg-red-100',
+        description: 'GPS signal is weak'
+      };
+    }
+  };
+
+  const gpsQuality = userPosition ? getGPSQuality(userPosition.coords.accuracy) : null;
+
   return (
     <Card>
       <CardHeader>
@@ -898,10 +938,48 @@ function CurrentLocationMap() {
           Your Current Location
         </CardTitle>
         <CardDescription>
-          {geoError ? `Error: ${geoError}` : userPosition ? 'Live location from browser' : 'Getting your location...'}
+          {geoError 
+            ? `Error: ${geoError}` 
+            : isLoadingLocation 
+            ? 'Getting your location...' 
+            : 'Live location from browser'
+          }
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="p-0 relative">
+        {/* Loading overlay */}
+        {isLoadingLocation && !userPosition && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/95 backdrop-blur-sm">
+            <div className="flex flex-col items-center gap-4">
+              <div className="relative">
+                <MapPin className="h-12 w-12 text-blue-500 animate-pulse" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin"></div>
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="font-medium text-gray-900">Getting your location...</p>
+                <p className="text-sm text-gray-600 mt-1">This may take a few seconds</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* GPS Quality Indicator */}
+        {userPosition && gpsQuality && (
+          <div className="absolute top-4 left-4 z-10 bg-white rounded-lg shadow-lg p-3 border">
+            <div className="flex items-center gap-2">
+              <Badge className={`${gpsQuality.bgColor} ${gpsQuality.color}`}>
+                {gpsQuality.label}
+              </Badge>
+              <span className="text-sm font-medium">
+                ±{Math.round(userPosition.coords.accuracy)}m
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">{gpsQuality.description}</p>
+          </div>
+        )}
+
         <div 
           ref={mapContainerRef} 
           className="w-full h-[400px] md:h-[600px]" 
