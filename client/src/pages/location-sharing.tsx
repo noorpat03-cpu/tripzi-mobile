@@ -834,7 +834,7 @@ function ActiveSharingMap() {
 
     // Add markers for all participants
     participants.forEach((participant) => {
-      if (!participant.latitude || !participant.longitude) return;
+      if (participant.latitude == null || participant.longitude == null) return;
 
       const el = document.createElement('div');
       el.className = 'w-8 h-8 rounded-full bg-green-500 border-2 border-white shadow-md';
