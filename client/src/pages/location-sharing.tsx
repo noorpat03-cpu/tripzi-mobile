@@ -113,6 +113,7 @@ function SessionSelector({
 
   const { data: sessions, isLoading } = useQuery<LocationSession[]>({
     queryKey: ['/api/location/sessions'],
+    select: (data: any) => data.sessions || []
   });
 
   const createSessionForm = useForm<CreateSessionFormData>({
@@ -290,7 +291,8 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
     enabled: !!sessionId,
-    refetchInterval: 30000 // Refresh every 30 seconds
+    refetchInterval: 30000, // Refresh every 30 seconds
+    select: (data: any) => data.members || []
   });
 
   const { data: locationHistory } = useQuery<LocationFix[]>({
