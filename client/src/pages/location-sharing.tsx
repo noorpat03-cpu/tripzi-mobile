@@ -1,0 +1,793 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useLocationSharing, classifyGPSAccuracy } from '@/contexts/LocationSharingContext';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { 
+  ArrowLeft, 
+  MapPin, 
+  Plus, 
+  Mail, 
+  Users, 
+  Radio,
+  Battery,
+  BatteryCharging,
+  Clock,
+  Activity,
+  CheckCircle,
+  XCircle,
+  Globe,
+  Lock,
+  Send
+} from 'lucide-react';
+
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
+mapboxgl.accessToken = MAPBOX_TOKEN;
+
+interface LocationSession {
+  id: number;
+  userId: string;
+  sessionName: string;
+  isPublic: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface SessionMember {
+  id: number;
+  sessionId: number;
+  userId: string;
+  status: 'active' | 'invited' | 'left';
+  firstName: string;
+  lastName: string;
+  profileImageUrl: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  accuracy: number | null;
+  batteryLevel: number | null;
+  isCharging: boolean | null;
+  lastUpdate: string | null;
+}
+
+interface SessionInvitation {
+  id: number;
+  sessionId: number;
+  email: string;
+  status: 'pending' | 'accepted';
+  createdAt: string;
+}
+
+interface LocationFix {
+  id: number;
+  sessionId: number;
+  userId: string;
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  timestamp: string;
+}
+
+// Zod schemas
+const createSessionSchema = z.object({
+  sessionName: z.string().min(1, 'Session name is required').max(100),
+  isPublic: z.boolean().default(false)
+});
+
+const inviteEmailSchema = z.object({
+  email: z.string().email('Invalid email address')
+});
+
+type CreateSessionFormData = z.infer<typeof createSessionSchema>;
+type InviteEmailFormData = z.infer<typeof inviteEmailSchema>;
+
+// SessionSelector Component
+function SessionSelector({ 
+  selectedSessionId, 
+  onSessionChange 
+}: { 
+  selectedSessionId: number | null; 
+  onSessionChange: (sessionId: number | null) => void;
+}) {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const { toast } = useToast();
+
+  const { data: sessions, isLoading } = useQuery<LocationSession[]>({
+    queryKey: ['/api/location/sessions'],
+  });
+
+  const createSessionForm = useForm<CreateSessionFormData>({
+    resolver: zodResolver(createSessionSchema),
+    defaultValues: {
+      sessionName: '',
+      isPublic: false
+    }
+  });
+
+  const createSessionMutation = useMutation({
+    mutationFn: async (data: CreateSessionFormData) => {
+      return await apiRequest('POST', '/api/location/sessions', data);
+    },
+    onSuccess: (newSession: LocationSession) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/location/sessions'] });
+      setIsCreateModalOpen(false);
+      createSessionForm.reset();
+      onSessionChange(newSession.id);
+      toast({
+        title: 'Session Created',
+        description: `"${newSession.sessionName}" is ready to use`
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Create Session',
+        description: error.message
+      });
+    }
+  });
+
+  const onSubmitCreateSession = (data: CreateSessionFormData) => {
+    createSessionMutation.mutate(data);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <MapPin className="h-5 w-5" />
+            Location Session
+          </span>
+          <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" data-testid="button-create-session">
+                <Plus className="h-4 w-4 mr-1" />
+                New Session
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create Location Session</DialogTitle>
+                <DialogDescription>
+                  Share your live location with friends or family
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...createSessionForm}>
+                <form onSubmit={createSessionForm.handleSubmit(onSubmitCreateSession)} className="space-y-4">
+                  <FormField
+                    control={createSessionForm.control}
+                    name="sessionName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Session Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Family Trip 2025" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createSessionForm.control}
+                    name="isPublic"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Visibility</FormLabel>
+                        <Select
+                          value={field.value ? 'public' : 'private'}
+                          onValueChange={(value) => field.onChange(value === 'public')}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="private">
+                              <div className="flex items-center gap-2">
+                                <Lock className="h-4 w-4" />
+                                <span>Private (Invite Only)</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="public">
+                              <div className="flex items-center gap-2">
+                                <Globe className="h-4 w-4" />
+                                <span>Public (Anyone can join)</span>
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                    <Button type="button" variant="outline" onClick={() => setIsCreateModalOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={createSessionMutation.isPending}>
+                      {createSessionMutation.isPending ? 'Creating...' : 'Create Session'}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <Skeleton className="h-10 w-full" />
+        ) : (
+          <Select
+            value={selectedSessionId?.toString() || ''}
+            onValueChange={(value) => onSessionChange(value ? parseInt(value) : null)}
+            data-testid="select-session"
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select a session..." />
+            </SelectTrigger>
+            <SelectContent>
+              {sessions && sessions.length > 0 ? (
+                sessions.map((session) => (
+                  <SelectItem key={session.id} value={session.id.toString()}>
+                    <div className="flex items-center gap-2">
+                      {session.isPublic ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                      <span>{session.sessionName}</span>
+                      {session.isActive && (
+                        <Badge variant="default" className="ml-2">Active</Badge>
+                      )}
+                    </div>
+                  </SelectItem>
+                ))
+              ) : (
+                <SelectItem value="none" disabled>
+                  No sessions yet - create one above
+                </SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// MapPanel Component
+function MapPanel({ sessionId }: { sessionId: number }) {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
+  const { currentUserLocation, participants } = useLocationSharing();
+
+  const { data: members } = useQuery<SessionMember[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'members'],
+    enabled: !!sessionId,
+    refetchInterval: 30000 // Refresh every 30 seconds
+  });
+
+  const { data: locationHistory } = useQuery<LocationFix[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'fixes'],
+    enabled: !!sessionId,
+    refetchInterval: 60000 // Refresh every 60 seconds
+  });
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return;
+
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [-122.4194, 37.7749], // Default to San Francisco
+      zoom: 12
+    });
+
+    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update markers when participants or members change
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+    const allParticipants = [...(members || []), ...participants];
+
+    // Clear old markers
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current.clear();
+
+    // Add current user marker if available
+    if (currentUserLocation) {
+      const el = document.createElement('div');
+      el.className = 'w-10 h-10 rounded-full bg-blue-500 border-4 border-white shadow-lg flex items-center justify-center';
+      el.innerHTML = '<div class="w-3 h-3 rounded-full bg-white pulse"></div>';
+
+      const marker = new mapboxgl.Marker({ element: el })
+        .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
+        .setPopup(
+          new mapboxgl.Popup({ offset: 25 })
+            .setHTML(`<div class="font-semibold">You</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
+        )
+        .addTo(map);
+
+      markersRef.current.set('current-user', marker);
+
+      // Center map on current user
+      map.flyTo({
+        center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
+        zoom: 14
+      });
+    }
+
+    // Add markers for all participants
+    allParticipants.forEach((participant) => {
+      if (participant.latitude && participant.longitude) {
+        const el = document.createElement('div');
+        el.className = 'flex flex-col items-center';
+        
+        // Create avatar marker
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'w-10 h-10 rounded-full border-3 border-white shadow-lg overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500';
+        
+        if (participant.profileImageUrl) {
+          const img = document.createElement('img');
+          img.src = participant.profileImageUrl;
+          img.className = 'w-full h-full object-cover';
+          avatarDiv.appendChild(img);
+        } else {
+          const initials = document.createElement('div');
+          initials.className = 'w-full h-full flex items-center justify-center text-white font-bold text-xs';
+          initials.textContent = `${participant.firstName[0]}${participant.lastName[0]}`;
+          avatarDiv.appendChild(initials);
+        }
+        
+        el.appendChild(avatarDiv);
+
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([participant.longitude, participant.latitude])
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 })
+              .setHTML(`
+                <div class="font-semibold">${participant.firstName} ${participant.lastName}</div>
+                ${participant.accuracy ? `<div class="text-sm">±${Math.round(participant.accuracy)}m</div>` : ''}
+                ${participant.batteryLevel ? `<div class="text-sm">🔋 ${participant.batteryLevel}%</div>` : ''}
+                ${participant.lastUpdate ? `<div class="text-xs text-gray-500">${new Date(participant.lastUpdate).toLocaleTimeString()}</div>` : ''}
+              `)
+          )
+          .addTo(map);
+
+        markersRef.current.set(participant.userId, marker);
+      }
+    });
+
+    // Fit bounds to show all markers
+    if (markersRef.current.size > 0) {
+      const bounds = new mapboxgl.LngLatBounds();
+      markersRef.current.forEach(marker => {
+        bounds.extend(marker.getLngLat());
+      });
+      map.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+    }
+  }, [currentUserLocation, participants, members]);
+
+  return (
+    <Card className="h-full">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <MapPin className="h-5 w-5" />
+          Live Map
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div 
+          ref={mapContainerRef} 
+          className="w-full h-[400px] md:h-[600px]" 
+          data-testid="map-panel"
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+// StatusPanel Component
+function StatusPanel({ sessionId }: { sessionId: number | null }) {
+  const { isSharing, currentUserLocation, startSharing, stopSharing } = useLocationSharing();
+  const { toast } = useToast();
+  const [isToggling, setIsToggling] = useState(false);
+
+  const handleToggleSharing = async () => {
+    if (!sessionId) {
+      toast({
+        variant: 'destructive',
+        title: 'No Session Selected',
+        description: 'Please select a session first'
+      });
+      return;
+    }
+
+    setIsToggling(true);
+    try {
+      if (isSharing) {
+        await stopSharing();
+        toast({
+          title: 'Sharing Stopped',
+          description: 'Your location is no longer being shared'
+        });
+      } else {
+        await startSharing('session', sessionId, sessionId);
+        toast({
+          title: 'Sharing Started',
+          description: 'Your location is now being shared'
+        });
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to toggle sharing'
+      });
+    } finally {
+      setIsToggling(false);
+    }
+  };
+
+  const gpsAccuracy = currentUserLocation ? classifyGPSAccuracy(currentUserLocation.coords.accuracy) : null;
+  const batteryLevel = currentUserLocation?.coords ? null : null; // Will be populated from battery API
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Radio className="h-5 w-5" />
+          Status
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Location Sharing</span>
+          <Button
+            onClick={handleToggleSharing}
+            disabled={isToggling || !sessionId}
+            variant={isSharing ? 'destructive' : 'default'}
+            size="sm"
+            data-testid="button-toggle-sharing"
+          >
+            {isToggling ? 'Loading...' : isSharing ? 'Stop Sharing' : 'Start Sharing'}
+          </Button>
+        </div>
+
+        {isSharing && (
+          <>
+            <Separator />
+            
+            {gpsAccuracy && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">GPS Accuracy</Label>
+                <div className="flex items-center gap-2" data-testid="text-gps-accuracy">
+                  <Badge className={gpsAccuracy.bgColor + ' ' + gpsAccuracy.color}>
+                    {gpsAccuracy.label}
+                  </Badge>
+                  <span className="text-sm text-muted-foreground">
+                    ±{currentUserLocation ? Math.round(currentUserLocation.coords.accuracy) : 0}m
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">{gpsAccuracy.description}</p>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Battery</Label>
+              <div className="flex items-center gap-2" data-testid="text-battery-level">
+                <Battery className="h-4 w-4" />
+                <span className="text-sm">Battery info available via browser API</span>
+              </div>
+            </div>
+
+            {currentUserLocation && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Last Update</Label>
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  <span className="text-sm">
+                    {new Date(currentUserLocation.timestamp).toLocaleTimeString()}
+                  </span>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {!isSharing && sessionId && (
+          <p className="text-sm text-muted-foreground">
+            Click "Start Sharing" to begin broadcasting your location to this session
+          </p>
+        )}
+
+        {!sessionId && (
+          <p className="text-sm text-muted-foreground">
+            Select a session above to start sharing your location
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// InvitationPanel Component
+function InvitationPanel({ sessionId }: { sessionId: number | null }) {
+  const { toast } = useToast();
+
+  const { data: invitations, isLoading } = useQuery<SessionInvitation[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'invitations'],
+    enabled: !!sessionId,
+    refetchInterval: 30000
+  });
+
+  const inviteForm = useForm<InviteEmailFormData>({
+    resolver: zodResolver(inviteEmailSchema),
+    defaultValues: {
+      email: ''
+    }
+  });
+
+  const inviteMutation = useMutation({
+    mutationFn: async (data: InviteEmailFormData) => {
+      if (!sessionId) throw new Error('No session selected');
+      return await apiRequest('POST', `/api/location/sessions/${sessionId}/invitations`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/location/sessions', sessionId, 'invitations'] });
+      inviteForm.reset();
+      toast({
+        title: 'Invitation Sent',
+        description: 'The user will receive an email invitation'
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Send Invitation',
+        description: error.message
+      });
+    }
+  });
+
+  const onSubmitInvite = (data: InviteEmailFormData) => {
+    inviteMutation.mutate(data);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Users className="h-5 w-5" />
+          Invitations
+        </CardTitle>
+        <CardDescription>Invite others to join this session</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {sessionId ? (
+          <>
+            <Form {...inviteForm}>
+              <form onSubmit={inviteForm.handleSubmit(onSubmitInvite)} className="flex gap-2">
+                <FormField
+                  control={inviteForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormControl>
+                        <Input
+                          type="email"
+                          placeholder="friend@example.com"
+                          {...field}
+                          data-testid="input-invite-email"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" disabled={inviteMutation.isPending} data-testid="button-send-invite">
+                  <Send className="h-4 w-4" />
+                </Button>
+              </form>
+            </Form>
+
+            <Separator />
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Invited Users</Label>
+              {isLoading ? (
+                <Skeleton className="h-20 w-full" />
+              ) : invitations && invitations.length > 0 ? (
+                <div className="space-y-2" data-testid="list-invitations">
+                  {invitations.map((invitation) => (
+                    <div key={invitation.id} className="flex items-center justify-between p-2 rounded-lg border">
+                      <div className="flex items-center gap-2">
+                        <Mail className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{invitation.email}</span>
+                      </div>
+                      {invitation.status === 'accepted' ? (
+                        <Badge variant="default" className="bg-green-500">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Accepted
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Pending
+                        </Badge>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No invitations sent yet</p>
+              )}
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Select a session to send invitations</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ActivityFeed Component
+function ActivityFeed({ sessionId }: { sessionId: number | null }) {
+  const { participants } = useLocationSharing();
+  const [activities, setActivities] = useState<Array<{
+    id: string;
+    type: 'join' | 'update' | 'leave';
+    user: string;
+    timestamp: Date;
+  }>>([]);
+
+  // Simple activity tracking based on participants changes
+  useEffect(() => {
+    if (participants.length > 0) {
+      const newActivities = participants.map(p => ({
+        id: `${p.userId}-${Date.now()}`,
+        type: 'update' as const,
+        user: `${p.firstName} ${p.lastName}`,
+        timestamp: new Date(p.lastUpdate || Date.now())
+      }));
+      setActivities(prev => [...newActivities, ...prev].slice(0, 10)); // Keep last 10
+    }
+  }, [participants]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Activity className="h-5 w-5" />
+          Recent Activity
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {sessionId ? (
+          activities.length > 0 ? (
+            <div className="space-y-2" data-testid="activity-feed">
+              {activities.map((activity) => (
+                <div key={activity.id} className="flex items-start gap-2 text-sm">
+                  <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
+                  <div className="flex-1">
+                    <span className="font-medium">{activity.user}</span>
+                    <span className="text-muted-foreground"> updated location</span>
+                    <div className="text-xs text-muted-foreground">
+                      {activity.timestamp.toLocaleTimeString()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No recent activity</p>
+          )
+        ) : (
+          <p className="text-sm text-muted-foreground">Select a session to view activity</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// Main Page Component
+export default function LocationSharingPage() {
+  const [, navigate] = useLocation();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
+
+  // Redirect to auth if not authenticated
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      navigate('/auth');
+    }
+  }, [isAuthenticated, authLoading, navigate]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 p-4">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-96 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800">
+      <div className="max-w-7xl mx-auto p-4 space-y-4">
+        {/* Header */}
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/')}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">Location Sharing</h1>
+            <p className="text-sm text-muted-foreground">Share your live location with friends and family</p>
+          </div>
+        </div>
+
+        {/* Session Selector */}
+        <SessionSelector 
+          selectedSessionId={selectedSessionId}
+          onSessionChange={setSelectedSessionId}
+        />
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Map Panel - Takes 2 columns on large screens */}
+          <div className="lg:col-span-2">
+            {selectedSessionId ? (
+              <MapPanel sessionId={selectedSessionId} />
+            ) : (
+              <Card className="h-full flex items-center justify-center min-h-[400px]">
+                <CardContent className="text-center">
+                  <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <p className="text-muted-foreground">Select a session to view the map</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {/* Sidebar - Status, Invitations, Activity */}
+          <div className="space-y-4">
+            <StatusPanel sessionId={selectedSessionId} />
+            <InvitationPanel sessionId={selectedSessionId} />
+            <ActivityFeed sessionId={selectedSessionId} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

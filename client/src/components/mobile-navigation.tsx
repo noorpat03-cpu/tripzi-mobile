@@ -33,14 +33,14 @@ export function MobileNavigation() {
       : `/location/map/${sharingContext.journeyId}` // Journey route is /:journeyId, not /journey/:journeyId
     : null;
 
-  // Main bottom navigation items (with dynamic location sharing item)
+  // Main bottom navigation items (with permanent location sharing item)
   const bottomNavItems = [
     { path: "/", label: "Home", icon: Home },
     { path: "/add-trip", label: "Add Trip", icon: Map },
     { path: "/book", label: "Book", icon: Calendar },
-    { path: "/ai-travel-agent", label: "AI Guide", icon: Bot },
-    ...(locationSharingPath ? [{ path: locationSharingPath, label: "Live Map", icon: MapPin, isDynamic: true }] : []),
     { path: "/itinerary", label: "Trips", icon: User },
+    { path: "/location-sharing", label: "Location", icon: MapPin, showBadge: isSharing },
+    { path: "/ai-travel-agent", label: "AI Guide", icon: Bot },
   ];
 
   // Secondary items for top nav or menu
@@ -239,18 +239,22 @@ export function MobileNavigation() {
             {bottomNavItems.map((item) => {
               const isActive = location === item.path;
               const Icon = item.icon;
+              const showBadge = 'showBadge' in item && item.showBadge;
               
               return (
                 <Link
                   key={item.path}
                   href={item.path}
-                  className={`flex flex-col items-center gap-1 py-2 px-3 rounded-xl transition-all duration-300 min-w-[60px] ${
+                  className={`flex flex-col items-center gap-1 py-2 px-3 rounded-xl transition-all duration-300 min-w-[60px] relative ${
                     isActive 
                       ? "text-sky-500 bg-sky-500/10" 
                       : "text-gray-400 hover:text-white"
                   }`}
-                  data-testid={`bottom-nav-${item.path.slice(1) || 'home'}`}
+                  data-testid={item.path === '/location-sharing' ? 'menu-location-sharing' : `bottom-nav-${item.path.slice(1) || 'home'}`}
                 >
+                  {showBadge && (
+                    <div className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" data-testid="badge-sharing-active" />
+                  )}
                   <Icon className={`h-5 w-5 ${isActive ? 'scale-110' : ''} transition-transform duration-300`} />
                   <span className="text-[11px] font-medium text-center leading-tight">{item.label}</span>
                 </Link>

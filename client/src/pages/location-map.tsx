@@ -596,7 +596,8 @@ export default function LocationMapPage() {
   const startSharing = useCallback(async () => {
     setIsEnabling(true);
     try {
-      await contextStartSharing(contextType, contextId, parsedTripId, journeyId);
+      // Pass sessionId as undefined (not used here), then tripId and journeyId
+      await contextStartSharing(contextType, contextId, undefined, parsedTripId, journeyId);
     } catch (error) {
       console.error('[LocationMap] Error starting sharing:', error);
     } finally {

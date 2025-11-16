@@ -28,6 +28,7 @@ import MarketingActivation from "./pages/marketing-activation";
 import Profile from "./pages/profile";
 import LocationPermissionsPage from "./pages/location-permissions";
 import LocationMapPage from "./pages/location-map";
+import LocationSharingPage from "./pages/location-sharing";
 import LogoPreview from "./pages/logo-preview";
 import AuthPage from "./pages/auth";
 import Onboarding from "./pages/onboarding";
@@ -104,6 +105,7 @@ function Router() {
       <Route path="/location/permissions" component={LocationPermissionsPage} />
       <Route path="/location/map/:journeyId" component={LocationMapPage} />
       <Route path="/location/map/trip/:tripId" component={LocationMapPage} />
+      <Route path="/location-sharing" component={LocationSharingPage} />
       <Route path="/import" component={TripItImport} />
       <Route path="/status" component={SystemStatus} />
       <Route path="/system-status" component={SystemStatus} />

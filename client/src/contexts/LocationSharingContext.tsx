@@ -174,19 +174,23 @@ interface Participant {
   lastUpdate?: string;
 }
 
+type LocationContextType = 'session' | 'trip' | 'journey';
+
 interface LocationSharingContextType {
   isSharing: boolean;
   currentUserLocation: GeolocationPosition | null;
   participants: Participant[];
   sharingContext: {
-    contextType: 'trip' | 'journey' | null;
+    contextType: LocationContextType | null;
     contextId: string | number | null;
+    sessionId?: number;
     tripId?: number;
     journeyId?: string;
   };
   startSharing: (
-    contextType: 'trip' | 'journey',
+    contextType: LocationContextType,
     contextId: string | number,
+    sessionId?: number,
     tripId?: number,
     journeyId?: string
   ) => Promise<void>;
@@ -216,8 +220,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
   const [currentUserLocation, setCurrentUserLocation] = useState<GeolocationPosition | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [sharingContext, setSharingContext] = useState<{
-    contextType: 'trip' | 'journey' | null;
+    contextType: LocationContextType | null;
     contextId: string | number | null;
+    sessionId?: number;
     tripId?: number;
     journeyId?: string;
   }>({
@@ -242,7 +247,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
 
   // Enable location sharing in database
   const enableLocationSharing = useCallback(async (
-    contextType: 'trip' | 'journey',
+    contextType: LocationContextType,
     contextId: string | number
   ) => {
     try {
@@ -252,9 +257,15 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       }
 
       const token = await user.getIdToken();
-      const endpoint = contextType === 'trip'
-        ? `/api/location/trip/${contextId}/enable`
-        : `/api/location/journey/${contextId}/enable`;
+      
+      let endpoint: string;
+      if (contextType === 'session') {
+        endpoint = `/api/location/sessions/${contextId}/start`;
+      } else if (contextType === 'trip') {
+        endpoint = `/api/location/trip/${contextId}/enable`;
+      } else {
+        endpoint = `/api/location/journey/${contextId}/enable`;
+      }
 
       console.log(`[LocationSharing] Enabling location sharing for ${contextType} ${contextId}`);
       
@@ -264,7 +275,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ shareAllTrips: true })
+        body: contextType === 'session' ? undefined : JSON.stringify({ shareAllTrips: true })
       });
 
       if (!response.ok) {
@@ -282,7 +293,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
 
   // Disable location sharing in database
   const disableLocationSharing = useCallback(async (
-    contextType: 'trip' | 'journey',
+    contextType: LocationContextType,
     contextId: string | number
   ) => {
     try {
@@ -290,9 +301,15 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       if (!user) return;
 
       const token = await user.getIdToken();
-      const endpoint = contextType === 'trip'
-        ? `/api/location/trip/${contextId}/disable`
-        : `/api/location/journey/${contextId}/disable`;
+      
+      let endpoint: string;
+      if (contextType === 'session') {
+        endpoint = `/api/location/sessions/${contextId}/stop`;
+      } else if (contextType === 'trip') {
+        endpoint = `/api/location/trip/${contextId}/disable`;
+      } else {
+        endpoint = `/api/location/journey/${contextId}/disable`;
+      }
 
       console.log(`[LocationSharing] Disabling location sharing for ${contextType} ${contextId}`);
       
@@ -312,8 +329,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
 
   // Connect WebSocket
   const connectWebSocket = useCallback(async (
-    contextType: 'trip' | 'journey',
+    contextType: LocationContextType,
     contextId: string | number,
+    sessionId?: number,
     tripId?: number,
     journeyId?: string
   ) => {
@@ -335,6 +353,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
         ws.send(JSON.stringify({
           type: 'auth',
           firebaseToken: token,
+          ...(contextType === 'session' ? { sessionId } : {}),
           ...(contextType === 'journey' ? { journeyId } : {}),
           ...(contextType === 'trip' ? { tripId } : {})
         }));
@@ -435,7 +454,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           reconnectTimeoutRef.current = setTimeout(() => {
             if (isSharing) {
               console.log(`[LocationSharing] Reconnecting (attempt ${reconnectAttemptsRef.current})...`);
-              connectWebSocket(contextType, contextId, tripId, journeyId);
+              connectWebSocket(contextType, contextId, sessionId, tripId, journeyId);
             }
           }, delay);
         }
@@ -479,8 +498,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
 
   // Start sharing location
   const startSharing = useCallback(async (
-    contextType: 'trip' | 'journey',
+    contextType: LocationContextType,
     contextId: string | number,
+    sessionId?: number,
     tripId?: number,
     journeyId?: string
   ) => {
@@ -498,16 +518,17 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       await enableLocationSharing(contextType, contextId);
 
       // Step 2: Save sharing context
-      setSharingContext({ contextType, contextId, tripId, journeyId });
+      setSharingContext({ contextType, contextId, sessionId, tripId, journeyId });
       localStorage.setItem('active_location_sharing_context', JSON.stringify({
         contextType,
         contextId,
+        sessionId,
         tripId,
         journeyId
       }));
 
       // Step 3: Connect to WebSocket
-      await connectWebSocket(contextType, contextId, tripId, journeyId);
+      await connectWebSocket(contextType, contextId, sessionId, tripId, journeyId);
 
       // Step 4: Start GPS tracking
       const options = {
@@ -673,9 +694,17 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     const savedContext = localStorage.getItem('active_location_sharing_context');
     if (savedContext) {
       try {
-        const { contextType, contextId, tripId, journeyId } = JSON.parse(savedContext);
-        console.log('[LocationSharing] Auto-restoring location sharing...', { contextType, contextId, tripId, journeyId });
-        startSharing(contextType, contextId, tripId, journeyId);
+        let { contextType, contextId, sessionId, tripId, journeyId } = JSON.parse(savedContext);
+        
+        // Migration: fix old localStorage bug where journeyId was saved as tripId for journeys
+        if (contextType === 'journey' && !journeyId && tripId) {
+          console.log('[LocationSharing] Migrating old context: moving tripId to journeyId');
+          journeyId = tripId;
+          tripId = undefined;
+        }
+        
+        console.log('[LocationSharing] Auto-restoring location sharing...', { contextType, contextId, sessionId, tripId, journeyId });
+        startSharing(contextType, contextId, sessionId, tripId, journeyId);
       } catch (e) {
         console.error('[LocationSharing] Failed to parse saved context:', e);
         localStorage.removeItem('active_location_sharing_context');
