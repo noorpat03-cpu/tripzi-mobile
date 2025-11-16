@@ -1444,11 +1444,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
     select: (data: any) => data.members || []
   });
 
-  const { data: invitations } = useQuery<SessionInvitation[]>({
-    queryKey: ['/api/location/sessions', sessionId, 'invitations'],
-    enabled: !!sessionId,
-    refetchInterval: 30000
-  });
+  // Removed broken invitations query - invitation status is available in members data
 
   const addContactForm = useForm({
     defaultValues: {
@@ -1531,9 +1527,9 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
   };
 
   const getContactInvitationStatus = (email: string): 'accepted' | 'pending' | 'declined' | null => {
-    if (!invitations) return null;
-    const invitation = invitations.find(inv => inv.email?.toLowerCase() === email.toLowerCase());
-    return invitation ? invitation.status : null;
+    if (!members || !Array.isArray(members)) return null;
+    const member = members.find(m => m.inviteEmail?.toLowerCase() === email.toLowerCase());
+    return member?.inviteStatus || null;
   };
 
   return (

@@ -9750,7 +9750,29 @@ The Tripzi Team
       const existingUser = await storage.getUserByEmail(email);
       const recipientType = existingUser ? 'registered' : 'new';
 
-      // Add member with pending status
+      // Get owner info for email FIRST (before DB write that might succeed but process crashes)
+      const owner = await storage.getUser(userId);
+      const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
+
+      // Send invitation email IMMEDIATELY (before any other code that might crash)
+      console.log('📧 [CRITICAL] Sending email BEFORE database write to avoid crash interruption');
+      try {
+        const { sendLocationSharingInvitation } = await import('./resend-email-service');
+        await sendLocationSharingInvitation(
+          email, 
+          session.label, 
+          ownerName, 
+          inviteToken,
+          recipientType,
+          false // isReminder = false for new invitation
+        );
+        console.log('✅ [CRITICAL] Email sent successfully BEFORE database write');
+      } catch (emailError) {
+        console.error('❌ [CRITICAL] Email send failed:', emailError);
+        // Continue to DB write even if email fails - user can still use invite link
+      }
+
+      // Add member with pending status (AFTER email sent)
       const member = await storage.addLocationSessionMember({
         sessionId,
         userId: null as any, // Will be set when they accept
@@ -9762,26 +9784,7 @@ The Tripzi Team
         registeredUserId: existingUser?.id || null,
         isRegisteredAtInvite: !!existingUser,
       });
-
-      // Get owner info for email
-      const owner = await storage.getUser(userId);
-      const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
-
-      // Send invitation email via Resend
-      try {
-        const { sendLocationSharingInvitation } = await import('./resend-email-service');
-        await sendLocationSharingInvitation(
-          email, 
-          session.label, 
-          ownerName, 
-          inviteToken,
-          recipientType,
-          false // isReminder = false for new invitation
-        );
-      } catch (emailError) {
-        console.error('[Location Sessions] Error sending invitation email:', emailError);
-        // Continue even if email fails - user can still use invite link
-      }
+      console.log('✅ [CRITICAL] Database record created AFTER email sent');
 
       const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
       
