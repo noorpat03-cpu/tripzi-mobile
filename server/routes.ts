@@ -9622,12 +9622,22 @@ The Tripzi Team
 
   // Send email invitation to join session
   app.post('/api/location/sessions/:id/invitations', requireFirebaseAuth, async (req: any, res) => {
+    console.log('📧 [Invitation API] Request received:', {
+      sessionId: req.params.id,
+      userId: req.user?.uid,
+      body: req.body,
+      authenticated: !!req.user
+    });
+    
     try {
       const userId = req.user!.uid;
       const sessionId = parseInt(req.params.id);
       const { email } = req.body;
 
+      console.log('📧 [Invitation API] Processing invitation:', { sessionId, email, userId });
+
       if (!email || !email.includes('@')) {
+        console.log('❌ [Invitation API] Invalid email:', email);
         return res.status(400).json({ success: false, error: 'Valid email is required' });
       }
 
@@ -9699,6 +9709,14 @@ The Tripzi Team
         const owner = await storage.getUser(userId);
         const ownerName = `${owner?.firstName || ''} ${owner?.lastName || ''}`.trim() || owner?.email || 'Someone';
         
+        console.log('📧 [Invitation API] Sending re-invitation email:', {
+          email,
+          sessionLabel: session.label,
+          ownerName,
+          recipientType,
+          hasToken: !!inviteToken
+        });
+        
         try {
           const { sendLocationSharingInvitation } = await import('./resend-email-service');
           await sendLocationSharingInvitation(
@@ -9709,11 +9727,13 @@ The Tripzi Team
             recipientType,
             true // isReminder = true for resending
           );
+          console.log('✅ [Invitation API] Re-invitation email sent successfully to:', email);
         } catch (emailError) {
-          console.error('[Location Sessions] Error sending invitation email:', emailError);
+          console.error('❌ [Invitation API] Error sending re-invitation email:', emailError);
           // Continue even if email fails - user can still use invite link
         }
 
+        const inviteUrl = `${process.env.VITE_APP_URL || 'https://tripzi.app'}/location-invite/${inviteToken}`;
         return res.json({ 
           success: true, 
           message: 'Invitation resent',

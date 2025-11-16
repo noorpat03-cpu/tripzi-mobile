@@ -13,7 +13,9 @@ import {
   sendPasswordResetEmail,
   signOut,
   updateProfile,
-  onAuthStateChanged
+  onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence
 } from "firebase/auth";
 
 // Your web app's Firebase configuration
@@ -32,6 +34,13 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 export const auth = getAuth(app);
+
+// Enable persistent login across browser sessions
+setPersistence(auth, browserLocalPersistence).then(() => {
+  console.log('✅ Firebase auth persistence enabled - login will persist across sessions');
+}).catch((error) => {
+  console.error('❌ Failed to set auth persistence:', error);
+});
 
 // Google Sign-In with proper OAuth 2.0 configuration
 export const signInWithGoogle = async () => {

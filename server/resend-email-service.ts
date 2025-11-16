@@ -632,9 +632,20 @@ export async function sendLocationSharingInvitation(
   recipientType: 'registered' | 'new',
   isReminder: boolean = false
 ): Promise<boolean> {
+  console.log('📧 [Resend Email] Preparing location sharing invitation:', {
+    recipientEmail,
+    sessionLabel,
+    ownerName,
+    recipientType,
+    isReminder,
+    hasToken: !!inviteToken
+  });
+
   const { client, fromEmail } = await getUncachableResendClient();
+  console.log('📧 [Resend Email] Client initialized, fromEmail:', fromEmail);
   
   const inviteUrl = `${getBaseAppUrl()}/location-sharing/join?token=${inviteToken}`;
+  console.log('📧 [Resend Email] Invite URL generated:', inviteUrl);
   
   // Conditional subject based on recipient type
   const subject = recipientType === 'registered'
@@ -644,6 +655,8 @@ export async function sendLocationSharingInvitation(
     : (isReminder
         ? `Reminder: ${ownerName} invited you to join Tripzi`
         : `${ownerName} invited you to join Tripzi`);
+  
+  console.log('📧 [Resend Email] Email subject:', subject);
 
   const headerText = recipientType === 'registered'
     ? (isReminder
@@ -720,6 +733,13 @@ export async function sendLocationSharingInvitation(
   `;
 
   try {
+    console.log('📧 [Resend Email] Sending email...', {
+      from: `Tripzi <${fromEmail}>`,
+      to: recipientEmail,
+      subject,
+      hasHtml: !!html
+    });
+
     const { data, error } = await client.emails.send({
       from: `Tripzi <${fromEmail}>`, // Uses connector-provided authorized sender
       to: recipientEmail,
