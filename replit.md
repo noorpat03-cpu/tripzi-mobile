@@ -43,7 +43,8 @@ Testing Notes:
     - **Journey Sharing System**: Three modes (Collaborative Edit, Fork Copy, View Only) with granular permissions.
     - **Multi-Channel Notification System**: Rachel AI-powered pre-travel briefings (48hr/24hr) via email and web push notifications.
     - **Rachel Proactivity System**: Comprehensive journey monitoring with timezone-aware scheduling for personalized briefings and reminders.
-    - **Real-Time Location Sharing System**: Zero-cost solution using Browser Geolocation API, WebSockets, and Mapbox APIs. Features multi-context support, granular permissions, real-time participant tracking, interactive maps, intelligent GPS-based travel mode detection (with manual override), distance unit toggle, adaptive GPS accuracy, and privacy-safe architecture with explicit user consent and automatic rollback on errors.
+    - **Real-Time Location Sharing System**: Zero-cost solution using Browser Geolocation API, WebSockets, and Mapbox APIs. Features multi-context support (standalone sessions, trips, journeys), granular permissions, real-time participant tracking, interactive maps, intelligent GPS-based travel mode detection (with manual override), distance unit toggle, adaptive GPS accuracy, and privacy-safe architecture with explicit user consent and automatic rollback on errors.
+    - **Standalone Location Sharing**: Independent location sessions with email invitations, session-based management, and real-time GPS tracking. Users can create sessions, invite others via email (with 7-day token expiration), and share locations without requiring trip/journey context. Features dedicated /location-sharing page with session selector, live map panel, status dashboard, invitation management, and activity feed. Includes automatic owner enrollment, sessionId persistence across page reloads, and WebSocket cleanup for proper session lifecycle management.
 
 ## External Dependencies
 
