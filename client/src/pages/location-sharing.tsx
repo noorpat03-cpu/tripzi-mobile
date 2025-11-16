@@ -452,20 +452,11 @@ function MapPanel({ sessionId }: { sessionId: number }) {
 
 // StatusPanel Component
 function StatusPanel({ sessionId }: { sessionId: number | null }) {
-  const { isSharing, currentUserLocation, startSharing, stopSharing } = useLocationSharing();
+  const { isSharing, currentUserLocation, startSharing, stopSharing, sharingContext } = useLocationSharing();
   const { toast } = useToast();
   const [isToggling, setIsToggling] = useState(false);
 
   const handleToggleSharing = async () => {
-    if (!sessionId) {
-      toast({
-        variant: 'destructive',
-        title: 'No Session Selected',
-        description: 'Please select a session first'
-      });
-      return;
-    }
-
     setIsToggling(true);
     try {
       if (isSharing) {
@@ -475,6 +466,15 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
           description: 'Your location is no longer being shared'
         });
       } else {
+        if (!sessionId) {
+          toast({
+            variant: 'destructive',
+            title: 'No Session Selected',
+            description: 'Please select a session first'
+          });
+          setIsToggling(false);
+          return;
+        }
         await startSharing('session', sessionId, sessionId);
         toast({
           title: 'Sharing Started',
@@ -495,6 +495,16 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
   const gpsAccuracy = currentUserLocation ? classifyGPSAccuracy(currentUserLocation.coords.accuracy) : null;
   const batteryLevel = currentUserLocation?.coords ? null : null; // Will be populated from battery API
 
+  const getSharingTypeLabel = () => {
+    if (!sharingContext.contextType) return null;
+    switch (sharingContext.contextType) {
+      case 'journey': return `Journey #${sharingContext.journeyId}`;
+      case 'trip': return `Trip #${sharingContext.tripId}`;
+      case 'session': return `Session #${sharingContext.sessionId}`;
+      default: return null;
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -508,7 +518,7 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
           <span className="text-sm font-medium">Location Sharing</span>
           <Button
             onClick={handleToggleSharing}
-            disabled={isToggling || !sessionId}
+            disabled={isToggling || (!isSharing && !sessionId)}
             variant={isSharing ? 'destructive' : 'default'}
             size="sm"
             data-testid="button-toggle-sharing"
@@ -516,6 +526,14 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
             {isToggling ? 'Loading...' : isSharing ? 'Stop Sharing' : 'Start Sharing'}
           </Button>
         </div>
+
+        {isSharing && getSharingTypeLabel() && (
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="text-xs">
+              {getSharingTypeLabel()}
+            </Badge>
+          </div>
+        )}
 
         {isSharing && (
           <>
@@ -754,10 +772,130 @@ function ActivityFeed({ sessionId }: { sessionId: number | null }) {
   );
 }
 
+// ActiveSharingMap - Shows map for ANY active sharing (journey, trip, or session)
+function ActiveSharingMap() {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
+  const { currentUserLocation, participants, sharingContext } = useLocationSharing();
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return;
+
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [-122.4194, 37.7749],
+      zoom: 12
+    });
+
+    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update markers when location or participants change
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+
+    // Clear old markers
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current.clear();
+
+    // Add current user marker if available
+    if (currentUserLocation) {
+      const el = document.createElement('div');
+      el.className = 'w-10 h-10 rounded-full bg-blue-500 border-4 border-white shadow-lg flex items-center justify-center';
+      el.innerHTML = '<div class="w-3 h-3 rounded-full bg-white pulse"></div>';
+
+      const marker = new mapboxgl.Marker({ element: el })
+        .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
+        .setPopup(
+          new mapboxgl.Popup({ offset: 25 })
+            .setHTML(`<div class="font-semibold">You</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
+        )
+        .addTo(map);
+
+      markersRef.current.set('current-user', marker);
+
+      // Center map on current user
+      map.flyTo({
+        center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
+        zoom: 14
+      });
+    }
+
+    // Add markers for all participants
+    participants.forEach((participant) => {
+      if (!participant.latitude || !participant.longitude) return;
+
+      const el = document.createElement('div');
+      el.className = 'w-8 h-8 rounded-full bg-green-500 border-2 border-white shadow-md';
+      
+      const marker = new mapboxgl.Marker({ element: el })
+        .setLngLat([participant.longitude, participant.latitude])
+        .setPopup(
+          new mapboxgl.Popup({ offset: 25 })
+            .setHTML(`
+              <div class="font-semibold">${participant.firstName} ${participant.lastName}</div>
+              <div class="text-sm">±${participant.accuracy ? Math.round(participant.accuracy) : '?'}m</div>
+            `)
+        )
+        .addTo(map);
+
+      markersRef.current.set(participant.userId, marker);
+    });
+  }, [currentUserLocation, participants]);
+
+  const getSharingTypeLabel = () => {
+    if (!sharingContext.contextType) return 'Active Sharing';
+    switch (sharingContext.contextType) {
+      case 'journey': return `Journey #${sharingContext.journeyId}`;
+      case 'trip': return `Trip #${sharingContext.tripId}`;
+      case 'session': return `Session #${sharingContext.sessionId}`;
+      default: return 'Active Sharing';
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <Globe className="h-5 w-5" />
+            Live Map
+          </span>
+          <Badge variant="secondary" className="text-xs">
+            {getSharingTypeLabel()}
+          </Badge>
+        </CardTitle>
+        <CardDescription>
+          Real-time location tracking
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div 
+          ref={mapContainerRef} 
+          className="w-full h-[400px] md:h-[600px]" 
+          data-testid="map-active-sharing"
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
 // Main Page Component
 export default function LocationSharingPage() {
   const [, navigate] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isSharing } = useLocationSharing();
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
 
   // Redirect to auth if not authenticated
@@ -802,6 +940,8 @@ export default function LocationSharingPage() {
           <div className="lg:col-span-2">
             {selectedSessionId ? (
               <MapPanel sessionId={selectedSessionId} />
+            ) : isSharing ? (
+              <ActiveSharingMap />
             ) : (
               <Card className="h-full flex items-center justify-center min-h-[400px]">
                 <CardContent className="text-center">
