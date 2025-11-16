@@ -1013,6 +1013,8 @@ export const locationSessionMembers = pgTable("location_session_members", {
   inviteToken: varchar("invite_token", { length: 64 }).unique(), // Unique token for invitation link
   expiresAt: timestamp("expires_at"), // Token expiration
   timezone: text("timezone"), // User's current timezone (e.g., "America/New_York")
+  registeredUserId: varchar("registered_user_id").references(() => users.id), // Links to user if they're registered
+  isRegisteredAtInvite: boolean("is_registered_at_invite").notNull().default(false), // Tracks if they were registered when invited
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => [
   // Prevent duplicate members per session

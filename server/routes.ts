@@ -9675,12 +9675,18 @@ The Tripzi Team
         const inviteToken = `${Date.now()}-${Math.random().toString(36).substring(2)}-${sessionId}`;
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
-        // Update existing invitation with new token and reset to pending
+        // Check if user is registered (refresh status - they might have registered since initial invite)
+        const existingUser = await storage.getUserByEmail(email);
+        const recipientType = existingUser ? 'registered' : 'new';
+
+        // Update existing invitation with new token, reset to pending, and refresh registered status
         const [updatedMember] = await db.update(locationSessionMembers)
           .set({ 
             inviteToken, 
             expiresAt,
-            inviteStatus: 'pending'
+            inviteStatus: 'pending',
+            registeredUserId: existingUser?.id || null,
+            isRegisteredAtInvite: !!existingUser
           })
           .where(eq(locationSessionMembers.id, existingMember.id))
           .returning();
@@ -9696,6 +9702,7 @@ The Tripzi Team
             session.label, 
             ownerName, 
             inviteToken,
+            recipientType,
             true // isReminder = true for resending
           );
         } catch (emailError) {
@@ -9715,6 +9722,10 @@ The Tripzi Team
       const inviteToken = `${Date.now()}-${Math.random().toString(36).substring(2)}-${sessionId}`;
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
+      // Check if user is registered
+      const existingUser = await storage.getUserByEmail(email);
+      const recipientType = existingUser ? 'registered' : 'new';
+
       // Add member with pending status
       const member = await storage.addLocationSessionMember({
         sessionId,
@@ -9724,6 +9735,8 @@ The Tripzi Team
         inviteEmail: email,
         inviteToken,
         expiresAt,
+        registeredUserId: existingUser?.id || null,
+        isRegisteredAtInvite: !!existingUser,
       });
 
       // Get owner info for email
@@ -9738,6 +9751,7 @@ The Tripzi Team
           session.label, 
           ownerName, 
           inviteToken,
+          recipientType,
           false // isReminder = false for new invitation
         );
       } catch (emailError) {

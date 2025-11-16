@@ -629,23 +629,42 @@ export async function sendLocationSharingInvitation(
   sessionLabel: string,
   ownerName: string,
   inviteToken: string,
+  recipientType: 'registered' | 'new',
   isReminder: boolean = false
 ): Promise<boolean> {
   const { client, fromEmail } = await getUncachableResendClient();
   
   const inviteUrl = `${getBaseAppUrl()}/location-sharing/join?token=${inviteToken}`;
   
-  const subject = isReminder 
-    ? `Reminder: ${ownerName} invited you to "${sessionLabel}" on Tripzi`
-    : `${ownerName} invited you to join "${sessionLabel}" on Tripzi`;
+  // Conditional subject based on recipient type
+  const subject = recipientType === 'registered'
+    ? (isReminder 
+        ? `Reminder: ${ownerName} invited you to share your location`
+        : `${ownerName} invited you to share your location`)
+    : (isReminder
+        ? `Reminder: ${ownerName} invited you to join Tripzi`
+        : `${ownerName} invited you to join Tripzi`);
 
-  const headerText = isReminder
-    ? "Reminder: You've been invited to share locations!"
-    : "You've been invited to share locations!";
+  const headerText = recipientType === 'registered'
+    ? (isReminder
+        ? "Reminder: You've been invited to share locations!"
+        : "You've been invited to share locations!")
+    : (isReminder
+        ? "Reminder: You've been invited to join Tripzi!"
+        : "You've been invited to join Tripzi!");
 
-  const introText = isReminder
-    ? `${ownerName} sent you another invitation to join their location sharing session:`
-    : `${ownerName} invited you to join their location sharing session:`;
+  const introText = recipientType === 'registered'
+    ? (isReminder
+        ? `${ownerName} sent you another invitation to join their location sharing session:`
+        : `${ownerName} invited you to join their location sharing session:`)
+    : (isReminder
+        ? `${ownerName} sent you another invitation to join their travel platform and share locations in real-time:`
+        : `${ownerName} invited you to join Tripzi, your AI-powered travel platform with real-time location sharing:`);
+
+  // CTA button text based on recipient type
+  const ctaButtonText = recipientType === 'registered'
+    ? 'Log in to View'
+    : 'Create Free Account';
 
   const html = `
     <!DOCTYPE html>
@@ -686,7 +705,7 @@ export async function sendLocationSharingInvitation(
         </div>
 
         <p style="text-align: center;">
-          <a href="${inviteUrl}" class="cta-button">Accept Invitation →</a>
+          <a href="${inviteUrl}" class="cta-button">${ctaButtonText}</a>
         </p>
 
         <p style="color: #666; font-size: 14px; text-align: center;">This invitation expires in 7 days.</p>
