@@ -1686,7 +1686,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    {sessionId && !invitationStatus && (
+                    {sessionId && (!invitationStatus || invitationStatus === 'pending' || invitationStatus === 'declined') && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -1695,7 +1695,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                         data-testid={`button-invite-${contact.id}`}
                       >
                         <Send className="h-3.5 w-3.5 mr-1" />
-                        Invite
+                        {!invitationStatus ? 'Invite' : 'Re-invite'}
                       </Button>
                     )}
                     <Button
