@@ -128,7 +128,8 @@ function SessionSelector({
       console.log('[SessionCreation] Sending request:', data);
       const result = await apiRequest('POST', '/api/location/sessions', data);
       console.log('[SessionCreation] Server response:', result);
-      return result;
+      // Extract the session from the response
+      return result.session;
     },
     onSuccess: (newSession: LocationSession) => {
       console.log('[SessionCreation] Success! New session:', newSession);
