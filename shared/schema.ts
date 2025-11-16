@@ -1012,6 +1012,7 @@ export const locationSessionMembers = pgTable("location_session_members", {
   inviteEmail: text("invite_email").notNull(), // Email address for pending invites
   inviteToken: varchar("invite_token", { length: 64 }).unique(), // Unique token for invitation link
   expiresAt: timestamp("expires_at"), // Token expiration
+  timezone: text("timezone"), // User's current timezone (e.g., "America/New_York")
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => [
   // Prevent duplicate members per session
@@ -1049,6 +1050,33 @@ export const insertLocationFixSchema = createInsertSchema(locationFixes).omit({
 
 export type LocationFix = typeof locationFixes.$inferSelect;
 export type InsertLocationFix = z.infer<typeof insertLocationFixSchema>;
+
+// Trusted Contacts - Recurring location sharing contacts
+export const trustedContacts = pgTable("trusted_contacts", {
+  id: serial("id").primaryKey(),
+  ownerId: varchar("owner_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  contactUserId: varchar("contact_user_id").references(() => users.id), // Nullable if contact hasn't joined yet
+  contactEmail: text("contact_email").notNull(), // Email for invitations
+  nickname: text("nickname"), // Optional friendly name
+  sharingDefault: text("sharing_default").notNull().$type<'always' | 'scheduled' | 'manual'>().default('manual'),
+  status: text("status").notNull().$type<'active' | 'pending' | 'blocked'>().default('pending'),
+  lastSharedSessionId: integer("last_shared_session_id").references(() => locationSessions.id),
+  notes: text("notes"), // Personal notes about this contact
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  // Prevent duplicate contacts per owner-email pair
+  unique("trusted_contacts_owner_email_unique").on(table.ownerId, table.contactEmail)
+]);
+
+export const insertTrustedContactSchema = createInsertSchema(trustedContacts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type TrustedContact = typeof trustedContacts.$inferSelect;
+export type InsertTrustedContact = z.infer<typeof insertTrustedContactSchema>;
 
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;

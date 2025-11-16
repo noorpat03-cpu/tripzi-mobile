@@ -395,15 +395,19 @@ function SessionSelector({
   );
 }
 
-// MapPanel Component
+// MapPanel Component - Enhanced with distances and route visualization
 function MapPanel({ sessionId }: { sessionId: number }) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
+  const routeSourceIdRef = useRef<string | null>(null);
+  const routeLayerIdRef = useRef<string | null>(null);
   const { currentUserLocation, participants, startSharing, isSharing } = useLocationSharing();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { toast } = useToast();
   const startAttemptedRef = useRef(false);
+  const [selectedParticipant, setSelectedParticipant] = useState<string | null>(null);
+  const [activeRoute, setActiveRoute] = useState<any | null>(null);
 
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
@@ -416,6 +420,14 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     queryKey: ['/api/location/sessions', sessionId, 'fixes'],
     enabled: !!sessionId,
     refetchInterval: 60000 // Refresh every 60 seconds
+  });
+
+  // Fetch distances between all participants
+  const { data: distances, isLoading: distancesLoading } = useQuery({
+    queryKey: ['/api/location/sessions', sessionId, 'distances'],
+    enabled: !!sessionId && (members?.length ?? 0) > 0,
+    refetchInterval: 120000, // Refresh every 2 minutes
+    select: (data: any) => data.distances || {}
   });
 
   // Auto-start sharing when session is selected (only after auth is ready)
@@ -509,7 +521,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
       });
     }
 
-    // Add markers for all participants
+    // Add markers for all participants with enhanced popups
     allParticipants.forEach((participant) => {
       if (participant.latitude != null && participant.longitude != null) {
         const el = document.createElement('div');
@@ -533,17 +545,66 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         
         el.appendChild(avatarDiv);
 
+        // Build distance info HTML if available
+        let distanceHTML = '';
+        if (distances && user?.uid && participant.userId !== user.uid) {
+          const pairKey = [user.uid, participant.userId].sort().join('-');
+          const distanceData = distances[pairKey];
+          if (distanceData) {
+            const formatDist = (m: number) => m < 1000 ? `${Math.round(m)}m` : `${(m/1000).toFixed(1)}km`;
+            const formatTime = (s: number) => {
+              const mins = Math.round(s / 60);
+              if (mins < 60) return `${mins}min`;
+              const hrs = Math.floor(mins / 60);
+              const remainMins = mins % 60;
+              return remainMins > 0 ? `${hrs}h ${remainMins}min` : `${hrs}h`;
+            };
+            distanceHTML = `
+              <div class="text-xs border-t mt-2 pt-2 space-y-1">
+                <div class="font-semibold text-gray-700">Distance from you:</div>
+                <div>🚶 ${formatDist(distanceData.walk.distance)} (${formatTime(distanceData.walk.duration)})</div>
+                <div>🚴 ${formatDist(distanceData.bike.distance)} (${formatTime(distanceData.bike.duration)})</div>
+                <div>🚗 ${formatDist(distanceData.drive.distance)} (${formatTime(distanceData.drive.duration)})</div>
+                <div>✈️ ${formatDist(distanceData.fly.distance)} (${formatTime(distanceData.fly.duration)})</div>
+              </div>`;
+          }
+        }
+
+        // Detect timezone
+        const timezone = participant.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        // Build battery info
+        const batteryIcon = participant.isCharging ? '🔌' : '🔋';
+        const batteryHTML = participant.batteryLevel ? `<div class="text-sm">${batteryIcon} ${participant.batteryLevel}%</div>` : '';
+
+        // Last update freshness
+        const lastUpdateHTML = participant.lastUpdate 
+          ? `<div class="text-xs text-gray-500">Updated: ${new Date(participant.lastUpdate).toLocaleTimeString()}</div>` 
+          : '';
+
+        const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' })
+          .setHTML(`
+            <div class="space-y-2">
+              <div class="font-semibold text-lg">${participant.firstName} ${participant.lastName}</div>
+              ${participant.accuracy ? `<div class="text-sm text-gray-600">GPS: ±${Math.round(participant.accuracy)}m</div>` : ''}
+              ${batteryHTML}
+              <div class="text-sm text-gray-600">🌍 ${timezone}</div>
+              ${lastUpdateHTML}
+              ${distanceHTML}
+              ${currentUserLocation && participant.userId !== user?.uid ? `
+                <button 
+                  onclick="window.showRoute('${participant.userId}')" 
+                  class="mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white text-sm py-1.5 px-3 rounded transition-colors"
+                >
+                  Show Route
+                </button>
+              ` : ''}
+            </div>
+          `);
+
         const marker = new mapboxgl.Marker({ element: el })
           .setLngLat([participant.longitude, participant.latitude])
-          .setPopup(
-            new mapboxgl.Popup({ offset: 25 })
-              .setHTML(`
-                <div class="font-semibold">${participant.firstName} ${participant.lastName}</div>
-                ${participant.accuracy ? `<div class="text-sm">±${Math.round(participant.accuracy)}m</div>` : ''}
-                ${participant.batteryLevel ? `<div class="text-sm">🔋 ${participant.batteryLevel}%</div>` : ''}
-                ${participant.lastUpdate ? `<div class="text-xs text-gray-500">${new Date(participant.lastUpdate).toLocaleTimeString()}</div>` : ''}
-              `)
-          )
+          .setPopup(popup)
           .addTo(map);
 
         markersRef.current.set(participant.userId, marker);
@@ -558,7 +619,123 @@ function MapPanel({ sessionId }: { sessionId: number }) {
       });
       map.fitBounds(bounds, { padding: 50, maxZoom: 15 });
     }
-  }, [currentUserLocation, participants, members]);
+  }, [currentUserLocation, participants, members, distances, user]);
+
+  // Route visualization functions
+  const clearRoute = useCallback(() => {
+    if (!mapRef.current) return;
+    const map = mapRef.current;
+
+    if (routeLayerIdRef.current && map.getLayer(routeLayerIdRef.current)) {
+      map.removeLayer(routeLayerIdRef.current);
+    }
+    if (routeSourceIdRef.current && map.getSource(routeSourceIdRef.current)) {
+      map.removeSource(routeSourceIdRef.current);
+    }
+    
+    routeLayerIdRef.current = null;
+    routeSourceIdRef.current = null;
+    setActiveRoute(null);
+  }, []);
+
+  const showRoute = useCallback(async (targetUserId: string) => {
+    if (!mapRef.current || !currentUserLocation) return;
+
+    const map = mapRef.current;
+    const allParticipants = [...(members || []), ...participants];
+    const target = allParticipants.find(p => p.userId === targetUserId);
+
+    if (!target || !target.latitude || !target.longitude) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Show Route',
+        description: 'Participant location not available'
+      });
+      return;
+    }
+
+    // Clear any existing route
+    clearRoute();
+
+    try {
+      // Fetch route from navigation API
+      const response = await apiRequest('POST', '/api/navigation/directions', {
+        from: {
+          latitude: currentUserLocation.coords.latitude,
+          longitude: currentUserLocation.coords.longitude
+        },
+        to: {
+          latitude: target.latitude,
+          longitude: target.longitude
+        },
+        mode: 'driving',
+        steps: false
+      });
+
+      if (response.route && response.route.geometry) {
+        const sourceId = `route-${Date.now()}`;
+        const layerId = `route-layer-${Date.now()}`;
+
+        // Add route as GeoJSON source
+        map.addSource(sourceId, {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            properties: {},
+            geometry: response.route.geometry
+          }
+        });
+
+        // Add route layer
+        map.addLayer({
+          id: layerId,
+          type: 'line',
+          source: sourceId,
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': '#3b82f6',
+            'line-width': 4,
+            'line-opacity': 0.75
+          }
+        });
+
+        routeSourceIdRef.current = sourceId;
+        routeLayerIdRef.current = layerId;
+        setActiveRoute(response.route);
+        setSelectedParticipant(targetUserId);
+
+        toast({
+          title: 'Route Displayed',
+          description: `${response.route.distanceText} · ${response.route.durationText}`
+        });
+      }
+    } catch (error: any) {
+      console.error('Failed to fetch route:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Route Error',
+        description: 'Could not fetch navigation route'
+      });
+    }
+  }, [currentUserLocation, members, participants, clearRoute, toast]);
+
+  // Expose showRoute to window for popup button clicks
+  useEffect(() => {
+    (window as any).showRoute = showRoute;
+    return () => {
+      delete (window as any).showRoute;
+    };
+  }, [showRoute]);
+
+  // Clear route when participant moves significantly
+  useEffect(() => {
+    if (selectedParticipant && activeRoute) {
+      clearRoute();
+    }
+  }, [members, participants]);
 
   return (
     <Card className="h-full">
@@ -566,6 +743,16 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         <CardTitle className="flex items-center gap-2 text-lg">
           <MapPin className="h-5 w-5" />
           Live Map
+          {activeRoute && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={clearRoute}
+              className="ml-auto"
+            >
+              Clear Route
+            </Button>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -1237,6 +1424,286 @@ function ActiveSharingMap() {
   );
 }
 
+// TrustedContactsPanel Component
+function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+
+  const { data: contacts, isLoading: contactsLoading } = useQuery({
+    queryKey: ['/api/location/trusted-contacts'],
+    enabled: !!user,
+    select: (data: any) => data.contacts || []
+  });
+
+  const { data: members } = useQuery<SessionMember[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'members'],
+    enabled: !!sessionId,
+    refetchInterval: 30000,
+    select: (data: any) => data.members || []
+  });
+
+  const addContactForm = useForm({
+    defaultValues: {
+      contactEmail: '',
+      nickname: '',
+      sharingDefault: 'manual' as 'manual' | 'always' | 'scheduled',
+      notes: ''
+    }
+  });
+
+  const createContactMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest('POST', '/api/location/trusted-contacts', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/location/trusted-contacts'] });
+      setIsAddDialogOpen(false);
+      addContactForm.reset();
+      toast({
+        title: 'Contact Added',
+        description: 'Trusted contact has been saved'
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Add Contact',
+        description: error.message
+      });
+    }
+  });
+
+  const deleteContactMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest('DELETE', `/api/location/trusted-contacts/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/location/trusted-contacts'] });
+      toast({
+        title: 'Contact Deleted',
+        description: 'Trusted contact has been removed'
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Delete Contact',
+        description: error.message
+      });
+    }
+  });
+
+  const inviteContactToSession = useMutation({
+    mutationFn: async (email: string) => {
+      if (!sessionId) throw new Error('No session selected');
+      return await apiRequest('POST', `/api/location/sessions/${sessionId}/invitations`, { email });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/location/sessions', sessionId, 'invitations'] });
+      toast({
+        title: 'Invitation Sent',
+        description: 'Contact has been invited to this session'
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Send Invitation',
+        description: error.message
+      });
+    }
+  });
+
+  const onSubmitAddContact = (data: any) => {
+    createContactMutation.mutate(data);
+  };
+
+  const isContactInSession = (email: string) => {
+    return members?.some(m => m.email?.toLowerCase() === email.toLowerCase());
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            Trusted Contacts
+          </span>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" data-testid="button-add-trusted-contact">
+                <Plus className="h-4 w-4 mr-1" />
+                Add Contact
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add Trusted Contact</DialogTitle>
+                <DialogDescription>
+                  Save contacts for quick location sharing in the future
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...addContactForm}>
+                <form onSubmit={addContactForm.handleSubmit(onSubmitAddContact)} className="space-y-4">
+                  <FormField
+                    control={addContactForm.control}
+                    name="contactEmail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email Address</FormLabel>
+                        <FormControl>
+                          <Input type="email" placeholder="friend@example.com" {...field} required />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={addContactForm.control}
+                    name="nickname"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nickname (Optional)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Best Friend" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={addContactForm.control}
+                    name="sharingDefault"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Default Sharing</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="manual">Manual (Ask each time)</SelectItem>
+                            <SelectItem value="always">Always Share</SelectItem>
+                            <SelectItem value="scheduled">Scheduled Times</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={addContactForm.control}
+                    name="notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Notes (Optional)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Family member, hiking buddy, etc." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                    <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={createContactMutation.isPending}>
+                      {createContactMutation.isPending ? 'Adding...' : 'Add Contact'}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+        </CardTitle>
+        <CardDescription>
+          Manage your frequently shared contacts for quick invitations
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {contactsLoading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        ) : contacts && contacts.length > 0 ? (
+          <div className="space-y-2">
+            {contacts.map((contact: any) => {
+              const inCurrentSession = sessionId ? isContactInSession(contact.contactEmail) : false;
+              return (
+                <div 
+                  key={contact.id} 
+                  className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                  data-testid={`contact-${contact.id}`}
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <div className="font-medium">
+                        {contact.nickname || contact.contactEmail}
+                      </div>
+                      {inCurrentSession && (
+                        <Badge variant="default" className="text-xs">
+                          In Session
+                        </Badge>
+                      )}
+                    </div>
+                    {contact.nickname && (
+                      <div className="text-sm text-muted-foreground">{contact.contactEmail}</div>
+                    )}
+                    {contact.notes && (
+                      <div className="text-xs text-muted-foreground mt-1">{contact.notes}</div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {sessionId && !inCurrentSession && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => inviteContactToSession.mutate(contact.contactEmail)}
+                        disabled={inviteContactToSession.isPending}
+                        data-testid={`button-invite-${contact.id}`}
+                      >
+                        <Send className="h-3.5 w-3.5 mr-1" />
+                        Invite
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => deleteContactMutation.mutate(contact.id)}
+                      disabled={deleteContactMutation.isPending}
+                      data-testid={`button-delete-contact-${contact.id}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-8">
+            <Users className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+            <p className="font-medium text-sm mb-2">No Trusted Contacts</p>
+            <p className="text-sm text-muted-foreground mb-4">
+              Add contacts you frequently share your location with for quick access
+            </p>
+            <Button variant="outline" size="sm" onClick={() => setIsAddDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-1" />
+              Add Your First Contact
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 // Main Page Component
 export default function LocationSharingPage() {
   const [, navigate] = useLocation();
@@ -1293,10 +1760,11 @@ export default function LocationSharingPage() {
             )}
           </div>
 
-          {/* Sidebar - Status, Invitations, Activity */}
+          {/* Sidebar - Status, Invitations, Trusted Contacts, Activity */}
           <div className="space-y-4">
             <StatusPanel sessionId={selectedSessionId} />
             <InvitationPanel sessionId={selectedSessionId} />
+            <TrustedContactsPanel sessionId={selectedSessionId} />
             <ActivityFeed sessionId={selectedSessionId} />
           </div>
         </div>

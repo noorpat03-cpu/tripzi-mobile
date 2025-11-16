@@ -9776,6 +9776,159 @@ The Tripzi Team
     }
   });
 
+  // Get distances between participants in a session
+  app.get('/api/location/sessions/:id/distances', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      const { calculateSessionDistances } = await import('./mapbox-directions-service');
+
+      // Get latest location fixes for all members
+      const allFixes = await storage.getLocationFixes(sessionId);
+      
+      // Group by userId and get most recent fix for each
+      const latestFixesByUser = new Map<string, any>();
+      for (const fix of allFixes) {
+        const existing = latestFixesByUser.get(fix.userId);
+        if (!existing || new Date(fix.timestamp) > new Date(existing.timestamp)) {
+          latestFixesByUser.set(fix.userId, fix);
+        }
+      }
+
+      // Build participant array with locations
+      const participants = Array.from(latestFixesByUser.entries()).map(([userId, fix]) => ({
+        userId,
+        latitude: fix.latitude,
+        longitude: fix.longitude
+      }));
+
+      // Calculate distances
+      const distances = await calculateSessionDistances(participants);
+
+      // Convert map to object for JSON response
+      const distancesObj: any = {};
+      distances.forEach((value, key) => {
+        distancesObj[key] = value;
+      });
+
+      res.json({ success: true, distances: distancesObj });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error calculating distances:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
+  // TRUSTED CONTACTS API ROUTES
+  // ================================
+
+  // Get all trusted contacts for user
+  app.get('/api/location/trusted-contacts', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const contacts = await storage.getTrustedContacts(userId);
+      res.json({ success: true, contacts });
+    } catch (error: any) {
+      console.error('[Trusted Contacts] Error fetching contacts:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Create new trusted contact
+  app.post('/api/location/trusted-contacts', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { contactEmail, nickname, sharingDefault, notes } = req.body;
+
+      if (!contactEmail) {
+        return res.status(400).json({ success: false, error: 'Contact email is required' });
+      }
+
+      const contact = await storage.createTrustedContact({
+        ownerId: userId,
+        contactEmail: contactEmail.toLowerCase().trim(),
+        nickname,
+        sharingDefault: sharingDefault || 'manual',
+        status: 'pending',
+        notes
+      });
+
+      res.json({ success: true, contact });
+    } catch (error: any) {
+      console.error('[Trusted Contacts] Error creating contact:', error);
+      if (error.message?.includes('duplicate') || error.message?.includes('unique')) {
+        return res.status(409).json({ success: false, error: 'Contact already exists' });
+      }
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Update trusted contact
+  app.patch('/api/location/trusted-contacts/:id', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const contactId = parseInt(req.params.id);
+
+      // Verify ownership
+      const existing = await storage.getTrustedContactById(contactId);
+      if (!existing) {
+        return res.status(404).json({ success: false, error: 'Contact not found' });
+      }
+      if (existing.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have permission to update this contact' });
+      }
+
+      const { nickname, sharingDefault, status, notes } = req.body;
+      const updates: any = {};
+      if (nickname !== undefined) updates.nickname = nickname;
+      if (sharingDefault !== undefined) updates.sharingDefault = sharingDefault;
+      if (status !== undefined) updates.status = status;
+      if (notes !== undefined) updates.notes = notes;
+
+      const contact = await storage.updateTrustedContact(contactId, updates);
+      res.json({ success: true, contact });
+    } catch (error: any) {
+      console.error('[Trusted Contacts] Error updating contact:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Delete trusted contact
+  app.delete('/api/location/trusted-contacts/:id', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const contactId = parseInt(req.params.id);
+
+      // Verify ownership
+      const existing = await storage.getTrustedContactById(contactId);
+      if (!existing) {
+        return res.status(404).json({ success: false, error: 'Contact not found' });
+      }
+      if (existing.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have permission to delete this contact' });
+      }
+
+      await storage.deleteTrustedContact(contactId);
+      res.json({ success: true, message: 'Contact deleted successfully' });
+    } catch (error: any) {
+      console.error('[Trusted Contacts] Error deleting contact:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // ================================
   // NAVIGATION API ROUTES (Mapbox Directions)
   // ================================

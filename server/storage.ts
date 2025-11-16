@@ -18,6 +18,7 @@ import {
   locationSessions,
   locationSessionMembers,
   locationFixes,
+  trustedContacts,
   type City,
   type Destination,
   type Restaurant,
@@ -56,6 +57,8 @@ import {
   type InsertLocationSessionMember,
   type LocationFix,
   type InsertLocationFix,
+  type TrustedContact,
+  type InsertTrustedContact,
   googlePlacesCache,
   cityIngestionStatus,
   restaurantSnapshots,
@@ -228,6 +231,13 @@ export interface IStorage {
   // Location Fixes
   createLocationFix(fix: InsertLocationFix): Promise<LocationFix>;
   getLocationFixes(sessionId: number, since?: Date): Promise<LocationFix[]>;
+
+  // Trusted Contacts
+  getTrustedContacts(ownerId: string): Promise<TrustedContact[]>;
+  getTrustedContactById(id: number): Promise<TrustedContact | undefined>;
+  createTrustedContact(contact: InsertTrustedContact): Promise<TrustedContact>;
+  updateTrustedContact(id: number, data: Partial<InsertTrustedContact>): Promise<TrustedContact | undefined>;
+  deleteTrustedContact(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1628,6 +1638,47 @@ export class DatabaseStorage implements IStorage {
       .from(locationFixes)
       .where(eq(locationFixes.sessionId, sessionId))
       .orderBy(locationFixes.timestamp);
+  }
+
+  // Trusted Contacts
+  async getTrustedContacts(ownerId: string): Promise<TrustedContact[]> {
+    return await db
+      .select()
+      .from(trustedContacts)
+      .where(eq(trustedContacts.ownerId, ownerId))
+      .orderBy(trustedContacts.createdAt);
+  }
+
+  async getTrustedContactById(id: number): Promise<TrustedContact | undefined> {
+    const [contact] = await db
+      .select()
+      .from(trustedContacts)
+      .where(eq(trustedContacts.id, id));
+    return contact;
+  }
+
+  async createTrustedContact(contact: InsertTrustedContact): Promise<TrustedContact> {
+    const [result] = await db
+      .insert(trustedContacts)
+      .values(contact)
+      .returning();
+    return result;
+  }
+
+  async updateTrustedContact(id: number, data: Partial<InsertTrustedContact>): Promise<TrustedContact | undefined> {
+    const [result] = await db
+      .update(trustedContacts)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(trustedContacts.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteTrustedContact(id: number): Promise<boolean> {
+    const result = await db
+      .delete(trustedContacts)
+      .where(eq(trustedContacts.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 }
 
