@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from 'react';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 
 // Helper function to calculate distance between two coordinates using Haversine formula
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -215,6 +216,7 @@ interface LocationSharingProviderProps {
 
 export function LocationSharingProvider({ children }: LocationSharingProviderProps) {
   const { toast } = useToast();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   
   const [isSharing, setIsSharing] = useState(false);
   const [currentUserLocation, setCurrentUserLocation] = useState<GeolocationPosition | null>(null);
@@ -689,8 +691,15 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     };
   }, []);
 
-  // Auto-restore sharing state on mount
+  // Auto-restore sharing state after auth is ready
+  const autoRestoreAttemptedRef = useRef(false);
+  
   useEffect(() => {
+    // Only attempt auto-restore once, after auth is ready
+    if (autoRestoreAttemptedRef.current || !isAuthenticated || authLoading) {
+      return;
+    }
+    
     const savedContext = localStorage.getItem('active_location_sharing_context');
     if (savedContext) {
       try {
@@ -704,13 +713,17 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
         }
         
         console.log('[LocationSharing] Auto-restoring location sharing...', { contextType, contextId, sessionId, tripId, journeyId });
+        autoRestoreAttemptedRef.current = true; // Mark as attempted
         startSharing(contextType, contextId, sessionId, tripId, journeyId);
       } catch (e) {
         console.error('[LocationSharing] Failed to parse saved context:', e);
         localStorage.removeItem('active_location_sharing_context');
+        autoRestoreAttemptedRef.current = true; // Mark as attempted even on error
       }
+    } else {
+      autoRestoreAttemptedRef.current = true; // Mark as attempted if no saved context
     }
-  }, []); // Only run once on mount
+  }, [isAuthenticated, authLoading, startSharing]); // Run when auth state changes
 
   const value: LocationSharingContextType = {
     isSharing,
