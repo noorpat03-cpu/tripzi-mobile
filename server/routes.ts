@@ -9783,15 +9783,19 @@ The Tripzi Team
     } catch (error: any) {
       console.error('[Location Sessions] Error sending invitation:', error);
       
-      // Provide user-friendly error messages
+      // Determine appropriate status code and error message
+      let statusCode = 500;
       let errorMessage = error.message;
+      
       if (error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
+        statusCode = 409; // Conflict - duplicate invitation
         errorMessage = 'This person has already been invited to this session';
       } else if (error.message?.includes('violates')) {
+        statusCode = 400; // Bad Request - validation error
         errorMessage = 'Unable to send invitation. Please try again.';
       }
       
-      res.status(500).json({ success: false, error: errorMessage });
+      res.status(statusCode).json({ success: false, error: errorMessage });
     }
   });
 

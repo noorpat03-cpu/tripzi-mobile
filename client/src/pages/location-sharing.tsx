@@ -76,7 +76,7 @@ interface SessionInvitation {
   id: number;
   sessionId: number;
   email: string;
-  status: 'pending' | 'accepted';
+  status: 'pending' | 'accepted' | 'declined';
   createdAt: string;
 }
 
@@ -1530,7 +1530,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
     return members?.some(m => m.email?.toLowerCase() === email.toLowerCase());
   };
 
-  const getContactInvitationStatus = (email: string): 'accepted' | 'pending' | null => {
+  const getContactInvitationStatus = (email: string): 'accepted' | 'pending' | 'declined' | null => {
     if (!invitations) return null;
     const invitation = invitations.find(inv => inv.email?.toLowerCase() === email.toLowerCase());
     return invitation ? invitation.status : null;
@@ -1669,6 +1669,12 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                         <Badge variant="secondary" className="text-xs bg-yellow-100 text-yellow-800 border-yellow-300">
                           <Clock className="h-3 w-3 mr-1" />
                           Pending
+                        </Badge>
+                      )}
+                      {invitationStatus === 'declined' && (
+                        <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 border-gray-300">
+                          <XCircle className="h-3 w-3 mr-1" />
+                          Declined
                         </Badge>
                       )}
                     </div>
