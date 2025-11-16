@@ -125,23 +125,31 @@ function SessionSelector({
 
   const createSessionMutation = useMutation({
     mutationFn: async (data: CreateSessionFormData) => {
-      return await apiRequest('POST', '/api/location/sessions', data);
+      console.log('[SessionCreation] Sending request:', data);
+      const result = await apiRequest('POST', '/api/location/sessions', data);
+      console.log('[SessionCreation] Server response:', result);
+      return result;
     },
     onSuccess: (newSession: LocationSession) => {
+      console.log('[SessionCreation] Success! New session:', newSession);
+      console.log('[SessionCreation] Closing modal and selecting session #', newSession.id);
       queryClient.invalidateQueries({ queryKey: ['/api/location/sessions'] });
       setIsCreateModalOpen(false);
       createSessionForm.reset();
       onSessionChange(newSession.id);
       toast({
-        title: 'Session Created',
-        description: `"${newSession.label}" is ready to use`
+        title: '✅ Session Created Successfully!',
+        description: `"${newSession.label}" (Session #${newSession.id}) is ready to use`,
+        duration: 5000
       });
     },
     onError: (error: Error) => {
+      console.error('[SessionCreation] Error:', error);
       toast({
         variant: 'destructive',
-        title: 'Failed to Create Session',
-        description: error.message
+        title: '❌ Failed to Create Session',
+        description: error.message,
+        duration: 5000
       });
     }
   });
