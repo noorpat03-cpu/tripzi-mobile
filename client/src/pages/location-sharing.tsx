@@ -772,6 +772,114 @@ function ActivityFeed({ sessionId }: { sessionId: number | null }) {
   );
 }
 
+// CurrentLocationMap - Shows user's current location without requiring active sharing
+function CurrentLocationMap() {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+  const [userPosition, setUserPosition] = useState<GeolocationPosition | null>(null);
+  const [geoError, setGeoError] = useState<string | null>(null);
+
+  // Get user's current location using browser geolocation
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setGeoError('Geolocation not supported');
+      return;
+    }
+
+    const watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        setUserPosition(position);
+        setGeoError(null);
+      },
+      (error) => {
+        setGeoError(error.message);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 30000
+      }
+    );
+
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, []);
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return;
+
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [-122.4194, 37.7749],
+      zoom: 12
+    });
+
+    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update marker when position changes
+  useEffect(() => {
+    if (!mapRef.current || !userPosition) return;
+
+    const map = mapRef.current;
+
+    // Remove old marker
+    if (markerRef.current) {
+      markerRef.current.remove();
+    }
+
+    // Add new marker
+    const el = document.createElement('div');
+    el.className = 'w-10 h-10 rounded-full bg-blue-500 border-4 border-white shadow-lg flex items-center justify-center';
+    el.innerHTML = '<div class="w-3 h-3 rounded-full bg-white pulse"></div>';
+
+    const marker = new mapboxgl.Marker({ element: el })
+      .setLngLat([userPosition.coords.longitude, userPosition.coords.latitude])
+      .setPopup(
+        new mapboxgl.Popup({ offset: 25 })
+          .setHTML(`<div class="font-semibold">Your Location</div><div class="text-sm">±${Math.round(userPosition.coords.accuracy)}m</div>`)
+      )
+      .addTo(map);
+
+    markerRef.current = marker;
+
+    // Center map on user
+    map.flyTo({
+      center: [userPosition.coords.longitude, userPosition.coords.latitude],
+      zoom: 14
+    });
+  }, [userPosition]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <MapPin className="h-5 w-5" />
+          Your Current Location
+        </CardTitle>
+        <CardDescription>
+          {geoError ? `Error: ${geoError}` : userPosition ? 'Live location from browser' : 'Getting your location...'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div 
+          ref={mapContainerRef} 
+          className="w-full h-[400px] md:h-[600px]" 
+          data-testid="map-current-location"
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
 // ActiveSharingMap - Shows map for ANY active sharing (journey, trip, or session)
 function ActiveSharingMap() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -943,12 +1051,7 @@ export default function LocationSharingPage() {
             ) : isSharing ? (
               <ActiveSharingMap />
             ) : (
-              <Card className="h-full flex items-center justify-center min-h-[400px]">
-                <CardContent className="text-center">
-                  <MapPin className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                  <p className="text-muted-foreground">Select a session to view the map</p>
-                </CardContent>
-              </Card>
+              <CurrentLocationMap />
             )}
           </div>
 
