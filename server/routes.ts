@@ -9645,19 +9645,23 @@ The Tripzi Team
       console.log('[Location Sessions] Checking for duplicate invite:', {
         sessionId,
         email,
+        emailType: typeof email,
+        emailLength: email?.length,
         existingMembersCount: existingMembers.length,
-        existingEmails: existingMembers.map(m => m.inviteEmail)
+        existingEmails: existingMembers.map(m => ({ email: m.inviteEmail, length: m.inviteEmail?.length }))
       });
       
       const existingMember = existingMembers.find(m => 
-        m.inviteEmail.toLowerCase() === email.toLowerCase()
+        m.inviteEmail.toLowerCase().trim() === email.toLowerCase().trim()
       );
 
       console.log('[Location Sessions] Duplicate check result:', {
         found: !!existingMember,
+        searchEmail: email.toLowerCase().trim(),
         existingMember: existingMember ? {
           id: existingMember.id,
           email: existingMember.inviteEmail,
+          emailTrimmed: existingMember.inviteEmail.trim(),
           status: existingMember.inviteStatus
         } : null
       });
