@@ -382,7 +382,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
 
     // Add markers for all participants
     allParticipants.forEach((participant) => {
-      if (participant.latitude && participant.longitude) {
+      if (participant.latitude != null && participant.longitude != null) {
         const el = document.createElement('div');
         el.className = 'flex flex-col items-center';
         
@@ -642,54 +642,67 @@ function InvitationPanel({ sessionId }: { sessionId: number | null }) {
           <Users className="h-5 w-5" />
           Invitations
         </CardTitle>
-        <CardDescription>Invite others to join this session</CardDescription>
+        <CardDescription>Invite others to share their location with you</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {sessionId ? (
           <>
-            <Form {...inviteForm}>
-              <form onSubmit={inviteForm.handleSubmit(onSubmitInvite)} className="flex gap-2">
-                <FormField
-                  control={inviteForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <FormControl>
-                        <Input
-                          type="email"
-                          placeholder="friend@example.com"
-                          {...field}
-                          data-testid="input-invite-email"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" disabled={inviteMutation.isPending} data-testid="button-send-invite">
-                  <Send className="h-4 w-4" />
-                </Button>
-              </form>
-            </Form>
+            {/* Invitation Form */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Send Email Invitation</Label>
+              <Form {...inviteForm}>
+                <form onSubmit={inviteForm.handleSubmit(onSubmitInvite)} className="flex gap-2">
+                  <FormField
+                    control={inviteForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="friend@example.com"
+                            {...field}
+                            data-testid="input-invite-email"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" disabled={inviteMutation.isPending} data-testid="button-send-invite">
+                    <Send className="h-4 w-4 mr-2" />
+                    Send
+                  </Button>
+                </form>
+              </Form>
+              <p className="text-xs text-muted-foreground">
+                They'll receive an email with a link to join this session
+              </p>
+            </div>
 
             <Separator />
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Invited Users</Label>
+              <Label className="text-sm font-medium">Invited Users ({invitations?.length || 0})</Label>
               {isLoading ? (
                 <Skeleton className="h-20 w-full" />
               ) : invitations && invitations.length > 0 ? (
                 <div className="space-y-2" data-testid="list-invitations">
                   {invitations.map((invitation) => (
-                    <div key={invitation.id} className="flex items-center justify-between p-2 rounded-lg border">
+                    <div key={invitation.id} className="flex items-center justify-between p-3 rounded-lg border bg-gray-50">
                       <div className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{invitation.email}</span>
+                        <div>
+                          <div className="text-sm font-medium">{invitation.email}</div>
+                          <div className="text-xs text-muted-foreground">
+                            Sent {new Date(invitation.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
                       </div>
                       {invitation.status === 'accepted' ? (
                         <Badge variant="default" className="bg-green-500">
                           <CheckCircle className="h-3 w-3 mr-1" />
-                          Accepted
+                          Joined
                         </Badge>
                       ) : (
                         <Badge variant="secondary">
@@ -701,12 +714,31 @@ function InvitationPanel({ sessionId }: { sessionId: number | null }) {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">No invitations sent yet</p>
+                <div className="text-center py-6 text-muted-foreground">
+                  <Mail className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">No invitations sent yet</p>
+                  <p className="text-xs mt-1">Enter an email above to invite someone</p>
+                </div>
               )}
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Select a session to send invitations</p>
+          <div className="text-center py-6">
+            <Users className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+            <p className="font-medium text-sm mb-2">No Session Selected</p>
+            <p className="text-sm text-muted-foreground mb-4">
+              Invitations are only available for standalone location sessions.
+            </p>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
+              <p className="text-xs font-medium text-blue-900 mb-2">💡 How to use invitations:</p>
+              <ol className="text-xs text-blue-800 space-y-1 list-decimal list-inside">
+                <li>Create a new session using "New Session" button above</li>
+                <li>Select the session to view it</li>
+                <li>Enter email addresses to invite people</li>
+                <li>They'll receive an email with a join link</li>
+              </ol>
+            </div>
+          </div>
         )}
       </CardContent>
     </Card>
