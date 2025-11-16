@@ -226,7 +226,9 @@ export interface IStorage {
   // Location Session Members
   addLocationSessionMember(member: InsertLocationSessionMember): Promise<LocationSessionMember>;
   getLocationSessionMembers(sessionId: number): Promise<LocationSessionMember[]>;
+  getLocationSessionMemberByEmail(sessionId: number, email: string): Promise<LocationSessionMember | undefined>;
   updateMemberInviteStatus(id: number, status: 'accepted' | 'declined'): Promise<LocationSessionMember | undefined>;
+  updateLocationSessionMember(memberId: number, updates: Partial<InsertLocationSessionMember>): Promise<LocationSessionMember | undefined>;
   getInviteByToken(token: string): Promise<LocationSessionMember | undefined>;
 
   // Location Fixes
@@ -1667,6 +1669,29 @@ export class DatabaseStorage implements IStorage {
       .from(locationSessionMembers)
       .where(eq(locationSessionMembers.inviteToken, token));
     return invite;
+  }
+
+  async getLocationSessionMemberByEmail(sessionId: number, email: string): Promise<LocationSessionMember | undefined> {
+    const [member] = await db
+      .select()
+      .from(locationSessionMembers)
+      .where(
+        and(
+          eq(locationSessionMembers.sessionId, sessionId),
+          eq(locationSessionMembers.inviteEmail, email)
+        )
+      )
+      .limit(1);
+    return member;
+  }
+
+  async updateLocationSessionMember(memberId: number, updates: Partial<InsertLocationSessionMember>): Promise<LocationSessionMember | undefined> {
+    const [updated] = await db
+      .update(locationSessionMembers)
+      .set(updates)
+      .where(eq(locationSessionMembers.id, memberId))
+      .returning();
+    return updated;
   }
 
   // Location Fixes
