@@ -9642,9 +9642,25 @@ The Tripzi Team
 
       // Check if this email is already invited to this session
       const existingMembers = await storage.getLocationSessionMembers(sessionId);
+      console.log('[Location Sessions] Checking for duplicate invite:', {
+        sessionId,
+        email,
+        existingMembersCount: existingMembers.length,
+        existingEmails: existingMembers.map(m => m.inviteEmail)
+      });
+      
       const existingMember = existingMembers.find(m => 
         m.inviteEmail.toLowerCase() === email.toLowerCase()
       );
+
+      console.log('[Location Sessions] Duplicate check result:', {
+        found: !!existingMember,
+        existingMember: existingMember ? {
+          id: existingMember.id,
+          email: existingMember.inviteEmail,
+          status: existingMember.inviteStatus
+        } : null
+      });
 
       if (existingMember) {
         // Check if already accepted
@@ -9766,7 +9782,16 @@ The Tripzi Team
       });
     } catch (error: any) {
       console.error('[Location Sessions] Error sending invitation:', error);
-      res.status(500).json({ success: false, error: error.message });
+      
+      // Provide user-friendly error messages
+      let errorMessage = error.message;
+      if (error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
+        errorMessage = 'This person has already been invited to this session';
+      } else if (error.message?.includes('violates')) {
+        errorMessage = 'Unable to send invitation. Please try again.';
+      }
+      
+      res.status(500).json({ success: false, error: errorMessage });
     }
   });
 
