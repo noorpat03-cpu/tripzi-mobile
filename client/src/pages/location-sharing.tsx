@@ -45,11 +45,12 @@ mapboxgl.accessToken = MAPBOX_TOKEN;
 
 interface LocationSession {
   id: number;
-  userId: string;
-  sessionName: string;
-  isPublic: boolean;
-  isActive: boolean;
+  ownerId: string;
+  label: string;
+  status: 'active' | 'paused' | 'ended';
+  visibility: 'private' | 'invite_only';
   createdAt: string;
+  updatedAt: string;
 }
 
 interface SessionMember {
@@ -88,8 +89,8 @@ interface LocationFix {
 
 // Zod schemas
 const createSessionSchema = z.object({
-  sessionName: z.string().min(1, 'Session name is required').max(100),
-  isPublic: z.boolean().default(false)
+  label: z.string().min(1, 'Session name is required').max(100),
+  visibility: z.enum(['private', 'invite_only']).default('invite_only')
 });
 
 const inviteEmailSchema = z.object({
@@ -117,8 +118,8 @@ function SessionSelector({
   const createSessionForm = useForm<CreateSessionFormData>({
     resolver: zodResolver(createSessionSchema),
     defaultValues: {
-      sessionName: '',
-      isPublic: false
+      label: '',
+      visibility: 'invite_only'
     }
   });
 
@@ -133,7 +134,7 @@ function SessionSelector({
       onSessionChange(newSession.id);
       toast({
         title: 'Session Created',
-        description: `"${newSession.sessionName}" is ready to use`
+        description: `"${newSession.label}" is ready to use`
       });
     },
     onError: (error: Error) => {
@@ -175,7 +176,7 @@ function SessionSelector({
                 <form onSubmit={createSessionForm.handleSubmit(onSubmitCreateSession)} className="space-y-4">
                   <FormField
                     control={createSessionForm.control}
-                    name="sessionName"
+                    name="label"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Session Name</FormLabel>
@@ -188,13 +189,13 @@ function SessionSelector({
                   />
                   <FormField
                     control={createSessionForm.control}
-                    name="isPublic"
+                    name="visibility"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Visibility</FormLabel>
                         <Select
-                          value={field.value ? 'public' : 'private'}
-                          onValueChange={(value) => field.onChange(value === 'public')}
+                          value={field.value}
+                          onValueChange={field.onChange}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -202,16 +203,10 @@ function SessionSelector({
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="private">
+                            <SelectItem value="invite_only">
                               <div className="flex items-center gap-2">
                                 <Lock className="h-4 w-4" />
                                 <span>Private (Invite Only)</span>
-                              </div>
-                            </SelectItem>
-                            <SelectItem value="public">
-                              <div className="flex items-center gap-2">
-                                <Globe className="h-4 w-4" />
-                                <span>Public (Anyone can join)</span>
                               </div>
                             </SelectItem>
                           </SelectContent>
@@ -251,9 +246,9 @@ function SessionSelector({
                 sessions.map((session) => (
                   <SelectItem key={session.id} value={session.id.toString()}>
                     <div className="flex items-center gap-2">
-                      {session.isPublic ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                      <span>{session.sessionName}</span>
-                      {session.isActive && (
+                      <Lock className="h-4 w-4" />
+                      <span>{session.label}</span>
+                      {session.status === 'active' && (
                         <Badge variant="default" className="ml-2">Active</Badge>
                       )}
                     </div>
