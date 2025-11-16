@@ -29,6 +29,15 @@ function getBaseAppUrl(): string {
   return 'https://tripzi.app';
 }
 
+/**
+ * Get production URL for email invitations
+ * Always returns production URL regardless of environment
+ * This ensures email links work even when sent from dev environment
+ */
+function getProductionAppUrl(): string {
+  return 'https://tripzi.app';
+}
+
 let connectionSettings: any;
 
 /**
@@ -696,7 +705,8 @@ export async function sendLocationSharingInvitation(
   const { client, fromEmail } = await getUncachableResendClient();
   console.log('📧 [Resend Email] Client initialized, fromEmail:', fromEmail);
   
-  const inviteUrl = `${getBaseAppUrl()}/location-sharing/join?token=${inviteToken}`;
+  // Always use production URL for email invitations (even in dev)
+  const inviteUrl = `${getProductionAppUrl()}/location-sharing/join?token=${inviteToken}`;
   console.log('📧 [Resend Email] Invite URL generated:', inviteUrl);
   
   // Conditional subject based on recipient type
