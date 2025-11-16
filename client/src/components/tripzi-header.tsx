@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { MessageSquare, Menu, X, User } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocationSharing } from "@/contexts/LocationSharingContext";
 
 interface TripziHeaderProps {
   onAIAssistantClick?: () => void;
@@ -16,12 +17,14 @@ export const navLinks = [
   { href: "/book", label: "Book my Trip", icon: "🎫" },
   { href: "/add-trip", label: "Add Trip", icon: "➕" },
   { href: "/itinerary", label: "My Trips", icon: "✈️" },
+  { href: "/location-sharing", label: "Location Sharing", icon: "📍" },
   { href: "/pricing", label: "Pricing", icon: "💎" },
 ];
 
 export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, isAuthenticated, signOut } = useAuth();
+  const { isSharing } = useLocationSharing();
 
   const getUserInitials = (name: string | null) => {
     if (!name) return "U";
@@ -110,6 +113,12 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
                   <div className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:text-blue-600 transition-all cursor-pointer flex items-center gap-3 group">
                     <span className="text-xl group-hover:scale-110 transition-transform">{link.icon}</span>
                     <span className="font-medium">{link.label}</span>
+                    {link.href === "/location-sharing" && isSharing && (
+                      <span className="relative flex h-2.5 w-2.5 ml-auto">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                      </span>
+                    )}
                   </div>
                 </Link>
               ))}
