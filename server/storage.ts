@@ -1106,7 +1106,41 @@ export class DatabaseStorage implements IStorage {
 
   // Journey Management
   async getJourneysByUser(userId: string): Promise<TripJourney[]> {
-    return await db.select().from(tripJourneys).where(eq(tripJourneys.userId, userId));
+    // Get journeys owned by user
+    const ownedJourneys = await db.select().from(tripJourneys).where(eq(tripJourneys.userId, userId));
+    
+    // Get user's email to match against journeyGuests
+    const user = await this.getUser(userId);
+    
+    // Get journeys where user is a guest (by userId or email)
+    const guestRecords = user?.email
+      ? await db.select().from(journeyGuests).where(
+          or(
+            eq(journeyGuests.userId, userId),
+            eq(journeyGuests.email, user.email)
+          )
+        )
+      : await db.select().from(journeyGuests).where(eq(journeyGuests.userId, userId));
+    
+    // Get the journey IDs from guest records
+    const guestJourneyIds = guestRecords.map(g => g.journeyId);
+    
+    // Fetch all guest journeys
+    const guestJourneys = guestJourneyIds.length > 0
+      ? await db.select().from(tripJourneys).where(inArray(tripJourneys.id, guestJourneyIds))
+      : [];
+    
+    // Combine owned and guest journeys, removing duplicates
+    const allJourneys = [...ownedJourneys];
+    const ownedJourneyIds = new Set(ownedJourneys.map(j => j.id));
+    
+    for (const guestJourney of guestJourneys) {
+      if (!ownedJourneyIds.has(guestJourney.id)) {
+        allJourneys.push(guestJourney);
+      }
+    }
+    
+    return allJourneys;
   }
 
   async getJourneyById(id: number): Promise<TripJourney | undefined> {
@@ -1206,7 +1240,7 @@ export class DatabaseStorage implements IStorage {
     // Get user's email to match against tripGuests
     const user = await this.getUser(userId);
     
-    // Get trips where user is a guest (by userId or email)
+    // Get trips where user is a direct guest (by userId or email)
     const guestRecords = user?.email
       ? await db.select().from(tripGuests).where(
           or(
@@ -1224,13 +1258,31 @@ export class DatabaseStorage implements IStorage {
       ? await db.select().from(trips).where(inArray(trips.id, guestTripIds))
       : [];
     
-    // Combine owned and guest trips, removing duplicates
-    const allTrips = [...ownedTrips];
-    const ownedTripIds = new Set(ownedTrips.map(t => t.id));
+    // Also get trips from journeys where user is a journey guest
+    const journeyGuestRecords = user?.email
+      ? await db.select().from(journeyGuests).where(
+          or(
+            eq(journeyGuests.userId, userId),
+            eq(journeyGuests.email, user.email)
+          )
+        )
+      : await db.select().from(journeyGuests).where(eq(journeyGuests.userId, userId));
     
-    for (const guestTrip of guestTrips) {
-      if (!ownedTripIds.has(guestTrip.id)) {
-        allTrips.push(guestTrip);
+    const guestJourneyIds = journeyGuestRecords.map(g => g.journeyId);
+    
+    // Fetch trips that belong to these journeys
+    const journeyTrips = guestJourneyIds.length > 0
+      ? await db.select().from(trips).where(inArray(trips.journeyId, guestJourneyIds))
+      : [];
+    
+    // Combine all trips, removing duplicates
+    const allTrips = [...ownedTrips];
+    const tripIds = new Set(ownedTrips.map(t => t.id));
+    
+    for (const trip of [...guestTrips, ...journeyTrips]) {
+      if (!tripIds.has(trip.id)) {
+        allTrips.push(trip);
+        tripIds.add(trip.id);
       }
     }
     
