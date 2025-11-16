@@ -1,0 +1,128 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=XzyPQk_LMmYl' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=XzyPQk_LMmYl' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=f8feae60:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:128 === CHECKING REDIRECT RESULT ===
+firebase.ts:129 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/location-sharing
+firebase.ts:130 Auth state before getRedirectResult: null
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:133 Redirect result: null
+firebase.ts:145 No redirect result found
+firebase.ts:146 Current auth user after check: _UserImpl
+LocationSharingContext.tsx:715 [LocationSharing] Auto-restoring location sharing... Object
+LocationSharingContext.tsx:272 [LocationSharing] Enabling location sharing for session 9
+LocationSharingContext.tsx:288 [LocationSharing] Location sharing enabled successfully
+LocationSharingContext.tsx:347 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+LocationSharingContext.tsx:353 [LocationSharing] WebSocket connected
+LocationSharingContext.tsx:369 [LocationSharing] Authenticated successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+LocationSharingContext.tsx:89 [GPS] First position accepted: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: x8pvxs3
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+LocationSharingContext.tsx:102 [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+LocationSharingContext.tsx:316 [LocationSharing] Disabling location sharing for session 9
+LocationSharingContext.tsx:446 [LocationSharing] WebSocket closed
+LocationSharingContext.tsx:326 [LocationSharing] Location sharing disabled successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: aly40nu
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+location-sharing.tsx:159 [SessionCreation] Attempting to create session: Object
+location-sharing.tsx:128 [SessionCreation] Sending request: Object
+location-sharing.tsx:130 [SessionCreation] Server response: Object
+location-sharing.tsx:135 [SessionCreation] Success! New session: Object
+location-sharing.tsx:136 [SessionCreation] Closing modal and selecting session # 10
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+location-sharing.tsx:321 [MapPanel] Auto-starting location sharing for session: 10
+LocationSharingContext.tsx:272 [LocationSharing] Enabling location sharing for session 10
+chunk-RPCDYKBN.js?v=f8feae60:16670 Uncaught TypeError: (members || []) is not iterable
+    at location-sharing.tsx:364:34
+    at commitHookEffectListMount (chunk-RPCDYKBN.js?v=f8feae60:16915:34)
+    at commitPassiveMountOnFiber (chunk-RPCDYKBN.js?v=f8feae60:18156:19)
+    at commitPassiveMountEffects_complete (chunk-RPCDYKBN.js?v=f8feae60:18129:17)
+    at commitPassiveMountEffects_begin (chunk-RPCDYKBN.js?v=f8feae60:18119:15)
+    at commitPassiveMountEffects (chunk-RPCDYKBN.js?v=f8feae60:18109:11)
+    at flushPassiveEffectsImpl (chunk-RPCDYKBN.js?v=f8feae60:19490:11)
+    at flushPassiveEffects (chunk-RPCDYKBN.js?v=f8feae60:19447:22)
+    at commitRootImpl (chunk-RPCDYKBN.js?v=f8feae60:19416:13)
+    at commitRoot (chunk-RPCDYKBN.js?v=f8feae60:19277:13)Understand this error
+chunk-RPCDYKBN.js?v=f8feae60:14032 The above error occurred in the <MapPanel> component:
+
+    at MapPanel (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/location-sharing.tsx:421:21)
+    at div
+    at div
+    at div
+    at div
+    at LocationSharingPage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/location-sharing.tsx:1619:24)
+    at Route (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8feae60:323:16)
+    at Switch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8feae60:379:17)
+    at Router (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=QpKV_NGILrMjZBe3HyINT:59:48)
+    at div
+    at MobileSafeAreaLayout (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/layout/mobile-safe-area-layout.tsx:18:3)
+    at LocationSharingProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/LocationSharingContext.tsx:149:43)
+    at CityProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/city-context.tsx:22:32)
+    at ToastProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/toast-provider.tsx:20:33)
+    at QueryClientProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=f8feae60:2805:3)
+    at App (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=QpKV_NGILrMjZBe3HyINT:268:22)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-RPCDYKBN.js?v=f8feae60:14032Understand this error
+chunk-RPCDYKBN.js?v=f8feae60:9129 Uncaught TypeError: (members || []) is not iterable
+    at location-sharing.tsx:364:34
+    at commitHookEffectListMount (chunk-RPCDYKBN.js?v=f8feae60:16915:34)
+    at commitPassiveMountOnFiber (chunk-RPCDYKBN.js?v=f8feae60:18156:19)
+    at commitPassiveMountEffects_complete (chunk-RPCDYKBN.js?v=f8feae60:18129:17)
+    at commitPassiveMountEffects_begin (chunk-RPCDYKBN.js?v=f8feae60:18119:15)
+    at commitPassiveMountEffects (chunk-RPCDYKBN.js?v=f8feae60:18109:11)
+    at flushPassiveEffectsImpl (chunk-RPCDYKBN.js?v=f8feae60:19490:11)
+    at flushPassiveEffects (chunk-RPCDYKBN.js?v=f8feae60:19447:22)
+    at commitRootImpl (chunk-RPCDYKBN.js?v=f8feae60:19416:13)
+    at commitRoot (chunk-RPCDYKBN.js?v=f8feae60:19277:13)Understand this error
+6useAuth.ts:35 Cleaning up auth listener
+LocationSharingContext.tsx:288 [LocationSharing] Location sharing enabled successfully
+LocationSharingContext.tsx:347 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+LocationSharingContext.tsx:89 [GPS] First position accepted: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+LocationSharingContext.tsx:353 [LocationSharing] WebSocket connected
+LocationSharingContext.tsx:369 [LocationSharing] Authenticated successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(1)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(2)
+LocationSharingContext.tsx:102 [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: 4uqemb1
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: pa3zc4l
