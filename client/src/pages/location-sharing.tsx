@@ -2210,6 +2210,7 @@ function NearbyPlacesPanel({
   const [selectedCategory, setSelectedCategory] = useState<string>('restaurant');
   const [searchQuery, setSearchQuery] = useState('');
   const [transportMode, setTransportMode] = useState<'walking' | 'cycling' | 'driving'>('driving');
+  const [searchRadius, setSearchRadius] = useState(5); // Default 5km
 
   const categories = [
     { id: 'restaurant', label: 'Restaurants', icon: Utensils },
@@ -2227,7 +2228,7 @@ function NearbyPlacesPanel({
   ];
 
   const { data: places, isLoading, refetch } = useQuery({
-    queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode],
+    queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode, searchRadius],
     queryFn: async () => {
       if (!currentUserLocation) return { places: [] };
       
@@ -2236,7 +2237,7 @@ function NearbyPlacesPanel({
         latitude: currentUserLocation.coords.latitude,
         longitude: currentUserLocation.coords.longitude,
         limit: 10,
-        radius: 5000,
+        radius: searchRadius * 1000, // Convert km to meters
         transportMode // Include transport mode for route distance calculation
       };
       
@@ -2298,6 +2299,24 @@ function NearbyPlacesPanel({
     return null;
   }
 
+  // Format radius display based on distance unit
+  const formatRadiusDisplay = () => {
+    if (distanceUnit === 'miles') {
+      const miles = searchRadius * 0.621371; // Convert km to miles
+      return `${miles.toFixed(1)} mi`;
+    }
+    return `${searchRadius}km`;
+  };
+
+  // Available radius options: 5km, 10km, 15km, 20km, 32km (20mi)
+  const radiusOptions = [
+    { km: 5, label: '5km / 3.1mi' },
+    { km: 10, label: '10km / 6.2mi' },
+    { km: 15, label: '15km / 9.3mi' },
+    { km: 20, label: '20km / 12.4mi' },
+    { km: 32, label: '32km / 20mi' }
+  ];
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -2306,25 +2325,47 @@ function NearbyPlacesPanel({
           Nearby Places
         </CardTitle>
         <CardDescription>
-          Route distances by {transportMode === 'walking' ? 'walking' : transportMode === 'cycling' ? 'cycling' : 'driving'} within 3.1 miles (5km)
+          Route distances by {transportMode === 'walking' ? 'walking' : transportMode === 'cycling' ? 'cycling' : 'driving'} within {formatRadiusDisplay()}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Search Radius Selector */}
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-muted-foreground">Search Radius</div>
+          <div className="flex gap-2 flex-wrap">
+            {radiusOptions.map((option) => (
+              <Button
+                key={option.km}
+                size="sm"
+                variant={searchRadius === option.km ? 'default' : 'outline'}
+                onClick={() => setSearchRadius(option.km)}
+                className="text-xs"
+                data-testid={`button-radius-${option.km}`}
+              >
+                {distanceUnit === 'miles' ? `${(option.km * 0.621371).toFixed(1)}mi` : `${option.km}km`}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         {/* Transport Mode Selector */}
-        <div className="flex gap-2 justify-center">
-          {transportModes.map((mode) => (
-            <Button
-              key={mode.id}
-              size="sm"
-              variant={transportMode === mode.id ? 'default' : 'outline'}
-              onClick={() => setTransportMode(mode.id)}
-              className="text-xs"
-              data-testid={`button-transport-${mode.id}`}
-            >
-              <span className="mr-1">{mode.icon}</span>
-              {mode.label}
-            </Button>
-          ))}
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-muted-foreground">Transport Mode</div>
+          <div className="flex gap-2 justify-center">
+            {transportModes.map((mode) => (
+              <Button
+                key={mode.id}
+                size="sm"
+                variant={transportMode === mode.id ? 'default' : 'outline'}
+                onClick={() => setTransportMode(mode.id)}
+                className="text-xs"
+                data-testid={`button-transport-${mode.id}`}
+              >
+                <span className="mr-1">{mode.icon}</span>
+                {mode.label}
+              </Button>
+            ))}
+          </div>
         </div>
 
         {/* Category Buttons */}
