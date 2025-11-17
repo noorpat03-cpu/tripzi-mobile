@@ -1,4 +1,4 @@
-import { resendEmailService } from './resend-email-service';
+import { sendEmail } from './resend-email-service';
 import { healthCheckService } from './health-check';
 import { pool } from './db';
 
@@ -19,6 +19,9 @@ interface RecoveryAction {
 class UptimeRobotHandler {
   private recentAlerts = new Map<string, UptimeRobotAlert>();
   private recoveryAttempts = new Map<string, number>();
+  private processedEmailIds = new Set<string>(); // Track processed Gmail message IDs
+  private lastNotifiedState = new Map<string, 'up' | 'down'>(); // Track last notification sent per service
+  private escalatedServices = new Set<string>(); // Track services that have sent escalation notification
   private readonly MAX_RECOVERY_ATTEMPTS = 3;
   
   /**
@@ -41,7 +44,8 @@ class UptimeRobotHandler {
     const status = statusMatch[1].toLowerCase() as 'up' | 'down';
 
     // Extract monitor URL
-    const urlMatch = subject.match(/:\s*([\w.-]+(?:\/[^\s()]*)?)/);
+    // Pattern matches: "Monitor is DOWN: tripzi.app/api/health" or "DOWN: tripzi.app/api/health"
+    const urlMatch = subject.match(/(?:DOWN|UP):\s*([^\s()]+)/i);
     if (!urlMatch) {
       return null;
     }
@@ -78,9 +82,34 @@ class UptimeRobotHandler {
   }
 
   /**
+   * Check if this Gmail message has already been processed
+   */
+  isEmailProcessed(gmailMessageId: string): boolean {
+    return this.processedEmailIds.has(gmailMessageId);
+  }
+
+  /**
+   * Mark a Gmail message as processed
+   */
+  markEmailProcessed(gmailMessageId: string): void {
+    this.processedEmailIds.add(gmailMessageId);
+  }
+
+  /**
    * Handle UptimeRobot alert and attempt recovery if needed
    */
-  async handleAlert(alert: UptimeRobotAlert): Promise<void> {
+  async handleAlert(alert: UptimeRobotAlert, gmailMessageId?: string): Promise<void> {
+    // Check if we've already processed this Gmail message
+    if (gmailMessageId && this.isEmailProcessed(gmailMessageId)) {
+      console.log(`🔔 [UptimeRobot] Skipping duplicate alert (already processed message ${gmailMessageId})`);
+      return;
+    }
+    
+    // Mark as processed
+    if (gmailMessageId) {
+      this.markEmailProcessed(gmailMessageId);
+    }
+
     const key = alert.monitorUrl;
     
     console.log(`🔔 [UptimeRobot] Alert received: ${alert.monitorName} is ${alert.status.toUpperCase()}`);
@@ -92,40 +121,86 @@ class UptimeRobotHandler {
       // Service recovered
       console.log(`✅ [UptimeRobot] ${alert.monitorName} is back online`);
       this.recoveryAttempts.delete(key);
+      this.escalatedServices.delete(key); // Clear escalation flag
       
-      // If we had attempted recovery, notify about successful resolution
-      if (this.recentAlerts.has(key + '_down')) {
+      // Only send notification on state transition (DOWN→UP)
+      const lastState = this.lastNotifiedState.get(key);
+      if (lastState === 'down' || this.recentAlerts.has(key + '_down')) {
         await this.sendRecoveryNotification(alert, true, []);
         this.recentAlerts.delete(key + '_down');
+        this.lastNotifiedState.set(key, 'up');
       }
       return;
     }
 
-    // Service is DOWN - attempt recovery
+    // Service is DOWN - State Machine Implementation
     this.recentAlerts.set(key + '_down', alert);
     const attempts = (this.recoveryAttempts.get(key) || 0) + 1;
     this.recoveryAttempts.set(key, attempts);
 
     console.log(`🚨 [UptimeRobot] ${alert.monitorName} is DOWN (attempt ${attempts}/${this.MAX_RECOVERY_ATTEMPTS})`);
 
-    if (attempts > this.MAX_RECOVERY_ATTEMPTS) {
-      console.log(`⚠️  [UptimeRobot] Max recovery attempts reached for ${alert.monitorName}`);
-      await this.sendRecoveryNotification(alert, false, [
-        {
-          action: 'Manual intervention required',
-          success: false,
-          details: `Exceeded ${this.MAX_RECOVERY_ATTEMPTS} automatic recovery attempts`,
-          timestamp: new Date()
-        }
-      ]);
-      return;
+    // Set state to DOWN on first detection
+    const lastState = this.lastNotifiedState.get(key);
+    const isFirstDown = lastState !== 'down';
+    if (isFirstDown) {
+      this.lastNotifiedState.set(key, 'down');
     }
 
-    // Attempt automated recovery
-    const actions = await this.attemptRecovery(alert);
+    // STATE MACHINE: Ordered guards for notification control
     
-    // Send notification with recovery results
-    await this.sendRecoveryNotification(alert, actions.some(a => a.success), actions);
+    // Guard 1: First DOWN detection → Send initial notification
+    if (attempts === 1) {
+      const actions = await this.attemptRecovery(alert);
+      const serviceActuallyRecovered = await this.verifyServiceRecovery(alert);
+      await this.sendRecoveryNotification(alert, serviceActuallyRecovered, actions);
+      
+      if (serviceActuallyRecovered) {
+        // Service recovered on first attempt
+        this.lastNotifiedState.set(key, 'up');
+        this.recoveryAttempts.delete(key);
+      }
+      return;
+    }
+    
+    // Guard 2: Attempts 2-MAX → Silent recovery, only notify on success
+    if (attempts <= this.MAX_RECOVERY_ATTEMPTS) {
+      const actions = await this.attemptRecovery(alert);
+      const serviceActuallyRecovered = await this.verifyServiceRecovery(alert);
+      
+      if (serviceActuallyRecovered) {
+        // Service recovered during silent attempts
+        await this.sendRecoveryNotification(alert, true, actions);
+        this.lastNotifiedState.set(key, 'up');
+        this.recoveryAttempts.delete(key);
+      } else {
+        console.log(`📝 [UptimeRobot] Silent recovery attempt ${attempts}/${this.MAX_RECOVERY_ATTEMPTS}, service still down`);
+      }
+      return;
+    }
+    
+    // Guard 3: Attempt MAX+1 → Send escalation ONCE, cap attempts
+    if (attempts === this.MAX_RECOVERY_ATTEMPTS + 1) {
+      if (!this.escalatedServices.has(key)) {
+        await this.sendRecoveryNotification(alert, false, [
+          {
+            action: 'Manual intervention required',
+            success: false,
+            details: `Exceeded ${this.MAX_RECOVERY_ATTEMPTS} automatic recovery attempts`,
+            timestamp: new Date()
+          }
+        ]);
+        this.escalatedServices.add(key);
+      }
+      // Cap attempts to prevent unbounded growth
+      this.recoveryAttempts.set(key, this.MAX_RECOVERY_ATTEMPTS + 1);
+      return;
+    }
+    
+    // Guard 4: Attempts > MAX+1 → Already escalated, log only
+    console.log(`📝 [UptimeRobot] Service still down post-escalation (attempt ${attempts}), no notification`);
+    // Keep attempts capped
+    this.recoveryAttempts.set(key, this.MAX_RECOVERY_ATTEMPTS + 1);
   }
 
   /**
@@ -268,6 +343,30 @@ class UptimeRobotHandler {
   }
 
   /**
+   * Verify if the service actually recovered by probing it
+   */
+  private async verifyServiceRecovery(alert: UptimeRobotAlert): Promise<boolean> {
+    try {
+      // For health endpoints, check if they're responding
+      if (alert.monitorUrl.includes('/health')) {
+        const url = `http://localhost:5000${alert.monitorUrl.replace(/^[^/]*/, '')}`;
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        return response.ok;
+      }
+      
+      // For other APIs, run a health check
+      const health = await healthCheckService.getFullHealthCheck();
+      const downServices = health.services.filter(s => s.status === 'down');
+      return downServices.length === 0;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /**
    * Perform memory and resource cleanup
    */
   private async performCleanup(): Promise<RecoveryAction> {
@@ -352,7 +451,7 @@ class UptimeRobotHandler {
         </div>
       `;
 
-      await resendEmailService.sendEmail(
+      await sendEmail(
         'noorpat01@gmail.com',
         subject,
         html

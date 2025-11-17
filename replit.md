@@ -39,7 +39,8 @@ Testing Notes:
     - **Trip Management**: Auto-detection of flights to trips, trip merging, booking decoupling, smart journey/trip assignment, and intelligent travel flow sorting.
     - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
     - **Subscription System**: Tiered plans with feature gating.
-    - **Monitoring**: Health check endpoints and internal/external monitoring.
+    - **Monitoring**: Health check endpoints, internal/external monitoring, and self-healing system.
+    - **Self-Healing Monitoring System**: Automated issue detection and recovery via UptimeRobot integration. System monitors tripziapp01@gmail.com for UptimeRobot alerts, automatically attempts recovery actions (database warmup, health checks, service verification, memory cleanup), and sends detailed recovery reports to noorpat01@gmail.com. Includes intelligent retry logic (max 3 attempts) and comprehensive logging.
     - **Journey Sharing System**: Three modes (Collaborative Edit, Fork Copy, View Only) with granular permissions.
     - **Multi-Channel Notification System**: Rachel AI-powered pre-travel briefings (48hr/24hr) via email and web push notifications.
     - **Rachel Proactivity System**: Comprehensive journey monitoring with timezone-aware scheduling for personalized briefings and reminders.

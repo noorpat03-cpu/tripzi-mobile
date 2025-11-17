@@ -153,7 +153,9 @@ export async function handleEmailImportFromGmail(
     
     if (uptimeAlert) {
       console.log('🔔 [UptimeRobot] Detected monitoring alert, routing to self-healing system');
-      await uptimeRobotHandler.handleAlert(uptimeAlert);
+      // Pass Gmail message ID to prevent duplicate processing
+      const gmailMessageId = message?.id || undefined;
+      await uptimeRobotHandler.handleAlert(uptimeAlert, gmailMessageId);
       return; // Don't process as travel booking
     }
 

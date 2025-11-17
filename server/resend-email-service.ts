@@ -828,3 +828,47 @@ export async function sendLocationSharingInvitation(
     return false;
   }
 }
+
+/**
+ * Generic email sending function for system notifications
+ */
+export async function sendEmail(
+  to: string,
+  subject: string,
+  html: string
+): Promise<boolean> {
+  try {
+    const { client, fromEmail } = await getUncachableResendClient();
+
+    console.log('📧 [Resend Email] Sending email...', {
+      from: `Tripzi <${fromEmail}>`,
+      to,
+      subject
+    });
+
+    const { data, error } = await client.emails.send({
+      from: `Tripzi <${fromEmail}>`,
+      to,
+      subject,
+      html,
+      replyTo: fromEmail
+    });
+
+    if (error) {
+      console.error('❌ Email error:', {
+        errorMessage: error.message,
+        errorCode: error.code
+      });
+      return false;
+    }
+
+    console.log(`✅ Email sent to ${to}:`, data?.id);
+    return true;
+  } catch (error: any) {
+    console.error('❌ Failed to send email:', {
+      errorMessage: error.message,
+      errorCode: error.code
+    });
+    return false;
+  }
+}
