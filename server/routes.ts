@@ -10342,7 +10342,8 @@ The Tripzi Team
           const amenityTerms = category ? osmAmenityMapping[category] || [category] : [query || 'poi'];
           
           // Calculate viewbox based on radius (convert meters to degrees, ~111km per degree)
-          const radiusInDegrees = (radius / 111000) * 1.5; // 1.5x for better coverage
+          // Use 5x radius for viewbox to ensure we don't miss nearby places due to GPS coordinate variations
+          const radiusInDegrees = (radius / 111000) * 5; 
           const viewboxParam = `${longitude - radiusInDegrees},${latitude - radiusInDegrees},${longitude + radiusInDegrees},${latitude + radiusInDegrees}`;
           
           // Increase limit to get more results before filtering
@@ -10353,9 +10354,10 @@ The Tripzi Team
           // Try each amenity term in sequence (for categories like 'restaurant' with fallbacks)
           for (const amenityTerm of amenityTerms) {
             // Use structured query for amenity-based searches (better results than plain text)
+            // Don't use bounded=1 to allow results slightly outside viewbox
             const nominatimUrl = query 
-              ? `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&lat=${latitude}&lon=${longitude}&bounded=1&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`
-              : `https://nominatim.openstreetmap.org/search?format=json&amenity=${encodeURIComponent(amenityTerm)}&lat=${latitude}&lon=${longitude}&bounded=1&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`;
+              ? `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&lat=${latitude}&lon=${longitude}&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`
+              : `https://nominatim.openstreetmap.org/search?format=json&amenity=${encodeURIComponent(amenityTerm)}&lat=${latitude}&lon=${longitude}&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`;
 
             console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: ${query ? `q="${query}"` : `amenity="${amenityTerm}"`}, category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°`);
 
