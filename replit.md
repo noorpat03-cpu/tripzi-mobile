@@ -51,6 +51,19 @@ Testing Notes:
     - **Nearby Places (POI) Discovery**: Comprehensive POI search using Mapbox Places API with category filters (restaurants, cafes, gas stations, hotels, hospitals, ATMs), custom search functionality, distance display (within 5km radius), and navigation buttons for each place. Users can discover and navigate to nearby amenities with real-time distance calculations and map route visualization.
     - **Smart Features Panel**: Meeting point finder that calculates optimal geographic center between all active participants with reverse geocoding for addresses, quick action buttons (Share ETA, "I'm Here" alerts, Location History toggle), and intelligent coordination tools for group meetups. Automatically considers all participant locations to suggest central meeting locations.
     - **Trusted Contacts System**: Dedicated database table and management UI for recurring location sharing. Users can save contacts with email, nickname, sharing default preferences ('always'|'scheduled'|'manual'), and notes. Quick-invite buttons enable one-click session invitations to trusted contacts. Visual badges show which contacts are active in current sessions.
+    - **Premium Location Sharing Features**: Advanced features for enhanced coordination and safety:
+        - **Share ETA**: Calculates and broadcasts estimated time of arrival to destination using Mapbox Directions API with Haversine fallback. Participants receive real-time ETA updates with distance information.
+        - **"I'm Here" Alerts**: Quick arrival notifications to all participants when reaching a destination.
+        - **Emergency SOS**: Critical alert system with confirmation dialog that broadcasts urgent distress signal with location to all participants. Designed for emergency situations requiring immediate assistance.
+        - **Battery Alert System**: Automatic monitoring that detects low battery (<20%, non-charging) and alerts all participants with 30-minute cooldown to prevent spam. Integrated into WebSocket location update flow.
+        - **Location History**: Timeline view of participant location trails with coordinates and timestamps. Shows last 5 location fixes per user for situational awareness.
+        - **Geofencing**: Create named geographic zones (50m-5km radius) on the map for entry/exit monitoring. Database-backed CRUD system with zone visualization.
+        - **Phase 4 Production Readiness Notes** (to be addressed during pre-launch testing):
+            - Implement geofence entry/exit detection engine in WebSocket layer
+            - Add per-user persistent battery alert cooldown (currently per-socket, reconnects bypass throttle)
+            - Enhance alert endpoint authorization: derive context from authenticated session instead of trusting client-provided IDs
+            - Add WebSocket alert broadcasting for battery/geofence events
+            - Validate all Mapbox API error scenarios and ensure graceful degradation
 
 ## External Dependencies
 

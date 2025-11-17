@@ -10392,17 +10392,57 @@ The Tripzi Team
         return res.status(400).json({ success: false, error: 'Your current location not available' });
       }
 
-      // Calculate ETA using Mapbox Directions API
-      const { getDirections, formatDuration } = await import('./mapbox-directions-service');
-      const route = await getDirections(
-        { latitude: userFix.latitude, longitude: userFix.longitude },
-        { latitude: targetLatitude, longitude: targetLongitude },
-        'driving',
-        false
-      );
+      let etaMinutes = 0;
+      let distanceKm = '0.0';
 
-      const etaMinutes = Math.round(route.duration / 60);
-      const distanceKm = (route.distance / 1000).toFixed(1);
+      try {
+        // Calculate ETA using Mapbox Directions API with error handling
+        const { getDirections } = await import('./mapbox-directions-service');
+        const route = await getDirections(
+          { latitude: userFix.latitude, longitude: userFix.longitude },
+          { latitude: targetLatitude, longitude: targetLongitude },
+          'driving',
+          false
+        );
+
+        // Validate route data to prevent NaN/Infinity
+        if (route && route.duration && route.distance && 
+            isFinite(route.duration) && isFinite(route.distance) &&
+            route.duration > 0 && route.distance > 0) {
+          etaMinutes = Math.round(route.duration / 60);
+          distanceKm = (route.distance / 1000).toFixed(1);
+        } else {
+          // Fallback to straight-line distance
+          const R = 6371e3; // Earth radius in meters
+          const φ1 = userFix.latitude * Math.PI / 180;
+          const φ2 = targetLatitude * Math.PI / 180;
+          const Δφ = (targetLatitude - userFix.latitude) * Math.PI / 180;
+          const Δλ = (targetLongitude - userFix.longitude) * Math.PI / 180;
+          const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                    Math.cos(φ1) * Math.cos(φ2) *
+                    Math.sin(Δλ/2) * Math.sin(Δλ/2);
+          const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+          const distance = R * c;
+          distanceKm = (distance / 1000).toFixed(1);
+          // Rough estimate: 60 km/h average speed
+          etaMinutes = Math.round((distance / 1000) / 60 * 60);
+        }
+      } catch (directionError) {
+        console.error('[Alerts] Mapbox directions failed, using fallback:', directionError);
+        // Fallback to straight-line distance calculation (Haversine)
+        const R = 6371e3;
+        const φ1 = userFix.latitude * Math.PI / 180;
+        const φ2 = targetLatitude * Math.PI / 180;
+        const Δφ = (targetLatitude - userFix.latitude) * Math.PI / 180;
+        const Δλ = (targetLongitude - userFix.longitude) * Math.PI / 180;
+        const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                  Math.cos(φ1) * Math.cos(φ2) *
+                  Math.sin(Δλ/2) * Math.sin(Δλ/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        const distance = R * c;
+        distanceKm = (distance / 1000).toFixed(1);
+        etaMinutes = Math.round((distance / 1000) / 60 * 60);
+      }
 
       // Get user details
       const sender = await storage.getUserById(userId);
