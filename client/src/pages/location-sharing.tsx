@@ -784,14 +784,36 @@ function MapPanel({ sessionId }: { sessionId: number }) {
 
   // Show route to specific coordinates (for nearby places, POIs, etc.)
   const showRouteToCoordinates = useCallback(async (targetLat: number, targetLon: number, targetName?: string) => {
-    if (!mapRef.current || !currentUserLocation) return;
+    console.log('[showRouteToCoordinates] Called with:', { targetLat, targetLon, targetName });
+    
+    if (!mapRef.current) {
+      console.error('[showRouteToCoordinates] Map not ready');
+      return;
+    }
+    
+    if (!currentUserLocation) {
+      console.error('[showRouteToCoordinates] No current location');
+      return;
+    }
 
     const map = mapRef.current;
+    console.log('[showRouteToCoordinates] Map ready, checking if loaded...');
+    
+    // Wait for map to be fully loaded
+    if (!map.loaded()) {
+      console.log('[showRouteToCoordinates] Map not loaded yet, waiting...');
+      map.once('load', () => {
+        console.log('[showRouteToCoordinates] Map loaded, retrying...');
+        showRouteToCoordinates(targetLat, targetLon, targetName);
+      });
+      return;
+    }
 
     // Clear any existing route
     clearRoute();
 
     try {
+      console.log('[showRouteToCoordinates] Fetching route...');
       // Fetch route from navigation API
       const response = await apiRequest('POST', '/api/navigation/directions', {
         from: {
@@ -806,10 +828,14 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         steps: false
       });
 
+      console.log('[showRouteToCoordinates] Route response:', response);
+
       if (response.route && response.route.geometry) {
         const sourceId = `route-${Date.now()}`;
         const layerId = `route-layer-${Date.now()}`;
 
+        console.log('[showRouteToCoordinates] Adding source:', sourceId);
+        
         // Add route as GeoJSON source
         map.addSource(sourceId, {
           type: 'geojson',
@@ -820,6 +846,8 @@ function MapPanel({ sessionId }: { sessionId: number }) {
           }
         });
 
+        console.log('[showRouteToCoordinates] Adding layer:', layerId);
+        
         // Add route layer
         map.addLayer({
           id: layerId,
@@ -841,13 +869,17 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         setActiveRoute(response.route);
         setSelectedParticipant(null);
 
+        console.log('[showRouteToCoordinates] Route drawn successfully!');
+
         toast({
           title: targetName ? `Route to ${targetName}` : 'Route Displayed',
           description: `${response.route.distanceText} · ${response.route.durationText}`
         });
+      } else {
+        console.error('[showRouteToCoordinates] No geometry in response');
       }
     } catch (error: any) {
-      console.error('Failed to fetch route:', error);
+      console.error('[showRouteToCoordinates] Error:', error);
       toast({
         variant: 'destructive',
         title: 'Route Error',
@@ -2112,15 +2144,23 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
     queryFn: async () => {
       if (!currentUserLocation) return { places: [] };
       
-      const response = await apiRequest('POST', '/api/location/nearby-places', {
+      // Build request body - only include category when NOT doing custom search
+      const requestBody: any = {
         latitude: currentUserLocation.coords.latitude,
         longitude: currentUserLocation.coords.longitude,
-        // If user is typing custom search, ignore category filter - search all types
-        category: searchQuery ? undefined : selectedCategory,
-        query: searchQuery || undefined,
         limit: 10,
         radius: 5000
-      });
+      };
+      
+      if (searchQuery) {
+        // Custom search - use query only, no category filter
+        requestBody.query = searchQuery;
+      } else {
+        // Category search - use category
+        requestBody.category = selectedCategory;
+      }
+      
+      const response = await apiRequest('POST', '/api/location/nearby-places', requestBody);
       return response as { places: any[] };
     },
     enabled: !!currentUserLocation && !!sessionId,
