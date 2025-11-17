@@ -1729,9 +1729,60 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
 // Main Page Component
 export default function LocationSharingPage() {
   const [, navigate] = useLocation();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { isSharing, sharingContext } = useLocationSharing();
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
+  const { toast } = useToast();
+
+  // Handle invitation token from URL (e.g., ?token=xxx)
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteToken = urlParams.get('token');
+
+    if (inviteToken) {
+      console.log('[LocationSharing] Processing invitation token:', inviteToken);
+
+      // Accept the invitation
+      apiRequest('POST', `/api/location/invitations/${inviteToken}/accept`, { userId: user.uid })
+        .then((response: any) => {
+          console.log('[LocationSharing] Invitation accepted:', response);
+          
+          toast({
+            title: 'Invitation Accepted',
+            description: `You've joined the location sharing session successfully!`
+          });
+
+          // Set the session as selected
+          if (response.sessionId) {
+            setSelectedSessionId(response.sessionId);
+          }
+
+          // Clear token from URL
+          urlParams.delete('token');
+          const newUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
+          window.history.replaceState({}, '', newUrl);
+
+          // Refresh queries
+          queryClient.invalidateQueries({ queryKey: ['/api/location/sessions'] });
+        })
+        .catch((error: any) => {
+          console.error('[LocationSharing] Failed to accept invitation:', error);
+          
+          toast({
+            variant: 'destructive',
+            title: 'Invitation Error',
+            description: error.message || 'Failed to accept invitation. It may have expired.'
+          });
+
+          // Clear token from URL even on error
+          urlParams.delete('token');
+          const newUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
+          window.history.replaceState({}, '', newUrl);
+        });
+    }
+  }, [isAuthenticated, user, toast]);
 
   // Redirect to auth if not authenticated
   useEffect(() => {

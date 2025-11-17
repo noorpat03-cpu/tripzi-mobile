@@ -706,7 +706,7 @@ export async function sendLocationSharingInvitation(
   console.log('📧 [Resend Email] Client initialized, fromEmail:', fromEmail);
   
   // Always use production URL for email invitations (even in dev)
-  const inviteUrl = `${getProductionAppUrl()}/location-sharing/join?token=${inviteToken}`;
+  const inviteUrl = `${getProductionAppUrl()}/location-sharing?token=${inviteToken}`;
   console.log('📧 [Resend Email] Invite URL generated:', inviteUrl);
   
   // Conditional subject based on recipient type
