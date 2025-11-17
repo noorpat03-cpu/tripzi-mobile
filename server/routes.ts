@@ -10260,10 +10260,10 @@ The Tripzi Team
       const osmAmenityMapping: Record<string, string[]> = {
         'restaurant': ['restaurant', 'fast_food', 'food_court'],  // Try multiple food-related terms
         'cafe': ['cafe'],
-        'gas_station': ['fuel'],
-        'hotel': ['hotel'],
-        'hospital': ['hospital'],
-        'atm': ['atm'],
+        'gas_station': ['fuel', 'charging_station'],  // Fuel stations + EV chargers
+        'hotel': ['hotel', 'motel', 'hostel'],
+        'hospital': ['hospital', 'clinic', 'doctors'],
+        'atm': ['atm', 'bank'],
         'bar': ['bar', 'pub'],
         'pharmacy': ['pharmacy'],
         'grocery': ['supermarket', 'convenience'],
@@ -10352,17 +10352,12 @@ The Tripzi Team
           
           // Try each amenity term in sequence (for categories like 'restaurant' with fallbacks)
           for (const amenityTerm of amenityTerms) {
-            const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
-              `format=json&` +
-              `q=${encodeURIComponent(query || amenityTerm)}&` +
-              `lat=${latitude}&` +
-              `lon=${longitude}&` +
-              `bounded=1&` +
-              `viewbox=${viewboxParam}&` +
-              `limit=${fetchLimit}&` +
-              `addressdetails=1`;
+            // Use structured query for amenity-based searches (better results than plain text)
+            const nominatimUrl = query 
+              ? `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&lat=${latitude}&lon=${longitude}&bounded=1&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`
+              : `https://nominatim.openstreetmap.org/search?format=json&amenity=${encodeURIComponent(amenityTerm)}&lat=${latitude}&lon=${longitude}&bounded=1&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`;
 
-            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: query="${query || amenityTerm}", category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°`);
+            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: ${query ? `q="${query}"` : `amenity="${amenityTerm}"`}, category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°`);
 
             const nominatimResponse = await fetch(nominatimUrl, {
               headers: {
