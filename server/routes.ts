@@ -73,6 +73,14 @@ const weatherCache = new Map<number, {
 }>();
 const WEATHER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
+// Mapbox Directions API cache to stay within free tier (100k requests/month)
+// Cache key: "lat1,lon1|lat2,lon2|mode" → route data
+const routeCache = new Map<string, {
+  data: { distance: number; duration: number; distanceText: string; durationText: string; };
+  timestamp: number;
+}>();
+const ROUTE_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours (as per replit.md)
+
 /**
  * Normalize flight booking data to ensure Rachel AI can detect it
  * CRITICAL: Adds details.departureTime field for timezone-aware monitoring
@@ -10385,37 +10393,70 @@ The Tripzi Team
         console.log(`[NearbyPlaces] 🎯 Returning ${places.length} places from ${provider}`);
       }
 
-      // If transport mode provided, calculate actual route distances
+      // If transport mode provided, calculate actual route distances (with 24-hour caching)
       if (transportMode && places.length > 0) {
-        console.log(`[NearbyPlaces] 🚗 Calculating ${transportMode} route distances for ${places.length} places`);
+        console.log(`[NearbyPlaces] 🚗 Calculating ${transportMode} route distances for ${places.length} places (with cache)`);
         
         try {
           const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
+          const now = Date.now();
+          let cacheHits = 0;
+          let apiCalls = 0;
           
           // Calculate route distances in parallel
           const routePromises = places.map(async (place: any, index: number) => {
             try {
-              const route = await mapboxNavigationService.getDirections(
-                { latitude, longitude },
-                { latitude: place.latitude, longitude: place.longitude },
-                transportMode as 'walking' | 'cycling' | 'driving'
-              );
+              // Generate cache key: "lat1,lon1|lat2,lon2|mode"
+              const cacheKey = `${latitude.toFixed(6)},${longitude.toFixed(6)}|${place.latitude.toFixed(6)},${place.longitude.toFixed(6)}|${transportMode}`;
               
-              if (!route) {
-                // If route calculation fails, keep original straight-line distance
-                console.log(`[NearbyPlaces] No route found for ${place.name}, keeping straight-line distance: ${place.distanceText}`);
-                return place;
+              // Check cache first
+              const cached = routeCache.get(cacheKey);
+              const cacheValid = cached && (now - cached.timestamp) < ROUTE_CACHE_TTL;
+              
+              let routeData;
+              
+              if (cacheValid) {
+                // Use cached route
+                routeData = cached!.data;
+                cacheHits++;
+              } else {
+                // Fetch from API
+                const route = await mapboxNavigationService.getDirections(
+                  { latitude, longitude },
+                  { latitude: place.latitude, longitude: place.longitude },
+                  transportMode as 'walking' | 'cycling' | 'driving'
+                );
+                
+                if (!route) {
+                  // If route calculation fails, keep original straight-line distance
+                  console.log(`[NearbyPlaces] No route found for ${place.name}, keeping straight-line distance: ${place.distanceText}`);
+                  return place;
+                }
+                
+                routeData = {
+                  distance: route.distance,
+                  duration: route.duration,
+                  distanceText: mapboxNavigationService.formatDistance(route.distance),
+                  durationText: mapboxNavigationService.formatDuration(route.duration)
+                };
+                
+                // Cache the result for 24 hours
+                routeCache.set(cacheKey, {
+                  data: routeData,
+                  timestamp: now
+                });
+                
+                apiCalls++;
               }
               
               const updatedPlace = {
                 ...place,
-                routeDistance: route.distance,
-                routeDuration: route.duration,
-                distanceText: mapboxNavigationService.formatDistance(route.distance),
-                durationText: mapboxNavigationService.formatDuration(route.duration)
+                routeDistance: routeData.distance,
+                routeDuration: routeData.duration,
+                distanceText: routeData.distanceText,
+                durationText: routeData.durationText
               };
               
-              console.log(`[NearbyPlaces] ✅ ${index + 1}/${places.length} ${place.name}: ${place.distanceText} → ${updatedPlace.distanceText} (${transportMode})`);
               return updatedPlace;
             } catch (routeError) {
               // If route calculation fails, keep original straight-line distance
@@ -10425,7 +10466,7 @@ The Tripzi Team
           });
           
           places = await Promise.all(routePromises);
-          console.log(`[NearbyPlaces] ✅ Route distances calculated for all ${places.length} places`);
+          console.log(`[NearbyPlaces] ✅ Route distances calculated for ${places.length} places (${cacheHits} cached, ${apiCalls} API calls)`);
         } catch (routeError: any) {
           console.warn(`[NearbyPlaces] Error calculating routes, using straight-line distances:`, routeError.message);
         }
