@@ -10295,8 +10295,11 @@ The Tripzi Team
           const mapboxData = await mapboxResponse.json();
 
           if (mapboxData.features && mapboxData.features.length > 0) {
-            // Transform and filter Mapbox results
-            places = mapboxData.features
+            // Apply 10% tolerance + 250m buffer to catch edge cases (GPS noise, rounding)
+            const effectiveRadius = radius * 1.1 + 250;
+            
+            // Transform and filter Mapbox results with tolerance
+            const strictResults = mapboxData.features
               .map((feature: any) => {
                 const [poiLon, poiLat] = feature.geometry.coordinates;
                 const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
@@ -10309,22 +10312,22 @@ The Tripzi Team
                   latitude: poiLat,
                   longitude: poiLon,
                   distance: distance,
-                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
+                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
+                  withinStrictRadius: distance <= radius
                 };
               })
-              .filter((place: any) => {
-                const withinRadius = place.distance <= radius;
-                if (!withinRadius) {
-                  console.log(`[NearbyPlaces] 🚫 Filtered out "${place.name}" (${(place.distance/1000).toFixed(1)}km > ${(radius/1000).toFixed(1)}km)`);
-                }
-                return withinRadius;
-              })
-              .sort((a: any, b: any) => a.distance - b.distance)
-              .slice(0, limit);
+              .filter((place: any) => place.distance <= effectiveRadius)
+              .sort((a: any, b: any) => a.distance - b.distance);
 
-            if (places.length > 0) {
+            // Backfill strategy: prefer strict results, but relax if needed
+            if (strictResults.length >= limit) {
+              places = strictResults.slice(0, limit);
+              console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places within ${(radius/1000).toFixed(1)}km`);
               provider = 'mapbox';
-              console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places (filtered from ${mapboxData.features.length} with radius ${(radius/1000).toFixed(1)}km)`);
+            } else if (strictResults.length > 0) {
+              places = strictResults.slice(0, Math.min(strictResults.length, limit));
+              console.log(`[NearbyPlaces] ⚡ Mapbox returned ${places.length} places (relaxed radius to ${(effectiveRadius/1000).toFixed(1)}km, ${strictResults.filter(p => p.withinStrictRadius).length} strict + ${strictResults.filter(p => !p.withinStrictRadius).length} tolerance)`);
+              provider = 'mapbox';
             }
           }
         } catch (mapboxError: any) {
@@ -10370,8 +10373,11 @@ The Tripzi Team
           const nominatimData = await nominatimResponse.json();
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
-            // Transform and filter Nominatim results
-            places = nominatimData
+            // Apply 10% tolerance + 250m buffer to catch edge cases
+            const effectiveRadius = radius * 1.1 + 250;
+            
+            // Transform and filter Nominatim results with tolerance
+            const strictResults = nominatimData
               .map((place: any) => {
                 const poiLat = parseFloat(place.lat);
                 const poiLon = parseFloat(place.lon);
@@ -10389,22 +10395,22 @@ The Tripzi Team
                   latitude: poiLat,
                   longitude: poiLon,
                   distance,
-                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
+                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
+                  withinStrictRadius: distance <= radius
                 };
               })
-              .filter((place: any) => {
-                const withinRadius = place.distance <= radius;
-                if (!withinRadius) {
-                  console.log(`[NearbyPlaces] 🚫 Filtered out "${place.name}" (${(place.distance/1000).toFixed(1)}km > ${(radius/1000).toFixed(1)}km)`);
-                }
-                return withinRadius;
-              })
-              .sort((a: any, b: any) => a.distance - b.distance)
-              .slice(0, limit);
+              .filter((place: any) => place.distance <= effectiveRadius)
+              .sort((a: any, b: any) => a.distance - b.distance);
 
-            if (places.length > 0) {
+            // Backfill strategy: prefer strict results, but relax if needed
+            if (strictResults.length >= limit) {
+              places = strictResults.slice(0, limit);
+              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places within ${(radius/1000).toFixed(1)}km (FREE fallback)`);
               provider = 'nominatim';
-              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (FREE fallback, filtered from ${nominatimData.length} with radius ${(radius/1000).toFixed(1)}km)`);
+            } else if (strictResults.length > 0) {
+              places = strictResults.slice(0, Math.min(strictResults.length, limit));
+              console.log(`[NearbyPlaces] ⚡ Nominatim returned ${places.length} places (relaxed radius to ${(effectiveRadius/1000).toFixed(1)}km, ${strictResults.filter(p => p.withinStrictRadius).length} strict + ${strictResults.filter(p => !p.withinStrictRadius).length} tolerance)`);
+              provider = 'nominatim';
             }
           }
         } catch (nominatimError: any) {
