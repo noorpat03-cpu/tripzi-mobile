@@ -2364,63 +2364,63 @@ function NearbyPlacesPanel({
           Route distances by {transportMode === 'walking' ? 'walking' : transportMode === 'cycling' ? 'cycling' : 'driving'} within {formatRadiusDisplay()}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Search Radius Slider */}
+      <CardContent className="space-y-3 sm:space-y-4">
+        {/* Search Radius Slider - Touch-optimized */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-medium text-muted-foreground">Search Radius</div>
-            <div className="text-sm font-semibold text-foreground">
+            <div className="text-xs sm:text-sm font-medium text-muted-foreground">Search Radius</div>
+            <div className="text-base sm:text-lg font-bold text-foreground">
               {distanceUnit === 'miles' 
                 ? `${radiusOptions[getCurrentSliderIndex()].mi}mi` 
                 : `${radiusOptions[getCurrentSliderIndex()].km}km`}
             </div>
           </div>
-          <div className="px-1">
+          <div className="px-2 py-2">
             <Slider
               value={[getCurrentSliderIndex()]}
               onValueChange={handleSliderChange}
               min={0}
               max={radiusOptions.length - 1}
               step={1}
-              className="transition-all duration-300 ease-out"
+              className="transition-all duration-300 ease-out touch-none"
               data-testid="slider-search-radius"
             />
           </div>
-          <div className="flex justify-between text-xs text-muted-foreground px-1">
+          <div className="flex justify-between text-xs sm:text-sm text-muted-foreground px-2">
             {radiusOptions.map((option) => (
-              <span key={option.km} className="text-center">
+              <span key={option.km} className="text-center font-medium">
                 {distanceUnit === 'miles' ? `${option.mi}` : `${option.km}`}
               </span>
             ))}
           </div>
         </div>
 
-        {/* Transport Mode Selector */}
+        {/* Transport Mode Selector - Touch-optimized buttons (min 44px height) */}
         <div className="space-y-2">
-          <div className="text-xs font-medium text-muted-foreground">Transport Mode</div>
-          <div className="flex gap-2 justify-center">
+          <div className="text-xs sm:text-sm font-medium text-muted-foreground">Transport Mode</div>
+          <div className="flex gap-2 justify-stretch">
             {transportModes.map((mode) => (
               <Button
                 key={mode.id}
-                size="sm"
+                size="default"
                 variant={transportMode === mode.id ? 'default' : 'outline'}
                 onClick={() => setTransportMode(mode.id)}
-                className="text-xs"
+                className="flex-1 min-h-[44px] text-sm sm:text-base touch-none"
                 data-testid={`button-transport-${mode.id}`}
               >
-                <span className="mr-1">{mode.icon}</span>
+                <span className="mr-1 text-lg">{mode.icon}</span>
                 {mode.label}
               </Button>
             ))}
           </div>
         </div>
 
-        {/* Category Buttons */}
+        {/* Category Buttons - Touch-optimized */}
         <div className="grid grid-cols-3 gap-2">
           {categories.map((cat) => (
             <Button
               key={cat.id}
-              size="sm"
+              size="default"
               variant={selectedCategory === cat.id ? 'default' : 'outline'}
               onClick={() => {
                 setSearchQuery(''); // Clear custom search
@@ -2431,65 +2431,66 @@ function NearbyPlacesPanel({
                   setSelectedCategory(cat.id);
                 }
               }}
-              className="text-xs"
+              className="min-h-[44px] text-xs sm:text-sm touch-none flex flex-col py-2"
               data-testid={`button-category-${cat.id}`}
             >
-              <cat.icon className="h-3.5 w-3.5 mr-1" />
-              {cat.label}
+              <cat.icon className="h-4 w-4 sm:h-5 sm:w-5 mb-1" />
+              <span className="text-[10px] sm:text-xs">{cat.label}</span>
             </Button>
           ))}
         </div>
 
-        {/* Search Bar */}
+        {/* Search Bar - Touch-optimized */}
         <div className="flex gap-2">
           <Input
             placeholder="Search for places..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="text-sm"
+            className="text-sm sm:text-base min-h-[44px]"
             data-testid="input-place-search"
           />
-          <Button size="icon" variant="outline" onClick={() => refetch()}>
-            <Search className="h-4 w-4" />
+          <Button size="icon" variant="outline" onClick={() => refetch()} className="min-h-[44px] min-w-[44px]">
+            <Search className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
         </div>
 
-        {/* Places List */}
-        <div className="space-y-2 max-h-[300px] overflow-y-auto">
+        {/* Places List - Touch-optimized */}
+        <div className="space-y-2 max-h-[400px] sm:max-h-[500px] overflow-y-auto">
           {isLoading ? (
             <div className="space-y-2">
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
             </div>
           ) : !places || places.places.length === 0 ? (
-            <div className="text-center py-6">
-              <Search className="h-10 w-10 mx-auto mb-2 text-muted-foreground opacity-50" />
-              <p className="text-sm text-muted-foreground mb-1">No places found nearby</p>
-              <p className="text-xs text-muted-foreground">
-                Search limited to 3.1 miles (5km) radius
+            <div className="text-center py-8">
+              <Search className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+              <p className="text-sm sm:text-base text-muted-foreground mb-1">No places found nearby</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Try adjusting your search radius
               </p>
             </div>
           ) : (
             places.places.map((place: any, index: number) => (
               <div
                 key={place.id || index}
-                className="flex items-start gap-2 p-2 rounded border bg-card hover:bg-accent/50 transition-colors"
+                className="flex items-start gap-3 p-3 sm:p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors active:scale-98"
                 data-testid={`place-${index}`}
               >
-                <MapPin className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                <MapPin className="h-5 w-5 mt-0.5 flex-shrink-0 text-primary" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{place.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">{place.address}</p>
-                  <p className="text-xs text-primary mt-1">{convertDistance(place.distanceText, distanceUnit)} away</p>
+                  <p className="font-semibold text-sm sm:text-base truncate">{place.name}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">{place.address}</p>
+                  <p className="text-xs sm:text-sm text-primary font-medium mt-1">{convertDistance(place.distanceText, distanceUnit)} away</p>
                 </div>
                 <Button
-                  size="sm"
+                  size="icon"
                   variant="ghost"
                   onClick={() => navigateToPlace(place)}
+                  className="min-h-[44px] min-w-[44px] touch-none"
                   data-testid={`button-navigate-place-${index}`}
                 >
-                  <Navigation className="h-4 w-4" />
+                  <Navigation className="h-5 w-5" />
                 </Button>
               </div>
             ))
@@ -3236,11 +3237,11 @@ export default function LocationSharingPage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       <TripziHeader />
       
-      <div className="max-w-7xl mx-auto p-4 space-y-4">
-        {/* Page Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Location Sharing</h1>
-          <p className="text-gray-600 mt-2">Share your live location with friends and family</p>
+      <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-4">
+        {/* Page Header - Compact on mobile */}
+        <div className="mb-4 sm:mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Location Sharing</h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Share your live location with friends and family</p>
         </div>
 
         {/* Session Selector */}
@@ -3249,8 +3250,8 @@ export default function LocationSharingPage() {
           onSessionChange={setSelectedSessionId}
         />
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Main Content Grid - Optimized spacing for mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
           {/* Map Panel - Takes 2 columns on large screens */}
           <div className="lg:col-span-2">
             {selectedSessionId ? (
@@ -3269,7 +3270,7 @@ export default function LocationSharingPage() {
           </div>
 
           {/* Sidebar - Status, Participants, POI, Smart Features, Geofencing, Invitations, Trusted Contacts, Activity */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <StatusPanel sessionId={selectedSessionId} />
             <ParticipantsPanel sessionId={selectedSessionId} />
             <NearbyPlacesPanel 
