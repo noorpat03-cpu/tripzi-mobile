@@ -416,7 +416,17 @@ function SessionSelector({
 }
 
 // MapPanel Component - Enhanced with distances and route visualization
-function MapPanel({ sessionId }: { sessionId: number }) {
+function MapPanel({ 
+  sessionId, 
+  distanceUnit, 
+  setDistanceUnit, 
+  convertDistance 
+}: { 
+  sessionId: number;
+  distanceUnit: 'km' | 'miles';
+  setDistanceUnit: (unit: 'km' | 'miles') => void;
+  convertDistance: (distanceText: string, unit: 'km' | 'miles') => string;
+}) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
@@ -958,21 +968,31 @@ function MapPanel({ sessionId }: { sessionId: number }) {
               {activeTransportMode === 'cycling' && '🚴 Cycling'}
               {activeTransportMode === 'driving' && '🚗 Driving'}
               {' · '}
-              {activeRoute.distanceText}
+              {convertDistance(activeRoute.distanceText, distanceUnit)}
               {' · '}
               {activeRoute.durationText}
             </span>
           )}
-          {activeRoute && (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={clearRoute}
-              className="ml-auto"
+          <div className="flex items-center gap-2 ml-auto">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDistanceUnit(distanceUnit === 'km' ? 'miles' : 'km')}
+              className="text-xs font-normal"
+              data-testid="button-distance-unit-toggle"
             >
-              Clear Route
+              {distanceUnit === 'km' ? 'km' : 'mi'}
             </Button>
-          )}
+            {activeRoute && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={clearRoute}
+              >
+                Clear Route
+              </Button>
+            )}
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0 relative">
@@ -2176,7 +2196,15 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
 }
 
 // NearbyPlacesPanel Component - POI search and navigation
-function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
+function NearbyPlacesPanel({ 
+  sessionId, 
+  distanceUnit, 
+  convertDistance 
+}: { 
+  sessionId: number | null;
+  distanceUnit: 'km' | 'miles';
+  convertDistance: (distanceText: string, unit: 'km' | 'miles') => string;
+}) {
   const { currentUserLocation } = useLocationSharing();
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string>('restaurant');
@@ -2362,7 +2390,7 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">{place.name}</p>
                   <p className="text-xs text-muted-foreground truncate">{place.address}</p>
-                  <p className="text-xs text-primary mt-1">{place.distanceText} away</p>
+                  <p className="text-xs text-primary mt-1">{convertDistance(place.distanceText, distanceUnit)} away</p>
                 </div>
                 <Button
                   size="sm"
@@ -2944,7 +2972,43 @@ export default function LocationSharingPage() {
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { isSharing, sharingContext } = useLocationSharing();
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
+  const [distanceUnit, setDistanceUnit] = useState<'km' | 'miles'>(() => {
+    const saved = localStorage.getItem('tripzi_distance_unit');
+    return (saved === 'miles' || saved === 'km') ? saved : 'km';
+  });
   const { toast } = useToast();
+
+  // Save distance unit preference to localStorage
+  useEffect(() => {
+    localStorage.setItem('tripzi_distance_unit', distanceUnit);
+  }, [distanceUnit]);
+
+  // Distance conversion helper function
+  const convertDistance = useCallback((distanceText: string, unit: 'km' | 'miles'): string => {
+    if (!distanceText) return distanceText;
+    
+    // Parse distance text (e.g., "4.8km", "500m")
+    const kmMatch = distanceText.match(/([\d.]+)\s*km/i);
+    const mMatch = distanceText.match(/([\d.]+)\s*m(?!i)/i);
+    
+    if (unit === 'miles') {
+      if (kmMatch) {
+        const km = parseFloat(kmMatch[1]);
+        const miles = km * 0.621371;
+        return miles >= 0.1 ? `${miles.toFixed(1)}mi` : `${Math.round(miles * 5280)}ft`;
+      }
+      if (mMatch) {
+        const meters = parseFloat(mMatch[1]);
+        const feet = meters * 3.28084;
+        return feet >= 528 ? `${(feet / 5280).toFixed(1)}mi` : `${Math.round(feet)}ft`;
+      }
+    } else {
+      // Already in km/m format, return as is
+      return distanceText;
+    }
+    
+    return distanceText;
+  }, []);
 
   // Handle invitation token from URL (e.g., ?token=xxx)
   useEffect(() => {
@@ -3098,7 +3162,12 @@ export default function LocationSharingPage() {
           {/* Map Panel - Takes 2 columns on large screens */}
           <div className="lg:col-span-2">
             {selectedSessionId ? (
-              <MapPanel sessionId={selectedSessionId} />
+              <MapPanel 
+                sessionId={selectedSessionId} 
+                distanceUnit={distanceUnit}
+                setDistanceUnit={setDistanceUnit}
+                convertDistance={convertDistance}
+              />
             ) : isSharing ? (
               <ActiveSharingMap />
             ) : (
@@ -3110,7 +3179,11 @@ export default function LocationSharingPage() {
           <div className="space-y-4">
             <StatusPanel sessionId={selectedSessionId} />
             <ParticipantsPanel sessionId={selectedSessionId} />
-            <NearbyPlacesPanel sessionId={selectedSessionId} />
+            <NearbyPlacesPanel 
+              sessionId={selectedSessionId}
+              distanceUnit={distanceUnit}
+              convertDistance={convertDistance}
+            />
             <SmartFeaturesPanel sessionId={selectedSessionId} />
             <GeofencingPanel sessionId={selectedSessionId} />
             <InvitationPanel sessionId={selectedSessionId} />
