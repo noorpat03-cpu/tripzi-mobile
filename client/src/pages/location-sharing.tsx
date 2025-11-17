@@ -428,6 +428,8 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   const startAttemptedRef = useRef(false);
   const [selectedParticipant, setSelectedParticipant] = useState<string | null>(null);
   const [activeRoute, setActiveRoute] = useState<any | null>(null);
+  const [geofenceMode, setGeofenceMode] = useState(false);
+  const geofenceCallbackRef = useRef<((coords: { lat: number; lng: number }) => void) | null>(null);
 
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
@@ -506,6 +508,44 @@ function MapPanel({ sessionId }: { sessionId: number }) {
       mapRef.current = null;
     };
   }, []);
+
+  // Expose geofence mode globally
+  useEffect(() => {
+    (window as any).enableGeofenceMode = (callback: (coords: { lat: number; lng: number }) => void) => {
+      setGeofenceMode(true);
+      geofenceCallbackRef.current = callback;
+    };
+
+    return () => {
+      delete (window as any).enableGeofenceMode;
+    };
+  }, []);
+
+  // Handle map click in geofence mode
+  useEffect(() => {
+    if (!mapRef.current || !geofenceMode) return;
+
+    const map = mapRef.current;
+    
+    const handleClick = (e: mapboxgl.MapMouseEvent) => {
+      if (geofenceCallbackRef.current) {
+        geofenceCallbackRef.current({
+          lat: e.lngLat.lat,
+          lng: e.lngLat.lng
+        });
+        setGeofenceMode(false);
+        geofenceCallbackRef.current = null;
+      }
+    };
+
+    map.getCanvas().style.cursor = 'crosshair';
+    map.on('click', handleClick);
+
+    return () => {
+      map.getCanvas().style.cursor = '';
+      map.off('click', handleClick);
+    };
+  }, [geofenceMode]);
 
   // Update markers when participants or members change
   useEffect(() => {
@@ -775,7 +815,30 @@ function MapPanel({ sessionId }: { sessionId: number }) {
           )}
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="p-0 relative">
+        {/* Geofence Placement Mode Indicator */}
+        {geofenceMode && (
+          <div className="absolute top-4 left-4 right-4 z-10 bg-blue-500 text-white rounded-lg shadow-lg p-4 border border-blue-600">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 animate-pulse" />
+              <div className="flex-1">
+                <p className="font-semibold">Click Map to Place Geofence</p>
+                <p className="text-sm opacity-90">Tap anywhere on the map to set the geofence center</p>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setGeofenceMode(false);
+                  geofenceCallbackRef.current = null;
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div 
           ref={mapContainerRef} 
           className="w-full h-[400px] md:h-[600px]" 

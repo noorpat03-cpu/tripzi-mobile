@@ -10247,10 +10247,15 @@ The Tripzi Team
         `limit=${Math.min(limit, 50)}&` +
         `access_token=${MAPBOX_ACCESS_TOKEN}`;
 
+      console.log(`[NearbyPlaces] Search query: "${searchQuery}", category: "${category}", lat: ${latitude}, lng: ${longitude}`);
+
       const response = await fetch(url);
       const data = await response.json();
 
+      console.log(`[NearbyPlaces] Mapbox response: ${data.features?.length || 0} features found`);
+
       if (!data.features || data.features.length === 0) {
+        console.log(`[NearbyPlaces] No features found for query "${searchQuery}"`);
         return res.json({ success: true, places: [] });
       }
 
@@ -10461,12 +10466,11 @@ The Tripzi Team
       }).returning();
 
       // Broadcast via WebSocket
-      if (locationWebSocketServer) {
-        locationWebSocketServer.broadcastToSession(sessionId, {
-          type: 'alert',
-          data: alert[0]
-        });
-      }
+      const { locationWebSocketServer } = await import('./location-websocket-server');
+      locationWebSocketServer.broadcastToSession(sessionId, {
+        type: 'alert',
+        data: alert[0]
+      });
 
       res.json({ success: true, alert: alert[0], etaMinutes, distanceKm });
     } catch (error: any) {
@@ -10523,12 +10527,11 @@ The Tripzi Team
       }).returning();
 
       // Broadcast via WebSocket
-      if (locationWebSocketServer) {
-        locationWebSocketServer.broadcastToSession(sessionId, {
-          type: 'alert',
-          data: alert[0]
-        });
-      }
+      const { locationWebSocketServer } = await import('./location-websocket-server');
+      locationWebSocketServer.broadcastToSession(sessionId, {
+        type: 'alert',
+        data: alert[0]
+      });
 
       res.json({ success: true, alert: alert[0] });
     } catch (error: any) {
@@ -10585,12 +10588,11 @@ The Tripzi Team
       }).returning();
 
       // Broadcast via WebSocket with high priority
-      if (locationWebSocketServer) {
-        locationWebSocketServer.broadcastToSession(sessionId, {
-          type: 'sos_alert',
-          data: alert[0]
-        });
-      }
+      const { locationWebSocketServer } = await import('./location-websocket-server');
+      locationWebSocketServer.broadcastToSession(sessionId, {
+        type: 'sos_alert',
+        data: alert[0]
+      });
 
       res.json({ success: true, alert: alert[0] });
     } catch (error: any) {
