@@ -147,6 +147,16 @@ export async function handleEmailImportFromGmail(
     console.log('From:', fromEmail);
     console.log('Subject:', subject);
 
+    // Check if this is an UptimeRobot alert email
+    const { uptimeRobotHandler } = await import('./uptime-robot-handler');
+    const uptimeAlert = uptimeRobotHandler.parseAlert(subject, fromEmail);
+    
+    if (uptimeAlert) {
+      console.log('🔔 [UptimeRobot] Detected monitoring alert, routing to self-healing system');
+      await uptimeRobotHandler.handleAlert(uptimeAlert);
+      return; // Don't process as travel booking
+    }
+
     // Get the Gmail account owner (authenticated user)
     // TODO: For multi-user support, we need to map OAuth tokens to user IDs
     // For now, using a default user ID for development
