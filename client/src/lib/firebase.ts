@@ -118,16 +118,24 @@ export const signInWithGoogle = async () => {
 };
 
 // Apple Sign-In
-export const signInWithApple = () => {
-  console.log('Starting Apple sign-in...');
+export const signInWithApple = async () => {
+  console.log('🍎 Starting Apple sign-in...');
+  console.log('🍎 Auth instance:', !!auth);
+  console.log('🍎 Current domain:', window.location.hostname);
+  
   try {
     const provider = new OAuthProvider('apple.com');
     provider.addScope('email');
     provider.addScope('name');
-    console.log('Calling signInWithRedirect for Apple...');
-    signInWithRedirect(auth, provider);
-  } catch (error) {
-    console.error('Error in signInWithApple:', error);
+    
+    console.log('🍎 Provider created, calling signInWithRedirect...');
+    await signInWithRedirect(auth, provider);
+    console.log('🍎 Redirect initiated (this may not log if redirect happens immediately)');
+  } catch (error: any) {
+    console.error('❌ Error in signInWithApple:', error);
+    console.error('❌ Error code:', error.code);
+    console.error('❌ Error message:', error.message);
+    throw error;
   }
 };
 

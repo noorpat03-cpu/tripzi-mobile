@@ -51,15 +51,17 @@ export default function AuthPage() {
   };
 
   const handleAppleSignIn = async () => {
+    console.log('🍎 Apple sign-in button clicked!');
     setLoading(true);
     try {
+      console.log('🍎 Calling signInWithApple()...');
       await signInWithApple();
-      console.log('Apple sign-in initiated successfully');
+      console.log('✅ Apple sign-in initiated successfully');
     } catch (error: any) {
-      console.error('Apple sign-in error:', error);
+      console.error('❌ Apple sign-in error:', error);
       toast({
         title: "Apple Sign-in unavailable",
-        description: "Please use email authentication or add current domain to Firebase authorized domains.",
+        description: error.message || "Please use email authentication or add current domain to Firebase authorized domains.",
         variant: "destructive",
       });
     } finally {
