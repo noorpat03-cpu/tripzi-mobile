@@ -1816,11 +1816,12 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
               if (!isCurrentUser && user?.uid && distances) {
                 const pairKey = [user.uid, member.userId].sort().join('-');
                 const distData = distances[pairKey];
-                if (distData) {
-                  const formatDist = (m: number) => m < 1000 ? `${Math.round(m)}m` : `${(m/1000).toFixed(1)}km`;
+                if (distData && distData.walk && distData.drive) {
+                  // Backend returns distances in meters
+                  const formatDist = (meters: number) => meters < 1000 ? `${Math.round(meters)}m` : `${(meters/1000).toFixed(1)}km`;
                   distanceInfo = {
-                    walk: `🚶 ${formatDist(distData.walk.distance)}`,
-                    drive: `🚗 ${formatDist(distData.drive.distance)}`
+                    walk: `🚶 ${formatDist(distData.walk.distance || 0)}`,
+                    drive: `🚗 ${formatDist(distData.drive.distance || 0)}`
                   };
                 }
               }
