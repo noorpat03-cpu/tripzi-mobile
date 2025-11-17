@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db, getPoolStats, withRetry } from "./db";
 import { sql } from "drizzle-orm";
 
 interface ServiceHealth {
@@ -27,40 +27,45 @@ export class HealthCheckService {
   async checkDatabase(): Promise<ServiceHealth> {
     const start = Date.now();
     try {
-      // Test actual database query (not just SELECT 1)
-      const result = await db.execute(sql`
-        SELECT 
-          COUNT(*) as table_count,
-          pg_database_size(current_database()) as db_size
-        FROM information_schema.tables 
-        WHERE table_schema = 'public'
-      `);
+      // Use retry logic for database health check
+      const result = await withRetry(async () => {
+        return await db.execute(sql`
+          SELECT 
+            COUNT(*) as table_count,
+            pg_database_size(current_database()) as db_size
+          FROM information_schema.tables 
+          WHERE table_schema = 'public'
+        `);
+      }, 2, 500); // 2 retries with 500ms initial delay for health checks
       
       const responseTime = Date.now() - start;
       
-      // Get connection pool stats
-      const poolStats = {
-        total: (db as any)?.client?.pool?.totalCount || 'unknown',
-        idle: (db as any)?.client?.pool?.idleCount || 'unknown',
-        waiting: (db as any)?.client?.pool?.waitingCount || 'unknown'
-      };
+      // Get connection pool stats using the new function
+      const poolStats = getPoolStats();
       
-      // Determine health based on response time and pool
+      // Neon serverless-aware health thresholds
+      // Neon can take 5-10s to wake up from sleep, which is normal
       let status: 'healthy' | 'degraded' | 'down' = 'healthy';
-      if (responseTime > 500) status = 'degraded';
-      if (responseTime > 2000) status = 'down';
+      if (responseTime > 3000) status = 'degraded'; // Increased from 500ms
+      if (responseTime > 15000) status = 'down'; // Increased from 2000ms for serverless wake-up
+      
+      // Additional check: connection pool exhaustion
+      if (poolStats.waitingCount > 5) {
+        status = 'degraded';
+      }
       
       return {
         name: 'database',
         status,
         responseTime,
-        details: `PostgreSQL healthy | Pool: ${poolStats.total} total, ${poolStats.idle} idle | Query: ${responseTime}ms`,
+        details: `PostgreSQL ${status} | Pool: ${poolStats.totalCount}/${poolStats.maxConnections} (${poolStats.idleCount} idle, ${poolStats.waitingCount} waiting) | Query: ${responseTime}ms`,
         lastChecked: new Date().toISOString()
       };
     } catch (error: any) {
       // Check if it's the frozen Error crash we fixed
       const isFrozenError = error.message?.includes('Cannot set property message');
       const isWebSocketError = error.message?.includes('WebSocket');
+      const isTimeout = error.message?.includes('timeout') || error.message?.includes('timed out');
       
       return {
         name: 'database',
@@ -69,6 +74,8 @@ export class HealthCheckService {
           ? 'CRITICAL: Frozen Error crash detected - WebSocket config issue'
           : isWebSocketError
           ? 'WebSocket connection failed - using HTTP fallback'
+          : isTimeout
+          ? `Connection timeout after retries (Neon may be cold-starting): ${error.message}`
           : `Database error: ${error.message}`,
         lastChecked: new Date().toISOString()
       };

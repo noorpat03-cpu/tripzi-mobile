@@ -128,6 +128,11 @@ app.use((req, res, next) => {
     productionMonitoringCron.start();
     log('✅ Production monitoring activated (health checks every 5 minutes, email alerts enabled)');
     
+    // Start database connection warmup to prevent Neon serverless cold starts
+    const { startDatabaseWarmup } = await import("./db");
+    startDatabaseWarmup();
+    log('✅ Database warmup activated (prevents serverless cold starts)');
+    
     // Initialize real-time FlightWatch service for immediate arrival notifications
     const { flightWatchService } = await import("./flight-watch.service");
     await flightWatchService.initialize();

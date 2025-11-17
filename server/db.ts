@@ -29,12 +29,20 @@ if (!isProduction) {
 
 console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, isProduction=${isProduction}`);
 
-// Create connection pool with production-safe configuration
+// Create connection pool with optimized configuration for Neon serverless
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
   max: isProduction ? 10 : 20, // Lower max connections in production
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: isProduction ? 10000 : 5000, // Longer timeout in production
+  idleTimeoutMillis: 30000, // Keep connections alive for 30 seconds
+  connectionTimeoutMillis: isProduction ? 30000 : 5000, // 30s for serverless wake-up in prod
+  
+  // Neon-specific optimizations
+  allowExitOnIdle: false, // Keep pool alive
+  maxUses: isProduction ? 7500 : Infinity, // Recycle connections in production
+  
+  // Additional connection settings for reliability
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
 });
 
 // Production-safe error handler - log but don't crash the entire app
@@ -49,4 +57,96 @@ pool.on('error', (err) => {
   }
 });
 
+// Monitor pool health
+pool.on('connect', () => {
+  console.log('[Database] New connection established');
+});
+
+pool.on('remove', () => {
+  console.log('[Database] Connection removed from pool');
+});
+
 export const db = drizzle({ client: pool, schema });
+
+// Automatic retry wrapper with exponential backoff for database queries
+export async function withRetry<T>(
+  operation: () => Promise<T>,
+  maxRetries: number = 3,
+  initialDelay: number = 1000
+): Promise<T> {
+  let lastError: Error | unknown;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await operation();
+    } catch (error: any) {
+      lastError = error;
+      
+      // Don't retry on certain errors
+      const shouldNotRetry = 
+        error.message?.includes('unique constraint') ||
+        error.message?.includes('foreign key') ||
+        error.message?.includes('not found');
+        
+      if (shouldNotRetry || attempt === maxRetries) {
+        throw error;
+      }
+      
+      // Exponential backoff: 1s, 2s, 4s, 8s...
+      const delay = initialDelay * Math.pow(2, attempt);
+      console.log(`[Database] Retry ${attempt + 1}/${maxRetries} after ${delay}ms due to: ${error.message}`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw lastError;
+}
+
+// Connection warming - keeps database active and prevents cold starts
+let warmupInterval: NodeJS.Timeout | null = null;
+
+async function performWarmupPing(): Promise<void> {
+  const start = Date.now();
+  try {
+    await withRetry(async () => {
+      const result = await pool.query('SELECT 1 as warmup_ping');
+      return result;
+    }, 2, 500); // Quick retry for warmup
+    
+    const elapsed = Date.now() - start;
+    console.log(`[Database] Warmup ping successful (${elapsed}ms)`);
+  } catch (error: any) {
+    console.error('[Database] Warmup ping failed:', error.message);
+  }
+}
+
+export function startDatabaseWarmup() {
+  if (warmupInterval) return; // Already running
+  
+  // Run immediate warmup to ensure database is active on startup
+  performWarmupPing();
+  
+  // Warm up connection every 3 minutes (Neon suspends after 5 min of inactivity)
+  // Using 3 minutes gives us a safe 2-minute buffer
+  warmupInterval = setInterval(performWarmupPing, 3 * 60 * 1000);
+  
+  console.log('[Database] ✅ Connection warmup enabled (3-minute interval, immediate first ping)');
+}
+
+export function stopDatabaseWarmup() {
+  if (warmupInterval) {
+    clearInterval(warmupInterval);
+    warmupInterval = null;
+    console.log('[Database] Connection warmup stopped');
+  }
+}
+
+// Get pool statistics
+export function getPoolStats() {
+  return {
+    totalCount: pool.totalCount,
+    idleCount: pool.idleCount,
+    waitingCount: pool.waitingCount,
+    maxConnections: pool.options.max,
+  };
+}

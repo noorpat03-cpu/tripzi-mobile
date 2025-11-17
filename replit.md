@@ -27,7 +27,7 @@ Testing Notes:
 
 ### Backend
 - **Runtime**: Node.js 20 (TypeScript, Express.js RESTful API).
-- **Database**: PostgreSQL with Drizzle ORM.
+- **Database**: PostgreSQL with Drizzle ORM. Neon serverless with automatic connection warmup (3-minute interval), retry logic with exponential backoff, and optimized connection pooling (30s timeout for cold starts, keep-alive enabled, connection recycling at 7500 uses).
 - **AI Integration**: Anthropic Claude API, DeepSeek AI via OpenRouter API.
 - **Email Service**: Resend.
 - **System Design Choices**:
