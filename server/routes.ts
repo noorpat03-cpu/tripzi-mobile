@@ -10393,7 +10393,7 @@ The Tripzi Team
             const effectiveRadius = radius * 1.1 + 250;
             
             // Transform and filter Nominatim results with tolerance
-            const strictResults = nominatimData
+            const allResults = nominatimData
               .map((place: any) => {
                 const poiLat = parseFloat(place.lat);
                 const poiLon = parseFloat(place.lon);
@@ -10415,8 +10415,15 @@ The Tripzi Team
                   withinStrictRadius: distance <= radius
                 };
               })
-              .filter((place: any) => place.distance <= effectiveRadius)
               .sort((a: any, b: any) => a.distance - b.distance);
+
+            // Log first 3 places to debug distance filtering
+            console.log(`[NearbyPlaces] 🔍 Distance check: radius=${(radius/1000).toFixed(1)}km, effectiveRadius=${(effectiveRadius/1000).toFixed(1)}km`);
+            if (allResults.length > 0) {
+              console.log(`[NearbyPlaces] 📏 First 3 places:`, allResults.slice(0, 3).map(p => `${p.name} (${(p.distance/1000).toFixed(1)}km)`));
+            }
+            
+            const strictResults = allResults.filter((place: any) => place.distance <= effectiveRadius);
 
             // Backfill strategy: prefer strict results, but relax if needed
             if (strictResults.length >= limit) {
