@@ -428,6 +428,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   const startAttemptedRef = useRef(false);
   const [selectedParticipant, setSelectedParticipant] = useState<string | null>(null);
   const [activeRoute, setActiveRoute] = useState<any | null>(null);
+  const [activeTransportMode, setActiveTransportMode] = useState<'walking' | 'cycling' | 'driving' | null>(null);
   const [geofenceMode, setGeofenceMode] = useState(false);
   const geofenceCallbackRef = useRef<((coords: { lat: number; lng: number }) => void) | null>(null);
 
@@ -696,6 +697,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     routeLayerIdRef.current = null;
     routeSourceIdRef.current = null;
     setActiveRoute(null);
+    setActiveTransportMode(null);
   }, []);
 
   const showRoute = useCallback(async (targetUserId: string) => {
@@ -765,6 +767,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         routeSourceIdRef.current = sourceId;
         routeLayerIdRef.current = layerId;
         setActiveRoute(response.route);
+        setActiveTransportMode('driving');
         setSelectedParticipant(targetUserId);
 
         toast({
@@ -879,6 +882,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         routeSourceIdRef.current = sourceId;
         routeLayerIdRef.current = layerId;
         setActiveRoute(response.route);
+        setActiveTransportMode(transportMode);
         setSelectedParticipant(null);
 
         console.log('[showRouteToCoordinates] Route drawn successfully!');
@@ -937,6 +941,17 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         <CardTitle className="flex items-center gap-2 text-lg">
           <MapPin className="h-5 w-5" />
           Live Map
+          {activeRoute && activeTransportMode && (
+            <span className="text-sm font-normal text-muted-foreground ml-2">
+              {activeTransportMode === 'walking' && '🚶 Walking'}
+              {activeTransportMode === 'cycling' && '🚴 Cycling'}
+              {activeTransportMode === 'driving' && '🚗 Driving'}
+              {' · '}
+              {activeRoute.distanceText}
+              {' · '}
+              {activeRoute.durationText}
+            </span>
+          )}
           {activeRoute && (
             <Button 
               variant="outline" 
