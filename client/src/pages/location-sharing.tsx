@@ -2115,7 +2115,8 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
       const response = await apiRequest('POST', '/api/location/nearby-places', {
         latitude: currentUserLocation.coords.latitude,
         longitude: currentUserLocation.coords.longitude,
-        category: selectedCategory,
+        // If user is typing custom search, ignore category filter - search all types
+        category: searchQuery ? undefined : selectedCategory,
         query: searchQuery || undefined,
         limit: 10,
         radius: 5000
@@ -2168,7 +2169,15 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
               key={cat.id}
               size="sm"
               variant={selectedCategory === cat.id ? 'default' : 'outline'}
-              onClick={() => setSelectedCategory(cat.id)}
+              onClick={() => {
+                setSearchQuery(''); // Clear custom search
+                if (selectedCategory === cat.id) {
+                  // If clicking same category, force refetch
+                  refetch();
+                } else {
+                  setSelectedCategory(cat.id);
+                }
+              }}
               className="text-xs"
               data-testid={`button-category-${cat.id}`}
             >
