@@ -2218,6 +2218,212 @@ function LocationHistoryButton({ sessionId }: { sessionId: number | null }) {
   );
 }
 
+// GeofencingPanel Component - Create and manage geofences
+function GeofencingPanel({ sessionId }: { sessionId: number | null }) {
+  const { toast } = useToast();
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [newGeofenceName, setNewGeofenceName] = useState('');
+  const [newGeofenceRadius, setNewGeofenceRadius] = useState(100);
+
+  const { data: geofences, isLoading, refetch } = useQuery({
+    queryKey: ['/api/location/geofences', sessionId],
+    enabled: !!sessionId,
+    refetchInterval: 30000
+  });
+
+  const createGeofence = useMutation({
+    mutationFn: async (coords: { lat: number; lng: number }) => {
+      if (!sessionId || !newGeofenceName) {
+        throw new Error('Missing required data');
+      }
+      return apiRequest('POST', '/api/location/geofences', {
+        sessionId,
+        name: newGeofenceName,
+        latitude: coords.lat,
+        longitude: coords.lng,
+        radiusMeters: newGeofenceRadius
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Geofence Created',
+        description: `${newGeofenceName} zone created successfully`,
+        duration: 5000
+      });
+      setShowCreateDialog(false);
+      setNewGeofenceName('');
+      setNewGeofenceRadius(100);
+      refetch();
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Create Geofence',
+        description: error.message
+      });
+    }
+  });
+
+  const deleteGeofence = useMutation({
+    mutationFn: async (geofenceId: number) => {
+      return apiRequest('DELETE', `/api/location/geofences/${geofenceId}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Geofence Deleted',
+        description: 'Zone removed successfully',
+        duration: 3000
+      });
+      refetch();
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Delete Geofence',
+        description: error.message
+      });
+    }
+  });
+
+  const handleMapClick = () => {
+    // This will be called when user clicks "Add on Map"
+    // We'll use a global function to enable map click mode
+    if ((window as any).enableGeofenceMode) {
+      (window as any).enableGeofenceMode((coords: { lat: number; lng: number }) => {
+        createGeofence.mutate(coords);
+      });
+      setShowCreateDialog(false);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Map Not Available',
+        description: 'Please ensure map is loaded'
+      });
+    }
+  };
+
+  if (!sessionId) return null;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <MapPinned className="h-5 w-5" />
+          Geofencing
+        </CardTitle>
+        <CardDescription>Set zones and get alerts</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => setShowCreateDialog(true)}
+          data-testid="button-create-geofence"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Create Geofence
+        </Button>
+
+        {/* Active Geofences List */}
+        <div className="space-y-2">
+          {isLoading ? (
+            <Skeleton className="h-16 w-full" />
+          ) : geofences?.geofences && geofences.geofences.length > 0 ? (
+            geofences.geofences.map((geofence: any) => (
+              <div
+                key={geofence.id}
+                className="flex items-center justify-between p-3 border rounded-lg"
+                data-testid={`geofence-item-${geofence.id}`}
+              >
+                <div className="flex-1">
+                  <p className="font-medium text-sm">{geofence.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Radius: {geofence.radiusMeters}m
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => deleteGeofence.mutate(geofence.id)}
+                  disabled={deleteGeofence.isPending}
+                  data-testid={`button-delete-geofence-${geofence.id}`}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No geofences created yet
+            </p>
+          )}
+        </div>
+
+        {/* Create Geofence Dialog */}
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create Geofence</DialogTitle>
+              <DialogDescription>
+                Set up a zone to monitor participant entry/exit
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="geofence-name">Zone Name</Label>
+                <Input
+                  id="geofence-name"
+                  placeholder="e.g., Home, Office, Airport"
+                  value={newGeofenceName}
+                  onChange={(e) => setNewGeofenceName(e.target.value)}
+                  data-testid="input-geofence-name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="geofence-radius">Radius (meters)</Label>
+                <Input
+                  id="geofence-radius"
+                  type="number"
+                  min="50"
+                  max="5000"
+                  value={newGeofenceRadius}
+                  onChange={(e) => setNewGeofenceRadius(parseInt(e.target.value))}
+                  data-testid="input-geofence-radius"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowCreateDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleMapClick}
+                disabled={!newGeofenceName || createGeofence.isPending}
+                data-testid="button-add-geofence-on-map"
+              >
+                {createGeofence.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <MapPin className="h-4 w-4 mr-2" />
+                    Click Map to Place
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </CardContent>
+    </Card>
+  );
+}
+
 // LocationHistoryPanel Component - Shows location trails
 function LocationHistoryPanel({ sessionId }: { sessionId: number }) {
   const { data: fixes, isLoading } = useQuery({
@@ -2552,12 +2758,13 @@ export default function LocationSharingPage() {
             )}
           </div>
 
-          {/* Sidebar - Status, Participants, POI, Smart Features, Invitations, Trusted Contacts, Activity */}
+          {/* Sidebar - Status, Participants, POI, Smart Features, Geofencing, Invitations, Trusted Contacts, Activity */}
           <div className="space-y-4">
             <StatusPanel sessionId={selectedSessionId} />
             <ParticipantsPanel sessionId={selectedSessionId} />
             <NearbyPlacesPanel sessionId={selectedSessionId} />
             <SmartFeaturesPanel sessionId={selectedSessionId} />
+            <GeofencingPanel sessionId={selectedSessionId} />
             <InvitationPanel sessionId={selectedSessionId} />
             <TrustedContactsPanel sessionId={selectedSessionId} />
             <ActivityFeed sessionId={selectedSessionId} />
