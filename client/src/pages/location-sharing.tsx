@@ -2227,7 +2227,7 @@ function NearbyPlacesPanel({
   ];
 
   const { data: places, isLoading, refetch } = useQuery({
-    queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery],
+    queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode],
     queryFn: async () => {
       if (!currentUserLocation) return { places: [] };
       
@@ -2236,7 +2236,8 @@ function NearbyPlacesPanel({
         latitude: currentUserLocation.coords.latitude,
         longitude: currentUserLocation.coords.longitude,
         limit: 10,
-        radius: 5000
+        radius: 5000,
+        transportMode // Include transport mode for route distance calculation
       };
       
       if (searchQuery) {
@@ -2304,7 +2305,9 @@ function NearbyPlacesPanel({
           <MapPinned className="h-5 w-5" />
           Nearby Places
         </CardTitle>
-        <CardDescription>Find places within 3.1 miles (5km)</CardDescription>
+        <CardDescription>
+          Route distances by {transportMode === 'walking' ? 'walking' : transportMode === 'cycling' ? 'cycling' : 'driving'} within 3.1 miles (5km)
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Transport Mode Selector */}

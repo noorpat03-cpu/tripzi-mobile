@@ -10215,7 +10215,7 @@ The Tripzi Team
   // Search for nearby places with cascading providers (Mapbox → Nominatim)
   app.post('/api/location/nearby-places', requireFirebaseAuth, async (req: any, res) => {
     try {
-      let { latitude, longitude, category, query, limit = 10, radius = 5000 } = req.body;
+      let { latitude, longitude, category, query, limit = 10, radius = 5000, transportMode } = req.body;
 
       if (!latitude || !longitude) {
         return res.status(400).json({ success: false, error: 'Invalid coordinates' });
@@ -10224,6 +10224,12 @@ The Tripzi Team
       // Normalize category - treat "undefined" string and missing category as no category
       if (!category || category === 'undefined' || category === 'null') {
         category = undefined;
+      }
+
+      // Validate transport mode
+      const validTransportModes = ['walking', 'cycling', 'driving'];
+      if (transportMode && !validTransportModes.includes(transportMode)) {
+        transportMode = undefined;
       }
 
       // Map categories to search terms for different providers
@@ -10379,11 +10385,50 @@ The Tripzi Team
         console.log(`[NearbyPlaces] 🎯 Returning ${places.length} places from ${provider}`);
       }
 
+      // If transport mode provided, calculate actual route distances
+      if (transportMode && places.length > 0) {
+        console.log(`[NearbyPlaces] 🚗 Calculating ${transportMode} route distances for ${places.length} places`);
+        
+        try {
+          const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
+          
+          // Calculate route distances in parallel
+          const routePromises = places.map(async (place: any) => {
+            try {
+              const route = await mapboxNavigationService.getRoute(
+                latitude, 
+                longitude, 
+                place.latitude, 
+                place.longitude, 
+                transportMode as 'walking' | 'cycling' | 'driving'
+              );
+              
+              return {
+                ...place,
+                routeDistance: route.distance,
+                routeDuration: route.duration,
+                distanceText: mapboxNavigationService.formatDistance(route.distance),
+                durationText: mapboxNavigationService.formatDuration(route.duration)
+              };
+            } catch (routeError) {
+              // If route calculation fails, keep original straight-line distance
+              console.warn(`[NearbyPlaces] Failed to get route for ${place.name}:`, routeError);
+              return place;
+            }
+          });
+          
+          places = await Promise.all(routePromises);
+          console.log(`[NearbyPlaces] ✅ Route distances calculated successfully`);
+        } catch (routeError: any) {
+          console.warn(`[NearbyPlaces] Error calculating routes, using straight-line distances:`, routeError.message);
+        }
+      }
+
       res.json({ 
         success: true, 
         places,
         provider, // Let frontend know which provider was used
-        searched: { latitude, longitude, category, radius }
+        searched: { latitude, longitude, category, radius, transportMode }
       });
     } catch (error: any) {
       console.error('[NearbyPlaces] Error searching places:', error);
