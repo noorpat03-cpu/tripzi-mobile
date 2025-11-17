@@ -15,8 +15,8 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing, users } from "@shared/schema";
-import { eq, desc, and, inArray } from "drizzle-orm";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing, users, locationSessions, locationSessionMembers } from "@shared/schema";
+import { eq, desc, and, inArray, isNull } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
 import { fetchDestinationsForCity, fetchRestaurantsForCity } from "./places-api";
@@ -9464,6 +9464,34 @@ The Tripzi Team
     }
   });
 
+  // Get pending invitations for current user's email
+  app.get('/api/location/sessions/pending-invitations', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userEmail = req.user!.email;
+      
+      if (!userEmail) {
+        return res.json({ success: true, invitations: [] });
+      }
+
+      // Find all pending invitations for this email
+      const pendingInvitations = await db
+        .select()
+        .from(locationSessionMembers)
+        .where(
+          and(
+            eq(locationSessionMembers.inviteEmail, userEmail),
+            eq(locationSessionMembers.inviteStatus, 'pending'),
+            isNull(locationSessionMembers.userId) // Not yet linked to user account
+          )
+        );
+
+      res.json({ success: true, invitations: pendingInvitations });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error fetching pending invitations:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Get specific location session
   app.get('/api/location/sessions/:id', requireFirebaseAuth, async (req: any, res) => {
     try {
@@ -9786,7 +9814,7 @@ The Tripzi Team
       });
       console.log('✅ [CRITICAL] Database record created AFTER email sent');
 
-      const inviteUrl = `https://tripzi.app/location-sharing/join?token=${inviteToken}`;
+      const inviteUrl = `https://tripzi.app/location-sharing?token=${inviteToken}`;
       
       res.json({ 
         success: true, 

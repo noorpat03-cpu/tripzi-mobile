@@ -1784,6 +1784,56 @@ export default function LocationSharingPage() {
     }
   }, [isAuthenticated, user, toast]);
 
+  // Auto-accept pending invitations for user's email (recovery mechanism)
+  useEffect(() => {
+    if (!isAuthenticated || !user || !user.email) return;
+
+    // Check for pending invitations matching user's email
+    apiRequest('GET', '/api/location/sessions/pending-invitations')
+      .then((response: any) => {
+        const pendingInvites = response.invitations || [];
+        
+        if (pendingInvites.length > 0) {
+          console.log(`[LocationSharing] Found ${pendingInvites.length} pending invitation(s) for ${user.email}`);
+          
+          // Accept all pending invitations for this user
+          const acceptPromises = pendingInvites.map((invite: any) => 
+            apiRequest('POST', `/api/location/invitations/${invite.inviteToken}/accept`, { userId: user.uid })
+              .then((res: any) => {
+                console.log(`[LocationSharing] Auto-accepted invitation for session ${res.session?.label}`);
+                return res;
+              })
+              .catch((err: any) => {
+                console.error('[LocationSharing] Failed to auto-accept invitation:', err);
+                return null;
+              })
+          );
+
+          Promise.all(acceptPromises).then((results) => {
+            const accepted = results.filter(r => r !== null);
+            if (accepted.length > 0) {
+              toast({
+                title: 'Invitations Accepted',
+                description: `You've been added to ${accepted.length} location sharing session${accepted.length > 1 ? 's' : ''}!`
+              });
+
+              // Refresh sessions
+              queryClient.invalidateQueries({ queryKey: ['/api/location/sessions'] });
+
+              // Select the first accepted session
+              if (accepted[0]?.session?.id) {
+                setSelectedSessionId(accepted[0].session.id);
+              }
+            }
+          });
+        }
+      })
+      .catch((error: any) => {
+        // Silently fail - this is a background check, don't bother user
+        console.log('[LocationSharing] No pending invitations check:', error.message);
+      });
+  }, [isAuthenticated, user, toast]);
+
   // Redirect to auth if not authenticated
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
