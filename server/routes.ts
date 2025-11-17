@@ -10212,7 +10212,7 @@ The Tripzi Team
   // LOCATION SHARING - NEARBY PLACES & POI SEARCH
   // ================================
 
-  // Search for nearby places using Mapbox Places API
+  // Search for nearby places with cascading providers (Mapbox → Nominatim)
   app.post('/api/location/nearby-places', requireFirebaseAuth, async (req: any, res) => {
     try {
       const { latitude, longitude, category, query, limit = 10, radius = 5000 } = req.body;
@@ -10221,13 +10221,8 @@ The Tripzi Team
         return res.status(400).json({ success: false, error: 'Invalid coordinates' });
       }
 
-      const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN;
-      if (!MAPBOX_ACCESS_TOKEN) {
-        return res.status(500).json({ success: false, error: 'Mapbox API not configured' });
-      }
-
-      // Map category to Mapbox POI types
-      const categoryMapping: Record<string, string> = {
+      // Map categories to search terms for different providers
+      const mapboxCategoryMapping: Record<string, string> = {
         'restaurant': 'restaurant',
         'cafe': 'cafe',
         'gas_station': 'fuel',
@@ -10240,51 +10235,149 @@ The Tripzi Team
         'parking': 'parking'
       };
 
-      const searchQuery = query || categoryMapping[category] || category || 'poi';
-      const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?` +
-        `proximity=${longitude},${latitude}&` +
-        `types=poi&` +
-        `limit=${Math.min(limit, 50)}&` +
-        `access_token=${MAPBOX_ACCESS_TOKEN}`;
+      // Map categories to OpenStreetMap amenity tags
+      const osmAmenityMapping: Record<string, string> = {
+        'restaurant': 'restaurant',
+        'cafe': 'cafe',
+        'gas_station': 'fuel',
+        'hotel': 'hotel',
+        'hospital': 'hospital',
+        'atm': 'atm',
+        'bar': 'bar',
+        'pharmacy': 'pharmacy',
+        'grocery': 'supermarket',
+        'parking': 'parking'
+      };
 
-      console.log(`[NearbyPlaces] Search query: "${searchQuery}", category: "${category}", lat: ${latitude}, lng: ${longitude}`);
+      let places: any[] = [];
+      let provider = 'none';
 
-      const response = await fetch(url);
-      const data = await response.json();
+      // STRATEGY 1: Try Mapbox first (good for major cities, already configured)
+      const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN;
+      if (MAPBOX_ACCESS_TOKEN) {
+        try {
+          const searchQuery = query || mapboxCategoryMapping[category] || category || 'poi';
+          const mapboxUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?` +
+            `proximity=${longitude},${latitude}&` +
+            `types=poi&` +
+            `limit=${Math.min(limit, 50)}&` +
+            `access_token=${MAPBOX_ACCESS_TOKEN}`;
 
-      console.log(`[NearbyPlaces] Mapbox response: ${data.features?.length || 0} features found`);
+          console.log(`[NearbyPlaces] 🗺️ Trying Mapbox: query="${searchQuery}", category="${category}"`);
 
-      if (!data.features || data.features.length === 0) {
-        console.log(`[NearbyPlaces] No features found for query "${searchQuery}"`);
-        return res.json({ success: true, places: [] });
+          const mapboxResponse = await fetch(mapboxUrl);
+          const mapboxData = await mapboxResponse.json();
+
+          if (mapboxData.features && mapboxData.features.length > 0) {
+            // Transform and filter Mapbox results
+            places = mapboxData.features
+              .map((feature: any) => {
+                const [poiLon, poiLat] = feature.geometry.coordinates;
+                const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+                
+                return {
+                  id: `mapbox-${feature.id}`,
+                  name: feature.text,
+                  address: feature.place_name,
+                  category: feature.properties?.category || category || 'poi',
+                  latitude: poiLat,
+                  longitude: poiLon,
+                  distance: distance,
+                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
+                };
+              })
+              .filter((place: any) => place.distance <= radius)
+              .sort((a: any, b: any) => a.distance - b.distance)
+              .slice(0, limit);
+
+            if (places.length > 0) {
+              provider = 'mapbox';
+              console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places`);
+            }
+          }
+        } catch (mapboxError: any) {
+          console.warn(`[NearbyPlaces] ⚠️ Mapbox error:`, mapboxError.message);
+        }
       }
 
-      // Transform Mapbox results to our format
-      const places = data.features
-        .filter((feature: any) => {
-          // Filter by radius (in meters)
-          const [poiLon, poiLat] = feature.geometry.coordinates;
-          const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
-          return distance <= radius;
-        })
-        .slice(0, limit)
-        .map((feature: any) => {
-          const [poiLon, poiLat] = feature.geometry.coordinates;
-          const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
-          
-          return {
-            id: feature.id,
-            name: feature.text,
-            address: feature.place_name,
-            category: feature.properties?.category || 'poi',
-            latitude: poiLat,
-            longitude: poiLon,
-            distance: distance, // meters
-            distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
-          };
-        });
+      // STRATEGY 2: Fallback to OpenStreetMap Nominatim (completely free, excellent coverage)
+      if (places.length === 0) {
+        try {
+          const amenity = osmAmenityMapping[category] || category;
+          const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
+            `format=json&` +
+            `q=${encodeURIComponent(query || amenity)}&` +
+            `lat=${latitude}&` +
+            `lon=${longitude}&` +
+            `bounded=1&` +
+            `viewbox=${longitude - 0.05},${latitude - 0.05},${longitude + 0.05},${latitude + 0.05}&` +
+            `limit=${Math.min(limit * 2, 50)}&` +
+            `addressdetails=1`;
 
-      res.json({ success: true, places });
+          console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: amenity="${amenity}"`);
+
+          const nominatimResponse = await fetch(nominatimUrl, {
+            headers: {
+              'User-Agent': 'Tripzi-Travel-Platform/1.0 (https://tripzi.app)'
+            }
+          });
+
+          if (!nominatimResponse.ok) {
+            throw new Error(`Nominatim HTTP ${nominatimResponse.status}`);
+          }
+
+          const nominatimData = await nominatimResponse.json();
+
+          if (Array.isArray(nominatimData) && nominatimData.length > 0) {
+            // Transform and filter Nominatim results
+            places = nominatimData
+              .map((place: any) => {
+                const poiLat = parseFloat(place.lat);
+                const poiLon = parseFloat(place.lon);
+                const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+                
+                // Build readable name
+                const name = place.display_name?.split(',')[0] || place.name || 'Unnamed Place';
+                const address = place.display_name || `${poiLat.toFixed(6)}, ${poiLon.toFixed(6)}`;
+
+                return {
+                  id: `osm-${place.osm_type}-${place.osm_id}`,
+                  name,
+                  address,
+                  category: place.type || category || 'poi',
+                  latitude: poiLat,
+                  longitude: poiLon,
+                  distance,
+                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
+                };
+              })
+              .filter((place: any) => place.distance <= radius)
+              .sort((a: any, b: any) => a.distance - b.distance)
+              .slice(0, limit);
+
+            if (places.length > 0) {
+              provider = 'nominatim';
+              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (FREE fallback)`);
+            }
+          }
+        } catch (nominatimError: any) {
+          console.warn(`[NearbyPlaces] ⚠️ Nominatim error:`, nominatimError.message);
+        }
+      }
+
+      // Log final result
+      if (places.length === 0) {
+        console.log(`[NearbyPlaces] ❌ No results from any provider (category: ${category})`);
+      } else {
+        console.log(`[NearbyPlaces] 🎯 Returning ${places.length} places from ${provider}`);
+      }
+
+      res.json({ 
+        success: true, 
+        places,
+        provider, // Let frontend know which provider was used
+        searched: { latitude, longitude, category, radius }
+      });
     } catch (error: any) {
       console.error('[NearbyPlaces] Error searching places:', error);
       res.status(500).json({ success: false, error: error.message });
