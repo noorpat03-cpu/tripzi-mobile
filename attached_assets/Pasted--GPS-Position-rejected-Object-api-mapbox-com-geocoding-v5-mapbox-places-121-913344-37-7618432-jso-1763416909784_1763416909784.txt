@@ -1,0 +1,49 @@
+[GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+ [🍞 Toast] Auto-dismissing toast: 5gvq6v2
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: n3unp8m
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+ Cleaning up auth listener
+3 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3 Cleaning up auth listener
+2 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+3 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ [showRouteToCoordinates] Called with: {targetLat: 37.7741203, targetLon: -121.9240745, targetName: 'Chatori Gali'}
+ [showRouteToCoordinates] Map ready, checking if loaded...
+ [showRouteToCoordinates] Fetching route...
+ [showRouteToCoordinates] Route response: {success: true, route: {…}}
+ [showRouteToCoordinates] Adding source: route-1763416842657
+ [showRouteToCoordinates] Adding layer: route-layer-1763416842657
+ [showRouteToCoordinates] Route drawn successfully!
+ [🍞 Toast] Function called with: {title: 'Route to Chatori Gali', description: '2.3km · 5 min', variant: 'default'}
+ [🍞 Toast] Created toast: {id: 'ex15t0h', title: 'Route to Chatori Gali', description: '2.3km · 5 min', variant: 'default'}
+ [🍞 Toast] Previous toasts: []
+ [🍞 Toast] Updated toasts array: [{…}]
+ [🍞 Toast] Rendering provider, toasts count: 1 [{…}]
+ [🍞 Toast] Auto-dismissing toast: ex15t0h
+ [🍞 Toast] Rendering provider, toasts count: 0 []

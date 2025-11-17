@@ -10215,10 +10215,15 @@ The Tripzi Team
   // Search for nearby places with cascading providers (Mapbox → Nominatim)
   app.post('/api/location/nearby-places', requireFirebaseAuth, async (req: any, res) => {
     try {
-      const { latitude, longitude, category, query, limit = 10, radius = 5000 } = req.body;
+      let { latitude, longitude, category, query, limit = 10, radius = 5000 } = req.body;
 
       if (!latitude || !longitude) {
         return res.status(400).json({ success: false, error: 'Invalid coordinates' });
+      }
+
+      // Normalize category - treat "undefined" string and missing category as no category
+      if (!category || category === 'undefined' || category === 'null') {
+        category = undefined;
       }
 
       // Map categories to search terms for different providers
@@ -10256,7 +10261,8 @@ The Tripzi Team
       const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN;
       if (MAPBOX_ACCESS_TOKEN) {
         try {
-          const searchQuery = query || mapboxCategoryMapping[category] || category || 'poi';
+          // Use query if provided, otherwise use mapped category
+          const searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'poi');
           const mapboxUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?` +
             `proximity=${longitude},${latitude}&` +
             `types=poi&` +
@@ -10303,7 +10309,8 @@ The Tripzi Team
       // STRATEGY 2: Fallback to OpenStreetMap Nominatim (completely free, excellent coverage)
       if (places.length === 0) {
         try {
-          const amenity = osmAmenityMapping[category] || category;
+          // Use query if provided, otherwise use mapped amenity, fallback to generic poi search
+          const amenity = category ? (osmAmenityMapping[category] || category) : (query || 'poi');
           const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
             `format=json&` +
             `q=${encodeURIComponent(query || amenity)}&` +
@@ -10314,7 +10321,7 @@ The Tripzi Team
             `limit=${Math.min(limit * 2, 50)}&` +
             `addressdetails=1`;
 
-          console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: amenity="${amenity}"`);
+          console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: query="${query || amenity}", category="${category}"`);
 
           const nominatimResponse = await fetch(nominatimUrl, {
             headers: {

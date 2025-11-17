@@ -871,6 +871,20 @@ function MapPanel({ sessionId }: { sessionId: number }) {
 
         console.log('[showRouteToCoordinates] Route drawn successfully!');
 
+        // Auto-zoom map to show the entire route
+        const coordinates = response.route.geometry.coordinates;
+        if (coordinates && coordinates.length > 0) {
+          const bounds = coordinates.reduce((bounds: any, coord: number[]) => {
+            return bounds.extend(coord);
+          }, new mapboxgl.LngLatBounds(coordinates[0], coordinates[0]));
+          
+          map.fitBounds(bounds, {
+            padding: { top: 100, bottom: 100, left: 100, right: 100 },
+            maxZoom: 15,
+            duration: 1000
+          });
+        }
+
         toast({
           title: targetName ? `Route to ${targetName}` : 'Route Displayed',
           description: `${response.route.distanceText} · ${response.route.durationText}`
