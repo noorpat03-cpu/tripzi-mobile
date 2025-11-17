@@ -10279,13 +10279,17 @@ The Tripzi Team
         try {
           // Use query if provided, otherwise use mapped category
           const searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'poi');
+          
+          // Fetch more results (up to 50) to ensure we have enough after filtering by radius
+          const mapboxFetchLimit = 50;
+          
           const mapboxUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?` +
             `proximity=${longitude},${latitude}&` +
             `types=poi&` +
-            `limit=${Math.min(limit, 50)}&` +
+            `limit=${mapboxFetchLimit}&` +
             `access_token=${MAPBOX_ACCESS_TOKEN}`;
 
-          console.log(`[NearbyPlaces] 🗺️ Trying Mapbox: query="${searchQuery}", category="${category}"`);
+          console.log(`[NearbyPlaces] 🗺️ Trying Mapbox: query="${searchQuery}", category="${category}", radius=${(radius/1000).toFixed(1)}km, fetchLimit=${mapboxFetchLimit}`);
 
           const mapboxResponse = await fetch(mapboxUrl);
           const mapboxData = await mapboxResponse.json();
@@ -10333,17 +10337,25 @@ The Tripzi Team
         try {
           // Use query if provided, otherwise use mapped amenity, fallback to generic poi search
           const amenity = category ? (osmAmenityMapping[category] || category) : (query || 'poi');
+          
+          // Calculate viewbox based on radius (convert meters to degrees, ~111km per degree)
+          const radiusInDegrees = (radius / 111000) * 1.5; // 1.5x for better coverage
+          const viewboxParam = `${longitude - radiusInDegrees},${latitude - radiusInDegrees},${longitude + radiusInDegrees},${latitude + radiusInDegrees}`;
+          
+          // Increase limit to get more results before filtering
+          const fetchLimit = Math.min(limit * 5, 100); // Fetch 5x the limit, up to 100
+          
           const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
             `format=json&` +
             `q=${encodeURIComponent(query || amenity)}&` +
             `lat=${latitude}&` +
             `lon=${longitude}&` +
             `bounded=1&` +
-            `viewbox=${longitude - 0.05},${latitude - 0.05},${longitude + 0.05},${latitude + 0.05}&` +
-            `limit=${Math.min(limit * 2, 50)}&` +
+            `viewbox=${viewboxParam}&` +
+            `limit=${fetchLimit}&` +
             `addressdetails=1`;
 
-          console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: query="${query || amenity}", category="${category}"`);
+          console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: query="${query || amenity}", category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°, fetchLimit=${fetchLimit}`);
 
           const nominatimResponse = await fetch(nominatimUrl, {
             headers: {
