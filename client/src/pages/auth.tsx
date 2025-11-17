@@ -294,6 +294,7 @@ export default function AuthPage() {
                   Continue with Google
                 </Button>
 
+                {/* Apple Sign-In - Hidden until Apple Developer account is set up
                 <Button
                   onClick={handleAppleSignIn}
                   disabled={loading}
@@ -305,6 +306,7 @@ export default function AuthPage() {
                   </svg>
                   Continue with Apple
                 </Button>
+                */}
               </div>
 
               <div className="relative">
