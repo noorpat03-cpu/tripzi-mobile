@@ -1080,6 +1080,52 @@ export const insertTrustedContactSchema = createInsertSchema(trustedContacts).om
 export type TrustedContact = typeof trustedContacts.$inferSelect;
 export type InsertTrustedContact = z.infer<typeof insertTrustedContactSchema>;
 
+// Location Alerts - Notifications and alerts for location sharing sessions
+export const locationAlerts = pgTable("location_alerts", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull().references(() => locationSessions.id, { onDelete: 'cascade' }),
+  senderId: varchar("sender_id").notNull().references(() => users.id),
+  alertType: text("alert_type").notNull().$type<'sos' | 'eta_share' | 'im_here' | 'battery_low' | 'geofence_enter' | 'geofence_exit'>(),
+  message: text("message"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  metadata: jsonb("metadata"), // Extra data like ETA minutes, battery level, geofence name
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("location_alerts_session_created_idx").on(table.sessionId, table.createdAt)
+]);
+
+export const insertLocationAlertSchema = createInsertSchema(locationAlerts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type LocationAlert = typeof locationAlerts.$inferSelect;
+export type InsertLocationAlert = z.infer<typeof insertLocationAlertSchema>;
+
+// Location Geofences - Geographic boundaries for alerts
+export const locationGeofences = pgTable("location_geofences", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull().references(() => locationSessions.id, { onDelete: 'cascade' }),
+  creatorId: varchar("creator_id").notNull().references(() => users.id),
+  name: text("name").notNull(), // e.g., "Home", "Airport", "Hotel"
+  latitude: real("latitude").notNull(),
+  longitude: real("longitude").notNull(),
+  radiusMeters: integer("radius_meters").notNull().default(100), // Geofence radius
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("location_geofences_session_idx").on(table.sessionId)
+]);
+
+export const insertLocationGeofenceSchema = createInsertSchema(locationGeofences).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type LocationGeofence = typeof locationGeofences.$inferSelect;
+export type InsertLocationGeofence = z.infer<typeof insertLocationGeofenceSchema>;
+
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;

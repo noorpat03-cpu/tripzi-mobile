@@ -2032,6 +2032,239 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
   );
 }
 
+// ShareETAButton Component
+function ShareETAButton({ sessionId }: { sessionId: number | null }) {
+  const { currentUserLocation } = useLocationSharing();
+  const { toast } = useToast();
+  const [isSharing, setIsSharing] = useState(false);
+
+  const shareETA = useMutation({
+    mutationFn: async () => {
+      if (!sessionId || !currentUserLocation) {
+        throw new Error('Location not available');
+      }
+
+      // Use current meeting point or current location as destination
+      return apiRequest('POST', '/api/location/alerts/share-eta', {
+        sessionId,
+        targetLatitude: currentUserLocation.coords.latitude,
+        targetLongitude: currentUserLocation.coords.longitude,
+        targetName: 'Current Location'
+      });
+    },
+    onSuccess: (response: any) => {
+      toast({
+        title: 'ETA Shared!',
+        description: `Estimated arrival in ${response.etaMinutes} minutes (${response.distanceKm} km)`,
+        duration: 5000
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Share ETA',
+        description: error.message
+      });
+    }
+  });
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="w-full justify-start text-xs"
+      onClick={() => shareETA.mutate()}
+      disabled={!sessionId || !currentUserLocation || shareETA.isPending}
+      data-testid="button-share-eta"
+    >
+      {shareETA.isPending ? (
+        <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+      ) : (
+        <Share2 className="h-3.5 w-3.5 mr-2" />
+      )}
+      Share ETA
+    </Button>
+  );
+}
+
+// ImHereButton Component
+function ImHereButton({ sessionId }: { sessionId: number | null }) {
+  const { toast } = useToast();
+
+  const sendAlert = useMutation({
+    mutationFn: async () => {
+      if (!sessionId) throw new Error('No session');
+      return apiRequest('POST', '/api/location/alerts/im-here', { sessionId });
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Alert Sent!',
+        description: 'Participants have been notified of your arrival',
+        duration: 5000
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Send Alert',
+        description: error.message
+      });
+    }
+  });
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="w-full justify-start text-xs"
+      onClick={() => sendAlert.mutate()}
+      disabled={!sessionId || sendAlert.isPending}
+      data-testid="button-im-here"
+    >
+      {sendAlert.isPending ? (
+        <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+      ) : (
+        <Bell className="h-3.5 w-3.5 mr-2" />
+      )}
+      Send "I'm Here" Alert
+    </Button>
+  );
+}
+
+// SOSButton Component
+function SOSButton({ sessionId }: { sessionId: number | null }) {
+  const { toast } = useToast();
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const sendSOS = useMutation({
+    mutationFn: async () => {
+      if (!sessionId) throw new Error('No session');
+      return apiRequest('POST', '/api/location/alerts/sos', { sessionId });
+    },
+    onSuccess: () => {
+      toast({
+        title: '🚨 Emergency Alert Sent',
+        description: 'All participants have been notified',
+        duration: 10000
+      });
+      setShowConfirm(false);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'destructive',
+        title: 'Failed to Send SOS',
+        description: error.message
+      });
+    }
+  });
+
+  return (
+    <>
+      <Button
+        variant="destructive"
+        size="sm"
+        className="w-full justify-start text-xs"
+        onClick={() => setShowConfirm(true)}
+        disabled={!sessionId}
+        data-testid="button-sos"
+      >
+        <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Send Emergency Alert?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will send an urgent SOS alert to all participants with your current location.
+                Only use this in case of emergency.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => sendSOS.mutate()}
+                className="bg-destructive text-destructive-foreground"
+              >
+                Send SOS Alert
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <Cross className="h-3.5 w-3.5 mr-2" />
+        Emergency SOS
+      </Button>
+    </>
+  );
+}
+
+// LocationHistoryButton Component
+function LocationHistoryButton({ sessionId }: { sessionId: number | null }) {
+  const [showHistory, setShowHistory] = useState(false);
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full justify-start text-xs"
+        onClick={() => setShowHistory(!showHistory)}
+        disabled={!sessionId}
+        data-testid="button-location-history"
+      >
+        <History className="h-3.5 w-3.5 mr-2" />
+        {showHistory ? 'Hide' : 'Show'} Location History
+      </Button>
+      {showHistory && sessionId && <LocationHistoryPanel sessionId={sessionId} />}
+    </>
+  );
+}
+
+// LocationHistoryPanel Component - Shows location trails
+function LocationHistoryPanel({ sessionId }: { sessionId: number }) {
+  const { data: fixes, isLoading } = useQuery({
+    queryKey: ['/api/location/sessions', sessionId, 'fixes'],
+    refetchInterval: 30000
+  });
+
+  if (!fixes || !fixes.fixes) return null;
+
+  const groupedByUser = fixes.fixes.reduce((acc: any, fix: any) => {
+    if (!acc[fix.userId]) {
+      acc[fix.userId] = [];
+    }
+    acc[fix.userId].push(fix);
+    return acc;
+  }, {});
+
+  return (
+    <Card className="mt-2">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-sm">Location History</CardTitle>
+      </CardHeader>
+      <CardContent className="max-h-[300px] overflow-y-auto space-y-3">
+        {isLoading ? (
+          <Skeleton className="h-20 w-full" />
+        ) : (
+          Object.entries(groupedByUser).map(([userId, userFixes]: [string, any]) => (
+            <div key={userId} className="space-y-1">
+              <p className="text-xs font-semibold">{userId}</p>
+              <div className="space-y-1">
+                {userFixes.slice(0, 5).map((fix: any, index: number) => (
+                  <div key={fix.id} className="text-xs text-muted-foreground flex items-center gap-2">
+                    <Clock className="h-3 w-3" />
+                    {new Date(fix.timestamp).toLocaleTimeString()}
+                    <span className="text-xs">
+                      ({fix.latitude.toFixed(4)}, {fix.longitude.toFixed(4)})
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 // SmartFeaturesPanel Component - Meeting point, quick actions, etc.
 function SmartFeaturesPanel({ sessionId }: { sessionId: number | null }) {
   const { currentUserLocation } = useLocationSharing();
@@ -2140,38 +2373,10 @@ function SmartFeaturesPanel({ sessionId }: { sessionId: number | null }) {
         <div className="space-y-2">
           <Label className="text-xs font-semibold text-muted-foreground">Quick Actions</Label>
           
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start text-xs"
-            onClick={() => toast({ title: 'Feature Coming Soon', description: 'Share your ETA with participants' })}
-            data-testid="button-share-eta"
-          >
-            <Share2 className="h-3.5 w-3.5 mr-2" />
-            Share ETA
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start text-xs"
-            onClick={() => toast({ title: 'Feature Coming Soon', description: 'Send arrival notification' })}
-            data-testid="button-im-here"
-          >
-            <Bell className="h-3.5 w-3.5 mr-2" />
-            Send "I'm Here" Alert
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start text-xs"
-            onClick={() => toast({ title: 'Feature Coming Soon', description: 'View location history trail' })}
-            data-testid="button-location-history"
-          >
-            <History className="h-3.5 w-3.5 mr-2" />
-            Location History
-          </Button>
+          <ShareETAButton sessionId={sessionId} />
+          <ImHereButton sessionId={sessionId} />
+          <SOSButton sessionId={sessionId} />
+          <LocationHistoryButton sessionId={sessionId} />
         </div>
       </CardContent>
     </Card>

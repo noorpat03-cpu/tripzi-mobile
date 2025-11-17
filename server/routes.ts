@@ -15,7 +15,7 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing, users, locationSessions, locationSessionMembers } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing, users, locationSessions, locationSessionMembers, locationAlerts, locationGeofences } from "@shared/schema";
 import { eq, desc, and, inArray, isNull } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
@@ -10355,6 +10355,345 @@ The Tripzi Team
 
     return R * c; // Distance in meters
   }
+
+  // ================================
+  // LOCATION ALERTS & NOTIFICATIONS
+  // ================================
+
+  // Share ETA with all participants in a session
+  app.post('/api/location/alerts/share-eta', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { sessionId, targetLatitude, targetLongitude, targetName } = req.body;
+
+      if (!sessionId || !targetLatitude || !targetLongitude) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+      }
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      // Get user's latest location
+      const allFixes = await storage.getLocationFixes(sessionId);
+      const userFix = allFixes
+        .filter(f => f.userId === userId)
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())[0];
+
+      if (!userFix) {
+        return res.status(400).json({ success: false, error: 'Your current location not available' });
+      }
+
+      // Calculate ETA using Mapbox Directions API
+      const { getDirections, formatDuration } = await import('./mapbox-directions-service');
+      const route = await getDirections(
+        { latitude: userFix.latitude, longitude: userFix.longitude },
+        { latitude: targetLatitude, longitude: targetLongitude },
+        'driving',
+        false
+      );
+
+      const etaMinutes = Math.round(route.duration / 60);
+      const distanceKm = (route.distance / 1000).toFixed(1);
+
+      // Get user details
+      const sender = await storage.getUserById(userId);
+      const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Someone';
+
+      // Create alert
+      const alert = await db.insert(locationAlerts).values({
+        sessionId,
+        senderId: userId,
+        alertType: 'eta_share',
+        message: targetName ? `${senderName} will arrive at ${targetName} in about ${etaMinutes} minutes` : 
+                            `${senderName} ETA: ${etaMinutes} minutes (${distanceKm} km away)`,
+        latitude: targetLatitude,
+        longitude: targetLongitude,
+        metadata: { etaMinutes, distanceKm, targetName }
+      }).returning();
+
+      // Broadcast via WebSocket
+      if (locationWebSocketServer) {
+        locationWebSocketServer.broadcastToSession(sessionId, {
+          type: 'alert',
+          data: alert[0]
+        });
+      }
+
+      res.json({ success: true, alert: alert[0], etaMinutes, distanceKm });
+    } catch (error: any) {
+      console.error('[Alerts] Error sharing ETA:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Send "I'm Here" alert to all participants
+  app.post('/api/location/alerts/im-here', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { sessionId, placeName } = req.body;
+
+      if (!sessionId) {
+        return res.status(400).json({ success: false, error: 'Session ID required' });
+      }
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      // Get user's latest location
+      const allFixes = await storage.getLocationFixes(sessionId);
+      const userFix = allFixes
+        .filter(f => f.userId === userId)
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())[0];
+
+      if (!userFix) {
+        return res.status(400).json({ success: false, error: 'Your current location not available' });
+      }
+
+      // Get user details
+      const sender = await storage.getUserById(userId);
+      const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Someone';
+
+      // Create alert
+      const alert = await db.insert(locationAlerts).values({
+        sessionId,
+        senderId: userId,
+        alertType: 'im_here',
+        message: placeName ? `${senderName} has arrived at ${placeName}` : `${senderName} says "I'm here!"`,
+        latitude: userFix.latitude,
+        longitude: userFix.longitude,
+        metadata: { placeName }
+      }).returning();
+
+      // Broadcast via WebSocket
+      if (locationWebSocketServer) {
+        locationWebSocketServer.broadcastToSession(sessionId, {
+          type: 'alert',
+          data: alert[0]
+        });
+      }
+
+      res.json({ success: true, alert: alert[0] });
+    } catch (error: any) {
+      console.error('[Alerts] Error sending arrival alert:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Send Emergency SOS alert
+  app.post('/api/location/alerts/sos', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { sessionId, message } = req.body;
+
+      if (!sessionId) {
+        return res.status(400).json({ success: false, error: 'Session ID required' });
+      }
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      // Get user's latest location
+      const allFixes = await storage.getLocationFixes(sessionId);
+      const userFix = allFixes
+        .filter(f => f.userId === userId)
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())[0];
+
+      if (!userFix) {
+        return res.status(400).json({ success: false, error: 'Your current location not available' });
+      }
+
+      // Get user details
+      const sender = await storage.getUserById(userId);
+      const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Someone';
+
+      // Create SOS alert
+      const alert = await db.insert(locationAlerts).values({
+        sessionId,
+        senderId: userId,
+        alertType: 'sos',
+        message: message || `🚨 EMERGENCY: ${senderName} needs help!`,
+        latitude: userFix.latitude,
+        longitude: userFix.longitude,
+        metadata: { priority: 'urgent' }
+      }).returning();
+
+      // Broadcast via WebSocket with high priority
+      if (locationWebSocketServer) {
+        locationWebSocketServer.broadcastToSession(sessionId, {
+          type: 'sos_alert',
+          data: alert[0]
+        });
+      }
+
+      res.json({ success: true, alert: alert[0] });
+    } catch (error: any) {
+      console.error('[Alerts] Error sending SOS:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get all alerts for a session
+  app.get('/api/location/alerts/:sessionId', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.sessionId);
+      const { limit = 50 } = req.query;
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      const alerts = await db.select()
+        .from(locationAlerts)
+        .where(eq(locationAlerts.sessionId, sessionId))
+        .orderBy(desc(locationAlerts.createdAt))
+        .limit(parseInt(limit as string));
+
+      res.json({ success: true, alerts });
+    } catch (error: any) {
+      console.error('[Alerts] Error fetching alerts:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
+  // LOCATION GEOFENCING
+  // ================================
+
+  // Create a geofence
+  app.post('/api/location/geofences', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { sessionId, name, latitude, longitude, radiusMeters } = req.body;
+
+      if (!sessionId || !name || !latitude || !longitude) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+      }
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      const geofence = await db.insert(locationGeofences).values({
+        sessionId,
+        creatorId: userId,
+        name,
+        latitude,
+        longitude,
+        radiusMeters: radiusMeters || 100
+      }).returning();
+
+      res.json({ success: true, geofence: geofence[0] });
+    } catch (error: any) {
+      console.error('[Geofences] Error creating geofence:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Get all geofences for a session
+  app.get('/api/location/geofences/:sessionId', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.sessionId);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      const geofences = await db.select()
+        .from(locationGeofences)
+        .where(and(
+          eq(locationGeofences.sessionId, sessionId),
+          eq(locationGeofences.isActive, true)
+        ));
+
+      res.json({ success: true, geofences });
+    } catch (error: any) {
+      console.error('[Geofences] Error fetching geofences:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Delete a geofence
+  app.delete('/api/location/geofences/:id', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const geofenceId = parseInt(req.params.id);
+
+      const geofence = await db.select()
+        .from(locationGeofences)
+        .where(eq(locationGeofences.id, geofenceId))
+        .limit(1);
+
+      if (geofence.length === 0) {
+        return res.status(404).json({ success: false, error: 'Geofence not found' });
+      }
+
+      if (geofence[0].creatorId !== userId) {
+        return res.status(403).json({ success: false, error: 'You can only delete your own geofences' });
+      }
+
+      await db.update(locationGeofences)
+        .set({ isActive: false })
+        .where(eq(locationGeofences.id, geofenceId));
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Geofences] Error deleting geofence:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
 
   // ================================
   // PROXIMITY DETECTION & POI DISCOVERY
