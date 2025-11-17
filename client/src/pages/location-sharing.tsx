@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Slider } from '@/components/ui/slider';
 import { 
   MapPin, 
   Plus, 
@@ -420,12 +421,14 @@ function MapPanel({
   sessionId, 
   distanceUnit, 
   setDistanceUnit, 
-  convertDistance 
+  convertDistance,
+  transportMode
 }: { 
   sessionId: number;
   distanceUnit: 'km' | 'miles';
   setDistanceUnit: (unit: 'km' | 'miles') => void;
   convertDistance: (distanceText: string, unit: 'km' | 'miles') => string;
+  transportMode: 'walking' | 'cycling' | 'driving';
 }) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -570,17 +573,32 @@ function MapPanel({
     markersRef.current.forEach(marker => marker.remove());
     markersRef.current.clear();
 
-    // Add current user marker if available
+    // Add current user marker with transport mode icon
     if (currentUserLocation) {
       const el = document.createElement('div');
-      el.className = 'w-10 h-10 rounded-full bg-blue-500 border-4 border-white shadow-lg flex items-center justify-center';
-      el.innerHTML = '<div class="w-3 h-3 rounded-full bg-white pulse"></div>';
+      
+      // Get transport mode icon
+      const getTransportIcon = () => {
+        switch(transportMode) {
+          case 'walking': return '🚶';
+          case 'cycling': return '🚴';
+          case 'driving': return '🚗';
+          default: return '📍';
+        }
+      };
+      
+      el.className = 'relative flex flex-col items-center';
+      el.innerHTML = `
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 border-4 border-white shadow-lg flex items-center justify-center animate-pulse-slow">
+          <span class="text-2xl filter drop-shadow-lg">${getTransportIcon()}</span>
+        </div>
+      `;
 
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
         .setPopup(
           new mapboxgl.Popup({ offset: 25 })
-            .setHTML(`<div class="font-semibold">You</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
+            .setHTML(`<div class="font-semibold">You (${transportMode})</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
         )
         .addTo(map);
 
@@ -691,7 +709,7 @@ function MapPanel({
       });
       map.fitBounds(bounds, { padding: 50, maxZoom: 15 });
     }
-  }, [currentUserLocation, participants, members, distances, user]);
+  }, [currentUserLocation, participants, members, distances, user, transportMode]);
 
   // Route visualization functions
   const clearRoute = useCallback(() => {
@@ -2199,17 +2217,20 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
 function NearbyPlacesPanel({ 
   sessionId, 
   distanceUnit, 
-  convertDistance 
+  convertDistance,
+  transportMode,
+  setTransportMode
 }: { 
   sessionId: number | null;
   distanceUnit: 'km' | 'miles';
   convertDistance: (distanceText: string, unit: 'km' | 'miles') => string;
+  transportMode: 'walking' | 'cycling' | 'driving';
+  setTransportMode: (mode: 'walking' | 'cycling' | 'driving') => void;
 }) {
   const { currentUserLocation } = useLocationSharing();
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string>('restaurant');
   const [searchQuery, setSearchQuery] = useState('');
-  const [transportMode, setTransportMode] = useState<'walking' | 'cycling' | 'driving'>('driving');
   const [searchRadius, setSearchRadius] = useState(5); // Default 5km
 
   const categories = [
@@ -2308,14 +2329,29 @@ function NearbyPlacesPanel({
     return `${searchRadius}km`;
   };
 
-  // Available radius options: 5km, 10km, 15km, 20km, 32km (20mi)
+  // Available radius options with even numbers for both km and mi
   const radiusOptions = [
-    { km: 5, label: '5km / 3.1mi' },
-    { km: 10, label: '10km / 6.2mi' },
-    { km: 15, label: '15km / 9.3mi' },
-    { km: 20, label: '20km / 12.4mi' },
-    { km: 32, label: '32km / 20mi' }
+    { km: 5, mi: 3, index: 0 },
+    { km: 10, mi: 6, index: 1 },
+    { km: 15, mi: 9, index: 2 },
+    { km: 20, mi: 12, index: 3 },
+    { km: 32, mi: 20, index: 4 }
   ];
+
+  // Get current slider index based on searchRadius
+  const getCurrentSliderIndex = () => {
+    const index = radiusOptions.findIndex(opt => opt.km === searchRadius);
+    return index !== -1 ? index : 0;
+  };
+
+  // Handle slider change
+  const handleSliderChange = (values: number[]) => {
+    const index = values[0];
+    const option = radiusOptions[index];
+    if (option) {
+      setSearchRadius(option.km);
+    }
+  };
 
   return (
     <Card>
@@ -2329,21 +2365,32 @@ function NearbyPlacesPanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Search Radius Selector */}
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-muted-foreground">Search Radius</div>
-          <div className="flex gap-2 flex-wrap">
+        {/* Search Radius Slider */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="text-xs font-medium text-muted-foreground">Search Radius</div>
+            <div className="text-sm font-semibold text-foreground">
+              {distanceUnit === 'miles' 
+                ? `${radiusOptions[getCurrentSliderIndex()].mi}mi` 
+                : `${radiusOptions[getCurrentSliderIndex()].km}km`}
+            </div>
+          </div>
+          <div className="px-1">
+            <Slider
+              value={[getCurrentSliderIndex()]}
+              onValueChange={handleSliderChange}
+              min={0}
+              max={radiusOptions.length - 1}
+              step={1}
+              className="transition-all duration-300 ease-out"
+              data-testid="slider-search-radius"
+            />
+          </div>
+          <div className="flex justify-between text-xs text-muted-foreground px-1">
             {radiusOptions.map((option) => (
-              <Button
-                key={option.km}
-                size="sm"
-                variant={searchRadius === option.km ? 'default' : 'outline'}
-                onClick={() => setSearchRadius(option.km)}
-                className="text-xs"
-                data-testid={`button-radius-${option.km}`}
-              >
-                {distanceUnit === 'miles' ? `${(option.km * 0.621371).toFixed(1)}mi` : `${option.km}km`}
-              </Button>
+              <span key={option.km} className="text-center">
+                {distanceUnit === 'miles' ? `${option.mi}` : `${option.km}`}
+              </span>
             ))}
           </div>
         </div>
@@ -3020,6 +3067,7 @@ export default function LocationSharingPage() {
     const saved = localStorage.getItem('tripzi_distance_unit');
     return (saved === 'miles' || saved === 'km') ? saved : 'km';
   });
+  const [transportMode, setTransportMode] = useState<'walking' | 'cycling' | 'driving'>('driving');
   const { toast } = useToast();
 
   // Save distance unit preference to localStorage
@@ -3211,6 +3259,7 @@ export default function LocationSharingPage() {
                 distanceUnit={distanceUnit}
                 setDistanceUnit={setDistanceUnit}
                 convertDistance={convertDistance}
+                transportMode={transportMode}
               />
             ) : isSharing ? (
               <ActiveSharingMap />
@@ -3227,6 +3276,8 @@ export default function LocationSharingPage() {
               sessionId={selectedSessionId}
               distanceUnit={distanceUnit}
               convertDistance={convertDistance}
+              transportMode={transportMode}
+              setTransportMode={setTransportMode}
             />
             <SmartFeaturesPanel sessionId={selectedSessionId} />
             <GeofencingPanel sessionId={selectedSessionId} />
