@@ -10467,7 +10467,7 @@ The Tripzi Team
 
       // Broadcast via WebSocket
       const { locationWebSocketServer } = await import('./location-websocket-server');
-      locationWebSocketServer.broadcastToSession(sessionId, {
+      locationWebSocketServer.broadcastToContext(`session:${sessionId}`, {
         type: 'alert',
         data: alert[0]
       });
@@ -10528,7 +10528,7 @@ The Tripzi Team
 
       // Broadcast via WebSocket
       const { locationWebSocketServer } = await import('./location-websocket-server');
-      locationWebSocketServer.broadcastToSession(sessionId, {
+      locationWebSocketServer.broadcastToContext(`session:${sessionId}`, {
         type: 'alert',
         data: alert[0]
       });
@@ -10589,7 +10589,7 @@ The Tripzi Team
 
       // Broadcast via WebSocket with high priority
       const { locationWebSocketServer } = await import('./location-websocket-server');
-      locationWebSocketServer.broadcastToSession(sessionId, {
+      locationWebSocketServer.broadcastToContext(`session:${sessionId}`, {
         type: 'sos_alert',
         data: alert[0]
       });

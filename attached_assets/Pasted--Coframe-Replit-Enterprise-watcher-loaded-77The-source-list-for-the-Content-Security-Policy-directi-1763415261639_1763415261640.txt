@@ -1,0 +1,473 @@
+[Coframe] Replit Enterprise watcher loaded
+77The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+77The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+77The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+SmartTravelCompanion:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.Understand this error
+SmartTravelCompanion:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?Understand this error
+SmartTravelCompanion:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.Understand this error
+1f0247111264a148.js:2 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+1f0247111264a148.js:2 Download the Apollo DevTools for a better development experience: https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm
+1f0247111264a148.js:2 [LaunchDarkly] LaunchDarkly client initialized
+60Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+ed1e693c96a75807.js:2 Unrecognized feature: 'ambient-light-sensor'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'battery'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-not-rendered'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-out-of-viewport'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'layout-animations'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'legacy-image-formats'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'navigation-override'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'oversized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'publickey-credentials'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'speaker-selection'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unoptimized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unsized-media'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'pointer-lock'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowfullscreen'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowpaymentrequest'.
+z @ ed1e693c96a75807.js:2Understand this warning
+t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://purvice-travel.firebaseapp.com/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://purvice-travel.firebaseapp.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+1f0247111264a148.js:2 Measure loop restarted more than 5 times
+(anonymous) @ 1f0247111264a148.js:2Understand this warning
+1f0247111264a148.js:2 [Coframe] Mutation callback infinite loop protection triggered, disconnecting mutation observer Object
+(anonymous) @ 1f0247111264a148.js:2Understand this error
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+2stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+2stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+attached_assets/image_1763413860133.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+attached_assets/image_1763413874347.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+attached_assets/image_1763413847412.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+4stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 4
+stallwart.build.js:1 stallwart: failed ping 5
+stallwart.build.js:1 stallwart: session stalled
+attached_assets/image_1763414562278.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+attached_assets/image_1763414587496.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+attached_assets/image_1763414546658.png:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar287%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=FLuMjHxC4Btn' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=FLuMjHxC4Btn' is invalid.Understand this error
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4 === SETTING UP AUTH LISTENER ===
+ === CHECKING REDIRECT RESULT ===
+ Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+ Auth state before getRedirectResult: null
+2 === SETTING UP AUTH LISTENER ===
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/explore
+injected.js:27 Auth state before getRedirectResult: null
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: [object Object]
+injected.js:27 [LocationSharing] Auto-restoring location sharing... [object Object]
+injected.js:27 [LocationSharing] Enabling location sharing for session 11
+injected.js:27 ✅ Firebase auth persistence enabled - login will persist across sessions
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ Redirect result: null
+ No redirect result found
+ Current auth user after check: _UserImpl
+ [LocationSharing] Auto-restoring location sharing... Object
+ [LocationSharing] Enabling location sharing for session 11
+ ✅ Firebase auth persistence enabled - login will persist across sessions
+injected.js:27 [LocationSharing] Location sharing enabled successfully
+injected.js:27 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+injected.js:27 [GPS] First position accepted: [object Object]
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+ [LocationSharing] Location sharing enabled successfully
+ [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+ [GPS] First position accepted: Object
+injected.js:27 [LocationSharing] WebSocket connected
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+injected.js:27 [LocationSharing] Authenticated successfully
+injected.js:27 [🍞 Toast] Function called with: [object Object]
+injected.js:27 [🍞 Toast] Created toast: [object Object]
+injected.js:27 [🍞 Toast] Previous toasts: 
+injected.js:27 [🍞 Toast] Updated toasts array: [object Object]
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 [object Object]
+ [LocationSharing] WebSocket connected
+ [LocationSharing] Authenticated successfully
+ [🍞 Toast] Function called with: Object
+ [🍞 Toast] Created toast: Object
+ [🍞 Toast] Previous toasts: Array(0)
+ [🍞 Toast] Updated toasts array: Array(1)
+ [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [GPS] Position rejected: [object Object]
+ [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+injected.js:27 [🍞 Toast] Auto-dismissing toast: c6lsygn
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+ [🍞 Toast] Auto-dismissing toast: p4m0yfm
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 [GPS] Position rejected: [object Object]
+ [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+injected.js:27 Cleaning up auth listener
+3injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+3injected.js:27 Cleaning up auth listener
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+3injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/location/alerts/share-eta:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/location/alerts/share-eta:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+injected.js:27 [🍞 Toast] Function called with: [object Object]
+injected.js:27 [🍞 Toast] Created toast: [object Object]
+injected.js:27 [🍞 Toast] Previous toasts: 
+injected.js:27 [🍞 Toast] Updated toasts array: [object Object]
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 [object Object]
+injected.js:27 [🍞 Toast] Auto-dismissing toast: wdrtjg2
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+injected.js:27 🚪 Signing out user...
+9injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+6injected.js:27 Cleaning up auth listener
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 ✅ User signed out successfully
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: null
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=FLuMjHxC4Btn' is invalid.Understand this error
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+4injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+injected.js:27 Auth state before getRedirectResult: null
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+6injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: null
+injected.js:27 ✅ Firebase auth persistence enabled - login will persist across sessions
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+3injected.js:27 Cleaning up auth listener
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: null
+injected.js:27 🚀 Initiating Google OAuth authentication...
+injected.js:27 Current domain: 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+injected.js:27 Firebase project: purvice-travel
+injected.js:27 Attempting popup-based OAuth flow...
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 User logged in, redirecting to home...
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 User logged in, redirecting to home...
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 User logged in, redirecting to home...
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: [object Object]
+injected.js:27 User logged in, redirecting to home...
+injected.js:27 ✅ Google OAuth successful
+injected.js:27 User authenticated: [object Object]
+injected.js:27 Google sign-in initiated successfully
+injected.js:27 [LocationSharing] Auto-restoring location sharing... [object Object]
+injected.js:27 [LocationSharing] Enabling location sharing for session 11
+injected.js:27 Migration error: TypeError: Failed to fetch
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 [LocationSharing] Error enabling location sharing: TypeError: Failed to fetch
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 [LocationSharing] Error in startSharing: TypeError: Failed to fetch
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 [🍞 Toast] Function called with: [object Object]
+injected.js:27 [🍞 Toast] Created toast: [object Object]
+injected.js:27 [🍞 Toast] Previous toasts: 
+injected.js:27 [🍞 Toast] Updated toasts array: [object Object]
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=FLuMjHxC4Btn' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=FLuMjHxC4Btn' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+injected.js:27 Auth state before getRedirectResult: null
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: _UserImpl
+injected.js:27 [LocationSharing] Auto-restoring location sharing... Object
+injected.js:27 [LocationSharing] Enabling location sharing for session 11
+6 🔥 Auth state changed: User logged out
+injected.js:27 ✅ Firebase auth persistence enabled - login will persist across sessions
+injected.js:27 [LocationSharing] Location sharing enabled successfully
+injected.js:27 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+injected.js:27 [GPS] First position accepted: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+injected.js:27 [LocationSharing] WebSocket connected
+injected.js:27 [LocationSharing] Authenticated successfully
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(0)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(1)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: qtdke0d
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3injected.js:27 Cleaning up auth listener
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+3injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 🔥 Auth state changed: User logged in
+injected.js:27 User details: Object
+injected.js:27 [MapPanel] Auto-starting location sharing for session: 11
+injected.js:27 [LocationSharing] Disabling location sharing for session 11
+injected.js:27 [LocationSharing] Enabling location sharing for session 11
+injected.js:27 [LocationSharing] WebSocket closed
+injected.js:27 [LocationSharing] Location sharing disabled successfully
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(0)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(1)
+injected.js:27 [LocationSharing] Location sharing enabled successfully
+injected.js:27 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [GPS] First position accepted: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+injected.js:27 [LocationSharing] WebSocket connected
+injected.js:27 [LocationSharing] Authenticated successfully
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(1)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(2)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: ks5yol7
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: s4fskkf
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 [LocationSharing] Disabling location sharing for session 11
+injected.js:27 [LocationSharing] WebSocket closed
+injected.js:27 [LocationSharing] Location sharing disabled successfully
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(0)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(1)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: lyoahcv
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 [LocationSharing] Enabling location sharing for session 11
+injected.js:27 [LocationSharing] Location sharing enabled successfully
+injected.js:27 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(0)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(1)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [GPS] First position accepted: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+injected.js:27 [LocationSharing] WebSocket connected
+injected.js:27 [LocationSharing] Authenticated successfully
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(1)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(2)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: 1g5l2u5
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: 4weesqc
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/location/alerts/share-eta:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/location/alerts/share-eta:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+injected.js:27 [🍞 Toast] Function called with: Object
+injected.js:27 [🍞 Toast] Created toast: Object
+injected.js:27 [🍞 Toast] Previous toasts: Array(0)
+injected.js:27 [🍞 Toast] Updated toasts array: Array(1)
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+injected.js:27 [🍞 Toast] Auto-dismissing toast: wqmrt65
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
