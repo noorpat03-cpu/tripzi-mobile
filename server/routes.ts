@@ -10445,7 +10445,7 @@ The Tripzi Team
       }
 
       // Get user details
-      const sender = await storage.getUserById(userId);
+      const sender = await storage.getUser(userId);
       const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Someone';
 
       // Create alert
@@ -10508,7 +10508,7 @@ The Tripzi Team
       }
 
       // Get user details
-      const sender = await storage.getUserById(userId);
+      const sender = await storage.getUser(userId);
       const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Someone';
 
       // Create alert
@@ -10570,7 +10570,7 @@ The Tripzi Team
       }
 
       // Get user details
-      const sender = await storage.getUserById(userId);
+      const sender = await storage.getUser(userId);
       const senderName = sender ? `${sender.firstName} ${sender.lastName}` : 'Someone';
 
       // Create SOS alert
