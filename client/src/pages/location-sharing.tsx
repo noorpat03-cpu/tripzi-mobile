@@ -783,8 +783,13 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   }, [currentUserLocation, members, participants, clearRoute, toast]);
 
   // Show route to specific coordinates (for nearby places, POIs, etc.)
-  const showRouteToCoordinates = useCallback(async (targetLat: number, targetLon: number, targetName?: string) => {
-    console.log('[showRouteToCoordinates] Called with:', { targetLat, targetLon, targetName });
+  const showRouteToCoordinates = useCallback(async (
+    targetLat: number, 
+    targetLon: number, 
+    targetName?: string,
+    transportMode: 'walking' | 'cycling' | 'driving' = 'driving'
+  ) => {
+    console.log('[showRouteToCoordinates] Called with:', { targetLat, targetLon, targetName, transportMode });
     
     if (!mapRef.current) {
       console.error('[showRouteToCoordinates] Map not ready');
@@ -804,7 +809,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
       console.log('[showRouteToCoordinates] Map not loaded yet, waiting...');
       map.once('load', () => {
         console.log('[showRouteToCoordinates] Map loaded, retrying...');
-        showRouteToCoordinates(targetLat, targetLon, targetName);
+        showRouteToCoordinates(targetLat, targetLon, targetName, transportMode);
       });
       return;
     }
@@ -824,7 +829,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
           latitude: targetLat,
           longitude: targetLon
         },
-        mode: 'driving',
+        mode: transportMode,
         steps: false
       });
 
@@ -848,6 +853,13 @@ function MapPanel({ sessionId }: { sessionId: number }) {
 
         console.log('[showRouteToCoordinates] Adding layer:', layerId);
         
+        // Set route color based on transport mode
+        const routeColors = {
+          walking: '#3b82f6',  // Blue
+          cycling: '#f59e0b',  // Orange
+          driving: '#10b981'   // Green
+        };
+        
         // Add route layer
         map.addLayer({
           id: layerId,
@@ -858,7 +870,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
             'line-cap': 'round'
           },
           paint: {
-            'line-color': '#10b981',
+            'line-color': routeColors[transportMode],
             'line-width': 4,
             'line-opacity': 0.75
           }
@@ -2143,6 +2155,7 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string>('restaurant');
   const [searchQuery, setSearchQuery] = useState('');
+  const [transportMode, setTransportMode] = useState<'walking' | 'cycling' | 'driving'>('driving');
 
   const categories = [
     { id: 'restaurant', label: 'Restaurants', icon: Utensils },
@@ -2151,6 +2164,12 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
     { id: 'hotel', label: 'Hotels', icon: Hotel },
     { id: 'hospital', label: 'Hospitals', icon: Cross },
     { id: 'atm', label: 'ATMs', icon: DollarSign }
+  ];
+
+  const transportModes = [
+    { id: 'walking' as const, label: 'Walk', icon: '🚶' },
+    { id: 'cycling' as const, label: 'Bike', icon: '🚴' },
+    { id: 'driving' as const, label: 'Drive', icon: '🚗' }
   ];
 
   const { data: places, isLoading, refetch } = useQuery({
@@ -2191,9 +2210,9 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
       return;
     }
 
-    // Call the navigation API and show route on map
+    // Call the navigation API and show route on map with selected transport mode
     if ((window as any).showRouteToCoordinates) {
-      (window as any).showRouteToCoordinates(place.latitude, place.longitude, place.name);
+      (window as any).showRouteToCoordinates(place.latitude, place.longitude, place.name, transportMode);
     } else {
       toast({
         title: 'Navigate to',
@@ -2213,9 +2232,26 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
           <MapPinned className="h-5 w-5" />
           Nearby Places
         </CardTitle>
-        <CardDescription>Find places around your location</CardDescription>
+        <CardDescription>Find places within 3.1 miles (5km)</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Transport Mode Selector */}
+        <div className="flex gap-2 justify-center">
+          {transportModes.map((mode) => (
+            <Button
+              key={mode.id}
+              size="sm"
+              variant={transportMode === mode.id ? 'default' : 'outline'}
+              onClick={() => setTransportMode(mode.id)}
+              className="text-xs"
+              data-testid={`button-transport-${mode.id}`}
+            >
+              <span className="mr-1">{mode.icon}</span>
+              {mode.label}
+            </Button>
+          ))}
+        </div>
+
         {/* Category Buttons */}
         <div className="grid grid-cols-3 gap-2">
           {categories.map((cat) => (
@@ -2266,7 +2302,10 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
           ) : !places || places.places.length === 0 ? (
             <div className="text-center py-6">
               <Search className="h-10 w-10 mx-auto mb-2 text-muted-foreground opacity-50" />
-              <p className="text-sm text-muted-foreground">No places found nearby</p>
+              <p className="text-sm text-muted-foreground mb-1">No places found nearby</p>
+              <p className="text-xs text-muted-foreground">
+                Search limited to 3.1 miles (5km) radius
+              </p>
             </div>
           ) : (
             places.places.map((place: any, index: number) => (
