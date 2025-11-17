@@ -64,56 +64,25 @@ export const signInWithGoogle = async () => {
   });
   
   try {
-    console.log('Attempting popup-based OAuth flow on purvice.com...');
-    const result = await signInWithPopup(auth, provider);
+    console.log('Using redirect-based OAuth flow for cleaner UX...');
+    await signInWithRedirect(auth, provider);
+    return null; // Redirect will handle completion
     
-    // Extract OAuth credentials
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    const accessToken = credential?.accessToken;
-    
-    console.log('✅ Google OAuth successful on purvice.com');
-    console.log('User authenticated:', {
-      uid: result.user.uid,
-      email: result.user.email,
-      displayName: result.user.displayName,
-      photoURL: result.user.photoURL,
-      hasAccessToken: !!accessToken
-    });
-    
-    return result;
-    
-  } catch (popupError: any) {
-    console.warn('Popup OAuth failed, attempting redirect flow...');
-    console.error('Popup error:', popupError.code, popupError.message);
-    
-    // Handle popup-specific errors
-    if (popupError.code === 'auth/popup-blocked') {
-      console.log('Popup blocked, falling back to redirect...');
-      try {
-        await signInWithRedirect(auth, provider);
-        return null; // Redirect will handle completion
-      } catch (redirectError: any) {
-        console.error('Redirect also failed:', redirectError);
-        throw new Error('Both popup and redirect authentication failed. Please check browser settings.');
-      }
-    }
+  } catch (redirectError: any) {
+    console.error('Redirect OAuth failed:', redirectError.code, redirectError.message);
     
     // Handle domain authorization errors
-    if (popupError.code === 'auth/unauthorized-domain') {
+    if (redirectError.code === 'auth/unauthorized-domain') {
       const currentDomain = window.location.hostname;
       throw new Error(`Domain "${currentDomain}" needs authorization. Add to:\n1. Firebase Console → Authentication → Settings → Authorized domains\n2. Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 client → Authorized JavaScript origins`);
     }
     
     // Handle configuration errors
-    if (popupError.code === 'auth/operation-not-allowed') {
+    if (redirectError.code === 'auth/operation-not-allowed') {
       throw new Error('Google sign-in not enabled. Enable in Firebase Console → Authentication → Sign-in method → Google.');
     }
     
-    if (popupError.code === 'auth/popup-closed-by-user') {
-      throw new Error('Authentication cancelled by user.');
-    }
-    
-    throw new Error(`Google OAuth failed: ${popupError.message}`);
+    throw new Error(`Google OAuth failed: ${redirectError.message}`);
   }
 };
 
