@@ -782,13 +782,89 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     }
   }, [currentUserLocation, members, participants, clearRoute, toast]);
 
-  // Expose showRoute to window for popup button clicks
+  // Show route to specific coordinates (for nearby places, POIs, etc.)
+  const showRouteToCoordinates = useCallback(async (targetLat: number, targetLon: number, targetName?: string) => {
+    if (!mapRef.current || !currentUserLocation) return;
+
+    const map = mapRef.current;
+
+    // Clear any existing route
+    clearRoute();
+
+    try {
+      // Fetch route from navigation API
+      const response = await apiRequest('POST', '/api/navigation/directions', {
+        from: {
+          latitude: currentUserLocation.coords.latitude,
+          longitude: currentUserLocation.coords.longitude
+        },
+        to: {
+          latitude: targetLat,
+          longitude: targetLon
+        },
+        mode: 'driving',
+        steps: false
+      });
+
+      if (response.route && response.route.geometry) {
+        const sourceId = `route-${Date.now()}`;
+        const layerId = `route-layer-${Date.now()}`;
+
+        // Add route as GeoJSON source
+        map.addSource(sourceId, {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            properties: {},
+            geometry: response.route.geometry
+          }
+        });
+
+        // Add route layer
+        map.addLayer({
+          id: layerId,
+          type: 'line',
+          source: sourceId,
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': '#10b981',
+            'line-width': 4,
+            'line-opacity': 0.75
+          }
+        });
+
+        routeSourceIdRef.current = sourceId;
+        routeLayerIdRef.current = layerId;
+        setActiveRoute(response.route);
+        setSelectedParticipant(null);
+
+        toast({
+          title: targetName ? `Route to ${targetName}` : 'Route Displayed',
+          description: `${response.route.distanceText} · ${response.route.durationText}`
+        });
+      }
+    } catch (error: any) {
+      console.error('Failed to fetch route:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Route Error',
+        description: 'Could not fetch navigation route'
+      });
+    }
+  }, [currentUserLocation, clearRoute, toast]);
+
+  // Expose showRoute and showRouteToCoordinates to window for popup and button clicks
   useEffect(() => {
     (window as any).showRoute = showRoute;
+    (window as any).showRouteToCoordinates = showRouteToCoordinates;
     return () => {
       delete (window as any).showRoute;
+      delete (window as any).showRouteToCoordinates;
     };
-  }, [showRoute]);
+  }, [showRoute, showRouteToCoordinates]);
 
   // Clear route when participant moves significantly
   useEffect(() => {
