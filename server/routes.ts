@@ -10256,18 +10256,18 @@ The Tripzi Team
         'parking': 'parking'
       };
 
-      // Map categories to OpenStreetMap amenity tags
-      const osmAmenityMapping: Record<string, string> = {
-        'restaurant': 'restaurant',
-        'cafe': 'cafe',
-        'gas_station': 'fuel',
-        'hotel': 'hotel',
-        'hospital': 'hospital',
-        'atm': 'atm',
-        'bar': 'bar',
-        'pharmacy': 'pharmacy',
-        'grocery': 'supermarket',
-        'parking': 'parking'
+      // Map categories to OpenStreetMap amenity tags (with fallback terms for broader results)
+      const osmAmenityMapping: Record<string, string[]> = {
+        'restaurant': ['restaurant', 'fast_food', 'food_court'],  // Try multiple food-related terms
+        'cafe': ['cafe'],
+        'gas_station': ['fuel'],
+        'hotel': ['hotel'],
+        'hospital': ['hospital'],
+        'atm': ['atm'],
+        'bar': ['bar', 'pub'],
+        'pharmacy': ['pharmacy'],
+        'grocery': ['supermarket', 'convenience'],
+        'parking': ['parking']
       };
 
       let places: any[] = [];
@@ -10338,8 +10338,8 @@ The Tripzi Team
       // STRATEGY 2: Fallback to OpenStreetMap Nominatim (completely free, excellent coverage)
       if (places.length === 0) {
         try {
-          // Use query if provided, otherwise use mapped amenity, fallback to generic poi search
-          const amenity = category ? (osmAmenityMapping[category] || category) : (query || 'poi');
+          // Get amenity terms to try (can be array for fallback searches)
+          const amenityTerms = category ? osmAmenityMapping[category] || [category] : [query || 'poi'];
           
           // Calculate viewbox based on radius (convert meters to degrees, ~111km per degree)
           const radiusInDegrees = (radius / 111000) * 1.5; // 1.5x for better coverage
@@ -10348,29 +10348,48 @@ The Tripzi Team
           // Increase limit to get more results before filtering
           const fetchLimit = Math.min(limit * 5, 100); // Fetch 5x the limit, up to 100
           
-          const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
-            `format=json&` +
-            `q=${encodeURIComponent(query || amenity)}&` +
-            `lat=${latitude}&` +
-            `lon=${longitude}&` +
-            `bounded=1&` +
-            `viewbox=${viewboxParam}&` +
-            `limit=${fetchLimit}&` +
-            `addressdetails=1`;
+          let allNominatimData: any[] = [];
+          
+          // Try each amenity term in sequence (for categories like 'restaurant' with fallbacks)
+          for (const amenityTerm of amenityTerms) {
+            const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
+              `format=json&` +
+              `q=${encodeURIComponent(query || amenityTerm)}&` +
+              `lat=${latitude}&` +
+              `lon=${longitude}&` +
+              `bounded=1&` +
+              `viewbox=${viewboxParam}&` +
+              `limit=${fetchLimit}&` +
+              `addressdetails=1`;
 
-          console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: query="${query || amenity}", category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°, fetchLimit=${fetchLimit}`);
+            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: query="${query || amenityTerm}", category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°`);
 
-          const nominatimResponse = await fetch(nominatimUrl, {
-            headers: {
-              'User-Agent': 'Tripzi-Travel-Platform/1.0 (https://tripzi.app)'
+            const nominatimResponse = await fetch(nominatimUrl, {
+              headers: {
+                'User-Agent': 'Tripzi-Travel-Platform/1.0 (https://tripzi.app)'
+              }
+            });
+
+            if (!nominatimResponse.ok) {
+              console.warn(`[NearbyPlaces] ⚠️ Nominatim HTTP ${nominatimResponse.status} for term "${amenityTerm}"`);
+              continue;
             }
-          });
 
-          if (!nominatimResponse.ok) {
-            throw new Error(`Nominatim HTTP ${nominatimResponse.status}`);
+            const batchData = await nominatimResponse.json();
+            
+            if (Array.isArray(batchData) && batchData.length > 0) {
+              allNominatimData.push(...batchData);
+              console.log(`[NearbyPlaces] ✅ Found ${batchData.length} raw results for "${amenityTerm}"`);
+            }
+            
+            // If we already have enough results, stop searching additional terms
+            if (allNominatimData.length >= fetchLimit) {
+              console.log(`[NearbyPlaces] 🎯 Collected ${allNominatimData.length} results, stopping multi-term search`);
+              break;
+            }
           }
-
-          const nominatimData = await nominatimResponse.json();
+          
+          const nominatimData = allNominatimData;
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
             // Apply 10% tolerance + 250m buffer to catch edge cases
