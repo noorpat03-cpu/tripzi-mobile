@@ -1,0 +1,192 @@
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+ed1e693c96a75807.js:2 Unrecognized feature: 'ambient-light-sensor'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'battery'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-not-rendered'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'execution-while-out-of-viewport'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'layout-animations'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'legacy-image-formats'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'navigation-override'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'oversized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'publickey-credentials'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'speaker-selection'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unoptimized-images'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'unsized-media'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Unrecognized feature: 'pointer-lock'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowfullscreen'.
+z @ ed1e693c96a75807.js:2Understand this warning
+ed1e693c96a75807.js:2 Allow attribute will take precedence over 'allowpaymentrequest'.
+z @ ed1e693c96a75807.js:2Understand this warning
+t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://purvice-travel.firebaseapp.com/&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://purvice-travel.firebaseapp.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'battery'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'battery'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fexplore&id=%3Ar12o%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=CdkzSkMBbT1L' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+ [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4 === SETTING UP AUTH LISTENER ===
+ === CHECKING REDIRECT RESULT ===
+ Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+ Auth state before getRedirectResult: null
+2 === SETTING UP AUTH LISTENER ===
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ 🔥 Auth state changed: User logged in
+ User details: Object
+ Redirect result: null
+ No redirect result found
+ Current auth user after check: _UserImpl
+ ✅ Firebase auth persistence enabled - login will persist across sessions
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=CdkzSkMBbT1L' is invalid.Understand this error
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+4injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/
+injected.js:27 Auth state before getRedirectResult: null
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+6injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: null
+injected.js:27 ✅ Firebase auth persistence enabled - login will persist across sessions
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 
+3injected.js:27 Cleaning up auth listener
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: null
+injected.js:27 🍎 Apple sign-in button clicked!
+injected.js:27 🍎 Calling signInWithApple()...
+injected.js:27 🍎 Starting Apple sign-in...
+injected.js:27 🍎 Auth instance: true
+injected.js:27 🍎 Current domain: 9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev
+injected.js:27 🍎 Provider created, calling signInWithRedirect...
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+api.puter.com/whoami:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+ WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=CdkzSkMBbT1L' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=CdkzSkMBbT1L' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+injected.js:27 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+injected.js:27 Auth state before getRedirectResult: null
+injected.js:27 === SETTING UP AUTH LISTENER ===
+injected.js:27 === CHECKING REDIRECT RESULT ===
+injected.js:27 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/auth
+injected.js:27 Auth state before getRedirectResult: null
+2injected.js:27 === SETTING UP AUTH LISTENER ===
+4injected.js:27 🔥 Auth state changed: User logged out
+injected.js:27 ❌ Authentication error: FirebaseError: Firebase: Error (auth/operation-not-allowed).
+    at createErrorInternal (firebase_auth.js?v=f8feae60:697:37)
+    at _createError (firebase_auth.js?v=f8feae60:665:10)
+    at AuthEventManager.sendToConsumer (firebase_auth.js?v=f8feae60:7293:24)
+    at firebase_auth.js?v=f8feae60:7275:14
+    at Set.forEach (<anonymous>)
+    at AuthEventManager.onEvent (firebase_auth.js?v=f8feae60:7272:20)
+    at _.xn.<anonymous> (firebase_auth.js?v=f8feae60:7702:31)
+    at Tm (cb=gapi.loaded_0?le=scs:195:287)
+    at Object.<anonymous> (cb=gapi.loaded_0?le=scs:195:460)
+    at hl (cb=gapi.loaded_0?le=scs:174:307)
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 Error code: auth/operation-not-allowed
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 Error message: Firebase: Error (auth/operation-not-allowed).
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 Error details: FirebaseError: Firebase: Error (auth/operation-not-allowed).
+    at createErrorInternal (firebase_auth.js?v=f8feae60:697:37)
+    at _createError (firebase_auth.js?v=f8feae60:665:10)
+    at AuthEventManager.sendToConsumer (firebase_auth.js?v=f8feae60:7293:24)
+    at firebase_auth.js?v=f8feae60:7275:14
+    at Set.forEach (<anonymous>)
+    at AuthEventManager.onEvent (firebase_auth.js?v=f8feae60:7272:20)
+    at _.xn.<anonymous> (firebase_auth.js?v=f8feae60:7702:31)
+    at Tm (cb=gapi.loaded_0?le=scs:195:287)
+    at Object.<anonymous> (cb=gapi.loaded_0?le=scs:195:460)
+    at hl (cb=gapi.loaded_0?le=scs:174:307)
+(anonymous) @ injected.js:27Understand this error
+injected.js:27 Redirect result: null
+injected.js:27 No redirect result found
+injected.js:27 Current auth user after check: null
+injected.js:27 ✅ Firebase auth persistence enabled - login will persist across sessions
