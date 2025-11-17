@@ -429,6 +429,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
   const [selectedParticipant, setSelectedParticipant] = useState<string | null>(null);
   const [activeRoute, setActiveRoute] = useState<any | null>(null);
   const [activeTransportMode, setActiveTransportMode] = useState<'walking' | 'cycling' | 'driving' | null>(null);
+  const [activeDestination, setActiveDestination] = useState<{ name: string; lat: number; lon: number } | null>(null);
   const [geofenceMode, setGeofenceMode] = useState(false);
   const geofenceCallbackRef = useRef<((coords: { lat: number; lng: number }) => void) | null>(null);
 
@@ -698,6 +699,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     routeSourceIdRef.current = null;
     setActiveRoute(null);
     setActiveTransportMode(null);
+    setActiveDestination(null);
   }, []);
 
   const showRoute = useCallback(async (targetUserId: string) => {
@@ -883,6 +885,7 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         routeLayerIdRef.current = layerId;
         setActiveRoute(response.route);
         setActiveTransportMode(transportMode);
+        setActiveDestination({ name: targetName || 'Location', lat: targetLat, lon: targetLon });
         setSelectedParticipant(null);
 
         console.log('[showRouteToCoordinates] Route drawn successfully!');
@@ -918,15 +921,21 @@ function MapPanel({ sessionId }: { sessionId: number }) {
     }
   }, [currentUserLocation, clearRoute, toast]);
 
-  // Expose showRoute and showRouteToCoordinates to window for popup and button clicks
+  // Expose showRoute, showRouteToCoordinates, clearRoute, and state to window
   useEffect(() => {
     (window as any).showRoute = showRoute;
     (window as any).showRouteToCoordinates = showRouteToCoordinates;
+    (window as any).clearRoute = clearRoute;
+    (window as any).activeDestination = activeDestination;
+    (window as any).activeTransportMode = activeTransportMode;
     return () => {
       delete (window as any).showRoute;
       delete (window as any).showRouteToCoordinates;
+      delete (window as any).clearRoute;
+      delete (window as any).activeDestination;
+      delete (window as any).activeTransportMode;
     };
-  }, [showRoute, showRouteToCoordinates]);
+  }, [showRoute, showRouteToCoordinates, clearRoute, activeDestination, activeTransportMode]);
 
   // Clear route when participant moves significantly
   useEffect(() => {
@@ -941,8 +950,10 @@ function MapPanel({ sessionId }: { sessionId: number }) {
         <CardTitle className="flex items-center gap-2 text-lg">
           <MapPin className="h-5 w-5" />
           Live Map
-          {activeRoute && activeTransportMode && (
+          {activeRoute && activeTransportMode && activeDestination && (
             <span className="text-sm font-normal text-muted-foreground ml-2">
+              to <span className="font-medium text-foreground">{activeDestination.name}</span>
+              {' · '}
               {activeTransportMode === 'walking' && '🚶 Walking'}
               {activeTransportMode === 'cycling' && '🚴 Cycling'}
               {activeTransportMode === 'driving' && '🚗 Driving'}
@@ -2235,6 +2246,24 @@ function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
       });
     }
   };
+
+  // Re-fetch route when transport mode changes (if there's an active destination)
+  useEffect(() => {
+    const activeDestination = (window as any).activeDestination;
+    const currentActiveMode = (window as any).activeTransportMode;
+    
+    // Only re-fetch if there's an active destination and the mode actually changed
+    if (activeDestination && currentActiveMode && currentActiveMode !== transportMode) {
+      if ((window as any).showRouteToCoordinates) {
+        (window as any).showRouteToCoordinates(
+          activeDestination.lat,
+          activeDestination.lon,
+          activeDestination.name,
+          transportMode
+        );
+      }
+    }
+  }, [transportMode]);
 
   if (!sessionId || !currentUserLocation) {
     return null;
