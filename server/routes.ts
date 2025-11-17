@@ -10209,6 +10209,154 @@ The Tripzi Team
   });
 
   // ================================
+  // LOCATION SHARING - NEARBY PLACES & POI SEARCH
+  // ================================
+
+  // Search for nearby places using Mapbox Places API
+  app.post('/api/location/nearby-places', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const { latitude, longitude, category, query, limit = 10, radius = 5000 } = req.body;
+
+      if (!latitude || !longitude) {
+        return res.status(400).json({ success: false, error: 'Invalid coordinates' });
+      }
+
+      const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN;
+      if (!MAPBOX_ACCESS_TOKEN) {
+        return res.status(500).json({ success: false, error: 'Mapbox API not configured' });
+      }
+
+      // Map category to Mapbox POI types
+      const categoryMapping: Record<string, string> = {
+        'restaurant': 'restaurant',
+        'cafe': 'cafe',
+        'gas_station': 'fuel',
+        'hotel': 'lodging',
+        'hospital': 'hospital',
+        'atm': 'atm',
+        'bar': 'bar',
+        'pharmacy': 'pharmacy',
+        'grocery': 'grocery',
+        'parking': 'parking'
+      };
+
+      const searchQuery = query || categoryMapping[category] || category || 'poi';
+      const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?` +
+        `proximity=${longitude},${latitude}&` +
+        `types=poi&` +
+        `limit=${Math.min(limit, 50)}&` +
+        `access_token=${MAPBOX_ACCESS_TOKEN}`;
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (!data.features || data.features.length === 0) {
+        return res.json({ success: true, places: [] });
+      }
+
+      // Transform Mapbox results to our format
+      const places = data.features
+        .filter((feature: any) => {
+          // Filter by radius (in meters)
+          const [poiLon, poiLat] = feature.geometry.coordinates;
+          const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+          return distance <= radius;
+        })
+        .slice(0, limit)
+        .map((feature: any) => {
+          const [poiLon, poiLat] = feature.geometry.coordinates;
+          const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+          
+          return {
+            id: feature.id,
+            name: feature.text,
+            address: feature.place_name,
+            category: feature.properties?.category || 'poi',
+            latitude: poiLat,
+            longitude: poiLon,
+            distance: distance, // meters
+            distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
+          };
+        });
+
+      res.json({ success: true, places });
+    } catch (error: any) {
+      console.error('[NearbyPlaces] Error searching places:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Calculate meeting point between participants
+  app.post('/api/location/meeting-point', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const { participants } = req.body; // Array of {latitude, longitude}
+
+      if (!participants || !Array.isArray(participants) || participants.length < 2) {
+        return res.status(400).json({ success: false, error: 'At least 2 participants required' });
+      }
+
+      // Calculate geographic center (centroid)
+      let sumLat = 0;
+      let sumLon = 0;
+      let validCount = 0;
+
+      for (const p of participants) {
+        if (p.latitude != null && p.longitude != null) {
+          sumLat += p.latitude;
+          sumLon += p.longitude;
+          validCount++;
+        }
+      }
+
+      if (validCount === 0) {
+        return res.status(400).json({ success: false, error: 'No valid participant locations' });
+      }
+
+      const meetingPoint = {
+        latitude: sumLat / validCount,
+        longitude: sumLon / validCount
+      };
+
+      // Reverse geocode to get address
+      const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN;
+      if (MAPBOX_ACCESS_TOKEN) {
+        try {
+          const geocodeUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${meetingPoint.longitude},${meetingPoint.latitude}.json?access_token=${MAPBOX_ACCESS_TOKEN}`;
+          const geocodeResponse = await fetch(geocodeUrl);
+          const geocodeData = await geocodeResponse.json();
+          
+          if (geocodeData.features && geocodeData.features.length > 0) {
+            meetingPoint.address = geocodeData.features[0].place_name;
+          }
+        } catch (geocodeError) {
+          console.warn('[MeetingPoint] Could not reverse geocode:', geocodeError);
+        }
+      }
+
+      res.json({ success: true, meetingPoint });
+    } catch (error: any) {
+      console.error('[MeetingPoint] Error calculating meeting point:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Helper function for Haversine distance calculation
+  function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371e3; // Earth's radius in meters
+    const φ1 = lat1 * Math.PI / 180;
+    const φ2 = lat2 * Math.PI / 180;
+    const Δφ = (lat2 - lat1) * Math.PI / 180;
+    const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance in meters
+  }
+
+  // ================================
   // PROXIMITY DETECTION & POI DISCOVERY
   // ================================
 

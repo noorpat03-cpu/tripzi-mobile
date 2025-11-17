@@ -40,7 +40,25 @@ import {
   Globe,
   Lock,
   Send,
-  Trash2
+  Trash2,
+  Navigation,
+  Navigation2,
+  Utensils,
+  Fuel,
+  Hotel,
+  Coffee,
+  DollarSign,
+  Cross,
+  Target,
+  Zap,
+  Share2,
+  Bell,
+  History,
+  MapPinned,
+  ArrowRight,
+  Search,
+  ChevronRight,
+  Loader2
 } from 'lucide-react';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
@@ -1726,6 +1744,439 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
   );
 }
 
+// ParticipantsPanel Component - Shows all participants with distances and quick navigation
+function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
+  const { currentUserLocation } = useLocationSharing();
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const { data: members, isLoading } = useQuery<SessionMember[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'members'],
+    enabled: !!sessionId,
+    refetchInterval: 30000,
+    select: (data: any) => data.members || []
+  });
+
+  const { data: distances } = useQuery({
+    queryKey: ['/api/location/sessions', sessionId, 'distances'],
+    enabled: !!sessionId && (members?.length ?? 0) > 0,
+    refetchInterval: 120000,
+    select: (data: any) => data.distances || {}
+  });
+
+  const navigateToParticipant = (participant: SessionMember) => {
+    if (!currentUserLocation || !participant.latitude || !participant.longitude) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Navigate',
+        description: 'Location not available'
+      });
+      return;
+    }
+
+    // Call the showRoute function exposed by MapPanel
+    if ((window as any).showRoute) {
+      (window as any).showRoute(participant.userId);
+    }
+  };
+
+  if (!sessionId) {
+    return null;
+  }
+
+  const activeMembers = members?.filter(m => m.status === 'active' && m.latitude && m.longitude) || [];
+  const otherMembers = activeMembers.filter(m => m.userId !== user?.uid);
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Users className="h-5 w-5" />
+          Participants ({activeMembers.length})
+        </CardTitle>
+        <CardDescription>Active location sharing members</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        ) : activeMembers.length === 0 ? (
+          <div className="text-center py-6">
+            <Users className="h-10 w-10 mx-auto mb-2 text-muted-foreground opacity-50" />
+            <p className="text-sm text-muted-foreground">No active participants</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {activeMembers.map((member) => {
+              const isCurrentUser = member.userId === user?.uid;
+              let distanceInfo = null;
+
+              if (!isCurrentUser && user?.uid && distances) {
+                const pairKey = [user.uid, member.userId].sort().join('-');
+                const distData = distances[pairKey];
+                if (distData) {
+                  const formatDist = (m: number) => m < 1000 ? `${Math.round(m)}m` : `${(m/1000).toFixed(1)}km`;
+                  distanceInfo = {
+                    walk: `🚶 ${formatDist(distData.walk.distance)}`,
+                    drive: `🚗 ${formatDist(distData.drive.distance)}`
+                  };
+                }
+              }
+
+              return (
+                <div 
+                  key={member.userId}
+                  className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                  data-testid={`participant-${member.userId}`}
+                >
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={member.profileImageUrl || undefined} />
+                    <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs">
+                      {member.firstName[0]}{member.lastName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium text-sm truncate">
+                        {member.firstName} {member.lastName}
+                      </p>
+                      {isCurrentUser && (
+                        <Badge variant="secondary" className="text-xs">You</Badge>
+                      )}
+                    </div>
+                    
+                    {distanceInfo && (
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
+                        <span>{distanceInfo.walk}</span>
+                        <ArrowRight className="h-3 w-3" />
+                        <span>{distanceInfo.drive}</span>
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                      {member.accuracy && (
+                        <span>±{Math.round(member.accuracy)}m</span>
+                      )}
+                      {member.batteryLevel && (
+                        <span>🔋 {member.batteryLevel}%</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isCurrentUser && currentUserLocation && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigateToParticipant(member)}
+                      data-testid={`button-navigate-${member.userId}`}
+                    >
+                      <Navigation2 className="h-4 w-4 mr-1" />
+                      Navigate
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// NearbyPlacesPanel Component - POI search and navigation
+function NearbyPlacesPanel({ sessionId }: { sessionId: number | null }) {
+  const { currentUserLocation } = useLocationSharing();
+  const { toast } = useToast();
+  const [selectedCategory, setSelectedCategory] = useState<string>('restaurant');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const categories = [
+    { id: 'restaurant', label: 'Restaurants', icon: Utensils },
+    { id: 'cafe', label: 'Cafes', icon: Coffee },
+    { id: 'gas_station', label: 'Gas Stations', icon: Fuel },
+    { id: 'hotel', label: 'Hotels', icon: Hotel },
+    { id: 'hospital', label: 'Hospitals', icon: Cross },
+    { id: 'atm', label: 'ATMs', icon: DollarSign }
+  ];
+
+  const { data: places, isLoading, refetch } = useQuery({
+    queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery],
+    queryFn: async () => {
+      if (!currentUserLocation) return { places: [] };
+      
+      const response = await apiRequest('POST', '/api/location/nearby-places', {
+        latitude: currentUserLocation.coords.latitude,
+        longitude: currentUserLocation.coords.longitude,
+        category: selectedCategory,
+        query: searchQuery || undefined,
+        limit: 10,
+        radius: 5000
+      });
+      return response as { places: any[] };
+    },
+    enabled: !!currentUserLocation && !!sessionId,
+    refetchInterval: 300000 // Refresh every 5 minutes
+  });
+
+  const navigateToPlace = (place: any) => {
+    if (!currentUserLocation) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Navigate',
+        description: 'Your location not available'
+      });
+      return;
+    }
+
+    // Call the navigation API and show route on map
+    if ((window as any).showRouteToCoordinates) {
+      (window as any).showRouteToCoordinates(place.latitude, place.longitude, place.name);
+    } else {
+      toast({
+        title: 'Navigate to',
+        description: `${place.name} - ${place.distanceText} away`
+      });
+    }
+  };
+
+  if (!sessionId || !currentUserLocation) {
+    return null;
+  }
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <MapPinned className="h-5 w-5" />
+          Nearby Places
+        </CardTitle>
+        <CardDescription>Find places around your location</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Category Buttons */}
+        <div className="grid grid-cols-3 gap-2">
+          {categories.map((cat) => (
+            <Button
+              key={cat.id}
+              size="sm"
+              variant={selectedCategory === cat.id ? 'default' : 'outline'}
+              onClick={() => setSelectedCategory(cat.id)}
+              className="text-xs"
+              data-testid={`button-category-${cat.id}`}
+            >
+              <cat.icon className="h-3.5 w-3.5 mr-1" />
+              {cat.label}
+            </Button>
+          ))}
+        </div>
+
+        {/* Search Bar */}
+        <div className="flex gap-2">
+          <Input
+            placeholder="Search for places..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="text-sm"
+            data-testid="input-place-search"
+          />
+          <Button size="icon" variant="outline" onClick={() => refetch()}>
+            <Search className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* Places List */}
+        <div className="space-y-2 max-h-[300px] overflow-y-auto">
+          {isLoading ? (
+            <div className="space-y-2">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          ) : !places || places.places.length === 0 ? (
+            <div className="text-center py-6">
+              <Search className="h-10 w-10 mx-auto mb-2 text-muted-foreground opacity-50" />
+              <p className="text-sm text-muted-foreground">No places found nearby</p>
+            </div>
+          ) : (
+            places.places.map((place: any, index: number) => (
+              <div
+                key={place.id || index}
+                className="flex items-start gap-2 p-2 rounded border bg-card hover:bg-accent/50 transition-colors"
+                data-testid={`place-${index}`}
+              >
+                <MapPin className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm truncate">{place.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">{place.address}</p>
+                  <p className="text-xs text-primary mt-1">{place.distanceText} away</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => navigateToPlace(place)}
+                  data-testid={`button-navigate-place-${index}`}
+                >
+                  <Navigation className="h-4 w-4" />
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// SmartFeaturesPanel Component - Meeting point, quick actions, etc.
+function SmartFeaturesPanel({ sessionId }: { sessionId: number | null }) {
+  const { currentUserLocation } = useLocationSharing();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [calculatingMeetingPoint, setCalculatingMeetingPoint] = useState(false);
+
+  const { data: members } = useQuery<SessionMember[]>({
+    queryKey: ['/api/location/sessions', sessionId, 'members'],
+    enabled: !!sessionId,
+    refetchInterval: 30000,
+    select: (data: any) => data.members || []
+  });
+
+  const findMeetingPoint = async () => {
+    if (!members || members.length < 2) {
+      toast({
+        variant: 'destructive',
+        title: 'Not Enough Participants',
+        description: 'Need at least 2 people to find meeting point'
+      });
+      return;
+    }
+
+    const activeMembers = members.filter(m => m.latitude && m.longitude);
+    if (activeMembers.length < 2) {
+      toast({
+        variant: 'destructive',
+        title: 'Locations Not Available',
+        description: 'Need locations from at least 2 participants'
+      });
+      return;
+    }
+
+    setCalculatingMeetingPoint(true);
+    try {
+      const participants = activeMembers.map(m => ({
+        latitude: m.latitude,
+        longitude: m.longitude
+      }));
+
+      const response = await apiRequest('POST', '/api/location/meeting-point', { participants }) as any;
+      
+      if (response.meetingPoint) {
+        const mp = response.meetingPoint;
+        toast({
+          title: 'Meeting Point Found!',
+          description: mp.address || `${mp.latitude.toFixed(6)}, ${mp.longitude.toFixed(6)}`,
+          duration: 10000
+        });
+
+        // Show on map if function available
+        if ((window as any).showRouteToCoordinates) {
+          (window as any).showRouteToCoordinates(mp.latitude, mp.longitude, 'Meeting Point');
+        }
+      }
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'Failed to calculate meeting point'
+      });
+    } finally {
+      setCalculatingMeetingPoint(false);
+    }
+  };
+
+  if (!sessionId) {
+    return null;
+  }
+
+  const activeCount = members?.filter(m => m.latitude && m.longitude).length || 0;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Zap className="h-5 w-5" />
+          Smart Features
+        </CardTitle>
+        <CardDescription>Quick actions and tools</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {/* Meeting Point Finder */}
+        <Button
+          variant="outline"
+          className="w-full justify-start"
+          onClick={findMeetingPoint}
+          disabled={calculatingMeetingPoint || activeCount < 2}
+          data-testid="button-meeting-point"
+        >
+          <Target className="h-4 w-4 mr-2" />
+          {calculatingMeetingPoint ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Calculating...
+            </>
+          ) : (
+            `Find Meeting Point (${activeCount} people)`
+          )}
+        </Button>
+
+        <Separator />
+
+        {/* Quick Actions */}
+        <div className="space-y-2">
+          <Label className="text-xs font-semibold text-muted-foreground">Quick Actions</Label>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-start text-xs"
+            onClick={() => toast({ title: 'Feature Coming Soon', description: 'Share your ETA with participants' })}
+            data-testid="button-share-eta"
+          >
+            <Share2 className="h-3.5 w-3.5 mr-2" />
+            Share ETA
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-start text-xs"
+            onClick={() => toast({ title: 'Feature Coming Soon', description: 'Send arrival notification' })}
+            data-testid="button-im-here"
+          >
+            <Bell className="h-3.5 w-3.5 mr-2" />
+            Send "I'm Here" Alert
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-start text-xs"
+            onClick={() => toast({ title: 'Feature Coming Soon', description: 'View location history trail' })}
+            data-testid="button-location-history"
+          >
+            <History className="h-3.5 w-3.5 mr-2" />
+            Location History
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 // Main Page Component
 export default function LocationSharingPage() {
   const [, navigate] = useLocation();
@@ -1894,9 +2345,12 @@ export default function LocationSharingPage() {
             )}
           </div>
 
-          {/* Sidebar - Status, Invitations, Trusted Contacts, Activity */}
+          {/* Sidebar - Status, Participants, POI, Smart Features, Invitations, Trusted Contacts, Activity */}
           <div className="space-y-4">
             <StatusPanel sessionId={selectedSessionId} />
+            <ParticipantsPanel sessionId={selectedSessionId} />
+            <NearbyPlacesPanel sessionId={selectedSessionId} />
+            <SmartFeaturesPanel sessionId={selectedSessionId} />
             <InvitationPanel sessionId={selectedSessionId} />
             <TrustedContactsPanel sessionId={selectedSessionId} />
             <ActivityFeed sessionId={selectedSessionId} />
