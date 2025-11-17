@@ -10225,6 +10225,8 @@ The Tripzi Team
     try {
       let { latitude, longitude, category, query, limit = 10, radius = 5000, transportMode } = req.body;
 
+      console.log(`[NearbyPlaces] 📍 Request: radius=${radius}m (${(radius/1000).toFixed(1)}km), category=${category}, query=${query}, transportMode=${transportMode}`);
+
       if (!latitude || !longitude) {
         return res.status(400).json({ success: false, error: 'Invalid coordinates' });
       }
@@ -10306,13 +10308,19 @@ The Tripzi Team
                   distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
                 };
               })
-              .filter((place: any) => place.distance <= radius)
+              .filter((place: any) => {
+                const withinRadius = place.distance <= radius;
+                if (!withinRadius) {
+                  console.log(`[NearbyPlaces] 🚫 Filtered out "${place.name}" (${(place.distance/1000).toFixed(1)}km > ${(radius/1000).toFixed(1)}km)`);
+                }
+                return withinRadius;
+              })
               .sort((a: any, b: any) => a.distance - b.distance)
               .slice(0, limit);
 
             if (places.length > 0) {
               provider = 'mapbox';
-              console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places`);
+              console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places (filtered from ${mapboxData.features.length} with radius ${(radius/1000).toFixed(1)}km)`);
             }
           }
         } catch (mapboxError: any) {
@@ -10372,13 +10380,19 @@ The Tripzi Team
                   distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`
                 };
               })
-              .filter((place: any) => place.distance <= radius)
+              .filter((place: any) => {
+                const withinRadius = place.distance <= radius;
+                if (!withinRadius) {
+                  console.log(`[NearbyPlaces] 🚫 Filtered out "${place.name}" (${(place.distance/1000).toFixed(1)}km > ${(radius/1000).toFixed(1)}km)`);
+                }
+                return withinRadius;
+              })
               .sort((a: any, b: any) => a.distance - b.distance)
               .slice(0, limit);
 
             if (places.length > 0) {
               provider = 'nominatim';
-              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (FREE fallback)`);
+              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (FREE fallback, filtered from ${nominatimData.length} with radius ${(radius/1000).toFixed(1)}km)`);
             }
           }
         } catch (nominatimError: any) {

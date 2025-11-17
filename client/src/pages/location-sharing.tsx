@@ -2234,12 +2234,12 @@ function NearbyPlacesPanel({
   const [searchRadius, setSearchRadius] = useState(5); // Default 5km
 
   const categories = [
-    { id: 'restaurant', label: 'Restaurants', icon: Utensils },
-    { id: 'cafe', label: 'Cafes', icon: Coffee },
-    { id: 'gas_station', label: 'Gas Stations', icon: Fuel },
-    { id: 'hotel', label: 'Hotels', icon: Hotel },
-    { id: 'hospital', label: 'Hospitals', icon: Cross },
-    { id: 'atm', label: 'ATMs', icon: DollarSign }
+    { id: 'restaurant', label: 'Restaurants', shortLabel: 'Food', icon: Utensils },
+    { id: 'cafe', label: 'Cafes', shortLabel: 'Cafes', icon: Coffee },
+    { id: 'gas_station', label: 'Gas Stations', shortLabel: 'Gas', icon: Fuel },
+    { id: 'hotel', label: 'Hotels', shortLabel: 'Hotels', icon: Hotel },
+    { id: 'hospital', label: 'Hospitals', shortLabel: 'Medical', icon: Cross },
+    { id: 'atm', label: 'ATMs', shortLabel: 'ATM', icon: DollarSign }
   ];
 
   const transportModes = [
@@ -2415,8 +2415,8 @@ function NearbyPlacesPanel({
           </div>
         </div>
 
-        {/* Category Buttons - Touch-optimized */}
-        <div className="grid grid-cols-3 gap-2">
+        {/* Category Buttons - Responsive grid (2 cols mobile, 3 cols tablet+) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {categories.map((cat) => (
             <Button
               key={cat.id}
@@ -2431,11 +2431,13 @@ function NearbyPlacesPanel({
                   setSelectedCategory(cat.id);
                 }
               }}
-              className="min-h-[44px] text-xs sm:text-sm touch-none flex flex-col py-2"
+              className="min-h-[52px] sm:min-h-[56px] text-xs sm:text-sm touch-none flex flex-col items-center justify-center gap-1 px-2 py-2"
               data-testid={`button-category-${cat.id}`}
             >
-              <cat.icon className="h-4 w-4 sm:h-5 sm:w-5 mb-1" />
-              <span className="text-[10px] sm:text-xs">{cat.label}</span>
+              <cat.icon className="h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0" />
+              <span className="text-[11px] sm:text-xs font-medium leading-tight whitespace-nowrap">
+                {cat.shortLabel || cat.label}
+              </span>
             </Button>
           ))}
         </div>
