@@ -49,6 +49,7 @@ import {
   Coffee,
   DollarSign,
   Cross,
+  AlertCircle,
   Target,
   Zap,
   Share2,
@@ -2188,7 +2189,7 @@ function SOSButton({ sessionId }: { sessionId: number | null }) {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Cross className="h-3.5 w-3.5 mr-2" />
+        <AlertCircle className="h-3.5 w-3.5 mr-2" />
         Emergency SOS
       </Button>
     </>

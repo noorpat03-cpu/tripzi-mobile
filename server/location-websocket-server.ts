@@ -9,7 +9,8 @@ import {
   users,
   locationSessions,
   locationSessionMembers,
-  locationFixes
+  locationFixes,
+  locationAlerts
 } from '@shared/schema';
 import { eq, and, desc } from 'drizzle-orm';
 
@@ -340,6 +341,11 @@ class LocationWebSocketServer {
         battery: locationUpdate.batteryLevel,
         timestamp: locationUpdate.timestamp,
       });
+
+      // Battery alert system - check for low battery
+      if (locationUpdate.batteryLevel && locationUpdate.batteryLevel < 20 && !locationUpdate.isCharging) {
+        await this.checkAndSendBatteryAlert(ws.sessionId!, ws.userId, locationUpdate.batteryLevel, locationUpdate.latitude, locationUpdate.longitude);
+      }
     } else {
       // For journey/trip, store in locationHistory table (backward compatibility)
       await db.insert(locationHistory).values({
@@ -402,6 +408,63 @@ class LocationWebSocketServer {
     this.broadcastToContext(ws.contextKey, broadcastMessage);
 
     console.log(`[LocationWS] Broadcasting location for user ${ws.userId} in ${ws.contextType} ${ws.sessionId || ws.tripId || ws.journeyId}`);
+  }
+
+  private async checkAndSendBatteryAlert(sessionId: number, userId: string, batteryLevel: number, latitude: number, longitude: number) {
+    try {
+      // Check if we've sent a battery alert recently for this user (within last 30 minutes)
+      const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+      const recentAlerts = await db
+        .select()
+        .from(locationAlerts)
+        .where(
+          and(
+            eq(locationAlerts.sessionId, sessionId),
+            eq(locationAlerts.senderId, userId),
+            eq(locationAlerts.alertType, 'battery_low')
+          )
+        )
+        .orderBy(desc(locationAlerts.createdAt))
+        .limit(1);
+
+      // Don't send duplicate battery alerts within 30 minutes
+      if (recentAlerts.length > 0 && new Date(recentAlerts[0].createdAt) > thirtyMinutesAgo) {
+        return;
+      }
+
+      // Get user details
+      const user = await db
+        .select({ 
+          firstName: users.firstName, 
+          lastName: users.lastName 
+        })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      const userName = user[0] ? `${user[0].firstName} ${user[0].lastName}` : 'Someone';
+
+      // Create battery alert
+      const alert = await db.insert(locationAlerts).values({
+        sessionId,
+        senderId: userId,
+        alertType: 'battery_low',
+        message: `🔋 ${userName}'s battery is at ${batteryLevel}%`,
+        latitude,
+        longitude,
+        metadata: { batteryLevel }
+      }).returning();
+
+      // Broadcast battery alert to all session participants
+      this.broadcastToContext(`session:${sessionId}`, {
+        type: 'battery_alert',
+        data: alert[0]
+      });
+
+      console.log(`[LocationWS] Battery alert sent for user ${userId} (${batteryLevel}%)`);
+    } catch (error) {
+      console.error('[LocationWS] Error sending battery alert:', error);
+    }
   }
 
   private async sendParticipantLocations(ws: WSClient) {
