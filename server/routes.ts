@@ -10393,23 +10393,30 @@ The Tripzi Team
           const { mapboxNavigationService } = await import('./services/mapbox-navigation-service');
           
           // Calculate route distances in parallel
-          const routePromises = places.map(async (place: any) => {
+          const routePromises = places.map(async (place: any, index: number) => {
             try {
-              const route = await mapboxNavigationService.getRoute(
-                latitude, 
-                longitude, 
-                place.latitude, 
-                place.longitude, 
+              const route = await mapboxNavigationService.getDirections(
+                { latitude, longitude },
+                { latitude: place.latitude, longitude: place.longitude },
                 transportMode as 'walking' | 'cycling' | 'driving'
               );
               
-              return {
+              if (!route) {
+                // If route calculation fails, keep original straight-line distance
+                console.log(`[NearbyPlaces] No route found for ${place.name}, keeping straight-line distance: ${place.distanceText}`);
+                return place;
+              }
+              
+              const updatedPlace = {
                 ...place,
                 routeDistance: route.distance,
                 routeDuration: route.duration,
                 distanceText: mapboxNavigationService.formatDistance(route.distance),
                 durationText: mapboxNavigationService.formatDuration(route.duration)
               };
+              
+              console.log(`[NearbyPlaces] ✅ ${index + 1}/${places.length} ${place.name}: ${place.distanceText} → ${updatedPlace.distanceText} (${transportMode})`);
+              return updatedPlace;
             } catch (routeError) {
               // If route calculation fails, keep original straight-line distance
               console.warn(`[NearbyPlaces] Failed to get route for ${place.name}:`, routeError);
@@ -10418,7 +10425,7 @@ The Tripzi Team
           });
           
           places = await Promise.all(routePromises);
-          console.log(`[NearbyPlaces] ✅ Route distances calculated successfully`);
+          console.log(`[NearbyPlaces] ✅ Route distances calculated for all ${places.length} places`);
         } catch (routeError: any) {
           console.warn(`[NearbyPlaces] Error calculating routes, using straight-line distances:`, routeError.message);
         }
