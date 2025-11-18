@@ -574,9 +574,10 @@ function MapPanel({
     markersRef.current.forEach(marker => marker.remove());
     markersRef.current.clear();
 
-    // Add current user marker with transport mode icon
-    if (currentUserLocation) {
+    // Add current user marker with profile picture and transport mode overlay
+    if (currentUserLocation && user) {
       const el = document.createElement('div');
+      el.className = 'relative flex flex-col items-center';
       
       // Get transport mode icon
       const getTransportIcon = () => {
@@ -588,12 +589,40 @@ function MapPanel({
         }
       };
       
-      el.className = 'relative flex flex-col items-center';
-      el.innerHTML = `
-        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 border-4 border-white shadow-lg flex items-center justify-center animate-pulse-slow">
-          <span class="text-2xl filter drop-shadow-lg">${getTransportIcon()}</span>
-        </div>
-      `;
+      // Create avatar container with transport mode badge overlay
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = 'relative w-12 h-12';
+      
+      // Main avatar circle (profile picture or initials)
+      const avatarInner = document.createElement('div');
+      avatarInner.className = 'w-full h-full rounded-full border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center';
+      
+      if (user.photoURL) {
+        const img = document.createElement('img');
+        img.src = user.photoURL;
+        img.className = 'w-full h-full object-cover';
+        avatarInner.appendChild(img);
+      } else {
+        // Use initials from display name or email
+        const displayName = user.displayName || user.email || 'You';
+        const nameParts = displayName.split(' ');
+        const initials = nameParts.length > 1 
+          ? `${nameParts[0][0]}${nameParts[1][0]}`
+          : displayName.substring(0, 2);
+        const initialsDiv = document.createElement('div');
+        initialsDiv.className = 'w-full h-full flex items-center justify-center text-white font-bold text-sm';
+        initialsDiv.textContent = initials.toUpperCase();
+        avatarInner.appendChild(initialsDiv);
+      }
+      
+      // Transport mode badge (bottom-right corner overlay)
+      const badgeDiv = document.createElement('div');
+      badgeDiv.className = 'absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-md flex items-center justify-center animate-pulse-slow';
+      badgeDiv.innerHTML = `<span class="text-base">${getTransportIcon()}</span>`;
+      
+      avatarDiv.appendChild(avatarInner);
+      avatarDiv.appendChild(badgeDiv);
+      el.appendChild(avatarDiv);
 
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
@@ -605,10 +634,11 @@ function MapPanel({
 
       markersRef.current.set('current-user', marker);
 
-      // Center map on current user
-      map.flyTo({
+      // Center map on current user (smooth animation)
+      map.easeTo({
         center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
-        zoom: 14
+        zoom: 14,
+        duration: 1000 // Smooth 1-second transition
       });
     }
 
