@@ -665,9 +665,13 @@ function MapPanel({
         const el = document.createElement('div');
         el.className = 'flex flex-col items-center';
         
+        // Create avatar container with transport mode badge
+        const avatarContainer = document.createElement('div');
+        avatarContainer.className = 'relative w-10 h-10';
+        
         // Create avatar marker
         const avatarDiv = document.createElement('div');
-        avatarDiv.className = 'w-10 h-10 rounded-full border-3 border-white shadow-lg overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500';
+        avatarDiv.className = 'w-full h-full rounded-full border-3 border-white shadow-lg overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500';
         
         if (participant.profileImageUrl) {
           const img = document.createElement('img');
@@ -681,7 +685,27 @@ function MapPanel({
           avatarDiv.appendChild(initials);
         }
         
-        el.appendChild(avatarDiv);
+        // Transport mode badge (bottom-right corner, overlapping profile picture)
+        if (participant.travelMode) {
+          const getTransportIcon = () => {
+            switch(participant.travelMode) {
+              case 'walking': return '🚶';
+              case 'cycling': return '🚴';
+              case 'driving': return '🚗';
+              default: return '📍';
+            }
+          };
+          
+          const badgeDiv = document.createElement('div');
+          badgeDiv.className = 'absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white/95 backdrop-blur-sm border-2 border-purple-500 shadow-lg flex items-center justify-center';
+          badgeDiv.style.zIndex = '10';
+          badgeDiv.setAttribute('data-testid', `participant-transport-badge-${participant.userId}`);
+          badgeDiv.innerHTML = `<span class="text-xs leading-none">${getTransportIcon()}</span>`;
+          avatarContainer.appendChild(badgeDiv);
+        }
+        
+        avatarContainer.appendChild(avatarDiv);
+        el.appendChild(avatarContainer);
 
         // Build distance info HTML if available
         let distanceHTML = '';
@@ -755,16 +779,18 @@ function MapPanel({
     }
 
     // Auto-fit bounds to show all markers (only if not manually focused and multiple participants)
+    // NOTE: No maxZoom constraint - allows zooming out to show participants even 2K+ miles apart
     if (markersRef.current.size > 1 && !manualFocus) {
       const bounds = new mapboxgl.LngLatBounds();
       markersRef.current.forEach(marker => {
         bounds.extend(marker.getLngLat());
       });
-      map.fitBounds(bounds, { padding: 80, maxZoom: 15, duration: 1000 });
+      map.fitBounds(bounds, { padding: 80, duration: 1000 });
     }
   }, [currentUserLocation, participants, members, distances, user, transportMode, manualFocus]);
 
   // Fit all participants in view (manual control)
+  // NOTE: No maxZoom constraint - allows showing participants at any distance (even 2K+ miles)
   const fitAllParticipants = useCallback(() => {
     if (!mapRef.current || markersRef.current.size === 0) return;
     
@@ -777,7 +803,6 @@ function MapPanel({
     
     map.fitBounds(bounds, { 
       padding: 80, 
-      maxZoom: 15, 
       duration: 1500 
     });
     
