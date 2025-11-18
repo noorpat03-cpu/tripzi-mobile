@@ -10353,18 +10353,17 @@ The Tripzi Team
           
           // Try each amenity term in sequence (for categories like 'restaurant' with fallbacks)
           for (const amenityTerm of amenityTerms) {
-            // Use proximity search - lat/lon parameters make Nominatim prioritize nearby results
-            // No bounded=1 to avoid overly restrictive filtering
+            // Add geographic context to query to get nearby results
+            // Format: "restaurant near lat,lon" forces proximity-based results
             const searchQuery = query || amenityTerm;
+            const geoQuery = `${searchQuery} near ${latitude.toFixed(4)},${longitude.toFixed(4)}`;
             const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
               `format=json&` +
-              `q=${encodeURIComponent(searchQuery)}&` +
-              `lat=${latitude}&` +
-              `lon=${longitude}&` +
+              `q=${encodeURIComponent(geoQuery)}&` +
               `limit=${fetchLimit}&` +
               `addressdetails=1`;
 
-            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: q="${searchQuery}", GPS=(${latitude.toFixed(4)},${longitude.toFixed(4)}), category="${category}"`);
+            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: q="${geoQuery}", category="${category}"`);
 
             const nominatimResponse = await fetch(nominatimUrl, {
               headers: {
