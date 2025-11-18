@@ -2285,7 +2285,7 @@ function NearbyPlacesPanel({
       const response = await apiRequest('POST', '/api/location/nearby-places', requestBody);
       return response as { places: any[] };
     },
-    enabled: !!currentUserLocation && !!sessionId,
+    enabled: !!currentUserLocation, // Only need GPS location, not sessionId
     refetchInterval: 300000 // Refresh every 5 minutes
   });
 
