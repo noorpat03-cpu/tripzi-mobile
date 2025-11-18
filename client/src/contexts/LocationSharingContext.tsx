@@ -72,6 +72,47 @@ export const classifyGPSAccuracy = (accuracyMeters: number | null | undefined): 
   }
 };
 
+// Motion Detection System
+// Speed thresholds (in m/s): Walking: 0-1.4 m/s (0-5 km/h), Cycling: 1.4-7 m/s (5-25 km/h), Driving: >7 m/s (>25 km/h)
+type TransportMode = 'walking' | 'cycling' | 'driving';
+
+let speedHistory: number[] = []; // Stores last 5 speed readings for smoothing
+const SPEED_HISTORY_SIZE = 5;
+
+const detectTransportMode = (speed: number | null): TransportMode | null => {
+  // If speed is null or negative (unreliable GPS), return null
+  if (speed === null || speed < 0) {
+    return null;
+  }
+
+  // Add to speed history for smoothing
+  speedHistory.push(speed);
+  if (speedHistory.length > SPEED_HISTORY_SIZE) {
+    speedHistory.shift(); // Keep only last 5 readings
+  }
+
+  // Need at least 3 readings for reliable detection
+  if (speedHistory.length < 3) {
+    return null;
+  }
+
+  // Calculate average speed from recent readings
+  const avgSpeed = speedHistory.reduce((sum, s) => sum + s, 0) / speedHistory.length;
+
+  // Speed thresholds
+  const WALKING_MAX = 1.4; // 5 km/h
+  const CYCLING_MAX = 7.0; // 25 km/h
+
+  // Detect mode based on average speed
+  if (avgSpeed <= WALKING_MAX) {
+    return 'walking';
+  } else if (avgSpeed <= CYCLING_MAX) {
+    return 'cycling';
+  } else {
+    return 'driving';
+  }
+};
+
 // Adaptive accuracy state (module-level to persist across component renders)
 let consecutiveRejectionsCount = 0;
 let currentAccuracyThreshold = 65; // Start strict
@@ -198,6 +239,9 @@ interface LocationSharingContextType {
   stopSharing: () => Promise<void>;
   broadcastLocation: (lat: number, lng: number, accuracy?: number) => void;
   wsConnected: boolean;
+  detectedTransportMode: TransportMode | null;
+  isAutoDetectionEnabled: boolean;
+  setAutoDetectionEnabled: (enabled: boolean) => void;
 }
 
 const LocationSharingContext = createContext<LocationSharingContextType | null>(null);
@@ -232,6 +276,8 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     contextId: null,
   });
   const [wsConnected, setWsConnected] = useState(false);
+  const [detectedTransportMode, setDetectedTransportMode] = useState<TransportMode | null>(null);
+  const [isAutoDetectionEnabled, setAutoDetectionEnabled] = useState(false); // Off by default
 
   const wsRef = useRef<WebSocket | null>(null);
   const locationWatchRef = useRef<number | null>(null);
@@ -555,6 +601,19 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           );
           lastPositionRef.current = smoothedPosition;
           
+          // Intelligent motion detection (if enabled)
+          if (isAutoDetectionEnabled && smoothedPosition.coords.speed !== null) {
+            const detectedMode = detectTransportMode(smoothedPosition.coords.speed);
+            if (detectedMode) {
+              setDetectedTransportMode(detectedMode);
+              console.log('[Motion Detection]', {
+                speed: smoothedPosition.coords.speed?.toFixed(2) + ' m/s',
+                speedKmh: ((smoothedPosition.coords.speed || 0) * 3.6).toFixed(1) + ' km/h',
+                detectedMode
+              });
+            }
+          }
+          
           // Set isSharing to true on first successful position
           if (!hasInitialLocationRef.current) {
             hasInitialLocationRef.current = true;
@@ -734,6 +793,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     stopSharing,
     broadcastLocation,
     wsConnected,
+    detectedTransportMode,
+    isAutoDetectionEnabled,
+    setAutoDetectionEnabled,
   };
 
   return (
