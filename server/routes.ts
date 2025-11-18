@@ -10393,35 +10393,30 @@ The Tripzi Team
           const nominatimData = allNominatimData;
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
-            // Transform, sort by distance, then filter by radius
-            const allResults = nominatimData
-              .map((place: any) => {
-                const poiLat = parseFloat(place.lat);
-                const poiLon = parseFloat(place.lon);
-                const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
-                
-                // Build readable name
-                const name = place.display_name?.split(',')[0] || place.name || 'Unnamed Place';
-                const address = place.display_name || `${poiLat.toFixed(6)}, ${poiLon.toFixed(6)}`;
+            // Transform to POI objects with Haversine distance (for initial filtering)
+            places = nominatimData.map((place: any) => {
+              const poiLat = parseFloat(place.lat);
+              const poiLon = parseFloat(place.lon);
+              const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+              
+              // Build readable name
+              const name = place.display_name?.split(',')[0] || place.name || 'Unnamed Place';
+              const address = place.display_name || `${poiLat.toFixed(6)}, ${poiLon.toFixed(6)}`;
 
-                return {
-                  id: `osm-${place.osm_type}-${place.osm_id}`,
-                  name,
-                  address,
-                  category: place.type || category || 'poi',
-                  latitude: poiLat,
-                  longitude: poiLon,
-                  distance,
-                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
-                  withinStrictRadius: distance <= radius
-                };
-              })
-              .sort((a: any, b: any) => a.distance - b.distance);
-
-            // Filter by radius: show ALL places within the selected radius (sorted by distance)
-            places = allResults.filter(place => place.distance <= radius);
+              return {
+                id: `osm-${place.osm_type}-${place.osm_id}`,
+                name,
+                address,
+                category: place.type || category || 'poi',
+                latitude: poiLat,
+                longitude: poiLon,
+                distance, // Haversine distance (will be replaced with route distance if transportMode is set)
+                distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
+                withinStrictRadius: distance <= radius
+              };
+            });
             
-            console.log(`[NearbyPlaces] ✅ Returning ${places.length} places within ${(radius/1000).toFixed(1)}km (sorted by distance)`);
+            console.log(`[NearbyPlaces] ✅ Found ${places.length} raw places from Nominatim`);
             provider = 'nominatim';
           }
         } catch (nominatimError: any) {
@@ -10492,8 +10487,10 @@ The Tripzi Team
                 apiCalls++;
               }
               
+              // Update place with route distance (replace Haversine distance)
               const updatedPlace = {
                 ...place,
+                distance: routeData.distance, // Replace Haversine with route distance for sorting/filtering
                 routeDistance: routeData.distance,
                 routeDuration: routeData.duration,
                 distanceText: routeData.distanceText,
@@ -10510,9 +10507,23 @@ The Tripzi Team
           
           places = await Promise.all(routePromises);
           console.log(`[NearbyPlaces] ✅ Route distances calculated for ${places.length} places (${cacheHits} cached, ${apiCalls} API calls)`);
+          
+          // Now sort by actual route distance and filter by radius
+          places = places
+            .sort((a: any, b: any) => a.distance - b.distance)
+            .filter((place: any) => place.distance <= radius);
+          
+          console.log(`[NearbyPlaces] ✅ After route-based filtering: ${places.length} places within ${(radius/1000).toFixed(1)}km`);
         } catch (routeError: any) {
           console.warn(`[NearbyPlaces] Error calculating routes, using straight-line distances:`, routeError.message);
         }
+      } else {
+        // No transport mode - sort by Haversine distance and filter by radius
+        places = places
+          .sort((a: any, b: any) => a.distance - b.distance)
+          .filter((place: any) => place.distance <= radius);
+        
+        console.log(`[NearbyPlaces] ✅ Sorted by straight-line distance: ${places.length} places within ${(radius/1000).toFixed(1)}km`);
       }
 
       res.json({ 
