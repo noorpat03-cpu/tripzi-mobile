@@ -615,9 +615,9 @@ function MapPanel({
         avatarInner.appendChild(initialsDiv);
       }
       
-      // Transport mode badge (bottom-right corner overlay)
+      // Transport mode badge (top-left corner overlay for visibility during motion)
       const badgeDiv = document.createElement('div');
-      badgeDiv.className = 'absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-md flex items-center justify-center animate-pulse-slow';
+      badgeDiv.className = 'absolute -top-1 -left-1 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-md flex items-center justify-center animate-pulse-slow';
       badgeDiv.innerHTML = `<span class="text-base">${getTransportIcon()}</span>`;
       
       avatarDiv.appendChild(avatarInner);
