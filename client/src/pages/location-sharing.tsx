@@ -446,6 +446,7 @@ function MapPanel({
   const [activeTransportMode, setActiveTransportMode] = useState<'walking' | 'cycling' | 'driving' | null>(null);
   const [activeDestination, setActiveDestination] = useState<{ name: string; lat: number; lon: number } | null>(null);
   const [geofenceMode, setGeofenceMode] = useState(false);
+  const [manualFocus, setManualFocus] = useState(false); // Track manual map focus to prevent auto-centering
   const geofenceCallbackRef = useRef<((coords: { lat: number; lng: number }) => void) | null>(null);
 
   const { data: members } = useQuery<SessionMember[]>({
@@ -520,7 +521,14 @@ function MapPanel({
     map.addControl(new mapboxgl.NavigationControl(), 'top-right');
     mapRef.current = map;
 
+    // Set manual focus when user interacts with map (drag/zoom)
+    const handleInteraction = () => setManualFocus(true);
+    map.on('dragstart', handleInteraction);
+    map.on('zoomstart', handleInteraction);
+
     return () => {
+      map.off('dragstart', handleInteraction);
+      map.off('zoomstart', handleInteraction);
       map.remove();
       mapRef.current = null;
     };
@@ -570,6 +578,9 @@ function MapPanel({
 
     const map = mapRef.current;
     const allParticipants = [...(members || []), ...participants];
+    
+    // Note: markersRef.current.size will be updated after markers are added below
+    // We'll check at the end of this effect
 
     // Clear old markers
     markersRef.current.forEach(marker => marker.remove());
@@ -616,10 +627,12 @@ function MapPanel({
         avatarInner.appendChild(initialsDiv);
       }
       
-      // Transport mode badge (top-left corner overlay for visibility during motion)
+      // Transport mode badge (bottom-right corner, overlapping profile picture for visibility)
       const badgeDiv = document.createElement('div');
-      badgeDiv.className = 'absolute -top-1 -left-1 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-md flex items-center justify-center animate-pulse-slow';
-      badgeDiv.innerHTML = `<span class="text-base">${getTransportIcon()}</span>`;
+      badgeDiv.className = 'absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white/95 backdrop-blur-sm border-2 border-blue-500 shadow-lg flex items-center justify-center animate-pulse-slow';
+      badgeDiv.style.zIndex = '10';
+      badgeDiv.setAttribute('data-testid', 'transport-mode-badge');
+      badgeDiv.innerHTML = `<span class="text-base leading-none">${getTransportIcon()}</span>`;
       
       avatarDiv.appendChild(avatarInner);
       avatarDiv.appendChild(badgeDiv);
@@ -635,12 +648,15 @@ function MapPanel({
 
       markersRef.current.set('current-user', marker);
 
-      // Center map on current user (smooth animation)
-      map.easeTo({
-        center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
-        zoom: 14,
-        duration: 1000 // Smooth 1-second transition
-      });
+      // Only auto-center on current user if not manually focused elsewhere
+      if (!manualFocus && markersRef.current.size === 1) {
+        // First marker added - center on current user
+        map.easeTo({
+          center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
+          zoom: 14,
+          duration: 1000
+        });
+      }
     }
 
     // Add markers for all participants with enhanced popups
@@ -733,15 +749,47 @@ function MapPanel({
       }
     });
 
-    // Fit bounds to show all markers
-    if (markersRef.current.size > 0) {
+    // Reset manual focus when only current user marker remains (allows auto-center to resume)
+    if (markersRef.current.size === 1 && manualFocus) {
+      setManualFocus(false);
+    }
+
+    // Auto-fit bounds to show all markers (only if not manually focused and multiple participants)
+    if (markersRef.current.size > 1 && !manualFocus) {
       const bounds = new mapboxgl.LngLatBounds();
       markersRef.current.forEach(marker => {
         bounds.extend(marker.getLngLat());
       });
-      map.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+      map.fitBounds(bounds, { padding: 80, maxZoom: 15, duration: 1000 });
     }
-  }, [currentUserLocation, participants, members, distances, user, transportMode]);
+  }, [currentUserLocation, participants, members, distances, user, transportMode, manualFocus]);
+
+  // Fit all participants in view (manual control)
+  const fitAllParticipants = useCallback(() => {
+    if (!mapRef.current || markersRef.current.size === 0) return;
+    
+    const map = mapRef.current;
+    const bounds = new mapboxgl.LngLatBounds();
+    
+    markersRef.current.forEach(marker => {
+      bounds.extend(marker.getLngLat());
+    });
+    
+    map.fitBounds(bounds, { 
+      padding: 80, 
+      maxZoom: 15, 
+      duration: 1500 
+    });
+    
+    // Clear manual focus to allow auto-tracking again
+    setManualFocus(false);
+    
+    toast({
+      title: 'View Updated',
+      description: `Showing all ${markersRef.current.size} participant(s)`,
+      duration: 2000
+    });
+  }, [toast]);
 
   // Route visualization functions
   const clearRoute = useCallback(() => {
@@ -1033,6 +1081,18 @@ function MapPanel({
             >
               {distanceUnit === 'km' ? 'km' : 'mi'}
             </Button>
+            {markersRef.current.size > 1 && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={fitAllParticipants}
+                data-testid="button-fit-all-participants"
+                title="Zoom to show all participants"
+              >
+                <Users className="h-4 w-4 mr-1" />
+                Fit All
+              </Button>
+            )}
             {activeRoute && (
               <Button 
                 variant="outline" 
@@ -2246,6 +2306,10 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
 }
 
 // NearbyPlacesPanel Component - POI search and navigation
+// In-memory cache for POI searches (5-minute TTL)
+const poiSearchCache = new Map<string, { data: any; timestamp: number }>();
+const POI_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
 function NearbyPlacesPanel({ 
   sessionId, 
   distanceUnit, 
@@ -2264,6 +2328,7 @@ function NearbyPlacesPanel({
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null); // No pre-selection
   const [searchQuery, setSearchQuery] = useState('');
   const [searchRadius, setSearchRadius] = useState(5); // Default 5km
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   // Auto-update transport mode when auto-detection is enabled
   useEffect(() => {
@@ -2287,10 +2352,33 @@ function NearbyPlacesPanel({
     { id: 'driving' as const, label: 'Drive', icon: '🚗' }
   ];
 
+  // Cleanup debounce on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const { data: places, isLoading, refetch } = useQuery({
     queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode, searchRadius],
     queryFn: async () => {
       if (!currentUserLocation) return { places: [] };
+      
+      // Generate cache key (round lat/lng to 3 decimals ~110m buckets for caching)
+      const latBucket = currentUserLocation.coords.latitude.toFixed(3);
+      const lngBucket = currentUserLocation.coords.longitude.toFixed(3);
+      const normalizedCategory = (selectedCategory || '').trim().toLowerCase();
+      const normalizedSearchQuery = (searchQuery || '').trim().toLowerCase();
+      const cacheKey = `${latBucket},${lngBucket}:cat:${normalizedCategory}:q:${normalizedSearchQuery}:${transportMode}:${searchRadius}`;
+      
+      // Check cache first
+      const cached = poiSearchCache.get(cacheKey);
+      if (cached && (Date.now() - cached.timestamp < POI_CACHE_TTL)) {
+        console.log('[POI Cache] Hit:', cacheKey);
+        return cached.data;
+      }
       
       // Build request body
       const requestBody: any = {
@@ -2309,7 +2397,21 @@ function NearbyPlacesPanel({
         requestBody.category = selectedCategory;
       }
       
+      console.log('[POI Search] Cache miss, fetching:', cacheKey);
       const response = await apiRequest('POST', '/api/location/nearby-places', requestBody);
+      
+      // Store in cache
+      poiSearchCache.set(cacheKey, {
+        data: response,
+        timestamp: Date.now()
+      });
+      
+      // Clean old cache entries (keep last 50)
+      if (poiSearchCache.size > 50) {
+        const firstKey = poiSearchCache.keys().next().value;
+        if (firstKey) poiSearchCache.delete(firstKey);
+      }
+      
       return response as { places: any[] };
     },
     // Only run when user has selected a category OR entered a search query
@@ -2511,14 +2613,34 @@ function NearbyPlacesPanel({
           ))}
         </div>
 
-        {/* Search Bar - Touch-optimized with manual refresh */}
+        {/* Search Bar - Touch-optimized with debounced auto-search */}
         <div className="flex gap-2">
           <Input
             placeholder="Search for places..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const newValue = e.target.value;
+              setSearchQuery(newValue);
+              
+              // Clear previous timeout
+              if (debounceTimeoutRef.current) {
+                clearTimeout(debounceTimeoutRef.current);
+              }
+              
+              // Debounced auto-search after 500ms of typing inactivity
+              if (newValue.trim().length >= 3) {
+                debounceTimeoutRef.current = setTimeout(() => {
+                  setSelectedCategory(null); // Clear category selection
+                  refetch();
+                }, 500);
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && searchQuery.trim()) {
+                // Clear debounce and search immediately
+                if (debounceTimeoutRef.current) {
+                  clearTimeout(debounceTimeoutRef.current);
+                }
                 setSelectedCategory(null); // Clear category selection
                 refetch();
               }
