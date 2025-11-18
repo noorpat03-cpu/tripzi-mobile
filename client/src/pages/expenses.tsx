@@ -67,6 +67,13 @@ import {
   X,
   ChevronDown,
   Loader2,
+  Plane,
+  Hotel,
+  Utensils,
+  Car,
+  Ticket,
+  ShoppingBag,
+  LucideIcon,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar } from "recharts";
 import type { Expense, ExpenseCategory } from "@shared/schema";
@@ -98,6 +105,21 @@ interface Journey {
   id: number;
   name: string;
 }
+
+// Icon mapping helper
+const getIconComponent = (iconName: string): LucideIcon => {
+  const iconMap: Record<string, LucideIcon> = {
+    Plane,
+    Hotel,
+    Utensils,
+    Car,
+    Ticket,
+    ShoppingBag,
+    MoreHorizontal,
+    Wallet,
+  };
+  return iconMap[iconName] || Wallet;
+};
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
@@ -628,11 +650,17 @@ export default function ExpensesPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="">All categories</SelectItem>
-                      {categories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id.toString()}>
-                          {cat.icon} {cat.label}
-                        </SelectItem>
-                      ))}
+                      {categories.map((cat) => {
+                        const IconComponent = getIconComponent(cat.icon);
+                        return (
+                          <SelectItem key={cat.id} value={cat.id.toString()}>
+                            <div className="flex items-center gap-2">
+                              <IconComponent className="w-4 h-4" style={{ color: cat.color }} />
+                              <span>{cat.label}</span>
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
@@ -1101,11 +1129,17 @@ export default function ExpensesPage() {
                               <Loader2 className="w-4 h-4 animate-spin mx-auto" />
                             </div>
                           ) : (
-                            categories.map((cat) => (
-                              <SelectItem key={cat.id} value={cat.id.toString()}>
-                                {cat.icon} {cat.label}
-                              </SelectItem>
-                            ))
+                            categories.map((cat) => {
+                              const IconComponent = getIconComponent(cat.icon);
+                              return (
+                                <SelectItem key={cat.id} value={cat.id.toString()}>
+                                  <div className="flex items-center gap-2">
+                                    <IconComponent className="w-4 h-4" style={{ color: cat.color }} />
+                                    <span>{cat.label}</span>
+                                  </div>
+                                </SelectItem>
+                              );
+                            })
                           )}
                         </SelectContent>
                       </Select>
