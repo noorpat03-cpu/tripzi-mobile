@@ -2330,12 +2330,13 @@ function NearbyPlacesPanel({
   };
 
   // Available radius options with even numbers for both km and mi
+  // Max 15 miles (24km) - realistic limit for OpenStreetMap data availability
   const radiusOptions = [
     { km: 5, mi: 3, index: 0 },
     { km: 10, mi: 6, index: 1 },
     { km: 15, mi: 9, index: 2 },
     { km: 20, mi: 12, index: 3 },
-    { km: 32, mi: 20, index: 4 }
+    { km: 24, mi: 15, index: 4 }
   ];
 
   // Get current slider index based on searchRadius
