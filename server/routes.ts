@@ -10396,8 +10396,9 @@ The Tripzi Team
           const nominatimData = allNominatimData;
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
-            // Apply 10% tolerance + 250m buffer to catch edge cases
-            const effectiveRadius = radius * 1.1 + 250;
+            // Apply 50% tolerance to ensure we show results even in less dense areas
+            // Users can adjust the radius slider if they want fewer/more results
+            const effectiveRadius = radius * 1.5;
             
             // Transform and filter Nominatim results with tolerance
             const allResults = nominatimData
