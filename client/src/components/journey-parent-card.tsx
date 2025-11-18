@@ -13,7 +13,9 @@ import {
   TrainFront,
   Car,
   Camera,
-  Share2
+  Share2,
+  Receipt,
+  DollarSign
 } from "lucide-react";
 import {
   AlertDialog,
@@ -26,7 +28,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { format, parseISO } from "date-fns";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { EnhancedFlightCard } from "./enhanced-flight-card";
 import { EnhancedHotelCard } from "./enhanced-hotel-card";
@@ -36,6 +38,14 @@ import { EnhancedActivityCard } from "./enhanced-activity-card";
 import CityEnvironmentalBar from "./city-environmental-bar";
 import { JourneyShareDialog } from "./journey-share-dialog";
 import { JourneyGuests } from "./journey-guests";
+import type { Expense, ExpenseCategory } from "@shared/schema";
+
+// Extended Expense type with populated relations
+interface ExpenseWithRelations extends Expense {
+  category?: ExpenseCategory;
+  trip?: { id: number; name: string };
+  journey?: { id: number; name: string };
+}
 
 // Utility function to parse time strings (handles both 12hr "1:25 PM" and 24hr "13:25" formats)
 const parseTimeString = (timeStr: string | null | undefined, bookingType?: string, isEndTime: boolean = false): { hours: number; minutes: number } => {
@@ -132,6 +142,23 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
   const totalCars = allBookings.filter(b => b.type === 'car').length;
   const totalActivities = allBookings.filter(b => b.type === 'activity').length;
   const cities = Array.from(new Set(segments.map(s => s.cityName).filter(Boolean)));
+
+  // Query journey-level expenses (aggregated across all child trips)
+  const { data: journeyExpenses = [] } = useQuery<ExpenseWithRelations[]>({
+    queryKey: ['/api/expenses', { journeyId: journey.id }],
+    enabled: !!journey.id,
+  });
+
+  // Calculate per-currency totals for journey expenses (NEVER sum different currencies!)
+  const currencyTotals = journeyExpenses.reduce((acc, expense) => {
+    const currency = expense.currency || 'USD';
+    const amount = expense.amount ? Number(expense.amount) : 0;
+    acc[currency] = (acc[currency] || 0) + (isNaN(amount) ? 0 : amount);
+    return acc;
+  }, {} as Record<string, number>);
+  const hasJourneyExpenses = journeyExpenses.length > 0;
+  const uniqueCurrencies = Object.keys(currencyTotals);
+  const hasMixedCurrencies = uniqueCurrencies.length > 1;
 
   const deleteJourneyMutation = useMutation({
     mutationFn: async () => {
@@ -583,6 +610,28 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                   }`} />
                   <span className="text-sm font-medium">{totalActivities}</span>
                 </button>
+
+                {/* Expenses Badge */}
+                {hasJourneyExpenses && (
+                  hasMixedCurrencies ? (
+                    <div 
+                      className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 cursor-help"
+                      title={Object.entries(currencyTotals).map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`).join(', ')}
+                    >
+                      <Receipt className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                      <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                        Mixed Currencies
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                      <Receipt className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                        {uniqueCurrencies[0]} {currencyTotals[uniqueCurrencies[0]].toFixed(2)}
+                      </span>
+                    </div>
+                  )
+                )}
               </div>
               
               {/* Cities Visited - Clickable Journey Route */}

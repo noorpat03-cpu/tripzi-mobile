@@ -72,6 +72,9 @@ import { EnhancedFlightCard } from "@/components/enhanced-flight-card";
 import { EnhancedHotelCard } from "@/components/enhanced-hotel-card";
 import { TripParentCard } from "@/components/trip-parent-card";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
+import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
+import { Receipt as ReceiptIcon, DollarSign, TrendingUp, Download as DownloadIcon } from "lucide-react";
+import type { Expense, ExpenseCategory } from "@shared/schema";
 
 interface Trip {
   id: number;
@@ -104,6 +107,26 @@ interface POIImage {
   imageUrl: string;
   name: string;
 }
+
+// Extended Expense type with populated relations
+interface ExpenseWithRelations extends Expense {
+  category?: ExpenseCategory;
+  trip?: { id: number; name: string };
+  journey?: { id: number; name: string };
+}
+
+// Expense report interface for analytics
+interface ExpenseReport {
+  totalAmount: number;
+  currency: string;
+  currencySummary?: { currency: string; total: number }[]; // For mixed-currency trips
+  categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; color: string }[];
+  timeSeriesData: { date: string; amount: number }[];
+  topExpenses: { title: string; amount: number; date: string }[];
+}
+
+// Expense chart colors - reused from expenses.tsx for consistency
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
 // Hardcoded airport-to-city mapping for common airports (fallback when database lookup fails)
 // Defined at file level to avoid re-instantiation on every render
@@ -232,6 +255,18 @@ export default function TripDetail() {
 
   const { data: bookings = [] } = useQuery<TripActivity[]>({
     queryKey: [`/api/trips/${tripId}/bookings`],
+    enabled: !!tripId,
+  });
+  
+  // Fetch expenses for this trip
+  const { data: expenses = [], isLoading: expensesLoading } = useQuery<ExpenseWithRelations[]>({
+    queryKey: ['/api/expenses', { tripId }],
+    enabled: !!tripId,
+  });
+  
+  // Fetch expense report for this trip
+  const { data: expenseReport, isLoading: reportLoading } = useQuery<ExpenseReport>({
+    queryKey: ['/api/expenses/report', { tripId }],
     enabled: !!tripId,
   });
   
@@ -2572,29 +2607,237 @@ export default function TripDetail() {
         {/* Trip Guests Section */}
         <TripGuests tripId={trip.id} tripName={trip.name} tripData={trip} bookings={bookings} />
 
-        {/* Trip Expenses (Pro Feature) */}
-        <Card className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 opacity-75">
+        {/* Trip Expenses */}
+        <Card className="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700">
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <Lock className="h-5 w-5 text-gray-400" />
+                <ReceiptIcon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Trip Expenses</h2>
               </div>
-              <Badge className="bg-orange-500 text-white">PRO</Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/expenses?tripId=${tripId}`)}
+                data-testid="button-view-all-expenses"
+              >
+                View All
+              </Button>
             </div>
 
-            <p className="text-sm text-gray-500 mb-4">
-              Track all trip expenses and split costs with your travel companions. Upgrade to Pro to unlock this feature.
-            </p>
+            {expensesLoading ? (
+              <div className="text-center py-8">
+                <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                <p className="text-sm text-gray-500">Loading expenses...</p>
+              </div>
+            ) : expenses.length === 0 ? (
+              <div className="text-center py-8">
+                <ReceiptIcon className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                  No expenses recorded for this trip yet
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => navigate(`/expenses?tripId=${tripId}`)}
+                  data-testid="button-add-expense"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Expense
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Summary Cards */}
+                {reportLoading ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {[1, 2, 3].map((i) => (
+                      <Card key={i} className="animate-pulse">
+                        <CardContent className="p-4">
+                          <div className="h-16 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950 dark:to-teal-950 border-emerald-200 dark:border-emerald-800">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Total Spent</p>
+                              <p className="text-2xl font-bold text-emerald-900 dark:text-emerald-100">
+                                {expenseReport?.currency || 'USD'} {(expenseReport?.totalAmount ?? 0).toFixed(2)}
+                              </p>
+                            </div>
+                            <DollarSign className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 border-blue-200 dark:border-blue-800">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-xs text-blue-700 dark:text-blue-300 font-medium">Transactions</p>
+                              <p className="text-2xl font-bold text-blue-900 dark:text-blue-100">{expenses.length}</p>
+                            </div>
+                            <ReceiptIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950 dark:to-pink-950 border-purple-200 dark:border-purple-800">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-xs text-purple-700 dark:text-purple-300 font-medium">Avg per Day</p>
+                              <p className="text-2xl font-bold text-purple-900 dark:text-purple-100">
+                                {trip.startDate && trip.endDate ? (
+                                  `${expenseReport?.currency || 'USD'} ${(
+                                    (expenseReport?.totalAmount ?? 0) / 
+                                    Math.max(1, Math.ceil((new Date(trip.endDate).getTime() - new Date(trip.startDate).getTime()) / (1000 * 60 * 60 * 24)))
+                                  ).toFixed(2)}`
+                                ) : (
+                                  `${expenseReport?.currency || 'USD'} 0.00`
+                                )}
+                              </p>
+                            </div>
+                            <TrendingUp className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
 
-            <Button
-              variant="outline"
-              className="w-full"
-              disabled
-              data-testid="button-unlock-expenses"
-            >
-              Unlock with Pro
-            </Button>
+                    {/* Mixed Currency Warning */}
+                    {expenseReport?.currencySummary && expenseReport.currencySummary.length > 1 && (
+                      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3">
+                        <div className="flex items-start gap-2">
+                          <Info className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                          <div className="text-sm text-amber-800 dark:text-amber-200">
+                            <p className="font-medium mb-1">Mixed Currencies Detected</p>
+                            <p className="text-xs">This trip has expenses in multiple currencies:</p>
+                            <div className="flex flex-wrap gap-2 mt-1">
+                              {expenseReport.currencySummary.map((curr) => (
+                                <Badge key={curr.currency} variant="outline" className="text-xs">
+                                  {curr.currency} {curr.total.toFixed(2)}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Category Breakdown with Pie Chart */}
+                {expenseReport?.categoryBreakdown && expenseReport.categoryBreakdown.length > 0 && (
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-medium">Spending by Category</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex flex-col sm:flex-row items-center gap-4">
+                        <div className="w-32 h-32">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={expenseReport.categoryBreakdown}
+                                cx="50%"
+                                cy="50%"
+                                innerRadius={30}
+                                outerRadius={60}
+                                paddingAngle={2}
+                                dataKey="total"
+                              >
+                                {expenseReport.categoryBreakdown.map((entry, index) => (
+                                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                ))}
+                              </Pie>
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </div>
+                        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                          {expenseReport.categoryBreakdown.map((cat, index) => (
+                            <div key={cat.categoryId} className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div 
+                                  className="w-3 h-3 rounded-full flex-shrink-0" 
+                                  style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                                />
+                                <span className="text-sm text-gray-700 dark:text-gray-300 truncate">{cat.categoryLabel}</span>
+                              </div>
+                              <span className="text-sm font-semibold text-gray-900 dark:text-white whitespace-nowrap">
+                                {expenseReport.currency} {cat.total.toFixed(2)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Recent Expenses List */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Recent Expenses</h3>
+                  <div className="space-y-2">
+                    {expenses.slice(0, 5).map((expense) => (
+                      <div 
+                        key={expense.id}
+                        className="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-700 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors"
+                        data-testid={`expense-item-${expense.id}`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                              {expense.title}
+                            </p>
+                            {expense.receiptUrl && (
+                              <a
+                                href={expense.receiptUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300"
+                                onClick={(e) => e.stopPropagation()}
+                                data-testid={`receipt-link-${expense.id}`}
+                              >
+                                <ReceiptIcon className="h-4 w-4" />
+                              </a>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline" className="text-xs">
+                              {expense.category?.label || 'Uncategorized'}
+                            </Badge>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                              {format(new Date(expense.expenseDate), 'MMM d, yyyy')}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right ml-4">
+                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                            {expense.currency} {(expense.amount ? Number(expense.amount) : 0).toFixed(2)}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {expenses.length > 5 && (
+                    <Button
+                      variant="ghost"
+                      className="w-full mt-3"
+                      onClick={() => navigate(`/expenses?tripId=${tripId}`)}
+                      data-testid="button-see-all-expenses"
+                    >
+                      See All {expenses.length} Expenses
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </Card>
 

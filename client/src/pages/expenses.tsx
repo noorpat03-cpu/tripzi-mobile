@@ -1,9 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format, startOfMonth, endOfMonth } from "date-fns";
+import { useLocation } from "wouter";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -68,46 +69,20 @@ import {
   Loader2,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar } from "recharts";
+import type { Expense, ExpenseCategory } from "@shared/schema";
 
-// Types
-interface Expense {
-  id: number;
-  userId: string;
-  bookingId: number | null;
-  tripId: number | null;
-  journeyId: number | null;
-  title: string;
-  description: string | null;
-  categoryId: number;
-  amount: string;
-  currency: string;
-  paymentMethod: string | null;
-  expenseDate: string;
-  expenseTime: string | null;
-  receiptUrl: string | null;
-  receiptFilename: string | null;
-  source: 'manual' | 'auto_parsed' | 'receipt_scan';
-  createdAt: string;
-  updatedAt: string;
+// Extended Expense type with populated relations
+interface ExpenseWithRelations extends Expense {
   category?: ExpenseCategory;
   trip?: { id: number; name: string };
   journey?: { id: number; name: string };
 }
 
-interface ExpenseCategory {
-  id: number;
-  code: string;
-  label: string;
-  icon: string | null;
-  color: string | null;
-  parentCategoryId: number | null;
-  isActive: boolean;
-  displayOrder: number;
-}
-
+// Expense report interface for analytics
 interface ExpenseReport {
   totalAmount: number;
   currency: string;
+  currencySummary?: { currency: string; total: number }[]; // For mixed-currency reports
   categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; color: string }[];
   timeSeriesData: { date: string; amount: number }[];
   topExpenses: { title: string; amount: number; date: string }[];
@@ -137,12 +112,13 @@ type ExpenseFormValues = z.infer<typeof expenseFormSchema>;
 export default function ExpensesPage() {
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const [location] = useLocation();
   
   // Dialog states
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
-  const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
+  const [editingExpense, setEditingExpense] = useState<ExpenseWithRelations | null>(null);
+  const [deletingExpense, setDeletingExpense] = useState<ExpenseWithRelations | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   
   // Filter states
@@ -156,6 +132,27 @@ export default function ExpensesPage() {
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const [hasNewReceiptFile, setHasNewReceiptFile] = useState(false);
+
+  // Read URL parameters on mount to pre-fill filters
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tripId = params.get('tripId');
+    const journeyId = params.get('journeyId');
+    const categoryId = params.get('categoryId');
+    
+    if (tripId) {
+      setSelectedTripId(tripId);
+      setShowFilters(true); // Auto-open filters when arriving with params
+    }
+    if (journeyId) {
+      setSelectedJourneyId(journeyId);
+      setShowFilters(true);
+    }
+    if (categoryId) {
+      setSelectedCategoryId(categoryId);
+      setShowFilters(true);
+    }
+  }, []); // Only run once on mount
 
   // Fetch expense categories
   const { data: categories = [], isLoading: categoriesLoading } = useQuery<ExpenseCategory[]>({
@@ -201,13 +198,13 @@ export default function ExpensesPage() {
   }, [filterParams]);
 
   // Fetch expenses with filters - uses default queryFn with auth headers
-  const { data: expenses = [], isLoading: expensesLoading } = useQuery<Expense[]>({
+  const { data: expenses = [], isLoading: expensesLoading } = useQuery<ExpenseWithRelations[]>({
     queryKey: [expensesUrl, filterParams],
     enabled: isAuthenticated,
   });
 
   // Fetch expense report - uses default queryFn with auth headers
-  const { data: report } = useQuery<ExpenseReport>({
+  const { data: report, isLoading: reportLoading } = useQuery<ExpenseReport>({
     queryKey: [reportUrl, filterParams],
     enabled: isAuthenticated,
   });
@@ -482,15 +479,20 @@ export default function ExpensesPage() {
   };
 
   const getCategoryById = (id: number) => categories.find(c => c.id === id);
-  const formatCurrency = (amount: string | number, currency: string) => {
-    const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  const formatCurrency = (amount: string | number | null | undefined, currency: string) => {
+    if (amount == null) return `${currency || 'USD'} 0.00`;
+    const num = typeof amount === 'string' ? Number(amount) : amount;
+    if (isNaN(num)) return `${currency || 'USD'} 0.00`;
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currency || 'USD',
     }).format(num);
   };
 
-  const totalExpenses = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount), 0);
+  const totalExpenses = expenses.reduce((sum, exp) => {
+    const amount = exp.amount ? Number(exp.amount) : 0;
+    return sum + (isNaN(amount) ? 0 : amount);
+  }, 0);
   const activeFiltersCount = [startDate, endDate, selectedTripId, selectedJourneyId, selectedCategoryId].filter(Boolean).length;
 
   if (!isAuthenticated) {
@@ -724,7 +726,10 @@ export default function ExpensesPage() {
                           return expDate.getMonth() === now.getMonth() && 
                                  expDate.getFullYear() === now.getFullYear();
                         })
-                        .reduce((sum, e) => sum + parseFloat(e.amount), 0),
+                        .reduce((sum, e) => {
+                          const amt = e.amount ? Number(e.amount) : 0;
+                          return sum + (isNaN(amt) ? 0 : amt);
+                        }, 0),
                       expenses[0]?.currency || 'USD'
                     )}
                   </div>

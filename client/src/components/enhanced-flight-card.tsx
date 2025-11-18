@@ -18,7 +18,9 @@ import {
   Trash2,
   Pencil,
   Search,
-  Plus
+  Plus,
+  Receipt,
+  DollarSign
 } from "lucide-react";
 import {
   Dialog,
@@ -43,6 +45,14 @@ import { format, parseISO, differenceInMinutes, addDays } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import type { Expense, ExpenseCategory } from "@shared/schema";
+
+// Extended Expense type with populated relations
+interface ExpenseWithRelations extends Expense {
+  category?: ExpenseCategory;
+  trip?: { id: number; name: string };
+  journey?: { id: number; name: string };
+}
 
 interface EnhancedFlightCardProps {
   bookingId: number;
@@ -99,6 +109,23 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     queryKey: ['/api/trips'],
     enabled: !booking?.tripId, // Only fetch if booking is orphaned
   });
+
+  // Query expenses linked to this booking
+  const { data: bookingExpenses = [] } = useQuery<ExpenseWithRelations[]>({
+    queryKey: ['/api/expenses', { bookingId }],
+    enabled: !!bookingId,
+  });
+
+  // Calculate per-currency totals for this booking (NEVER sum different currencies!)
+  const currencyTotals = bookingExpenses.reduce((acc, expense) => {
+    const currency = expense.currency || 'USD';
+    const amount = expense.amount ? Number(expense.amount) : 0;
+    acc[currency] = (acc[currency] || 0) + (isNaN(amount) ? 0 : amount);
+    return acc;
+  }, {} as Record<string, number>);
+  const hasExpenses = bookingExpenses.length > 0;
+  const uniqueCurrencies = Object.keys(currencyTotals);
+  const hasMixedCurrencies = uniqueCurrencies.length > 1;
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
@@ -508,6 +535,26 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     <div className="h-2 w-2 bg-white rounded-full mr-1" />
                     Live
                   </Badge>
+                )}
+                {hasExpenses && (
+                  hasMixedCurrencies ? (
+                    <Badge 
+                      className="bg-amber-500 text-white flex items-center gap-1 cursor-pointer hover:bg-amber-600 transition-colors"
+                      data-testid={`badge-expense-${bookingId}`}
+                      title={Object.entries(currencyTotals).map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`).join(', ')}
+                    >
+                      <DollarSign className="h-3 w-3" />
+                      Mixed Currencies
+                    </Badge>
+                  ) : (
+                    <Badge 
+                      className="bg-emerald-500 text-white flex items-center gap-1 cursor-pointer hover:bg-emerald-600 transition-colors"
+                      data-testid={`badge-expense-${bookingId}`}
+                    >
+                      <DollarSign className="h-3 w-3" />
+                      {uniqueCurrencies[0]} {currencyTotals[uniqueCurrencies[0]].toFixed(2)}
+                    </Badge>
+                  )
                 )}
               </div>
               

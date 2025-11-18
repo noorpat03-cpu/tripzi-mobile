@@ -282,8 +282,11 @@ export interface IStorage {
     expenses: Expense[];
     totalAmount: number;
     currency: string;
-    categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; count: number }[];
+    currencySummary: { currency: string; total: number }[];
+    categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; count: number; color: string }[];
     timeBreakdown: { period: string; total: number; count: number }[];
+    timeSeriesData: { date: string; amount: number }[];
+    topExpenses: { title: string; amount: number; date: string }[];
   }>;
 }
 
@@ -1963,7 +1966,7 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount ? result.rowCount > 0 : false;
   }
 
-  // Expense Reporting & Aggregations (ENHANCED: includes time period grouping)
+  // Expense Reporting & Aggregations (ENHANCED: includes time period grouping and currency normalization)
   async getExpenseReport(filters: {
     userId: string;
     tripId?: number;
@@ -1976,8 +1979,11 @@ export class DatabaseStorage implements IStorage {
     expenses: Expense[];
     totalAmount: number;
     currency: string;
-    categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; count: number }[];
+    currencySummary: { currency: string; total: number }[];
+    categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; count: number; color: string }[];
     timeBreakdown: { period: string; total: number; count: number }[];
+    timeSeriesData: { date: string; amount: number }[];
+    topExpenses: { title: string; amount: number; date: string }[];
   }> {
     const conditions = [eq(expenses.userId, filters.userId)];
 
@@ -2006,11 +2012,25 @@ export class DatabaseStorage implements IStorage {
       .where(and(...conditions))
       .orderBy(sql`${expenses.expenseDate} DESC`);
 
-    const totalAmount = expensesList.reduce((sum, expense) => sum + parseFloat(expense.amount), 0);
-    const currency = expensesList.length > 0 ? expensesList[0].currency : 'USD';
+    // Calculate per-currency totals (NEVER sum different currencies!)
+    const currencyMap = new Map<string, number>();
+    for (const expense of expensesList) {
+      const curr = expense.currency;
+      const amount = parseFloat(expense.amount);
+      currencyMap.set(curr, (currencyMap.get(curr) || 0) + amount);
+    }
+    
+    const currencySummary = Array.from(currencyMap.entries()).map(([currency, total]) => ({
+      currency,
+      total,
+    })).sort((a, b) => b.total - a.total); // Sort by total descending
+    
+    // For backward compatibility: use primary currency (highest total) or first expense's currency
+    const currency = currencySummary.length > 0 ? currencySummary[0].currency : 'USD';
+    const totalAmount = currencySummary.length > 0 ? currencySummary[0].total : 0;
 
-    // Category breakdown aggregation
-    const categoryMap = new Map<number, { categoryId: number; categoryLabel: string; total: number; count: number }>();
+    // Category breakdown aggregation (with color)
+    const categoryMap = new Map<number, { categoryId: number; categoryLabel: string; total: number; count: number; color: string }>();
 
     for (const expense of expensesList) {
       const existing = categoryMap.get(expense.categoryId);
@@ -2025,6 +2045,7 @@ export class DatabaseStorage implements IStorage {
           categoryLabel: category?.label || 'Unknown',
           total: parseFloat(expense.amount),
           count: 1,
+          color: category?.color || '#6366f1',
         });
       }
     }
@@ -2056,12 +2077,40 @@ export class DatabaseStorage implements IStorage {
     // Sort time breakdown by period (newest first)
     const timeBreakdown = Array.from(timeMap.values()).sort((a, b) => b.period.localeCompare(a.period));
 
+    // Time series data (daily aggregation for charts)
+    const timeSeriesMap = new Map<string, number>();
+    for (const expense of expensesList) {
+      const date = expense.expenseDate;
+      const existing = timeSeriesMap.get(date);
+      if (existing) {
+        timeSeriesMap.set(date, existing + parseFloat(expense.amount));
+      } else {
+        timeSeriesMap.set(date, parseFloat(expense.amount));
+      }
+    }
+    const timeSeriesData = Array.from(timeSeriesMap.entries())
+      .map(([date, amount]) => ({ date, amount }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    // Top expenses (top 5 by amount)
+    const topExpenses = [...expensesList]
+      .sort((a, b) => parseFloat(b.amount) - parseFloat(a.amount))
+      .slice(0, 5)
+      .map(expense => ({
+        title: expense.title,
+        amount: parseFloat(expense.amount),
+        date: expense.expenseDate,
+      }));
+
     return {
       expenses: expensesList,
       totalAmount,
       currency,
+      currencySummary,
       categoryBreakdown,
       timeBreakdown,
+      timeSeriesData,
+      topExpenses,
     };
   }
 }
