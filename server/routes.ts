@@ -10347,7 +10347,8 @@ The Tripzi Team
           const viewboxParam = `${longitude - radiusInDegrees},${latitude - radiusInDegrees},${longitude + radiusInDegrees},${latitude + radiusInDegrees}`;
           
           // Increase limit to get more results before filtering
-          const fetchLimit = Math.min(limit * 5, 100); // Fetch 5x the limit, up to 100
+          // For large radius (>10km), fetch more results to find distant places
+          const fetchLimit = radius > 10000 ? 200 : Math.min(limit * 5, 100);
           
           let allNominatimData: any[] = [];
           
