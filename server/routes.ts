@@ -10396,9 +10396,8 @@ The Tripzi Team
           const nominatimData = allNominatimData;
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
-            // Transform Nominatim results - provider already constrains by viewbox
-            // Return all results sorted by distance (no backend filtering)
-            places = nominatimData
+            // Transform all results
+            const allResults = nominatimData
               .map((place: any) => {
                 const poiLat = parseFloat(place.lat);
                 const poiLon = parseFloat(place.lon);
@@ -10420,10 +10419,26 @@ The Tripzi Team
                   withinStrictRadius: distance <= radius
                 };
               })
-              .sort((a: any, b: any) => a.distance - b.distance)
-              .slice(0, limit);
+              .sort((a: any, b: any) => a.distance - b.distance);
 
-            console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (sorted by distance, FREE fallback)`);
+            // Smart filtering: try radius, then double it, then show closest 10
+            const withinRadius = allResults.filter(p => p.distance <= radius);
+            const withinDoubleRadius = allResults.filter(p => p.distance <= radius * 2);
+            
+            if (withinRadius.length >= 3) {
+              // Great! Found enough within radius
+              places = withinRadius.slice(0, limit);
+              console.log(`[NearbyPlaces] ✅ Found ${places.length} places within ${(radius/1000).toFixed(1)}km`);
+            } else if (withinDoubleRadius.length >= 3) {
+              // Found some within double radius
+              places = withinDoubleRadius.slice(0, limit);
+              console.log(`[NearbyPlaces] ⚡ Found ${places.length} places within ${(radius*2/1000).toFixed(1)}km (expanded search)`);
+            } else {
+              // Show closest regardless of distance
+              places = allResults.slice(0, Math.min(10, allResults.length));
+              console.log(`[NearbyPlaces] 📍 Showing ${places.length} closest places (none within ${(radius/1000).toFixed(1)}km)`);
+            }
+            
             provider = 'nominatim';
           }
         } catch (nominatimError: any) {
