@@ -7022,6 +7022,53 @@ The Tripzi Team
     }
   });
 
+  // Validation schema for expense report query params
+  const expenseReportQuerySchema = z.object({
+    tripId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    journeyId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    categoryId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must be YYYY-MM-DD format").optional(),
+    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date must be YYYY-MM-DD format").optional(),
+    year: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+  });
+
+  // Get expense report with filters and aggregations (SECURED: validates input, enforces userId filtering)
+  app.get("/api/expenses/report", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.uid;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      // Validate query parameters
+      const queryValidation = expenseReportQuerySchema.safeParse(req.query);
+      if (!queryValidation.success) {
+        return res.status(400).json({ 
+          message: "Invalid query parameters", 
+          errors: queryValidation.error.errors 
+        });
+      }
+
+      const { tripId, journeyId, categoryId, startDate, endDate, year } = queryValidation.data;
+
+      const filters: any = { userId };
+
+      if (tripId) filters.tripId = tripId;
+      if (journeyId) filters.journeyId = journeyId;
+      if (categoryId) filters.categoryId = categoryId;
+      if (startDate) filters.startDate = startDate;
+      if (endDate) filters.endDate = endDate;
+      if (year) filters.year = year;
+
+      const report = await storage.getExpenseReport(filters);
+      res.json(report);
+    } catch (error) {
+      console.error("Error generating expense report:", error);
+      res.status(500).json({ message: "Failed to generate expense report" });
+    }
+  });
+
   // Get single expense by ID (with ownership validation)
   app.get("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
     try {
@@ -7207,53 +7254,6 @@ The Tripzi Team
         res.status(500).json({ message: "Failed to upload receipt" });
       }
     });
-  });
-
-  // Validation schema for expense report query params
-  const expenseReportQuerySchema = z.object({
-    tripId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
-    journeyId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
-    categoryId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
-    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must be YYYY-MM-DD format").optional(),
-    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date must be YYYY-MM-DD format").optional(),
-    year: z.string().optional().transform(val => val ? parseInt(val) : undefined),
-  });
-
-  // Get expense report with filters and aggregations (SECURED: validates input, enforces userId filtering)
-  app.get("/api/expenses/report", requireFirebaseAuth, async (req, res) => {
-    try {
-      const userId = (req as any).user?.uid;
-
-      if (!userId) {
-        return res.status(401).json({ message: "User not authenticated" });
-      }
-
-      // Validate query parameters
-      const queryValidation = expenseReportQuerySchema.safeParse(req.query);
-      if (!queryValidation.success) {
-        return res.status(400).json({ 
-          message: "Invalid query parameters", 
-          errors: queryValidation.error.errors 
-        });
-      }
-
-      const { tripId, journeyId, categoryId, startDate, endDate, year } = queryValidation.data;
-
-      const filters: any = { userId };
-
-      if (tripId) filters.tripId = tripId;
-      if (journeyId) filters.journeyId = journeyId;
-      if (categoryId) filters.categoryId = categoryId;
-      if (startDate) filters.startDate = startDate;
-      if (endDate) filters.endDate = endDate;
-      if (year) filters.year = year;
-
-      const report = await storage.getExpenseReport(filters);
-      res.json(report);
-    } catch (error) {
-      console.error("Error generating expense report:", error);
-      res.status(500).json({ message: "Failed to generate expense report" });
-    }
   });
 
   // Mount affiliate tracking routes
