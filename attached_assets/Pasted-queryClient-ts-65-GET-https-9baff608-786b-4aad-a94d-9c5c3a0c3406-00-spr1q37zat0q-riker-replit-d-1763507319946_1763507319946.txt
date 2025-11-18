@@ -1,0 +1,43 @@
+queryClient.ts:65 
+ GET https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/expenses/report?startDate=2025-11-01&endDate=2025-11-30 400 (Bad Request)
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: 'Import successful', description: 'Imported 0 expenses from bookings', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'fmyrewf', title: 'Import successful', description: 'Imported 0 expenses from bookings', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+[{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: fmyrewf
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+LocationSharingContext.tsx:168 [GPS] Position rejected: 
+{accuracy: 1024.5617318347581, threshold: 65, consecutiveRejections: 2, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665 
+ GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+LocationSharingContext.tsx:168 [GPS] Position rejected: 
+{accuracy: 1024.5617318347581, threshold: 65, consecutiveRejections: 3, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:182 [GPS] Relaxed threshold to 100m after 3 rejections
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: 'Weak GPS Signal', description: 'GPS accuracy is ±1025m. Waiting for better signal...', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'hsd04j2', title: 'Weak GPS Signal', description: 'GPS accuracy is ±1025m. Waiting for better signal...', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+[{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+LocationSharingContext.tsx:665 
+ GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+LocationSharingContext.tsx:168 [GPS] Position rejected: 
+{accuracy: 1024.5617318347581, threshold: 100, consecutiveRejections: 4, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665 
+ GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: hsd04j2
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+﻿
+
