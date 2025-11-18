@@ -331,6 +331,110 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* Rachel AI vs Generic AI Chatbots */}
+        <section className="bg-netflix-black py-12 sm:py-16">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10 sm:mb-12">
+              <Badge className="mb-4 bg-gradient-to-r from-red-600/20 to-orange-600/20 text-orange-300 border-orange-500/50 px-4 py-1.5">
+                <Sparkles className="w-4 h-4 mr-2 inline" />
+                Why Rachel Beats Generic AI
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
+                Beyond ChatGPT: Specialized for Travel
+              </h2>
+              <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
+                While ChatGPT-5 gives generic advice, Rachel is built exclusively for travelers with integrated automation and real-time data
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 mb-12">
+              {/* Left: Generic AI Limitations */}
+              <div className="space-y-6">
+                <h3 className="text-2xl sm:text-3xl font-bold text-white mb-6 flex items-center">
+                  <span className="text-red-500 mr-3">×</span>
+                  Generic AI Chatbots
+                </h3>
+                <div className="space-y-4">
+                  <div className="p-4 bg-red-950/20 border border-red-900/30 rounded-lg">
+                    <p className="text-slate-300 text-sm sm:text-base">
+                      <span className="text-red-400 font-semibold">No booking intelligence</span> - Can't access your emails or flight confirmations
+                    </p>
+                  </div>
+                  <div className="p-4 bg-red-950/20 border border-red-900/30 rounded-lg">
+                    <p className="text-slate-300 text-sm sm:text-base">
+                      <span className="text-red-400 font-semibold">Outdated flight data</span> - No real-time tracking or delay alerts
+                    </p>
+                  </div>
+                  <div className="p-4 bg-red-950/20 border border-red-900/30 rounded-lg">
+                    <p className="text-slate-300 text-sm sm:text-base">
+                      <span className="text-red-400 font-semibold">No GPS awareness</span> - Doesn't know where you are or who you're with
+                    </p>
+                  </div>
+                  <div className="p-4 bg-red-950/20 border border-red-900/30 rounded-lg">
+                    <p className="text-slate-300 text-sm sm:text-base">
+                      <span className="text-red-400 font-semibold">No proactive monitoring</span> - Won't remind you of check-ins or send briefings
+                    </p>
+                  </div>
+                  <div className="p-4 bg-red-950/20 border border-red-900/30 rounded-lg">
+                    <p className="text-slate-300 text-sm sm:text-base">
+                      <span className="text-red-400 font-semibold">Forgets context</span> - No persistent memory of your passports or travel style
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Rachel AI Advantages */}
+              <div className="space-y-6">
+                <h3 className="text-2xl sm:text-3xl font-bold text-white mb-6 flex items-center">
+                  <span className="text-green-500 mr-3">✓</span>
+                  Rachel AI
+                </h3>
+                <div className="space-y-4">
+                  <div className="p-4 bg-gradient-to-r from-green-950/40 to-emerald-950/40 border border-green-700/50 rounded-lg">
+                    <p className="text-white font-semibold mb-1 text-sm sm:text-base">📧 Auto-Parses Booking Emails</p>
+                    <p className="text-slate-400 text-xs sm:text-sm">Extracts flights, hotels, confirmations - maintains chronological trip timeline</p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-r from-blue-950/40 to-indigo-950/40 border border-blue-700/50 rounded-lg">
+                    <p className="text-white font-semibold mb-1 text-sm sm:text-base">✈️ Real-Time Flight Tracking</p>
+                    <p className="text-slate-400 text-xs sm:text-sm">FlightAware, OpenSky, AeroDataBox - live delays, gate changes, status updates</p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-700/50 rounded-lg">
+                    <p className="text-white font-semibold mb-1 text-sm sm:text-base">📍 Full GPS Location Awareness</p>
+                    <p className="text-slate-400 text-xs sm:text-sm">Knows where you are NOW, sees all shared locations, provides contextual navigation</p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-r from-purple-950/40 to-pink-950/40 border border-purple-700/50 rounded-lg">
+                    <p className="text-white font-semibold mb-1 text-sm sm:text-base">⏰ Proactive Monitoring & Alerts</p>
+                    <p className="text-slate-400 text-xs sm:text-sm">48hr/24hr briefings, morning summaries, timezone-aware reminders - never reactive</p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-r from-orange-950/40 to-red-950/40 border border-orange-700/50 rounded-lg">
+                    <p className="text-white font-semibold mb-1 text-sm sm:text-base">🧠 Persistent Travel Memory</p>
+                    <p className="text-slate-400 text-xs sm:text-sm">Remembers passports, visas, preferences, airport timezones - specialized context</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="text-center bg-gradient-to-r from-purple-900/20 to-blue-900/20 rounded-xl p-8 border border-purple-700/30">
+              <h4 className="text-xl sm:text-2xl font-bold text-white mb-3">
+                The Result: Automated Travel Intelligence
+              </h4>
+              <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-6">
+                Rachel doesn't just answer questions - she proactively manages your entire journey, from booking extraction to real-time coordination, so you can focus on the experience.
+              </p>
+              <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-8 py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                  data-testid="button-try-specialized-rachel"
+                >
+                  <Sparkles className="w-5 h-5 mr-2" />
+                  {isAuthenticated ? "Experience the Difference" : "Start Free Trial"}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
