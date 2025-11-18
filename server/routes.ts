@@ -10353,13 +10353,20 @@ The Tripzi Team
           
           // Try each amenity term in sequence (for categories like 'restaurant' with fallbacks)
           for (const amenityTerm of amenityTerms) {
-            // Use structured query for amenity-based searches (better results than plain text)
-            // Don't use bounded=1 to allow results slightly outside viewbox
-            const nominatimUrl = query 
-              ? `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&lat=${latitude}&lon=${longitude}&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`
-              : `https://nominatim.openstreetmap.org/search?format=json&amenity=${encodeURIComponent(amenityTerm)}&lat=${latitude}&lon=${longitude}&viewbox=${viewboxParam}&limit=${fetchLimit}&addressdetails=1`;
+            // Use text search with bounded results for proximity-based search
+            // Format: "amenity near me" to prioritize nearby results
+            const searchQuery = query || amenityTerm;
+            const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
+              `format=json&` +
+              `q=${encodeURIComponent(searchQuery)}&` +
+              `lat=${latitude}&` +
+              `lon=${longitude}&` +
+              `bounded=1&` +
+              `viewbox=${viewboxParam}&` +
+              `limit=${fetchLimit}&` +
+              `addressdetails=1`;
 
-            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: ${query ? `q="${query}"` : `amenity="${amenityTerm}"`}, category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°`);
+            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: q="${searchQuery}", category="${category}", radius=${(radius/1000).toFixed(1)}km, viewbox=±${radiusInDegrees.toFixed(3)}°`);
 
             const nominatimResponse = await fetch(nominatimUrl, {
               headers: {
