@@ -360,6 +360,34 @@ export default function ExpensesPage() {
     },
   });
 
+  // Import expenses from bookings mutation
+  const importExpensesMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/expenses/import-from-bookings", undefined);
+    },
+    onSuccess: async (response: any) => {
+      // Invalidate all expense queries to refresh the list
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          return query.queryKey.some(key => typeof key === 'string' && key.startsWith('/api/expenses'));
+        }
+      });
+      
+      const count = response.imported || 0;
+      toast({
+        title: "Import successful",
+        description: `Imported ${count} expense${count !== 1 ? 's' : ''} from bookings`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Import failed",
+        description: error.message || "Failed to import expenses from bookings",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Upload receipt with auth headers
   const uploadReceipt = async (expenseId: number, file: File) => {
     const formData = new FormData();
@@ -560,6 +588,20 @@ export default function ExpensesPage() {
                   {activeFiltersCount}
                 </Badge>
               )}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => importExpensesMutation.mutate()}
+              disabled={importExpensesMutation.isPending}
+              data-testid="button-import-from-bookings"
+            >
+              {importExpensesMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Upload className="w-4 h-4 mr-2" />
+              )}
+              Import from Bookings
             </Button>
             <Button
               onClick={handleCreateExpense}

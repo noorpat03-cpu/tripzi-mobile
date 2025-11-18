@@ -7135,6 +7135,31 @@ The Tripzi Team
     }
   });
 
+  // Import expenses from bookings with cost data
+  app.post("/api/expenses/import-from-bookings", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.uid;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      const importedCount = await storage.importExpensesFromBookings(userId);
+      
+      res.json({ 
+        success: true, 
+        imported: importedCount,
+        message: `Successfully imported ${importedCount} expense${importedCount !== 1 ? 's' : ''} from bookings`
+      });
+    } catch (error) {
+      console.error("Error importing expenses from bookings:", error);
+      res.status(500).json({ 
+        message: "Failed to import expenses from bookings",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // Upload receipt for expense (SECURED: uses strict MIME type validation)
   app.post("/api/expenses/:id/receipt", requireFirebaseAuth, async (req, res) => {
     // Import receipt upload middleware

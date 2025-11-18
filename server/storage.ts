@@ -268,6 +268,7 @@ export interface IStorage {
   updateExpense(id: number, expense: Partial<InsertExpense>): Promise<Expense | undefined>;
   updateExpenseReceipt(id: number, receiptUrl: string, receiptFilename: string): Promise<Expense | undefined>;
   deleteExpense(id: number): Promise<boolean>;
+  importExpensesFromBookings(userId: string): Promise<number>;
 
   // Expense Reporting & Aggregations
   getExpenseReport(filters: {
@@ -1964,6 +1965,118 @@ export class DatabaseStorage implements IStorage {
       .delete(expenses)
       .where(eq(expenses.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async importExpensesFromBookings(userId: string): Promise<number> {
+    // Query all bookings with cost data
+    const bookingsWithCost = await db
+      .select()
+      .from(travelBookings)
+      .where(
+        and(
+          eq(travelBookings.userId, userId),
+          or(
+            // Flight bookings with priceAmount in details JSONB
+            and(
+              eq(travelBookings.type, 'flight'),
+              sql`${travelBookings.details}->>'priceAmount' IS NOT NULL`
+            ),
+            // Hotel bookings with totalCost
+            and(
+              eq(travelBookings.type, 'hotel'),
+              sql`${travelBookings.totalCost} IS NOT NULL`
+            ),
+            // Activity bookings with totalCost
+            and(
+              eq(travelBookings.type, 'activity'),
+              sql`${travelBookings.totalCost} IS NOT NULL`
+            )
+          )
+        )
+      );
+
+    let importedCount = 0;
+
+    for (const booking of bookingsWithCost) {
+      // Check if expense already exists for this booking
+      const existingExpense = await this.getExpenseByBooking(booking.id, userId);
+      
+      if (existingExpense) {
+        continue; // Skip if expense already exists
+      }
+
+      // Determine category code based on booking type
+      let categoryCode: string;
+      switch (booking.type) {
+        case 'flight':
+          categoryCode = 'flights';
+          break;
+        case 'hotel':
+          categoryCode = 'hotels';
+          break;
+        case 'activity':
+          categoryCode = 'activities';
+          break;
+        default:
+          categoryCode = 'other';
+      }
+
+      // Get category by code
+      const category = await this.getExpenseCategoryByCode(categoryCode);
+      if (!category) {
+        console.warn(`Category with code '${categoryCode}' not found, skipping booking ${booking.id}`);
+        continue;
+      }
+
+      // Extract cost and currency based on booking type
+      let amount: string;
+      let currency: string;
+
+      if (booking.type === 'flight') {
+        // Extract from details JSONB
+        const details = booking.details as any;
+        amount = details?.priceAmount?.toString() || '0';
+        currency = details?.priceCurrency || 'USD';
+      } else {
+        // Use totalCost and currency columns for hotels/activities
+        amount = booking.totalCost?.toString() || '0';
+        currency = booking.currency || 'USD';
+      }
+
+      // Validate amount is numeric and non-zero (defensive handling)
+      const numericAmount = parseFloat(amount);
+      if (isNaN(numericAmount) || numericAmount <= 0) {
+        console.warn(`Skipping booking ${booking.id}: invalid or zero amount (${amount})`);
+        continue;
+      }
+
+      // Create expense title
+      const typeCapitalized = booking.type.charAt(0).toUpperCase() + booking.type.slice(1);
+      const title = `${typeCapitalized} - ${booking.title}`;
+
+      // Create expense record
+      try {
+        await this.createExpense({
+          userId,
+          bookingId: booking.id,
+          tripId: booking.tripId || null,
+          journeyId: null, // We'll need to get this from the trip if needed
+          title,
+          description: `Auto-imported from ${booking.type} booking`,
+          categoryId: category.id,
+          amount,
+          currency,
+          paymentMethod: booking.paymentMethod || null,
+          expenseDate: booking.startDate,
+          source: 'auto_parsed',
+        });
+        importedCount++;
+      } catch (error) {
+        console.error(`Failed to create expense for booking ${booking.id}:`, error);
+      }
+    }
+
+    return importedCount;
   }
 
   // Expense Reporting & Aggregations (ENHANCED: includes time period grouping and currency normalization)
