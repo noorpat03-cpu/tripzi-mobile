@@ -261,38 +261,52 @@ export default function Home() {
                         Live Location Sharing
                       </h3>
                       <p className="text-slate-300 text-sm sm:text-base">
-                        Stay connected with travel companions in real-time
+                        Zero-cost real-time tracking with intelligent features
                       </p>
                     </div>
                   </div>
                   
                   <div className="space-y-3 sm:space-y-4">
                     <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
-                      <MapPin className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                      <div>
-                        <p className="text-white font-medium text-sm sm:text-base">Interactive Map View</p>
-                        <p className="text-slate-400 text-xs sm:text-sm">See all participants on beautiful Mapbox maps</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
                       <User className="w-5 h-5 text-teal-400 flex-shrink-0" />
                       <div>
-                        <p className="text-white font-medium text-sm sm:text-base">Participant Tracking</p>
-                        <p className="text-slate-400 text-xs sm:text-sm">Battery levels, accuracy, last update time</p>
+                        <p className="text-white font-medium text-sm sm:text-base">Real-Time Participant Tracking</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Battery levels, GPS accuracy, last seen time, live updates</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
-                      <Sparkles className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                      <MapPin className="w-5 h-5 text-emerald-400 flex-shrink-0" />
                       <div>
-                        <p className="text-white font-medium text-sm sm:text-base">AI Navigation Assistance</p>
-                        <p className="text-slate-400 text-xs sm:text-sm">Rachel provides directions & nearby POIs</p>
+                        <p className="text-white font-medium text-sm sm:text-base">Smart Travel Mode Detection</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Auto-detects walking, cycling, or driving via GPS velocity</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <MapPin className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Distance & Route Calculations</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Mapbox routing with ETAs, 24hr cache, Haversine fallback</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <MapPin className="w-5 h-5 text-yellow-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Nearby POI Discovery</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Find cafes, restaurants, attractions with distance sorting</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
+                      <User className="w-5 h-5 text-purple-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-white font-medium text-sm sm:text-base">Trusted Contacts System</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Quick-invite recurring travel companions with badges</p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-3 p-3 bg-emerald-950/30 rounded-lg">
                       <Bell className="w-5 h-5 text-red-400 flex-shrink-0" />
                       <div>
-                        <p className="text-white font-medium text-sm sm:text-base">Emergency Alerts</p>
-                        <p className="text-slate-400 text-xs sm:text-sm">Instant notifications to all participants</p>
+                        <p className="text-white font-medium text-sm sm:text-base">Premium Safety Features</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Share ETA, "I'm Here" alerts, Emergency SOS, Battery alerts</p>
                       </div>
                     </div>
                   </div>

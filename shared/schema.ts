@@ -826,8 +826,8 @@ export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id:
 export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
 // Expense tracking insert schemas with strict validation
 export const insertExpenseCategorySchema = createInsertSchema(expenseCategories).omit({ id: true, createdAt: true, updatedAt: true }).extend({
-  code: z.string().min(1, "Category code is required").trim(),
-  label: z.string().min(1, "Category label is required").trim(),
+  code: z.string().trim().min(1, "Category code is required"),
+  label: z.string().trim().min(1, "Category label is required"),
   icon: z.string().optional(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color must be a valid hex code").optional(),
   isActive: z.boolean().default(true),
@@ -840,7 +840,7 @@ export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true,
   currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter uppercase ISO code (e.g., USD)").default('USD'),
   source: z.enum(['manual', 'auto_parsed', 'receipt_scan']).default('manual'),
   expenseDate: z.coerce.date(),
-  title: z.string().min(1, "Title is required").trim(),
+  title: z.string().trim().min(1, "Title is required"),
 });
 export const insertTripJourneySchema = createInsertSchema(tripJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
