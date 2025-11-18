@@ -1160,8 +1160,8 @@ export default function ExpensesPage() {
                     <FormItem>
                       <FormLabel>Link to Trip</FormLabel>
                       <Select
-                        onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
-                        value={field.value?.toString() || ""}
+                        onValueChange={(value) => field.onChange(value === "none" ? null : parseInt(value))}
+                        value={field.value?.toString() || "none"}
                       >
                         <FormControl>
                           <SelectTrigger data-testid="select-expense-trip">
@@ -1169,7 +1169,7 @@ export default function ExpensesPage() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">None</SelectItem>
+                          <SelectItem value="none">None</SelectItem>
                           {trips.map((trip) => (
                             <SelectItem key={trip.id} value={trip.id.toString()}>
                               {trip.name}
@@ -1189,8 +1189,8 @@ export default function ExpensesPage() {
                     <FormItem>
                       <FormLabel>Link to Journey</FormLabel>
                       <Select
-                        onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
-                        value={field.value?.toString() || ""}
+                        onValueChange={(value) => field.onChange(value === "none" ? null : parseInt(value))}
+                        value={field.value?.toString() || "none"}
                       >
                         <FormControl>
                           <SelectTrigger data-testid="select-expense-journey">
@@ -1198,7 +1198,7 @@ export default function ExpensesPage() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">None</SelectItem>
+                          <SelectItem value="none">None</SelectItem>
                           {journeys.map((journey) => (
                             <SelectItem key={journey.id} value={journey.id.toString()}>
                               {journey.name}

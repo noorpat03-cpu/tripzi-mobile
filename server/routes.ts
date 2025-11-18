@@ -6984,7 +6984,7 @@ The Tripzi Team
   // Get all expenses for authenticated user (SECURED: filters at DB level by userId)
   app.get("/api/expenses", requireFirebaseAuth, async (req, res) => {
     try {
-      const userId = (req as any).firebaseUser?.uid;
+      const userId = (req as any).user?.uid;
       
       if (!userId) {
         return res.status(401).json({ message: "User not authenticated" });
@@ -7025,7 +7025,7 @@ The Tripzi Team
   // Get single expense by ID (with ownership validation)
   app.get("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
     try {
-      const userId = (req as any).firebaseUser?.uid;
+      const userId = (req as any).user?.uid;
       const expenseId = parseInt(req.params.id);
 
       if (!userId) {
@@ -7052,7 +7052,7 @@ The Tripzi Team
   // Create new expense (with validation)
   app.post("/api/expenses", requireFirebaseAuth, async (req, res) => {
     try {
-      const userId = (req as any).firebaseUser?.uid;
+      const userId = (req as any).user?.uid;
 
       if (!userId) {
         return res.status(401).json({ message: "User not authenticated" });
@@ -7078,7 +7078,7 @@ The Tripzi Team
   // Update expense (with ownership validation)
   app.patch("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
     try {
-      const userId = (req as any).firebaseUser?.uid;
+      const userId = (req as any).user?.uid;
       const expenseId = parseInt(req.params.id);
 
       if (!userId) {
@@ -7106,7 +7106,7 @@ The Tripzi Team
   // Delete expense (with ownership validation)
   app.delete("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
     try {
-      const userId = (req as any).firebaseUser?.uid;
+      const userId = (req as any).user?.uid;
       const expenseId = parseInt(req.params.id);
 
       if (!userId) {
@@ -7143,7 +7143,7 @@ The Tripzi Team
           return res.status(400).json({ message: err.message });
         }
 
-        const userId = (req as any).firebaseUser?.uid;
+        const userId = (req as any).user?.uid;
         const expenseId = parseInt(req.params.id);
 
         if (!userId) {
@@ -7193,7 +7193,7 @@ The Tripzi Team
   // Get expense report with filters and aggregations (SECURED: validates input, enforces userId filtering)
   app.get("/api/expenses/report", requireFirebaseAuth, async (req, res) => {
     try {
-      const userId = (req as any).firebaseUser?.uid;
+      const userId = (req as any).user?.uid;
 
       if (!userId) {
         return res.status(401).json({ message: "User not authenticated" });
