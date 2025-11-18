@@ -124,6 +124,8 @@ const getIconComponent = (iconName: string): LucideIcon => {
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
 const expenseFormSchema = insertExpenseSchema.extend({
+  categoryId: z.coerce.number().positive("Category is required"),
+  amount: z.coerce.number().positive("Amount must be greater than 0"),
   expenseDate: z.string().min(1, "Date is required"),
   tripId: z.coerce.number().nullable().optional(),
   journeyId: z.coerce.number().nullable().optional(),

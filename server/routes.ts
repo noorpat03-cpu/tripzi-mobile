@@ -7211,12 +7211,12 @@ The Tripzi Team
 
   // Validation schema for expense report query params
   const expenseReportQuerySchema = z.object({
-    tripId: z.coerce.number().int().positive().optional(),
-    journeyId: z.coerce.number().int().positive().optional(),
-    categoryId: z.coerce.number().int().positive().optional(),
+    tripId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    journeyId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    categoryId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must be YYYY-MM-DD format").optional(),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date must be YYYY-MM-DD format").optional(),
-    year: z.coerce.number().int().min(2000).max(2100).optional(),
+    year: z.string().optional().transform(val => val ? parseInt(val) : undefined),
   });
 
   // Get expense report with filters and aggregations (SECURED: validates input, enforces userId filtering)
