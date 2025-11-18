@@ -72,12 +72,21 @@ export const classifyGPSAccuracy = (accuracyMeters: number | null | undefined): 
   }
 };
 
-// Motion Detection System
-// Speed thresholds (in m/s): Walking: 0-1.4 m/s (0-5 km/h), Cycling: 1.4-7 m/s (5-25 km/h), Driving: >7 m/s (>25 km/h)
+// Motion Detection System with Hysteresis
+// Improved thresholds: Walking: 0-2 m/s (0-7.2 km/h), Cycling: 2-8 m/s (7.2-28.8 km/h), Driving: >8 m/s
 type TransportMode = 'walking' | 'cycling' | 'driving';
 
-let speedHistory: number[] = []; // Stores last 5 speed readings for smoothing
+let speedHistory: number[] = []; // Stores recent speed readings for smoothing
+let modeHistory: (TransportMode | null)[] = []; // Stores recent mode detections for stability
 const SPEED_HISTORY_SIZE = 5;
+const MODE_STABILITY_REQUIRED = 3; // Require 3 consecutive same modes before switching
+
+// Reset detection state (call when sharing stops or auto-detection disabled)
+const resetMotionDetection = () => {
+  speedHistory = [];
+  modeHistory = [];
+  console.log('[Motion Detection] State reset');
+};
 
 const detectTransportMode = (speed: number | null): TransportMode | null => {
   // If speed is null or negative (unreliable GPS), return null
@@ -99,18 +108,34 @@ const detectTransportMode = (speed: number | null): TransportMode | null => {
   // Calculate average speed from recent readings
   const avgSpeed = speedHistory.reduce((sum, s) => sum + s, 0) / speedHistory.length;
 
-  // Speed thresholds
-  const WALKING_MAX = 1.4; // 5 km/h
-  const CYCLING_MAX = 7.0; // 25 km/h
+  // Improved speed thresholds (more realistic)
+  const WALKING_MAX = 2.0; // 7.2 km/h - accounts for brisk walking
+  const CYCLING_MAX = 8.0; // 28.8 km/h - realistic cycling range
 
   // Detect mode based on average speed
+  let detectedMode: TransportMode;
   if (avgSpeed <= WALKING_MAX) {
-    return 'walking';
+    detectedMode = 'walking';
   } else if (avgSpeed <= CYCLING_MAX) {
-    return 'cycling';
+    detectedMode = 'cycling';
   } else {
-    return 'driving';
+    detectedMode = 'driving';
   }
+
+  // Add to mode history for stability check
+  modeHistory.push(detectedMode);
+  if (modeHistory.length > MODE_STABILITY_REQUIRED) {
+    modeHistory.shift();
+  }
+
+  // Require consecutive same modes before switching (hysteresis)
+  if (modeHistory.length < MODE_STABILITY_REQUIRED) {
+    return null; // Not enough history yet
+  }
+
+  // Check if last N modes are all the same
+  const isStable = modeHistory.every(m => m === detectedMode);
+  return isStable ? detectedMode : null; // Only return if stable
 };
 
 // Adaptive accuracy state (module-level to persist across component renders)
@@ -717,6 +742,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     }
     wsRef.current = null;
 
+    // Reset motion detection state
+    resetMotionDetection();
+
     // Clear state
     hasInitialLocationRef.current = false;
     lastPositionRef.current = null;
@@ -724,6 +752,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     setCurrentUserLocation(null);
     setParticipants([]);
     setWsConnected(false);
+    setDetectedTransportMode(null);
 
     // Clear persistence
     localStorage.removeItem('active_location_sharing_context');
@@ -783,6 +812,14 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       autoRestoreAttemptedRef.current = true; // Mark as attempted if no saved context
     }
   }, [isAuthenticated, authLoading, startSharing]); // Run when auth state changes
+
+  // Reset motion detection when auto-detection is disabled
+  useEffect(() => {
+    if (!isAutoDetectionEnabled) {
+      resetMotionDetection();
+      setDetectedTransportMode(null);
+    }
+  }, [isAutoDetectionEnabled]);
 
   const value: LocationSharingContextType = {
     isSharing,

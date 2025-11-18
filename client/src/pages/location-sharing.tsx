@@ -25,6 +25,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 import { 
   MapPin, 
   Plus, 
@@ -2258,11 +2259,18 @@ function NearbyPlacesPanel({
   transportMode: 'walking' | 'cycling' | 'driving';
   setTransportMode: (mode: 'walking' | 'cycling' | 'driving') => void;
 }) {
-  const { currentUserLocation } = useLocationSharing();
+  const { currentUserLocation, detectedTransportMode, isAutoDetectionEnabled, setAutoDetectionEnabled } = useLocationSharing();
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null); // No pre-selection
   const [searchQuery, setSearchQuery] = useState('');
   const [searchRadius, setSearchRadius] = useState(5); // Default 5km
+  
+  // Auto-update transport mode when auto-detection is enabled
+  useEffect(() => {
+    if (isAutoDetectionEnabled && detectedTransportMode) {
+      setTransportMode(detectedTransportMode);
+    }
+  }, [isAutoDetectionEnabled, detectedTransportMode, setTransportMode]);
 
   const categories = [
     { id: 'restaurant', label: 'Restaurants', shortLabel: 'Food', icon: Utensils },
@@ -2430,16 +2438,39 @@ function NearbyPlacesPanel({
           </div>
         </div>
 
+        {/* Auto-Detection Toggle */}
+        <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-muted-foreground" />
+            <div>
+              <div className="text-xs sm:text-sm font-medium">Auto-Detect Motion</div>
+              <div className="text-[10px] sm:text-xs text-muted-foreground">
+                {detectedTransportMode ? `Detected: ${detectedTransportMode}` : 'Analyzes GPS speed'}
+              </div>
+            </div>
+          </div>
+          <Switch
+            checked={isAutoDetectionEnabled}
+            onCheckedChange={setAutoDetectionEnabled}
+            data-testid="switch-auto-detection"
+          />
+        </div>
+
         {/* Transport Mode Selector - Touch-optimized buttons (min 44px height) */}
         <div className="space-y-2">
-          <div className="text-xs sm:text-sm font-medium text-muted-foreground">Transport Mode</div>
+          <div className="text-xs sm:text-sm font-medium text-muted-foreground">
+            Transport Mode {isAutoDetectionEnabled && <span className="text-[10px] text-muted-foreground">(manual override)</span>}
+          </div>
           <div className="flex gap-2 justify-stretch">
             {transportModes.map((mode) => (
               <Button
                 key={mode.id}
                 size="default"
                 variant={transportMode === mode.id ? 'default' : 'outline'}
-                onClick={() => setTransportMode(mode.id)}
+                onClick={() => {
+                  setTransportMode(mode.id);
+                  // Manual selection temporarily shows override, but auto-detection continues in background
+                }}
                 className="flex-1 min-h-[44px] text-sm sm:text-base touch-none"
                 data-testid={`button-transport-${mode.id}`}
               >
