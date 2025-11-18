@@ -10418,13 +10418,10 @@ The Tripzi Team
               })
               .sort((a: any, b: any) => a.distance - b.distance);
 
-            // Filter by radius: show only places within the selected radius
-            const withinRadius = allResults.filter(place => place.distance <= radius);
+            // Filter by radius: show ALL places within the selected radius (sorted by distance)
+            places = allResults.filter(place => place.distance <= radius);
             
-            // Return up to limit results within radius
-            places = withinRadius.slice(0, limit);
-            
-            console.log(`[NearbyPlaces] ✅ Found ${withinRadius.length} places within ${(radius/1000).toFixed(1)}km, returning ${places.length}`);
+            console.log(`[NearbyPlaces] ✅ Returning ${places.length} places within ${(radius/1000).toFixed(1)}km (sorted by distance)`);
             provider = 'nominatim';
           }
         } catch (nominatimError: any) {
