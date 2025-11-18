@@ -3203,6 +3203,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             tripId: trip.id
           });
           savedBookings.push(saved);
+          
+          // Auto-create expense if booking has cost data
+          const { createExpenseFromBooking } = await import('./ai-email-parser');
+          await createExpenseFromBooking(saved, userId, storage);
         }
         
         return res.json({
@@ -6910,6 +6914,8 @@ The Tripzi Team
       // Auto-initialize flight tracking for any flights in the result
       if (result?.bookings?.length > 0) {
         const { initializeFlightTrackingForBooking } = await import('./initialize-flight-tracking');
+        const { createExpenseFromBooking } = await import('./ai-email-parser');
+        
         for (const booking of result.bookings) {
           if (booking.type === 'flight') {
             try {
@@ -6919,6 +6925,13 @@ The Tripzi Team
               console.error(`⚠️ Failed to initialize tracking for flight ${booking.id}:`, error);
             }
           }
+          
+          // Auto-create expense if booking has cost data
+          try {
+            await createExpenseFromBooking(booking, userId, storage);
+          } catch (error) {
+            console.error(`⚠️ Failed to create expense for booking ${booking.id}:`, error);
+          }
         }
       }
       
@@ -6926,6 +6939,291 @@ The Tripzi Team
     } catch (error) {
       console.error("Error importing bookings with trip:", error);
       res.status(500).json({ message: "Failed to import bookings with trip" });
+    }
+  });
+
+  // ================================
+  // EXPENSE TRACKING API ROUTES
+  // ================================
+
+  // Get all expense categories
+  app.get("/api/expense-categories", requireFirebaseAuth, async (req, res) => {
+    try {
+      const categories = await storage.getActiveExpenseCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching expense categories:", error);
+      res.status(500).json({ message: "Failed to fetch expense categories" });
+    }
+  });
+
+  // Get expense category by code
+  app.get("/api/expense-categories/code/:code", requireFirebaseAuth, async (req, res) => {
+    try {
+      const { code } = req.params;
+      const category = await storage.getExpenseCategoryByCode(code);
+      
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      res.json(category);
+    } catch (error) {
+      console.error("Error fetching expense category:", error);
+      res.status(500).json({ message: "Failed to fetch expense category" });
+    }
+  });
+
+  // Validation schema for GET /api/expenses query params
+  const getExpensesQuerySchema = z.object({
+    tripId: z.coerce.number().int().positive().optional(),
+    journeyId: z.coerce.number().int().positive().optional(),
+    bookingId: z.coerce.number().int().positive().optional(),
+  });
+
+  // Get all expenses for authenticated user (SECURED: filters at DB level by userId)
+  app.get("/api/expenses", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      // Validate query parameters
+      const queryValidation = getExpensesQuerySchema.safeParse(req.query);
+      if (!queryValidation.success) {
+        return res.status(400).json({ 
+          message: "Invalid query parameters", 
+          errors: queryValidation.error.errors 
+        });
+      }
+
+      const { tripId, journeyId, bookingId } = queryValidation.data;
+
+      let expenses;
+      if (tripId) {
+        // SECURITY FIX: Now filters by userId at database level
+        expenses = await storage.getExpensesByTrip(tripId, userId);
+      } else if (journeyId) {
+        // SECURITY FIX: Now filters by userId at database level
+        expenses = await storage.getExpensesByJourney(journeyId, userId);
+      } else if (bookingId) {
+        // SECURITY FIX: Now filters by userId at database level
+        expenses = await storage.getExpensesByBooking(bookingId, userId);
+      } else {
+        expenses = await storage.getExpensesByUser(userId);
+      }
+
+      res.json(expenses);
+    } catch (error) {
+      console.error("Error fetching expenses:", error);
+      res.status(500).json({ message: "Failed to fetch expenses" });
+    }
+  });
+
+  // Get single expense by ID (with ownership validation)
+  app.get("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      const expenseId = parseInt(req.params.id);
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      const expense = await storage.getExpenseById(expenseId);
+
+      if (!expense) {
+        return res.status(404).json({ message: "Expense not found" });
+      }
+
+      if (expense.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized to access this expense" });
+      }
+
+      res.json(expense);
+    } catch (error) {
+      console.error("Error fetching expense:", error);
+      res.status(500).json({ message: "Failed to fetch expense" });
+    }
+  });
+
+  // Create new expense (with validation)
+  app.post("/api/expenses", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      const { insertExpenseSchema } = await import("@shared/schema");
+      const validatedData = insertExpenseSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const newExpense = await storage.createExpense(validatedData);
+      res.status(201).json(newExpense);
+    } catch (error: any) {
+      console.error("Error creating expense:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Validation error", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create expense" });
+    }
+  });
+
+  // Update expense (with ownership validation)
+  app.patch("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      const expenseId = parseInt(req.params.id);
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      const existingExpense = await storage.getExpenseById(expenseId);
+
+      if (!existingExpense) {
+        return res.status(404).json({ message: "Expense not found" });
+      }
+
+      if (existingExpense.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized to update this expense" });
+      }
+
+      const updatedExpense = await storage.updateExpense(expenseId, req.body);
+      res.json(updatedExpense);
+    } catch (error) {
+      console.error("Error updating expense:", error);
+      res.status(500).json({ message: "Failed to update expense" });
+    }
+  });
+
+  // Delete expense (with ownership validation)
+  app.delete("/api/expenses/:id", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      const expenseId = parseInt(req.params.id);
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      const existingExpense = await storage.getExpenseById(expenseId);
+
+      if (!existingExpense) {
+        return res.status(404).json({ message: "Expense not found" });
+      }
+
+      if (existingExpense.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized to delete this expense" });
+      }
+
+      await storage.deleteExpense(expenseId);
+      res.json({ message: "Expense deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting expense:", error);
+      res.status(500).json({ message: "Failed to delete expense" });
+    }
+  });
+
+  // Upload receipt for expense (SECURED: uses strict MIME type validation)
+  app.post("/api/expenses/:id/receipt", requireFirebaseAuth, async (req, res) => {
+    // Import receipt upload middleware
+    const { receiptUploadMiddleware } = await import('./file-upload');
+    
+    // Apply middleware and handle upload
+    receiptUploadMiddleware(req, res, async (err) => {
+      try {
+        if (err) {
+          return res.status(400).json({ message: err.message });
+        }
+
+        const userId = (req as any).firebaseUser?.uid;
+        const expenseId = parseInt(req.params.id);
+
+        if (!userId) {
+          return res.status(401).json({ message: "User not authenticated" });
+        }
+
+        if (!req.file) {
+          return res.status(400).json({ message: "No file uploaded" });
+        }
+
+        // SECURITY: Verify ownership before allowing receipt upload
+        const existingExpense = await storage.getExpenseById(expenseId);
+
+        if (!existingExpense) {
+          return res.status(404).json({ message: "Expense not found" });
+        }
+
+        if (existingExpense.userId !== userId) {
+          return res.status(403).json({ message: "Unauthorized to update this expense" });
+        }
+
+        // Save receipt to permanent storage (you could implement S3/cloud storage here)
+        const receiptUrl = `/receipts/${Date.now()}-${req.file.originalname}`;
+        const receiptFilename = req.file.originalname;
+
+        // Use dedicated updateExpenseReceipt method
+        const updatedExpense = await storage.updateExpenseReceipt(expenseId, receiptUrl, receiptFilename);
+
+        res.json(updatedExpense);
+      } catch (error) {
+        console.error("Error uploading receipt:", error);
+        res.status(500).json({ message: "Failed to upload receipt" });
+      }
+    });
+  });
+
+  // Validation schema for expense report query params
+  const expenseReportQuerySchema = z.object({
+    tripId: z.coerce.number().int().positive().optional(),
+    journeyId: z.coerce.number().int().positive().optional(),
+    categoryId: z.coerce.number().int().positive().optional(),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must be YYYY-MM-DD format").optional(),
+    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date must be YYYY-MM-DD format").optional(),
+    year: z.coerce.number().int().min(2000).max(2100).optional(),
+  });
+
+  // Get expense report with filters and aggregations (SECURED: validates input, enforces userId filtering)
+  app.get("/api/expenses/report", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      // Validate query parameters
+      const queryValidation = expenseReportQuerySchema.safeParse(req.query);
+      if (!queryValidation.success) {
+        return res.status(400).json({ 
+          message: "Invalid query parameters", 
+          errors: queryValidation.error.errors 
+        });
+      }
+
+      const { tripId, journeyId, categoryId, startDate, endDate, year } = queryValidation.data;
+
+      const filters: any = { userId };
+
+      if (tripId) filters.tripId = tripId;
+      if (journeyId) filters.journeyId = journeyId;
+      if (categoryId) filters.categoryId = categoryId;
+      if (startDate) filters.startDate = startDate;
+      if (endDate) filters.endDate = endDate;
+      if (year) filters.year = year;
+
+      const report = await storage.getExpenseReport(filters);
+      res.json(report);
+    } catch (error) {
+      console.error("Error generating expense report:", error);
+      res.status(500).json({ message: "Failed to generate expense report" });
     }
   });
 

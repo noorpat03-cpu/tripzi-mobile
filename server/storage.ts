@@ -19,6 +19,8 @@ import {
   locationSessionMembers,
   locationFixes,
   trustedContacts,
+  expenseCategories,
+  expenses,
   type City,
   type Destination,
   type Restaurant,
@@ -71,6 +73,10 @@ import {
   type InsertCityIngestionStatus,
   type InsertRestaurantSnapshot,
   type InsertRestaurantCuration,
+  type ExpenseCategory,
+  type Expense,
+  type InsertExpenseCategory,
+  type InsertExpense,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, inArray, or, sql } from "drizzle-orm";
@@ -241,6 +247,44 @@ export interface IStorage {
   createTrustedContact(contact: InsertTrustedContact): Promise<TrustedContact>;
   updateTrustedContact(id: number, data: Partial<InsertTrustedContact>): Promise<TrustedContact | undefined>;
   deleteTrustedContact(id: number): Promise<boolean>;
+
+  // Expense Categories
+  getAllExpenseCategories(): Promise<ExpenseCategory[]>;
+  getActiveExpenseCategories(): Promise<ExpenseCategory[]>;
+  getExpenseCategoryById(id: number): Promise<ExpenseCategory | undefined>;
+  getExpenseCategoryByCode(code: string): Promise<ExpenseCategory | undefined>;
+  createExpenseCategory(category: InsertExpenseCategory): Promise<ExpenseCategory>;
+  updateExpenseCategory(id: number, category: Partial<InsertExpenseCategory>): Promise<ExpenseCategory | undefined>;
+  deleteExpenseCategory(id: number): Promise<boolean>;
+
+  // Expenses
+  getExpensesByUser(userId: string): Promise<Expense[]>;
+  getExpenseById(id: number): Promise<Expense | undefined>;
+  getExpensesByTrip(tripId: number, userId: string): Promise<Expense[]>;
+  getExpensesByJourney(journeyId: number, userId: string): Promise<Expense[]>;
+  getExpensesByBooking(bookingId: number, userId: string): Promise<Expense[]>;
+  getExpenseByBooking(bookingId: number, userId: string): Promise<Expense | undefined>;
+  createExpense(expense: InsertExpense): Promise<Expense>;
+  updateExpense(id: number, expense: Partial<InsertExpense>): Promise<Expense | undefined>;
+  updateExpenseReceipt(id: number, receiptUrl: string, receiptFilename: string): Promise<Expense | undefined>;
+  deleteExpense(id: number): Promise<boolean>;
+
+  // Expense Reporting & Aggregations
+  getExpenseReport(filters: {
+    userId: string;
+    tripId?: number;
+    journeyId?: number;
+    categoryId?: number;
+    startDate?: string;
+    endDate?: string;
+    year?: number;
+  }): Promise<{
+    expenses: Expense[];
+    totalAmount: number;
+    currency: string;
+    categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; count: number }[];
+    timeBreakdown: { period: string; total: number; count: number }[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1762,6 +1806,263 @@ export class DatabaseStorage implements IStorage {
       .delete(trustedContacts)
       .where(eq(trustedContacts.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Expense Categories
+  async getAllExpenseCategories(): Promise<ExpenseCategory[]> {
+    return await db
+      .select()
+      .from(expenseCategories)
+      .orderBy(expenseCategories.displayOrder, expenseCategories.label);
+  }
+
+  async getActiveExpenseCategories(): Promise<ExpenseCategory[]> {
+    return await db
+      .select()
+      .from(expenseCategories)
+      .where(eq(expenseCategories.isActive, true))
+      .orderBy(expenseCategories.displayOrder, expenseCategories.label);
+  }
+
+  async getExpenseCategoryById(id: number): Promise<ExpenseCategory | undefined> {
+    const [category] = await db
+      .select()
+      .from(expenseCategories)
+      .where(eq(expenseCategories.id, id));
+    return category;
+  }
+
+  async getExpenseCategoryByCode(code: string): Promise<ExpenseCategory | undefined> {
+    const [category] = await db
+      .select()
+      .from(expenseCategories)
+      .where(eq(expenseCategories.code, code));
+    return category;
+  }
+
+  async createExpenseCategory(category: InsertExpenseCategory): Promise<ExpenseCategory> {
+    const [result] = await db
+      .insert(expenseCategories)
+      .values(category)
+      .returning();
+    return result;
+  }
+
+  async updateExpenseCategory(id: number, category: Partial<InsertExpenseCategory>): Promise<ExpenseCategory | undefined> {
+    const [result] = await db
+      .update(expenseCategories)
+      .set({ ...category, updatedAt: new Date() })
+      .where(eq(expenseCategories.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteExpenseCategory(id: number): Promise<boolean> {
+    const result = await db
+      .delete(expenseCategories)
+      .where(eq(expenseCategories.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Expenses
+  async getExpensesByUser(userId: string): Promise<Expense[]> {
+    return await db
+      .select()
+      .from(expenses)
+      .where(eq(expenses.userId, userId))
+      .orderBy(sql`${expenses.expenseDate} DESC`);
+  }
+
+  async getExpenseById(id: number): Promise<Expense | undefined> {
+    const [expense] = await db
+      .select()
+      .from(expenses)
+      .where(eq(expenses.id, id));
+    return expense;
+  }
+
+  async getExpensesByTrip(tripId: number, userId: string): Promise<Expense[]> {
+    return await db
+      .select()
+      .from(expenses)
+      .where(and(
+        eq(expenses.tripId, tripId),
+        eq(expenses.userId, userId)
+      ))
+      .orderBy(sql`${expenses.expenseDate} DESC`);
+  }
+
+  async getExpensesByJourney(journeyId: number, userId: string): Promise<Expense[]> {
+    return await db
+      .select()
+      .from(expenses)
+      .where(and(
+        eq(expenses.journeyId, journeyId),
+        eq(expenses.userId, userId)
+      ))
+      .orderBy(sql`${expenses.expenseDate} DESC`);
+  }
+
+  async getExpensesByBooking(bookingId: number, userId: string): Promise<Expense[]> {
+    return await db
+      .select()
+      .from(expenses)
+      .where(and(
+        eq(expenses.bookingId, bookingId),
+        eq(expenses.userId, userId)
+      ))
+      .orderBy(sql`${expenses.expenseDate} DESC`);
+  }
+
+  async getExpenseByBooking(bookingId: number, userId: string): Promise<Expense | undefined> {
+    const [expense] = await db
+      .select()
+      .from(expenses)
+      .where(and(
+        eq(expenses.bookingId, bookingId),
+        eq(expenses.userId, userId)
+      ))
+      .limit(1);
+    return expense;
+  }
+
+  async createExpense(expense: InsertExpense): Promise<Expense> {
+    const [result] = await db
+      .insert(expenses)
+      .values(expense)
+      .returning();
+    return result;
+  }
+
+  async updateExpense(id: number, expense: Partial<InsertExpense>): Promise<Expense | undefined> {
+    const [result] = await db
+      .update(expenses)
+      .set({ ...expense, updatedAt: new Date() })
+      .where(eq(expenses.id, id))
+      .returning();
+    return result;
+  }
+
+  async updateExpenseReceipt(id: number, receiptUrl: string, receiptFilename: string): Promise<Expense | undefined> {
+    const [result] = await db
+      .update(expenses)
+      .set({ 
+        receiptUrl, 
+        receiptFilename,
+        updatedAt: new Date() 
+      })
+      .where(eq(expenses.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteExpense(id: number): Promise<boolean> {
+    const result = await db
+      .delete(expenses)
+      .where(eq(expenses.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Expense Reporting & Aggregations (ENHANCED: includes time period grouping)
+  async getExpenseReport(filters: {
+    userId: string;
+    tripId?: number;
+    journeyId?: number;
+    categoryId?: number;
+    startDate?: string;
+    endDate?: string;
+    year?: number;
+  }): Promise<{
+    expenses: Expense[];
+    totalAmount: number;
+    currency: string;
+    categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; count: number }[];
+    timeBreakdown: { period: string; total: number; count: number }[];
+  }> {
+    const conditions = [eq(expenses.userId, filters.userId)];
+
+    if (filters.tripId) {
+      conditions.push(eq(expenses.tripId, filters.tripId));
+    }
+    if (filters.journeyId) {
+      conditions.push(eq(expenses.journeyId, filters.journeyId));
+    }
+    if (filters.categoryId) {
+      conditions.push(eq(expenses.categoryId, filters.categoryId));
+    }
+    if (filters.startDate) {
+      conditions.push(sql`${expenses.expenseDate} >= ${filters.startDate}`);
+    }
+    if (filters.endDate) {
+      conditions.push(sql`${expenses.expenseDate} <= ${filters.endDate}`);
+    }
+    if (filters.year) {
+      conditions.push(sql`EXTRACT(YEAR FROM ${expenses.expenseDate}) = ${filters.year}`);
+    }
+
+    const expensesList = await db
+      .select()
+      .from(expenses)
+      .where(and(...conditions))
+      .orderBy(sql`${expenses.expenseDate} DESC`);
+
+    const totalAmount = expensesList.reduce((sum, expense) => sum + parseFloat(expense.amount), 0);
+    const currency = expensesList.length > 0 ? expensesList[0].currency : 'USD';
+
+    // Category breakdown aggregation
+    const categoryMap = new Map<number, { categoryId: number; categoryLabel: string; total: number; count: number }>();
+
+    for (const expense of expensesList) {
+      const existing = categoryMap.get(expense.categoryId);
+      const category = await this.getExpenseCategoryById(expense.categoryId);
+      
+      if (existing) {
+        existing.total += parseFloat(expense.amount);
+        existing.count += 1;
+      } else {
+        categoryMap.set(expense.categoryId, {
+          categoryId: expense.categoryId,
+          categoryLabel: category?.label || 'Unknown',
+          total: parseFloat(expense.amount),
+          count: 1,
+        });
+      }
+    }
+
+    const categoryBreakdown = Array.from(categoryMap.values());
+
+    // Time period breakdown aggregation (by month)
+    const timeMap = new Map<string, { period: string; total: number; count: number }>();
+
+    for (const expense of expensesList) {
+      // Extract year-month from date (format: YYYY-MM)
+      const dateObj = new Date(expense.expenseDate);
+      const period = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
+      
+      const existing = timeMap.get(period);
+      
+      if (existing) {
+        existing.total += parseFloat(expense.amount);
+        existing.count += 1;
+      } else {
+        timeMap.set(period, {
+          period,
+          total: parseFloat(expense.amount),
+          count: 1,
+        });
+      }
+    }
+
+    // Sort time breakdown by period (newest first)
+    const timeBreakdown = Array.from(timeMap.values()).sort((a, b) => b.period.localeCompare(a.period));
+
+    return {
+      expenses: expensesList,
+      totalAmount,
+      currency,
+      categoryBreakdown,
+      timeBreakdown,
+    };
   }
 }
 

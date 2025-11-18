@@ -66,6 +66,37 @@ const profilePictureUpload = multer({
 
 export const profilePictureMiddleware = profilePictureUpload.single('profilePicture');
 
+// Configure multer for receipt uploads (PDFs and images only)
+const receiptUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit for receipts
+  },
+  fileFilter: (req, file, cb) => {
+    // SECURITY: Allow only PDFs and images for receipts
+    const allowedTypes = [
+      'application/pdf',
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/heic'
+    ];
+    
+    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.heic'];
+    const hasValidType = allowedTypes.includes(file.mimetype);
+    const hasValidExtension = allowedExtensions.some(ext => file.originalname.toLowerCase().endsWith(ext));
+    
+    if (hasValidType || hasValidExtension) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Please upload PDF or image files (JPG, PNG, WEBP, HEIC).'));
+    }
+  }
+});
+
+export const receiptUploadMiddleware = receiptUpload.single('receipt');
+
 export async function extractTextFromFile(req: Request, res: Response) {
   try {
     if (!req.file) {

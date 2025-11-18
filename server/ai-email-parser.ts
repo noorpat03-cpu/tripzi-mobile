@@ -686,3 +686,125 @@ Return a JSON array of ParsedBooking objects with this structure:
     return dbBookings;
   }
 }
+
+/**
+ * Helper function to create expense records from booking data
+ * FIXED: Proper TypeScript types, duplicate checking, correct amount handling
+ */
+export async function createExpenseFromBooking(
+  booking: { 
+    id: number;
+    type: string;
+    title: string;
+    totalCost?: number | string;
+    currency?: string;
+    paymentMethod?: string;
+    startDate: string;
+    startTime?: string | null;
+    tripId?: number | null;
+    journeyId?: number | null;
+    details?: Record<string, any>;
+  },
+  userId: string,
+  storage: {
+    getExpenseByBooking: (bookingId: number, userId: string) => Promise<any>;
+    getExpenseCategoryByCode: (code: string) => Promise<any>;
+    createExpenseCategory: (category: any) => Promise<any>;
+    createExpense: (expense: any) => Promise<any>;
+  }
+): Promise<any | null> {
+  try {
+    // DUPLICATE CHECK: Don't create expense if one already exists for this booking
+    const existingExpense = await storage.getExpenseByBooking(booking.id, userId);
+    if (existingExpense) {
+      console.log(`[Expense] Expense already exists for booking ${booking.id}, skipping duplicate creation`);
+      return existingExpense;
+    }
+
+    // Check if booking has cost data
+    const totalCost = booking.totalCost || booking.details?.totalCost;
+    const currency = booking.currency || booking.details?.currency || 'USD';
+    const paymentMethod = booking.paymentMethod || booking.details?.paymentMethod;
+
+    if (!totalCost || Number(totalCost) <= 0) {
+      console.log(`[Expense] No cost data for booking ${booking.id}, skipping expense creation`);
+      return null;
+    }
+
+    // FIXED: Convert amount to number, not string
+    const amountNumber = typeof totalCost === 'string' ? parseFloat(totalCost) : totalCost;
+    
+    if (isNaN(amountNumber) || amountNumber <= 0) {
+      console.log(`[Expense] Invalid amount for booking ${booking.id}: ${totalCost}`);
+      return null;
+    }
+
+    // Map booking type to expense category code
+    const categoryCodeMap: Record<string, string> = {
+      'flight': 'flight',
+      'hotel': 'hotel',
+      'car': 'car',
+      'train': 'train',
+      'activity': 'activity',
+      'restaurant': 'food',
+      'transport': 'transport',
+    };
+
+    const categoryCode = categoryCodeMap[booking.type] || 'other';
+
+    // Get or create the expense category
+    let category = await storage.getExpenseCategoryByCode(categoryCode);
+    
+    if (!category) {
+      // Create default category if it doesn't exist
+      const categoryLabels: Record<string, { label: string; icon: string; color: string }> = {
+        'flight': { label: 'Flights', icon: '✈️', color: '#3b82f6' },
+        'hotel': { label: 'Hotels', icon: '🏨', color: '#10b981' },
+        'car': { label: 'Car Rentals', icon: '🚗', color: '#f59e0b' },
+        'train': { label: 'Trains', icon: '🚄', color: '#8b5cf6' },
+        'activity': { label: 'Activities', icon: '🎭', color: '#ec4899' },
+        'food': { label: 'Food & Dining', icon: '🍽️', color: '#ef4444' },
+        'transport': { label: 'Transportation', icon: '🚕', color: '#06b6d4' },
+        'other': { label: 'Other', icon: '💰', color: '#6b7280' },
+      };
+
+      const categoryData = categoryLabels[categoryCode] || categoryLabels['other'];
+      
+      category = await storage.createExpenseCategory({
+        code: categoryCode,
+        label: categoryData.label,
+        icon: categoryData.icon,
+        color: categoryData.color,
+        isActive: true,
+        displayOrder: 0,
+      });
+      
+      console.log(`[Expense] Created new category: ${categoryCode}`);
+    }
+
+    // Create expense record with proper types
+    const expenseData = {
+      userId,
+      bookingId: booking.id,
+      tripId: booking.tripId || null,
+      journeyId: booking.journeyId || null,
+      title: booking.title,
+      description: `Auto-imported from ${booking.type} booking`,
+      categoryId: category.id,
+      amount: amountNumber, // FIXED: Now properly a number
+      currency,
+      paymentMethod: paymentMethod || null,
+      expenseDate: booking.startDate,
+      expenseTime: booking.startTime || null,
+      source: 'auto_parsed' as const,
+    };
+
+    const expense = await storage.createExpense(expenseData);
+    console.log(`[Expense] Created expense ${expense.id} for booking ${booking.id}: ${currency} ${amountNumber}`);
+    
+    return expense;
+  } catch (error) {
+    console.error('[Expense] Failed to create expense from booking:', error);
+    return null;
+  }
+}
