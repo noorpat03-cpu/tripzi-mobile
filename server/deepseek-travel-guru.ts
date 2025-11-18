@@ -578,6 +578,70 @@ class DeepSeekTravelGuru {
         });
       }
       
+      // Location Sharing Sessions Awareness
+      if (locationContext.locationSharingSessions?.length > 0) {
+        locationAwareness += '\n\n🔴 ACTIVE LOCATION SHARING SESSIONS:';
+        locationAwareness += `\nThe user is actively sharing their location in ${locationContext.locationSharingSessions.length} session(s):`;
+        
+        locationContext.locationSharingSessions.forEach((session: any, index: number) => {
+          locationAwareness += `\n\n📍 Session ${index + 1}: "${session.sessionName}"`;
+          locationAwareness += `\n   Type: ${session.contextType === 'session' ? 'Standalone Location Sharing' : session.contextType === 'trip' ? 'Trip-Based Sharing' : 'Journey-Based Sharing'}`;
+          locationAwareness += `\n   Participants (${session.participants.length}):`;
+          
+          const requestTime = session.requestTimestamp || Date.now();
+          
+          session.participants.forEach((p: any) => {
+            locationAwareness += `\n      • ${p.name}`;
+            
+            if (!p.hasLocation) {
+              locationAwareness += ` (location not available)`;
+            } else {
+              if (p.distance !== undefined) locationAwareness += ` - ${p.distance.toFixed(2)}km away`;
+              if (p.travelMode && p.travelMode !== 'unknown') {
+                const modeEmoji = p.travelMode === 'walking' ? '🚶' : p.travelMode === 'cycling' ? '🚴' : p.travelMode === 'driving' ? '🚗' : '📍';
+                locationAwareness += ` ${modeEmoji} ${p.travelMode}`;
+              }
+              if (p.batteryLevel !== undefined && p.batteryLevel !== null) {
+                locationAwareness += ` (🔋 ${p.batteryLevel}%)`;
+              }
+              if (p.lastSeenTimestamp) {
+                const lastSeenMinutesAgo = Math.round((requestTime - p.lastSeenTimestamp) / 60000);
+                if (lastSeenMinutesAgo > 0) {
+                  locationAwareness += ` - last seen ${lastSeenMinutesAgo}m ago`;
+                }
+              }
+            }
+          });
+        });
+        
+        locationAwareness += '\n\n🎯 LOCATION SHARING FEATURES YOU CAN HELP WITH:';
+        locationAwareness += '\n\n1️⃣ **Nearby POI Discovery**: Users can search for restaurants, cafes, gas stations, hotels, etc. within adjustable radius (5-32km)';
+        locationAwareness += '\n   - System shows actual route distances (walking/cycling/driving) using Mapbox';
+        locationAwareness += '\n   - Performance optimized with 500ms debounced search and 5-minute caching';
+        locationAwareness += '\n   - Guide users: "Open your location sharing map and tap the search icon to find nearby places!"';
+        
+        locationAwareness += '\n\n2️⃣ **Travel Mode Detection**: System automatically detects if users are walking 🚶 (0-2 m/s), cycling 🚴 (2-8 m/s), or driving 🚗 (>8 m/s)';
+        locationAwareness += '\n   - Users can manually override if auto-detection is wrong';
+        locationAwareness += '\n   - Helps coordinate group meetups: "I see Sarah is driving and John is walking - they should meet in about 15 minutes"';
+        
+        locationAwareness += '\n\n3️⃣ **Group Coordination**: Help users coordinate meetups with multiple participants';
+        locationAwareness += '\n   - Calculate meeting times based on travel modes and distances';
+        locationAwareness += '\n   - Suggest optimal meeting points: "The café on Main Street is 2km from you and 1.5km from Sarah - perfect middle ground!"';
+        locationAwareness += '\n   - Monitor battery levels: "John\'s phone is at 15% - suggest he shares his ETA before battery dies"';
+        
+        locationAwareness += '\n\n4️⃣ **Manual Map Focus**: Users can drag/zoom the map without auto-centering interrupting them';
+        locationAwareness += '\n   - "Fit All Participants" button to show everyone regardless of distance (even 2000+ miles)';
+        locationAwareness += '\n   - System resets to auto-center when alone again';
+        
+        locationAwareness += '\n\n💡 LOCATION SHARING ASSISTANCE RULES:';
+        locationAwareness += '\n- **Be proactive about coordination**: "I see everyone is converging on the city center - you should all arrive around the same time!"';
+        locationAwareness += '\n- **Mention travel modes naturally**: "Sarah is driving, so she\'ll be there faster than John who\'s walking"';
+        locationAwareness += '\n- **Help with POI discovery**: "Looking for dinner? Use the nearby places search on your location map - there are 10+ restaurants within 3km"';
+        locationAwareness += '\n- **Battery awareness**: Alert users if someone\'s battery is low (<20%)';
+        locationAwareness += '\n- **Privacy-conscious**: Don\'t share exact coordinates in responses, use distances and general directions';
+        locationAwareness += '\n- **Session context matters**: Standalone sessions are for general meetups, trip/journey sessions are for travel coordination';
+      }
+      
       locationAwareness += '\n\n🗺️ NAVIGATION COMMANDS & ASSISTANCE:';
       locationAwareness += '\n\n**YOU CAN NOW HELP WITH NAVIGATION!** Respond to these commands:';
       locationAwareness += '\n\n1️⃣ **"Take me to [destination]"** or **"Navigate to [destination]"**';

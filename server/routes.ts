@@ -2167,6 +2167,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
             }
 
+            // Get active location sharing sessions and their participants
+            let locationSharingSessions: Array<{
+              sessionId: number;
+              sessionName: string;
+              contextType: string;
+              isActive: boolean;
+              participants: Array<{
+                name: string;
+                email: string;
+                latitude: number;
+                longitude: number;
+                distance?: number;
+                travelMode?: string;
+                batteryLevel?: number;
+                lastSeen: Date;
+              }>;
+            }> = [];
+
+            try {
+              // Get all sessions where user is owner or member
+              const userSessions = await db.query.locationSessions.findMany({
+                where: or(
+                  eq(schema.locationSessions.ownerId, userId),
+                  sql`EXISTS (
+                    SELECT 1 FROM ${schema.locationSessionMembers} 
+                    WHERE ${schema.locationSessionMembers.sessionId} = ${schema.locationSessions.id} 
+                    AND ${schema.locationSessionMembers.userId} = ${userId}
+                  )`
+                )
+              });
+
+              for (const session of userSessions) {
+                // Get all participant user IDs (owner + members)
+                const members = await db.query.locationSessionMembers.findMany({
+                  where: eq(schema.locationSessionMembers.sessionId, session.id)
+                });
+                
+                // Include session owner in participants list
+                const participantUserIds = [
+                  session.ownerId,
+                  ...members.map(m => m.userId)
+                ];
+                
+                // Remove duplicates
+                const uniqueParticipantIds = Array.from(new Set(participantUserIds));
+
+                // Batch fetch all users AND locations in parallel (avoid N+1)
+                const [participantUsers, participantLocations] = await Promise.all([
+                  Promise.all(uniqueParticipantIds.map(id => storage.getUser(id))),
+                  Promise.all(uniqueParticipantIds.map(id => 
+                    db.query.locationHistory.findFirst({
+                      where: eq(schema.locationHistory.userId, id),
+                      orderBy: (history, { desc }) => [desc(history.timestamp)],
+                      limit: 1
+                    })
+                  ))
+                ]);
+
+                // Build participants array
+                const participants: any[] = [];
+                for (let i = 0; i < uniqueParticipantIds.length; i++) {
+                  const participantUser = participantUsers[i];
+                  const memberLocation = participantLocations[i];
+                  
+                  const memberName = participantUser 
+                    ? [participantUser.firstName, participantUser.lastName].filter(Boolean).join(' ') || participantUser.email?.split('@')[0]
+                    : 'Unknown';
+
+                  // Always include participant, even without location
+                  const participant: any = {
+                    name: memberName,
+                    email: participantUser?.email || 'unknown',
+                    hasLocation: !!memberLocation
+                  };
+
+                  if (memberLocation) {
+                    participant.latitude = memberLocation.latitude;
+                    participant.longitude = memberLocation.longitude;
+                    participant.travelMode = memberLocation.travelMode || 'unknown';
+                    participant.batteryLevel = memberLocation.batteryLevel;
+                    participant.lastSeenTimestamp = memberLocation.timestamp.getTime(); // Store as ms for later calculation
+                    
+                    // Only calculate distance if current user has location
+                    if (latestLocation) {
+                      participant.distance = calculateDistance(
+                        latestLocation.latitude,
+                        latestLocation.longitude,
+                        memberLocation.latitude,
+                        memberLocation.longitude
+                      );
+                    }
+                  }
+
+                  participants.push(participant);
+                }
+
+                locationSharingSessions.push({
+                  sessionId: session.id,
+                  sessionName: session.name,
+                  contextType: session.contextType || 'session',
+                  isActive: true, // If we fetched it, it's active
+                  participants,
+                  requestTimestamp: Date.now() // Store request time for relative calculations
+                });
+              }
+
+              console.log(`📍 Loaded ${locationSharingSessions.length} active location sharing sessions for Rachel with ${locationSharingSessions.reduce((sum, s) => sum + s.participants.length, 0)} total participants`);
+            } catch (err) {
+              console.error('Error loading location sharing sessions for Rachel:', err);
+            }
+
             locationContext = {
               currentLocation: latestLocation ? {
                 latitude: latestLocation.latitude,
@@ -2177,6 +2288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               nearbyPOIs,
               discoverablePOIs,
               participantLocations,
+              locationSharingSessions,
               locationSharingEnabled: true
             };
 
