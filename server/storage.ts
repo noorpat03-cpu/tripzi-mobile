@@ -80,6 +80,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, inArray, or, sql } from "drizzle-orm";
+import { parseCostString } from "./utils/cost-parser";
 
 export interface IStorage {
   // User operations
@@ -1968,7 +1969,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async importExpensesFromBookings(userId: string): Promise<number> {
-    // Query all bookings with cost data
+    // Query all bookings with potential cost data (check both top-level columns AND details JSONB)
+    // Validation and sanitization happens in TypeScript to handle formatted values robustly
     const bookingsWithCost = await db
       .select()
       .from(travelBookings)
@@ -1979,17 +1981,23 @@ export class DatabaseStorage implements IStorage {
             // Flight bookings with priceAmount in details JSONB
             and(
               eq(travelBookings.type, 'flight'),
-              sql`${travelBookings.details}->>'priceAmount' IS NOT NULL`
+              sql`${travelBookings.details}->>'priceAmount' IS NOT NULL AND ${travelBookings.details}->>'priceAmount' != ''`
             ),
-            // Hotel bookings with totalCost
+            // Hotel bookings with totalCost (check both column AND details JSONB)
             and(
               eq(travelBookings.type, 'hotel'),
-              sql`${travelBookings.totalCost} IS NOT NULL`
+              or(
+                sql`${travelBookings.totalCost} IS NOT NULL`,
+                sql`${travelBookings.details}->>'totalCost' IS NOT NULL AND ${travelBookings.details}->>'totalCost' != ''`
+              )
             ),
-            // Activity bookings with totalCost
+            // Activity bookings with totalCost (check both column AND details JSONB)
             and(
               eq(travelBookings.type, 'activity'),
-              sql`${travelBookings.totalCost} IS NOT NULL`
+              or(
+                sql`${travelBookings.totalCost} IS NOT NULL`,
+                sql`${travelBookings.details}->>'totalCost' IS NOT NULL AND ${travelBookings.details}->>'totalCost' != ''`
+              )
             )
           )
         )
@@ -2029,26 +2037,37 @@ export class DatabaseStorage implements IStorage {
       }
 
       // Extract cost and currency based on booking type
-      let amount: string;
+      let rawAmount: string;
       let currency: string;
 
       if (booking.type === 'flight') {
         // Extract from details JSONB
         const details = booking.details as any;
-        amount = details?.priceAmount?.toString() || '0';
+        rawAmount = details?.priceAmount?.toString() || '';
         currency = details?.priceCurrency || 'USD';
       } else {
-        // Use totalCost and currency columns for hotels/activities
-        amount = booking.totalCost?.toString() || '0';
-        currency = booking.currency || 'USD';
+        // For hotels/activities, try top-level columns first, then fall back to details JSONB
+        const details = booking.details as any;
+        rawAmount = booking.totalCost?.toString() || details?.totalCost?.toString() || '';
+        currency = booking.currency || details?.currency || 'USD';
       }
 
-      // Validate amount is numeric and non-zero (defensive handling)
-      const numericAmount = parseFloat(amount);
-      if (isNaN(numericAmount) || numericAmount <= 0) {
-        console.warn(`Skipping booking ${booking.id}: invalid or zero amount (${amount})`);
+      // Parse cost string using robust parser
+      const parseResult = parseCostString(rawAmount, { currencyCode: currency });
+
+      // Log warnings for debugging
+      if (parseResult.warnings.length > 0) {
+        console.warn(`Parsing warnings for booking ${booking.id}:`, parseResult.warnings);
+      }
+
+      // Skip if parsing failed or amount is invalid
+      if (parseResult.amount === null || parseResult.amount <= 0) {
+        console.warn(`Skipping booking ${booking.id}: invalid or zero amount (raw: "${rawAmount}", result: ${parseResult.amount})`);
         continue;
       }
+
+      // Use canonical amount (formatted to 2 decimal places)
+      const amount = parseResult.canonical!;
 
       // Create expense title
       const typeCapitalized = booking.type.charAt(0).toUpperCase() + booking.type.slice(1);
