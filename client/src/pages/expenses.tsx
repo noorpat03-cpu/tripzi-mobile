@@ -1,0 +1,1320 @@
+import { useState, useMemo } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { format, startOfMonth, endOfMonth } from "date-fns";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { auth } from "@/lib/firebase";
+import { insertExpenseSchema } from "@shared/schema";
+import { TripziHeader } from "@/components/tripzi-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Plus,
+  Filter,
+  Download,
+  Upload,
+  Receipt,
+  Trash2,
+  Edit,
+  MoreHorizontal,
+  Calendar as CalendarIcon,
+  PieChart as PieChartIcon,
+  TrendingUp,
+  Wallet,
+  FileText,
+  X,
+  ChevronDown,
+  Loader2,
+} from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar } from "recharts";
+
+// Types
+interface Expense {
+  id: number;
+  userId: string;
+  bookingId: number | null;
+  tripId: number | null;
+  journeyId: number | null;
+  title: string;
+  description: string | null;
+  categoryId: number;
+  amount: string;
+  currency: string;
+  paymentMethod: string | null;
+  expenseDate: string;
+  expenseTime: string | null;
+  receiptUrl: string | null;
+  receiptFilename: string | null;
+  source: 'manual' | 'auto_parsed' | 'receipt_scan';
+  createdAt: string;
+  updatedAt: string;
+  category?: ExpenseCategory;
+  trip?: { id: number; name: string };
+  journey?: { id: number; name: string };
+}
+
+interface ExpenseCategory {
+  id: number;
+  code: string;
+  label: string;
+  icon: string | null;
+  color: string | null;
+  parentCategoryId: number | null;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+interface ExpenseReport {
+  totalAmount: number;
+  currency: string;
+  categoryBreakdown: { categoryId: number; categoryLabel: string; total: number; color: string }[];
+  timeSeriesData: { date: string; amount: number }[];
+  topExpenses: { title: string; amount: number; date: string }[];
+}
+
+interface Trip {
+  id: number;
+  name: string;
+  cityName?: string;
+}
+
+interface Journey {
+  id: number;
+  name: string;
+}
+
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+
+const expenseFormSchema = insertExpenseSchema.extend({
+  expenseDate: z.string().min(1, "Date is required"),
+  tripId: z.coerce.number().nullable().optional(),
+  journeyId: z.coerce.number().nullable().optional(),
+});
+
+type ExpenseFormValues = z.infer<typeof expenseFormSchema>;
+
+export default function ExpensesPage() {
+  const { isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  
+  // Dialog states
+  const [showExpenseDialog, setShowExpenseDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  
+  // Filter states
+  const [startDate, setStartDate] = useState<Date | undefined>(startOfMonth(new Date()));
+  const [endDate, setEndDate] = useState<Date | undefined>(endOfMonth(new Date()));
+  const [selectedTripId, setSelectedTripId] = useState<string>("");
+  const [selectedJourneyId, setSelectedJourneyId] = useState<string>("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+  
+  // Receipt upload state
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
+  const [hasNewReceiptFile, setHasNewReceiptFile] = useState(false);
+
+  // Fetch expense categories
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery<ExpenseCategory[]>({
+    queryKey: ['/api/expense-categories'],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch trips for filter
+  const { data: trips = [] } = useQuery<Trip[]>({
+    queryKey: ['/api/trips'],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch journeys for filter
+  const { data: journeys = [] } = useQuery<Journey[]>({
+    queryKey: ['/api/journeys'],
+    enabled: isAuthenticated,
+  });
+
+  // Build filter params object for query keys
+  const filterParams = useMemo(() => {
+    const params: Record<string, string> = {};
+    if (startDate) params.startDate = format(startDate, 'yyyy-MM-dd');
+    if (endDate) params.endDate = format(endDate, 'yyyy-MM-dd');
+    if (selectedTripId) params.tripId = selectedTripId;
+    if (selectedJourneyId) params.journeyId = selectedJourneyId;
+    if (selectedCategoryId) params.categoryId = selectedCategoryId;
+    return params;
+  }, [startDate, endDate, selectedTripId, selectedJourneyId, selectedCategoryId]);
+
+  // Build full URL with query params for expenses
+  const expensesUrl = useMemo(() => {
+    const params = new URLSearchParams(filterParams);
+    const queryString = params.toString();
+    return queryString ? `/api/expenses?${queryString}` : '/api/expenses';
+  }, [filterParams]);
+
+  // Build full URL with query params for report
+  const reportUrl = useMemo(() => {
+    const params = new URLSearchParams(filterParams);
+    const queryString = params.toString();
+    return queryString ? `/api/expenses/report?${queryString}` : '/api/expenses/report';
+  }, [filterParams]);
+
+  // Fetch expenses with filters - uses default queryFn with auth headers
+  const { data: expenses = [], isLoading: expensesLoading } = useQuery<Expense[]>({
+    queryKey: [expensesUrl, filterParams],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch expense report - uses default queryFn with auth headers
+  const { data: report } = useQuery<ExpenseReport>({
+    queryKey: [reportUrl, filterParams],
+    enabled: isAuthenticated,
+  });
+
+  // Form setup
+  const form = useForm<ExpenseFormValues>({
+    resolver: zodResolver(expenseFormSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      categoryId: undefined as any,
+      amount: "" as any,
+      currency: "USD",
+      paymentMethod: "",
+      expenseDate: format(new Date(), 'yyyy-MM-dd'),
+      source: "manual",
+      tripId: null,
+      journeyId: null,
+    },
+  });
+
+  // Create expense mutation
+  const createExpenseMutation = useMutation({
+    mutationFn: async (data: ExpenseFormValues) => {
+      const formattedData = {
+        ...data,
+        amount: parseFloat(data.amount.toString()),
+        expenseDate: data.expenseDate,
+      };
+      return await apiRequest("POST", "/api/expenses", formattedData);
+    },
+    onSuccess: async (createdExpense) => {
+      // Invalidate all expense queries (base and filtered) - hardened predicate
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          return query.queryKey.some(key => typeof key === 'string' && key.startsWith('/api/expenses'));
+        }
+      });
+      
+      // Defensive unwrapping - backend may return { expense } wrapper or direct expense
+      const expenseId = createdExpense.expense?.id ?? createdExpense.id;
+      
+      // Upload receipt if user selected a new file
+      if (hasNewReceiptFile && receiptFile && expenseId) {
+        await uploadReceipt(expenseId, receiptFile);
+      }
+      
+      toast({
+        title: "Expense Created",
+        description: hasNewReceiptFile && receiptFile 
+          ? "Your expense has been added with receipt."
+          : "Your expense has been added successfully.",
+      });
+      handleCloseDialog();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create expense",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update expense mutation
+  const updateExpenseMutation = useMutation({
+    mutationFn: async ({ id, data, file, hasNewFile }: { id: number; data: ExpenseFormValues; file?: File | null; hasNewFile: boolean }) => {
+      const formattedData = {
+        ...data,
+        amount: parseFloat(data.amount.toString()),
+        expenseDate: data.expenseDate,
+      };
+      const result = await apiRequest("PATCH", `/api/expenses/${id}`, formattedData);
+      
+      // Upload receipt ONLY if user selected a new file
+      if (hasNewFile && file) {
+        await uploadReceipt(id, file);
+      }
+      
+      return result;
+    },
+    onSuccess: async (_, variables) => {
+      // Invalidate all expense queries (base and filtered) - hardened predicate
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          return query.queryKey.some(key => typeof key === 'string' && key.startsWith('/api/expenses'));
+        }
+      });
+      toast({
+        title: "Expense Updated",
+        description: variables.hasNewFile && variables.file
+          ? "Your expense has been updated with new receipt."
+          : "Your expense has been updated successfully.",
+      });
+      handleCloseDialog();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update expense",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete expense mutation
+  const deleteExpenseMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/expenses/${id}`, undefined);
+    },
+    onSuccess: async () => {
+      // Invalidate all expense queries (base and filtered) - hardened predicate
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          return query.queryKey.some(key => typeof key === 'string' && key.startsWith('/api/expenses'));
+        }
+      });
+      toast({
+        title: "Expense Deleted",
+        description: "Your expense has been deleted successfully.",
+      });
+      setShowDeleteDialog(false);
+      setDeletingExpense(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete expense",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Upload receipt with auth headers
+  const uploadReceipt = async (expenseId: number, file: File) => {
+    const formData = new FormData();
+    formData.append('receipt', file);
+    
+    try {
+      const user = auth.currentUser;
+      const headers: Record<string, string> = {};
+      if (user) {
+        const token = await user.getIdToken();
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch(`/api/expenses/${expenseId}/receipt`, {
+        method: 'POST',
+        headers,
+        body: formData,
+        credentials: "include",
+      });
+      
+      if (!response.ok) throw new Error('Failed to upload receipt');
+      
+      // Invalidate all expense queries after receipt upload - hardened predicate
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          return query.queryKey.some(key => typeof key === 'string' && key.startsWith('/api/expenses'));
+        }
+      });
+      
+      // Toast is now shown in mutation onSuccess handlers only
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: "Could not upload receipt. Please try again.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  // Handlers
+  const handleCreateExpense = () => {
+    setEditingExpense(null);
+    form.reset({
+      title: "",
+      description: "",
+      categoryId: undefined as any,
+      amount: "" as any,
+      currency: "USD",
+      paymentMethod: "",
+      expenseDate: format(new Date(), 'yyyy-MM-dd'),
+      source: "manual",
+      tripId: null,
+      journeyId: null,
+    });
+    setReceiptFile(null);
+    setReceiptPreview(null);
+    setHasNewReceiptFile(false);
+    setShowExpenseDialog(true);
+  };
+
+  const handleEditExpense = (expense: Expense) => {
+    setEditingExpense(expense);
+    form.reset({
+      title: expense.title,
+      description: expense.description || "",
+      categoryId: expense.categoryId,
+      amount: expense.amount,
+      currency: expense.currency,
+      paymentMethod: expense.paymentMethod || "",
+      expenseDate: expense.expenseDate,
+      source: expense.source,
+      tripId: expense.tripId,
+      journeyId: expense.journeyId,
+    });
+    // Preserve prior receipt URL - don't clear it
+    setReceiptPreview(expense.receiptUrl || null);
+    setReceiptFile(null);
+    setHasNewReceiptFile(false);
+    setShowExpenseDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setShowExpenseDialog(false);
+    setEditingExpense(null);
+    setReceiptFile(null);
+    setReceiptPreview(null);
+    setHasNewReceiptFile(false);
+    form.reset();
+  };
+
+  const handleDeleteExpense = (expense: Expense) => {
+    setDeletingExpense(expense);
+    setShowDeleteDialog(true);
+  };
+
+  const handleReceiptFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setReceiptFile(file);
+      setHasNewReceiptFile(true);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setReceiptPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = (values: ExpenseFormValues) => {
+    // Prevent submit if categories are still loading
+    if (categoriesLoading) {
+      toast({
+        title: "Please Wait",
+        description: "Categories are still loading. Please try again in a moment.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (editingExpense) {
+      updateExpenseMutation.mutate({ 
+        id: editingExpense.id, 
+        data: values, 
+        file: receiptFile, 
+        hasNewFile: hasNewReceiptFile 
+      });
+    } else {
+      createExpenseMutation.mutate(values);
+    }
+  };
+
+  const clearFilters = () => {
+    setStartDate(undefined);
+    setEndDate(undefined);
+    setSelectedTripId("");
+    setSelectedJourneyId("");
+    setSelectedCategoryId("");
+  };
+
+  const getCategoryById = (id: number) => categories.find(c => c.id === id);
+  const formatCurrency = (amount: string | number, currency: string) => {
+    const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency || 'USD',
+    }).format(num);
+  };
+
+  const totalExpenses = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount), 0);
+  const activeFiltersCount = [startDate, endDate, selectedTripId, selectedJourneyId, selectedCategoryId].filter(Boolean).length;
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+        <TripziHeader />
+        <div className="container mx-auto px-4 py-16 text-center">
+          <h1 className="text-3xl font-bold mb-4">Please Log In</h1>
+          <p className="text-gray-600 dark:text-gray-400">You need to be logged in to track expenses.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+      <TripziHeader />
+      
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-expenses-title">
+              Expense Tracker
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
+              Track and manage your travel expenses
+            </p>
+          </div>
+          
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              className="relative"
+              data-testid="button-toggle-filters"
+            >
+              <Filter className="w-4 h-4 mr-2" />
+              Filters
+              {activeFiltersCount > 0 && (
+                <Badge variant="destructive" className="ml-2 px-1.5 py-0 text-xs">
+                  {activeFiltersCount}
+                </Badge>
+              )}
+            </Button>
+            <Button
+              onClick={handleCreateExpense}
+              className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700"
+              data-testid="button-add-expense"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Expense
+            </Button>
+          </div>
+        </div>
+
+        {/* Filters */}
+        {showFilters && (
+          <Card className="mb-6" data-testid="card-filters">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center justify-between">
+                <span>Filters</span>
+                {activeFiltersCount > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearFilters}
+                    data-testid="button-clear-filters"
+                  >
+                    Clear All
+                  </Button>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {/* Date Range */}
+                <div className="space-y-2">
+                  <Label>Start Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                        data-testid="button-start-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {startDate ? format(startDate, 'PPP') : 'Pick a date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={startDate}
+                        onSelect={setStartDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>End Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                        data-testid="button-end-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {endDate ? format(endDate, 'PPP') : 'Pick a date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={endDate}
+                        onSelect={setEndDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                {/* Category Filter */}
+                <div className="space-y-2">
+                  <Label>Category</Label>
+                  <Select value={selectedCategoryId} onValueChange={setSelectedCategoryId}>
+                    <SelectTrigger data-testid="select-category-filter">
+                      <SelectValue placeholder="All categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All categories</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id.toString()}>
+                          {cat.icon} {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Trip Filter */}
+                <div className="space-y-2">
+                  <Label>Trip</Label>
+                  <Select value={selectedTripId} onValueChange={setSelectedTripId}>
+                    <SelectTrigger data-testid="select-trip-filter">
+                      <SelectValue placeholder="All trips" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All trips</SelectItem>
+                      {trips.map((trip) => (
+                        <SelectItem key={trip.id} value={trip.id.toString()}>
+                          {trip.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Journey Filter */}
+                <div className="space-y-2">
+                  <Label>Journey</Label>
+                  <Select value={selectedJourneyId} onValueChange={setSelectedJourneyId}>
+                    <SelectTrigger data-testid="select-journey-filter">
+                      <SelectValue placeholder="All journeys" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All journeys</SelectItem>
+                      {journeys.map((journey) => (
+                        <SelectItem key={journey.id} value={journey.id.toString()}>
+                          {journey.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Tabs */}
+        <Tabs defaultValue="list" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2 max-w-md">
+            <TabsTrigger value="list" data-testid="tab-expense-list">
+              <FileText className="w-4 h-4 mr-2" />
+              Expenses
+            </TabsTrigger>
+            <TabsTrigger value="reports" data-testid="tab-reports">
+              <PieChartIcon className="w-4 h-4 mr-2" />
+              Reports
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Expense List Tab */}
+          <TabsContent value="list" className="space-y-4">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Total Expenses
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" data-testid="text-total-expenses">
+                    {formatCurrency(totalExpenses, expenses[0]?.currency || 'USD')}
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    This Month
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" data-testid="text-month-expenses">
+                    {formatCurrency(
+                      expenses
+                        .filter(e => {
+                          const expDate = new Date(e.expenseDate);
+                          const now = new Date();
+                          return expDate.getMonth() === now.getMonth() && 
+                                 expDate.getFullYear() === now.getFullYear();
+                        })
+                        .reduce((sum, e) => sum + parseFloat(e.amount), 0),
+                      expenses[0]?.currency || 'USD'
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Average Expense
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" data-testid="text-avg-expense">
+                    {expenses.length > 0 
+                      ? formatCurrency(totalExpenses / expenses.length, expenses[0]?.currency || 'USD')
+                      : formatCurrency(0, 'USD')}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Expense List */}
+            {expensesLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+              </div>
+            ) : expenses.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-12" data-testid="empty-expenses">
+                  <Wallet className="w-16 h-16 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No expenses yet</h3>
+                  <p className="text-gray-600 dark:text-gray-400 text-center mb-4">
+                    Start tracking your expenses by adding your first one
+                  </p>
+                  <Button onClick={handleCreateExpense} data-testid="button-add-first-expense">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Expense
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-2">
+                {expenses.map((expense) => {
+                  const category = getCategoryById(expense.categoryId);
+                  return (
+                    <Card key={expense.id} className="hover:shadow-md transition-shadow" data-testid={`expense-item-${expense.id}`}>
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              {category && (
+                                <Badge
+                                  variant="secondary"
+                                  style={{ backgroundColor: category.color || undefined }}
+                                  className="text-xs"
+                                >
+                                  {category.icon} {category.label}
+                                </Badge>
+                              )}
+                              {expense.trip && (
+                                <Badge variant="outline" className="text-xs">
+                                  {expense.trip.name}
+                                </Badge>
+                              )}
+                            </div>
+                            <h3 className="font-semibold text-gray-900 dark:text-white mb-1" data-testid={`expense-title-${expense.id}`}>
+                              {expense.title}
+                            </h3>
+                            {expense.description && (
+                              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                {expense.description}
+                              </p>
+                            )}
+                            <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                              <span>{format(new Date(expense.expenseDate), 'MMM dd, yyyy')}</span>
+                              {expense.paymentMethod && <span>{expense.paymentMethod}</span>}
+                              {expense.receiptUrl && (
+                                <Badge variant="outline" className="text-xs">
+                                  <Receipt className="w-3 h-3 mr-1" />
+                                  Receipt
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            <div className="text-right">
+                              <div className="text-lg font-bold text-gray-900 dark:text-white" data-testid={`expense-amount-${expense.id}`}>
+                                {formatCurrency(expense.amount, expense.currency)}
+                              </div>
+                            </div>
+                            
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" data-testid={`button-expense-menu-${expense.id}`}>
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleEditExpense(expense)} data-testid={`button-edit-expense-${expense.id}`}>
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteExpense(expense)}
+                                  className="text-red-600 dark:text-red-400"
+                                  data-testid={`button-delete-expense-${expense.id}`}
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Reports Tab */}
+          <TabsContent value="reports" className="space-y-6">
+            {report && (
+              <>
+                {/* Category Breakdown */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Spending by Category</CardTitle>
+                    <CardDescription>Breakdown of expenses by category</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      <div className="h-80">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={report.categoryBreakdown}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ categoryLabel, total }) => 
+                                `${categoryLabel}: ${formatCurrency(total, report.currency)}`
+                              }
+                              outerRadius={100}
+                              fill="#8884d8"
+                              dataKey="total"
+                            >
+                              {report.categoryBreakdown.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.color || COLORS[index % COLORS.length]} />
+                              ))}
+                            </Pie>
+                            <Tooltip
+                              formatter={(value: number) => formatCurrency(value, report.currency)}
+                            />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        {report.categoryBreakdown.map((cat, index) => (
+                          <div key={cat.categoryId} className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div
+                                className="w-4 h-4 rounded"
+                                style={{ backgroundColor: cat.color || COLORS[index % COLORS.length] }}
+                              />
+                              <span className="font-medium">{cat.categoryLabel}</span>
+                            </div>
+                            <span className="font-bold">{formatCurrency(cat.total, report.currency)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Time Series */}
+                {report.timeSeriesData.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Spending Over Time</CardTitle>
+                      <CardDescription>Daily spending trend</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-80">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={report.timeSeriesData}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis 
+                              dataKey="date" 
+                              tickFormatter={(value) => format(new Date(value), 'MMM dd')}
+                            />
+                            <YAxis 
+                              tickFormatter={(value) => formatCurrency(value, report.currency)}
+                            />
+                            <Tooltip
+                              labelFormatter={(value) => format(new Date(value), 'PPP')}
+                              formatter={(value: number) => [formatCurrency(value, report.currency), 'Amount']}
+                            />
+                            <Legend />
+                            <Line
+                              type="monotone"
+                              dataKey="amount"
+                              stroke="#3b82f6"
+                              strokeWidth={2}
+                              name="Daily Spending"
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Top Expenses */}
+                {report.topExpenses.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Top Expenses</CardTitle>
+                      <CardDescription>Your largest expenses</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        {report.topExpenses.map((expense, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                            <div>
+                              <div className="font-medium">{expense.title}</div>
+                              <div className="text-sm text-gray-600 dark:text-gray-400">
+                                {format(new Date(expense.date), 'MMM dd, yyyy')}
+                              </div>
+                            </div>
+                            <div className="text-lg font-bold">
+                              {formatCurrency(expense.amount, report.currency)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Expense Form Dialog */}
+      <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-expense-form">
+          <DialogHeader>
+            <DialogTitle>
+              {editingExpense ? 'Edit Expense' : 'Add New Expense'}
+            </DialogTitle>
+            <DialogDescription>
+              {editingExpense ? 'Update expense details' : 'Enter the details of your expense'}
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Title *</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., Airport Taxi"
+                        {...field}
+                        data-testid="input-expense-title"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Add notes about this expense"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-expense-description"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="amount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amount *</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="0.00"
+                          {...field}
+                          data-testid="input-expense-amount"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="currency"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Currency *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-expense-currency">
+                            <SelectValue placeholder="Select currency" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="USD">USD - US Dollar</SelectItem>
+                          <SelectItem value="EUR">EUR - Euro</SelectItem>
+                          <SelectItem value="GBP">GBP - British Pound</SelectItem>
+                          <SelectItem value="JPY">JPY - Japanese Yen</SelectItem>
+                          <SelectItem value="CAD">CAD - Canadian Dollar</SelectItem>
+                          <SelectItem value="AUD">AUD - Australian Dollar</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="categoryId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category *</FormLabel>
+                      <Select
+                        onValueChange={(value) => field.onChange(parseInt(value))}
+                        value={field.value?.toString() || ""}
+                      >
+                        <FormControl>
+                          <SelectTrigger data-testid="select-expense-category">
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categoriesLoading ? (
+                            <div className="p-2 text-center">
+                              <Loader2 className="w-4 h-4 animate-spin mx-auto" />
+                            </div>
+                          ) : (
+                            categories.map((cat) => (
+                              <SelectItem key={cat.id} value={cat.id.toString()}>
+                                {cat.icon} {cat.label}
+                              </SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="expenseDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date *</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="date"
+                          {...field}
+                          data-testid="input-expense-date"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="paymentMethod"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Payment Method</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., Visa •••• 1234, Cash"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-expense-payment-method"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="tripId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Link to Trip</FormLabel>
+                      <Select
+                        onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
+                        value={field.value?.toString() || ""}
+                      >
+                        <FormControl>
+                          <SelectTrigger data-testid="select-expense-trip">
+                            <SelectValue placeholder="Select trip (optional)" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">None</SelectItem>
+                          {trips.map((trip) => (
+                            <SelectItem key={trip.id} value={trip.id.toString()}>
+                              {trip.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="journeyId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Link to Journey</FormLabel>
+                      <Select
+                        onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
+                        value={field.value?.toString() || ""}
+                      >
+                        <FormControl>
+                          <SelectTrigger data-testid="select-expense-journey">
+                            <SelectValue placeholder="Select journey (optional)" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">None</SelectItem>
+                          {journeys.map((journey) => (
+                            <SelectItem key={journey.id} value={journey.id.toString()}>
+                              {journey.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Receipt Upload */}
+              <div className="space-y-2">
+                <Label>Receipt</Label>
+                <div className="flex items-center gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => document.getElementById('receipt-upload')?.click()}
+                    data-testid="button-upload-receipt"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {receiptFile ? 'Change Receipt' : 'Upload Receipt'}
+                  </Button>
+                  <input
+                    id="receipt-upload"
+                    type="file"
+                    accept="image/*,.pdf"
+                    className="hidden"
+                    onChange={handleReceiptFileChange}
+                    data-testid="input-receipt-file"
+                  />
+                  {receiptFile && (
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                      {receiptFile.name}
+                    </span>
+                  )}
+                  {receiptPreview && !receiptFile && editingExpense?.receiptUrl && (
+                    <a
+                      href={editingExpense.receiptUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-blue-600 hover:underline"
+                    >
+                      View Current Receipt
+                    </a>
+                  )}
+                </div>
+                {receiptPreview && receiptPreview.startsWith('data:image') && (
+                  <div className="mt-2">
+                    <img
+                      src={receiptPreview}
+                      alt="Receipt preview"
+                      className="max-h-40 rounded border"
+                      data-testid="img-receipt-preview"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCloseDialog}
+                  data-testid="button-cancel-expense"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={createExpenseMutation.isPending || updateExpenseMutation.isPending}
+                  data-testid="button-save-expense"
+                >
+                  {(createExpenseMutation.isPending || updateExpenseMutation.isPending) && (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  )}
+                  {editingExpense ? 'Update' : 'Create'} Expense
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent data-testid="dialog-delete-expense">
+          <DialogHeader>
+            <DialogTitle>Delete Expense</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete "{deletingExpense?.title}"? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowDeleteDialog(false);
+                setDeletingExpense(null);
+              }}
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deletingExpense && deleteExpenseMutation.mutate(deletingExpense.id)}
+              disabled={deleteExpenseMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteExpenseMutation.isPending && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

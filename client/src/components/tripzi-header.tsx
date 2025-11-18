@@ -17,6 +17,7 @@ export const navLinks = [
   { href: "/book", label: "Book my Trip", icon: "🎫" },
   { href: "/add-trip", label: "Add Trip", icon: "➕" },
   { href: "/itinerary", label: "My Trips", icon: "✈️" },
+  { href: "/expenses", label: "Expenses", icon: "💰" },
   { href: "/location-sharing", label: "Location Sharing", icon: "📍" },
   { href: "/pricing", label: "Pricing", icon: "💎" },
 ];
