@@ -2233,6 +2233,17 @@ function NearbyPlacesPanel({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchRadius, setSearchRadius] = useState(5); // Default 5km
 
+  // Debug logging
+  console.log('[NearbyPlaces] Component state:', {
+    hasLocation: !!currentUserLocation,
+    hasSessionId: !!sessionId,
+    sessionId,
+    latitude: currentUserLocation?.coords.latitude,
+    longitude: currentUserLocation?.coords.longitude,
+    selectedCategory,
+    searchRadius
+  });
+
   const categories = [
     { id: 'restaurant', label: 'Restaurants', shortLabel: 'Food', icon: Utensils },
     { id: 'cafe', label: 'Cafes', shortLabel: 'Cafes', icon: Coffee },
@@ -2251,6 +2262,7 @@ function NearbyPlacesPanel({
   const { data: places, isLoading, refetch } = useQuery({
     queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode, searchRadius],
     queryFn: async () => {
+      console.log('[NearbyPlaces] Query running with location:', currentUserLocation?.coords);
       if (!currentUserLocation) return { places: [] };
       
       // Build request body - only include category when NOT doing custom search
