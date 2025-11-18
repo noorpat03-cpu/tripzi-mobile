@@ -181,7 +181,7 @@ export default function TripziHome() {
 
                 <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
                   <span className="block text-gray-900">Never Miss</span>
-                  <span className="block mt-2 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                  <span className="block mt-4 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent leading-relaxed">
                     A Gate Change Again
                   </span>
                 </h1>

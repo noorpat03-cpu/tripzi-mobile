@@ -7032,6 +7032,10 @@ The Tripzi Team
         return res.status(401).json({ message: "User not authenticated" });
       }
 
+      if (isNaN(expenseId)) {
+        return res.status(400).json({ message: "Invalid expense ID" });
+      }
+
       const expense = await storage.getExpenseById(expenseId);
 
       if (!expense) {
