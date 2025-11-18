@@ -10393,8 +10393,8 @@ The Tripzi Team
           const nominatimData = allNominatimData;
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
-            // Transform and return ALL results sorted by distance - NO filtering
-            places = nominatimData
+            // Transform, sort by distance, then filter by radius
+            const allResults = nominatimData
               .map((place: any) => {
                 const poiLat = parseFloat(place.lat);
                 const poiLon = parseFloat(place.lon);
@@ -10416,10 +10416,15 @@ The Tripzi Team
                   withinStrictRadius: distance <= radius
                 };
               })
-              .sort((a: any, b: any) => a.distance - b.distance)
-              .slice(0, limit);
+              .sort((a: any, b: any) => a.distance - b.distance);
 
-            console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (no distance filtering)`);
+            // Filter by radius: show only places within the selected radius
+            const withinRadius = allResults.filter(place => place.distance <= radius);
+            
+            // Return up to limit results within radius
+            places = withinRadius.slice(0, limit);
+            
+            console.log(`[NearbyPlaces] ✅ Found ${withinRadius.length} places within ${(radius/1000).toFixed(1)}km, returning ${places.length}`);
             provider = 'nominatim';
           }
         } catch (nominatimError: any) {
