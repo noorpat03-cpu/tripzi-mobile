@@ -10,7 +10,9 @@ import {
   jsonb,
   index,
   unique,
-  decimal
+  decimal,
+  date,
+  time
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -409,6 +411,12 @@ export const travelBookings = pgTable("travel_bookings", {
   lastGlobalEditAt: timestamp("last_global_edit_at"), // Last time anyone edited in global mode
   lastGlobalEditBy: text("last_global_edit_by"), // User who made last global edit
   
+  // Expense tracking fields (auto-parsed from booking emails or manually entered)
+  // NOTE: These fields are nullable because not all bookings have cost data (free events, manually added bookings without cost info)
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }), // Total cost of booking (nullable - not all bookings have cost data)
+  currency: text("currency"), // ISO currency code (USD, EUR, GBP, etc.) - nullable
+  paymentMethod: text("payment_method"), // e.g., "Visa •••• 1234", "Amex", "Cash" - nullable
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -537,6 +545,57 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
     };
   }>(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Expense categories table (for managing expense types)
+export const expenseCategories = pgTable("expense_categories", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(), // e.g., "flight", "hotel", "food"
+  label: text("label").notNull(), // Display name, e.g., "Flights", "Hotels"
+  icon: text("icon"), // Optional icon (emoji or icon name)
+  color: text("color"), // Optional color for UI (hex code)
+  parentCategoryId: integer("parent_category_id").references((): any => expenseCategories.id, { onDelete: 'set null' }), // For hierarchical categories
+  isActive: boolean("is_active").notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0), // For sorting in UI
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Standalone expense tracking table (for manual entries and receipts)
+export const expenses = pgTable("expenses", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  
+  // Optional links to bookings/trips/journeys
+  bookingId: integer("booking_id").references(() => travelBookings.id, { onDelete: 'set null' }), // Link to specific booking
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: 'set null' }), // Link to trip
+  journeyId: integer("journey_id").references(() => tripJourneys.id, { onDelete: 'set null' }), // Link to journey
+  
+  // Expense details
+  title: text("title").notNull(), // e.g., "Airport Parking", "Taxi to Hotel"
+  description: text("description"), // Optional notes
+  categoryId: integer("category_id").notNull().references(() => expenseCategories.id), // Foreign key to categories table
+  
+  // Financial details
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").notNull().default('USD'), // ISO currency code
+  paymentMethod: text("payment_method"), // e.g., "Visa •••• 1234", "Cash"
+  
+  // Date/time (proper date/timestamp columns for efficient reporting)
+  expenseDate: date("expense_date").notNull(), // Date expense occurred (efficient for date-range queries)
+  expenseTime: time("expense_time"), // Optional time (HH:MM:SS)
+  expenseTimestamp: timestamp("expense_timestamp", { withTimezone: true }), // Optional full timestamp
+  
+  // Receipt upload (PDF, image)
+  receiptUrl: text("receipt_url"), // Path to uploaded receipt file
+  receiptFilename: text("receipt_filename"), // Original filename
+  
+  // Metadata
+  source: text("source").notNull().default('manual').$type<'manual' | 'auto_parsed' | 'receipt_scan'>(), // How expense was created
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const flightArrivalTracking = pgTable("flight_arrival_tracking", {
@@ -765,6 +824,24 @@ export const insertTravelMemorySchema = createInsertSchema(travelMemories).omit(
 export const insertMemoryCommentSchema = createInsertSchema(memoryComments).omit({ id: true, createdAt: true });
 export const insertMemoryLikeSchema = createInsertSchema(memoryLikes).omit({ id: true, createdAt: true });
 export const insertTravelBookingSchema = createInsertSchema(travelBookings).omit({ id: true, createdAt: true, updatedAt: true });
+// Expense tracking insert schemas with strict validation
+export const insertExpenseCategorySchema = createInsertSchema(expenseCategories).omit({ id: true, createdAt: true, updatedAt: true }).extend({
+  code: z.string().min(1, "Category code is required").trim(),
+  label: z.string().min(1, "Category label is required").trim(),
+  icon: z.string().optional(),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color must be a valid hex code").optional(),
+  isActive: z.boolean().default(true),
+  displayOrder: z.number().int().default(0),
+});
+
+export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true, createdAt: true, updatedAt: true }).extend({
+  categoryId: z.number().int().positive("Category is required"),
+  amount: z.coerce.number().positive("Amount must be greater than zero"),
+  currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter uppercase ISO code (e.g., USD)").default('USD'),
+  source: z.enum(['manual', 'auto_parsed', 'receipt_scan']).default('manual'),
+  expenseDate: z.coerce.date(),
+  title: z.string().min(1, "Title is required").trim(),
+});
 export const insertTripJourneySchema = createInsertSchema(tripJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: true, createdAt: true, invitedAt: true });
@@ -799,6 +876,10 @@ export type MemoryComment = typeof memoryComments.$inferSelect;
 export type MemoryLike = typeof memoryLikes.$inferSelect;
 export type ImageAsset = typeof imageAssets.$inferSelect;
 export type TravelBooking = typeof travelBookings.$inferSelect;
+export type ExpenseCategory = typeof expenseCategories.$inferSelect;
+export type Expense = typeof expenses.$inferSelect;
+export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+export type InsertExpenseCategory = z.infer<typeof insertExpenseCategorySchema>;
 export type TripJourney = typeof tripJourneys.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripGuest = typeof tripGuests.$inferSelect;

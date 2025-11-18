@@ -51,6 +51,7 @@ Testing Notes:
     - **Smart Features Panel**: Meeting point finder, Share ETA, "I'm Here" alerts, Location History toggle, and Emergency SOS.
     - **Trusted Contacts System**: Dedicated database table and management UI for recurring location sharing with quick-invite buttons and visual badges.
     - **Premium Location Sharing Features**: Share ETA, "I'm Here" Alerts, Emergency SOS, Battery Alert System (<20% battery), Location History (timeline view), Geofencing (entry/exit monitoring).
+    - **Expense Tracking System**: Comprehensive expense management with automatic extraction from booking emails (flights, hotels), manual expense entry, receipt uploads (PDF/images), and robust reporting by trip, journey, year, and category. Supports multi-currency expenses, payment method tracking, and both booking-linked and standalone expenses. Features low-level expense details and high-level aggregated reporting.
 
 ## External Dependencies
 
