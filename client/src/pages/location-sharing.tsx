@@ -60,7 +60,8 @@ import {
   ArrowRight,
   Search,
   ChevronRight,
-  Loader2
+  Loader2,
+  RefreshCw
 } from 'lucide-react';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
@@ -2229,20 +2230,9 @@ function NearbyPlacesPanel({
 }) {
   const { currentUserLocation } = useLocationSharing();
   const { toast } = useToast();
-  const [selectedCategory, setSelectedCategory] = useState<string>('restaurant');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null); // No pre-selection
   const [searchQuery, setSearchQuery] = useState('');
   const [searchRadius, setSearchRadius] = useState(5); // Default 5km
-
-  // Debug logging
-  console.log('[NearbyPlaces] Component state:', {
-    hasLocation: !!currentUserLocation,
-    hasSessionId: !!sessionId,
-    sessionId,
-    latitude: currentUserLocation?.coords.latitude,
-    longitude: currentUserLocation?.coords.longitude,
-    selectedCategory,
-    searchRadius
-  });
 
   const categories = [
     { id: 'restaurant', label: 'Restaurants', shortLabel: 'Food', icon: Utensils },
@@ -2262,10 +2252,9 @@ function NearbyPlacesPanel({
   const { data: places, isLoading, refetch } = useQuery({
     queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode, searchRadius],
     queryFn: async () => {
-      console.log('[NearbyPlaces] Query running with location:', currentUserLocation?.coords);
       if (!currentUserLocation) return { places: [] };
       
-      // Build request body - only include category when NOT doing custom search
+      // Build request body
       const requestBody: any = {
         latitude: currentUserLocation.coords.latitude,
         longitude: currentUserLocation.coords.longitude,
@@ -2277,7 +2266,7 @@ function NearbyPlacesPanel({
       if (searchQuery) {
         // Custom search - use query only, no category filter
         requestBody.query = searchQuery;
-      } else {
+      } else if (selectedCategory) {
         // Category search - use category
         requestBody.category = selectedCategory;
       }
@@ -2285,8 +2274,9 @@ function NearbyPlacesPanel({
       const response = await apiRequest('POST', '/api/location/nearby-places', requestBody);
       return response as { places: any[] };
     },
-    enabled: !!currentUserLocation, // Only need GPS location, not sessionId
-    refetchInterval: 300000 // Refresh every 5 minutes
+    // Only run when user has selected a category OR entered a search query
+    enabled: false, // Manual refresh only - no automatic polling
+    staleTime: Infinity // Keep results fresh until manual refresh
   });
 
   const navigateToPlace = (place: any) => {
@@ -2374,7 +2364,9 @@ function NearbyPlacesPanel({
           Nearby Places
         </CardTitle>
         <CardDescription>
-          Route distances by {transportMode === 'walking' ? 'walking' : transportMode === 'cycling' ? 'cycling' : 'driving'} within {formatRadiusDisplay()}
+          {selectedCategory || searchQuery 
+            ? `Route distances by ${transportMode === 'walking' ? 'walking' : transportMode === 'cycling' ? 'cycling' : 'driving'} within ${formatRadiusDisplay()}`
+            : 'Find restaurants, cafes, gas stations, hotels, and more nearby'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 sm:space-y-4">
@@ -2438,10 +2430,13 @@ function NearbyPlacesPanel({
               onClick={() => {
                 setSearchQuery(''); // Clear custom search
                 if (selectedCategory === cat.id) {
-                  // If clicking same category, force refetch
-                  refetch();
+                  // Toggle: If clicking selected category, clear results and deselect
+                  setSelectedCategory(null);
                 } else {
+                  // Select new category and fetch results
                   setSelectedCategory(cat.id);
+                  // Trigger search after state update
+                  setTimeout(() => refetch(), 0);
                 }
               }}
               className="min-h-[52px] sm:min-h-[56px] text-xs sm:text-sm touch-none flex flex-col items-center justify-center gap-1 px-2 py-2"
@@ -2455,18 +2450,48 @@ function NearbyPlacesPanel({
           ))}
         </div>
 
-        {/* Search Bar - Touch-optimized */}
+        {/* Search Bar - Touch-optimized with manual refresh */}
         <div className="flex gap-2">
           <Input
             placeholder="Search for places..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchQuery.trim()) {
+                setSelectedCategory(null); // Clear category selection
+                refetch();
+              }
+            }}
             className="text-sm sm:text-base min-h-[44px]"
             data-testid="input-place-search"
           />
-          <Button size="icon" variant="outline" onClick={() => refetch()} className="min-h-[44px] min-w-[44px]">
+          <Button 
+            size="icon" 
+            variant="outline" 
+            onClick={() => {
+              if (searchQuery.trim()) {
+                setSelectedCategory(null); // Clear category selection
+                refetch();
+              }
+            }}
+            className="min-h-[44px] min-w-[44px]"
+            data-testid="button-search"
+          >
             <Search className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
+          {/* Refresh button - only shows when there are results */}
+          {(selectedCategory || searchQuery) && (
+            <Button 
+              size="icon" 
+              variant="outline" 
+              onClick={() => refetch()}
+              className="min-h-[44px] min-w-[44px]"
+              data-testid="button-refresh"
+              title="Refresh results"
+            >
+              <RefreshCw className="h-4 w-4 sm:h-5 sm:w-5" />
+            </Button>
+          )}
         </div>
 
         {/* Places List - Touch-optimized */}
