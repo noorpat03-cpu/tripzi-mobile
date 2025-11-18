@@ -2502,12 +2502,27 @@ function NearbyPlacesPanel({
               <Skeleton className="h-20 w-full" />
               <Skeleton className="h-20 w-full" />
             </div>
+          ) : !selectedCategory && !searchQuery ? (
+            <div className="text-center py-6 px-4 bg-muted/30 rounded-lg border-2 border-dashed">
+              <MapPinned className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-60" />
+              <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2">How to Find Nearby Places</h3>
+              <div className="text-xs sm:text-sm text-muted-foreground space-y-2 text-left max-w-md mx-auto">
+                <p><strong>1. Quick Buttons:</strong> Tap a category (Food, Cafes, Gas, etc.) to find nearby places instantly</p>
+                <p><strong>2. Adjust Radius:</strong> Use the slider above to search from 3-15 miles away</p>
+                <p><strong>3. Transport Mode:</strong> Choose Walk, Bike, or Drive to see accurate route distances</p>
+                <p><strong>4. Custom Search:</strong> Type anything in the search box and press Enter</p>
+                <p className="pt-2 text-center text-muted-foreground/80">
+                  <RefreshCw className="h-3 w-3 inline mr-1" />
+                  Results won't auto-refresh - tap category/search again or use refresh button
+                </p>
+              </div>
+            </div>
           ) : !places || places.places.length === 0 ? (
             <div className="text-center py-8">
               <Search className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-50" />
               <p className="text-sm sm:text-base text-muted-foreground mb-1">No places found nearby</p>
               <p className="text-xs sm:text-sm text-muted-foreground">
-                Try adjusting your search radius
+                Try adjusting your search radius or search for something else
               </p>
             </div>
           ) : (
