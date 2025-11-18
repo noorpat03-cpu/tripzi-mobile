@@ -10396,12 +10396,9 @@ The Tripzi Team
           const nominatimData = allNominatimData;
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
-            // Apply 50% tolerance to ensure we show results even in less dense areas
-            // Users can adjust the radius slider if they want fewer/more results
-            const effectiveRadius = radius * 1.5;
-            
-            // Transform and filter Nominatim results with tolerance
-            const allResults = nominatimData
+            // Transform Nominatim results - provider already constrains by viewbox
+            // Return all results sorted by distance (no backend filtering)
+            places = nominatimData
               .map((place: any) => {
                 const poiLat = parseFloat(place.lat);
                 const poiLon = parseFloat(place.lon);
@@ -10423,26 +10420,11 @@ The Tripzi Team
                   withinStrictRadius: distance <= radius
                 };
               })
-              .sort((a: any, b: any) => a.distance - b.distance);
+              .sort((a: any, b: any) => a.distance - b.distance)
+              .slice(0, limit);
 
-            // Log first 3 places to debug distance filtering
-            console.log(`[NearbyPlaces] 🔍 Distance check: radius=${(radius/1000).toFixed(1)}km, effectiveRadius=${(effectiveRadius/1000).toFixed(1)}km`);
-            if (allResults.length > 0) {
-              console.log(`[NearbyPlaces] 📏 First 3 places:`, allResults.slice(0, 3).map(p => `${p.name} (${(p.distance/1000).toFixed(1)}km)`));
-            }
-            
-            const strictResults = allResults.filter((place: any) => place.distance <= effectiveRadius);
-
-            // Backfill strategy: prefer strict results, but relax if needed
-            if (strictResults.length >= limit) {
-              places = strictResults.slice(0, limit);
-              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places within ${(radius/1000).toFixed(1)}km (FREE fallback)`);
-              provider = 'nominatim';
-            } else if (strictResults.length > 0) {
-              places = strictResults.slice(0, Math.min(strictResults.length, limit));
-              console.log(`[NearbyPlaces] ⚡ Nominatim returned ${places.length} places (relaxed radius to ${(effectiveRadius/1000).toFixed(1)}km, ${strictResults.filter(p => p.withinStrictRadius).length} strict + ${strictResults.filter(p => !p.withinStrictRadius).length} tolerance)`);
-              provider = 'nominatim';
-            }
+            console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places (sorted by distance, FREE fallback)`);
+            provider = 'nominatim';
           }
         } catch (nominatimError: any) {
           console.warn(`[NearbyPlaces] ⚠️ Nominatim error:`, nominatimError.message);
