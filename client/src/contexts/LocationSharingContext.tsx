@@ -627,16 +627,23 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           lastPositionRef.current = smoothedPosition;
           
           // Intelligent motion detection (if enabled)
-          if (isAutoDetectionEnabled && smoothedPosition.coords.speed !== null) {
+          // NOTE: Only trust speed readings when GPS accuracy is good (<100m)
+          // Poor GPS accuracy (>100m) produces unreliable speed data
+          if (isAutoDetectionEnabled && smoothedPosition.coords.speed !== null && smoothedPosition.coords.accuracy < 100) {
             const detectedMode = detectTransportMode(smoothedPosition.coords.speed);
             if (detectedMode) {
               setDetectedTransportMode(detectedMode);
               console.log('[Motion Detection]', {
                 speed: smoothedPosition.coords.speed?.toFixed(2) + ' m/s',
                 speedKmh: ((smoothedPosition.coords.speed || 0) * 3.6).toFixed(1) + ' km/h',
+                accuracy: smoothedPosition.coords.accuracy.toFixed(0) + 'm',
                 detectedMode
               });
             }
+          } else if (isAutoDetectionEnabled && smoothedPosition.coords.accuracy >= 100) {
+            // Reset detection when GPS accuracy is poor
+            setDetectedTransportMode(null);
+            console.log('[Motion Detection] GPS accuracy too poor for reliable speed detection:', Math.round(smoothedPosition.coords.accuracy) + 'm');
           }
           
           // Set isSharing to true on first successful position

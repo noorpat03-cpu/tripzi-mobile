@@ -627,12 +627,13 @@ function MapPanel({
         avatarInner.appendChild(initialsDiv);
       }
       
-      // Transport mode badge (bottom-right corner, overlapping profile picture for visibility)
+      // Transport mode badge (bottom-right corner, slightly outside profile for clarity)
       const badgeDiv = document.createElement('div');
-      badgeDiv.className = 'absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white/95 backdrop-blur-sm border-2 border-blue-500 shadow-lg flex items-center justify-center animate-pulse-slow';
+      badgeDiv.className = 'absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-lg flex items-center justify-center';
       badgeDiv.style.zIndex = '10';
+      badgeDiv.style.transform = 'translate(25%, 25%)'; // Position outside profile picture edge
       badgeDiv.setAttribute('data-testid', 'transport-mode-badge');
-      badgeDiv.innerHTML = `<span class="text-base leading-none">${getTransportIcon()}</span>`;
+      badgeDiv.innerHTML = `<span class="text-sm leading-none">${getTransportIcon()}</span>`;
       
       avatarDiv.appendChild(avatarInner);
       avatarDiv.appendChild(badgeDiv);
@@ -685,7 +686,7 @@ function MapPanel({
           avatarDiv.appendChild(initials);
         }
         
-        // Transport mode badge (bottom-right corner, overlapping profile picture)
+        // Transport mode badge (bottom-right corner, slightly outside profile for clarity)
         if (participant.travelMode) {
           const getTransportIcon = () => {
             switch(participant.travelMode) {
@@ -697,10 +698,11 @@ function MapPanel({
           };
           
           const badgeDiv = document.createElement('div');
-          badgeDiv.className = 'absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white/95 backdrop-blur-sm border-2 border-purple-500 shadow-lg flex items-center justify-center';
+          badgeDiv.className = 'absolute bottom-0 right-0 w-5 h-5 rounded-full bg-white border-2 border-purple-500 shadow-lg flex items-center justify-center';
           badgeDiv.style.zIndex = '10';
+          badgeDiv.style.transform = 'translate(25%, 25%)'; // Position outside profile picture edge
           badgeDiv.setAttribute('data-testid', `participant-transport-badge-${participant.userId}`);
-          badgeDiv.innerHTML = `<span class="text-xs leading-none">${getTransportIcon()}</span>`;
+          badgeDiv.innerHTML = `<span class="text-[10px] leading-none">${getTransportIcon()}</span>`;
           avatarContainer.appendChild(badgeDiv);
         }
         
