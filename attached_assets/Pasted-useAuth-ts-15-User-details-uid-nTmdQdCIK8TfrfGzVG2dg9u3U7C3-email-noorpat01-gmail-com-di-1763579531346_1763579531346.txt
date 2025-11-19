@@ -1,0 +1,28 @@
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+trip-detail.tsx:2737 Uncaught ReferenceError: CardHeader is not defined
+    at TripDetail (trip-detail.tsx:2737:22)
+trip-detail.tsx:2737 Uncaught ReferenceError: CardHeader is not defined
+    at TripDetail (trip-detail.tsx:2737:22)
+chunk-RPCDYKBN.js?v=650cbb6c:14032 The above error occurred in the <TripDetail> component:
+
+    at TripDetail (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/trip-detail.tsx:140:22)
+    at Route (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.d…/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=650cbb6c:323:16)
+    at Switch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.d…/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=650cbb6c:379:17)
+    at Router (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=DK3A0Q86DgHEMhvgLeONn:60:48)
+    at div
+    at MobileSafeAreaLayout (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/layout/mobile-safe-area-layout.tsx:18:3)
+    at LocationSharingProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/LocationSharingContext.tsx:190:43)
+    at CityProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/city-context.tsx:22:32)
+    at ToastProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/toast-provider.tsx:20:33)
+    at QueryClientProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.d…rkspace/node_modules/.vite/deps/@tanstack_react-query.js?v=650cbb6c:2805:3)
+    at App (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=DK3A0Q86DgHEMhvgLeONn:274:22)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+chunk-RPCDYKBN.js?v=650cbb6c:9129 Uncaught ReferenceError: CardHeader is not defined
+    at TripDetail (trip-detail.tsx:2737:22)
+4
+useAuth.ts:35 Cleaning up auth listener
+﻿
+
