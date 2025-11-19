@@ -2229,30 +2229,20 @@ export class DatabaseStorage implements IStorage {
       conditions.push(sql`EXTRACT(YEAR FROM ${expenses.expenseDate}) = ${filters.year}`);
     }
 
-    const expensesList = await db
+    const results = await db
       .select({
-        id: expenses.id,
-        userId: expenses.userId,
-        tripId: expenses.tripId,
-        journeyId: expenses.journeyId,
-        bookingId: expenses.bookingId,
-        categoryId: expenses.categoryId,
-        title: expenses.title,
-        description: expenses.description,
-        amount: expenses.amount,
-        currency: expenses.currency,
-        paymentMethod: expenses.paymentMethod,
-        expenseDate: expenses.expenseDate,
-        receiptPath: expenses.receiptPath,
-        source: expenses.source,
-        createdAt: expenses.createdAt,
-        updatedAt: expenses.updatedAt,
+        expense: expenses,
         category: expenseCategories,
       })
       .from(expenses)
       .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(and(...conditions))
       .orderBy(sql`${expenses.expenseDate} DESC`);
+    
+    const expensesList = results.map(row => ({
+      ...row.expense,
+      category: row.category || undefined,
+    }));
 
     // Calculate per-currency totals (NEVER sum different currencies!)
     const currencyMap = new Map<string, number>();
