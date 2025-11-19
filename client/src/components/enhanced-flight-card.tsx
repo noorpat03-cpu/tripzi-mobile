@@ -20,7 +20,8 @@ import {
   Search,
   Plus,
   Receipt,
-  DollarSign
+  DollarSign,
+  PlusCircle
 } from "lucide-react";
 import {
   Dialog,
@@ -68,6 +69,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
   const [showFlightSearchDialog, setShowFlightSearchDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
+  const [showAddExpenseDialog, setShowAddExpenseDialog] = useState(false);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
   const [searchForm, setSearchForm] = useState({
     departureCity: "",
@@ -76,6 +78,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     airline: "",
   });
   const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [expenseForm, setExpenseForm] = useState({
+    amount: "",
+    currency: "USD",
+    description: "",
+  });
   const [editForm, setEditForm] = useState({
     confirmationNumber: "",
     airline: "",
@@ -116,6 +123,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     enabled: !!bookingId,
   });
 
+  // Query expense categories
+  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
+    queryKey: ['/api/expense-categories'],
+  });
+
   // Calculate per-currency totals for this booking (NEVER sum different currencies!)
   const currencyTotals = bookingExpenses.reduce((acc, expense) => {
     const currency = expense.currency || 'USD';
@@ -126,6 +138,27 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const hasExpenses = bookingExpenses.length > 0;
   const uniqueCurrencies = Object.keys(currencyTotals);
   const hasMixedCurrencies = uniqueCurrencies.length > 1;
+
+  // Create expense mutation
+  const createExpenseMutation = useMutation({
+    mutationFn: async (expenseData: any) => {
+      return await apiRequest('POST', '/api/expenses', expenseData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
+      queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
+      setShowAddExpenseDialog(false);
+      setExpenseForm({ amount: "", currency: "USD", description: "" });
+      toast({ title: "Expense added successfully!" });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Failed to add expense", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
 
   const updateConfirmationMutation = useMutation({
     mutationFn: async (confirmationNumber: string) => {
@@ -556,6 +589,16 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     </Badge>
                   )
                 )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAddExpenseDialog(true)}
+                  className="h-6 px-2 text-xs"
+                  data-testid="button-add-expense"
+                >
+                  <PlusCircle className="h-3 w-3 mr-1" />
+                  Add Expense
+                </Button>
               </div>
               
               {/* Gate & Terminal from lookup */}
@@ -1309,6 +1352,92 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               }}
             >
               Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Expense Dialog */}
+      <Dialog open={showAddExpenseDialog} onOpenChange={setShowAddExpenseDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Expense to Flight</DialogTitle>
+            <DialogDescription>
+              Add cost information for {departureAirport} → {arrivalAirport}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="expense-amount">Amount *</Label>
+              <Input
+                id="expense-amount"
+                type="number"
+                step="0.01"
+                placeholder="150.00"
+                value={expenseForm.amount}
+                onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                data-testid="input-expense-amount"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="expense-currency">Currency</Label>
+              <Input
+                id="expense-currency"
+                placeholder="USD"
+                maxLength={3}
+                value={expenseForm.currency}
+                onChange={(e) => setExpenseForm({ ...expenseForm, currency: e.target.value.toUpperCase() })}
+                data-testid="input-expense-currency"
+              />
+              <p className="text-xs text-gray-500 mt-1">3-letter code (e.g., USD, EUR, GBP)</p>
+            </div>
+
+            <div>
+              <Label htmlFor="expense-description">Description (optional)</Label>
+              <Textarea
+                id="expense-description"
+                placeholder="Flight ticket, baggage fees, etc."
+                value={expenseForm.description}
+                onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                data-testid="input-expense-description"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddExpenseDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                const flightCategory = expenseCategories.find(c => c.code === 'flights');
+                if (!flightCategory) {
+                  toast({ 
+                    title: "Error", 
+                    description: "Flight expense category not found",
+                    variant: "destructive" 
+                  });
+                  return;
+                }
+
+                createExpenseMutation.mutate({
+                  amount: parseFloat(expenseForm.amount),
+                  currency: expenseForm.currency,
+                  description: expenseForm.description || `${departureAirport} → ${arrivalAirport} flight`,
+                  categoryId: flightCategory.id,
+                  expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
+                  source: 'manual',
+                  bookingId: bookingId,
+                  tripId: booking?.tripId || null,
+                  journeyId: booking?.journeyId || null,
+                });
+              }}
+              disabled={!expenseForm.amount || createExpenseMutation.isPending}
+              data-testid="button-save-expense"
+            >
+              {createExpenseMutation.isPending ? "Saving..." : "Add Expense"}
             </Button>
           </DialogFooter>
         </DialogContent>
