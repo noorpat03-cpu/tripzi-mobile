@@ -7,6 +7,7 @@ import {
   tripJourneys,
   trips,
   tripGuests,
+  tripDocuments,
   journeyGuests,
   currencyRates,
   translations,
@@ -50,6 +51,8 @@ import {
   type Trip,
   type TripGuest,
   type InsertTripGuest,
+  type TripDocument,
+  type InsertTripDocument,
   type JourneyGuest,
   type InsertJourneyGuest,
   type UpsertUser,
@@ -2332,6 +2335,44 @@ export class DatabaseStorage implements IStorage {
       timeSeriesData,
       topExpenses,
     };
+  }
+
+  // Trip Documents
+  async getTripDocuments(tripId: number, userId: string): Promise<TripDocument[]> {
+    return await db
+      .select()
+      .from(tripDocuments)
+      .where(and(
+        eq(tripDocuments.tripId, tripId),
+        eq(tripDocuments.userId, userId)
+      ))
+      .orderBy(sql`${tripDocuments.createdAt} DESC`);
+  }
+
+  async getTripDocumentById(id: number): Promise<TripDocument | undefined> {
+    const [document] = await db
+      .select()
+      .from(tripDocuments)
+      .where(eq(tripDocuments.id, id));
+    return document;
+  }
+
+  async createTripDocument(document: InsertTripDocument): Promise<TripDocument> {
+    const [result] = await db
+      .insert(tripDocuments)
+      .values(document)
+      .returning();
+    return result;
+  }
+
+  async deleteTripDocument(id: number, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(tripDocuments)
+      .where(and(
+        eq(tripDocuments.id, id),
+        eq(tripDocuments.userId, userId)
+      ));
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 }
 

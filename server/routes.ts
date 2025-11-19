@@ -6346,6 +6346,146 @@ The Tripzi Team
     }
   });
 
+  // Trip Documents
+  app.get("/api/trips/:id/documents", requireFirebaseAuth, async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      
+      const documents = await storage.getTripDocuments(tripId, userId);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching trip documents:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  app.post("/api/trips/:id/documents/link", requireFirebaseAuth, async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      const { title, url, description } = req.body;
+
+      const document = await storage.createTripDocument({
+        tripId,
+        userId,
+        type: 'link',
+        title,
+        url,
+        description,
+      });
+
+      res.json(document);
+    } catch (error) {
+      console.error("Error creating link document:", error);
+      res.status(500).json({ message: "Failed to create link document" });
+    }
+  });
+
+  app.post("/api/trips/:id/documents/email", requireFirebaseAuth, async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+      const { title, emailSubject, emailFrom, emailBody, description } = req.body;
+
+      const document = await storage.createTripDocument({
+        tripId,
+        userId,
+        type: 'email',
+        title,
+        emailSubject,
+        emailFrom,
+        emailBody,
+        description,
+      });
+
+      res.json(document);
+    } catch (error) {
+      console.error("Error creating email document:", error);
+      res.status(500).json({ message: "Failed to create email document" });
+    }
+  });
+
+  app.post("/api/trips/:id/documents/upload", requireFirebaseAuth, async (req, res) => {
+    const { documentUploadMiddleware } = await import("./file-upload");
+    
+    documentUploadMiddleware(req, res, async (err) => {
+      try {
+        if (err) {
+          console.error("Upload error:", err);
+          return res.status(400).json({ message: err.message });
+        }
+
+        const tripId = parseInt(req.params.id);
+        const userId = req.user!.uid;
+        const files = req.files as Express.Multer.File[];
+
+        if (!files || files.length === 0) {
+          return res.status(400).json({ message: "No files uploaded" });
+        }
+
+        const createdDocuments = [];
+        for (const file of files) {
+          const isPDF = file.mimetype === 'application/pdf';
+          const document = await storage.createTripDocument({
+            tripId,
+            userId,
+            type: isPDF ? 'pdf' : 'photo',
+            title: file.originalname,
+            filePath: file.filename,
+            fileName: file.originalname,
+            fileSize: file.size,
+            mimeType: file.mimetype,
+          });
+          createdDocuments.push(document);
+        }
+
+        res.json(createdDocuments);
+      } catch (error) {
+        console.error("Error creating file documents:", error);
+        res.status(500).json({ message: "Failed to upload documents" });
+      }
+    });
+  });
+
+  app.delete("/api/documents/:id", requireFirebaseAuth, async (req, res) => {
+    try {
+      const docId = parseInt(req.params.id);
+      const userId = req.user!.uid;
+
+      // Get document to check file path
+      const document = await storage.getTripDocumentById(docId);
+      if (!document) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+
+      if (document.userId !== userId) {
+        return res.status(403).json({ message: "You don't have permission to delete this document" });
+      }
+
+      // Delete file from filesystem if it exists
+      if (document.filePath) {
+        try {
+          const filePath = `./server/public/documents/${document.filePath}`;
+          await fs.unlink(filePath);
+        } catch (error) {
+          console.error("Error deleting file:", error);
+          // Continue with database deletion even if file deletion fails
+        }
+      }
+
+      const deleted = await storage.deleteTripDocument(docId, userId);
+      if (deleted) {
+        res.json({ message: "Document deleted successfully" });
+      } else {
+        res.status(404).json({ message: "Document not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      res.status(500).json({ message: "Failed to delete document" });
+    }
+  });
+
   // Journey guest management - identical structure to trip guests
   app.get("/api/journeys/:id/guests", requireFirebaseAuth, async (req, res) => {
     try {

@@ -271,6 +271,33 @@ export const tripGuests = pgTable("trip_guests", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Trip Documents - Store links, photos, PDFs, and email documents
+export const tripDocuments = pgTable("trip_documents", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
+  userId: text("user_id").notNull(),
+  
+  // Document metadata
+  type: text("type").notNull().$type<'link' | 'photo' | 'pdf' | 'email'>(),
+  title: text("title").notNull(),
+  description: text("description"),
+  
+  // Type-specific fields
+  url: text("url"), // For links
+  filePath: text("file_path"), // For uploaded photos/PDFs (relative to server/public/documents/)
+  fileName: text("file_name"), // Original file name
+  fileSize: integer("file_size"), // File size in bytes
+  mimeType: text("mime_type"), // e.g., image/jpeg, application/pdf
+  
+  // Email-specific fields
+  emailSubject: text("email_subject"),
+  emailFrom: text("email_from"),
+  emailBody: text("email_body"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Journey Guests - Track guests invited to journeys via email (mirrors tripGuests structure)
 export const journeyGuests = pgTable("journey_guests", {
   id: serial("id").primaryKey(),
@@ -845,6 +872,7 @@ export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true,
 export const insertTripJourneySchema = createInsertSchema(tripJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripGuestSchema = createInsertSchema(tripGuests).omit({ id: true, createdAt: true, invitedAt: true });
+export const insertTripDocumentSchema = createInsertSchema(tripDocuments).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertJourneyGuestSchema = createInsertSchema(journeyGuests).omit({ id: true, createdAt: true, invitedAt: true });
 export const insertJourneyShareSchema = createInsertSchema(journeyShares).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertJourneyMemberSchema = createInsertSchema(journeyMembers).omit({ id: true, createdAt: true, updatedAt: true, joinedAt: true });
@@ -883,6 +911,7 @@ export type InsertExpenseCategory = z.infer<typeof insertExpenseCategorySchema>;
 export type TripJourney = typeof tripJourneys.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripGuest = typeof tripGuests.$inferSelect;
+export type TripDocument = typeof tripDocuments.$inferSelect;
 export type JourneyGuest = typeof journeyGuests.$inferSelect;
 export type JourneyShare = typeof journeyShares.$inferSelect;
 export type JourneyMember = typeof journeyMembers.$inferSelect;
@@ -1221,6 +1250,7 @@ export type InsertTravelBooking = z.infer<typeof insertTravelBookingSchema>;
 export type InsertTripJourney = z.infer<typeof insertTripJourneySchema>;
 export type InsertTrip = z.infer<typeof insertTripSchema>;
 export type InsertTripGuest = z.infer<typeof insertTripGuestSchema>;
+export type InsertTripDocument = z.infer<typeof insertTripDocumentSchema>;
 export type InsertJourneyShare = z.infer<typeof insertJourneyShareSchema>;
 export type InsertJourneyMember = z.infer<typeof insertJourneyMemberSchema>;
 export type InsertJourneyVersionRoot = z.infer<typeof insertJourneyVersionRootSchema>;

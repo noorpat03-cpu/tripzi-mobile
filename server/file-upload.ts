@@ -97,6 +97,52 @@ const receiptUpload = multer({
 
 export const receiptUploadMiddleware = receiptUpload.single('receipt');
 
+// Configure multer for trip document uploads (photos and PDFs)
+const documentUpload = multer({
+  storage: multer.diskStorage({
+    destination: async (req, file, cb) => {
+      const uploadsDir = './server/public/documents';
+      try {
+        const { default: fs } = await import('fs/promises');
+        await fs.mkdir(uploadsDir, { recursive: true });
+        cb(null, uploadsDir);
+      } catch (error) {
+        cb(error as Error, uploadsDir);
+      }
+    },
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const ext = file.originalname.substring(file.originalname.lastIndexOf('.'));
+      cb(null, `doc-${uniqueSuffix}${ext}`);
+    }
+  }),
+  limits: {
+    fileSize: 20 * 1024 * 1024, // 20MB limit for documents
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'application/pdf',
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/heic'
+    ];
+    
+    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.heic'];
+    const hasValidType = allowedTypes.includes(file.mimetype);
+    const hasValidExtension = allowedExtensions.some(ext => file.originalname.toLowerCase().endsWith(ext));
+    
+    if (hasValidType || hasValidExtension) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Please upload PDF or image files.'));
+    }
+  }
+});
+
+export const documentUploadMiddleware = documentUpload.array('documents', 10); // Allow up to 10 files
+
 export async function extractTextFromFile(req: Request, res: Response) {
   try {
     if (!req.file) {
