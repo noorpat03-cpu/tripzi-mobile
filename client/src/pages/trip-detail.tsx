@@ -588,6 +588,10 @@ export default function TripDetail() {
 
   const uploadDocumentsMutation = useMutation({
     mutationFn: async (files: FileList) => {
+      if (!user) {
+        throw new Error('Authentication required');
+      }
+      
       const formData = new FormData();
       Array.from(files).forEach(file => {
         formData.append('documents', file);
@@ -596,7 +600,7 @@ export default function TripDetail() {
       const response = await fetch(`/api/trips/${tripId}/documents/upload`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${await user!.getIdToken()}`,
+          'Authorization': `Bearer ${await user.getIdToken()}`,
         },
         body: formData,
       });
@@ -614,10 +618,10 @@ export default function TripDetail() {
       });
       queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/documents`] });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
-        title: "Upload failed",
-        description: "Failed to upload documents. Please try again.",
+        title: error.message === 'Authentication required' ? "Login required" : "Upload failed",
+        description: error.message === 'Authentication required' ? "Please log in to upload documents." : "Failed to upload documents. Please try again.",
         variant: "destructive",
       });
     },
@@ -2613,115 +2617,133 @@ export default function TripDetail() {
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Documents</h2>
             </div>
 
-            <div className="grid grid-cols-4 gap-3 mb-4">
-              <button 
-                onClick={() => setShowEmailDocDialog(true)}
-                className="p-3 rounded-lg border-2 border-sky-200 dark:border-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:border-sky-400 transition-all group"
-                data-testid="button-doc-email"
-              >
-                <Mail className="h-6 w-6 mx-auto mb-1 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform" />
-                <span className="text-xs text-sky-700 dark:text-sky-300 font-medium">Email</span>
-              </button>
-              <button 
-                onClick={() => setShowPhotoDocDialog(true)}
-                className="p-3 rounded-lg border-2 border-purple-200 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all group"
-                data-testid="button-doc-photo"
-              >
-                <Camera className="h-6 w-6 mx-auto mb-1 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform" />
-                <span className="text-xs text-purple-700 dark:text-purple-300 font-medium">Photo</span>
-              </button>
-              <button 
-                onClick={() => setShowPdfDocDialog(true)}
-                className="p-3 rounded-lg border-2 border-red-200 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all group"
-                data-testid="button-doc-pdf"
-              >
-                <FileText className="h-6 w-6 mx-auto mb-1 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform" />
-                <span className="text-xs text-red-700 dark:text-red-300 font-medium">PDF</span>
-              </button>
-              <button 
-                onClick={() => setShowLinkDocDialog(true)}
-                className="p-3 rounded-lg border-2 border-green-200 dark:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-400 transition-all group"
-                data-testid="button-doc-link"
-              >
-                <LinkIcon className="h-6 w-6 mx-auto mb-1 text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform" />
-                <span className="text-xs text-green-700 dark:text-green-300 font-medium">Link</span>
-              </button>
-            </div>
-
-            {/* Share Cards */}
-            <div className="mb-4">
-              <ShareCards trip={trip} />
-            </div>
-
-            {documents.length === 0 ? (
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                Start adding documents to your trip. You can add photos, links, emails, notes and files (PDFs, text files, spreadsheets, etc).
-              </p>
-            ) : (
-              <div className="space-y-2 mb-4">
-                {documents.map((doc: any) => (
-                  <div
-                    key={doc.id}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
-                    data-testid={`document-${doc.id}`}
-                  >
-                    {doc.type === 'photo' && <Camera className="h-5 w-5 text-purple-600 flex-shrink-0" />}
-                    {doc.type === 'pdf' && <FileText className="h-5 w-5 text-red-600 flex-shrink-0" />}
-                    {doc.type === 'link' && <LinkIcon className="h-5 w-5 text-green-600 flex-shrink-0" />}
-                    {doc.type === 'email' && <Mail className="h-5 w-5 text-sky-600 flex-shrink-0" />}
-                    
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-medium text-gray-900 dark:text-white truncate text-sm">
-                        {doc.title}
-                      </h4>
-                      {doc.description && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{doc.description}</p>
-                      )}
-                      {doc.type === 'link' && doc.url && (
-                        <p className="text-xs text-blue-600 dark:text-blue-400 truncate">{doc.url}</p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      {(doc.type === 'photo' || doc.type === 'pdf') && doc.filePath && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                          onClick={() => window.open(`/documents/${doc.filePath}`, '_blank')}
-                          data-testid={`button-download-${doc.id}`}
-                        >
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {doc.type === 'link' && doc.url && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                          onClick={() => window.open(doc.url, '_blank')}
-                          data-testid={`button-open-link-${doc.id}`}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        onClick={() => {
-                          if (confirm('Delete this document?')) {
-                            deleteDocumentMutation.mutate(doc.id);
-                          }
-                        }}
-                        data-testid={`button-delete-${doc.id}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+            {!user ? (
+              <div className="text-center py-8 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                <Lock className="h-12 w-12 mx-auto mb-3 text-gray-400" />
+                <p className="text-gray-600 dark:text-gray-300 font-medium mb-1">Login Required</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                  Sign in to manage trip documents and files
+                </p>
+                <Button
+                  onClick={() => window.location.href = '/auth'}
+                  className="bg-sky-600 hover:bg-sky-700"
+                  data-testid="button-login-documents"
+                >
+                  Login to Continue
+                </Button>
               </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-4 gap-3 mb-4">
+                  <button 
+                    onClick={() => setShowEmailDocDialog(true)}
+                    className="p-3 rounded-lg border-2 border-sky-200 dark:border-sky-700 hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:border-sky-400 transition-all group"
+                    data-testid="button-doc-email"
+                  >
+                    <Mail className="h-6 w-6 mx-auto mb-1 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform" />
+                    <span className="text-xs text-sky-700 dark:text-sky-300 font-medium">Email</span>
+                  </button>
+                  <button 
+                    onClick={() => setShowPhotoDocDialog(true)}
+                    className="p-3 rounded-lg border-2 border-purple-200 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all group"
+                    data-testid="button-doc-photo"
+                  >
+                    <Camera className="h-6 w-6 mx-auto mb-1 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform" />
+                    <span className="text-xs text-purple-700 dark:text-purple-300 font-medium">Photo</span>
+                  </button>
+                  <button 
+                    onClick={() => setShowPdfDocDialog(true)}
+                    className="p-3 rounded-lg border-2 border-red-200 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all group"
+                    data-testid="button-doc-pdf"
+                  >
+                    <FileText className="h-6 w-6 mx-auto mb-1 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform" />
+                    <span className="text-xs text-red-700 dark:text-red-300 font-medium">PDF</span>
+                  </button>
+                  <button 
+                    onClick={() => setShowLinkDocDialog(true)}
+                    className="p-3 rounded-lg border-2 border-green-200 dark:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-400 transition-all group"
+                    data-testid="button-doc-link"
+                  >
+                    <LinkIcon className="h-6 w-6 mx-auto mb-1 text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform" />
+                    <span className="text-xs text-green-700 dark:text-green-300 font-medium">Link</span>
+                  </button>
+                </div>
+                {/* Share Cards */}
+                <div className="mb-4">
+                  <ShareCards trip={trip} />
+                </div>
+
+                {documents.length === 0 ? (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                    Start adding documents to your trip. You can add photos, links, emails, notes and files (PDFs, text files, spreadsheets, etc).
+                  </p>
+                ) : (
+                  <div className="space-y-2 mb-4">
+                    {documents.map((doc: any) => (
+                      <div
+                        key={doc.id}
+                        className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                        data-testid={`document-${doc.id}`}
+                      >
+                        {doc.type === 'photo' && <Camera className="h-5 w-5 text-purple-600 flex-shrink-0" />}
+                        {doc.type === 'pdf' && <FileText className="h-5 w-5 text-red-600 flex-shrink-0" />}
+                        {doc.type === 'link' && <LinkIcon className="h-5 w-5 text-green-600 flex-shrink-0" />}
+                        {doc.type === 'email' && <Mail className="h-5 w-5 text-sky-600 flex-shrink-0" />}
+                        
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-gray-900 dark:text-white truncate text-sm">
+                            {doc.title}
+                          </h4>
+                          {doc.description && (
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{doc.description}</p>
+                          )}
+                          {doc.type === 'link' && doc.url && (
+                            <p className="text-xs text-blue-600 dark:text-blue-400 truncate">{doc.url}</p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          {(doc.type === 'photo' || doc.type === 'pdf') && doc.filePath && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                              onClick={() => window.open(`/documents/${doc.filePath}`, '_blank')}
+                              data-testid={`button-download-${doc.id}`}
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {doc.type === 'link' && doc.url && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                              onClick={() => window.open(doc.url, '_blank')}
+                              data-testid={`button-open-link-${doc.id}`}
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            onClick={() => {
+                              if (confirm('Delete this document?')) {
+                                deleteDocumentMutation.mutate(doc.id);
+                              }
+                            }}
+                            data-testid={`button-delete-${doc.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
 
             <Button
