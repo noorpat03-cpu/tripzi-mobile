@@ -6977,9 +6977,12 @@ The Tripzi Team
 
   // Validation schema for GET /api/expenses query params
   const getExpensesQuerySchema = z.object({
-    tripId: z.coerce.number().int().positive().optional(),
-    journeyId: z.coerce.number().int().positive().optional(),
-    bookingId: z.coerce.number().int().positive().optional(),
+    tripId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    journeyId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    bookingId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    categoryId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must be YYYY-MM-DD format").optional(),
+    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date must be YYYY-MM-DD format").optional(),
   });
 
   // Get all expenses for authenticated user (SECURED: filters at DB level by userId)
@@ -7000,20 +7003,32 @@ The Tripzi Team
         });
       }
 
-      const { tripId, journeyId, bookingId } = queryValidation.data;
+      const { tripId, journeyId, bookingId, categoryId, startDate, endDate } = queryValidation.data;
 
       let expenses;
-      if (tripId) {
-        // SECURITY FIX: Now filters by userId at database level
-        expenses = await storage.getExpensesByTrip(tripId, userId);
-      } else if (journeyId) {
-        // SECURITY FIX: Now filters by userId at database level
-        expenses = await storage.getExpensesByJourney(journeyId, userId);
-      } else if (bookingId) {
-        // SECURITY FIX: Now filters by userId at database level
-        expenses = await storage.getExpensesByBooking(bookingId, userId);
+
+      // Use filtered query if any filters are provided
+      if (categoryId || startDate || endDate) {
+        const filters: any = { userId };
+        if (tripId) filters.tripId = tripId;
+        if (journeyId) filters.journeyId = journeyId;
+        if (categoryId) filters.categoryId = categoryId;
+        if (startDate) filters.startDate = startDate;
+        if (endDate) filters.endDate = endDate;
+
+        const report = await storage.getExpenseReport(filters);
+        expenses = report.expenses;
       } else {
-        expenses = await storage.getExpensesByUser(userId);
+        // Legacy filtering by trip/journey/booking
+        if (tripId) {
+          expenses = await storage.getExpensesByTrip(tripId, userId);
+        } else if (journeyId) {
+          expenses = await storage.getExpensesByJourney(journeyId, userId);
+        } else if (bookingId) {
+          expenses = await storage.getExpensesByBooking(bookingId, userId);
+        } else {
+          expenses = await storage.getExpensesByUser(userId);
+        }
       }
 
       res.json(expenses);
