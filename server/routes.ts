@@ -7343,24 +7343,36 @@ The Tripzi Team
           // Add type-specific details
           if (parsedBooking.type === 'flight' && parsedBooking.flights && parsedBooking.flights.length > 0) {
             const firstFlight = parsedBooking.flights[0];
+            const lastFlight = parsedBooking.flights[parsedBooking.flights.length - 1];
+            
+            // Generate title for flight (e.g., "SFO → PHX" or "Flight")
+            const title = firstFlight.departureAirport && lastFlight.arrivalAirport
+              ? `${firstFlight.departureAirport} → ${lastFlight.arrivalAirport}`
+              : 'Flight';
+            
             bookingData = {
               ...bookingData,
+              title,
               startDate: firstFlight.departureDate,
               startTime: firstFlight.departureTime,
-              endDate: parsedBooking.flights[parsedBooking.flights.length - 1].arrivalDate,
-              endTime: parsedBooking.flights[parsedBooking.flights.length - 1].arrivalTime,
+              endDate: lastFlight.arrivalDate,
+              endTime: lastFlight.arrivalTime,
               details: {
                 flights: parsedBooking.flights,
                 departureAirport: firstFlight.departureAirport,
-                arrivalAirport: parsedBooking.flights[parsedBooking.flights.length - 1].arrivalAirport,
+                arrivalAirport: lastFlight.arrivalAirport,
                 airline: firstFlight.airline,
                 flightNumber: firstFlight.flightNumber,
                 travelers: parsedBooking.travelers,
               }
             };
           } else if (parsedBooking.type === 'hotel' && parsedBooking.hotel) {
+            // Generate title for hotel (use hotel name or default)
+            const title = parsedBooking.hotel.name || 'Hotel';
+            
             bookingData = {
               ...bookingData,
+              title,
               startDate: parsedBooking.hotel.checkInDate,
               startTime: parsedBooking.hotel.checkInTime,
               endDate: parsedBooking.hotel.checkOutDate,
