@@ -877,21 +877,19 @@ export default function ExpensesPage() {
               <div className="space-y-2">
                 {expenses.map((expense) => {
                   const category = getCategoryById(expense.categoryId);
-                  const CategoryIcon = category ? getIconComponent(category.icon) : null;
                   return (
                     <Card key={expense.id} className="hover:shadow-md transition-shadow" data-testid={`expense-item-${expense.id}`}>
                       <CardContent className="p-4">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              {category && CategoryIcon && (
+                              {category && (
                                 <Badge
                                   variant="secondary"
                                   style={{ backgroundColor: category.color || undefined }}
-                                  className="text-xs flex items-center gap-1"
+                                  className="text-xs"
                                 >
-                                  <CategoryIcon className="w-3 h-3" />
-                                  {category.label}
+                                  {category.icon}
                                 </Badge>
                               )}
                               {expense.trip && (
@@ -912,19 +910,10 @@ export default function ExpensesPage() {
                               <span>{format(new Date(expense.expenseDate), 'MMM dd, yyyy')}</span>
                               {expense.paymentMethod && <span>{expense.paymentMethod}</span>}
                               {expense.receiptUrl && (
-                                <a 
-                                  href={expense.receiptUrl} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="inline-block"
-                                  onClick={(e) => e.stopPropagation()}
-                                  data-testid={`link-receipt-${expense.id}`}
-                                >
-                                  <Badge variant="outline" className="text-xs cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">
-                                    <Receipt className="w-3 h-3 mr-1" />
-                                    Receipt
-                                  </Badge>
-                                </a>
+                                <Badge variant="outline" className="text-xs">
+                                  <Receipt className="w-3 h-3 mr-1" />
+                                  Receipt
+                                </Badge>
                               )}
                             </div>
                           </div>
@@ -988,7 +977,7 @@ export default function ExpensesPage() {
                               cy="50%"
                               labelLine={false}
                               label={({ categoryLabel, total }) => 
-                                total != null ? `${categoryLabel}: ${formatCurrency(total, report.currency)}` : ''
+                                `${categoryLabel}: ${formatCurrency(total, report.currency)}`
                               }
                               outerRadius={100}
                               fill="#8884d8"

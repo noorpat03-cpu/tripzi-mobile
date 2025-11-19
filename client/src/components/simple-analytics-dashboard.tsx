@@ -140,7 +140,7 @@ export function SimpleAnalyticsDashboard() {
               <Users className="h-4 w-4 text-blue-600" />
               <div className="text-sm font-medium text-muted-foreground">Subscribers</div>
             </div>
-            <div className="text-2xl font-bold">{(performanceMetrics.activeSubscribers || 0).toLocaleString()}</div>
+            <div className="text-2xl font-bold">{performanceMetrics.activeSubscribers.toLocaleString()}</div>
             <div className="text-xs text-blue-600">+12.3% growth</div>
           </CardContent>
         </Card>
@@ -280,7 +280,7 @@ export function SimpleAnalyticsDashboard() {
                       <div>
                         <h3 className="font-semibold">{program.name}</h3>
                         <p className="text-sm text-muted-foreground">
-                          {(program.clicks || 0).toLocaleString()} clicks • {formatPercentage(program.conversion)} conversion
+                          {program.clicks.toLocaleString()} clicks • {formatPercentage(program.conversion)} conversion
                         </p>
                       </div>
                     </div>
@@ -339,7 +339,7 @@ export function SimpleAnalyticsDashboard() {
                           <div>
                             <h3 className="font-semibold">{tier.name}</h3>
                             <p className="text-sm text-muted-foreground">
-                              {(tier.subscribers || 0).toLocaleString()} active subscribers
+                              {tier.subscribers.toLocaleString()} active subscribers
                             </p>
                           </div>
                         </div>
