@@ -549,396 +549,266 @@ export default function TripziHome() {
         </div>
       </section>
 
-      {/* Tripzi vs Traditional AI Travel Tools */}
-      <section className="py-24 bg-white">
+      {/* Unified Comparison Section - ONE Master Table */}
+      <section className="py-24 bg-gradient-to-br from-gray-50 to-blue-50">
         <div className="container mx-auto px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center space-y-4 mb-16">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="text-center space-y-4 mb-12">
               <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2">
                 <Zap className="w-4 h-4 mr-2 inline" />
-                Why Tripzi Beats Other AI Tools
+                The Complete Comparison
               </Badge>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                More Than Just Planning
+                Why Choose Tripzi?
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Generic AI tools help you plan. Tripzi lives your journey with you—before, during, and after.
+                One table, all competitors—see why Tripzi wins
               </p>
             </div>
 
-            {/* Comparison Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse bg-white shadow-xl rounded-2xl overflow-hidden">
+            {/* Master Comparison Table */}
+            <div className="overflow-x-auto bg-white rounded-2xl shadow-2xl mb-12">
+              <table className="w-full" data-testid="table-master-comparison">
                 <thead>
-                  <tr className="bg-gradient-to-r from-gray-800 to-gray-900">
-                    <th className="px-6 py-4 text-left text-white font-semibold text-lg">Feature</th>
-                    <th className="px-6 py-4 text-center text-white font-semibold text-lg">Other AI Tools</th>
-                    <th className="px-6 py-4 text-center bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-lg">Tripzi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Mobile App</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Desktop Only</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Mobile-First PWA</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Works Offline</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Requires Internet</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Full Offline Support</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Real-Time Travel Companion</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Planning Only</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Before + During + After</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Location Sharing</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ None</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Real-Time GPS Tracking</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Expense Tracking</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ None</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ AI Receipt Parsing</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Voice Assistant</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Text Only</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Rachel Voice AI</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Flight Monitoring</td>
-                    <td className="px-6 py-4 text-center text-orange-600 font-semibold">⚠️ Static Search</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ 15-sec Real-Time</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Personalization</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ No Memory</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Learns Preferences</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Document Management</td>
-                    <td className="px-6 py-4 text-center text-orange-600 font-semibold">⚠️ Export to Docs</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Photos, PDFs, Links</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">Trip History</td>
-                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ None</td>
-                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Unlimited Archive</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="text-center mt-12">
-              <Link href="/auth">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white text-lg px-10 py-7 rounded-full shadow-xl hover:shadow-2xl transition-all transform hover:scale-105"
-                  data-testid="button-start-vs-google"
-                >
-                  <Sparkles className="w-6 h-6 mr-2" />
-                  Experience the Difference
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Rachel AI vs Generic AI Chatbots */}
-      <section className="py-24 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-        <div className="container mx-auto px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center space-y-4 mb-16">
-              <Badge className="bg-gradient-to-r from-purple-600 to-blue-600 text-white border-0 px-4 py-2">
-                <Sparkles className="w-4 h-4 mr-2 inline" />
-                Why Rachel Beats Generic AI
-              </Badge>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                Specialized for Travel, Not Generic Advice
-              </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                While generic AI gives broad advice, Rachel is built exclusively for travelers with integrated automation and real-time data
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8 mb-12">
-              {/* Left: Generic AI Limitations */}
-              <div className="space-y-6">
-                <h3 className="text-3xl font-bold text-gray-900 mb-6 flex items-center">
-                  <span className="text-red-500 mr-3 text-4xl">×</span>
-                  Generic AI Chatbots
-                </h3>
-                <div className="space-y-4">
-                  <div className="p-6 bg-white border-2 border-red-200 rounded-xl shadow-sm">
-                    <p className="text-gray-700">
-                      <span className="text-red-600 font-semibold">No booking intelligence</span> - Can't access your emails or flight confirmations
-                    </p>
-                  </div>
-                  <div className="p-6 bg-white border-2 border-red-200 rounded-xl shadow-sm">
-                    <p className="text-gray-700">
-                      <span className="text-red-600 font-semibold">Outdated flight data</span> - No real-time tracking or delay alerts
-                    </p>
-                  </div>
-                  <div className="p-6 bg-white border-2 border-red-200 rounded-xl shadow-sm">
-                    <p className="text-gray-700">
-                      <span className="text-red-600 font-semibold">No GPS awareness</span> - Doesn't know where you are or who you're with
-                    </p>
-                  </div>
-                  <div className="p-6 bg-white border-2 border-red-200 rounded-xl shadow-sm">
-                    <p className="text-gray-700">
-                      <span className="text-red-600 font-semibold">No proactive monitoring</span> - Won't remind you of check-ins or send briefings
-                    </p>
-                  </div>
-                  <div className="p-6 bg-white border-2 border-red-200 rounded-xl shadow-sm">
-                    <p className="text-gray-700">
-                      <span className="text-red-600 font-semibold">Forgets context</span> - No persistent memory of your passports or travel style
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Rachel AI Advantages */}
-              <div className="space-y-6">
-                <h3 className="text-3xl font-bold text-gray-900 mb-6 flex items-center">
-                  <span className="text-green-500 mr-3 text-4xl">✓</span>
-                  Rachel AI
-                </h3>
-                <div className="space-y-4">
-                  <div className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-xl shadow-sm">
-                    <p className="text-gray-900 font-semibold mb-1">📧 Auto-Parses Booking Emails</p>
-                    <p className="text-gray-600 text-sm">Extracts flights, hotels, confirmations - maintains chronological trip timeline</p>
-                  </div>
-                  <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-xl shadow-sm">
-                    <p className="text-gray-900 font-semibold mb-1">✈️ Real-Time Flight Tracking</p>
-                    <p className="text-gray-600 text-sm">FlightAware, OpenSky, AeroDataBox - live delays, gate changes, status updates</p>
-                  </div>
-                  <div className="p-6 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-xl shadow-sm">
-                    <p className="text-gray-900 font-semibold mb-1">📍 Full GPS Location Awareness</p>
-                    <p className="text-gray-600 text-sm">Knows where you are NOW, sees all shared locations, provides contextual navigation</p>
-                  </div>
-                  <div className="p-6 bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-300 rounded-xl shadow-sm">
-                    <p className="text-gray-900 font-semibold mb-1">⏰ Proactive Monitoring & Alerts</p>
-                    <p className="text-gray-600 text-sm">48hr/24hr briefings, morning summaries, timezone-aware reminders - never reactive</p>
-                  </div>
-                  <div className="p-6 bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-300 rounded-xl shadow-sm">
-                    <p className="text-gray-900 font-semibold mb-1">🧠 Persistent Travel Memory</p>
-                    <p className="text-gray-600 text-sm">Remembers passports, visas, preferences, airport timezones - specialized context</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="text-center bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-8 shadow-xl">
-              <h4 className="text-2xl md:text-3xl font-bold text-white mb-3">
-                The Result: Automated Travel Intelligence
-              </h4>
-              <p className="text-white/90 text-lg max-w-2xl mx-auto mb-6">
-                Rachel doesn't just answer questions - she proactively manages your entire journey, from booking extraction to real-time coordination, so you can focus on the experience.
-              </p>
-              <Link href="/auth">
-                <Button 
-                  size="lg" 
-                  className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-6 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-                  data-testid="button-try-specialized-rachel"
-                >
-                  <Sparkles className="w-5 h-5 mr-2" />
-                  Try Rachel Free
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Comparison Section */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-6">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center space-y-4 mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                Why Tripzi vs Others?
-              </h2>
-              <p className="text-xl text-gray-600">
-                See how we stack up against traditional travel platforms
-              </p>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b-2 border-gray-200">
-                    <th className="text-left py-4 px-6 text-gray-700 font-semibold">Feature</th>
-                    <th className="text-center py-4 px-6">
+                  <tr className="border-b-2 border-gray-300">
+                    <th className="text-left py-4 px-4 text-gray-700 font-semibold sticky left-0 bg-white z-10">Feature</th>
+                    <th className="text-center py-4 px-3 bg-gradient-to-br from-blue-50 to-cyan-50">
                       <div className="flex flex-col items-center">
                         <TripziLogo size="sm" />
-                        <span className="text-sm font-semibold text-blue-600 mt-1">Tripzi</span>
+                        <span className="text-xs font-bold text-blue-600 mt-1">Tripzi</span>
                       </div>
                     </th>
-                    <th className="text-center py-4 px-6 text-gray-500 text-sm">TripIt</th>
-                    <th className="text-center py-4 px-6 text-gray-500 text-sm">Kayak</th>
-                    <th className="text-center py-4 px-6 text-gray-500 text-sm">Google Flights</th>
+                    <th className="text-center py-4 px-3 text-gray-500 text-xs">TripIt</th>
+                    <th className="text-center py-4 px-3 text-gray-500 text-xs">Kayak</th>
+                    <th className="text-center py-4 px-3 text-gray-500 text-xs">Google<br/>Flights</th>
+                    <th className="text-center py-4 px-3 text-gray-500 text-xs">ChatGPT<br/>/Gemini</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">15-Second Flight Polling</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                  {/* Flight Monitoring */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-flight-monitoring">15-sec Flight Tracking</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-flight" />
                     </td>
-                    <td className="text-center py-4 px-6">
+                    <td className="text-center py-3 px-3">
                       <span className="text-xs text-gray-400">Standard</span>
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Gate Change Alerts</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
                   </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">AI Trip Planning</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                  {/* AI Trip Planning */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-ai-planning">AI Trip Planning & Voice</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-ai" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Email Auto-Import</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs text-orange-600">Text only</span>
                     </td>
                   </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Real-Time Flight Booking</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                  {/* Email Auto-Import */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-email-import">Email Auto-Import</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-email" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
                   </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Advanced Trip Sharing (3 modes)</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                  {/* Location Sharing */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-location">Location Sharing & GPS</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-location" />
                     </td>
-                    <td className="text-center py-4 px-6">
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  {/* Expense Tracking */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-expense">Expense Tracking</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-expense" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  {/* Works Offline */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-offline">Works Offline (PWA)</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-offline" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  {/* Proactive Alerts */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-proactive">Proactive Alerts & Briefings</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-proactive" />
+                    </td>
+                    <td className="text-center py-3 px-3">
                       <span className="text-xs text-gray-400">Basic</span>
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                  </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Personalized AI Assistant</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
-                    </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
                   </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Hotels & Activities Booking</td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                  {/* Travel Memory */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-memory">Travel Memory & Context</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <Check className="w-5 h-5 text-green-600 mx-auto" data-testid="icon-check-tripzi-memory" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <X className="w-6 h-6 text-gray-300 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <Check className="w-6 h-6 text-green-600 mx-auto" />
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <span className="text-xs text-gray-400">Hotels only</span>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs text-red-600">Forgets</span>
                     </td>
                   </tr>
-                  <tr className="border-b border-gray-100 hover:bg-blue-50/30">
-                    <td className="py-4 px-6 text-gray-700">Price</td>
-                    <td className="text-center py-4 px-6">
+                  {/* Trip Sharing */}
+                  <tr className="border-b border-gray-100 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-sharing">Trip Sharing</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
+                      <span className="text-xs font-semibold text-green-600">3 modes</span>
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs text-gray-400">Basic</span>
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <X className="w-5 h-5 text-gray-300 mx-auto" />
+                    </td>
+                  </tr>
+                  {/* Price */}
+                  <tr className="border-b-2 border-gray-200 hover:bg-blue-50/20">
+                    <td className="py-3 px-4 text-sm font-medium text-gray-900 sticky left-0 bg-white" data-testid="text-feature-price">Price</td>
+                    <td className="text-center py-3 px-3 bg-blue-50">
                       <div className="flex flex-col items-center">
-                        <span className="font-semibold text-green-600">Free</span>
-                        <span className="text-xs text-gray-500">$9.99-19.99/mo premium</span>
+                        <span className="font-bold text-green-600 text-sm">Free</span>
+                        <span className="text-xs text-gray-500">$14.99/mo</span>
                       </div>
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <span className="text-xs text-gray-600">$49/year</span>
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs text-gray-600">$49/yr</span>
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <span className="font-semibold text-green-600">Free</span>
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs font-semibold text-green-600">Free</span>
                     </td>
-                    <td className="text-center py-4 px-6">
-                      <span className="font-semibold text-green-600">Free</span>
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs font-semibold text-green-600">Free</span>
+                    </td>
+                    <td className="text-center py-3 px-3">
+                      <span className="text-xs font-semibold text-green-600">Free</span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <div className="mt-12 text-center">
-              <Link href={isAuthenticated ? "/ai-travel-agent" : "/auth"}>
+            {/* Rachel AI Callout - Compact */}
+            <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-6 shadow-xl text-center">
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <Bot className="w-7 h-7 text-white" />
+                <h3 className="text-2xl font-bold text-white">
+                  Rachel AI: Specialized for Travel
+                </h3>
+              </div>
+              <p className="text-white/90 text-base max-w-2xl mx-auto mb-4">
+                <span className="font-semibold">Unlike generic AI,</span> Rachel auto-parses your booking emails, tracks flights in real-time, knows your GPS location, sends proactive briefings, and remembers your passports & preferences—fully integrated automation, not just Q&A.
+              </p>
+              <Link href="/auth">
                 <Button 
                   size="lg" 
-                  className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white text-lg px-10 py-6 rounded-full shadow-xl"
+                  className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-6 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 rounded-full"
+                  data-testid="button-start-comparison-cta"
                 >
-                  Experience the Difference
-                  <ArrowRight className="w-5 h-5 ml-2" />
+                  <Sparkles className="w-5 h-5 mr-2" />
+                  Start Free Today
                 </Button>
               </Link>
             </div>
           </div>
         </div>
       </section>
+
 
       {/* Email Feature Highlight */}
       <section className="py-24 bg-gradient-to-br from-purple-50 to-pink-50">
