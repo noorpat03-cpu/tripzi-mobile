@@ -618,6 +618,77 @@ export default function ExpensesPage() {
   }, 0);
   const activeFiltersCount = [startDate, endDate, selectedTripId, selectedJourneyId, selectedCategoryId].filter(Boolean).length;
 
+  // Journey-specific computed values
+  const selectedJourney = useMemo(() => {
+    if (selectedJourneyId && selectedJourneyId !== 'all') {
+      return journeys.find(j => j.id === parseInt(selectedJourneyId));
+    }
+    return null;
+  }, [selectedJourneyId, journeys]);
+
+  const tripsInJourney = useMemo(() => {
+    if (selectedJourney) {
+      return trips.filter(t => (t as any).journeyId === selectedJourney.id);
+    }
+    return [];
+  }, [selectedJourney, trips]);
+
+  // Group expenses by trip when journey filter is active
+  const expensesByTrip = useMemo(() => {
+    if (!selectedJourney) return {};
+    
+    const grouped: Record<string, ExpenseWithRelations[]> = {};
+    
+    expenses.forEach(expense => {
+      const tripKey = expense.tripId ? `trip-${expense.tripId}` : 'no-trip';
+      if (!grouped[tripKey]) {
+        grouped[tripKey] = [];
+      }
+      grouped[tripKey].push(expense);
+    });
+    
+    return grouped;
+  }, [selectedJourney, expenses]);
+
+  // Calculate per-currency totals (NEVER mix currencies!)
+  const currencySummary = useMemo(() => {
+    const currencyMap = new Map<string, number>();
+    expenses.forEach(expense => {
+      const curr = expense.currency;
+      const amount = parseFloat(expense.amount.toString());
+      currencyMap.set(curr, (currencyMap.get(curr) || 0) + amount);
+    });
+    
+    return Array.from(currencyMap.entries())
+      .map(([currency, total]) => ({ currency, total }))
+      .sort((a, b) => b.total - a.total);
+  }, [expenses]);
+
+  // Calculate trip breakdown for journey view
+  const tripBreakdown = useMemo(() => {
+    if (!selectedJourney) return [];
+    
+    const breakdown: { tripName: string; tripId: number | null; total: number; count: number }[] = [];
+    
+    Object.entries(expensesByTrip).forEach(([key, tripExpenses]) => {
+      const tripId = key.startsWith('trip-') ? parseInt(key.replace('trip-', '')) : null;
+      const trip = tripId ? trips.find(t => t.id === tripId) : null;
+      const total = tripExpenses.reduce((sum, exp) => {
+        const amount = parseFloat(exp.amount.toString());
+        return sum + amount;
+      }, 0);
+      
+      breakdown.push({
+        tripName: trip?.name || 'Direct Journey Expenses',
+        tripId,
+        total,
+        count: tripExpenses.length,
+      });
+    });
+    
+    return breakdown.sort((a, b) => b.total - a.total);
+  }, [selectedJourney, expensesByTrip, trips]);
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
@@ -835,6 +906,86 @@ export default function ExpensesPage() {
 
           {/* Expense List Tab */}
           <TabsContent value="list" className="space-y-4">
+            {/* Journey Filter Banner */}
+            {selectedJourney && (
+              <Card className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950 dark:to-cyan-950 border-blue-200 dark:border-blue-800" data-testid="journey-filter-banner">
+                <CardContent className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-600 rounded-lg">
+                        <Plane className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900 dark:text-white">
+                          Viewing Journey: {selectedJourney.name}
+                        </h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {tripsInJourney.length > 0 
+                            ? `${tripsInJourney.length} trip${tripsInJourney.length !== 1 ? 's' : ''} • ${expenses.length} expense${expenses.length !== 1 ? 's' : ''}`
+                            : `${expenses.length} expense${expenses.length !== 1 ? 's' : ''}`
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedJourneyId('all')}
+                      data-testid="button-clear-journey-filter"
+                    >
+                      <X className="w-4 h-4 mr-1" />
+                      Clear Filter
+                    </Button>
+                  </div>
+
+                  {/* Journey-specific Summary */}
+                  {expenses.length > 0 && (
+                    <div className="mt-4 space-y-3">
+                      {/* Currency Breakdown */}
+                      {currencySummary.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Total by Currency</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {currencySummary.map(({ currency, total }) => (
+                              <Badge key={currency} variant="secondary" className="text-sm bg-white dark:bg-gray-800" data-testid={`currency-total-${currency}`}>
+                                {formatCurrency(total, currency)}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Trip Breakdown */}
+                      {tripBreakdown.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Breakdown by Trip</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                            {tripBreakdown.map((trip, idx) => (
+                              <div
+                                key={trip.tripId || 'no-trip'}
+                                className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700"
+                                data-testid={`trip-breakdown-${trip.tripId || 'no-trip'}`}
+                              >
+                                <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                                  {trip.tripName}
+                                </div>
+                                <div className="font-semibold text-gray-900 dark:text-white">
+                                  {formatCurrency(trip.total, expenses[0]?.currency || 'USD')}
+                                </div>
+                                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                  {trip.count} {trip.count === 1 ? 'expense' : 'expenses'}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>
@@ -914,7 +1065,139 @@ export default function ExpensesPage() {
                   </Button>
                 </CardContent>
               </Card>
+            ) : selectedJourney ? (
+              // Grouped view by trip for journey expenses
+              <div className="space-y-6">
+                {Object.entries(expensesByTrip).map(([tripKey, tripExpenses]) => {
+                  const tripId = tripKey.startsWith('trip-') ? parseInt(tripKey.replace('trip-', '')) : null;
+                  const trip = tripId ? trips.find(t => t.id === tripId) : null;
+                  const tripName = trip?.name || 'Direct Journey Expenses';
+                  const tripTotal = tripExpenses.reduce((sum, exp) => {
+                    const amount = parseFloat(exp.amount.toString());
+                    return sum + amount;
+                  }, 0);
+                  
+                  return (
+                    <div key={tripKey} className="space-y-2">
+                      {/* Trip Section Header */}
+                      <div className="flex items-center justify-between px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg" data-testid={`trip-section-${tripKey}`}>
+                        <div className="flex items-center gap-2">
+                          <Plane className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                          <h3 className="font-semibold text-gray-900 dark:text-white">{tripName}</h3>
+                          <Badge variant="secondary" className="ml-2">
+                            {tripExpenses.length} {tripExpenses.length === 1 ? 'expense' : 'expenses'}
+                          </Badge>
+                        </div>
+                        <div className="font-bold text-gray-900 dark:text-white">
+                          {formatCurrency(tripTotal, tripExpenses[0]?.currency || 'USD')}
+                        </div>
+                      </div>
+                      
+                      {/* Expenses in this trip */}
+                      <div className="space-y-2">
+                        {tripExpenses.map((expense) => {
+                          const category = getCategoryById(expense.categoryId);
+                          return (
+                            <Card key={expense.id} className="hover:shadow-md transition-shadow ml-4" data-testid={`expense-item-${expense.id}`}>
+                              <CardContent className="p-4">
+                                <div className="flex items-start justify-between gap-4">
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      {category && (() => {
+                                        const CategoryIcon = getIconComponent(category.icon);
+                                        return (
+                                          <Badge
+                                            variant="secondary"
+                                            style={{ backgroundColor: category.color || undefined }}
+                                            className="text-xs text-white"
+                                          >
+                                            <CategoryIcon className="w-3 h-3 mr-1" />
+                                            {category.label}
+                                          </Badge>
+                                        );
+                                      })()}
+                                    </div>
+                                    <h3 className="font-semibold text-gray-900 dark:text-white mb-1" data-testid={`expense-title-${expense.id}`}>
+                                      {expense.title}
+                                    </h3>
+                                    {expense.description && (
+                                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                        {expense.description}
+                                      </p>
+                                    )}
+                                    <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                                      <span>{format(new Date(expense.expenseDate), 'MMM dd, yyyy')}</span>
+                                      {expense.paymentMethod && <span>{expense.paymentMethod}</span>}
+                                      {expense.receiptUrl && (
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="h-6 px-2 text-xs"
+                                          onClick={() => window.open(expense.receiptUrl!, '_blank')}
+                                          data-testid={`button-view-receipt-${expense.id}`}
+                                        >
+                                          <Receipt className="w-3 h-3 mr-1" />
+                                          Receipt
+                                        </Button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="flex items-center gap-2">
+                                    <div className="text-right">
+                                      <div className="text-lg font-bold text-gray-900 dark:text-white" data-testid={`expense-amount-${expense.id}`}>
+                                        {formatCurrency(expense.amount, expense.currency)}
+                                      </div>
+                                    </div>
+                                    
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="sm" data-testid={`button-expense-menu-${expense.id}`}>
+                                          <MoreHorizontal className="w-4 h-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                        {expense.receiptUrl && (
+                                          <DropdownMenuItem 
+                                            onClick={() => parseReceiptMutation.mutate(expense.id)}
+                                            disabled={parseReceiptMutation.isPending}
+                                            data-testid={`button-parse-receipt-${expense.id}`}
+                                          >
+                                            {parseReceiptMutation.isPending ? (
+                                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                            ) : (
+                                              <FileText className="w-4 h-4 mr-2" />
+                                            )}
+                                            Parse Receipt
+                                          </DropdownMenuItem>
+                                        )}
+                                        <DropdownMenuItem onClick={() => handleEditExpense(expense)} data-testid={`button-edit-expense-${expense.id}`}>
+                                          <Edit className="w-4 h-4 mr-2" />
+                                          Edit
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() => handleDeleteExpense(expense)}
+                                          className="text-red-600 dark:text-red-400"
+                                          data-testid={`button-delete-expense-${expense.id}`}
+                                        >
+                                          <Trash2 className="w-4 h-4 mr-2" />
+                                          Delete
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
+              // Flat view for non-journey expenses
               <div className="space-y-2">
                 {expenses.map((expense) => {
                   const category = getCategoryById(expense.categoryId);

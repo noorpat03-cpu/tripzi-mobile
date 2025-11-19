@@ -1898,13 +1898,40 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getExpensesByJourney(journeyId: number, userId: string): Promise<Expense[]> {
+    // CRITICAL: Fetch ALL expenses from ALL trips within the journey
+    // Step 1: Get all trips that belong to this journey
+    const tripsInJourney = await db
+      .select({ id: trips.id })
+      .from(trips)
+      .where(and(
+        eq(trips.journeyId, journeyId),
+        eq(trips.userId, userId)
+      ));
+    
+    const tripIds = tripsInJourney.map(t => t.id);
+    
+    // Step 2: Fetch expenses where:
+    // - expense.journeyId = journeyId (direct link to journey)
+    // - OR expense.tripId is in the list of trips from step 1
+    const conditions = [eq(expenses.userId, userId)];
+    
+    if (tripIds.length > 0) {
+      // Include expenses directly linked to journey OR linked to any trip in the journey
+      conditions.push(
+        or(
+          eq(expenses.journeyId, journeyId),
+          inArray(expenses.tripId, tripIds)
+        )!
+      );
+    } else {
+      // No trips in journey, only fetch expenses directly linked to journey
+      conditions.push(eq(expenses.journeyId, journeyId));
+    }
+    
     return await db
       .select()
       .from(expenses)
-      .where(and(
-        eq(expenses.journeyId, journeyId),
-        eq(expenses.userId, userId)
-      ))
+      .where(and(...conditions))
       .orderBy(sql`${expenses.expenseDate} DESC`);
   }
 
@@ -2123,7 +2150,30 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(expenses.tripId, filters.tripId));
     }
     if (filters.journeyId) {
-      conditions.push(eq(expenses.journeyId, filters.journeyId));
+      // CRITICAL: Include ALL expenses from ALL trips within the journey
+      // Step 1: Get all trips that belong to this journey
+      const tripsInJourney = await db
+        .select({ id: trips.id })
+        .from(trips)
+        .where(and(
+          eq(trips.journeyId, filters.journeyId),
+          eq(trips.userId, filters.userId)
+        ));
+      
+      const tripIds = tripsInJourney.map(t => t.id);
+      
+      // Step 2: Include expenses directly linked to journey OR linked to any trip in the journey
+      if (tripIds.length > 0) {
+        conditions.push(
+          or(
+            eq(expenses.journeyId, filters.journeyId),
+            inArray(expenses.tripId, tripIds)
+          )!
+        );
+      } else {
+        // No trips in journey, only include expenses directly linked to journey
+        conditions.push(eq(expenses.journeyId, filters.journeyId));
+      }
     }
     if (filters.categoryId) {
       conditions.push(eq(expenses.categoryId, filters.categoryId));
