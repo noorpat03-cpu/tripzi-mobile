@@ -877,25 +877,23 @@ export default function ExpensesPage() {
               <div className="space-y-2">
                 {expenses.map((expense) => {
                   const category = getCategoryById(expense.categoryId);
+                  const CategoryIcon = category ? getIconComponent(category.icon) : null;
                   return (
                     <Card key={expense.id} className="hover:shadow-md transition-shadow" data-testid={`expense-item-${expense.id}`}>
                       <CardContent className="p-4">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              {category && (() => {
-                                const IconComponent = getIconComponent(category.icon);
-                                return (
-                                  <Badge
-                                    variant="secondary"
-                                    style={{ backgroundColor: category.color || undefined }}
-                                    className="text-xs flex items-center gap-1"
-                                  >
-                                    <IconComponent className="w-3 h-3" />
-                                    {category.label}
-                                  </Badge>
-                                );
-                              })()}
+                              {category && CategoryIcon && (
+                                <Badge
+                                  variant="secondary"
+                                  style={{ backgroundColor: category.color || undefined }}
+                                  className="text-xs flex items-center gap-1"
+                                >
+                                  <CategoryIcon className="w-3 h-3" />
+                                  {category.label}
+                                </Badge>
+                              )}
                               {expense.trip && (
                                 <Badge variant="outline" className="text-xs">
                                   {expense.trip.name}
