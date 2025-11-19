@@ -2230,8 +2230,27 @@ export class DatabaseStorage implements IStorage {
     }
 
     const expensesList = await db
-      .select()
+      .select({
+        id: expenses.id,
+        userId: expenses.userId,
+        tripId: expenses.tripId,
+        journeyId: expenses.journeyId,
+        bookingId: expenses.bookingId,
+        categoryId: expenses.categoryId,
+        title: expenses.title,
+        description: expenses.description,
+        amount: expenses.amount,
+        currency: expenses.currency,
+        paymentMethod: expenses.paymentMethod,
+        expenseDate: expenses.expenseDate,
+        receiptPath: expenses.receiptPath,
+        source: expenses.source,
+        createdAt: expenses.createdAt,
+        updatedAt: expenses.updatedAt,
+        category: expenseCategories,
+      })
       .from(expenses)
+      .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(and(...conditions))
       .orderBy(sql`${expenses.expenseDate} DESC`);
 
