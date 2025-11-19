@@ -231,12 +231,13 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             );
             
             const expenseData = {
+              title: `${data.airline || 'Flight'} ${data.flightNumber || ''}`.trim() || 'Flight',
+              description: 'Base Fare',
               amount: parseFloat(data.cost),
               currency: data.currency || 'USD',
-              description: `${data.airline || 'Flight'} ${data.flightNumber || ''} - Base Fare`.trim(),
               categoryId: flightCategory.id,
               expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
-              source: 'booking_cost',
+              source: 'booking_cost' as const,
               bookingId: bookingId,
               tripId: booking?.tripId || null,
               journeyId: booking?.journeyId || null,
