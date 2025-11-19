@@ -7263,6 +7263,156 @@ The Tripzi Team
     }
   });
 
+  // Parse receipt PDF using AI to extract trip/booking details
+  app.post("/api/expenses/:id/parse-receipt", requireFirebaseAuth, async (req, res) => {
+    try {
+      const userId = (req as any).user?.uid;
+      const expenseId = parseInt(req.params.id);
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      if (isNaN(expenseId)) {
+        return res.status(400).json({ message: "Invalid expense ID" });
+      }
+
+      // SECURITY: Verify ownership before parsing
+      const expense = await storage.getExpenseById(expenseId);
+
+      if (!expense) {
+        return res.status(404).json({ message: "Expense not found" });
+      }
+
+      if (expense.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized to parse this expense" });
+      }
+
+      if (!expense.receiptUrl) {
+        return res.status(400).json({ message: "No receipt attached to this expense" });
+      }
+
+      console.log(`📄 [Receipt Parser] Parsing receipt for expense ${expenseId}`);
+      
+      // Read PDF file from disk - strip leading "/" from receiptUrl
+      const relativePath = expense.receiptUrl.replace(/^\/+/, '');
+      const receiptPath = path.join(import.meta.dirname, 'public', relativePath);
+      
+      console.log(`📄 [Receipt Parser] Looking for receipt at: ${receiptPath}`);
+      
+      if (!await fs.access(receiptPath).then(() => true).catch(() => false)) {
+        return res.status(404).json({ message: "Receipt file not found on server" });
+      }
+
+      // Extract text from PDF
+      const pdfParse = (await import('pdf-parse')).default;
+      const dataBuffer = await fs.readFile(receiptPath);
+      const pdfData = await pdfParse(dataBuffer);
+      
+      console.log(`📝 [Receipt Parser] Extracted ${pdfData.text.length} characters from PDF`);
+      
+      // Use AI parser to extract booking details (same as email parsing)
+      const { AIEmailParser } = await import('./ai-email-parser');
+      const parsedBookings = await AIEmailParser.parseBookingEmail(
+        pdfData.text,
+        expense.receiptFilename || 'Receipt PDF'
+      );
+
+      if (!parsedBookings || parsedBookings.length === 0) {
+        return res.status(200).json({
+          success: false,
+          message: "No booking information found in receipt. This appears to be a regular expense receipt."
+        });
+      }
+
+      console.log(`✅ [Receipt Parser] Found ${parsedBookings.length} booking(s) in receipt`);
+
+      // Create trip/journey/bookings from parsed data
+      const createdBookings = [];
+      
+      for (const parsedBooking of parsedBookings) {
+        try {
+          // Convert parsed booking to our booking format
+          let bookingData: any = {
+            userId,
+            confirmationNumber: parsedBooking.confirmationNumber,
+            type: parsedBooking.type,
+            source: parsedBooking.source || 'receipt_upload',
+          };
+
+          // Add type-specific details
+          if (parsedBooking.type === 'flight' && parsedBooking.flights && parsedBooking.flights.length > 0) {
+            const firstFlight = parsedBooking.flights[0];
+            bookingData = {
+              ...bookingData,
+              startDate: firstFlight.departureDate,
+              startTime: firstFlight.departureTime,
+              endDate: parsedBooking.flights[parsedBooking.flights.length - 1].arrivalDate,
+              endTime: parsedBooking.flights[parsedBooking.flights.length - 1].arrivalTime,
+              details: {
+                flights: parsedBooking.flights,
+                departureAirport: firstFlight.departureAirport,
+                arrivalAirport: parsedBooking.flights[parsedBooking.flights.length - 1].arrivalAirport,
+                airline: firstFlight.airline,
+                flightNumber: firstFlight.flightNumber,
+                travelers: parsedBooking.travelers,
+              }
+            };
+          } else if (parsedBooking.type === 'hotel' && parsedBooking.hotel) {
+            bookingData = {
+              ...bookingData,
+              startDate: parsedBooking.hotel.checkInDate,
+              startTime: parsedBooking.hotel.checkInTime,
+              endDate: parsedBooking.hotel.checkOutDate,
+              endTime: parsedBooking.hotel.checkOutTime,
+              details: {
+                ...parsedBooking.hotel,
+                travelers: parsedBooking.travelers,
+              }
+            };
+          }
+
+          // Add cost information if available
+          if (parsedBooking.totalCost) {
+            bookingData.details.totalCost = parsedBooking.totalCost;
+            bookingData.details.currency = parsedBooking.currency || 'USD';
+          }
+
+          // Normalize and create booking
+          let normalizedData = bookingData;
+          if (bookingData.type === 'flight') {
+            normalizedData = normalizeFlightBooking(bookingData);
+          } else if (bookingData.type === 'hotel') {
+            normalizedData = normalizeHotelBooking(bookingData);
+          }
+
+          const createdBooking = await storage.createTravelBooking(normalizedData);
+          createdBookings.push(createdBooking);
+
+          // Link expense to booking
+          await storage.updateExpense(expenseId, { bookingId: createdBooking.id });
+
+          console.log(`✅ [Receipt Parser] Created ${bookingData.type} booking ${createdBooking.id}`);
+        } catch (bookingError) {
+          console.error(`❌ [Receipt Parser] Error creating booking:`, bookingError);
+        }
+      }
+
+      res.json({
+        success: true,
+        message: `Successfully parsed receipt and created ${createdBookings.length} booking(s)`,
+        bookings: createdBookings,
+        parsedData: parsedBookings,
+      });
+    } catch (error: any) {
+      console.error("Error parsing receipt:", error);
+      res.status(500).json({ 
+        message: "Failed to parse receipt",
+        error: error.message || String(error)
+      });
+    }
+  });
+
   // Upload receipt for expense (SECURED: uses strict MIME type validation)
   app.post("/api/expenses/:id/receipt", requireFirebaseAuth, async (req, res) => {
     // Import receipt upload middleware

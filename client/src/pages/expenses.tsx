@@ -393,6 +393,47 @@ export default function ExpensesPage() {
     },
   });
 
+  // Parse receipt PDF to extract trip/booking details
+  const parseReceiptMutation = useMutation({
+    mutationFn: async (expenseId: number) => {
+      return await apiRequest("POST", `/api/expenses/${expenseId}/parse-receipt`, undefined);
+    },
+    onSuccess: async (response: any) => {
+      // Invalidate expense, trips, journeys, and bookings queries to refresh data
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          const key = query.queryKey;
+          return key.some(k => typeof k === 'string' && (
+            k.startsWith('/api/expenses') || 
+            k.startsWith('/api/trips') || 
+            k.startsWith('/api/journeys') ||
+            k.startsWith('/api/travel-bookings')
+          ));
+        }
+      });
+      
+      if (response.success) {
+        const count = response.bookings?.length || 0;
+        toast({
+          title: "Receipt parsed successfully",
+          description: `Created ${count} booking${count !== 1 ? 's' : ''} from receipt`,
+        });
+      } else {
+        toast({
+          title: "No booking data found",
+          description: response.message || "This appears to be a regular expense receipt",
+        });
+      }
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Parse failed",
+        description: error.message || "Failed to parse receipt",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Upload receipt with auth headers
   const uploadReceipt = async (expenseId: number, file: File) => {
     const formData = new FormData();
@@ -942,6 +983,20 @@ export default function ExpensesPage() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
+                                {expense.receiptUrl && (
+                                  <DropdownMenuItem 
+                                    onClick={() => parseReceiptMutation.mutate(expense.id)}
+                                    disabled={parseReceiptMutation.isPending}
+                                    data-testid={`button-parse-receipt-${expense.id}`}
+                                  >
+                                    {parseReceiptMutation.isPending ? (
+                                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    ) : (
+                                      <FileText className="w-4 h-4 mr-2" />
+                                    )}
+                                    Parse Receipt
+                                  </DropdownMenuItem>
+                                )}
                                 <DropdownMenuItem onClick={() => handleEditExpense(expense)} data-testid={`button-edit-expense-${expense.id}`}>
                                   <Edit className="w-4 h-4 mr-2" />
                                   Edit
