@@ -9,195 +9,111 @@ import {
   Crown,
   Bot,
   MapPin,
-  Calendar,
-  Share2,
-  Download,
-  Mail,
+  Receipt,
+  Sparkles,
+  Plane,
+  X,
+  Users,
   Globe,
-  Mic,
-  Plane
+  Clock,
+  Bell,
+  Mail
 } from "lucide-react";
 import { Link } from "wouter";
 import { TripziLogo } from "@/components/tripzi-logo";
-import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { apiRequest } from "@/lib/queryClient";
 import { TripziHeader } from "@/components/tripzi-header";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 
 interface Feature {
   name: string;
-  included: boolean;
   icon: React.ReactNode;
-  highlight?: boolean;
-  new?: boolean;
+  premium?: boolean;
 }
 
 interface Plan {
   name: string;
   price: string;
+  originalPrice?: string;
   period?: string;
-  priceId: string | null;
   description: string;
-  baseFeatures: Feature[];
-  premiumFeatures: Feature[];
+  features: Feature[];
   buttonText: string;
   buttonClass: string;
   popular: boolean;
+  badge?: string;
 }
 
 const plans: Plan[] = [
   {
-    name: "Explorer",
-    price: "Free",
-    priceId: null,
-    description: "Perfect for casual travelers",
-    baseFeatures: [
-      { name: "AI Travel Companion", included: true, icon: <Bot className="h-4 w-4" /> },
-      { name: "Destination Discovery", included: true, icon: <MapPin className="h-4 w-4" /> },
-      { name: "Trip Planning", included: true, icon: <Calendar className="h-4 w-4" /> },
-      { name: "Browse Cities & Restaurants", included: true, icon: <Globe className="h-4 w-4" /> },
-      { name: "Basic Trip Management", included: true, icon: <Star className="h-4 w-4" /> }
+    name: "Free Forever",
+    price: "FREE",
+    description: "Everything you need to travel smarter",
+    features: [
+      { name: "AI Trip Planning", icon: <Sparkles className="h-4 w-4" /> },
+      { name: "Real-Time Flight Tracking", icon: <Plane className="h-4 w-4" /> },
+      { name: "Email Booking Parser", icon: <Mail className="h-4 w-4" /> },
+      { name: "Unlimited Trips", icon: <Globe className="h-4 w-4" /> },
+      { name: "Trip Sharing", icon: <Users className="h-4 w-4" /> },
+      { name: "Offline Mode", icon: <Clock className="h-4 w-4" /> },
+      { name: "Smart Notifications", icon: <Bell className="h-4 w-4" /> }
     ],
-    premiumFeatures: [],
-    buttonText: "Get Started",
-    buttonClass: "bg-gray-600 hover:bg-gray-700",
+    buttonText: "Get Started Free",
+    buttonClass: "bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700",
     popular: false
   },
   {
-    name: "Traveler",
-    price: "$9.99",
-    period: "/month",
-    priceId: "price_1RbVewKYcFQYka6ABNwL6Mvk",
-    description: "Ad-free experience for frequent travelers",
-    baseFeatures: [
-      { name: "Everything in Explorer", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
+    name: "Beta Premium",
+    price: "FREE",
+    originalPrice: "$14.99",
+    period: "/month after launch",
+    description: "All premium features, free during beta testing",
+    badge: "Free Beta Access",
+    features: [
+      { name: "Everything in Free Forever", icon: <Check className="h-4 w-4" /> },
+      { name: "Rachel AI Companion", icon: <Bot className="h-4 w-4" />, premium: true },
+      { name: "Voice Assistance", icon: <Crown className="h-4 w-4" />, premium: true },
+      { name: "Real-Time Location Sharing", icon: <MapPin className="h-4 w-4" />, premium: true },
+      { name: "Expense Tracking & Reports", icon: <Receipt className="h-4 w-4" />, premium: true },
+      { name: "AI Receipt Parsing", icon: <Sparkles className="h-4 w-4" />, premium: true },
+      { name: "Nearby POI Discovery", icon: <Globe className="h-4 w-4" />, premium: true },
+      { name: "Priority Support", icon: <Zap className="h-4 w-4" />, premium: true }
     ],
-    premiumFeatures: [
-      { name: "No Ads", included: true, icon: <Crown className="h-4 w-4" />, highlight: true },
-      { name: "Voice AI Assistance", included: true, icon: <Mic className="h-4 w-4" />, new: true },
-      { name: "PDF Export & Download", included: true, icon: <Download className="h-4 w-4" />, new: true },
-      { name: "Email Itineraries", included: true, icon: <Mail className="h-4 w-4" />, new: true },
-      { name: "Import Travel Bookings", included: true, icon: <Plane className="h-4 w-4" />, new: true },
-      { name: "Share Trip Itineraries", included: true, icon: <Share2 className="h-4 w-4" />, new: true }
-    ],
-    buttonText: "Upgrade to Traveler",
-    buttonClass: "bg-blue-600 hover:bg-blue-700",
+    buttonText: "Start Beta Access",
+    buttonClass: "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600",
     popular: true
-  },
-  {
-    name: "Explorer Pro",
-    price: "$19.99",
-    period: "/month",
-    priceId: "price_1RbVewKYcFQYka6AiT4sRaJC",
-    description: "Premium ad-free travel experience",
-    baseFeatures: [
-      { name: "Everything in Traveler", included: true, icon: <Check className="h-4 w-4" />, highlight: true }
-    ],
-    premiumFeatures: [
-      { name: "No Ads", included: true, icon: <Crown className="h-4 w-4" />, highlight: true },
-      { name: "Advanced AI Planning", included: true, icon: <Zap className="h-4 w-4" />, new: true },
-      { name: "Unlimited AI Messages", included: true, icon: <Bot className="h-4 w-4" />, new: true },
-      { name: "Priority AI Response", included: true, icon: <Crown className="h-4 w-4" />, new: true },
-      { name: "Premium Travel Insights", included: true, icon: <Star className="h-4 w-4" />, new: true }
-    ],
-    buttonText: "Go Pro",
-    buttonClass: "bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700",
-    popular: false
   }
 ];
 
 const faqs = [
   {
-    question: "Can I change plans anytime?",
-    answer: "Yes, you can upgrade or downgrade your plan at any time. Changes take effect immediately, and billing is prorated."
+    question: "Is Tripzi really free?",
+    answer: "Yes! During beta testing, all features (including premium ones) are completely free. After our app store launch, some advanced features will require a Premium subscription, but core travel features will always remain free."
   },
   {
-    question: "Is there a free trial for paid plans?",
-    answer: "Yes! All paid plans come with a 7-day free trial. Cancel anytime during the trial with no charges."
+    question: "What happens after beta testing ends?",
+    answer: "Beta users will get early access to Premium features at a discounted rate. We'll notify you well in advance before any pricing changes take effect."
   },
   {
-    question: "What payment methods do you accept?",
-    answer: "We accept all major credit cards, PayPal, and Apple Pay. All transactions are secured with 256-bit SSL encryption."
+    question: "Which features will remain free forever?",
+    answer: "AI trip planning, flight tracking, email booking parser, unlimited trips, trip sharing, offline mode, and smart notifications will always be free."
   },
   {
-    question: "How does the AI message limit work?",
-    answer: "The limit resets daily at midnight UTC. Unused messages don't roll over. Pro users get unlimited messages."
+    question: "Which features become premium after launch?",
+    answer: "Rachel AI voice companion, real-time location sharing, expense tracking, AI receipt parsing, and nearby POI discovery will be part of our Premium tier."
   },
   {
-    question: "Can I use Tripzi offline?",
-    answer: "The app works as a PWA with limited offline functionality. Real-time features require internet connection."
+    question: "How do I get notified about the app launch?",
+    answer: "Create an account and enable notifications in your profile settings. We'll send you updates about our iOS and Android app launch dates and beta user benefits."
   }
 ];
 
 export default function PricingPage() {
-  const { user, isAuthenticated } = useAuth();
-  const { toast } = useToast();
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const { isAuthenticated } = useAuth();
   const [showAIAssistant, setShowAIAssistant] = useState(false);
 
-  const handlePlanSelection = async (planName: string, priceId?: string | null) => {
-    console.log('Button clicked:', planName, priceId);
-    
-    if (planName === "Explorer") {
-      toast({
-        title: "Explorer Plan",
-        description: "This is our free plan with core travel features. Sign up to get started!",
-      });
-      alert("Explorer Plan: This is our free plan with core travel features. Sign up to get started!");
-      return;
-    }
-
-    if (!priceId) {
-      toast({
-        title: "Coming Soon",
-        description: `${planName} plan will be available soon!`,
-      });
-      alert(`Coming Soon: ${planName} plan will be available soon!`);
-      return;
-    }
-
-    if (!isAuthenticated) {
-      toast({
-        title: "Sign In Required",
-        description: `Sign in to subscribe to the ${planName} plan and unlock premium features.`,
-        variant: "destructive"
-      });
-      alert(`Sign In Required: Sign in to subscribe to the ${planName} plan and unlock premium features.`);
-      return;
-    }
-
-    try {
-      toast({
-        title: "Redirecting to Checkout",
-        description: `Opening secure payment for ${planName} plan...`,
-      });
-
-      const response = await apiRequest('POST', '/api/subscriptions/create-checkout', {
-        priceId,
-        billingCycle,
-        planName
-      });
-
-      const { url } = await response.json();
-      
-      if (url) {
-        window.location.href = url;
-      } else {
-        throw new Error('No checkout URL received');
-      }
-    } catch (error: any) {
-      console.error('Checkout error:', error);
-      toast({
-        title: "Checkout Error",
-        description: error.message || "Failed to start checkout process. Please try again.",
-        variant: "destructive"
-      });
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       {/* AI Support Assistant */}
       <SupportAIAgent 
         isOpen={showAIAssistant}
@@ -208,207 +124,215 @@ export default function PricingPage() {
       <TripziHeader onAIAssistantClick={() => setShowAIAssistant(true)} />
 
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-red-900/30 to-orange-900/30 border-b border-red-800/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="bg-gradient-to-r from-blue-600 to-cyan-500 border-b border-blue-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6">
-              <TripziLogo className="h-12 w-12 mr-4" />
-              <h1 className="text-4xl lg:text-6xl font-bold text-white">
-                Choose Your Journey
-              </h1>
-            </div>
-            <p className="text-xl text-slate-300 max-w-3xl mx-auto mb-8">
-              From casual exploration to professional travel planning, we have a plan that fits your adventure style.
+            <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30 px-4 py-2 mb-6">
+              <Sparkles className="w-4 h-4 mr-2 inline" />
+              Free Beta Access - Limited Time
+            </Badge>
+            <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6">
+              Simple, Transparent Pricing
+            </h1>
+            <p className="text-xl text-white/95 max-w-3xl mx-auto mb-4">
+              All features free during beta testing. Join now and lock in early access benefits when we launch our mobile apps.
             </p>
-            
-            {/* Billing Toggle */}
-            <div className="flex items-center justify-center space-x-4 mb-8">
-              <span className={`text-sm ${billingCycle === 'monthly' ? 'text-white font-semibold' : 'text-slate-400'}`}>
-                Monthly
-              </span>
-              <button
-                onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'yearly' : 'monthly')}
-                className="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-700 transition-colors hover:bg-slate-600"
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    billingCycle === 'yearly' ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </button>
-              <span className={`text-sm ${billingCycle === 'yearly' ? 'text-white font-semibold' : 'text-slate-400'}`}>
-                Yearly
-              </span>
-              {billingCycle === 'yearly' && (
-                <Badge className="bg-green-600 text-white">Save 20%</Badge>
-              )}
-            </div>
+            <p className="text-lg text-white/80 max-w-2xl mx-auto">
+              No credit card required • Cancel anytime • Premium features included
+            </p>
           </div>
         </div>
       </div>
 
       {/* Pricing Cards */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid lg:grid-cols-3 gap-8">
-          {plans.map((plan, index) => (
+        <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          {plans.map((plan) => (
             <Card 
               key={plan.name} 
-              className={`relative bg-slate-900/50 border-slate-700 hover:border-slate-600 transition-all duration-300 ${
-                plan.popular ? 'ring-2 ring-blue-500 scale-105' : ''
+              className={`relative bg-white border-2 hover:shadow-2xl transition-all duration-300 ${
+                plan.popular 
+                  ? 'border-amber-400 ring-4 ring-amber-100 scale-105' 
+                  : 'border-blue-100 hover:border-blue-300'
               }`}
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-blue-600 text-white px-4 py-1">
-                    <Star className="h-3 w-3 mr-1" />
-                    Most Popular
+                  <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-2 text-sm font-bold shadow-lg">
+                    <Crown className="h-4 w-4 mr-2" />
+                    Most Popular - Free Beta Access
                   </Badge>
                 </div>
               )}
               
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="text-2xl font-bold text-white mb-2">
+              <CardHeader className="text-center pb-6 pt-8">
+                <CardTitle className="text-3xl font-bold text-gray-900 mb-3">
                   {plan.name}
                 </CardTitle>
                 <div className="mb-4">
-                  <span className="text-4xl font-bold text-white">{plan.price}</span>
+                  <div className="flex items-center justify-center gap-3 mb-2">
+                    <span className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                      {plan.price}
+                    </span>
+                    {plan.originalPrice && (
+                      <div className="text-left">
+                        <div className="text-sm text-gray-500 line-through">{plan.originalPrice}</div>
+                        <div className="text-xs text-green-600 font-semibold">100% OFF</div>
+                      </div>
+                    )}
+                  </div>
                   {plan.period && (
-                    <>
-                      <span className="text-slate-400">{plan.period}</span>
-                      {billingCycle === 'yearly' && plan.period === '/month' && (
-                        <div className="text-sm text-green-400 mt-1">
-                          ${(parseFloat(plan.price.replace('$', '')) * 12 * 0.8).toFixed(2)}/year
-                        </div>
-                      )}
-                    </>
+                    <p className="text-sm text-gray-600">{plan.period}</p>
                   )}
                 </div>
-                <p className="text-slate-400">{plan.description}</p>
+                <p className="text-gray-600 text-lg">{plan.description}</p>
               </CardHeader>
               
-              <CardContent className="space-y-4">
-                <div className="space-y-4">
-                  {/* Base Features */}
-                  <ul className="space-y-3">
-                    {plan.baseFeatures.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-center">
-                        <div className="mr-3 text-green-400">
+              <CardContent className="space-y-6">
+                <ul className="space-y-3">
+                  {plan.features.map((feature, index) => (
+                    <li key={index} className="flex items-start">
+                      <div className="mr-3 mt-0.5">
+                        <div className={`rounded-full p-1 ${
+                          feature.premium 
+                            ? 'bg-gradient-to-r from-amber-100 to-orange-100 text-amber-600' 
+                            : 'bg-blue-100 text-blue-600'
+                        }`}>
                           <Check className="h-4 w-4" />
                         </div>
-                        <div className="flex items-center">
-                          <span className="mr-2 text-slate-400">{feature.icon}</span>
-                          <span className={`text-white ${feature.highlight ? 'font-semibold text-blue-400' : ''}`}>
-                            {feature.name}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Premium Features */}
-                  {plan.premiumFeatures.length > 0 && (
-                    <>
-                      <div className="border-t border-slate-700 pt-3">
-                        <p className="text-sm font-semibold text-blue-400 mb-3">New in {plan.name}:</p>
-                        <ul className="space-y-3">
-                          {plan.premiumFeatures.map((feature, featureIndex) => (
-                            <li key={featureIndex} className="flex items-center">
-                              <div className="mr-3 text-green-400">
-                                <Check className="h-4 w-4" />
-                              </div>
-                              <div className="flex items-center">
-                                <span className="mr-2 text-slate-400">{feature.icon}</span>
-                                <span className="text-white">
-                                  {feature.name}
-                                  {feature.new && (
-                                    <Badge className="ml-2 bg-blue-600 text-white text-xs px-1 py-0">NEW</Badge>
-                                  )}
-                                </span>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
                       </div>
-                    </>
-                  )}
-                </div>
+                      <div className="flex items-center gap-2 flex-1">
+                        <span className={feature.premium ? 'text-amber-600' : 'text-blue-600'}>
+                          {feature.icon}
+                        </span>
+                        <span className="text-gray-900 font-medium">
+                          {feature.name}
+                        </span>
+                        {feature.premium && (
+                          <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-[10px] px-1.5 py-0">
+                            <Crown className="w-2.5 h-2.5 mr-0.5" /> Premium
+                          </Badge>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
                 
-                <div className="pt-6">
-                  <Button 
-                    onClick={() => handlePlanSelection(plan.name, plan.priceId)}
-                    className={`w-full ${plan.buttonClass} text-white`}
-                  >
-                    {plan.buttonText}
-                  </Button>
+                <div className="pt-4">
+                  <Link href={isAuthenticated ? "/trips" : "/auth"}>
+                    <Button 
+                      className={`w-full ${plan.buttonClass} text-white text-lg py-6 font-semibold shadow-lg hover:shadow-xl transition-all`}
+                      data-testid={`button-${plan.name.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {plan.buttonText}
+                      <Sparkles className="ml-2 h-5 w-5" />
+                    </Button>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* Feature Comparison */}
-        <div className="mt-20">
-          <h2 className="text-3xl font-bold text-white text-center mb-12">
-            Why Choose Tripzi?
-          </h2>
+        {/* Why Choose Tripzi */}
+        <div className="mt-24">
+          <div className="text-center mb-12">
+            <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 mb-4">
+              <Zap className="w-4 h-4 mr-2 inline" />
+              Why Choose Tripzi
+            </Badge>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Your Complete Travel Companion
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Before, during, and after every journey—Tripzi has you covered
+            </p>
+          </div>
           
           <div className="grid md:grid-cols-3 gap-8">
-            <Card className="bg-slate-900/50 border-slate-700 text-center p-6">
-              <Bot className="h-12 w-12 text-blue-400 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-white mb-2">AI-Powered Intelligence</h3>
-              <p className="text-slate-400">
-                Advanced AI that learns your preferences and provides personalized recommendations.
+            <Card className="bg-white border-2 border-blue-100 hover:border-blue-300 hover:shadow-xl transition-all p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Bot className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">AI-Powered Intelligence</h3>
+              <p className="text-gray-600">
+                Rachel AI learns your preferences and provides personalized recommendations with voice assistance.
               </p>
             </Card>
             
-            <Card className="bg-slate-900/50 border-slate-700 text-center p-6">
-              <Globe className="h-12 w-12 text-green-400 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-white mb-2">Global Coverage</h3>
-              <p className="text-slate-400">
-                80+ destinations with real-time data, local insights, and authentic recommendations.
+            <Card className="bg-white border-2 border-blue-100 hover:border-blue-300 hover:shadow-xl transition-all p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-emerald-600 to-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <MapPin className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Real-Time Location Sharing</h3>
+              <p className="text-gray-600">
+                Share your live location with travel companions, discover nearby places, and coordinate meetups effortlessly.
               </p>
             </Card>
             
-            <Card className="bg-slate-900/50 border-slate-700 text-center p-6">
-              <Zap className="h-12 w-12 text-yellow-400 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-white mb-2">Seamless Integration</h3>
-              <p className="text-slate-400">
-                Import bookings, sync calendars, and export plans with one-click simplicity.
+            <Card className="bg-white border-2 border-blue-100 hover:border-blue-300 hover:shadow-xl transition-all p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Receipt className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Smart Expense Tracking</h3>
+              <p className="text-gray-600">
+                AI-powered receipt parsing automatically extracts expenses from bookings and uploaded receipts.
               </p>
             </Card>
           </div>
         </div>
 
         {/* FAQ Section */}
-        <div className="mt-20">
-          <h2 className="text-3xl font-bold text-white text-center mb-12">
-            Frequently Asked Questions
-          </h2>
+        <div className="mt-24">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-xl text-gray-600">
+              Everything you need to know about Tripzi pricing
+            </p>
+          </div>
           
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
             {faqs.map((faq, index) => (
-              <Card key={index} className="bg-slate-900/50 border-slate-700 p-6">
-                <h3 className="text-lg font-bold text-white mb-3">{faq.question}</h3>
-                <p className="text-slate-400">{faq.answer}</p>
+              <Card key={index} className="bg-white border-2 border-blue-100 hover:border-blue-300 hover:shadow-lg transition-all p-6">
+                <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-start">
+                  <span className="text-blue-600 mr-2">Q:</span>
+                  {faq.question}
+                </h3>
+                <p className="text-gray-600 pl-6">
+                  {faq.answer}
+                </p>
               </Card>
             ))}
           </div>
         </div>
 
         {/* CTA Section */}
-        <div className="mt-20 text-center">
-          <Card className="bg-gradient-to-r from-red-900/50 to-orange-900/50 border-red-800/30 p-8">
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Ready to Transform Your Travel Experience?
-            </h2>
-            <p className="text-xl text-slate-300 mb-6">
-              Join thousands of travelers who trust Tripzi for their adventures.
-            </p>
-            <Link href="/">
-              <Button className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-lg px-8 py-3">
-                Start Exploring Now
-              </Button>
-            </Link>
+        <div className="mt-24 text-center">
+          <Card className="bg-gradient-to-r from-blue-600 to-cyan-500 border-0 p-12 shadow-2xl">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-4xl font-bold text-white mb-4">
+                Ready to Transform Your Travel Experience?
+              </h2>
+              <p className="text-xl text-white/95 mb-8">
+                Join thousands of beta testers enjoying all premium features completely free. Lock in early access benefits before we launch our mobile apps!
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href={isAuthenticated ? "/trips" : "/auth"}>
+                  <Button className="bg-white hover:bg-gray-100 text-blue-600 text-lg px-10 py-7 rounded-full shadow-xl hover:shadow-2xl transition-all transform hover:scale-105 font-bold">
+                    <Sparkles className="w-6 h-6 mr-2" />
+                    Start Free Beta Access
+                  </Button>
+                </Link>
+                <Link href="/ai-travel-agent">
+                  <Button variant="outline" className="bg-white/10 hover:bg-white/20 text-white border-2 border-white text-lg px-10 py-7 rounded-full backdrop-blur-sm font-bold">
+                    <Bot className="w-6 h-6 mr-2" />
+                    Try Rachel AI
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </Card>
         </div>
       </div>
