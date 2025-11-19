@@ -7332,48 +7332,75 @@ The Tripzi Team
       
       for (const parsedBooking of parsedBookings) {
         try {
-          // Convert parsed booking to our booking format
-          let bookingData: any = {
-            userId,
-            confirmationNumber: parsedBooking.confirmationNumber,
-            type: parsedBooking.type,
-            source: parsedBooking.source || 'receipt_upload',
-          };
-
-          // Add type-specific details
+          // For flights with multiple segments, create one booking per flight
           if (parsedBooking.type === 'flight' && parsedBooking.flights && parsedBooking.flights.length > 0) {
-            const firstFlight = parsedBooking.flights[0];
-            const lastFlight = parsedBooking.flights[parsedBooking.flights.length - 1];
-            
-            // Generate title for flight (e.g., "SFO → PHX" or "Flight")
-            const title = firstFlight.departureAirport && lastFlight.arrivalAirport
-              ? `${firstFlight.departureAirport} → ${lastFlight.arrivalAirport}`
-              : 'Flight';
-            
-            bookingData = {
-              ...bookingData,
-              title,
-              location: lastFlight.arrivalAirport || 'Unknown',  // Destination airport
-              startDate: firstFlight.departureDate,
-              startTime: firstFlight.departureTime,
-              endDate: lastFlight.arrivalDate,
-              endTime: lastFlight.arrivalTime,
-              details: {
-                flights: parsedBooking.flights,
-                departureAirport: firstFlight.departureAirport,
-                arrivalAirport: lastFlight.arrivalAirport,
-                airline: firstFlight.airline,
-                flightNumber: firstFlight.flightNumber,
-                travelers: parsedBooking.travelers,
+            for (const flight of parsedBooking.flights) {
+              const bookingData: any = {
+                userId,
+                confirmationNumber: parsedBooking.confirmationNumber,
+                type: 'flight',
+                source: parsedBooking.source || 'receipt_upload',
+                title: `${flight.departureAirport} → ${flight.arrivalAirport} - ${flight.airline} ${flight.flightNumber}`,
+                location: flight.arrivalAirport || 'Unknown',
+                startDate: flight.departureDate,
+                startTime: flight.departureTime,
+                endDate: flight.arrivalDate,
+                endTime: flight.arrivalTime,
+                details: {
+                  airline: flight.airline,
+                  airlineIata: flight.airlineIata,
+                  flightNumber: flight.flightNumber,
+                  aircraft: flight.aircraft,
+                  class: flight.class,
+                  departure: {
+                    airport: flight.departureAirport,
+                    city: flight.departureCity,
+                    time: flight.departureTime,
+                    date: flight.departureDate,
+                    scheduledTime: flight.departureScheduledTime,
+                  },
+                  arrival: {
+                    airport: flight.arrivalAirport,
+                    city: flight.arrivalCity,
+                    time: flight.arrivalTime,
+                    date: flight.arrivalDate,
+                    scheduledTime: flight.arrivalScheduledTime,
+                  },
+                  duration: flight.duration,
+                  travelers: parsedBooking.travelers,
+                  confirmationNumber: parsedBooking.confirmationNumber,
+                }
+              };
+
+              // Add cost information if available (split evenly across flights)
+              if (parsedBooking.totalCost && parsedBooking.flights.length > 0) {
+                const costPerFlight = parsedBooking.totalCost / parsedBooking.flights.length;
+                bookingData.details.totalCost = costPerFlight;
+                bookingData.details.currency = parsedBooking.currency || 'USD';
               }
-            };
+
+              // Normalize and create booking
+              const normalizedData = normalizeFlightBooking(bookingData);
+              const createdBooking = await storage.createTravelBooking(normalizedData);
+              createdBookings.push(createdBooking);
+
+              console.log(`✅ [Receipt Parser] Created flight booking ${createdBooking.id}: ${flight.departureAirport} → ${flight.arrivalAirport}`);
+            }
+
+            // Link expense to the FIRST flight booking only
+            if (createdBookings.length > 0) {
+              await storage.updateExpense(expenseId, { bookingId: createdBookings[0].id });
+            }
           } else if (parsedBooking.type === 'hotel' && parsedBooking.hotel) {
             // Generate title for hotel (use hotel name or default)
             const title = parsedBooking.hotel.name || 'Hotel';
             const location = parsedBooking.hotel.location || parsedBooking.hotel.address || 'Unknown';
             
-            bookingData = {
-              ...bookingData,
+            const bookingData = {
+              userId,
+              confirmationNumber: parsedBooking.confirmationNumber,
+              type: 'hotel',
+              source: parsedBooking.source || 'receipt_upload',
               title,
               location,
               startDate: parsedBooking.hotel.checkInDate,
@@ -7385,29 +7412,23 @@ The Tripzi Team
                 travelers: parsedBooking.travelers,
               }
             };
+
+            // Add cost information if available
+            if (parsedBooking.totalCost) {
+              bookingData.details.totalCost = parsedBooking.totalCost;
+              bookingData.details.currency = parsedBooking.currency || 'USD';
+            }
+
+            // Normalize and create booking
+            const normalizedData = normalizeHotelBooking(bookingData);
+            const createdBooking = await storage.createTravelBooking(normalizedData);
+            createdBookings.push(createdBooking);
+
+            // Link expense to booking
+            await storage.updateExpense(expenseId, { bookingId: createdBooking.id });
+
+            console.log(`✅ [Receipt Parser] Created hotel booking ${createdBooking.id}`);
           }
-
-          // Add cost information if available
-          if (parsedBooking.totalCost) {
-            bookingData.details.totalCost = parsedBooking.totalCost;
-            bookingData.details.currency = parsedBooking.currency || 'USD';
-          }
-
-          // Normalize and create booking
-          let normalizedData = bookingData;
-          if (bookingData.type === 'flight') {
-            normalizedData = normalizeFlightBooking(bookingData);
-          } else if (bookingData.type === 'hotel') {
-            normalizedData = normalizeHotelBooking(bookingData);
-          }
-
-          const createdBooking = await storage.createTravelBooking(normalizedData);
-          createdBookings.push(createdBooking);
-
-          // Link expense to booking
-          await storage.updateExpense(expenseId, { bookingId: createdBooking.id });
-
-          console.log(`✅ [Receipt Parser] Created ${bookingData.type} booking ${createdBooking.id}`);
         } catch (bookingError) {
           console.error(`❌ [Receipt Parser] Error creating booking:`, bookingError);
         }
