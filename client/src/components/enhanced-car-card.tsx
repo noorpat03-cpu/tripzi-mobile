@@ -49,7 +49,6 @@ interface EnhancedCarCardProps {
 export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [expensesExpanded, setExpensesExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showDecoupleDialog, setShowDecoupleDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -78,35 +77,12 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
     retry: false,
   });
 
-  // Query expenses linked to this booking
-  const { data: bookingExpenses = [] } = useQuery<ExpenseWithRelations[]>({
-    queryKey: ['/api/expenses', { bookingId }],
-    enabled: !!bookingId,
-  });
-
-  // Query expense categories
-  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
-    queryKey: ['/api/expense-categories'],
-  });
-
-  // Calculate per-currency totals for this booking (NEVER sum different currencies!)
-  const currencyTotals = bookingExpenses.reduce((acc, expense) => {
-    const currency = expense.currency || 'USD';
-    const amount = expense.amount ? Number(expense.amount) : 0;
-    acc[currency] = (acc[currency] || 0) + (isNaN(amount) ? 0 : amount);
-    return acc;
-  }, {} as Record<string, number>);
-  const hasExpenses = bookingExpenses.length > 0;
-  const uniqueCurrencies = Object.keys(currencyTotals);
-  const hasMixedCurrencies = uniqueCurrencies.length > 1;
-
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async (expenseData: any) => {
       return await apiRequest('POST', '/api/expenses', expenseData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
       queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
       setShowAddExpenseDialog(false);
       setExpenseForm({ amount: "", currency: "USD", description: "" });
@@ -328,43 +304,6 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
                   <div className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
                     {booking.notes}
                   </div>
-                </div>
-              )}
-
-              {/* Expenses Section */}
-              {bookingExpenses.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-purple-200 dark:border-purple-800">
-                  <Collapsible open={expensesExpanded} onOpenChange={setExpensesExpanded}>
-                    <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded px-2 -mx-2">
-                      <div className="flex items-center gap-2">
-                        <Receipt className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                        <span className="text-sm font-semibold">Expenses ({bookingExpenses.length})</span>
-                      </div>
-                      {expensesExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </CollapsibleTrigger>
-                    <CollapsibleContent className="pt-2 space-y-2">
-                      {bookingExpenses.map((expense) => (
-                        <div key={expense.id} className="flex justify-between items-start text-sm p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                          <div className="flex-1">
-                            <div className="font-medium">{expense.description}</div>
-                            {expense.source === 'booking_cost' && (
-                              <div className="text-xs text-gray-500">Base Fare</div>
-                            )}
-                          </div>
-                          <div className="text-right font-semibold">
-                            {expense.currency} {Number(expense.amount).toFixed(2)}
-                          </div>
-                        </div>
-                      ))}
-                      {/* Total per currency */}
-                      {Object.entries(currencyTotals).map(([currency, total]) => (
-                        <div key={currency} className="flex justify-between items-center text-sm font-bold pt-2 border-t border-gray-200 dark:border-gray-700">
-                          <span>Total</span>
-                          <span>{currency} {total.toFixed(2)}</span>
-                        </div>
-                      ))}
-                    </CollapsibleContent>
-                  </Collapsible>
                 </div>
               )}
 

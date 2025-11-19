@@ -67,7 +67,6 @@ interface EnhancedFlightCardProps {
 export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const { toast } = useToast();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [expensesExpanded, setExpensesExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editedConfirmation, setEditedConfirmation] = useState("");
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -125,35 +124,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     enabled: !booking?.tripId, // Only fetch if booking is orphaned
   });
 
-  // Query expenses linked to this booking
-  const { data: bookingExpenses = [] } = useQuery<ExpenseWithRelations[]>({
-    queryKey: ['/api/expenses', { bookingId }],
-    enabled: !!bookingId,
-  });
-
-  // Query expense categories
-  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
-    queryKey: ['/api/expense-categories'],
-  });
-
-  // Calculate per-currency totals for this booking (NEVER sum different currencies!)
-  const currencyTotals = bookingExpenses.reduce((acc, expense) => {
-    const currency = expense.currency || 'USD';
-    const amount = expense.amount ? Number(expense.amount) : 0;
-    acc[currency] = (acc[currency] || 0) + (isNaN(amount) ? 0 : amount);
-    return acc;
-  }, {} as Record<string, number>);
-  const hasExpenses = bookingExpenses.length > 0;
-  const uniqueCurrencies = Object.keys(currencyTotals);
-  const hasMixedCurrencies = uniqueCurrencies.length > 1;
-
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async (expenseData: any) => {
       return await apiRequest('POST', '/api/expenses', expenseData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
       queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
       setShowAddExpenseDialog(false);
       setExpenseForm({ amount: "", currency: "USD", description: "" });
@@ -217,48 +193,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
       
-      // Auto-create/update expense if cost is provided
-      if (data.cost && parseFloat(data.cost) > 0) {
-        try {
-          // Find the flights category
-          const flightCategory = expenseCategories.find(c => c.code === 'flights');
-          if (!flightCategory) {
-            console.error('Flights expense category not found');
-          } else {
-            // Check if a booking_cost expense already exists for this booking
-            const existingExpense = bookingExpenses.find(
-              e => e.source === 'booking_cost' && e.bookingId === bookingId
-            );
-            
-            const expenseData = {
-              title: `${data.airline || 'Flight'} ${data.flightNumber || ''}`.trim() || 'Flight',
-              description: 'Base Fare',
-              amount: parseFloat(data.cost),
-              currency: data.currency || 'USD',
-              categoryId: flightCategory.id,
-              expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
-              source: 'booking_cost' as const,
-              bookingId: bookingId,
-              tripId: booking?.tripId || null,
-              journeyId: booking?.journeyId || null,
-            };
-            
-            if (existingExpense) {
-              // Update existing expense
-              await apiRequest('PUT', `/api/expenses/${existingExpense.id}`, expenseData);
-            } else {
-              // Create new expense
-              await apiRequest('POST', '/api/expenses', expenseData);
-            }
-            
-            // Invalidate expense queries
-            queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
-            queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
-          }
-        } catch (error) {
-          console.error('Failed to create/update booking cost expense:', error);
-        }
-      }
       
       setShowEditDialog(false);
       toast({ title: "Flight updated successfully!" });
@@ -946,46 +880,17 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   <span>Flight time: {duration}</span>
                 </div>
               )}
+
+              {/* Cost */}
+              {details.cost && parseFloat(details.cost) > 0 && (
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                  <span>Cost: {details.currency || 'USD'} {parseFloat(details.cost).toFixed(2)}</span>
+                </div>
+              )}
             </div>
           )}
         </div>
-
-        {/* Expenses Section */}
-        {bookingExpenses.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <Collapsible open={expensesExpanded} onOpenChange={setExpensesExpanded}>
-              <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded px-2 -mx-2">
-                <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                  <span className="text-sm font-semibold">Expenses ({bookingExpenses.length})</span>
-                </div>
-                {expensesExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </CollapsibleTrigger>
-              <CollapsibleContent className="pt-2 space-y-2">
-                {bookingExpenses.map((expense) => (
-                  <div key={expense.id} className="flex justify-between items-start text-sm p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                    <div className="flex-1">
-                      <div className="font-medium">{expense.description}</div>
-                      {expense.source === 'booking_cost' && (
-                        <div className="text-xs text-gray-500">Base Fare</div>
-                      )}
-                    </div>
-                    <div className="text-right font-semibold">
-                      {expense.currency} {Number(expense.amount).toFixed(2)}
-                    </div>
-                  </div>
-                ))}
-                {/* Total per currency */}
-                {Object.entries(currencyTotals).map(([currency, total]) => (
-                  <div key={currency} className="flex justify-between items-center text-sm font-bold pt-2 border-t border-gray-200 dark:border-gray-700">
-                    <span>Total</span>
-                    <span>{currency} {total.toFixed(2)}</span>
-                  </div>
-                ))}
-              </CollapsibleContent>
-            </Collapsible>
-          </div>
-        )}
 
         {/* Notes Section */}
         {booking.notes && (
