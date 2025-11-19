@@ -883,15 +883,19 @@ export default function ExpensesPage() {
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              {category && (
-                                <Badge
-                                  variant="secondary"
-                                  style={{ backgroundColor: category.color || undefined }}
-                                  className="text-xs"
-                                >
-                                  {category.icon}
-                                </Badge>
-                              )}
+                              {category && (() => {
+                                const CategoryIcon = getIconComponent(category.icon);
+                                return (
+                                  <Badge
+                                    variant="secondary"
+                                    style={{ backgroundColor: category.color || undefined }}
+                                    className="text-xs text-white"
+                                  >
+                                    <CategoryIcon className="w-3 h-3 mr-1" />
+                                    {category.label}
+                                  </Badge>
+                                );
+                              })()}
                               {expense.trip && (
                                 <Badge variant="outline" className="text-xs">
                                   {expense.trip.name}
@@ -910,10 +914,16 @@ export default function ExpensesPage() {
                               <span>{format(new Date(expense.expenseDate), 'MMM dd, yyyy')}</span>
                               {expense.paymentMethod && <span>{expense.paymentMethod}</span>}
                               {expense.receiptUrl && (
-                                <Badge variant="outline" className="text-xs">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-6 px-2 text-xs"
+                                  onClick={() => window.open(expense.receiptUrl!, '_blank')}
+                                  data-testid={`button-view-receipt-${expense.id}`}
+                                >
                                   <Receipt className="w-3 h-3 mr-1" />
                                   Receipt
-                                </Badge>
+                                </Button>
                               )}
                             </div>
                           </div>
