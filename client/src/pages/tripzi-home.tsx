@@ -194,7 +194,7 @@ export default function TripziHome() {
                 </h1>
 
                 <p className="text-base md:text-lg text-gray-600 font-normal mt-6">
-                  Google plans your trip. <span className="text-blue-600 font-semibold">Tripzi lives it with you.</span>
+                  Other AI tools plan your trip. <span className="text-blue-600 font-semibold">Tripzi lives it with you.</span>
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
@@ -420,20 +420,20 @@ export default function TripziHome() {
         </div>
       </section>
 
-      {/* Tripzi vs Google Canvas Comparison */}
+      {/* Tripzi vs Traditional AI Travel Tools */}
       <section className="py-24 bg-white">
         <div className="container mx-auto px-6">
           <div className="max-w-6xl mx-auto">
             <div className="text-center space-y-4 mb-16">
               <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2">
                 <Zap className="w-4 h-4 mr-2 inline" />
-                Why Tripzi Beats Google Canvas
+                Why Tripzi Beats Other AI Tools
               </Badge>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
                 More Than Just Planning
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Google Canvas helps you plan. Tripzi lives your journey with you—before, during, and after.
+                Generic AI tools help you plan. Tripzi lives your journey with you—before, during, and after.
               </p>
             </div>
 
@@ -443,7 +443,7 @@ export default function TripziHome() {
                 <thead>
                   <tr className="bg-gradient-to-r from-gray-800 to-gray-900">
                     <th className="px-6 py-4 text-left text-white font-semibold text-lg">Feature</th>
-                    <th className="px-6 py-4 text-center text-white font-semibold text-lg">Google Canvas</th>
+                    <th className="px-6 py-4 text-center text-white font-semibold text-lg">Other AI Tools</th>
                     <th className="px-6 py-4 text-center bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-lg">Tripzi</th>
                   </tr>
                 </thead>
@@ -528,10 +528,10 @@ export default function TripziHome() {
                 Why Rachel Beats Generic AI
               </Badge>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                Beyond ChatGPT: Specialized for Travel
+                Specialized for Travel, Not Generic Advice
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                While ChatGPT-5 gives generic advice, Rachel is built exclusively for travelers with integrated automation and real-time data
+                While generic AI gives broad advice, Rachel is built exclusively for travelers with integrated automation and real-time data
               </p>
             </div>
 
