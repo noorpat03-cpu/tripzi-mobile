@@ -48,15 +48,13 @@ const plans: Plan[] = [
   {
     name: "Free Forever",
     price: "FREE",
-    description: "Everything you need to travel smarter",
+    description: "Essential travel planning features",
     features: [
       { name: "AI Trip Planning", icon: <Sparkles className="h-4 w-4" /> },
-      { name: "Real-Time Flight Tracking", icon: <Plane className="h-4 w-4" /> },
       { name: "Email Booking Parser", icon: <Mail className="h-4 w-4" /> },
       { name: "Unlimited Trips", icon: <Globe className="h-4 w-4" /> },
       { name: "Trip Sharing", icon: <Users className="h-4 w-4" /> },
-      { name: "Offline Mode", icon: <Clock className="h-4 w-4" /> },
-      { name: "Smart Notifications", icon: <Bell className="h-4 w-4" /> }
+      { name: "Offline Mode", icon: <Clock className="h-4 w-4" /> }
     ],
     buttonText: "Get Started Free",
     buttonClass: "bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700",
@@ -73,6 +71,7 @@ const plans: Plan[] = [
       { name: "Everything in Free Forever", icon: <Check className="h-4 w-4" /> },
       { name: "Rachel AI Companion", icon: <Bot className="h-4 w-4" />, premium: true },
       { name: "Voice Assistance", icon: <Crown className="h-4 w-4" />, premium: true },
+      { name: "Real-Time Flight Tracking", icon: <Plane className="h-4 w-4" />, premium: true },
       { name: "Real-Time Location Sharing", icon: <MapPin className="h-4 w-4" />, premium: true },
       { name: "Expense Tracking & Reports", icon: <Receipt className="h-4 w-4" />, premium: true },
       { name: "AI Receipt Parsing", icon: <Sparkles className="h-4 w-4" />, premium: true },
@@ -96,11 +95,11 @@ const faqs = [
   },
   {
     question: "Which features will remain free forever?",
-    answer: "AI trip planning, flight tracking, email booking parser, unlimited trips, trip sharing, offline mode, and smart notifications will always be free."
+    answer: "AI trip planning, email booking parser, unlimited trips, trip sharing, and offline mode will always be free."
   },
   {
     question: "Which features become premium after launch?",
-    answer: "Rachel AI voice companion, real-time location sharing, expense tracking, AI receipt parsing, and nearby POI discovery will be part of our Premium tier."
+    answer: "Rachel AI voice companion, real-time flight tracking, real-time location sharing, expense tracking, AI receipt parsing, and nearby POI discovery will be part of our Premium tier."
   },
   {
     question: "How do I get notified about the app launch?",
