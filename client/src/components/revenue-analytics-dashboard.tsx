@@ -241,11 +241,11 @@ export function RevenueAnalyticsDashboard() {
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="text-center p-4 bg-white/5 rounded-lg">
-                  <p className="text-2xl font-bold text-white">{adSenseData.impressions.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-white">{(adSenseData.impressions || 0).toLocaleString()}</p>
                   <p className="text-sm text-gray-300">Impressions</p>
                 </div>
                 <div className="text-center p-4 bg-white/5 rounded-lg">
-                  <p className="text-2xl font-bold text-white">{adSenseData.clicks.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-white">{(adSenseData.clicks || 0).toLocaleString()}</p>
                   <p className="text-sm text-gray-300">Clicks</p>
                 </div>
                 <div className="text-center p-4 bg-white/5 rounded-lg">
@@ -289,19 +289,19 @@ export function RevenueAnalyticsDashboard() {
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     <div>
                       <p className="text-sm text-gray-300">Clicks</p>
-                      <p className="text-xl font-bold text-white">{program.clicks.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-white">{(program.clicks || 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-300">Conversions</p>
-                      <p className="text-xl font-bold text-white">{program.conversions}</p>
+                      <p className="text-xl font-bold text-white">{program.conversions || 0}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-300">Conversion Rate</p>
-                      <p className="text-xl font-bold text-white">{program.conversionRate}%</p>
+                      <p className="text-xl font-bold text-white">{program.conversionRate || 0}%</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-300">Revenue</p>
-                      <p className="text-xl font-bold text-white">${program.revenue.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-white">${(program.revenue || 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-300">EPC</p>
@@ -346,11 +346,11 @@ export function RevenueAnalyticsDashboard() {
                       </div>
                       <div>
                         <p className="text-gray-300">Impressions</p>
-                        <p className="text-white font-medium">{test.impressions.toLocaleString()}</p>
+                        <p className="text-white font-medium">{(test.impressions || 0).toLocaleString()}</p>
                       </div>
                       <div>
                         <p className="text-gray-300">Clicks</p>
-                        <p className="text-white font-medium">{test.clicks.toLocaleString()}</p>
+                        <p className="text-white font-medium">{(test.clicks || 0).toLocaleString()}</p>
                       </div>
                       <div>
                         <p className="text-gray-300">CTR</p>
