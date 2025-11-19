@@ -156,6 +156,7 @@ export default function ExpensesPage() {
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const [hasNewReceiptFile, setHasNewReceiptFile] = useState(false);
+  const [shouldDeleteExistingReceipt, setShouldDeleteExistingReceipt] = useState(false);
 
   // Read URL parameters on mount to pre-fill filters
   useEffect(() => {
@@ -295,11 +296,12 @@ export default function ExpensesPage() {
 
   // Update expense mutation
   const updateExpenseMutation = useMutation({
-    mutationFn: async ({ id, data, file, hasNewFile }: { id: number; data: ExpenseFormValues; file?: File | null; hasNewFile: boolean }) => {
+    mutationFn: async ({ id, data, file, hasNewFile, shouldDeleteReceipt }: { id: number; data: ExpenseFormValues; file?: File | null; hasNewFile: boolean; shouldDeleteReceipt: boolean }) => {
       const formattedData = {
         ...data,
         amount: parseFloat(data.amount.toString()),
         expenseDate: data.expenseDate,
+        shouldDeleteReceipt,
       };
       const result = await apiRequest("PATCH", `/api/expenses/${id}`, formattedData);
       
@@ -448,6 +450,7 @@ export default function ExpensesPage() {
     setReceiptFile(null);
     setReceiptPreview(null);
     setHasNewReceiptFile(false);
+    setShouldDeleteExistingReceipt(false);
     setShowExpenseDialog(true);
   };
 
@@ -469,6 +472,7 @@ export default function ExpensesPage() {
     setReceiptPreview(expense.receiptUrl || null);
     setReceiptFile(null);
     setHasNewReceiptFile(false);
+    setShouldDeleteExistingReceipt(false);
     setShowExpenseDialog(true);
   };
 
@@ -478,6 +482,7 @@ export default function ExpensesPage() {
     setReceiptFile(null);
     setReceiptPreview(null);
     setHasNewReceiptFile(false);
+    setShouldDeleteExistingReceipt(false);
     form.reset();
   };
 
@@ -500,6 +505,9 @@ export default function ExpensesPage() {
   };
 
   const handleSubmit = (values: ExpenseFormValues) => {
+    console.log("Form submitted with values:", values);
+    console.log("Form errors:", form.formState.errors);
+    
     // Prevent submit if categories are still loading
     if (categoriesLoading) {
       toast({
@@ -511,14 +519,40 @@ export default function ExpensesPage() {
     }
     
     if (editingExpense) {
+      console.log("Updating expense:", editingExpense.id);
       updateExpenseMutation.mutate({ 
         id: editingExpense.id, 
         data: values, 
         file: receiptFile, 
-        hasNewFile: hasNewReceiptFile 
+        hasNewFile: hasNewReceiptFile,
+        shouldDeleteReceipt: shouldDeleteExistingReceipt
       });
     } else {
+      console.log("Creating new expense");
       createExpenseMutation.mutate(values);
+    }
+  };
+
+  const handleDeleteReceipt = () => {
+    if (receiptFile) {
+      // Deleting a newly uploaded file - revert to existing receipt if any
+      setReceiptFile(null);
+      setHasNewReceiptFile(false);
+      const fileInput = document.getElementById('receipt-upload') as HTMLInputElement;
+      if (fileInput) {
+        fileInput.value = '';
+      }
+      // If editing and there's an existing receipt, restore it
+      if (editingExpense?.receiptUrl) {
+        setReceiptPreview(editingExpense.receiptUrl);
+        setShouldDeleteExistingReceipt(false); // Keep existing receipt
+      } else {
+        setReceiptPreview(null);
+      }
+    } else if (editingExpense?.receiptUrl) {
+      // Deleting the existing receipt
+      setShouldDeleteExistingReceipt(true);
+      setReceiptPreview(null);
     }
   };
 
@@ -1301,7 +1335,7 @@ export default function ExpensesPage() {
                     data-testid="button-upload-receipt"
                   >
                     <Upload className="w-4 h-4 mr-2" />
-                    {receiptFile ? 'Change Receipt' : 'Upload Receipt'}
+                    {receiptFile || (editingExpense?.receiptUrl && !hasNewReceiptFile) ? 'Change Receipt' : 'Upload Receipt'}
                   </Button>
                   <input
                     id="receipt-upload"
@@ -1312,19 +1346,43 @@ export default function ExpensesPage() {
                     data-testid="input-receipt-file"
                   />
                   {receiptFile && (
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {receiptFile.name}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-600 dark:text-gray-400">
+                        {receiptFile.name}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleDeleteReceipt}
+                        className="h-6 w-6 p-0 hover:bg-red-100 dark:hover:bg-red-900"
+                        data-testid="button-delete-receipt"
+                      >
+                        <X className="w-4 h-4 text-red-600" />
+                      </Button>
+                    </div>
                   )}
-                  {receiptPreview && !receiptFile && editingExpense?.receiptUrl && (
-                    <a
-                      href={editingExpense.receiptUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-blue-600 hover:underline"
-                    >
-                      View Current Receipt
-                    </a>
+                  {!receiptFile && editingExpense?.receiptUrl && editingExpense?.receiptFilename && !shouldDeleteExistingReceipt && (
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={editingExpense.receiptUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-blue-600 hover:underline"
+                      >
+                        {editingExpense.receiptFilename}
+                      </a>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleDeleteReceipt}
+                        className="h-6 w-6 p-0 hover:bg-red-100 dark:hover:bg-red-900"
+                        data-testid="button-delete-existing-receipt"
+                      >
+                        <X className="w-4 h-4 text-red-600" />
+                      </Button>
+                    </div>
                   )}
                 </div>
                 {receiptPreview && receiptPreview.startsWith('data:image') && (

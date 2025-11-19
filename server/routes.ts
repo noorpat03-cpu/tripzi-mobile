@@ -15,7 +15,7 @@ interface AuthenticatedUser {
 }
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing, users, locationSessions, locationSessionMembers, locationAlerts, locationGeofences } from "@shared/schema";
+import { insertUserPreferencesSchema, insertItinerarySchema, insertCitySchema, insertTravelMemorySchema, insertMemoryCommentSchema, insertExpenseSchema, destinations, restaurants, itineraries, journeyShares, tripJourneys, journeyMembers, trips, travelBookings, journeyLocationSharing, tripLocationSharing, users, locationSessions, locationSessionMembers, locationAlerts, locationGeofences } from "@shared/schema";
 import { eq, desc, and, inArray, isNull } from "drizzle-orm";
 import { db } from "./db";
 import { or, sql } from "drizzle-orm";
@@ -64,6 +64,7 @@ import { normalizeContextLocations } from "./utils/location-normalizer";
 
 import express from "express";
 import path from "path";
+import fs from "fs/promises";
 
 
 // Weather cache to reduce API calls and provide fallback data
@@ -7146,10 +7147,50 @@ The Tripzi Team
         return res.status(403).json({ message: "Unauthorized to update this expense" });
       }
 
-      const updatedExpense = await storage.updateExpense(expenseId, req.body);
+      // Zod validation schema for PATCH request body
+      const updateExpenseSchema = insertExpenseSchema
+        .partial()
+        .extend({
+          shouldDeleteReceipt: z.boolean().default(false).optional(),
+        });
+
+      // Validate and parse request body
+      const validatedData = updateExpenseSchema.parse(req.body);
+      
+      // Extract shouldDeleteReceipt flag from validated data
+      const { shouldDeleteReceipt = false, ...updateData } = validatedData;
+
+      // If receipt deletion is requested and expense has a receipt, delete the physical file
+      if (shouldDeleteReceipt === true && existingExpense.receiptUrl) {
+        try {
+          // Parse the receipt URL to get the file path
+          // Receipt URLs are stored as "/receipts/timestamp-filename.ext"
+          // Strip leading "/" to prevent path.join from treating it as absolute
+          const sanitizedUrl = existingExpense.receiptUrl.replace(/^\//, '');
+          const receiptPath = path.join(import.meta.dirname, '..', 'server', 'public', sanitizedUrl);
+          
+          // Delete the file if it exists
+          await fs.unlink(receiptPath).catch(err => {
+            // Log error but don't fail the request if file doesn't exist
+            console.warn(`Receipt file not found or already deleted: ${receiptPath}`, err.message);
+          });
+        } catch (fileError) {
+          console.error("Error deleting receipt file:", fileError);
+          // Continue with DB update even if file deletion fails
+        }
+        
+        // Clear receipt fields in the database
+        updateData.receiptUrl = null;
+        updateData.receiptFilename = null;
+      }
+
+      const updatedExpense = await storage.updateExpense(expenseId, updateData);
       res.json(updatedExpense);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating expense:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Validation error", errors: error.errors });
+      }
       res.status(500).json({ message: "Failed to update expense" });
     }
   });
