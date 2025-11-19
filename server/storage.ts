@@ -2229,9 +2229,6 @@ export class DatabaseStorage implements IStorage {
       conditions.push(sql`EXTRACT(YEAR FROM ${expenses.expenseDate}) = ${filters.year}`);
     }
 
-    console.log('[getExpenseReport] Filters:', JSON.stringify(filters));
-    console.log('[getExpenseReport] Conditions count:', conditions.length);
-
     const results = await db
       .select({
         expense: expenses,
@@ -2241,8 +2238,6 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(and(...conditions))
       .orderBy(sql`${expenses.expenseDate} DESC`);
-    
-    console.log('[getExpenseReport] Results count:', results.length);
     
     const expensesList = results.map(row => ({
       ...row.expense,

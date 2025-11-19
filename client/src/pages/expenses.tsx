@@ -225,13 +225,13 @@ export default function ExpensesPage() {
 
   // Fetch expenses with filters - uses default queryFn with auth headers
   const { data: expenses = [], isLoading: expensesLoading } = useQuery<ExpenseWithRelations[]>({
-    queryKey: [expensesUrl, filterParams],
+    queryKey: [expensesUrl],
     enabled: isAuthenticated,
   });
 
   // Fetch expense report - uses default queryFn with auth headers
   const { data: report, isLoading: reportLoading } = useQuery<ExpenseReport>({
-    queryKey: [reportUrl, filterParams],
+    queryKey: [reportUrl],
     enabled: isAuthenticated,
   });
 
