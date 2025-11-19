@@ -75,6 +75,7 @@ import {
   ShoppingBag,
   LucideIcon,
   ArrowLeft,
+  Crown,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar } from "recharts";
 import type { Expense, ExpenseCategory } from "@shared/schema";
@@ -736,9 +737,14 @@ export default function ExpensesPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-expenses-title">
-              Expense Tracker
-            </h1>
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-expenses-title">
+                Expense Tracker
+              </h1>
+              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-xs" title="Free during beta testing. Premium features unlock at app store launch.">
+                <Crown className="w-3 h-3 mr-1" /> Premium
+              </Badge>
+            </div>
             <p className="text-gray-600 dark:text-gray-400 mt-1">
               Track and manage your travel expenses
             </p>

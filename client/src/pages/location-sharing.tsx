@@ -62,7 +62,8 @@ import {
   Search,
   ChevronRight,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  Crown
 } from 'lucide-react';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
@@ -3505,7 +3506,12 @@ export default function LocationSharingPage() {
       <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-4">
         {/* Page Header - Compact on mobile */}
         <div className="mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Location Sharing</h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Location Sharing</h1>
+            <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-xs" title="Free during beta testing. Premium features unlock at app store launch.">
+              <Crown className="w-3 h-3 mr-1" /> Premium
+            </Badge>
+          </div>
           <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Share your live location with friends and family</p>
         </div>
 

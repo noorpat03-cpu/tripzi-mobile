@@ -10,7 +10,7 @@ import { TripziHeader } from "@/components/tripzi-header";
 import { SupportAIAgent } from "@/components/support-ai-agent";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Sparkles, Zap, MapPin, Clock, Users, MessageCircle, ArrowRight } from "lucide-react";
+import { Bot, Sparkles, Zap, MapPin, Clock, Users, MessageCircle, ArrowRight, Crown } from "lucide-react";
 
 export default function AITravelAgent() {
   const { user, isAuthenticated } = useAuth();
@@ -75,10 +75,14 @@ export default function AITravelAgent() {
       <div className="bg-gradient-to-br from-blue-500 via-cyan-400 to-blue-600 border-b border-blue-200">
         <div className="max-w-7xl mx-auto px-6 py-8 sm:py-12">
           <div className="text-center space-y-6">
-            <div className="flex items-center justify-center gap-3">
+            <div className="flex items-center justify-center gap-3 flex-wrap">
               <Badge className="bg-white/20 backdrop-blur-sm text-white border border-white/30 px-4 py-2 text-sm font-semibold">
                 <Sparkles className="w-4 h-4 mr-2" />
                 AI-Powered Travel Planning
+              </Badge>
+              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-4 py-2 text-sm font-semibold" title="Free during beta testing. Premium features unlock at app store launch.">
+                <Crown className="w-4 h-4 mr-2" />
+                Premium
               </Badge>
             </div>
 

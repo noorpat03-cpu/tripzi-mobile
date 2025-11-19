@@ -19,7 +19,10 @@ import {
   Users,
   Clock,
   Shield,
-  X
+  X,
+  Crown,
+  MapPin,
+  Receipt
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SupportAIAgent } from "@/components/support-ai-agent";
@@ -168,26 +171,30 @@ export default function TripziHome() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-4">
-                  <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2 text-sm font-semibold">
-                    <Plane className="w-4 h-4 mr-2" />
-                    Real-Time Flight Monitoring
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-3 py-1.5 text-xs sm:text-sm font-semibold">
+                    <Plane className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5" />
+                    Mobile-First
                   </Badge>
-                  <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white border-0 px-4 py-2 text-sm font-semibold">
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    AI-Powered Planning
+                  <Badge className="bg-gradient-to-r from-purple-600 to-purple-500 text-white border-0 px-3 py-1.5 text-xs sm:text-sm font-semibold">
+                    <Clock className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5" />
+                    Works Offline
+                  </Badge>
+                  <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white border-0 px-3 py-1.5 text-xs sm:text-sm font-semibold">
+                    <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5" />
+                    Complete Lifecycle
                   </Badge>
                 </div>
 
-                <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
-                  <span className="block text-gray-900">Never Miss</span>
-                  <span className="block mt-4 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent leading-relaxed">
-                    A Gate Change Again
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
+                  <span className="block text-gray-900">Your AI Travel Companion—</span>
+                  <span className="block mt-2 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                    Before, During, and After Every Journey
                   </span>
                 </h1>
 
-                <p className="text-xl md:text-2xl font-semibold leading-relaxed text-gray-800">
-                  The only platform with <span className="text-blue-600">15-second flight monitoring</span>, AI trip planning, and instant booking—all in one place.
+                <p className="text-base md:text-lg text-gray-600 font-normal mt-6">
+                  Google plans your trip. <span className="text-blue-600 font-semibold">Tripzi lives it with you.</span>
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
@@ -351,18 +358,23 @@ export default function TripziHome() {
               </Card>
 
               {/* Rachel AI Companion */}
-              <Card className="p-8 border-2 border-cyan-100 hover:border-cyan-300 transition-all hover:shadow-xl group bg-white">
+              <Card className="p-8 border-2 border-cyan-100 hover:border-cyan-300 transition-all hover:shadow-xl group bg-white relative">
                 <div className="space-y-6">
                   <div className="w-16 h-16 bg-gradient-to-br from-cyan-600 to-cyan-400 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform">
                     <Bot className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <Badge className="bg-cyan-100 text-cyan-700 border-0 mb-3 text-xs">
-                      Personalized AI
-                    </Badge>
+                    <div className="flex items-center gap-2 mb-3 flex-wrap">
+                      <Badge className="bg-cyan-100 text-cyan-700 border-0 text-xs">
+                        Personalized AI
+                      </Badge>
+                      <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-xs" title="Free during beta testing. Premium features unlock at app store launch.">
+                        <Crown className="w-3 h-3 mr-1" /> Premium
+                      </Badge>
+                    </div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-3">Rachel AI Companion</h3>
                     <p className="text-gray-600 leading-relaxed">
-                      Your personal AI travel assistant with journey context. Get recommendations, translations, visa info, and local tips instantly.
+                      Your personal AI travel assistant with voice capability and journey context. Get recommendations, translations, visa info, and local tips instantly.
                     </p>
                   </div>
                 </div>
@@ -403,6 +415,104 @@ export default function TripziHome() {
                   </div>
                 </div>
               </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tripzi vs Google Canvas Comparison */}
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center space-y-4 mb-16">
+              <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2">
+                <Zap className="w-4 h-4 mr-2 inline" />
+                Why Tripzi Beats Google Canvas
+              </Badge>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                More Than Just Planning
+              </h2>
+              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                Google Canvas helps you plan. Tripzi lives your journey with you—before, during, and after.
+              </p>
+            </div>
+
+            {/* Comparison Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse bg-white shadow-xl rounded-2xl overflow-hidden">
+                <thead>
+                  <tr className="bg-gradient-to-r from-gray-800 to-gray-900">
+                    <th className="px-6 py-4 text-left text-white font-semibold text-lg">Feature</th>
+                    <th className="px-6 py-4 text-center text-white font-semibold text-lg">Google Canvas</th>
+                    <th className="px-6 py-4 text-center bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-lg">Tripzi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Mobile App</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Desktop Only</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Mobile-First PWA</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Works Offline</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Requires Internet</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Full Offline Support</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Real-Time Travel Companion</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Planning Only</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Before + During + After</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Location Sharing</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ None</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Real-Time GPS Tracking</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Expense Tracking</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ None</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ AI Receipt Parsing</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Voice Assistant</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ Text Only</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Rachel Voice AI</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Flight Monitoring</td>
+                    <td className="px-6 py-4 text-center text-orange-600 font-semibold">⚠️ Static Search</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ 15-sec Real-Time</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Personalization</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ No Memory</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Learns Preferences</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Document Management</td>
+                    <td className="px-6 py-4 text-center text-orange-600 font-semibold">⚠️ Export to Docs</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Photos, PDFs, Links</td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">Trip History</td>
+                    <td className="px-6 py-4 text-center text-red-600 font-semibold">❌ None</td>
+                    <td className="px-6 py-4 text-center bg-blue-50 text-green-600 font-semibold">✅ Unlimited Archive</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="text-center mt-12">
+              <Link href="/auth">
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white text-lg px-10 py-7 rounded-full shadow-xl hover:shadow-2xl transition-all transform hover:scale-105"
+                  data-testid="button-start-vs-google"
+                >
+                  <Sparkles className="w-6 h-6 mr-2" />
+                  Experience the Difference
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
