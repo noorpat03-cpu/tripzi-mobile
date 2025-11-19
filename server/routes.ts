@@ -7282,12 +7282,16 @@ The Tripzi Team
           return res.status(403).json({ message: "Unauthorized to update this expense" });
         }
 
-        // Save receipt to permanent storage (you could implement S3/cloud storage here)
-        const receiptUrl = `/receipts/${Date.now()}-${req.file.originalname}`;
-        const receiptFilename = req.file.originalname;
+        // Save receipt file to disk
+        const filename = `${Date.now()}-${req.file.originalname}`;
+        const receiptUrl = `/receipts/${filename}`;
+        const receiptPath = path.join(import.meta.dirname, 'public', 'receipts', filename);
+        
+        // Write file to disk
+        await fs.writeFile(receiptPath, req.file.buffer);
 
         // Use dedicated updateExpenseReceipt method
-        const updatedExpense = await storage.updateExpenseReceipt(expenseId, receiptUrl, receiptFilename);
+        const updatedExpense = await storage.updateExpenseReceipt(expenseId, receiptUrl, req.file.originalname);
 
         res.json(updatedExpense);
       } catch (error) {

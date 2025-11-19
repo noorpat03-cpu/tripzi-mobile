@@ -889,7 +889,7 @@ export default function ExpensesPage() {
                                   style={{ backgroundColor: category.color || undefined }}
                                   className="text-xs"
                                 >
-                                  {category.icon} {category.label}
+                                  {category.icon}
                                 </Badge>
                               )}
                               {expense.trip && (

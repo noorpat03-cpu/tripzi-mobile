@@ -9,10 +9,14 @@ import { locationCleanupCron } from "./location-cleanup-cron";
 import { systemMonitor } from "./system-monitor";
 import { logProviderStatus, validateProviderEnvironment, getSetupRecommendations } from "./env-validation";
 import { clearAllUnsplashCaches, clearCityPOICache } from "./providers/poi";
+import path from "path";
 
 const app = express();
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: false, limit: '5mb' }));
+
+// Serve static files from server/public directory (receipts, etc.)
+app.use(express.static(path.join(import.meta.dirname, 'public')));
 
 app.use((req, res, next) => {
   const start = Date.now();
