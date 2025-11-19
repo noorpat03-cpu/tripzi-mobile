@@ -506,9 +506,6 @@ export default function ExpensesPage() {
   };
 
   const handleSubmit = (values: ExpenseFormValues) => {
-    console.log("Form submitted with values:", values);
-    console.log("Form errors:", form.formState.errors);
-    
     // Prevent submit if categories are still loading
     if (categoriesLoading) {
       toast({
@@ -520,7 +517,6 @@ export default function ExpensesPage() {
     }
     
     if (editingExpense) {
-      console.log("Updating expense:", editingExpense.id);
       updateExpenseMutation.mutate({ 
         id: editingExpense.id, 
         data: values, 
@@ -529,7 +525,6 @@ export default function ExpensesPage() {
         shouldDeleteReceipt: shouldDeleteExistingReceipt
       });
     } else {
-      console.log("Creating new expense");
       createExpenseMutation.mutate(values);
     }
   };
@@ -1412,19 +1407,11 @@ export default function ExpensesPage() {
                   disabled={createExpenseMutation.isPending || updateExpenseMutation.isPending}
                   onClick={async () => {
                     const values = form.getValues();
-                    console.log("=== BUTTON CLICKED ===");
-                    console.log("Form values (full):", JSON.stringify(values, null, 2));
-                    
-                    // Manually trigger validation
                     const isValid = await form.trigger();
-                    console.log("Validation result:", isValid);
-                    console.log("Form errors after trigger:", form.formState.errors);
                     
                     if (isValid) {
-                      console.log("Form is valid, calling handleSubmit");
                       handleSubmit(values);
                     } else {
-                      console.log("Form validation failed!");
                       toast({
                         title: "Validation Error",
                         description: "Please check all required fields",

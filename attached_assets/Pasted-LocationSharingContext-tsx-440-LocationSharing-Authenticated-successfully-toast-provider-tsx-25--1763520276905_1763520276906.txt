@@ -1,0 +1,51 @@
+LocationSharingContext.tsx:440 [LocationSharing] Authenticated successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: 'Connected', description: 'Real-time location sharing active', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'wh40t8p', title: 'Connected', description: 'Real-time location sharing active', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+[{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: wh40t8p
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+expenses.tsx:1415 === BUTTON CLICKED ===
+expenses.tsx:1416 Form values (full): {
+  "title": "Flight",
+  "description": "",
+  "categoryId": 1,
+  "amount": "103",
+  "currency": "USD",
+  "paymentMethod": "CC",
+  "expenseDate": "2025-12-07",
+  "source": "manual",
+  "tripId": 259,
+  "journeyId": null
+}
+expenses.tsx:1420 Validation result: true
+expenses.tsx:1421 Form errors after trigger: 
+{}
+expenses.tsx:1424 Form is valid, calling handleSubmit
+expenses.tsx:509 Form submitted with values: 
+{title: 'Flight', description: '', categoryId: 1, amount: '103', currency: 'USD', …}
+expenses.tsx:510 Form errors: 
+{}
+expenses.tsx:532 Creating new expense
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: 'Expense Created', description: 'Your expense has been added with receipt.', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'rsbxypb', title: 'Expense Created', description: 'Your expense has been added with receipt.', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+[{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: rsbxypb
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+﻿
+
