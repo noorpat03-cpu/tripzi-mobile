@@ -146,8 +146,8 @@ export default function ExpensesPage() {
   const [showFilters, setShowFilters] = useState(false);
   
   // Filter states
-  const [startDate, setStartDate] = useState<Date | undefined>(startOfMonth(new Date()));
-  const [endDate, setEndDate] = useState<Date | undefined>(endOfMonth(new Date()));
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const [selectedTripId, setSelectedTripId] = useState<string>("all");
   const [selectedJourneyId, setSelectedJourneyId] = useState<string>("all");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
