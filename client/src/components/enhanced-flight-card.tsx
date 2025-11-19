@@ -124,6 +124,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     enabled: !booking?.tripId, // Only fetch if booking is orphaned
   });
 
+  // Query expense categories (needed for auto-expense creation)
+  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
+    queryKey: ['/api/expense-categories'],
+  });
+
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async (expenseData: any) => {

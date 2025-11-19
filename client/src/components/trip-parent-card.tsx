@@ -17,8 +17,7 @@ import {
   Camera,
   Pencil,
   Check,
-  X,
-  Receipt
+  X
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -29,10 +28,8 @@ import { EnhancedHotelCard } from "./enhanced-hotel-card";
 import { EnhancedTrainCard } from "./enhanced-train-card";
 import { EnhancedCarCard } from "./enhanced-car-card";
 import { EnhancedActivityCard } from "./enhanced-activity-card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Expense, ExpenseCategory } from "@shared/schema";
 
 interface TripParentCardProps {
   tripId: number;
@@ -49,28 +46,14 @@ interface CityGroup {
   bookings: any[];
 }
 
-interface ExpenseWithRelations extends Expense {
-  category?: ExpenseCategory;
-  trip?: { id: number; name: string };
-  journey?: { id: number; name: string };
-}
-
 export function TripParentCard({ tripId, tripName, startDate, endDate, bookings }: TripParentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [filterType, setFilterType] = useState<'all' | 'flight' | 'hotel' | 'train' | 'car' | 'activity'>('all');
   const [showRenameDialog, setShowRenameDialog] = useState(false);
   const [newTripName, setNewTripName] = useState(tripName);
-  const [expensesExpanded, setExpensesExpanded] = useState(true);
-  const [categoryExpanded, setCategoryExpanded] = useState<Record<string, boolean>>({});
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  
-  // Fetch trip expenses
-  const { data: tripExpenses = [] } = useQuery<ExpenseWithRelations[]>({
-    queryKey: ['/api/expenses', { tripId }],
-    enabled: !!tripId,
-  });
   
   // Mutation to rename trip
   const renameMutation = useMutation({
@@ -239,35 +222,6 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
   const totalCars = bookings.filter(b => b.type === 'car').length;
   const totalActivities = bookings.filter(b => b.type === 'activity').length;
   const cities = Array.from(new Set(cityGroups.map(g => g.cityName)));
-  
-  // Group expenses by category
-  const expensesByCategory = tripExpenses.reduce((acc, expense) => {
-    const categoryName = expense.category?.name || 'Other';
-    if (!acc[categoryName]) {
-      acc[categoryName] = [];
-    }
-    acc[categoryName].push(expense);
-    return acc;
-  }, {} as Record<string, ExpenseWithRelations[]>);
-  
-  // Calculate totals per category per currency
-  const categoryTotals: Record<string, Record<string, number>> = {};
-  Object.entries(expensesByCategory).forEach(([category, expenses]) => {
-    categoryTotals[category] = expenses.reduce((acc, expense) => {
-      const currency = expense.currency || 'USD';
-      const amount = Number(expense.amount) || 0;
-      acc[currency] = (acc[currency] || 0) + amount;
-      return acc;
-    }, {} as Record<string, number>);
-  });
-  
-  // Calculate overall trip totals per currency
-  const overallTotals = tripExpenses.reduce((acc, expense) => {
-    const currency = expense.currency || 'USD';
-    const amount = Number(expense.amount) || 0;
-    acc[currency] = (acc[currency] || 0) + amount;
-    return acc;
-  }, {} as Record<string, number>);
   
   return (
     <>
@@ -470,72 +424,6 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
           </div>
         </CardHeader>
       </Card>
-      
-      {/* Trip Expenses Section */}
-      <Collapsible open={expensesExpanded} onOpenChange={setExpensesExpanded} className="mt-4">
-        <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-          <div className="flex items-center gap-2">
-            <Receipt className="h-5 w-5" />
-            <span className="font-semibold text-lg">Trip Expenses</span>
-            {tripExpenses.length > 0 && (
-              <Badge variant="outline">{tripExpenses.length} items</Badge>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {Object.entries(overallTotals).map(([currency, total]) => (
-              <span key={currency} className="font-bold">{currency} {total.toFixed(2)}</span>
-            ))}
-            {expensesExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </div>
-        </CollapsibleTrigger>
-        
-        <CollapsibleContent className="pt-3 space-y-3">
-          {tripExpenses.length === 0 ? (
-            <div className="text-center text-gray-500 py-4">
-              No expenses recorded for this trip yet
-            </div>
-          ) : (
-            Object.entries(expensesByCategory).map(([categoryName, categoryExpenses]) => (
-              <div key={categoryName} className="border border-gray-200 dark:border-gray-700 rounded-lg">
-                <button
-                  onClick={() => setCategoryExpanded({ ...categoryExpanded, [categoryName]: !categoryExpanded[categoryName] })}
-                  className="flex items-center justify-between w-full p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors rounded-lg"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">{categoryName}</span>
-                    <Badge variant="outline">{categoryExpenses.length}</Badge>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {Object.entries(categoryTotals[categoryName]).map(([currency, total]) => (
-                      <span key={currency} className="font-semibold text-sm">{currency} {total.toFixed(2)}</span>
-                    ))}
-                    {categoryExpanded[categoryName] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                  </div>
-                </button>
-                
-                {categoryExpanded[categoryName] && (
-                  <div className="px-3 pb-3 space-y-2 border-t border-gray-200 dark:border-gray-700">
-                    {categoryExpenses.map((expense) => (
-                      <div key={expense.id} className="flex justify-between items-start text-sm p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                        <div className="flex-1">
-                          <div className="font-medium">{expense.title}</div>
-                          <div className="text-xs text-gray-500">
-                            {new Date(expense.expenseDate).toLocaleDateString()}
-                            {expense.source === 'booking_cost' && ' • Base Fare'}
-                          </div>
-                        </div>
-                        <div className="text-right font-semibold">
-                          {expense.currency} {Number(expense.amount).toFixed(2)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </CollapsibleContent>
-      </Collapsible>
       
       {/* Child City Cards */}
       {isExpanded && (

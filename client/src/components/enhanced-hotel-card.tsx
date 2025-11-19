@@ -115,6 +115,11 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
     queryKey: [`/api/travel-bookings/${bookingId}`],
   });
 
+  // Query expense categories (needed for auto-expense creation)
+  const { data: expenseCategories = [] } = useQuery<ExpenseCategory[]>({
+    queryKey: ['/api/expense-categories'],
+  });
+
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async (expenseData: any) => {
