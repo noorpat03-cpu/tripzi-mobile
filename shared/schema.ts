@@ -838,7 +838,7 @@ export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true,
   categoryId: z.number().int().positive("Category is required"),
   amount: z.coerce.number().positive("Amount must be greater than zero"),
   currency: z.string().regex(/^[A-Z]{3}$/, "Currency must be a 3-letter uppercase ISO code (e.g., USD)").default('USD'),
-  source: z.enum(['manual', 'auto_parsed', 'receipt_scan']).default('manual'),
+  source: z.enum(['manual', 'auto_parsed', 'receipt_scan', 'booking_cost']).default('manual'),
   expenseDate: z.coerce.date(),
   title: z.string().trim().min(1, "Title is required"),
 });
