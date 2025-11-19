@@ -557,13 +557,13 @@ export default function TripziHome() {
             <div className="text-center space-y-4 mb-12">
               <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2">
                 <Zap className="w-4 h-4 mr-2 inline" />
-                The Complete Comparison
+                Side-by-Side Comparison
               </Badge>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                Why Choose Tripzi?
+                Tripzi vs. Everyone Else
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                One table, all competitors—see why Tripzi wins
+                AI planning, live monitoring, and collaboration united in one platform—no more stitching five apps together
               </p>
             </div>
 
