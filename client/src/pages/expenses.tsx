@@ -1410,11 +1410,16 @@ export default function ExpensesPage() {
                   type="submit"
                   disabled={createExpenseMutation.isPending || updateExpenseMutation.isPending}
                   onClick={() => {
+                    const values = form.getValues();
                     console.log("=== BUTTON CLICKED ===");
-                    console.log("Form values:", form.getValues());
-                    console.log("Form errors:", form.formState.errors);
+                    console.log("Form values (full):", JSON.stringify(values, null, 2));
+                    console.log("Form errors (full):", JSON.stringify(form.formState.errors, null, 2));
                     console.log("Form is valid:", form.formState.isValid);
-                    console.log("Categories loading:", categoriesLoading);
+                    console.log("Form isDirty:", form.formState.isDirty);
+                    console.log("Form isSubmitting:", form.formState.isSubmitting);
+                    console.log("ExpenseDate value:", values.expenseDate);
+                    console.log("CategoryId value:", values.categoryId);
+                    console.log("Amount value:", values.amount);
                   }}
                   data-testid="button-save-expense"
                 >
