@@ -883,15 +883,19 @@ export default function ExpensesPage() {
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              {category && (
-                                <Badge
-                                  variant="secondary"
-                                  style={{ backgroundColor: category.color || undefined }}
-                                  className="text-xs"
-                                >
-                                  {category.icon}
-                                </Badge>
-                              )}
+                              {category && (() => {
+                                const IconComponent = getIconComponent(category.icon);
+                                return (
+                                  <Badge
+                                    variant="secondary"
+                                    style={{ backgroundColor: category.color || undefined }}
+                                    className="text-xs flex items-center gap-1"
+                                  >
+                                    <IconComponent className="w-3 h-3" />
+                                    {category.label}
+                                  </Badge>
+                                );
+                              })()}
                               {expense.trip && (
                                 <Badge variant="outline" className="text-xs">
                                   {expense.trip.name}
@@ -910,10 +914,19 @@ export default function ExpensesPage() {
                               <span>{format(new Date(expense.expenseDate), 'MMM dd, yyyy')}</span>
                               {expense.paymentMethod && <span>{expense.paymentMethod}</span>}
                               {expense.receiptUrl && (
-                                <Badge variant="outline" className="text-xs">
-                                  <Receipt className="w-3 h-3 mr-1" />
-                                  Receipt
-                                </Badge>
+                                <a 
+                                  href={expense.receiptUrl} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="inline-block"
+                                  onClick={(e) => e.stopPropagation()}
+                                  data-testid={`link-receipt-${expense.id}`}
+                                >
+                                  <Badge variant="outline" className="text-xs cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <Receipt className="w-3 h-3 mr-1" />
+                                    Receipt
+                                  </Badge>
+                                </a>
                               )}
                             </div>
                           </div>
@@ -977,7 +990,7 @@ export default function ExpensesPage() {
                               cy="50%"
                               labelLine={false}
                               label={({ categoryLabel, total }) => 
-                                `${categoryLabel}: ${formatCurrency(total, report.currency)}`
+                                total != null ? `${categoryLabel}: ${formatCurrency(total, report.currency)}` : ''
                               }
                               outerRadius={100}
                               fill="#8884d8"
