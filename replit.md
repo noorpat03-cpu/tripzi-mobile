@@ -72,3 +72,45 @@ Testing Notes:
 - **Text-to-Speech**: Google Cloud TTS, ElevenLabs
 - **Language Detection**: franc-min library
 - **Airport Database**: mwgg/Airports (GitHub)
+
+## Development Workflow & Common Pitfalls
+
+### PWA Cache Management (CRITICAL)
+
+**Problem**: Tripzi is a Progressive Web App with Service Workers that aggressively cache assets. During development, old cached bundles can persist even after code changes, causing white screens, brown screens, or stale code execution.
+
+**Root Causes**:
+1. **Pre-built files in `server/public/`**: Never commit production builds to this folder. Express static middleware (line 19 in `server/index.ts`) serves files from `server/public/` BEFORE Vite middleware, so any `index.html` or `/assets/*` files here will override the dev server.
+2. **Browser Service Worker cache**: PWA Service Workers cache assets aggressively for offline functionality.
+3. **Browser Cache Storage**: Separate from Service Workers, stores HTTP responses.
+
+**Prevention Rules**:
+- ✅ ONLY use `server/public/` for static assets that need direct serving (receipts, robots.txt, etc.)
+- ❌ NEVER place `index.html`, `manifest.json`, `sw.js`, or `/assets/*` folders in `server/public/`
+- ❌ NEVER commit production build artifacts to the repository
+- ✅ Production builds happen during deployment, not during development
+
+**When Stuck with Cached Assets**:
+
+1. **Clear `server/public/` of build artifacts**:
+   ```bash
+   cd server/public
+   rm -f index.html manifest.json sw.js robots.txt sitemap.xml
+   rm -rf assets icons
+   # Keep receipts/ folder - it's for user-uploaded files
+   ```
+
+2. **Clear Browser PWA Cache** (Chrome DevTools):
+   - Open DevTools (F12) → **Application** tab
+   - **Service Workers** → Click **Unregister**
+   - **Cache Storage** → Right-click each cache → **Delete**
+   - **Clear storage** (left sidebar) → Check all → **Clear site data**
+   - **Hard refresh**: Ctrl+Shift+R (Cmd+Shift+R on Mac)
+
+3. **Restart workflow** to ensure Vite dev server is serving fresh code
+
+**Development Checklist**:
+- [ ] `server/public/` contains ONLY: `receipts/` folder (and other non-build static assets)
+- [ ] Browser DevTools shows: `<script type="module" src="/src/main.tsx?v=...">` (with version hash)
+- [ ] No `index-*.js` or pre-built bundles in HTML source
+- [ ] Service Workers unregistered during active development
