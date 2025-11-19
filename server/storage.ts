@@ -2266,7 +2266,19 @@ export class DatabaseStorage implements IStorage {
 
     for (const expense of expensesList) {
       const existing = categoryMap.get(expense.categoryId);
-      const category = await this.getExpenseCategoryById(expense.categoryId);
+      // Use category from leftJoin (fast path), with fallback for inactive/deleted categories
+      let category = expense.category;
+      if (!category && expense.categoryId) {
+        // Fallback: fetch only active categories (respect soft-delete)
+        const [result] = await db
+          .select()
+          .from(expenseCategories)
+          .where(and(
+            eq(expenseCategories.id, expense.categoryId),
+            eq(expenseCategories.isActive, true)
+          ));
+        category = result;
+      }
       
       if (existing) {
         existing.total += parseFloat(expense.amount);
