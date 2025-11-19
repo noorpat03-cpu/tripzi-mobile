@@ -266,13 +266,13 @@ export default function TripDetail() {
   // Fetch expenses for this trip
   const { data: expenses = [], isLoading: expensesLoading } = useQuery<ExpenseWithRelations[]>({
     queryKey: ['/api/expenses', { tripId }],
-    enabled: !!tripId,
+    enabled: !!tripId && !!user,
   });
   
   // Fetch expense report for this trip
   const { data: expenseReport, isLoading: reportLoading } = useQuery<ExpenseReport>({
     queryKey: ['/api/expenses/report', { tripId }],
-    enabled: !!tripId,
+    enabled: !!tripId && !!user,
   });
   
   // Fetch all trips for trip selector
