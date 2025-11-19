@@ -1012,6 +1012,35 @@ What can I help you explore today?`,
     setMessages([welcomeMessage]);
   };
 
+  // Query for user's journeys (to enable "Email my plan" button)
+  const { data: userJourneys } = useQuery<any[]>({
+    queryKey: ['/api/journeys', user?.claims?.sub],
+    enabled: !!user?.claims?.sub,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // Email itinerary mutation
+  const emailItineraryMutation = useMutation({
+    mutationFn: async (data: { journeyId?: number; tripId?: number }) => {
+      return await apiRequest("POST", "/api/rachel/email-itinerary", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "✅ Email Sent!",
+        description: "Your itinerary has been sent to your email with PDF and calendar attachments.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "❌ Failed to Send Email",
+        description: error.message || "Could not send your itinerary. Please try again.",
+      });
+    }
+  });
+
   const chatMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: any }) => {
       return await apiRequest("POST", "/api/travel-guru/chat", { 
@@ -3063,6 +3092,36 @@ What can I help you explore today?`,
             >
               <MapPin className="w-3 h-3" />
             </Button>
+
+            {/* Email my plan button - only show for authenticated users with journeys */}
+            {isAuthenticated && userJourneys && userJourneys.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  // Send the most recent journey
+                  const mostRecentJourney = userJourneys[0];
+                  if (mostRecentJourney?.id) {
+                    emailItineraryMutation.mutate({ journeyId: mostRecentJourney.id });
+                  }
+                }}
+                disabled={emailItineraryMutation.isPending}
+                className="h-7 px-2 border-purple-600 text-purple-300 hover:border-purple-500 hover:text-purple-400"
+                data-testid="button-email-plan"
+                title="Email your itinerary with PDF and calendar attachments"
+              >
+                {emailItineraryMutation.isPending ? (
+                  <>
+                    <span className="animate-spin mr-1">⏳</span>
+                    <span className="hidden sm:inline">Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    📧 <span className="hidden sm:inline ml-1">Email my plan</span>
+                  </>
+                )}
+              </Button>
+            )}
 
             {isSpeaking && lastSpokenText && (
               <Button

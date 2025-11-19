@@ -872,3 +872,55 @@ export async function sendEmail(
     return false;
   }
 }
+
+/**
+ * Send itinerary email with PDF and ICS attachments
+ * Used by Rachel AI's "Email my plan" feature
+ */
+export async function sendItineraryEmail(
+  recipientEmail: string,
+  subject: string,
+  htmlContent: string,
+  attachments?: Array<{
+    filename: string;
+    content: string;
+    contentType?: string;
+  }>
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const { client, fromEmail } = await getUncachableResendClient();
+
+    const emailData: any = {
+      from: `${RACHEL_NAME} <${fromEmail}>`,
+      to: recipientEmail,
+      subject: subject,
+      html: htmlContent,
+      replyTo: fromEmail
+    };
+
+    // Add attachments if provided
+    if (attachments && attachments.length > 0) {
+      emailData.attachments = attachments.map(att => ({
+        filename: att.filename,
+        content: att.content,
+        type: att.contentType
+      }));
+    }
+
+    const { data, error } = await client.emails.send(emailData);
+
+    if (error) {
+      console.error('Resend itinerary email error:', error);
+      return { success: false, error: error.message || 'Failed to send email' };
+    }
+
+    console.log('✅ Itinerary email sent successfully via Resend:', data?.id);
+    return { success: true };
+  } catch (error: any) {
+    console.error('Resend itinerary email error details:', {
+      message: error.message,
+      fullError: JSON.stringify(error, null, 2)
+    });
+    return { success: false, error: error.message || 'Unknown error occurred' };
+  }
+}
