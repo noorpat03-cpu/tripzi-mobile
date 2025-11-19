@@ -290,15 +290,15 @@ export function DynamicExclusiveDeals() {
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <span className="text-xl sm:text-2xl font-bold text-white">
-                    ${deal.dealPrice.toLocaleString()}
+                    ${deal.dealPrice?.toLocaleString() || '0'}
                   </span>
                   <span className="text-xs sm:text-sm text-gray-400 line-through ml-2">
-                    ${deal.originalPrice.toLocaleString()}
+                    ${deal.originalPrice?.toLocaleString() || '0'}
                   </span>
                 </div>
                 <div className="text-right">
                   <div className="text-green-400 font-semibold text-sm">
-                    Save ${deal.savings.toLocaleString()}
+                    Save ${deal.savings?.toLocaleString() || '0'}
                   </div>
                   <div className="text-xs text-orange-400 animate-pulse">
                     {deal.urgency}
