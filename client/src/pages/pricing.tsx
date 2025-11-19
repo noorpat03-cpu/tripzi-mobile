@@ -94,6 +94,10 @@ const faqs = [
     answer: "Beta users will get early access to Premium features at a discounted rate. We'll notify you well in advance before any pricing changes take effect."
   },
   {
+    question: "How much will Premium cost after launch?",
+    answer: "Premium will be $14.99/month or $149/year (save $30 with annual billing). However, beta users will receive exclusive early access pricing when we launch."
+  },
+  {
     question: "Which features will remain free forever?",
     answer: "AI trip planning, email booking parser, unlimited trips, trip sharing, and offline mode will always be free."
   },
@@ -102,14 +106,20 @@ const faqs = [
     answer: "Rachel AI voice companion, real-time flight tracking, real-time location sharing, expense tracking, AI receipt parsing, and nearby POI discovery will be part of our Premium tier."
   },
   {
-    question: "How do I get notified about the app launch?",
-    answer: "Create an account and enable notifications in your profile settings. We'll send you updates about our iOS and Android app launch dates and beta user benefits."
+    question: "Can I cancel my subscription anytime?",
+    answer: "Yes! Both monthly and annual subscriptions can be canceled anytime with no penalties. Your premium features will remain active until the end of your billing period."
   }
 ];
 
 export default function PricingPage() {
   const { isAuthenticated } = useAuth();
   const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+
+  // Calculate pricing based on billing cycle
+  const monthlyPrice = "14.99";
+  const annualPrice = "149";
+  const annualSavings = "30";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
@@ -136,9 +146,49 @@ export default function PricingPage() {
             <p className="text-xl text-white/95 max-w-3xl mx-auto mb-4">
               All features free during beta testing. Join now and lock in early access benefits when we launch our mobile apps.
             </p>
-            <p className="text-lg text-white/80 max-w-2xl mx-auto">
+            <p className="text-lg text-white/80 max-w-2xl mx-auto mb-8">
               No credit card required • Cancel anytime • Premium features included
             </p>
+
+            {/* Billing Cycle Toggle */}
+            <div className="flex items-center justify-center gap-4 bg-white/10 backdrop-blur-md rounded-full px-6 py-3 inline-flex">
+              <span 
+                className={`text-sm font-semibold transition-colors ${billingCycle === 'monthly' ? 'text-white' : 'text-white/60'}`}
+                id="billing-monthly-label"
+              >
+                Monthly
+              </span>
+              <button
+                onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'annual' : 'monthly')}
+                role="switch"
+                aria-checked={billingCycle === 'annual'}
+                aria-labelledby="billing-monthly-label billing-annual-label"
+                className="relative inline-flex h-7 w-14 items-center rounded-full bg-white/20 transition-colors hover:bg-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
+              >
+                <span className="sr-only">
+                  Switch between monthly and annual billing
+                </span>
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition-transform ${
+                    billingCycle === 'annual' ? 'translate-x-8' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+              <span 
+                className={`text-sm font-semibold transition-colors ${billingCycle === 'annual' ? 'text-white' : 'text-white/60'}`}
+                id="billing-annual-label"
+              >
+                Annual
+              </span>
+              {billingCycle === 'annual' && (
+                <Badge 
+                  className="bg-green-500 text-white border-0 text-xs px-2 py-1 animate-in fade-in slide-in-from-left-2"
+                  aria-live="polite"
+                >
+                  Save ${annualSavings}
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -175,13 +225,20 @@ export default function PricingPage() {
                     </span>
                     {plan.originalPrice && (
                       <div className="text-left">
-                        <div className="text-sm text-gray-500 line-through">{plan.originalPrice}</div>
+                        <div className="text-sm text-gray-500 line-through">
+                          ${billingCycle === 'monthly' ? monthlyPrice : annualPrice}
+                        </div>
                         <div className="text-xs text-green-600 font-semibold">100% OFF</div>
                       </div>
                     )}
                   </div>
                   {plan.period && (
-                    <p className="text-sm text-gray-600">{plan.period}</p>
+                    <p className="text-sm text-gray-600">
+                      {billingCycle === 'monthly' 
+                        ? '/month after launch' 
+                        : `/year after launch (save $${annualSavings})`
+                      }
+                    </p>
                   )}
                 </div>
                 <p className="text-gray-600 text-lg">{plan.description}</p>

@@ -21,10 +21,11 @@ Testing Notes:
 
 ### Frontend
 - **Framework**: React 18 (TypeScript, Vite) with PWA support.
-- **Styling**: Tailwind CSS (Netflix-inspired dark theme), Radix UI with shadcn/ui.
+- **Styling**: Tailwind CSS (modern blue/cyan gradient theme), Radix UI with shadcn/ui.
 - **State Management**: TanStack React Query, React hooks.
 - **Routing**: Wouter.
-- **UI/UX Decisions**: Responsive, mobile-first design (iOS safe area support), consistent navigation, Netflix-inspired dark theme, dynamic UI components, intelligent duplicate detection, optimized image integration, flexible guest permissions, streamlined authentication, and environmental data display.
+- **UI/UX Decisions**: Responsive, mobile-first design (iOS safe area support), consistent navigation, modern blue/cyan gradient theme, dynamic UI components, intelligent duplicate detection, optimized image integration, flexible guest permissions, streamlined authentication, environmental data display, and SVG illustration components.
+- **Recent UI Enhancements (Nov 2025)**: Added modern SVG illustration library (6 custom illustrations), visual feature showcase sections, annual pricing toggle with accessibility support (role="switch", aria-checked), and TripIt-inspired modern design improvements.
 
 ### Backend
 - **Runtime**: Node.js 20 (TypeScript, Express.js RESTful API).
