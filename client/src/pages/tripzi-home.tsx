@@ -428,110 +428,123 @@ export default function TripziHome() {
         </div>
       </section>
 
-      {/* Visual Feature Showcase */}
+      {/* Premium Features Showcase - Unified Grid */}
       <section className="py-24 bg-white">
         <div className="container mx-auto px-6">
-          <div className="max-w-6xl mx-auto space-y-24">
-            
-            {/* Location Sharing Showcase */}
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div className="order-2 md:order-1">
-                <LocationSharingIllustration className="w-full" />
-              </div>
-              <div className="order-1 md:order-2 space-y-6">
-                <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 px-4 py-2">
-                  <MapPin className="w-4 h-4 mr-2 inline" />
-                  Premium Feature
-                </Badge>
-                <h3 className="text-4xl font-bold text-gray-900">
-                  Real-Time Location Sharing
-                </h3>
-                <p className="text-lg text-gray-600 leading-relaxed">
-                  Share your live location with travel companions. Track group members on an interactive map, discover nearby points of interest, and coordinate meetups with real-time GPS tracking.
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Live GPS tracking for all participants</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Nearby POI discovery with filters</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Route navigation and ETA sharing</span>
-                  </li>
-                </ul>
-              </div>
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center space-y-4 mb-16">
+              <Badge className="bg-gradient-to-r from-purple-600 to-blue-600 text-white border-0 px-4 py-2">
+                <Sparkles className="w-4 h-4 mr-2 inline" />
+                Premium Features
+              </Badge>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
+                Beyond the Basics
+              </h2>
+              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                Features that set Tripzi apart from every other travel platform
+              </p>
             </div>
 
-            {/* Expense Tracking Showcase */}
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div className="space-y-6">
-                <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-4 py-2">
-                  <Receipt className="w-4 h-4 mr-2 inline" />
-                  Premium Feature
-                </Badge>
-                <h3 className="text-4xl font-bold text-gray-900">
-                  AI-Powered Expense Tracking
-                </h3>
-                <p className="text-lg text-gray-600 leading-relaxed">
-                  Upload receipts and let AI automatically extract amounts, categories, and dates. Get comprehensive reports by trip, journey, or category with multi-currency support.
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">AI receipt parsing from photos & PDFs</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Auto-import from booking emails</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Visual reports and analytics</span>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <ExpenseTrackingIllustration className="w-full" />
-              </div>
-            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {/* Location Sharing Card */}
+              <Card className="p-8 border-2 border-blue-100 hover:border-blue-300 transition-all hover:shadow-xl group bg-white">
+                <div className="space-y-6">
+                  <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 transform group-hover:scale-105 transition-transform">
+                    <LocationSharingIllustration className="w-full" />
+                  </div>
+                  <div>
+                    <Badge className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-0 mb-3 text-xs">
+                      <MapPin className="w-3 h-3 mr-1 inline" />
+                      Real-Time GPS
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Location Sharing</h3>
+                    <p className="text-gray-600 leading-relaxed mb-4">
+                      Track group members on an interactive map, discover nearby POI, and coordinate meetups with live GPS.
+                    </p>
+                    <ul className="space-y-2">
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Live GPS tracking for all participants</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Nearby POI discovery with filters</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Route navigation and ETA sharing</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Card>
 
-            {/* Itinerary Timeline Showcase */}
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div className="order-2 md:order-1">
-                <ItineraryTimelineIllustration className="w-full" />
-              </div>
-              <div className="order-1 md:order-2 space-y-6">
-                <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white border-0 px-4 py-2">
-                  <Calendar className="w-4 h-4 mr-2 inline" />
-                  Core Feature
-                </Badge>
-                <h3 className="text-4xl font-bold text-gray-900">
-                  Smart Itinerary Timeline
-                </h3>
-                <p className="text-lg text-gray-600 leading-relaxed">
-                  Auto-organize your flights, hotels, and activities into a beautiful chronological timeline. AI automatically detects trip flows and groups related bookings.
-                </p>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Automatic trip detection from emails</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Smart journey merging & organization</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span className="text-gray-700">Offline access to all trip details</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
+              {/* Expense Tracking Card */}
+              <Card className="p-8 border-2 border-amber-100 hover:border-amber-300 transition-all hover:shadow-xl group bg-white">
+                <div className="space-y-6">
+                  <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-6 transform group-hover:scale-105 transition-transform">
+                    <ExpenseTrackingIllustration className="w-full" />
+                  </div>
+                  <div>
+                    <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 mb-3 text-xs">
+                      <Receipt className="w-3 h-3 mr-1 inline" />
+                      AI-Powered
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Expense Tracking</h3>
+                    <p className="text-gray-600 leading-relaxed mb-4">
+                      Upload receipts and let AI extract amounts, categories, and dates. Get comprehensive multi-currency reports.
+                    </p>
+                    <ul className="space-y-2">
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>AI receipt parsing from photos & PDFs</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Auto-import from booking emails</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Visual reports and analytics</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Card>
 
+              {/* Itinerary Timeline Card */}
+              <Card className="p-8 border-2 border-emerald-100 hover:border-emerald-300 transition-all hover:shadow-xl group bg-white">
+                <div className="space-y-6">
+                  <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-6 transform group-hover:scale-105 transition-transform">
+                    <ItineraryTimelineIllustration className="w-full" />
+                  </div>
+                  <div>
+                    <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white border-0 mb-3 text-xs">
+                      <Calendar className="w-3 h-3 mr-1 inline" />
+                      Smart Organization
+                    </Badge>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Itinerary Timeline</h3>
+                    <p className="text-gray-600 leading-relaxed mb-4">
+                      Auto-organize flights, hotels, and activities into a chronological timeline. AI detects trip flows automatically.
+                    </p>
+                    <ul className="space-y-2">
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Automatic trip detection from emails</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Smart journey merging & organization</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-gray-700">
+                        <Check className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <span>Offline access to all trip details</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Card>
+            </div>
           </div>
         </div>
       </section>
