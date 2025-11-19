@@ -237,6 +237,7 @@ export default function ExpensesPage() {
   // Form setup
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
+    mode: 'onChange',
     defaultValues: {
       title: "",
       description: "",
