@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -114,6 +115,7 @@ interface JourneyParentCardProps {
 }
 
 export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
+  const [, navigate] = useLocation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [expandedSegmentIds, setExpandedSegmentIds] = useState<number[]>([]);
@@ -611,26 +613,19 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
                   <span className="text-sm font-medium">{totalActivities}</span>
                 </button>
 
-                {/* Expenses Badge */}
+                {/* Expenses Button */}
                 {hasJourneyExpenses && (
-                  hasMixedCurrencies ? (
-                    <div 
-                      className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 cursor-help"
-                      title={Object.entries(currencyTotals).map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`).join(', ')}
-                    >
-                      <Receipt className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                      <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
-                        Mixed Currencies
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
-                      <Receipt className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                        {uniqueCurrencies[0]} {currencyTotals[uniqueCurrencies[0]].toFixed(2)}
-                      </span>
-                    </div>
-                  )
+                  <button
+                    onClick={() => navigate(`/expenses?journeyId=${journey.id}`)}
+                    className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer"
+                    data-testid="button-journey-expenses"
+                    title={hasMixedCurrencies ? Object.entries(currencyTotals).map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`).join(', ') : undefined}
+                  >
+                    <Receipt className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                      Expenses
+                    </span>
+                  </button>
                 )}
               </div>
               
