@@ -319,7 +319,7 @@ export function DynamicExclusiveDeals() {
       {/* Dynamic CTA */}
       <div className="text-center">
         <p className="text-sm text-gray-400 mb-4">
-          Live deals from trusted travel partners • Prices update every 30 seconds • Book before they're gone
+          Live deals from trusted partners • Prices update every 30 seconds
         </p>
         <Button 
           onClick={() => window.open('https://www.booking.com/searchresults.html?aid=1610687', '_blank')}
