@@ -2653,9 +2653,76 @@ export default function TripDetail() {
               <ShareCards trip={trip} />
             </div>
 
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-              Start adding documents to your trip. You can add photos, links, emails, notes and files (PDFs, text files, spreadsheets, etc).
-            </p>
+            {documents.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                Start adding documents to your trip. You can add photos, links, emails, notes and files (PDFs, text files, spreadsheets, etc).
+              </p>
+            ) : (
+              <div className="space-y-2 mb-4">
+                {documents.map((doc: any) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                    data-testid={`document-${doc.id}`}
+                  >
+                    {doc.type === 'photo' && <Camera className="h-5 w-5 text-purple-600 flex-shrink-0" />}
+                    {doc.type === 'pdf' && <FileText className="h-5 w-5 text-red-600 flex-shrink-0" />}
+                    {doc.type === 'link' && <LinkIcon className="h-5 w-5 text-green-600 flex-shrink-0" />}
+                    {doc.type === 'email' && <Mail className="h-5 w-5 text-sky-600 flex-shrink-0" />}
+                    
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-gray-900 dark:text-white truncate text-sm">
+                        {doc.title}
+                      </h4>
+                      {doc.description && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{doc.description}</p>
+                      )}
+                      {doc.type === 'link' && doc.url && (
+                        <p className="text-xs text-blue-600 dark:text-blue-400 truncate">{doc.url}</p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      {(doc.type === 'photo' || doc.type === 'pdf') && doc.filePath && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                          onClick={() => window.open(`/documents/${doc.filePath}`, '_blank')}
+                          data-testid={`button-download-${doc.id}`}
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {doc.type === 'link' && doc.url && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                          onClick={() => window.open(doc.url, '_blank')}
+                          data-testid={`button-open-link-${doc.id}`}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => {
+                          if (confirm('Delete this document?')) {
+                            deleteDocumentMutation.mutate(doc.id);
+                          }
+                        }}
+                        data-testid={`button-delete-${doc.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <Button
               variant="ghost"
