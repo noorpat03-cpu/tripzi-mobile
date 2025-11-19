@@ -1,0 +1,812 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=IFATaDL6y1w8' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=IFATaDL6y1w8' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=733afdf2:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/259
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:88 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ep1.adtrafficquality.google/getconfig/sodar?sv=200&tid=gda&tv=r20251112&st=env&sjk=1548526723679576:1  Failed to load resource: net::ERR_CONNECTION_CLOSEDUnderstand this error
+/api/expenses:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)Understand this error
+/api/expenses/report:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)Understand this error
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+259:1 Mixed Content: The page at 'https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/259' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/UA@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+259:1 Mixed Content: The page at 'https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/259' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/UA@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+useAuth.ts:35 Cleaning up auth listener
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+itinerary.tsx:698 [DEBUG] Journeys data: Array(1)
+itinerary.tsx:699 [DEBUG] Journeys count: 1
+itinerary.tsx:701 [DEBUG] First journey: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:35 Cleaning up auth listener
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: wbfyuxx
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:35 Cleaning up auth listener
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+itinerary.tsx:698 [DEBUG] Journeys data: Array(1)
+itinerary.tsx:699 [DEBUG] Journeys count: 1
+itinerary.tsx:701 [DEBUG] First journey: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+2useAuth.ts:35 Cleaning up auth listener
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Phoenix"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "Phoenix"
+trip-parent-card.tsx:117     ✅ Found city: "Phoenix"
+trip-parent-card.tsx:89 🔍 Extracting city from: "1825 North Higley Road, Gilbert, Arizona 85234, United States"
+trip-parent-card.tsx:90 📋 Parts: Array(4)
+trip-parent-card.tsx:96   Checking part 0: "1825 North Higley Road"
+trip-parent-card.tsx:100     ❌ Has numbers/plus - skip
+trip-parent-card.tsx:96   Checking part 1: "Gilbert"
+trip-parent-card.tsx:117     ✅ Found city: "Gilbert"
+trip-parent-card.tsx:89 🔍 Extracting city from: "San Francisco"
+trip-parent-card.tsx:90 📋 Parts: Array(1)
+trip-parent-card.tsx:96   Checking part 0: "San Francisco"
+trip-parent-card.tsx:117     ✅ Found city: "San Francisco"
+2trip-detail.tsx:2737 Uncaught ReferenceError: CardHeader is not defined
+    at TripDetail (trip-detail.tsx:2737:22)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=733afdf2:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=733afdf2:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=733afdf2:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=733afdf2:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=733afdf2:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=733afdf2:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=733afdf2:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=733afdf2:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=733afdf2:19137:13)Understand this error
+chunk-RPCDYKBN.js?v=733afdf2:14032 The above error occurred in the <TripDetail> component:
+
+    at TripDetail (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/trip-detail.tsx:140:22)
+    at Route (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=733afdf2:323:16)
+    at Switch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=733afdf2:379:17)
+    at Router (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=mB9u7QRdB78cqu_UOplcV:60:48)
+    at div
+    at MobileSafeAreaLayout (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/layout/mobile-safe-area-layout.tsx:18:3)
+    at LocationSharingProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/LocationSharingContext.tsx:190:43)
+    at CityProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/city-context.tsx:22:32)
+    at ToastProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/toast-provider.tsx:20:33)
+    at QueryClientProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=733afdf2:2805:3)
+    at App (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=mB9u7QRdB78cqu_UOplcV:274:22)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-RPCDYKBN.js?v=733afdf2:14032Understand this error
+chunk-RPCDYKBN.js?v=733afdf2:9129 Uncaught ReferenceError: CardHeader is not defined
+    at TripDetail (trip-detail.tsx:2737:22)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=733afdf2:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=733afdf2:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=733afdf2:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=733afdf2:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=733afdf2:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=733afdf2:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=733afdf2:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=733afdf2:18736:28)
+    at performSyncWorkOnRoot (chunk-RPCDYKBN.js?v=733afdf2:18879:28)Understand this error
+4useAuth.ts:35 Cleaning up auth listener

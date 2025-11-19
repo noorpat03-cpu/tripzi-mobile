@@ -7353,6 +7353,7 @@ The Tripzi Team
             bookingData = {
               ...bookingData,
               title,
+              location: lastFlight.arrivalAirport || 'Unknown',  // Destination airport
               startDate: firstFlight.departureDate,
               startTime: firstFlight.departureTime,
               endDate: lastFlight.arrivalDate,
@@ -7369,10 +7370,12 @@ The Tripzi Team
           } else if (parsedBooking.type === 'hotel' && parsedBooking.hotel) {
             // Generate title for hotel (use hotel name or default)
             const title = parsedBooking.hotel.name || 'Hotel';
+            const location = parsedBooking.hotel.location || parsedBooking.hotel.address || 'Unknown';
             
             bookingData = {
               ...bookingData,
               title,
+              location,
               startDate: parsedBooking.hotel.checkInDate,
               startTime: parsedBooking.hotel.checkInTime,
               endDate: parsedBooking.hotel.checkOutDate,
