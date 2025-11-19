@@ -662,7 +662,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           );
 
           // Update sessionStorage for AI Companion
-          fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${smoothedPosition.coords.longitude},${smoothedPosition.coords.latitude}.json?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}`)
+          fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${smoothedPosition.coords.longitude},${smoothedPosition.coords.latitude}.json?access_token=${import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}`)
             .then(res => res.json())
             .then(data => {
               const placeFeature = data.features?.find((f: any) => 

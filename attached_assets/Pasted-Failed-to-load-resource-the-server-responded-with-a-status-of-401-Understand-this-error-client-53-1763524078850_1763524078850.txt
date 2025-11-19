@@ -1,0 +1,128 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=wa8frOwiLrtS' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=wa8frOwiLrtS' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=239d6466:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/receipts/1763520261932-Gmail%20-%20eTicket%20Itinerary%20and%20Receipt%20for%20Confirmation%20NLH31Q.pdf
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:88 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+LocationSharingContext.tsx:810 [LocationSharing] Auto-restoring location sharing... Object
+LocationSharingContext.tsx:343 [LocationSharing] Enabling location sharing for session 11
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+LocationSharingContext.tsx:359 [LocationSharing] Location sharing enabled successfully
+LocationSharingContext.tsx:418 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+LocationSharingContext.tsx:155 [GPS] First position accepted: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+LocationSharingContext.tsx:424 [LocationSharing] WebSocket connected
+LocationSharingContext.tsx:440 [LocationSharing] Authenticated successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: 15w5a5t
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+LocationSharingContext.tsx:168 [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+useAuth.ts:35 Cleaning up auth listener
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3useAuth.ts:35 Cleaning up auth listener
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+LocationSharingContext.tsx:168 [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: clnhbyi
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+LocationSharingContext.tsx:168 [GPS] Position rejected: Object
+LocationSharingContext.tsx:182 [GPS] Relaxed threshold to 100m after 3 rejections
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: 0zkum4x
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+LocationSharingContext.tsx:517 [LocationSharing] WebSocket closed
+LocationSharingContext.tsx:168 [GPS] Position rejected: Object
+api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:35 Cleaning up auth listener
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 100, consecutiveRejections: 5, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 100, consecutiveRejections: 6, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:178 [GPS] Relaxed threshold to 150m after 6 rejections
+toast-provider.tsx:25 [🍞 Toast] Function called with: {title: 'Weak GPS Signal', description: 'GPS accuracy is ±1025m. Waiting for better signal...', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: {id: 'cv6y1uq', title: 'Weak GPS Signal', description: 'GPS accuracy is ±1025m. Waiting for better signal...', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: []
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: [{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 [{…}]
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: cv6y1uq
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 []
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 7, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 8, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 9, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 10, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+6useAuth.ts:13 🔥 Auth state changed: User logged out
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 11, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 12, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
+LocationSharingContext.tsx:168 [GPS] Position rejected: {accuracy: 1024.5617318347581, threshold: 150, consecutiveRejections: 13, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665  GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+(anonymous) @ LocationSharingContext.tsx:665Understand this error
