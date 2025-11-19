@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { TripziLogo } from "@/components/tripzi-logo";
 import { Link } from "wouter";
-import { MessageSquare, Menu, X, User } from "lucide-react";
+import { MessageSquare, Menu, X, User, Crown } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocationSharing } from "@/contexts/LocationSharingContext";
@@ -12,14 +13,14 @@ interface TripziHeaderProps {
 }
 
 export const navLinks = [
-  { href: "/", label: "Home", icon: "🏠" },
-  { href: "/ai-travel-agent", label: "AI Planner", icon: "✨" },
-  { href: "/book", label: "Book my Trip", icon: "🎫" },
-  { href: "/add-trip", label: "Add Trip", icon: "➕" },
-  { href: "/itinerary", label: "My Trips", icon: "✈️" },
-  { href: "/expenses", label: "Expenses", icon: "💰" },
-  { href: "/location-sharing", label: "Location Sharing", icon: "📍" },
-  { href: "/pricing", label: "Pricing", icon: "💎" },
+  { href: "/", label: "Home", icon: "🏠", premium: false },
+  { href: "/ai-travel-agent", label: "AI Planner", icon: "✨", premium: true },
+  { href: "/book", label: "Book my Trip", icon: "🎫", premium: false },
+  { href: "/add-trip", label: "Add Trip", icon: "➕", premium: false },
+  { href: "/itinerary", label: "My Trips", icon: "✈️", premium: false },
+  { href: "/expenses", label: "Expenses", icon: "💰", premium: true },
+  { href: "/location-sharing", label: "Location Sharing", icon: "📍", premium: true },
+  { href: "/pricing", label: "Pricing", icon: "💎", premium: false },
 ];
 
 export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
@@ -114,6 +115,11 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
                   <div className="px-4 py-3 rounded-xl text-gray-800 hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:text-blue-600 transition-all cursor-pointer flex items-center gap-3 group">
                     <span className="text-xl group-hover:scale-110 transition-transform">{link.icon}</span>
                     <span className="font-medium">{link.label}</span>
+                    {link.premium && (
+                      <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-[10px] px-1.5 py-0.5" title="Free during beta testing. Premium features unlock at app store launch.">
+                        <Crown className="w-2.5 h-2.5 mr-0.5" /> Premium
+                      </Badge>
+                    )}
                     {link.href === "/location-sharing" && isSharing && (
                       <span className="relative flex h-2.5 w-2.5 ml-auto">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
