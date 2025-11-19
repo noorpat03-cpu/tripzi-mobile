@@ -7304,8 +7304,8 @@ The Tripzi Team
         return res.status(404).json({ message: "Receipt file not found on server" });
       }
 
-      // Extract text from PDF
-      const pdfParse = (await import('pdf-parse')).default;
+      // Extract text from PDF - import from lib to avoid test file issues
+      const pdfParse = (await import('pdf-parse/lib/pdf-parse.js')).default;
       const dataBuffer = await fs.readFile(receiptPath);
       const pdfData = await pdfParse(dataBuffer);
       
