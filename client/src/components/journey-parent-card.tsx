@@ -112,11 +112,13 @@ interface JourneyData {
 
 interface JourneyParentCardProps {
   journeyData: JourneyData;
+  autoExpand?: boolean;
 }
 
-export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
+export function JourneyParentCard({ journeyData, autoExpand = false }: JourneyParentCardProps) {
   const [, navigate] = useLocation();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(autoExpand);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [expandedSegmentIds, setExpandedSegmentIds] = useState<number[]>([]);
   const [selectedCityNames, setSelectedCityNames] = useState<string[]>([]); // Multi-select support
@@ -272,6 +274,18 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
     }
   }, [isExpanded, pendingScrollTarget, showFlightsSummary, showHotelsSummary, showTrainsSummary, showCarsSummary, showActivitiesSummary]);
 
+  // Effect to scroll to journey card when auto-expanded
+  useEffect(() => {
+    if (autoExpand && isExpanded && cardRef.current) {
+      setTimeout(() => {
+        cardRef.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+      }, 100);
+    }
+  }, [autoExpand, isExpanded]);
+
   // Helper function for proper chronological sorting using year-month-date-time
   const getChronologicalTimestamp = (booking: any) => {
     const date = new Date(booking.startDate);
@@ -343,7 +357,7 @@ export function JourneyParentCard({ journeyData }: JourneyParentCardProps) {
     });
 
   return (
-    <div className="space-y-4 max-w-full">
+    <div className="space-y-4 max-w-full" ref={cardRef}>
       {/* Parent Journey Card - Prominent with Hero Image */}
       <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-lg sm:shadow-2xl max-w-full">
         {/* Hero Image with Overlay */}

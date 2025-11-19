@@ -720,6 +720,19 @@ export default function ExpensesPage() {
           </Button>
         )}
         
+        {/* Back to Journey Button */}
+        {selectedJourneyId && selectedJourneyId !== 'all' && (
+          <Button
+            variant="ghost"
+            onClick={() => navigate(`/trips?journeyId=${selectedJourneyId}`)}
+            className="mb-4 -ml-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            data-testid="button-back-to-journey"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Journey
+          </Button>
+        )}
+        
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>

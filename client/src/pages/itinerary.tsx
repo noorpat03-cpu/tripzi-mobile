@@ -650,6 +650,10 @@ export default function ItineraryPage() {
   const queryClient = useQueryClient();
   const [location] = useLocation();
 
+  // Parse query params to detect auto-expand journeyId
+  const queryParams = new URLSearchParams(location.split('?')[1] || '');
+  const autoExpandJourneyId = queryParams.get('journeyId') ? parseInt(queryParams.get('journeyId')!) : null;
+
   // Update SEO metadata based on current URL
   useEffect(() => {
     const isTripsPage = location.includes('/trips');
@@ -1278,7 +1282,11 @@ export default function ItineraryPage() {
               
               {/* Upcoming Journey Parent Cards */}
               {upcomingJourneys.map((journey: any) => (
-                <JourneyParentCard key={journey.id} journeyData={{ journey, segments: journey.trips || [] }} />
+                <JourneyParentCard 
+                  key={journey.id} 
+                  journeyData={{ journey, segments: journey.trips || [] }}
+                  autoExpand={autoExpandJourneyId === journey.id}
+                />
               ))}
               
               {/* Upcoming Standalone Trips */}
@@ -1468,7 +1476,11 @@ export default function ItineraryPage() {
             <div className="space-y-6">
               {/* Past Journey Parent Cards */}
               {pastJourneys.map((journeyData: any) => (
-                <JourneyParentCard key={journeyData.journey.id} journeyData={journeyData} />
+                <JourneyParentCard 
+                  key={journeyData.journey.id} 
+                  journeyData={journeyData}
+                  autoExpand={autoExpandJourneyId === journeyData.journey.id}
+                />
               ))}
               
               {/* Past Standalone Trips */}
