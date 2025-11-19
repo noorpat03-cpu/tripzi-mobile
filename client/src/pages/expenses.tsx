@@ -148,9 +148,9 @@ export default function ExpensesPage() {
   // Filter states
   const [startDate, setStartDate] = useState<Date | undefined>(startOfMonth(new Date()));
   const [endDate, setEndDate] = useState<Date | undefined>(endOfMonth(new Date()));
-  const [selectedTripId, setSelectedTripId] = useState<string>("");
-  const [selectedJourneyId, setSelectedJourneyId] = useState<string>("");
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+  const [selectedTripId, setSelectedTripId] = useState<string>("all");
+  const [selectedJourneyId, setSelectedJourneyId] = useState<string>("all");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   
   // Receipt upload state
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -202,9 +202,9 @@ export default function ExpensesPage() {
     const params: Record<string, string> = {};
     if (startDate) params.startDate = format(startDate, 'yyyy-MM-dd');
     if (endDate) params.endDate = format(endDate, 'yyyy-MM-dd');
-    if (selectedTripId) params.tripId = selectedTripId;
-    if (selectedJourneyId) params.journeyId = selectedJourneyId;
-    if (selectedCategoryId) params.categoryId = selectedCategoryId;
+    if (selectedTripId && selectedTripId !== 'all') params.tripId = selectedTripId;
+    if (selectedJourneyId && selectedJourneyId !== 'all') params.journeyId = selectedJourneyId;
+    if (selectedCategoryId && selectedCategoryId !== 'all') params.categoryId = selectedCategoryId;
     return params;
   }, [startDate, endDate, selectedTripId, selectedJourneyId, selectedCategoryId]);
 
@@ -727,7 +727,7 @@ export default function ExpensesPage() {
                       <SelectValue placeholder="All categories" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All categories</SelectItem>
+                      <SelectItem value="all">All categories</SelectItem>
                       {categories.map((cat) => {
                         const IconComponent = getIconComponent(cat.icon);
                         return (
@@ -751,7 +751,7 @@ export default function ExpensesPage() {
                       <SelectValue placeholder="All trips" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All trips</SelectItem>
+                      <SelectItem value="all">All trips</SelectItem>
                       {trips.map((trip) => (
                         <SelectItem key={trip.id} value={trip.id.toString()}>
                           {trip.name}
@@ -769,7 +769,7 @@ export default function ExpensesPage() {
                       <SelectValue placeholder="All journeys" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All journeys</SelectItem>
+                      <SelectItem value="all">All journeys</SelectItem>
                       {journeys.map((journey) => (
                         <SelectItem key={journey.id} value={journey.id.toString()}>
                           {journey.name}
