@@ -1,0 +1,37 @@
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: 
+_UserImpl {providerId: 'firebase', proactiveRefresh: ProactiveRefresh, reloadUserInfo: {…}, reloadListener: null, uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', …}
+LocationSharingContext.tsx:810 [LocationSharing] Auto-restoring location sharing... 
+{contextType: 'session', contextId: 11, sessionId: 11, tripId: undefined, journeyId: undefined}
+LocationSharingContext.tsx:343 [LocationSharing] Enabling location sharing for session 11
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+LocationSharingContext.tsx:359 [LocationSharing] Location sharing enabled successfully
+LocationSharingContext.tsx:418 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+LocationSharingContext.tsx:155 [GPS] First position accepted: 
+{accuracy: 1024.5617318347581, lat: '37.761843', lng: '-121.913344'}
+LocationSharingContext.tsx:665 
+ GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+LocationSharingContext.tsx:424 [LocationSharing] WebSocket connected
+LocationSharingContext.tsx:440 [LocationSharing] Authenticated successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: 'Connected', description: 'Real-time location sharing active', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'js5juc1', title: 'Connected', description: 'Real-time location sharing active', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+[{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+LocationSharingContext.tsx:168 [GPS] Position rejected: 
+{accuracy: 1024.5617318347581, threshold: 65, consecutiveRejections: 1, reason: 'accuracy_too_low'}
+LocationSharingContext.tsx:665 
+ GET https://api.mapbox.com/geocoding/v5/mapbox.places/-121.913344,37.7618432.json?access_token=undefined 401 (Unauthorized)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: js5juc1
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+﻿
+

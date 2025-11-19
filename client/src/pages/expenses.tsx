@@ -1409,6 +1409,13 @@ export default function ExpensesPage() {
                 <Button
                   type="submit"
                   disabled={createExpenseMutation.isPending || updateExpenseMutation.isPending}
+                  onClick={() => {
+                    console.log("=== BUTTON CLICKED ===");
+                    console.log("Form values:", form.getValues());
+                    console.log("Form errors:", form.formState.errors);
+                    console.log("Form is valid:", form.formState.isValid);
+                    console.log("Categories loading:", categoriesLoading);
+                  }}
                   data-testid="button-save-expense"
                 >
                   {(createExpenseMutation.isPending || updateExpenseMutation.isPending) && (
