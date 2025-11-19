@@ -211,12 +211,13 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
             );
             
             const expenseData = {
+              title: booking?.title || 'Hotel',
+              description: 'Room Charges',
               amount: parseFloat(data.details.cost),
               currency: data.details.currency || 'USD',
-              description: `${booking?.title || 'Hotel'} - Room Charges`,
               categoryId: hotelCategory.id,
               expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
-              source: 'booking_cost',
+              source: 'booking_cost' as const,
               bookingId: bookingId,
               tripId: booking?.tripId || null,
               journeyId: booking?.journeyId || null,
