@@ -129,6 +129,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     queryKey: ['/api/expense-categories'],
   });
 
+  // Query booking expenses to check for existing cost expense
+  const { data: bookingExpenses = [] } = useQuery<Expense[]>({
+    queryKey: ['/api/expenses', { bookingId }],
+    enabled: !!bookingId,
+  });
+
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async (expenseData: any) => {
@@ -197,7 +203,57 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       if (booking?.tripId) {
         queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
       }
+      queryClient.invalidateQueries({ queryKey: ['/api/travel-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/journeys'] });
       
+      // Auto-create/update expense if cost is provided
+      if (data.cost && parseFloat(data.cost) > 0) {
+        try {
+          // Find the flights category
+          const flightCategory = expenseCategories.find(c => c.code === 'flights');
+          if (!flightCategory) {
+            console.error('Flights expense category not found');
+          } else {
+            // Fetch fresh booking expenses to avoid duplicates
+            const freshBookingExpenses = await queryClient.fetchQuery<Expense[]>({
+              queryKey: ['/api/expenses', { bookingId }],
+            });
+            
+            // Check if a booking_cost expense already exists for this booking
+            const existingExpense = freshBookingExpenses.find(
+              e => e.source === 'booking_cost' && e.bookingId === bookingId
+            );
+            
+            const expenseData = {
+              title: `${data.airline || booking?.details?.airline || 'Flight'} ${data.flightNumber || booking?.details?.flightNumber || ''}`.trim(),
+              description: 'Base Fare',
+              amount: parseFloat(data.cost),
+              currency: data.currency || 'USD',
+              categoryId: flightCategory.id,
+              expenseDate: booking?.startDate || new Date().toISOString().split('T')[0],
+              source: 'booking_cost' as const,
+              bookingId: bookingId,
+              tripId: booking?.tripId || null,
+              journeyId: booking?.journeyId || null,
+            };
+            
+            if (existingExpense) {
+              // Update existing expense
+              await apiRequest('PUT', `/api/expenses/${existingExpense.id}`, expenseData);
+            } else {
+              // Create new expense
+              await apiRequest('POST', '/api/expenses', expenseData);
+            }
+            
+            // Invalidate expense queries
+            queryClient.invalidateQueries({ queryKey: ['/api/expenses', { bookingId }] });
+            queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
+          }
+        } catch (error) {
+          console.error('Failed to create/update booking cost expense:', error);
+        }
+      }
       
       setShowEditDialog(false);
       toast({ title: "Flight updated successfully!" });

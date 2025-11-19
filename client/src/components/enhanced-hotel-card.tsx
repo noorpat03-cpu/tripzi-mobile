@@ -120,6 +120,12 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
     queryKey: ['/api/expense-categories'],
   });
 
+  // Query booking expenses to check for existing cost expense
+  const { data: bookingExpenses = [] } = useQuery<Expense[]>({
+    queryKey: ['/api/expenses', { bookingId }],
+    enabled: !!bookingId,
+  });
+
   // Create expense mutation
   const createExpenseMutation = useMutation({
     mutationFn: async (expenseData: any) => {
@@ -186,8 +192,13 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
           if (!hotelCategory) {
             console.error('Hotels expense category not found');
           } else {
+            // Fetch fresh booking expenses to avoid duplicates
+            const freshBookingExpenses = await queryClient.fetchQuery<Expense[]>({
+              queryKey: ['/api/expenses', { bookingId }],
+            });
+            
             // Check if a booking_cost expense already exists for this booking
-            const existingExpense = bookingExpenses.find(
+            const existingExpense = freshBookingExpenses.find(
               e => e.source === 'booking_cost' && e.bookingId === bookingId
             );
             
