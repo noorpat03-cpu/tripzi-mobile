@@ -1870,12 +1870,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Expenses
-  async getExpensesByUser(userId: string): Promise<Expense[]> {
-    return await db
-      .select()
+  async getExpensesByUser(userId: string): Promise<any[]> {
+    const results = await db
+      .select({
+        expense: expenses,
+        category: expenseCategories,
+      })
       .from(expenses)
+      .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(eq(expenses.userId, userId))
       .orderBy(sql`${expenses.expenseDate} DESC`);
+    
+    return results.map(row => ({
+      ...row.expense,
+      category: row.category || undefined,
+    }));
   }
 
   async getExpenseById(id: number): Promise<Expense | undefined> {
@@ -1886,18 +1895,28 @@ export class DatabaseStorage implements IStorage {
     return expense;
   }
 
-  async getExpensesByTrip(tripId: number, userId: string): Promise<Expense[]> {
-    return await db
-      .select()
+  async getExpensesByTrip(tripId: number, userId: string): Promise<any[]> {
+    const results = await db
+      .select({
+        expense: expenses,
+        category: expenseCategories,
+      })
       .from(expenses)
+      .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(and(
         eq(expenses.tripId, tripId),
         eq(expenses.userId, userId)
       ))
       .orderBy(sql`${expenses.expenseDate} DESC`);
+    
+    // Transform results to match ExpenseWithRelations structure
+    return results.map(row => ({
+      ...row.expense,
+      category: row.category || undefined,
+    }));
   }
 
-  async getExpensesByJourney(journeyId: number, userId: string): Promise<Expense[]> {
+  async getExpensesByJourney(journeyId: number, userId: string): Promise<any[]> {
     // CRITICAL: Fetch ALL expenses from ALL trips within the journey
     // Step 1: Get all trips that belong to this journey
     const tripsInJourney = await db
@@ -1910,7 +1929,7 @@ export class DatabaseStorage implements IStorage {
     
     const tripIds = tripsInJourney.map(t => t.id);
     
-    // Step 2: Fetch expenses where:
+    // Step 2: Build conditions for expenses where:
     // - expense.journeyId = journeyId (direct link to journey)
     // - OR expense.tripId is in the list of trips from step 1
     const conditions = [eq(expenses.userId, userId)];
@@ -1928,22 +1947,41 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(expenses.journeyId, journeyId));
     }
     
-    return await db
-      .select()
+    // Step 3: Fetch expenses with category data
+    const results = await db
+      .select({
+        expense: expenses,
+        category: expenseCategories,
+      })
       .from(expenses)
+      .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(and(...conditions))
       .orderBy(sql`${expenses.expenseDate} DESC`);
+    
+    return results.map(row => ({
+      ...row.expense,
+      category: row.category || undefined,
+    }));
   }
 
-  async getExpensesByBooking(bookingId: number, userId: string): Promise<Expense[]> {
-    return await db
-      .select()
+  async getExpensesByBooking(bookingId: number, userId: string): Promise<any[]> {
+    const results = await db
+      .select({
+        expense: expenses,
+        category: expenseCategories,
+      })
       .from(expenses)
+      .leftJoin(expenseCategories, eq(expenses.categoryId, expenseCategories.id))
       .where(and(
         eq(expenses.bookingId, bookingId),
         eq(expenses.userId, userId)
       ))
       .orderBy(sql`${expenses.expenseDate} DESC`);
+    
+    return results.map(row => ({
+      ...row.expense,
+      category: row.category || undefined,
+    }));
   }
 
   async getExpenseByBooking(bookingId: number, userId: string): Promise<Expense | undefined> {
