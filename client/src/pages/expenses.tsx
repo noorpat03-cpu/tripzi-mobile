@@ -1408,19 +1408,29 @@ export default function ExpensesPage() {
                   Cancel
                 </Button>
                 <Button
-                  type="submit"
+                  type="button"
                   disabled={createExpenseMutation.isPending || updateExpenseMutation.isPending}
-                  onClick={() => {
+                  onClick={async () => {
                     const values = form.getValues();
                     console.log("=== BUTTON CLICKED ===");
                     console.log("Form values (full):", JSON.stringify(values, null, 2));
-                    console.log("Form errors (full):", JSON.stringify(form.formState.errors, null, 2));
-                    console.log("Form is valid:", form.formState.isValid);
-                    console.log("Form isDirty:", form.formState.isDirty);
-                    console.log("Form isSubmitting:", form.formState.isSubmitting);
-                    console.log("ExpenseDate value:", values.expenseDate);
-                    console.log("CategoryId value:", values.categoryId);
-                    console.log("Amount value:", values.amount);
+                    
+                    // Manually trigger validation
+                    const isValid = await form.trigger();
+                    console.log("Validation result:", isValid);
+                    console.log("Form errors after trigger:", form.formState.errors);
+                    
+                    if (isValid) {
+                      console.log("Form is valid, calling handleSubmit");
+                      handleSubmit(values);
+                    } else {
+                      console.log("Form validation failed!");
+                      toast({
+                        title: "Validation Error",
+                        description: "Please check all required fields",
+                        variant: "destructive",
+                      });
+                    }
                   }}
                   data-testid="button-save-expense"
                 >
