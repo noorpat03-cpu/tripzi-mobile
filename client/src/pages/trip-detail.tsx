@@ -168,6 +168,11 @@ export default function TripDetail() {
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showEditTripDialog, setShowEditTripDialog] = useState(false);
   const [emailDocText, setEmailDocText] = useState("");
+  const [emailDocSubject, setEmailDocSubject] = useState("");
+  const [emailDocFrom, setEmailDocFrom] = useState("");
+  const [linkDocTitle, setLinkDocTitle] = useState("");
+  const [linkDocUrl, setLinkDocUrl] = useState("");
+  const [linkDocDescription, setLinkDocDescription] = useState("");
   const [activityType, setActivityType] = useState<TripActivity['type']>('activity');
   const [activityTitle, setActivityTitle] = useState("");
   const [activityDate, setActivityDate] = useState("");
@@ -575,6 +580,116 @@ export default function TripDetail() {
     setVenue("");
     setAddress("");
   };
+
+  const { data: documents = [] } = useQuery<any[]>({
+    queryKey: [`/api/trips/${tripId}/documents`],
+    enabled: !!tripId && !!user,
+  });
+
+  const uploadDocumentsMutation = useMutation({
+    mutationFn: async (files: FileList) => {
+      const formData = new FormData();
+      Array.from(files).forEach(file => {
+        formData.append('documents', file);
+      });
+      
+      const response = await fetch(`/api/trips/${tripId}/documents/upload`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${await user!.getIdToken()}`,
+        },
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Documents uploaded!",
+        description: "Your documents have been saved.",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/documents`] });
+    },
+    onError: () => {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload documents. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createLinkDocumentMutation = useMutation({
+    mutationFn: async (data: { title: string; url: string; description?: string }) => {
+      return apiRequest("POST", `/api/trips/${tripId}/documents/link`, data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Link added!",
+        description: "Link saved to your trip documents.",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/documents`] });
+      setLinkDocTitle("");
+      setLinkDocUrl("");
+      setLinkDocDescription("");
+      setShowLinkDocDialog(false);
+    },
+    onError: () => {
+      toast({
+        title: "Failed to add link",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createEmailDocumentMutation = useMutation({
+    mutationFn: async (data: { title: string; emailSubject: string; emailFrom: string; emailBody: string; description?: string }) => {
+      return apiRequest("POST", `/api/trips/${tripId}/documents/email`, data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Email saved!",
+        description: "Email document added to your trip.",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/documents`] });
+      setEmailDocText("");
+      setEmailDocSubject("");
+      setEmailDocFrom("");
+      setShowEmailDocDialog(false);
+    },
+    onError: () => {
+      toast({
+        title: "Failed to save email",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteDocumentMutation = useMutation({
+    mutationFn: async (docId: number) => {
+      return apiRequest("DELETE", `/api/documents/${docId}`, {});
+    },
+    onSuccess: () => {
+      toast({
+        title: "Document deleted",
+        description: "Document removed successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/documents`] });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to delete",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const copyShareUrl = () => {
     const shareUrl = `${window.location.origin}/share/${tripId}`;
@@ -3026,6 +3141,23 @@ export default function TripDetail() {
                   type="text"
                   placeholder="e.g., Flight Confirmation - UA123"
                   className="w-full"
+                  value={emailDocSubject}
+                  onChange={(e) => setEmailDocSubject(e.target.value)}
+                  data-testid="input-email-subject"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  From (optional)
+                </label>
+                <Input
+                  type="text"
+                  placeholder="e.g., support@airline.com"
+                  className="w-full"
+                  value={emailDocFrom}
+                  onChange={(e) => setEmailDocFrom(e.target.value)}
+                  data-testid="input-email-from"
                 />
               </div>
 
@@ -3038,6 +3170,7 @@ export default function TripDetail() {
                   onChange={(e) => setEmailDocText(e.target.value)}
                   placeholder="Paste your email content here..."
                   className="w-full min-h-[200px] p-3 border rounded-lg bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-900 dark:text-white resize-y"
+                  data-testid="input-email-content"
                 />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   Paste confirmation numbers, booking details, or any important email information
@@ -3056,17 +3189,19 @@ export default function TripDetail() {
                 </Button>
                 <Button 
                   className="bg-sky-600 hover:bg-sky-700"
+                  disabled={!emailDocSubject || !emailDocText || createEmailDocumentMutation.isPending}
                   onClick={() => {
-                    toast({ 
-                      title: "✓ Email Saved", 
-                      description: "Email document added to your trip"
+                    createEmailDocumentMutation.mutate({
+                      title: emailDocSubject,
+                      emailSubject: emailDocSubject,
+                      emailFrom: emailDocFrom || "Unknown",
+                      emailBody: emailDocText,
                     });
-                    setEmailDocText("");
-                    setShowEmailDocDialog(false);
                   }}
+                  data-testid="button-save-email"
                 >
                   <Mail className="h-4 w-4 mr-2" />
-                  Save Email
+                  {createEmailDocumentMutation.isPending ? "Saving..." : "Save Email"}
                 </Button>
               </div>
             </div>
@@ -3096,14 +3231,11 @@ export default function TripDetail() {
                   onChange={(e) => {
                     const files = e.target.files;
                     if (files && files.length > 0) {
-                      const fileNames = Array.from(files).map(f => f.name).join(', ');
-                      toast({ 
-                        title: `✓ ${files.length} Photo(s) Selected`, 
-                        description: fileNames
-                      });
+                      uploadDocumentsMutation.mutate(files);
                       setShowPhotoDocDialog(false);
                     }
                   }}
+                  data-testid="input-photo-upload"
                 />
                 <div className="border-2 border-dashed border-purple-300 dark:border-purple-700 rounded-lg p-12 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-400 transition-all text-center">
                   <Camera className="h-16 w-16 text-purple-600 mx-auto mb-4" />
@@ -3145,14 +3277,11 @@ export default function TripDetail() {
                   onChange={(e) => {
                     const files = e.target.files;
                     if (files && files.length > 0) {
-                      const fileNames = Array.from(files).map(f => f.name).join(', ');
-                      toast({ 
-                        title: `✓ ${files.length} PDF(s) Selected`, 
-                        description: fileNames
-                      });
+                      uploadDocumentsMutation.mutate(files);
                       setShowPdfDocDialog(false);
                     }
                   }}
+                  data-testid="input-pdf-upload"
                 />
                 <div className="border-2 border-dashed border-red-300 dark:border-red-700 rounded-lg p-12 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 transition-all text-center">
                   <FileText className="h-16 w-16 text-red-600 mx-auto mb-4" />
@@ -3193,6 +3322,9 @@ export default function TripDetail() {
                   type="text"
                   placeholder="e.g., Shared Trip Photos"
                   className="w-full"
+                  value={linkDocTitle}
+                  onChange={(e) => setLinkDocTitle(e.target.value)}
+                  data-testid="input-link-title"
                 />
               </div>
 
@@ -3204,6 +3336,9 @@ export default function TripDetail() {
                   type="url"
                   placeholder="https://..."
                   className="w-full"
+                  value={linkDocUrl}
+                  onChange={(e) => setLinkDocUrl(e.target.value)}
+                  data-testid="input-link-url"
                 />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   Google Docs, Dropbox, OneDrive, Notion, or any web link
@@ -3222,16 +3357,18 @@ export default function TripDetail() {
                 </Button>
                 <Button 
                   className="bg-green-600 hover:bg-green-700"
+                  disabled={!linkDocTitle || !linkDocUrl || createLinkDocumentMutation.isPending}
                   onClick={() => {
-                    toast({ 
-                      title: "✓ Link Added", 
-                      description: "Link saved to your trip documents"
+                    createLinkDocumentMutation.mutate({
+                      title: linkDocTitle,
+                      url: linkDocUrl,
+                      description: linkDocDescription,
                     });
-                    setShowLinkDocDialog(false);
                   }}
+                  data-testid="button-add-link"
                 >
                   <LinkIcon className="h-4 w-4 mr-2" />
-                  Add Link
+                  {createLinkDocumentMutation.isPending ? "Adding..." : "Add Link"}
                 </Button>
               </div>
             </div>
