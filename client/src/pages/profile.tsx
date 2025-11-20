@@ -195,6 +195,7 @@ export default function ProfilePage() {
     personality: "calm" as "calm" | "enthusiastic" | "professional" | "warm",
   });
   const [isSavingVoice, setIsSavingVoice] = useState(false);
+  const [isPushToggling, setIsPushToggling] = useState(false);
 
   const [formData, setFormData] = useState({
     travelStyle: "",
@@ -998,35 +999,51 @@ export default function ProfilePage() {
                     <Switch
                       checked={formData.pushNotificationsEnabled}
                       onCheckedChange={async (checked) => {
-                        if (!isEditing) return;
+                        if (!isEditing || isPushToggling) return;
                         
-                        if (checked) {
-                          // Register push notifications when enabling
-                          const result = await registerPushNotifications();
-                          if (result.success) {
-                            setFormData({ ...formData, pushNotificationsEnabled: true });
-                            toast({
-                              title: "✅ Push Notifications Enabled",
-                              description: "You'll receive real-time updates on this device. Email spam reduced!",
-                            });
+                        setIsPushToggling(true);
+                        try {
+                          if (checked) {
+                            // Register push notifications when enabling
+                            const result = await registerPushNotifications();
+                            if (result.success) {
+                              setFormData({ ...formData, pushNotificationsEnabled: true });
+                              toast({
+                                title: "✅ Push Notifications Enabled",
+                                description: "You'll receive real-time updates on this device. Email spam reduced!",
+                              });
+                            } else {
+                              console.error('[Push] Registration failed:', result.error);
+                              toast({
+                                title: "Push Notifications Failed",
+                                description: result.error || "Could not enable push notifications",
+                                variant: "destructive",
+                              });
+                              // Keep the toggle off since registration failed
+                              setFormData({ ...formData, pushNotificationsEnabled: false });
+                            }
                           } else {
+                            // Unregister push notifications when disabling
+                            const success = await unregisterPushNotifications();
+                            console.log('[Push] Unregister result:', success);
+                            setFormData({ ...formData, pushNotificationsEnabled: false });
                             toast({
-                              title: "Push Notifications Failed",
-                              description: result.error || "Could not enable push notifications",
-                              variant: "destructive",
+                              title: "Push Notifications Disabled",
+                              description: "You'll receive email notifications instead",
                             });
                           }
-                        } else {
-                          // Unregister push notifications when disabling
-                          await unregisterPushNotifications();
-                          setFormData({ ...formData, pushNotificationsEnabled: false });
+                        } catch (error) {
+                          console.error('[Push] Toggle error:', error);
                           toast({
-                            title: "Push Notifications Disabled",
-                            description: "You'll receive email notifications instead",
+                            title: "Error",
+                            description: "Something went wrong. Please try again.",
+                            variant: "destructive",
                           });
+                        } finally {
+                          setIsPushToggling(false);
                         }
                       }}
-                      disabled={!isEditing}
+                      disabled={!isEditing || isPushToggling}
                       data-testid="switch-push-notifications"
                     />
                   </div>
