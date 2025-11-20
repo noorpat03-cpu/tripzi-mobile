@@ -3017,7 +3017,7 @@ What can I help you explore today?`,
               data-testid="button-voice-listen"
               title={
                 !mobileRestrictions.speechRecognition
-                  ? '🎤 Click for browser compatibility info'
+                  ? '🎤 Voice input blocked by iOS in PWA mode. Use Safari browser for voice features.'
                   : chatMutation.isPending 
                   ? 'Processing...' 
                   : (isPlayingAudio || isSpeaking)
@@ -3033,7 +3033,7 @@ What can I help you explore today?`,
               ) : !mobileRestrictions.speechRecognition ? (
                 <>
                   <MessageSquare className="w-4 h-4" />
-                  <span className="text-xs">Voice unavailable on iOS Safari - Please type</span>
+                  <span className="text-xs">Voice unavailable on iOS PWA - Please type</span>
                 </>
               ) : (
                 <>
@@ -3678,7 +3678,7 @@ What can I help you explore today?`,
               data-testid="button-voice-listen"
               title={
                 !mobileRestrictions.speechRecognition
-                  ? '🎤 Click for browser compatibility info'
+                  ? '🎤 Voice input blocked by iOS in PWA mode. Use Safari browser for voice features.'
                   : chatMutation.isPending 
                   ? 'Processing...' 
                   : (isPlayingAudio || isSpeaking)
@@ -3694,7 +3694,7 @@ What can I help you explore today?`,
               ) : !mobileRestrictions.speechRecognition ? (
                 <>
                   <MessageSquare className="w-4 h-4" />
-                  <span className="text-xs">Voice unavailable on iOS Safari - Please type</span>
+                  <span className="text-xs">Voice unavailable on iOS PWA - Please type</span>
                 </>
               ) : (
                 <>
