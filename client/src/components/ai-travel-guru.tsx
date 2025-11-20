@@ -208,6 +208,7 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const [rachelPersonality, setRachelPersonality] = useState<'calm' | 'enthusiastic' | 'professional' | 'warm'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('rachelPersonality');
+      console.log('🎭 Initial rachelPersonality from localStorage:', saved);
       return (saved as 'calm' | 'enthusiastic' | 'professional' | 'warm') || 'calm';
     }
     return 'calm';
@@ -221,9 +222,11 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
     // Only sync if we have a database preference AND no active session override from the UI
     if (personality && !hasSessionOverride) {
       console.log('🔄 Syncing voice preference from database:', { personality, gender });
+      console.log('🔄 Setting rachelPersonality to:', personality);
       setRachelPersonality(personality as 'calm' | 'enthusiastic' | 'professional' | 'warm');
       // Also update localStorage to keep them in sync
       localStorage.setItem('rachelPersonality', personality);
+      console.log('✅ rachelPersonality synced:', personality);
     }
   }, [personality, hasSessionOverride]);
 
@@ -2142,6 +2145,8 @@ What can I help you explore today?`,
       
       // Use voice preference system for flexible gender-based voice selection
       // Defaults to female/calm (Rachel) but can switch to male voice on request
+      console.log('🎭 BEFORE getVoiceForPersonality - rachelPersonality state:', rachelPersonality);
+      console.log('🎭 BEFORE getVoiceForPersonality - gender state:', gender);
       const personalityConfig = getVoiceForPersonality(languageCode, rachelPersonality, gender);
       const voiceName = personalityConfig.voice;
       const pitch = personalityConfig.pitch || 0;
@@ -2152,7 +2157,9 @@ What can I help you explore today?`,
         pitch,
         speakingRate,
         language: languageCode,
-        gender
+        gender,
+        rachelPersonalityState: rachelPersonality,
+        personalityFromHook: personality
       });
       
       // Call backend API
