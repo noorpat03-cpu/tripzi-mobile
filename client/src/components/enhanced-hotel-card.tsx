@@ -539,7 +539,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex gap-1.5 justify-end pr-4 sm:pr-2">
+        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex gap-1.5 justify-end pr-6 sm:pr-2">
           <Button
             variant="ghost"
             size="sm"

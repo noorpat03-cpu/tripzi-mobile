@@ -998,52 +998,8 @@ export default function ProfilePage() {
                     </div>
                     <Switch
                       checked={formData.pushNotificationsEnabled}
-                      onCheckedChange={async (checked) => {
-                        if (!isEditing || isPushToggling) return;
-                        
-                        setIsPushToggling(true);
-                        try {
-                          if (checked) {
-                            // Register push notifications when enabling
-                            const result = await registerPushNotifications();
-                            if (result.success) {
-                              setFormData({ ...formData, pushNotificationsEnabled: true });
-                              toast({
-                                title: "✅ Push Notifications Enabled",
-                                description: "You'll receive real-time updates on this device. Email spam reduced!",
-                              });
-                            } else {
-                              console.error('[Push] Registration failed:', result.error);
-                              toast({
-                                title: "Push Notifications Failed",
-                                description: result.error || "Could not enable push notifications",
-                                variant: "destructive",
-                              });
-                              // Keep the toggle off since registration failed
-                              setFormData({ ...formData, pushNotificationsEnabled: false });
-                            }
-                          } else {
-                            // Unregister push notifications when disabling
-                            const success = await unregisterPushNotifications();
-                            console.log('[Push] Unregister result:', success);
-                            setFormData({ ...formData, pushNotificationsEnabled: false });
-                            toast({
-                              title: "Push Notifications Disabled",
-                              description: "You'll receive email notifications instead",
-                            });
-                          }
-                        } catch (error) {
-                          console.error('[Push] Toggle error:', error);
-                          toast({
-                            title: "Error",
-                            description: "Something went wrong. Please try again.",
-                            variant: "destructive",
-                          });
-                        } finally {
-                          setIsPushToggling(false);
-                        }
-                      }}
-                      disabled={!isEditing || isPushToggling}
+                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, pushNotificationsEnabled: checked })}
+                      disabled={!isEditing}
                       data-testid="switch-push-notifications"
                     />
                   </div>

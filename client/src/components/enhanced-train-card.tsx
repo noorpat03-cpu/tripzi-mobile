@@ -374,7 +374,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
               )}
 
               {/* Action Buttons */}
-              <div className="flex gap-2 mt-4 pt-3 border-t border-blue-200 dark:border-blue-800 pr-4 sm:pr-2">
+              <div className="flex gap-2 mt-4 pt-3 border-t border-blue-200 dark:border-blue-800 pr-6 sm:pr-2">
                 <Button
                   variant="outline"
                   size="sm"
