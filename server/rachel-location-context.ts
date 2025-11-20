@@ -86,12 +86,14 @@ function calculateETA(distance: number, travelMode: string): number | null {
 function calculateFreshness(timestamp: Date): 'live' | 'active' | 'recently' | 'idle' | 'stale' | 'critical' {
   const ageInSeconds = (Date.now() - timestamp.getTime()) / 1000;
   const ageInMinutes = ageInSeconds / 60;
+  const ageInHours = ageInMinutes / 60;
   
-  if (ageInSeconds < 30) return 'live';           // < 30 seconds
-  if (ageInMinutes < 5) return 'active';          // < 5 minutes
-  if (ageInMinutes < 15) return 'recently';       // < 15 minutes
-  if (ageInMinutes < 60) return 'stale';          // < 1 hour (WARNING)
-  return 'critical';                               // > 1 hour (CRITICAL)
+  if (ageInSeconds < 30) return 'live';           // < 30 seconds - extremely fresh
+  if (ageInMinutes < 5) return 'active';          // < 5 minutes - fresh, safe for all decisions
+  if (ageInMinutes < 15) return 'recently';       // < 15 minutes - slightly aged but usable
+  if (ageInMinutes < 60) return 'idle';           // < 1 hour - moderately old, use with caution
+  if (ageInHours < 2) return 'stale';             // < 2 hours - old data, warn Rachel
+  return 'critical';                               // ≥ 2 hours - very old data, Rachel should refuse decisions
 }
 
 function determineTravelMode(speed: number | null): 'stationary' | 'walking' | 'driving' {
@@ -174,8 +176,8 @@ export async function getRachelLocationContext(userId: string): Promise<Location
         if (freshness === 'stale' || freshness === 'critical') {
           const severity = freshness === 'critical' ? 'critical' : 'stale';
           const warning = freshness === 'critical'
-            ? `Location is over 1 hour old (${minutesSinceUpdate} min). DO NOT make important decisions based on this data.`
-            : `Location is ${minutesSinceUpdate} minutes old. Use caution when making decisions based on this data.`;
+            ? `Location is over 2 hours old (${minutesSinceUpdate} min). DO NOT make important decisions based on this data - it is too unreliable.`
+            : `Location is ${minutesSinceUpdate} minutes old (1-2 hours). Use extreme caution when making time-sensitive decisions based on this data.`;
           
           locationContext.stalenessWarnings.push({
             userId: member.userId,
