@@ -707,13 +707,13 @@ export default function ExpensesPage() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       <TripziHeader />
       
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <div className="container mx-auto px-4 py-8 max-w-7xl container-safe">
         {/* Back to Trip Button */}
         {selectedTripId && selectedTripId !== 'all' && (
           <Button
             variant="ghost"
             onClick={() => navigate(`/trips/${selectedTripId}`)}
-            className="mb-4 -ml-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            className="mb-4 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
             data-testid="button-back-to-trip"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -726,7 +726,7 @@ export default function ExpensesPage() {
           <Button
             variant="ghost"
             onClick={() => navigate(`/trips?journeyId=${selectedJourneyId}`)}
-            className="mb-4 -ml-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            className="mb-4 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
             data-testid="button-back-to-journey"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -750,7 +750,7 @@ export default function ExpensesPage() {
             </p>
           </div>
           
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button
               variant="outline"
               size="sm"

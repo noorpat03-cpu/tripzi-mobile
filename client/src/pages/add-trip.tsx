@@ -386,8 +386,8 @@ export default function AddTrip() {
       <SEOHead />
       
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-700">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-700 ios-safe-header">
+        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between container-safe">
           <div className="flex items-center gap-3">
             <Button 
               data-testid="button-close-add-trip" 
