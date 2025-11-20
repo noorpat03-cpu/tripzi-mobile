@@ -1,0 +1,78 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=Ik7-tbdnY3Al' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=Ik7-tbdnY3Al' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=80cd76c6:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/location-sharing
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:89 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:851 [LocationSharing] Auto-restoring location sharing... Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+LocationSharingContext.tsx:345 [LocationSharing] Enabling location sharing for session 11
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+LocationSharingContext.tsx:361 [LocationSharing] Location sharing enabled successfully
+LocationSharingContext.tsx:420 [LocationSharing] Connecting to WebSocket: wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ws/location
+LocationSharingContext.tsx:609 [LocationSharing] Starting LocationUpdateManager for automatic updates
+LocationUpdateManager.ts:30 [LocationUpdateManager] Initialized for session 11
+LocationUpdateManager.ts:39 [LocationUpdateManager] Starting GPS watch with high accuracy
+LocationUpdateManager.ts:62 [LocationUpdateManager] GPS watch started with ID: 2
+LocationSharingContext.tsx:633 [LocationSharing] LocationUpdateManager started
+LocationSharingContext.tsx:426 [LocationSharing] WebSocket connected
+LocationSharingContext.tsx:442 [LocationSharing] Authenticated successfully
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+LocationSharingContext.tsx:156 [GPS] First position accepted: Object
+LocationUpdateManager.ts:129 [LocationUpdateManager] Stationary, using 90s interval
+LocationUpdateManager.ts:85 [LocationUpdateManager] Throttle interval: 90000ms, Time since last: 1763664393025ms
+LocationUpdateManager.ts:153 [LocationUpdateManager] Sending location update: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+LocationUpdateManager.ts:182 [LocationUpdateManager] Update failed: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+sendLocationUpdate @ LocationUpdateManager.ts:182Understand this error
+LocationSharingContext.tsx:621 [LocationUpdateManager] Error: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+(anonymous) @ LocationSharingContext.tsx:621Understand this error
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(1)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(2)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+LocationUpdateManager.ts:78 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+LocationUpdateManager.ts:129 [LocationUpdateManager] Stationary, using 90s interval
+LocationUpdateManager.ts:85 [LocationUpdateManager] Throttle interval: 90000ms, Time since last: 517ms
+LocationUpdateManager.ts:92 [LocationUpdateManager] Skipping update (517ms < 90000ms)
+LocationSharingContext.tsx:207 [GPS] Position rejected: Object
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: eq9682t
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: og0f9jn
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)

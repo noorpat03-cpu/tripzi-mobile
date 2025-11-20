@@ -24,6 +24,7 @@ class LocationUpdateManager {
   constructor(
     private contextType: 'session' | 'journey' | 'trip',
     private contextId: number | string,
+    private getAuthToken: () => Promise<string>,
     private onUpdate?: (fix: LocationFix) => void,
     private onError?: (error: string) => void
   ) {
@@ -161,10 +162,13 @@ class LocationUpdateManager {
     });
 
     try {
+      const token = await this.getAuthToken();
+      
       const response = await fetch('/api/location/update', {
         method: 'POST',
         headers: { 
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(fix)
       });

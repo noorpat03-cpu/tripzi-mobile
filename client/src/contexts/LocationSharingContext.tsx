@@ -610,6 +610,11 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       const manager = new LocationUpdateManager(
         contextType,
         contextId,
+        async () => {
+          const user = auth.currentUser;
+          if (!user) throw new Error('User not authenticated');
+          return await user.getIdToken();
+        },
         (fix) => {
           console.log('[LocationUpdateManager] Update sent successfully:', {
             lat: fix.latitude.toFixed(6),
