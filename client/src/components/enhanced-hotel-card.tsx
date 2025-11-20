@@ -317,7 +317,7 @@ export function EnhancedHotelCard({ bookingId }: EnhancedHotelCardProps) {
       {/* Hotel Brand Bar */}
       <div className="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-600" />
       
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-3 pr-10 sm:pr-6">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             {/* Hotel Name */}

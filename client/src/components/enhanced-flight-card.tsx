@@ -578,7 +578,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       {/* Airline Brand Bar */}
       <div className={`h-1.5 bg-gradient-to-r ${gradientClass}`} />
       
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-3 pr-10 sm:pr-6">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             {/* Route Header with Animated Plane */}
