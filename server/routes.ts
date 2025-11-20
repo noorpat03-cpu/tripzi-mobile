@@ -10451,6 +10451,90 @@ The Tripzi Team
     }
   });
 
+  // Automatic location update endpoint for LocationUpdateManager
+  app.post('/api/location/update', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const {
+        latitude,
+        longitude,
+        accuracy,
+        speed,
+        heading,
+        altitude,
+        timestamp,
+        contextType,
+        contextId,
+        battery,
+        isCharging,
+        source
+      } = req.body;
+
+      // Validate required fields
+      if (!latitude || !longitude || !contextType || !contextId) {
+        return res.status(400).json({
+          success: false,
+          error: 'Missing required fields: latitude, longitude, contextType, contextId'
+        });
+      }
+
+      // Validate coordinates
+      if (!validateCoordinates(latitude, longitude)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid coordinates'
+        });
+      }
+
+      // Verify access to the context (session/journey/trip)
+      let hasAccess = false;
+      if (contextType === 'session') {
+        const session = await storage.getLocationSession(contextId);
+        if (session && session.creatorId === userId) {
+          hasAccess = true;
+        }
+      } else if (contextType === 'journey') {
+        hasAccess = await checkJourneyAccess(contextId, userId);
+      } else if (contextType === 'trip') {
+        hasAccess = await checkTripAccess(contextId, userId);
+      }
+
+      if (!hasAccess) {
+        return res.status(403).json({
+          success: false,
+          error: 'You do not have access to this context'
+        });
+      }
+
+      console.log(`[Location Update] Auto-update from ${userId}:`, {
+        contextType,
+        contextId,
+        lat: latitude.toFixed(6),
+        lng: longitude.toFixed(6),
+        accuracy: `${accuracy}m`,
+        speed: speed !== null ? `${speed.toFixed(2)} m/s` : 'null',
+        battery: battery !== null ? `${battery}%` : 'unknown',
+        source
+      });
+
+      // Store location update (this will be broadcast via WebSocket to other participants)
+      // The actual broadcasting happens in the WebSocket handler
+      // Here we just log the successful receipt
+      
+      res.json({
+        success: true,
+        message: 'Location update received',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error: any) {
+      console.error('[Location Update] Error processing update:', error);
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  });
+
   // Enable location sharing for a journey
   app.post('/api/location/journey/:journeyId/enable', requireFirebaseAuth, async (req: any, res) => {
     try {

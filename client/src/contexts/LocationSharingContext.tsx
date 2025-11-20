@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useRef, useCallback, useEffect, Re
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import LocationUpdateManager from '@/services/LocationUpdateManager';
 
 // Helper function to calculate distance between two coordinates using Haversine formula
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -303,6 +304,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
   const [wsConnected, setWsConnected] = useState(false);
   const [detectedTransportMode, setDetectedTransportMode] = useState<TransportMode | null>(null);
   const [isAutoDetectionEnabled, setAutoDetectionEnabled] = useState(false); // Off by default
+  const [locationManager, setLocationManager] = useState<LocationUpdateManager | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const locationWatchRef = useRef<number | null>(null);
@@ -603,6 +605,33 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       // Step 3: Connect to WebSocket
       await connectWebSocket(contextType, contextId, sessionId, tripId, journeyId);
 
+      // Step 3.5: Start automatic GPS location updates
+      console.log('[LocationSharing] Starting LocationUpdateManager for automatic updates');
+      const manager = new LocationUpdateManager(
+        contextType,
+        contextId,
+        (fix) => {
+          console.log('[LocationUpdateManager] Update sent successfully:', {
+            lat: fix.latitude.toFixed(6),
+            lng: fix.longitude.toFixed(6),
+            battery: fix.battery !== null ? `${fix.battery}%` : 'unknown'
+          });
+        },
+        (error) => {
+          console.error('[LocationUpdateManager] Error:', error);
+          toast({
+            variant: 'destructive',
+            title: 'Location Update Failed',
+            description: error,
+            duration: 3000
+          });
+        }
+      );
+      
+      await manager.start();
+      setLocationManager(manager);
+      console.log('[LocationSharing] LocationUpdateManager started');
+
       // Step 4: Start GPS tracking
       const options = {
         enableHighAccuracy: true,
@@ -736,6 +765,13 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
 
   // Stop sharing location
   const stopSharing = useCallback(async () => {
+    // Stop LocationUpdateManager
+    if (locationManager) {
+      console.log('[LocationSharing] Stopping LocationUpdateManager');
+      locationManager.stop();
+      setLocationManager(null);
+    }
+
     // Stop GPS watch
     if (locationWatchRef.current !== null) {
       navigator.geolocation.clearWatch(locationWatchRef.current);
@@ -775,7 +811,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       contextType: null,
       contextId: null,
     });
-  }, [disableLocationSharing, sharingContext]);
+  }, [disableLocationSharing, sharingContext, locationManager]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -783,8 +819,13 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
       }
+      // Stop LocationUpdateManager on unmount
+      if (locationManager) {
+        console.log('[LocationSharing] Cleanup: stopping LocationUpdateManager on unmount');
+        locationManager.stop();
+      }
     };
-  }, []);
+  }, [locationManager]);
 
   // Auto-restore sharing state after auth is ready
   const autoRestoreAttemptedRef = useRef(false);
