@@ -1991,13 +1991,19 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
 
   const getContactInvitationStatus = (email: string): 'accepted' | 'pending' | 'declined' | null => {
     if (!members || !Array.isArray(members)) return null;
-    const member = members.find(m => m.inviteEmail?.toLowerCase() === email.toLowerCase());
+    const member = members.find(m => 
+      m.inviteEmail?.toLowerCase() === email.toLowerCase() || 
+      m.email?.toLowerCase() === email.toLowerCase()
+    );
     return member?.inviteStatus || null;
   };
 
   const getContactSessionDetails = (email: string) => {
     if (!members || !Array.isArray(members)) return null;
-    const member = members.find(m => m.inviteEmail?.toLowerCase() === email.toLowerCase());
+    const member = members.find(m => 
+      m.inviteEmail?.toLowerCase() === email.toLowerCase() || 
+      m.email?.toLowerCase() === email.toLowerCase()
+    );
     return member;
   };
 
