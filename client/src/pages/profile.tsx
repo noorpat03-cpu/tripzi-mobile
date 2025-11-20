@@ -997,7 +997,35 @@ export default function ProfilePage() {
                     </div>
                     <Switch
                       checked={formData.pushNotificationsEnabled}
-                      onCheckedChange={(checked) => isEditing && setFormData({ ...formData, pushNotificationsEnabled: checked })}
+                      onCheckedChange={async (checked) => {
+                        if (!isEditing) return;
+                        
+                        if (checked) {
+                          // Register push notifications when enabling
+                          const result = await registerPushNotifications();
+                          if (result.success) {
+                            setFormData({ ...formData, pushNotificationsEnabled: true });
+                            toast({
+                              title: "✅ Push Notifications Enabled",
+                              description: "You'll receive real-time updates on this device. Email spam reduced!",
+                            });
+                          } else {
+                            toast({
+                              title: "Push Notifications Failed",
+                              description: result.error || "Could not enable push notifications",
+                              variant: "destructive",
+                            });
+                          }
+                        } else {
+                          // Unregister push notifications when disabling
+                          await unregisterPushNotifications();
+                          setFormData({ ...formData, pushNotificationsEnabled: false });
+                          toast({
+                            title: "Push Notifications Disabled",
+                            description: "You'll receive email notifications instead",
+                          });
+                        }
+                      }}
                       disabled={!isEditing}
                       data-testid="switch-push-notifications"
                     />
