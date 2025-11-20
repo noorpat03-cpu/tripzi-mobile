@@ -2,7 +2,6 @@ import { db } from './db';
 import { locationFixes, locationSessions, locationSessionMembers, users, pushSubscriptions } from '@shared/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { pushNotificationService } from './push-notification-service';
-import { resend } from './resend';
 
 interface StalenessStatus {
   userId: string;
@@ -20,6 +19,10 @@ export class LocationStalenessMonitor {
   // Thresholds
   private static readonly STALE_THRESHOLD_MINUTES = 5;
   private static readonly CRITICAL_THRESHOLD_MINUTES = 60;
+  
+  // Notification cooldown: 30 minutes between alerts to avoid spam
+  private static readonly NOTIFICATION_COOLDOWN_MINUTES = 30;
+  private static lastNotifications: Map<string, number> = new Map();
   
   /**
    * Get staleness status for all participants in active sessions
@@ -119,6 +122,31 @@ export class LocationStalenessMonitor {
   }
 
   /**
+   * Check if notification cooldown has expired for a user/session/level
+   */
+  private static canSendNotification(userId: string, sessionId: number, urgency: string): boolean {
+    const key = `${userId}:${sessionId}:${urgency}`;
+    const lastNotified = this.lastNotifications.get(key);
+    
+    if (!lastNotified) {
+      return true; // Never notified before
+    }
+    
+    const now = Date.now();
+    const minutesSince = (now - lastNotified) / 1000 / 60;
+    
+    return minutesSince >= this.NOTIFICATION_COOLDOWN_MINUTES;
+  }
+
+  /**
+   * Mark notification as sent (for cooldown tracking)
+   */
+  private static markNotificationSent(userId: string, sessionId: number, urgency: string): void {
+    const key = `${userId}:${sessionId}:${urgency}`;
+    this.lastNotifications.set(key, Date.now());
+  }
+
+  /**
    * Send email to user to update location (fallback when Web Push unavailable)
    */
   static async sendEmailLocationUpdateRequest(
@@ -128,105 +156,8 @@ export class LocationStalenessMonitor {
     urgency: 'normal' | 'urgent'
   ): Promise<boolean> {
     try {
-      const userName = firstName || 'there';
-      const appUrl = process.env.REPL_SLUG 
-        ? `https://${process.env.REPL_SLUG}.${process.env.REPLIT_DEV_DOMAIN}`
-        : 'https://tripzi.com';
-      const sessionUrl = `${appUrl}/location-sharing?session=${sessionId}`;
-
-      const subject = urgency === 'urgent'
-        ? '⚠️ Your Location Update is Needed - Tripzi'
-        : '📍 Please Update Your Location - Tripzi';
-
-      const html = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
-</head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f7fa;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f7fa; padding: 40px 20px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow: hidden; max-width: 100%;">
-          
-          <!-- Header with gradient -->
-          <tr>
-            <td style="background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%); padding: 40px 30px; text-align: center;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">
-                ${urgency === 'urgent' ? '⚠️ Location Update Needed' : '📍 Update Your Location'}
-              </h1>
-            </td>
-          </tr>
-
-          <!-- Content -->
-          <tr>
-            <td style="padding: 40px 30px;">
-              <p style="margin: 0 0 20px 0; color: #1e293b; font-size: 16px; line-height: 1.6;">
-                Hi ${userName},
-              </p>
-              
-              ${urgency === 'urgent' ? `
-                <p style="margin: 0 0 20px 0; color: #dc2626; font-size: 16px; line-height: 1.6; padding: 16px; background-color: #fef2f2; border-left: 4px solid #dc2626; border-radius: 4px;">
-                  <strong>Your location hasn't updated in over an hour.</strong> Your group members may be unable to find you.
-                </p>
-              ` : `
-                <p style="margin: 0 0 20px 0; color: #475569; font-size: 16px; line-height: 1.6;">
-                  Your location is getting stale and needs to be refreshed.
-                </p>
-              `}
-
-              <p style="margin: 0 0 30px 0; color: #475569; font-size: 16px; line-height: 1.6;">
-                To continue sharing your location with your group, please open Tripzi and make sure the app stays in the foreground.
-              </p>
-
-              <!-- CTA Button -->
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
-                <tr>
-                  <td align="center" style="border-radius: 8px; background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);">
-                    <a href="${sessionUrl}" style="display: inline-block; padding: 16px 32px; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; border-radius: 8px;">
-                      Update My Location
-                    </a>
-                  </td>
-                </tr>
-              </table>
-
-              <p style="margin: 30px 0 0 0; color: #64748b; font-size: 14px; line-height: 1.6;">
-                <strong>💡 Tip:</strong> For continuous location sharing, keep the Tripzi app open and in the foreground. Closing the browser or switching tabs may pause location updates.
-              </p>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="background-color: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0;">
-              <p style="margin: 0 0 10px 0; color: #64748b; font-size: 14px;">
-                You received this email because you're sharing your location in a Tripzi session.
-              </p>
-              <p style="margin: 0; color: #94a3b8; font-size: 12px;">
-                © ${new Date().getFullYear()} Tripzi. Your AI Travel Companion.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-      `;
-
-      await resend.emails.send({
-        from: 'Tripzi <noreply@tripzi.app>',
-        to: email,
-        subject,
-        html,
-      });
-
-      console.log(`[StalenessMonitor] Sent ${urgency} email to ${email}`);
-      return true;
+      const { sendLocationUpdateEmail } = await import('./resend-email-service');
+      return await sendLocationUpdateEmail(email, firstName, sessionId, urgency);
     } catch (error) {
       console.error(`[StalenessMonitor] Failed to send email to ${email}:`, error);
       return false;
@@ -271,21 +202,36 @@ export class LocationStalenessMonitor {
           tag: `location-update-${sessionId}`,
         };
 
-        // Use existing push notification service
+        // Try each subscription with per-subscription error handling
+        let anySucceeded = false;
         for (const sub of subscriptions) {
-          await pushNotificationService.sendPushNotification(
-            sub.subscription as any,
-            payload
-          );
+          try {
+            await pushNotificationService.sendPushNotification(
+              sub.subscription as any,
+              payload
+            );
+            anySucceeded = true;
+            console.log(`[StalenessMonitor] Sent ${urgency} Web Push to subscription ${sub.id}`);
+          } catch (subError: any) {
+            console.error(`[StalenessMonitor] Failed to send to subscription ${sub.id}:`, subError.message);
+            // Continue trying other subscriptions
+          }
         }
 
-        console.log(`[StalenessMonitor] Sent ${urgency} Web Push to user ${userId}`);
-        return true;
+        // If at least one push succeeded, don't send email
+        if (anySucceeded) {
+          console.log(`[StalenessMonitor] Successfully sent Web Push to user ${userId}`);
+          return true;
+        }
+        
+        // All Web Push attempts failed, fall back to email
+        console.log(`[StalenessMonitor] All Web Push attempts failed for user ${userId}, falling back to email`);
+      } else {
+        // No Web Push subscriptions
+        console.log(`[StalenessMonitor] No Web Push subscriptions for user ${userId}, falling back to email`);
       }
-
-      // Fallback to email if no Web Push subscriptions
-      console.log(`[StalenessMonitor] No Web Push subscriptions for user ${userId}, falling back to email`);
       
+      // Fallback to email
       if (!email) {
         console.log(`[StalenessMonitor] No email available for user ${userId}, cannot send notification`);
         return false;
@@ -331,13 +277,24 @@ export class LocationStalenessMonitor {
       
       console.log(`[StalenessMonitor] User ${participant.userId}: ${participant.minutesSinceUpdate}min old (${participant.staleness})`);
       
-      await this.sendLocationUpdateRequest(
+      // Check notification cooldown to avoid spam
+      if (!this.canSendNotification(participant.userId, participant.sessionId, urgency)) {
+        console.log(`[StalenessMonitor] Skipping notification (cooldown active for ${urgency} level)`);
+        continue;
+      }
+      
+      const success = await this.sendLocationUpdateRequest(
         participant.userId,
         participant.sessionId,
         urgency,
         participant.email,
         participant.firstName
       );
+      
+      // Mark notification as sent only if successful
+      if (success) {
+        this.markNotificationSent(participant.userId, participant.sessionId, urgency);
+      }
     }
 
     console.log('[StalenessMonitor] Staleness check complete');

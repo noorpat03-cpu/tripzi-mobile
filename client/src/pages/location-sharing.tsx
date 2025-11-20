@@ -3410,6 +3410,27 @@ export default function LocationSharingPage() {
     return distanceText;
   }, []);
 
+  // Handle session ID from URL (e.g., ?session=11) - for email wake-up links
+  useEffect(() => {
+    if (!isAuthenticated || !user || selectedSessionId !== null) return;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionParam = urlParams.get('session');
+
+    if (sessionParam) {
+      const sessionId = parseInt(sessionParam, 10);
+      if (!isNaN(sessionId)) {
+        console.log('[LocationSharing] Auto-selecting session from URL:', sessionId);
+        setSelectedSessionId(sessionId);
+        
+        // Clear session param from URL (keep clean URL)
+        urlParams.delete('session');
+        const newUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
+        window.history.replaceState({}, '', newUrl);
+      }
+    }
+  }, [isAuthenticated, user, selectedSessionId]);
+
   // Handle invitation token from URL (e.g., ?token=xxx)
   useEffect(() => {
     if (!isAuthenticated || !user) return;
