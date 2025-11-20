@@ -1995,6 +1995,12 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
     return member?.inviteStatus || null;
   };
 
+  const getContactSessionDetails = (email: string) => {
+    if (!members || !Array.isArray(members)) return null;
+    const member = members.find(m => m.inviteEmail?.toLowerCase() === email.toLowerCase());
+    return member;
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -2107,6 +2113,24 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
           <div className="space-y-2">
             {contacts.map((contact: any) => {
               const invitationStatus = sessionId ? getContactInvitationStatus(contact.contactEmail) : null;
+              const memberDetails = sessionId ? getContactSessionDetails(contact.contactEmail) : null;
+              
+              // Calculate last seen time if member is active
+              const lastSeenText = memberDetails?.lastUpdate 
+                ? (() => {
+                    const lastUpdate = new Date(memberDetails.lastUpdate);
+                    const now = new Date();
+                    const diffMs = now.getTime() - lastUpdate.getTime();
+                    const diffMins = Math.floor(diffMs / 60000);
+                    
+                    if (diffMins < 1) return 'just now';
+                    if (diffMins < 60) return `${diffMins}m ago`;
+                    const diffHrs = Math.floor(diffMins / 60);
+                    if (diffHrs < 24) return `${diffHrs}h ago`;
+                    return `${Math.floor(diffHrs / 24)}d ago`;
+                  })()
+                : null;
+
               return (
                 <div 
                   key={contact.id} 
@@ -2114,20 +2138,20 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                   data-testid={`contact-${contact.id}`}
                 >
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <div className="font-medium">
                         {contact.nickname || contact.contactEmail}
                       </div>
                       {invitationStatus === 'accepted' && (
                         <Badge variant="default" className="text-xs bg-green-600 hover:bg-green-700">
-                          <Check className="h-3 w-3 mr-1" />
-                          Active
+                          <Radio className="h-3 w-3 mr-1" />
+                          In Session
                         </Badge>
                       )}
                       {invitationStatus === 'pending' && (
                         <Badge variant="secondary" className="text-xs bg-yellow-100 text-yellow-800 border-yellow-300">
                           <Clock className="h-3 w-3 mr-1" />
-                          Pending
+                          Invite Pending
                         </Badge>
                       )}
                       {invitationStatus === 'declined' && (
@@ -2136,9 +2160,20 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
                           Declined
                         </Badge>
                       )}
+                      {sessionId && !invitationStatus && (
+                        <Badge variant="outline" className="text-xs text-muted-foreground">
+                          Not Invited
+                        </Badge>
+                      )}
                     </div>
                     {contact.nickname && (
                       <div className="text-sm text-muted-foreground">{contact.contactEmail}</div>
+                    )}
+                    {lastSeenText && invitationStatus === 'accepted' && (
+                      <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        Last seen: {lastSeenText}
+                      </div>
                     )}
                     {contact.notes && (
                       <div className="text-xs text-muted-foreground mt-1">{contact.notes}</div>
