@@ -874,6 +874,33 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     }
   }, [isAutoDetectionEnabled]);
 
+  // Listen for service worker messages requesting location updates
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'LOCATION_UPDATE_REQUEST') {
+        console.log('[LocationSharing] Received location update request from service worker');
+        
+        // Force immediate location update
+        if (locationManager && locationManager.isRunning()) {
+          // @ts-ignore - accessing private property for emergency location update
+          locationManager['lastUpdateTime'] = 0;
+          
+          toast({
+            title: '📍 Location Update',
+            description: 'Sending your current location...',
+            duration: 2000
+          });
+        }
+      }
+    };
+
+    navigator.serviceWorker?.addEventListener('message', handleMessage);
+    
+    return () => {
+      navigator.serviceWorker?.removeEventListener('message', handleMessage);
+    };
+  }, [locationManager, toast]);
+
   const value: LocationSharingContextType = {
     isSharing,
     currentUserLocation,

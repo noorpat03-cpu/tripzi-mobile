@@ -55,6 +55,39 @@ self.addEventListener('push', function(event) {
   }
 
   const data = event.data.json();
+  
+  // Handle location update request (silent notification)
+  if (data.type === 'location-update-request') {
+    console.log('[SW] Location update request received');
+    event.waitUntil(
+      clients.matchAll({ type: 'window', includeUncontrolled: true })
+        .then(function(clientList) {
+          // Send message to all open tabs
+          for (const client of clientList) {
+            client.postMessage({
+              type: 'LOCATION_UPDATE_REQUEST',
+              sessionId: data.sessionId,
+              urgency: data.urgency
+            });
+          }
+          
+          // If no tabs are open, show notification to wake user
+          if (clientList.length === 0) {
+            return self.registration.showNotification(data.title || '📍 Location Update', {
+              body: data.body || 'Open Tripzi to update your location',
+              icon: '/icons/icon-192x192.png',
+              badge: '/icons/icon-72x72.png',
+              data: data,
+              requireInteraction: data.urgency === 'urgent',
+              tag: 'location-update'
+            });
+          }
+        })
+    );
+    return;
+  }
+  
+  // Handle regular flight alerts
   const options = {
     body: data.body || data.message || 'New flight update',
     icon: '/icons/icon-192x192.png',

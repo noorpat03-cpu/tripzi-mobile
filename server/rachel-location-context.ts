@@ -16,7 +16,8 @@ export interface LocationContext {
       longitude: number;
       accuracy: number;
       timestamp: string;
-      freshness: 'live' | 'active' | 'recently' | 'idle';
+      minutesSinceUpdate: number;
+      freshness: 'live' | 'active' | 'recently' | 'idle' | 'stale' | 'critical';
       travelMode: 'stationary' | 'walking' | 'driving';
       battery: number | null;
       distanceFromUser: number;
@@ -33,7 +34,15 @@ export interface LocationContext {
     latitude: number;
     longitude: number;
     timestamp: string;
+    minutesSinceUpdate: number;
   } | null;
+  stalenessWarnings: Array<{
+    userId: string;
+    displayName: string;
+    minutesSinceUpdate: number;
+    severity: 'stale' | 'critical';
+    warning: string;
+  }>;
 }
 
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -74,13 +83,15 @@ function calculateETA(distance: number, travelMode: string): number | null {
   return Math.round((distance / 1000) / speedKmh * 60);
 }
 
-function calculateFreshness(timestamp: Date): 'live' | 'active' | 'recently' | 'idle' {
+function calculateFreshness(timestamp: Date): 'live' | 'active' | 'recently' | 'idle' | 'stale' | 'critical' {
   const ageInSeconds = (Date.now() - timestamp.getTime()) / 1000;
+  const ageInMinutes = ageInSeconds / 60;
   
-  if (ageInSeconds < 10) return 'live';
-  if (ageInSeconds < 60) return 'active';
-  if (ageInSeconds < 300) return 'recently';
-  return 'idle';
+  if (ageInSeconds < 30) return 'live';           // < 30 seconds
+  if (ageInMinutes < 5) return 'active';          // < 5 minutes
+  if (ageInMinutes < 15) return 'recently';       // < 15 minutes
+  if (ageInMinutes < 60) return 'stale';          // < 1 hour (WARNING)
+  return 'critical';                               // > 1 hour (CRITICAL)
 }
 
 function determineTravelMode(speed: number | null): 'stationary' | 'walking' | 'driving' {
@@ -95,6 +106,7 @@ export async function getRachelLocationContext(userId: string): Promise<Location
     sessions: [],
     nearbyParticipants: [],
     currentUserLocation: null,
+    stalenessWarnings: [],
   };
 
   try {
@@ -109,10 +121,12 @@ export async function getRachelLocationContext(userId: string): Promise<Location
     const currentUserFix = await storage.getLatestLocationForUser(userId);
     
     if (currentUserFix) {
+      const minutesSinceUpdate = (Date.now() - currentUserFix.timestamp.getTime()) / 1000 / 60;
       locationContext.currentUserLocation = {
         latitude: currentUserFix.latitude,
         longitude: currentUserFix.longitude,
         timestamp: currentUserFix.timestamp.toISOString(),
+        minutesSinceUpdate: Math.round(minutesSinceUpdate),
       };
     }
 
@@ -154,6 +168,23 @@ export async function getRachelLocationContext(userId: string): Promise<Location
         const displayName = `${member.firstName || 'Unknown'} ${member.lastName || ''}`.trim();
         const travelMode = determineTravelMode(latestFix.speed);
         const freshness = calculateFreshness(latestFix.timestamp);
+        const minutesSinceUpdate = Math.round((Date.now() - latestFix.timestamp.getTime()) / 1000 / 60);
+
+        // Add staleness warning if data is too old for safe decision-making
+        if (freshness === 'stale' || freshness === 'critical') {
+          const severity = freshness === 'critical' ? 'critical' : 'stale';
+          const warning = freshness === 'critical'
+            ? `Location is over 1 hour old (${minutesSinceUpdate} min). DO NOT make important decisions based on this data.`
+            : `Location is ${minutesSinceUpdate} minutes old. Use caution when making decisions based on this data.`;
+          
+          locationContext.stalenessWarnings.push({
+            userId: member.userId,
+            displayName,
+            minutesSinceUpdate,
+            severity,
+            warning,
+          });
+        }
 
         let distanceFromUser = 0;
         if (currentUserFix && member.userId !== userId) {
@@ -190,6 +221,7 @@ export async function getRachelLocationContext(userId: string): Promise<Location
           longitude: latestFix.longitude,
           accuracy: latestFix.accuracy,
           timestamp: latestFix.timestamp.toISOString(),
+          minutesSinceUpdate,
           freshness,
           travelMode,
           battery: latestFix.battery,

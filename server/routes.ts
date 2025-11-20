@@ -64,6 +64,7 @@ import { proximityDetectionService } from "./services/proximity-detection-servic
 import { calculateFlightDuration } from "./utils/timezone-helpers";
 import { getAircraftName } from "./utils/aircraft-codes";
 import { normalizeContextLocations } from "./utils/location-normalizer";
+import { LocationStalenessMonitor } from "./location-staleness-monitor";
 
 import express from "express";
 import path from "path";
@@ -12627,6 +12628,65 @@ The Tripzi Team
     } catch (error: any) {
       console.error('🧪 [TEST] Error:', error);
       res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // ================================
+  // LOCATION STALENESS MONITORING
+  // ================================
+
+  // Admin endpoint to manually request location update from user
+  app.post('/api/location/request-update/:userId', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const { sessionId } = req.body;
+
+      if (!sessionId) {
+        return res.status(400).json({ error: 'sessionId required' });
+      }
+
+      // Verify requester has access to the session
+      const session = await storage.getLocationSession(parseInt(sessionId));
+      if (!session) {
+        return res.status(404).json({ error: 'Session not found' });
+      }
+
+      // Send push notification
+      const sent = await LocationStalenessMonitor.sendLocationUpdateRequest(
+        userId,
+        parseInt(sessionId),
+        'normal'
+      );
+
+      if (!sent) {
+        return res.status(400).json({ 
+          error: 'Could not send notification (user may not have push enabled)' 
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Location update request sent' 
+      });
+    } catch (error) {
+      console.error('Error requesting location update:', error);
+      res.status(500).json({ error: 'Failed to request location update' });
+    }
+  });
+
+  // Get staleness status for session participants
+  app.get('/api/location/staleness-status', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const staleParticipants = await LocationStalenessMonitor.getStaleParticipants();
+      
+      res.json({
+        success: true,
+        staleCount: staleParticipants.length,
+        participants: staleParticipants
+      });
+    } catch (error) {
+      console.error('Error getting staleness status:', error);
+      res.status(500).json({ error: 'Failed to get staleness status' });
     }
   });
 

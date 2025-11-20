@@ -166,6 +166,17 @@ app.use((req, res, next) => {
     locationCleanupCron.start();
     log('Location history cleanup system activated (30-day retention)');
     
+    // Start location staleness monitoring (checks every 2 minutes)
+    const { LocationStalenessMonitor } = await import("./location-staleness-monitor");
+    setInterval(async () => {
+      try {
+        await LocationStalenessMonitor.runStalenessCheck();
+      } catch (error) {
+        console.error('[Cron] Location staleness check failed:', error);
+      }
+    }, 2 * 60 * 1000); // Every 2 minutes
+    log('🔔 Location staleness monitoring system activated (checks every 2 minutes)');
+    
     // Initialize Gmail Watch Service (Google Cloud Pub/Sub push notifications)
     const { gmailWatchService } = await import("./gmail-watch-service");
     const { googleCloudOAuth } = await import("./google-cloud-oauth");
