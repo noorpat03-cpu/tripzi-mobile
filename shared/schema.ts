@@ -1139,20 +1139,36 @@ export const insertLocationSessionMemberSchema = createInsertSchema(locationSess
 export type LocationSessionMember = typeof locationSessionMembers.$inferSelect;
 export type InsertLocationSessionMember = z.infer<typeof insertLocationSessionMemberSchema>;
 
-// Location Fixes - GPS location updates from participants
+// Location Fixes - GPS location updates from participants with enhanced tracking
 export const locationFixes = pgTable("location_fixes", {
   id: serial("id").primaryKey(),
   sessionId: integer("session_id").notNull().references(() => locationSessions.id, { onDelete: 'cascade' }),
   userId: varchar("user_id").notNull().references(() => users.id),
+  journeyId: varchar("journey_id"),
+  tripId: varchar("trip_id"),
+  contextType: text("context_type").$type<'session' | 'trip' | 'journey'>().notNull().default('session'),
   latitude: real("latitude").notNull(),
   longitude: real("longitude").notNull(),
   accuracy: real("accuracy").notNull(), // GPS accuracy in meters
+  speed: real("speed"),
+  heading: real("heading"),
+  altitude: real("altitude"),
+  altitudeAccuracy: real("altitude_accuracy"),
   battery: integer("battery"), // Battery percentage (nullable)
+  isCharging: boolean("is_charging"),
+  deviceModel: text("device_model"),
+  osVersion: text("os_version"),
+  appVersion: text("app_version"),
+  source: text("source").$type<'foreground' | 'background' | 'periodic_sync' | 'push'>().notNull().default('foreground'),
   timestamp: timestamp("timestamp").notNull(), // When location was captured
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => [
-  // Index for efficient queries by session and time
-  index("location_fixes_session_timestamp_idx").on(table.sessionId, table.timestamp)
+  // Composite index for efficient latest-fix-per-user queries
+  index("location_fixes_session_user_time_idx").on(table.sessionId, table.userId, table.timestamp),
+  // Index for user lookup
+  index("location_fixes_user_time_idx").on(table.userId, table.timestamp),
+  // Index for timestamp-based queries
+  index("location_fixes_timestamp_idx").on(table.timestamp)
 ]);
 
 export const insertLocationFixSchema = createInsertSchema(locationFixes).omit({

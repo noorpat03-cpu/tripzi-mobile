@@ -10654,6 +10654,154 @@ The Tripzi Team
     }
   });
 
+  // Get real-time location status for session, trip, or journey
+  app.get('/api/location/status', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      
+      // Zod validation schema for query parameters
+      const queryParamsSchema = z.object({
+        sessionId: z.string().regex(/^\d+$/).optional(),
+        journeyId: z.string().optional(),
+        tripId: z.string().optional()
+      }).refine(
+        data => data.sessionId || data.journeyId || data.tripId,
+        { message: 'At least one of sessionId, tripId, or journeyId is required' }
+      );
+
+      // Validate query parameters
+      const validationResult = queryParamsSchema.safeParse(req.query);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          success: false, 
+          error: validationResult.error.errors[0].message
+        });
+      }
+
+      const { sessionId, tripId, journeyId } = validationResult.data;
+
+      // Determine context type and ID
+      const contextType = sessionId ? 'session' : (tripId ? 'trip' : 'journey');
+      const contextId = sessionId || tripId || journeyId;
+      const sessionIdInt = sessionId ? parseInt(sessionId, 10) : null;
+
+      // Authorization check based on context type
+      if (contextType === 'journey') {
+        const hasAccess = await checkJourneyAccess(journeyId as string, userId);
+        if (!hasAccess) {
+          return res.status(403).json({ success: false, error: 'You do not have access to this journey' });
+        }
+      } else if (contextType === 'trip') {
+        const hasAccess = await checkTripAccess(tripId as string, userId);
+        if (!hasAccess) {
+          return res.status(403).json({ success: false, error: 'You do not have access to this trip' });
+        }
+      } else if (contextType === 'session') {
+        const session = await storage.getLocationSession(sessionIdInt!);
+        if (!session) {
+          return res.status(404).json({ success: false, error: 'Session not found' });
+        }
+        
+        // Check if user is a member or creator
+        const members = await storage.getLocationSessionMembers(sessionIdInt!);
+        const isMember = members.some(m => m.userId === userId);
+        const isCreator = session.creatorId === userId;
+        
+        if (!isMember && !isCreator) {
+          return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+        }
+      }
+
+      // Single optimized query using window function to get latest fix per user
+      // Compute travelMode directly in SQL to eliminate N+1 pattern
+      const latestFixesWithRank = await db
+        .select({
+          userId: locationFixes.userId,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+          latitude: locationFixes.latitude,
+          longitude: locationFixes.longitude,
+          accuracy: locationFixes.accuracy,
+          batteryLevel: locationFixes.battery,
+          isCharging: locationFixes.isCharging,
+          speed: locationFixes.speed,
+          heading: locationFixes.heading,
+          source: locationFixes.source,
+          timestamp: locationFixes.timestamp,
+          travelMode: sql<string>`CASE 
+            WHEN ${locationFixes.speed} IS NULL OR ${locationFixes.speed} < 1 THEN 'stationary'
+            WHEN ${locationFixes.speed} < 8 THEN 'walking'
+            ELSE 'driving'
+          END`,
+          rn: sql<number>`ROW_NUMBER() OVER (PARTITION BY ${locationFixes.userId} ORDER BY ${locationFixes.timestamp} DESC)`
+        })
+        .from(locationFixes)
+        .innerJoin(users, eq(locationFixes.userId, users.id))
+        .where(
+          contextType === 'session'
+            ? eq(locationFixes.sessionId, sessionIdInt!)
+            : contextType === 'trip'
+            ? eq(locationFixes.tripId, contextId as string)
+            : eq(locationFixes.journeyId, contextId as string)
+        );
+
+      // Filter to only latest fix per user (rn = 1)
+      const latestFixes = latestFixesWithRank.filter((fix: any) => fix.rn === 1);
+
+      const now = new Date();
+      let liveCount = 0;
+      let activeCount = 0;
+
+      // Calculate freshness and format participants
+      const participants = latestFixes.map((fix: any) => {
+        const lastUpdate = new Date(fix.timestamp);
+        const diffSeconds = Math.floor((now.getTime() - lastUpdate.getTime()) / 1000);
+        
+        let freshness: 'live' | 'active' | 'recently' | 'idle';
+        if (diffSeconds < 30) {
+          freshness = 'live';
+          liveCount++;
+          activeCount++;
+        } else if (diffSeconds < 300) {
+          freshness = 'active';
+          activeCount++;
+        } else if (diffSeconds < 3600) {
+          freshness = 'recently';
+        } else {
+          freshness = 'idle';
+        }
+
+        return {
+          userId: fix.userId,
+          firstName: fix.firstName || 'Unknown',
+          lastName: fix.lastName || '',
+          profileImageUrl: fix.profileImageUrl,
+          latitude: fix.latitude,
+          longitude: fix.longitude,
+          accuracy: fix.accuracy,
+          batteryLevel: fix.batteryLevel,
+          isCharging: fix.isCharging,
+          lastUpdate: lastUpdate.toISOString(),
+          freshness,
+          travelMode: fix.travelMode,
+          source: fix.source,
+        };
+      });
+
+      res.json({
+        success: true,
+        participants,
+        activeCount,
+        liveCount,
+        totalCount: participants.length,
+      });
+    } catch (error: any) {
+      console.error('[Location] Error fetching location status:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Get location history for a user in a journey
   app.get('/api/location/journey/:journeyId/history/:targetUserId', requireFirebaseAuth, async (req: any, res) => {
     try {

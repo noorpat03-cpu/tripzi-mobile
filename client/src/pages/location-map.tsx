@@ -32,6 +32,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { auth } from '@/lib/firebase';
 import { useLocationSharing, classifyGPSAccuracy } from '@/contexts/LocationSharingContext';
+import { useRelativeTime, getActiveParticipantsCount } from '@/hooks/useRelativeTime';
 
 interface Participant {
   userId: string;
@@ -44,6 +45,8 @@ interface Participant {
   batteryLevel?: number;
   isCharging?: boolean;
   lastUpdate?: string;
+  freshness?: 'live' | 'active' | 'recently' | 'idle';
+  travelMode?: 'walking' | 'driving' | 'stationary' | null;
 }
 
 interface RouteStep {
@@ -69,6 +72,121 @@ interface NavigationRoute {
 }
 
 type TravelMode = 'walking' | 'driving' | 'cycling';
+
+// Participant Card Component (to allow hooks inside map)
+function ParticipantCard({ 
+  participant, 
+  selectedParticipant,
+  onSelect, 
+  onCenter, 
+  onNavigate, 
+  canNavigate,
+  currentTime
+}: { 
+  participant: Participant;
+  selectedParticipant: Participant | null;
+  onSelect: (p: Participant) => void;
+  onCenter: (p: Participant) => void;
+  onNavigate: (p: Participant) => void;
+  canNavigate: boolean;
+  currentTime: number;
+}) {
+  const { relativeTime, freshness, badgeColor } = useRelativeTime(participant.lastUpdate, currentTime);
+
+  return (
+    <Card
+      className={`cursor-pointer transition-all hover:shadow-md ${
+        selectedParticipant?.userId === participant.userId 
+          ? 'border-primary' 
+          : ''
+      }`}
+      onClick={() => onSelect(participant)}
+      data-testid={`card-participant-${participant.userId}`}
+    >
+      <CardContent className="p-4">
+        <div className="flex items-center gap-3">
+          <Avatar className="w-12 h-12">
+            <AvatarImage 
+              src={participant.profileImageUrl || undefined}
+              alt={`${participant.firstName} ${participant.lastName}`}
+            />
+            <AvatarFallback>
+              {participant.firstName[0]}{participant.lastName[0]}
+            </AvatarFallback>
+          </Avatar>
+
+          <div className="flex-1 min-w-0">
+            <p className="font-medium truncate" data-testid={`text-participant-name-${participant.userId}`}>
+              {participant.firstName} {participant.lastName}
+            </p>
+            
+            {participant.lastUpdate && (
+              <div className="flex items-center gap-2 mt-1">
+                <Badge className={badgeColor} data-testid={`badge-freshness-${participant.userId}`}>
+                  {relativeTime}
+                </Badge>
+              </div>
+            )}
+
+            {participant.accuracy && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Accuracy: ±{Math.round(participant.accuracy)}m
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col items-end gap-1">
+            {participant.batteryLevel !== undefined && (
+              <div className="flex items-center gap-1" data-testid={`battery-${participant.userId}`}>
+                {participant.isCharging ? (
+                  <BatteryCharging className="w-4 h-4" />
+                ) : participant.batteryLevel <= 20 ? (
+                  <BatteryLow className="w-4 h-4 text-red-500" />
+                ) : participant.batteryLevel <= 50 ? (
+                  <BatteryMedium className="w-4 h-4 text-yellow-500" />
+                ) : (
+                  <Battery className="w-4 h-4 text-green-500" />
+                )}
+                <span className="text-sm font-medium">
+                  {participant.batteryLevel}%
+                </span>
+              </div>
+            )}
+
+            <div className="flex gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCenter(participant);
+                }}
+                data-testid={`button-center-participant-${participant.userId}`}
+              >
+                <MapPin className="w-4 h-4 mr-1" />
+                Center
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onNavigate(participant);
+                }}
+                disabled={!canNavigate}
+                data-testid={`button-navigate-${participant.userId}`}
+              >
+                <NavigationIcon className="w-4 h-4 mr-1" />
+                Navigate
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function LocationMapPage() {
   const { journeyId, tripId: tripIdParam, sessionId: sessionIdParam } = useParams();
@@ -115,6 +233,9 @@ export default function LocationMapPage() {
     const saved = localStorage.getItem('tripzi-distance-unit');
     return (saved === 'km' || saved === 'miles') ? saved : 'miles';
   });
+  
+  // Shared timer for all ParticipantCards to eliminate timer proliferation
+  const [currentTime, setCurrentTime] = useState(Date.now());
   
   // Manual positioning state
   const [showResumeButton, setShowResumeButton] = useState(false);
@@ -243,6 +364,14 @@ export default function LocationMapPage() {
   useEffect(() => {
     localStorage.setItem('tripzi-distance-unit', distanceUnit);
   }, [distanceUnit]);
+
+  // Shared timer for all participants - updates every 10 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Format distance helper
   const formatDistance = (meters: number): string => {
@@ -570,7 +699,8 @@ export default function LocationMapPage() {
           .setLngLat([participant.longitude, participant.latitude])
           .addTo(mapRef.current!);
 
-        markerEl.addEventListener('click', () => {
+        markerEl.addEventListener('click', (e) => {
+          e.stopPropagation();
           setSelectedParticipant(participant);
           setIsBottomSheetExpanded(true);
         });
@@ -785,120 +915,72 @@ export default function LocationMapPage() {
             </div>
           ) : (
             <div className="space-y-3 pb-6">
+              {/* Participant Count Summary */}
+              {(() => {
+                const { live, active, summary } = getActiveParticipantsCount(participants);
+                return (
+                  <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg" data-testid="participant-summary">
+                    <div className="flex items-center gap-2">
+                      <Radio className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-medium">{summary}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      {live > 0 && (
+                        <Badge variant="default" className="text-green-400 bg-green-500/20">
+                          {live} Live
+                        </Badge>
+                      )}
+                      {active > 0 && (
+                        <Badge variant="default" className="text-blue-400 bg-blue-500/20">
+                          {active} Active
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {participants.map((participant) => (
-                <Card
+                <ParticipantCard
                   key={participant.userId}
-                  className={`cursor-pointer transition-all hover:shadow-md ${
-                    selectedParticipant?.userId === participant.userId 
-                      ? 'border-primary' 
-                      : ''
-                  }`}
-                  onClick={() => {
-                    setSelectedParticipant(participant);
-                    if (participant.latitude !== null && participant.latitude !== undefined &&
-                        participant.longitude !== null && participant.longitude !== undefined && 
+                  participant={participant}
+                  selectedParticipant={selectedParticipant}
+                  onSelect={(p) => {
+                    setSelectedParticipant(p);
+                    if (p.latitude !== null && p.latitude !== undefined &&
+                        p.longitude !== null && p.longitude !== undefined && 
                         mapRef.current) {
                       isProgrammaticMove.current = true;
                       mapRef.current.flyTo({
-                        center: [participant.longitude, participant.latitude],
+                        center: [p.longitude, p.latitude],
                         zoom: 12,
                         duration: 1500
                       });
                       setTimeout(() => {
                         isProgrammaticMove.current = false;
-                      }, 1600); // 1500ms duration + buffer
+                      }, 1600);
                     }
                   }}
-                  data-testid={`card-participant-${participant.userId}`}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage 
-                          src={participant.profileImageUrl || undefined}
-                          alt={`${participant.firstName} ${participant.lastName}`}
-                        />
-                        <AvatarFallback>
-                          {participant.firstName[0]}{participant.lastName[0]}
-                        </AvatarFallback>
-                      </Avatar>
-
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate" data-testid={`text-participant-name-${participant.userId}`}>
-                          {participant.firstName} {participant.lastName}
-                        </p>
-                        
-                        {participant.lastUpdate && (
-                          <p className="text-sm text-muted-foreground">
-                            Updated {new Date(participant.lastUpdate).toLocaleTimeString()}
-                          </p>
-                        )}
-
-                        {participant.accuracy && (
-                          <p className="text-xs text-muted-foreground">
-                            Accuracy: ±{Math.round(participant.accuracy)}m
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col items-end gap-1">
-                        {participant.batteryLevel !== undefined && (
-                          <div className="flex items-center gap-1" data-testid={`battery-${participant.userId}`}>
-                            <BatteryIcon 
-                              level={participant.batteryLevel}
-                              isCharging={participant.isCharging}
-                            />
-                            <span className="text-sm font-medium">
-                              {participant.batteryLevel}%
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (participant.latitude !== null && participant.latitude !== undefined &&
-                                  participant.longitude !== null && participant.longitude !== undefined && 
-                                  mapRef.current) {
-                                isProgrammaticMove.current = true;
-                                mapRef.current.flyTo({
-                                  center: [participant.longitude, participant.latitude],
-                                  zoom: 13,
-                                  duration: 1500
-                                });
-                                setTimeout(() => {
-                                  isProgrammaticMove.current = false;
-                                }, 1600); // 1500ms duration + buffer
-                                setIsBottomSheetExpanded(false);
-                              }
-                            }}
-                            data-testid={`button-center-participant-${participant.userId}`}
-                          >
-                            <MapPin className="w-4 h-4 mr-1" />
-                            Center
-                          </Button>
-                          
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigateToParticipant(participant);
-                            }}
-                            disabled={!participant.latitude || !participant.longitude || !currentUserLocation}
-                            data-testid={`button-navigate-${participant.userId}`}
-                          >
-                            <NavigationIcon className="w-4 h-4 mr-1" />
-                            Navigate
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                  onCenter={(p) => {
+                    if (p.latitude !== null && p.latitude !== undefined &&
+                        p.longitude !== null && p.longitude !== undefined && 
+                        mapRef.current) {
+                      isProgrammaticMove.current = true;
+                      mapRef.current.flyTo({
+                        center: [p.longitude, p.latitude],
+                        zoom: 13,
+                        duration: 1500
+                      });
+                      setTimeout(() => {
+                        isProgrammaticMove.current = false;
+                      }, 1600);
+                      setIsBottomSheetExpanded(false);
+                    }
+                  }}
+                  onNavigate={navigateToParticipant}
+                  canNavigate={!!participant.latitude && !!participant.longitude && !!currentUserLocation}
+                  currentTime={currentTime}
+                />
               ))}
             </div>
           )}
