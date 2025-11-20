@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { TripziHeader } from '@/components/tripzi-header';
+import { IOSPWAPrompt } from '@/components/ios-pwa-prompt';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -3641,6 +3642,7 @@ export default function LocationSharingPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       <TripziHeader />
+      <IOSPWAPrompt />
       
       <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-4">
         {/* Page Header - Compact on mobile */}

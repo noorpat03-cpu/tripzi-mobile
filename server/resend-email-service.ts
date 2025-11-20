@@ -1007,6 +1007,29 @@ export async function sendLocationUpdateEmail(
             </td>
           </tr>
 
+          <!-- iOS PWA Installation Instructions -->
+          <tr>
+            <td style="padding: 0 30px 40px 30px;">
+              <div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px; padding: 20px; border-left: 4px solid #0ea5e9;">
+                <p style="margin: 0 0 12px 0; color: #1e40af; font-size: 15px; font-weight: 600;">
+                  📲 iPhone Users: Stop Getting These Emails!
+                </p>
+                <p style="margin: 0 0 12px 0; color: #475569; font-size: 14px; line-height: 1.6;">
+                  Install Tripzi on your iPhone home screen to get instant push notifications instead of emails:
+                </p>
+                <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+                  <li>Open Tripzi in Safari</li>
+                  <li>Tap the Share button (box with arrow)</li>
+                  <li>Select "Add to Home Screen"</li>
+                  <li>Open Tripzi from your home screen (not Safari)</li>
+                </ol>
+                <p style="margin: 12px 0 0 0; color: #64748b; font-size: 13px; line-height: 1.5;">
+                  Once installed, you'll receive real-time notifications on your lock screen instead of emails!
+                </p>
+              </div>
+            </td>
+          </tr>
+
           <!-- Footer -->
           <tr>
             <td style="background-color: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0;">
