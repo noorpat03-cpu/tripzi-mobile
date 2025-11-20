@@ -2,6 +2,7 @@ import { db } from './db';
 import { locationFixes, locationSessions, locationSessionMembers, users, pushSubscriptions } from '@shared/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { pushNotificationService } from './push-notification-service';
+import { storage } from './storage';
 
 interface StalenessStatus {
   userId: string;
@@ -22,7 +23,6 @@ export class LocationStalenessMonitor {
   
   // Notification cooldown: 30 minutes between alerts to avoid spam
   private static readonly NOTIFICATION_COOLDOWN_MINUTES = 30;
-  private static lastNotifications: Map<string, number> = new Map();
   
   /**
    * Get staleness status for all participants in active sessions
@@ -124,16 +124,16 @@ export class LocationStalenessMonitor {
   /**
    * Check if notification cooldown has expired for a user/session/level
    */
-  private static canSendNotification(userId: string, sessionId: number, urgency: string): boolean {
-    const key = `${userId}:${sessionId}:${urgency}`;
-    const lastNotified = this.lastNotifications.get(key);
+  private static async canSendNotification(userId: string, sessionId: number, urgency: 'normal' | 'urgent'): Promise<boolean> {
+    const lastNotification = await storage.getLastStalenessNotification(userId, sessionId, urgency);
     
-    if (!lastNotified) {
+    if (!lastNotification) {
       return true; // Never notified before
     }
     
     const now = Date.now();
-    const minutesSince = (now - lastNotified) / 1000 / 60;
+    const lastNotifiedTime = new Date(lastNotification.sentAt).getTime();
+    const minutesSince = (now - lastNotifiedTime) / 1000 / 60;
     
     return minutesSince >= this.NOTIFICATION_COOLDOWN_MINUTES;
   }
@@ -141,9 +141,13 @@ export class LocationStalenessMonitor {
   /**
    * Mark notification as sent (for cooldown tracking)
    */
-  private static markNotificationSent(userId: string, sessionId: number, urgency: string): void {
-    const key = `${userId}:${sessionId}:${urgency}`;
-    this.lastNotifications.set(key, Date.now());
+  private static async markNotificationSent(userId: string, sessionId: number, urgency: 'normal' | 'urgent', notificationType: 'email' | 'push'): Promise<void> {
+    await storage.addStalenessNotification({
+      userId,
+      sessionId,
+      urgencyLevel: urgency,
+      notificationType
+    });
   }
 
   /**
@@ -278,7 +282,7 @@ export class LocationStalenessMonitor {
       console.log(`[StalenessMonitor] User ${participant.userId}: ${participant.minutesSinceUpdate}min old (${participant.staleness})`);
       
       // Check notification cooldown to avoid spam
-      if (!this.canSendNotification(participant.userId, participant.sessionId, urgency)) {
+      if (!(await this.canSendNotification(participant.userId, participant.sessionId, urgency))) {
         console.log(`[StalenessMonitor] Skipping notification (cooldown active for ${urgency} level)`);
         continue;
       }
@@ -292,8 +296,9 @@ export class LocationStalenessMonitor {
       );
       
       // Mark notification as sent only if successful
+      // Note: We track as 'email' since that's the primary/fallback method
       if (success) {
-        this.markNotificationSent(participant.userId, participant.sessionId, urgency);
+        await this.markNotificationSent(participant.userId, participant.sessionId, urgency, 'email');
       }
     }
 

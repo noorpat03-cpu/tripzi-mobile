@@ -1252,6 +1252,27 @@ export const insertLocationGeofenceSchema = createInsertSchema(locationGeofences
 export type LocationGeofence = typeof locationGeofences.$inferSelect;
 export type InsertLocationGeofence = z.infer<typeof insertLocationGeofenceSchema>;
 
+// Location Staleness Notifications - Track notification history for staleness alerts
+export const locationStalenessNotifications = pgTable("location_staleness_notifications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  sessionId: integer("session_id").notNull().references(() => locationSessions.id, { onDelete: 'cascade' }),
+  urgencyLevel: text("urgency_level").notNull().$type<'normal' | 'urgent'>(),
+  notificationType: text("notification_type").notNull().$type<'email' | 'push'>(),
+  sentAt: timestamp("sent_at").notNull().defaultNow(),
+}, (table) => [
+  // Index for cooldown checks (find latest notification for user+session+urgency)
+  index("staleness_notif_user_session_urgency_idx").on(table.userId, table.sessionId, table.urgencyLevel, table.sentAt)
+]);
+
+export const insertLocationStalenessNotificationSchema = createInsertSchema(locationStalenessNotifications).omit({
+  id: true,
+  sentAt: true,
+});
+
+export type LocationStalenessNotification = typeof locationStalenessNotifications.$inferSelect;
+export type InsertLocationStalenessNotification = z.infer<typeof insertLocationStalenessNotificationSchema>;
+
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;

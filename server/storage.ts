@@ -19,6 +19,7 @@ import {
   locationSessions,
   locationSessionMembers,
   locationFixes,
+  locationStalenessNotifications,
   trustedContacts,
   expenseCategories,
   expenses,
@@ -62,6 +63,8 @@ import {
   type InsertLocationSessionMember,
   type LocationFix,
   type InsertLocationFix,
+  type LocationStalenessNotification,
+  type InsertLocationStalenessNotification,
   type TrustedContact,
   type InsertTrustedContact,
   googlePlacesCache,
@@ -82,7 +85,7 @@ import {
   type InsertExpense,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, inArray, or, sql } from "drizzle-orm";
+import { eq, and, inArray, or, sql, desc } from "drizzle-orm";
 import { parseCostString } from "./utils/cost-parser";
 
 export interface IStorage {
@@ -245,6 +248,10 @@ export interface IStorage {
   createLocationFix(fix: InsertLocationFix): Promise<LocationFix>;
   getLocationFixes(sessionId: number, since?: Date): Promise<LocationFix[]>;
   getLatestLocationForUser(userId: string): Promise<LocationFix | null>;
+
+  // Location Staleness Notifications
+  addStalenessNotification(notification: InsertLocationStalenessNotification): Promise<LocationStalenessNotification>;
+  getLastStalenessNotification(userId: string, sessionId: number, urgencyLevel: 'normal' | 'urgent'): Promise<LocationStalenessNotification | undefined>;
 
   // Trusted Contacts
   getTrustedContacts(ownerId: string): Promise<TrustedContact[]>;
@@ -1748,8 +1755,6 @@ export class DatabaseStorage implements IStorage {
     
     let latestFixes: Map<string, any> = new Map();
     if (userIds.length > 0) {
-      // Use Drizzle's inArray instead of manual SQL
-      const { inArray } = await import('drizzle-orm');
       const allFixes = await db
         .select()
         .from(locationFixes)
@@ -1881,6 +1886,32 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     
     return latestFix || null;
+  }
+
+  // Location Staleness Notifications
+  async addStalenessNotification(notification: InsertLocationStalenessNotification): Promise<LocationStalenessNotification> {
+    const [result] = await db
+      .insert(locationStalenessNotifications)
+      .values(notification)
+      .returning();
+    return result;
+  }
+
+  async getLastStalenessNotification(userId: string, sessionId: number, urgencyLevel: 'normal' | 'urgent'): Promise<LocationStalenessNotification | undefined> {
+    const [lastNotification] = await db
+      .select()
+      .from(locationStalenessNotifications)
+      .where(
+        and(
+          eq(locationStalenessNotifications.userId, userId),
+          eq(locationStalenessNotifications.sessionId, sessionId),
+          eq(locationStalenessNotifications.urgencyLevel, urgencyLevel)
+        )
+      )
+      .orderBy(desc(locationStalenessNotifications.sentAt))
+      .limit(1);
+    
+    return lastNotification;
   }
 
   // Trusted Contacts

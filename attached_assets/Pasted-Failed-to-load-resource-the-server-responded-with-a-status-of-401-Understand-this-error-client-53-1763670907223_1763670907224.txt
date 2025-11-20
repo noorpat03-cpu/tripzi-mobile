@@ -1,0 +1,154 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=fDvgVyqFRxaD' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=fDvgVyqFRxaD' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=80cd76c6:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/location-sharing
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:108 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:898 [LocationSharing] Auto-restoring location sharing... Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+LocationSharingContext.tsx:364 [LocationSharing] Enabling location sharing for session 11
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+api/location/sessions/11/start:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+LocationSharingContext.tsx:383 [LocationSharing] Error enabling location sharing: Error: desc is not defined
+    at LocationSharingContext.tsx:377:15
+    at async LocationSharingContext.tsx:635:7
+(anonymous) @ LocationSharingContext.tsx:383Understand this error
+LocationSharingContext.tsx:799 [LocationSharing] Error in startSharing: Error: desc is not defined
+    at LocationSharingContext.tsx:377:15
+    at async LocationSharingContext.tsx:635:7
+(anonymous) @ LocationSharingContext.tsx:799Understand this error
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: ax7q413
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+location-sharing.tsx:493 [MapPanel] Auto-starting location sharing for session: 11
+LocationSharingContext.tsx:364 [LocationSharing] Enabling location sharing for session 11
+api/location/sessions/11/start:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)Understand this error
+LocationSharingContext.tsx:383 [LocationSharing] Error enabling location sharing: Error: desc is not defined
+    at LocationSharingContext.tsx:377:15
+    at async LocationSharingContext.tsx:635:7
+(anonymous) @ LocationSharingContext.tsx:383Understand this error
+LocationSharingContext.tsx:799 [LocationSharing] Error in startSharing: Error: desc is not defined
+    at LocationSharingContext.tsx:377:15
+    at async LocationSharingContext.tsx:635:7
+(anonymous) @ LocationSharingContext.tsx:799Understand this error
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: re1wu9j
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+LocationSharingContext.tsx:364 [LocationSharing] Enabling location sharing for session 11
+LocationSharingContext.tsx:366  POST https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/location/sessions/11/start 500 (Internal Server Error)
+(anonymous) @ LocationSharingContext.tsx:366
+await in (anonymous)
+(anonymous) @ LocationSharingContext.tsx:635
+handleToggleSharing @ location-sharing.tsx:1195
+callCallback2 @ chunk-RPCDYKBN.js?v=80cd76c6:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=80cd76c6:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=80cd76c6:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=80cd76c6:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=80cd76c6:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=80cd76c6:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=80cd76c6:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=80cd76c6:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=80cd76c6:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=80cd76c6:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=80cd76c6:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=80cd76c6:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=80cd76c6:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=80cd76c6:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=80cd76c6:5449Understand this error
+LocationSharingContext.tsx:383 [LocationSharing] Error enabling location sharing: Error: desc is not defined
+    at LocationSharingContext.tsx:377:15
+    at async LocationSharingContext.tsx:635:7
+    at async handleToggleSharing (location-sharing.tsx:1195:9)
+(anonymous) @ LocationSharingContext.tsx:383
+await in (anonymous)
+(anonymous) @ LocationSharingContext.tsx:635
+handleToggleSharing @ location-sharing.tsx:1195
+callCallback2 @ chunk-RPCDYKBN.js?v=80cd76c6:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=80cd76c6:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=80cd76c6:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=80cd76c6:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=80cd76c6:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=80cd76c6:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=80cd76c6:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=80cd76c6:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=80cd76c6:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=80cd76c6:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=80cd76c6:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=80cd76c6:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=80cd76c6:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=80cd76c6:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=80cd76c6:5449Understand this error
+LocationSharingContext.tsx:799 [LocationSharing] Error in startSharing: Error: desc is not defined
+    at LocationSharingContext.tsx:377:15
+    at async LocationSharingContext.tsx:635:7
+    at async handleToggleSharing (location-sharing.tsx:1195:9)
+(anonymous) @ LocationSharingContext.tsx:799
+await in (anonymous)
+handleToggleSharing @ location-sharing.tsx:1195
+callCallback2 @ chunk-RPCDYKBN.js?v=80cd76c6:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=80cd76c6:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=80cd76c6:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=80cd76c6:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=80cd76c6:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=80cd76c6:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=80cd76c6:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=80cd76c6:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=80cd76c6:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=80cd76c6:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=80cd76c6:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=80cd76c6:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=80cd76c6:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=80cd76c6:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=80cd76c6:5449Understand this error
+toast-provider.tsx:25 [🍞 Toast] Function called with: {title: 'Sharing Failed', description: 'desc is not defined', variant: 'destructive'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: {id: 'wj1ymwa', title: 'Sharing Failed', description: 'desc is not defined', variant: 'destructive'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: []
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: [{…}]
+toast-provider.tsx:25 [🍞 Toast] Function called with: {title: 'Sharing Started', description: 'Your location is now being shared', variant: 'default'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: {id: 'vrbvns8', title: 'Sharing Started', description: 'Your location is now being shared', variant: 'default'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: [{…}]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: (2) [{…}, {…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 2 (2) [{…}, {…}]
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: wj1ymwa
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: vrbvns8
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 []
