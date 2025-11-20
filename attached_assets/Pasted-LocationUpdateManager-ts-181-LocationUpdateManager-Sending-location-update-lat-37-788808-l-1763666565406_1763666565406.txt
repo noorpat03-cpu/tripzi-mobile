@@ -1,0 +1,36 @@
+LocationUpdateManager.ts:181 [LocationUpdateManager] Sending location update: 
+{lat: '37.788808', lng: '-121.885568', accuracy: '18.1m', speed: 'null', battery: '100%', …}
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+LocationUpdateManager.ts:194 
+ POST https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/api/location/update 403 (Forbidden)
+LocationUpdateManager.ts:213 [LocationUpdateManager] Update failed: Error: You do not have access to this context
+    at LocationUpdateManager.sendLocationUpdate (LocationUpdateManager.ts:205:15)
+    at async LocationUpdateManager.handlePosition (LocationUpdateManager.ts:117:7)
+LocationSharingContext.tsx:626 [LocationUpdateManager] Error: You do not have access to this context
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: 'Location Update Failed', description: 'You do not have access to this context', variant: 'destructive'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'nikrthg', title: 'Location Update Failed', description: 'You do not have access to this context', variant: 'destructive'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[{…}]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+(2) [{…}, {…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 2 
+(2) [{…}, {…}]
+LocationUpdateManager.ts:99 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+LocationUpdateManager.ts:157 [LocationUpdateManager] Stationary, using 90s interval
+LocationUpdateManager.ts:113 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 1564ms
+LocationUpdateManager.ts:120 [LocationUpdateManager] Skipping update (1564ms < 90000ms)
+LocationSharingContext.tsx:207 [GPS] Position rejected: 
+{accuracy: 18.061, distance: '0.00m', speed: null, reason: 'stationary_drift'}
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: lvu7hcm
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: nikrthg
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+﻿
+

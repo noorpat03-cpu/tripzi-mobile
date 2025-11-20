@@ -10260,8 +10260,25 @@ The Tripzi Team
       let hasAccess = false;
       if (contextType === 'session') {
         const session = await storage.getLocationSession(contextId);
-        if (session && session.creatorId === userId) {
-          hasAccess = true;
+        if (session) {
+          // Check if user is the creator OR an accepted member
+          if (session.creatorId === userId) {
+            hasAccess = true;
+          } else {
+            // Check if user is an accepted member
+            const membership = await db
+              .select()
+              .from(locationSessionMembers)
+              .where(
+                and(
+                  eq(locationSessionMembers.sessionId, contextId),
+                  eq(locationSessionMembers.userId, userId),
+                  eq(locationSessionMembers.inviteStatus, 'accepted')
+                )
+              )
+              .limit(1);
+            hasAccess = membership.length > 0;
+          }
         }
       } else if (contextType === 'journey') {
         hasAccess = await checkJourneyAccess(contextId, userId);
