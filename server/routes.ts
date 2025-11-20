@@ -5486,13 +5486,9 @@ The Tripzi Team
     res.json({ publicKey });
   });
 
-  app.post("/api/push/subscribe", async (req, res) => {
+  app.post("/api/push/subscribe", requireFirebaseAuth, async (req, res) => {
     try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-      
-      const userId = req.user.uid;
+      const userId = req.user!.uid;
       const { subscription } = req.body;
       
       if (!subscription || !subscription.endpoint) {
@@ -5529,13 +5525,9 @@ The Tripzi Team
     }
   });
 
-  app.post("/api/push/unsubscribe", async (req, res) => {
+  app.post("/api/push/unsubscribe", requireFirebaseAuth, async (req, res) => {
     try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-      
-      const userId = req.user.uid;
+      const userId = req.user!.uid;
       const { endpoint } = req.body;
       
       if (!endpoint) {
