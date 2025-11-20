@@ -2332,10 +2332,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionId = userId || 'anonymous';
       const emailIntent = deepSeekTravelGuru.detectEmailIntent(req.body.message);
       
-      // Check if there's a pending email intent from previous clarification
+      // Check if there's a pending email intent from previous clarification (doesn't clear on peek)
       const pendingIntent = deepSeekTravelGuru.hasPendingEmailIntent(sessionId) 
-        ? deepSeekTravelGuru.getPendingEmailIntent(sessionId) 
+        ? deepSeekTravelGuru.getPendingEmailIntent(sessionId, false) // Don't clear yet
         : null;
+      
+      // Helper: Detect ordinal numbers (1, 2, first, second, one, two) anywhere in message using word boundaries
+      const detectOrdinal = (msg: string): number | null => {
+        const clean = msg.toLowerCase().trim();
+        
+        // Build regex pattern with word boundaries to match ordinals anywhere in the message
+        const ordinalPatterns: Array<{ pattern: RegExp, value: number }> = [
+          { pattern: /\b(1|first|one|1st)\b/, value: 1 },
+          { pattern: /\b(2|second|two|2nd)\b/, value: 2 },
+          { pattern: /\b(3|third|three|3rd)\b/, value: 3 },
+          { pattern: /\b(4|fourth|four|4th)\b/, value: 4 },
+          { pattern: /\b(5|fifth|five|5th)\b/, value: 5 }
+        ];
+        
+        for (const { pattern, value } of ordinalPatterns) {
+          if (pattern.test(clean)) {
+            return value;
+          }
+        }
+        
+        return null;
+      };
+      
+      // Helper: Sanitize text for matching (removes punctuation, "the", polite fillers, normalizes spaces)
+      const sanitize = (text: string): string => {
+        return text.toLowerCase().trim()
+          .replace(/[.,!?;:''\u2018\u2019]/g, '')       // Remove punctuation + apostrophes
+          .replace(/\bthe\b/g, '')                     // Remove "the"
+          .replace(/\bplease\b/g, '')                  // Remove "please"
+          .replace(/\bthanks\b/g, '')                  // Remove "thanks"
+          .replace(/\bthank you\b/g, '')               // Remove "thank you"
+          .replace(/\bemail\b/g, '')                   // Remove "email"
+          .replace(/\bsend\b/g, '')                    // Remove "send"
+          .replace(/\bme\b/g, '')                      // Remove "me"
+          .replace(/\s+/g, ' ')                        // Normalize spaces
+          .trim();
+      };
+      
+      // Helper: Extract possessive base (e.g., "Noorain's trip" → "noorain")
+      const extractPossessiveBase = (msg: string): string | null => {
+        const possessiveMatch = msg.match(/(\w+)'s?\s+(trip|journey|itinerary|plan)/i);
+        return possessiveMatch ? possessiveMatch[1].toLowerCase() : null;
+      };
       
       // Process email intent (either new or from pending)
       if ((emailIntent.detected || pendingIntent) && userId && userProfile?.email) {
@@ -2346,70 +2389,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Try to resolve which journey to email
         let targetJourney = null;
+        let matchMethod = '';
         
-        // If user mentioned a journey name, find it
+        // PATH 1: If user mentioned a journey name in initial request, find it
         if (journeyMention && journeyHistory.length > 0) {
           targetJourney = journeyHistory.find(j => 
             j.name.toLowerCase().includes(journeyMention.toLowerCase()) ||
             j.trips.some((t: any) => t.cityName.toLowerCase().includes(journeyMention.toLowerCase()))
           );
+          if (targetJourney) matchMethod = 'initial_mention';
         }
         
-        // If still not found, try to match journey name from current message for follow-up
-        // ULTRA-STRICT: Only allow exact journey/city name OR name + single confirmation word (no extra content)
-        if (!targetJourney && pendingIntent && journeyHistory.length > 0) {
-          const cleanMessage = req.body.message.toLowerCase().trim()
-            .replace(/[.,!?;:''\u2018\u2019]/g, '') // Remove punctuation including apostrophes (straight and curly)
-            .replace(/\bthe\b/g, '')   // Remove "the"
-            .replace(/\s+/g, ' ')      // Normalize multiple spaces to single space
-            .trim();
+        // PATH 2: If we have pending intent with candidates, try hybrid confirmation matching
+        if (!targetJourney && pendingIntent?.candidates && journeyHistory.length > 0) {
+          const cleanMessage = sanitize(req.body.message);
+          const ordinal = detectOrdinal(req.body.message);
+          const possessiveBase = extractPossessiveBase(req.body.message);
           
-          // Whitelist of allowed confirmation suffixes (no extra words allowed)
-          const allowedSuffixes = ['trip', 'journey', 'itinerary', 'plan', 'that one', 'this one', 'one'];
+          console.log('🔍 Hybrid matcher:', { cleanMessage, ordinal, possessiveBase, candidatesCount: pendingIntent.candidates.length });
           
-          for (const journey of journeyHistory) {
-            const journeyNameClean = journey.name.toLowerCase()
-              .replace(/[.,!?;:''\u2018\u2019]/g, '')
-              .replace(/\bthe\b/g, '')
-              .replace(/\s+/g, ' ')
-              .trim();
-            const cityNamesClean = journey.trips.map((t: any) => 
-              t.cityName.toLowerCase()
-                .replace(/[.,!?;:''\u2018\u2019]/g, '')
-                .replace(/\bthe\b/g, '')
-                .replace(/\s+/g, ' ')
-                .trim()
-            );
+          // CRITICAL: Check ordinal FIRST before any name matching to prevent "1"/"2" journey names from matching
+          if (ordinal && ordinal >= 1 && ordinal <= pendingIntent.candidates.length) {
+            const candidate = pendingIntent.candidates[ordinal - 1]; // 1-indexed to 0-indexed
+            const journey = journeyHistory.find(j => j.id === candidate.id);
+            if (journey) {
+              targetJourney = journey;
+              matchMethod = 'ordinal';
+              console.log(`📧 Matched by ordinal ${ordinal}: ${journey.name}`);
+            }
+          }
+          
+          // If not matched by ordinal, try other methods
+          if (!targetJourney) {
+            // Whitelist of allowed confirmation suffixes
+            const allowedSuffixes = ['trip', 'journey', 'itinerary', 'plan', 'that one', 'this one', 'one', 'it', 'email'];
             
-            // Check if message is EXACTLY a journey/city name
+            for (let i = 0; i < pendingIntent.candidates.length; i++) {
+              const candidate = pendingIntent.candidates[i];
+              const journey = journeyHistory.find(j => j.id === candidate.id);
+              if (!journey) continue;
+              
+              const journeyNameClean = sanitize(journey.name);
+              const cityNamesClean = journey.trips.map((t: any) => sanitize(t.cityName));
+            
+            // MATCH 2: Exact journey/city name match
             const isExactMatch = 
               cleanMessage === journeyNameClean ||
               cityNamesClean.some(city => cleanMessage === city);
             
-            // Check if message is journey/city name + EXACTLY ONE allowed suffix
+            if (isExactMatch) {
+              targetJourney = journey;
+              matchMethod = 'exact';
+              console.log(`📧 Matched exact: ${journey.name}`);
+              break;
+            }
+            
+            // MATCH 3: Possessive match (e.g., "Noorain's trip")
+            if (possessiveBase && journeyNameClean.includes(possessiveBase)) {
+              targetJourney = journey;
+              matchMethod = 'possessive';
+              console.log(`📧 Matched possessive: ${journey.name}`);
+              break;
+            }
+            
+            // MATCH 4: Journey/city name + whitelisted suffix
             const isNamePlusSuffix = allowedSuffixes.some(suffix => {
-              const expectedPattern1 = `${journeyNameClean} ${suffix}`;
-              const expectedPattern2 = cityNamesClean.map(city => `${city} ${suffix}`);
-              return cleanMessage === expectedPattern1 || expectedPattern2.some(p => cleanMessage === p);
+              const patterns = [
+                `${journeyNameClean} ${suffix}`,
+                ...cityNamesClean.map(city => `${city} ${suffix}`)
+              ];
+              return patterns.some(p => cleanMessage === p);
             });
             
-            if (isExactMatch || isNamePlusSuffix) {
+            if (isNamePlusSuffix) {
               targetJourney = journey;
-              console.log(`📧 Matched journey from follow-up: ${journey.name} (exact: ${isExactMatch})`);
+              matchMethod = 'name_plus_suffix';
+              console.log(`📧 Matched name+suffix: ${journey.name}`);
               break;
+            }
+            
+            // MATCH 5: Fuzzy substring match (journey/city appears in message) + no blacklisted words
+            const blacklistedWords = ['restaurant', 'weather', 'hotel', 'flight', 'what', 'where', 'how', 'why', 'when', 'tell', 'about'];
+            const hasBlacklistedWord = blacklistedWords.some(word => cleanMessage.includes(word));
+            
+            if (!hasBlacklistedWord) {
+              const hasJourneySubstring = cleanMessage.includes(journeyNameClean);
+              const hasCitySubstring = cityNamesClean.some(city => cleanMessage.includes(city));
+              
+              if (hasJourneySubstring || hasCitySubstring) {
+                targetJourney = journey;
+                matchMethod = 'fuzzy_substring';
+                console.log(`📧 Matched fuzzy substring: ${journey.name}`);
+                break;
+              }
             }
           }
         }
+        }  // Close if (!targetJourney && pendingIntent?.candidates...) block from line 2404
         
-        // If not found and only one journey, use it
+        // PATH 3: If not found and only one journey, use it automatically
         if (!targetJourney && journeyHistory.length === 1) {
           targetJourney = journeyHistory[0];
+          matchMethod = 'only_one';
         }
         
         // If we have a clear journey, send the email
         if (targetJourney) {
           try {
-            console.log(`📧 Sending email for journey: ${targetJourney.name} (ID: ${targetJourney.id})`);
+            console.log(`📧 Sending email for journey: ${targetJourney.name} (ID: ${targetJourney.id}, method: ${matchMethod})`);
+            
+            // Clear pending intent on successful match
+            if (pendingIntent) {
+              deepSeekTravelGuru.getPendingEmailIntent(sessionId, true); // Clear it
+            }
             
             // Call the email-itinerary endpoint
             const emailResponse = await fetch(`${req.protocol}://${req.get('host')}/api/rachel/email-itinerary`, {
@@ -2442,20 +2534,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.error('Error sending email:', error);
             // Continue with normal chat response
           }
-        } else if (journeyHistory.length > 1) {
-          // Multiple journeys - set pending intent and let Rachel ask which one
-          deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention);
+        }  // Close if (targetJourney) block
+        
+        if (!targetJourney && journeyHistory.length > 1) {
+          // Multiple journeys - ALWAYS persist pending intent with candidates
+          const candidates = journeyHistory.map(j => ({ id: j.id, name: j.name }));
+          deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention, candidates);
           
           const response = await deepSeekTravelGuru.chat({
             ...enhancedRequest,
-            message: `[SYSTEM: User wants to email their itinerary but has ${journeyHistory.length} journeys. Ask which one.] ${req.body.message}`
+            message: `[SYSTEM: User wants to email their itinerary but has ${journeyHistory.length} journeys. Ask which one with numbered choices.] ${req.body.message}`
           });
           
           return res.json({
             ...response,
             needsJourneySelection: true,
-            availableJourneys: journeyHistory.map(j => ({ id: j.id, name: j.name }))
+            availableJourneys: candidates
           });
+        }
+        
+        if (!targetJourney && journeyHistory.length === 0) {
+          // No journeys - persist intent anyway for context
+          deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention, []);
         }
         // If no journeys, continue with normal response
       }

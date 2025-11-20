@@ -44,8 +44,15 @@ class DeepSeekTravelGuru {
     timestamp?: string;
     location?: any;
   }>> = new Map();
-  private pendingIntents: Map<string, { type: 'email', journeyMention?: string, timestamp: string }> = new Map();
+  private pendingIntents: Map<string, { 
+    type: 'email', 
+    journeyMention?: string, 
+    timestamp: string,
+    candidates?: Array<{ id: number, name: string }>,
+    lastPrompt?: string
+  }> = new Map();
   private usingBackupKey = false;
+  private readonly INTENT_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
 
   constructor() {
     this.apiKey = process.env.OPENROUTER_API_KEY!;
@@ -1406,16 +1413,35 @@ When users ask about trains:
 1. **Single Journey/Trip**: If user has only one active journey, confirm and send:
    "I'll email you the itinerary for [Journey Name] right away! Check your inbox at [email] in a moment."
 
-2. **Multiple Journeys/Trips**: Ask which one they want:
-   "I can email you an itinerary! Which trip would you like - [Journey 1 Name] or [Journey 2 Name]?"
+2. **Multiple Journeys/Trips - CRITICAL ENUMERATION FORMAT**: 
+   **YOU MUST NUMBER THE CHOICES** so users can reply with simple numbers:
+   "I can email you an itinerary! Which trip would you like?
+   1. [Journey 1 Name]
+   2. [Journey 2 Name]
+   
+   Reply with the number or name of your trip!"
    
 3. **No Journey Mention**: If they say "email me my trip" but you're not sure which one:
-   "I'd be happy to email you an itinerary! You have [Journey 1] and [Journey 2]. Which one would you like?"
+   "I'd be happy to email you an itinerary! You have multiple trips:
+   1. [Journey 1 Name]
+   2. [Journey 2 Name]
+   
+   Which one would you like? Just reply with the number or name!"
 
-4. **After Clarification**: Once they specify, confirm and send:
+4. **After Clarification**: Once they specify (by number OR name), confirm and send:
    "Perfect! I'm emailing you the [Journey Name] itinerary now. You'll receive it at [email] with a PDF and calendar file attached."
 
+**ACCEPTING USER CONFIRMATIONS:**
+When you've asked which trip to email, accept ANY of these responses:
+- Numbers: "1", "2", "first", "second", "one", "two"
+- Journey names: "Tokyo Adventure", "Noorain's Phoenix Trip"
+- City names: "Tokyo", "Phoenix"  
+- Casual confirmations: "Tokyo trip", "the Phoenix one", "that one"
+- Possessives: "Noorain's trip", "Tokyo's itinerary"
+
 **IMPORTANT RULES:**
+- ALWAYS NUMBER your choices (1. Journey Name, 2. Journey Name)
+- Encourage users to reply with numbers for clarity: "Reply with 1 or 2"
 - Always confirm the recipient email address naturally: "I'll send it to [email]"
 - Mention what they'll receive: "You'll get a PDF itinerary and calendar file (.ics)"
 - Be enthusiastic about helping them get organized
@@ -1730,32 +1756,79 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
   /**
    * Set a pending email intent (for multi-journey clarification flow)
    */
-  setPendingEmailIntent(sessionId: string, journeyMention?: string): void {
+  setPendingEmailIntent(
+    sessionId: string, 
+    journeyMention?: string, 
+    candidates?: Array<{ id: number, name: string }>,
+    lastPrompt?: string
+  ): void {
     this.pendingIntents.set(sessionId, {
       type: 'email',
       journeyMention,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      candidates,
+      lastPrompt
     });
-    console.log(`📧 Set pending email intent for session ${sessionId}`, { journeyMention });
+    console.log(`📧 Set pending email intent for session ${sessionId}`, { 
+      journeyMention, 
+      candidatesCount: candidates?.length 
+    });
   }
 
   /**
-   * Get and clear pending email intent
+   * Check if intent is expired (>5 minutes old)
    */
-  getPendingEmailIntent(sessionId: string): { type: 'email', journeyMention?: string, timestamp: string } | undefined {
+  private isIntentExpired(timestamp: string): boolean {
+    const intentTime = new Date(timestamp).getTime();
+    const now = Date.now();
+    const age = now - intentTime;
+    return age > this.INTENT_EXPIRY_MS;
+  }
+
+  /**
+   * Get pending email intent (returns undefined if expired)
+   */
+  getPendingEmailIntent(sessionId: string, clearIfValid: boolean = true): { 
+    type: 'email', 
+    journeyMention?: string, 
+    timestamp: string,
+    candidates?: Array<{ id: number, name: string }>,
+    lastPrompt?: string
+  } | undefined {
     const intent = this.pendingIntents.get(sessionId);
-    if (intent) {
+    
+    if (!intent) return undefined;
+    
+    // Check if expired
+    if (this.isIntentExpired(intent.timestamp)) {
+      console.log(`📧 Pending email intent expired for session ${sessionId}`);
+      this.pendingIntents.delete(sessionId);
+      return undefined;
+    }
+    
+    // Clear if requested (default behavior)
+    if (clearIfValid) {
       this.pendingIntents.delete(sessionId);
       console.log(`📧 Retrieved and cleared pending email intent for session ${sessionId}`);
     }
+    
     return intent;
   }
 
   /**
-   * Check if there's a pending email intent
+   * Check if there's a valid (non-expired) pending email intent
    */
   hasPendingEmailIntent(sessionId: string): boolean {
-    return this.pendingIntents.has(sessionId);
+    const intent = this.pendingIntents.get(sessionId);
+    if (!intent) return false;
+    
+    // Check expiry
+    if (this.isIntentExpired(intent.timestamp)) {
+      this.pendingIntents.delete(sessionId);
+      return false;
+    }
+    
+    return true;
   }
 
   /**
