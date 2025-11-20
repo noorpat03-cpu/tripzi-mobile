@@ -391,7 +391,7 @@ export default function LocationMapPage() {
       container: mapContainerRef.current,
       style: 'mapbox://styles/mapbox/streets-v12',
       center: [-122.4194, 37.7749],
-      zoom: 12
+      zoom: 10
     });
 
     map.addControl(new mapboxgl.NavigationControl(), 'top-right');
@@ -442,7 +442,7 @@ export default function LocationMapPage() {
       isProgrammaticMove.current = true;
       mapRef.current.flyTo({
         center: lngLat,
-        zoom: 15,
+        zoom: 12,
         duration: 1500,
         essential: true
       });
@@ -502,7 +502,7 @@ export default function LocationMapPage() {
       isProgrammaticMove.current = true;
       mapRef.current.flyTo({
         center: [currentUserLocation.coords.longitude, currentUserLocation.coords.latitude],
-        zoom: 15,
+        zoom: 12,
         duration: 1500
       });
       setTimeout(() => {
@@ -798,7 +798,7 @@ export default function LocationMapPage() {
                       isProgrammaticMove.current = true;
                       mapRef.current.flyTo({
                         center: [participant.longitude, participant.latitude],
-                        zoom: 15,
+                        zoom: 12,
                         duration: 1500
                       });
                       setTimeout(() => {
@@ -863,7 +863,7 @@ export default function LocationMapPage() {
                                 isProgrammaticMove.current = true;
                                 mapRef.current.flyTo({
                                   center: [participant.longitude, participant.latitude],
-                                  zoom: 16,
+                                  zoom: 13,
                                   duration: 1500
                                 });
                                 setTimeout(() => {

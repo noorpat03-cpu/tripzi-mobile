@@ -11029,6 +11029,38 @@ The Tripzi Team
     }
   });
 
+  // Delete/remove a member from a session
+  app.delete('/api/location/sessions/:id/members/:memberId', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+      const memberId = parseInt(req.params.memberId);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      // Only owner can remove members
+      if (session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'Only the owner can remove members' });
+      }
+
+      // Delete the member from the database
+      await db.delete(locationSessionMembers)
+        .where(and(
+          eq(locationSessionMembers.id, memberId),
+          eq(locationSessionMembers.sessionId, sessionId)
+        ));
+
+      console.log(`🗑️ [Location Sessions] Removed member ${memberId} from session ${sessionId}`);
+      res.json({ success: true, message: 'Member removed successfully' });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error removing member:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Send email invitation to join session
   app.post('/api/location/sessions/:id/invitations', requireFirebaseAuth, async (req: any, res) => {
     console.log('📧 [Invitation API] Request received:', {
