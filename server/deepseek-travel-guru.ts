@@ -663,6 +663,25 @@ class DeepSeekTravelGuru {
           });
         });
         
+        // STALENESS WARNINGS - CRITICAL DATA FRESHNESS ALERTS
+        if (locationContext.stalenessWarnings?.length > 0) {
+          locationAwareness += '\n\n⚠️ LOCATION DATA STALENESS WARNINGS - READ CAREFULLY!';
+          locationAwareness += '\nThe following participants have OUTDATED location data. DO NOT make time-sensitive decisions based on this data:';
+          
+          locationContext.stalenessWarnings.forEach((warning: any) => {
+            const emoji = warning.severity === 'critical' ? '🔴' : '⚠️';
+            locationAwareness += `\n${emoji} ${warning.displayName}: ${warning.warning}`;
+          });
+          
+          locationAwareness += '\n\n📋 STALENESS HANDLING RULES:';
+          locationAwareness += '\n- **CRITICAL (>2 hours)**: REFUSE to answer "where is [person]?" or make any location-based decisions';
+          locationAwareness += '\n  → Example response: "I can\'t reliably tell you where [person] is - their last location was over 2 hours ago. Ask them to restart location sharing!"';
+          locationAwareness += '\n- **STALE (1-2 hours)**: Acknowledge the staleness prominently in your response';
+          locationAwareness += '\n  → Example: "Based on [person]\'s last known location from 90 minutes ago (which may not be current), they were..."';
+          locationAwareness += '\n- **ALWAYS mention the timestamp** when discussing stale data: "Last seen at [location] X minutes ago"';
+          locationAwareness += '\n- **Suggest restarting sharing**: "Their location hasn\'t updated in a while - they might need to open the app or restart location sharing"';
+        }
+        
         locationAwareness += '\n\n🎯 LOCATION SHARING FEATURES YOU CAN HELP WITH:';
         locationAwareness += '\n\n1️⃣ **Nearby POI Discovery**: Users can search for restaurants, cafes, gas stations, hotels, etc. within adjustable radius (5-32km)';
         locationAwareness += '\n   - System shows actual route distances (walking/cycling/driving) using Mapbox';
