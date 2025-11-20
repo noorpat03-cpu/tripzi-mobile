@@ -20,6 +20,7 @@ class LocationUpdateManager {
   private isMoving: boolean = false;
   private currentThrottleInterval: number = 30000; // Start with 30s
   private isActive: boolean = false;
+  private visibilityChangeHandler: (() => void) | null = null;
 
   constructor(
     private contextType: 'session' | 'journey' | 'trip',
@@ -61,6 +62,25 @@ class LocationUpdateManager {
     );
 
     console.log('[LocationUpdateManager] GPS watch started with ID:', this.watchId);
+
+    // Add Page Visibility API listener
+    this.setupVisibilityListener();
+  }
+
+  private setupVisibilityListener(): void {
+    this.visibilityChangeHandler = () => {
+      if (document.visibilityState === 'visible') {
+        console.log('[LocationUpdateManager] Tab became visible, sending immediate update');
+        // Force immediate update when tab becomes visible
+        if (this.lastPosition) {
+          this.lastUpdateTime = 0; // Reset to force update
+          this.handlePosition(this.lastPosition);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', this.visibilityChangeHandler);
+    console.log('[LocationUpdateManager] Page visibility listener added');
   }
 
   private async handlePosition(position: GeolocationPosition): Promise<void> {
@@ -83,14 +103,21 @@ class LocationUpdateManager {
     const batteryLevel = await this.getBatteryLevel();
     this.currentThrottleInterval = this.calculateThrottleInterval(batteryLevel);
 
-    console.log(`[LocationUpdateManager] Throttle interval: ${this.currentThrottleInterval}ms, Time since last: ${timeSinceLastUpdate}ms`);
+    // Check if tab is visible - if so, use normal intervals
+    // If tab is hidden, use 2x longer intervals (60s moving, 180s stationary)
+    const isVisible = document.visibilityState === 'visible';
+    const effectiveInterval = isVisible 
+      ? this.currentThrottleInterval 
+      : this.currentThrottleInterval * 2;
+
+    console.log(`[LocationUpdateManager] Tab visible: ${isVisible}, Throttle interval: ${effectiveInterval}ms, Time since last: ${timeSinceLastUpdate}ms`);
 
     // Only send if throttle interval has passed
-    if (timeSinceLastUpdate >= this.currentThrottleInterval) {
+    if (timeSinceLastUpdate >= effectiveInterval) {
       await this.sendLocationUpdate(position);
       this.lastUpdateTime = now;
     } else {
-      console.log(`[LocationUpdateManager] Skipping update (${timeSinceLastUpdate}ms < ${this.currentThrottleInterval}ms)`);
+      console.log(`[LocationUpdateManager] Skipping update (${timeSinceLastUpdate}ms < ${effectiveInterval}ms)`);
     }
 
     this.lastPosition = position;
@@ -247,6 +274,13 @@ class LocationUpdateManager {
       navigator.geolocation.clearWatch(this.watchId);
       console.log('[LocationUpdateManager] Cleared watch ID:', this.watchId);
       this.watchId = null;
+    }
+
+    // Remove visibility listener
+    if (this.visibilityChangeHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityChangeHandler);
+      this.visibilityChangeHandler = null;
+      console.log('[LocationUpdateManager] Page visibility listener removed');
     }
 
     this.lastPosition = null;
