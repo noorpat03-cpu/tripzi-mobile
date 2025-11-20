@@ -71,12 +71,15 @@ interface NavigationRoute {
 type TravelMode = 'walking' | 'driving' | 'cycling';
 
 export default function LocationMapPage() {
-  const { journeyId, tripId: tripIdParam } = useParams();
+  const { journeyId, tripId: tripIdParam, sessionId: sessionIdParam } = useParams();
   
-  // Parse tripId to number if it exists (URL params are always strings)
+  // Parse IDs to numbers if they exist (URL params are always strings)
   const parsedTripId = tripIdParam ? Number(tripIdParam) : undefined;
-  const contextType = parsedTripId ? 'trip' : 'journey';
-  const contextId = parsedTripId || journeyId;
+  const parsedSessionId = sessionIdParam ? Number(sessionIdParam) : undefined;
+  
+  // Determine context type based on which param is present (priority: session > trip > journey)
+  const contextType = parsedSessionId ? 'session' : (parsedTripId ? 'trip' : 'journey');
+  const contextId = parsedSessionId || parsedTripId || journeyId;
   
   const [, navigate] = useWouterLocation();
   const { toast } = useToast();
@@ -596,14 +599,14 @@ export default function LocationMapPage() {
   const startSharing = useCallback(async () => {
     setIsEnabling(true);
     try {
-      // Pass sessionId as undefined (not used here), then tripId and journeyId
-      await contextStartSharing(contextType, contextId, undefined, parsedTripId, journeyId);
+      // Pass all context parameters: sessionId, tripId, and journeyId
+      await contextStartSharing(contextType, contextId, parsedSessionId, parsedTripId, journeyId);
     } catch (error) {
       console.error('[LocationMap] Error starting sharing:', error);
     } finally {
       setIsEnabling(false);
     }
-  }, [contextStartSharing, contextType, contextId, parsedTripId, journeyId]);
+  }, [contextStartSharing, contextType, contextId, parsedSessionId, parsedTripId, journeyId]);
 
   // Wrapper to stop sharing - delegates to context and cleans up UI
   const stopSharing = useCallback(async () => {

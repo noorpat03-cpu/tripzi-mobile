@@ -106,6 +106,7 @@ function Router() {
       <Route path="/location/permissions" component={LocationPermissionsPage} />
       <Route path="/location/map/:journeyId" component={LocationMapPage} />
       <Route path="/location/map/trip/:tripId" component={LocationMapPage} />
+      <Route path="/location/map/session/:sessionId" component={LocationMapPage} />
       <Route path="/location-sharing" component={LocationSharingPage} />
       <Route path="/import" component={TripItImport} />
       <Route path="/expenses" component={Expenses} />

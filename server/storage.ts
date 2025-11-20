@@ -1661,11 +1661,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLocationSessionsByUser(userId: string): Promise<LocationSession[]> {
-    return await db
-      .select()
-      .from(locationSessions)
-      .where(eq(locationSessions.ownerId, userId))
+    // Get all sessions where user is either:
+    // 1. The owner
+    // 2. An accepted member
+    const memberSessions = await db
+      .select({
+        session: locationSessions
+      })
+      .from(locationSessionMembers)
+      .innerJoin(locationSessions, eq(locationSessionMembers.sessionId, locationSessions.id))
+      .where(
+        and(
+          eq(locationSessionMembers.userId, userId),
+          eq(locationSessionMembers.inviteStatus, 'accepted')
+        )
+      )
       .orderBy(locationSessions.createdAt);
+
+    // Extract session objects and deduplicate (in case user is both owner and member)
+    const sessions = memberSessions.map(row => row.session);
+    
+    // Deduplicate by session ID
+    const uniqueSessions = Array.from(
+      new Map(sessions.map(s => [s.id, s])).values()
+    );
+
+    return uniqueSessions;
   }
 
   async updateLocationSession(id: number, data: Partial<InsertLocationSession>): Promise<LocationSession | undefined> {
