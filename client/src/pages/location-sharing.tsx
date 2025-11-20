@@ -1504,7 +1504,7 @@ function ActivityFeed({ sessionId }: { sessionId: number | null }) {
                     <span className="font-medium">{activity.user}</span>
                     <span className="text-muted-foreground"> updated location</span>
                     <div className="text-xs text-muted-foreground">
-                      {activity.timestamp.toLocaleTimeString()}
+                      {activity.timestamp.toLocaleDateString()} at {activity.timestamp.toLocaleTimeString()}
                     </div>
                   </div>
                 </div>

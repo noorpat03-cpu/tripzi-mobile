@@ -33,12 +33,16 @@ interface WSClient extends WebSocket {
   sessionId?: number;
   contextKey?: string;
   contextType?: 'journey' | 'trip' | 'session';
+  deviceId?: string;
   isAlive?: boolean;
 }
 
 class LocationWebSocketServer {
   private wss: WebSocketServer | null = null;
   private clients: Map<string, Set<WSClient>> = new Map();
+  private deviceRegistry: Map<string, Map<string, Set<WSClient>>> = new Map();
+  private lastLocationTimestamp: Map<string, Date> = new Map();
+  private locationSequence: Map<string, number> = new Map();
   private heartbeatInterval: NodeJS.Timeout | null = null;
 
   async initialize(httpServer: HTTPServer) {
@@ -150,7 +154,7 @@ class LocationWebSocketServer {
   }
 
   private async handleAuth(ws: WSClient, message: any) {
-    const { firebaseToken, sessionId, journeyId, tripId } = message;
+    const { firebaseToken, sessionId, journeyId, tripId, deviceId } = message;
 
     if (!firebaseToken || (!sessionId && !journeyId && !tripId)) {
       this.safeSend(ws, { type: 'auth_error', message: 'Missing authentication token or context ID' });
@@ -258,11 +262,24 @@ class LocationWebSocketServer {
     ws.journeyId = journeyId;
     ws.tripId = numericTripId;
     ws.sessionId = numericSessionId;
+    ws.deviceId = deviceId;
 
     if (!this.clients.has(contextKey)) {
       this.clients.set(contextKey, new Set());
     }
     this.clients.get(contextKey)!.add(ws);
+
+    // Add to device registry for multi-session tracking
+    if (!this.deviceRegistry.has(contextKey)) {
+      this.deviceRegistry.set(contextKey, new Map());
+    }
+    const userDevices = this.deviceRegistry.get(contextKey)!;
+    if (!userDevices.has(userId)) {
+      userDevices.set(userId, new Set());
+    }
+    userDevices.get(userId)!.add(ws);
+
+    console.log(`[LocationWS] Added device ${deviceId || 'unknown'} for user ${userId} to registry. Total devices for user: ${userDevices.get(userId)!.size}`);
 
     // Create or update active sharing session (for journey/trip only, sessions use locationSessions table)
     if (actualContextType !== 'session') {
@@ -310,12 +327,33 @@ class LocationWebSocketServer {
       return;
     }
 
-    const { latitude, longitude, accuracy, batteryLevel, isCharging } = message;
+    const { latitude, longitude, accuracy, batteryLevel, isCharging, timestamp: clientTimestamp } = message;
 
     if (latitude === undefined || longitude === undefined) {
       this.safeSend(ws, { type: 'error', message: 'Missing location data' });
       return;
     }
+
+    const updateTimestamp = clientTimestamp ? new Date(clientTimestamp) : new Date();
+    const timestampKey = `${ws.contextKey}:${ws.userId}`;
+
+    // Timestamp validation to prevent stale updates
+    const lastTimestamp = this.lastLocationTimestamp.get(timestampKey);
+    if (lastTimestamp && updateTimestamp <= lastTimestamp) {
+      console.log(`[LocationWS] Rejecting stale location update for ${ws.userId}. Last: ${lastTimestamp.toISOString()}, New: ${updateTimestamp.toISOString()}`);
+      this.safeSend(ws, { 
+        type: 'location_update_rejected', 
+        reason: 'stale_timestamp',
+        lastTimestamp: lastTimestamp.toISOString(),
+        receivedTimestamp: updateTimestamp.toISOString()
+      });
+      return;
+    }
+
+    // Update last timestamp and increment sequence
+    this.lastLocationTimestamp.set(timestampKey, updateTimestamp);
+    const currentSequence = (this.locationSequence.get(timestampKey) || 0) + 1;
+    this.locationSequence.set(timestampKey, currentSequence);
 
     const locationUpdate: LocationUpdate = {
       userId: ws.userId,
@@ -326,7 +364,7 @@ class LocationWebSocketServer {
       accuracy: accuracy ? parseInt(accuracy) : undefined,
       batteryLevel: batteryLevel ? parseInt(batteryLevel) : undefined,
       isCharging: isCharging ?? undefined,
-      timestamp: new Date()
+      timestamp: updateTimestamp
     };
 
     // Store location data based on context type
@@ -389,23 +427,46 @@ class LocationWebSocketServer {
       .where(eq(users.id, ws.userId))
       .limit(1);
 
-    const broadcastMessage = {
-      type: 'location_broadcast',
-      data: {
-        userId: locationUpdate.userId,
-        firstName: user[0]?.firstName || 'Unknown',
-        lastName: user[0]?.lastName || '',
-        profileImageUrl: user[0]?.profileImageUrl,
-        latitude: locationUpdate.latitude,
-        longitude: locationUpdate.longitude,
-        accuracy: locationUpdate.accuracy,
-        batteryLevel: locationUpdate.batteryLevel,
-        isCharging: locationUpdate.isCharging,
-        timestamp: locationUpdate.timestamp.toISOString(),
-      }
+    const broadcastData = {
+      userId: locationUpdate.userId,
+      firstName: user[0]?.firstName || 'Unknown',
+      lastName: user[0]?.lastName || '',
+      profileImageUrl: user[0]?.profileImageUrl,
+      latitude: locationUpdate.latitude,
+      longitude: locationUpdate.longitude,
+      accuracy: locationUpdate.accuracy,
+      batteryLevel: locationUpdate.batteryLevel,
+      isCharging: locationUpdate.isCharging,
+      timestamp: locationUpdate.timestamp.toISOString(),
+      sequence: currentSequence,
     };
 
-    this.broadcastToContext(ws.contextKey, broadcastMessage);
+    // First, broadcast to all same-user devices (multi-session sync)
+    const userDevices = this.deviceRegistry.get(ws.contextKey)?.get(ws.userId);
+    if (userDevices && userDevices.size > 1) {
+      const userUpdateMessage = {
+        type: 'location_update_user',
+        data: broadcastData
+      };
+      
+      let sameUserBroadcastCount = 0;
+      userDevices.forEach(client => {
+        if (client !== ws && client.readyState === WebSocket.OPEN) {
+          this.safeSend(client, userUpdateMessage);
+          sameUserBroadcastCount++;
+        }
+      });
+      
+      console.log(`[LocationWS] Sent location update to ${sameUserBroadcastCount} other devices for user ${ws.userId} (deviceId: ${ws.deviceId})`);
+    }
+
+    // Then, broadcast to all other participants in the session/trip/journey
+    const participantBroadcastMessage = {
+      type: 'location_broadcast',
+      data: broadcastData
+    };
+
+    this.broadcastToContext(ws.contextKey, participantBroadcastMessage, ws.userId);
 
     console.log(`[LocationWS] Broadcasting location for user ${ws.userId} in ${ws.contextType} ${ws.sessionId || ws.tripId || ws.journeyId}`);
   }
@@ -602,6 +663,21 @@ class LocationWebSocketServer {
         contextClients.delete(ws);
         if (contextClients.size === 0) {
           this.clients.delete(ws.contextKey);
+        }
+      }
+
+      // Clean up device registry
+      const userDevices = this.deviceRegistry.get(ws.contextKey)?.get(ws.userId);
+      if (userDevices) {
+        userDevices.delete(ws);
+        console.log(`[LocationWS] Removed device ${ws.deviceId || 'unknown'} for user ${ws.userId}. Remaining devices: ${userDevices.size}`);
+        
+        // Clean up empty maps
+        if (userDevices.size === 0) {
+          this.deviceRegistry.get(ws.contextKey)?.delete(ws.userId);
+        }
+        if (this.deviceRegistry.get(ws.contextKey)?.size === 0) {
+          this.deviceRegistry.delete(ws.contextKey);
         }
       }
 

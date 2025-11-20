@@ -1716,11 +1716,86 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLocationSessionMembers(sessionId: number): Promise<LocationSessionMember[]> {
-    return await db
-      .select()
+    // Get members with user details joined
+    const members = await db
+      .select({
+        id: locationSessionMembers.id,
+        sessionId: locationSessionMembers.sessionId,
+        userId: locationSessionMembers.userId,
+        role: locationSessionMembers.role,
+        joinedAt: locationSessionMembers.joinedAt,
+        inviteStatus: locationSessionMembers.inviteStatus,
+        inviteEmail: locationSessionMembers.inviteEmail,
+        inviteToken: locationSessionMembers.inviteToken,
+        createdAt: locationSessionMembers.createdAt,
+        // User fields (nullable for pending invites)
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+        profileImageUrl: users.profileImageUrl,
+      })
       .from(locationSessionMembers)
+      .leftJoin(users, eq(locationSessionMembers.userId, users.id))
       .where(eq(locationSessionMembers.sessionId, sessionId))
       .orderBy(locationSessionMembers.createdAt);
+
+    if (members.length === 0) {
+      return [];
+    }
+
+    // Batch-load all location fixes for all members in a single query (fixes N+1 problem)
+    const userIds = members.filter(m => m.userId).map(m => m.userId!);
+    
+    let latestFixes: Map<string, any> = new Map();
+    if (userIds.length > 0) {
+      // Use Drizzle's inArray instead of manual SQL
+      const { inArray } = await import('drizzle-orm');
+      const allFixes = await db
+        .select()
+        .from(locationFixes)
+        .where(
+          and(
+            eq(locationFixes.sessionId, sessionId),
+            inArray(locationFixes.userId, userIds)
+          )
+        )
+        .orderBy(desc(locationFixes.timestamp));
+
+      // Group by userId and keep only the latest for each
+      for (const fix of allFixes) {
+        if (!latestFixes.has(fix.userId)) {
+          latestFixes.set(fix.userId, fix);
+        }
+      }
+    }
+
+    // Enrich members with location data and properly map status
+    const enrichedMembers = members.map((member) => {
+      const latestFix = member.userId ? latestFixes.get(member.userId) : null;
+
+      // Map inviteStatus to status: accepted→active, pending→invited, declined→declined
+      let status: 'active' | 'invited' | 'declined';
+      if (member.inviteStatus === 'accepted') {
+        status = 'active';
+      } else if (member.inviteStatus === 'declined') {
+        status = 'declined';
+      } else {
+        status = 'invited'; // pending
+      }
+
+      return {
+        ...member,
+        latitude: latestFix?.latitude ?? null,
+        longitude: latestFix?.longitude ?? null,
+        accuracy: latestFix?.accuracy ?? null,
+        batteryLevel: latestFix?.battery ?? null,
+        isCharging: latestFix?.isCharging ?? null,
+        lastUpdate: latestFix?.timestamp ?? null,
+        status,
+      } as LocationSessionMember;
+    });
+
+    return enrichedMembers;
   }
 
   async updateMemberInviteStatus(id: number, status: 'accepted' | 'declined'): Promise<LocationSessionMember | undefined> {

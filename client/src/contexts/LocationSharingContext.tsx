@@ -4,6 +4,25 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import LocationUpdateManager from '@/services/LocationUpdateManager';
 
+// Device ID for multi-session synchronization
+const getDeviceId = (): string => {
+  const STORAGE_KEY = 'tripzi_device_id';
+  
+  // Check for existing device ID in localStorage
+  let deviceId = localStorage.getItem(STORAGE_KEY);
+  
+  if (!deviceId) {
+    // Generate new UUID using browser's crypto API
+    deviceId = crypto.randomUUID();
+    localStorage.setItem(STORAGE_KEY, deviceId);
+    console.log('[DeviceId] Generated new device ID:', deviceId);
+  } else {
+    console.log('[DeviceId] Using existing device ID:', deviceId);
+  }
+  
+  return deviceId;
+};
+
 // Helper function to calculate distance between two coordinates using Haversine formula
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
   const R = 6371e3; // Earth's radius in meters
@@ -425,13 +444,16 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       ws.onopen = () => {
         console.log('[LocationSharing] WebSocket connected');
         setWsConnected(true);
+        const deviceId = getDeviceId();
         ws.send(JSON.stringify({
           type: 'auth',
           firebaseToken: token,
+          deviceId,
           ...(contextType === 'session' ? { sessionId } : {}),
           ...(contextType === 'journey' ? { journeyId } : {}),
           ...(contextType === 'trip' ? { tripId } : {})
         }));
+        console.log('[LocationSharing] Sent auth with deviceId:', deviceId);
       };
 
       ws.onmessage = (event) => {
@@ -481,6 +503,26 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
                 return [...prev, updatedParticipant];
               }
             });
+            break;
+
+          case 'location_update_user':
+            // Multi-session sync: Update current user's location from another device
+            console.log('[LocationSharing] Received location update from another device:', message.data);
+            const updatedPosition: GeolocationPosition = {
+              coords: {
+                latitude: message.data.latitude,
+                longitude: message.data.longitude,
+                accuracy: message.data.accuracy || 0,
+                altitude: null,
+                altitudeAccuracy: null,
+                heading: null,
+                speed: null,
+              },
+              timestamp: new Date(message.data.timestamp).getTime()
+            };
+            setCurrentUserLocation(updatedPosition);
+            lastPositionRef.current = updatedPosition;
+            console.log('[LocationSharing] Updated current user location from other device');
             break;
 
           case 'participant_offline':
