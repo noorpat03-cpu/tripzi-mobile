@@ -38,7 +38,7 @@ export function TripziHeader({ onAIAssistantClick }: TripziHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 ios-safe-header">
       <div className="container mx-auto px-6 py-5">
         <div className="flex items-center justify-between">
           <Link href="/" data-testid="link-home-logo">
