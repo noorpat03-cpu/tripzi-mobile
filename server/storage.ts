@@ -244,6 +244,7 @@ export interface IStorage {
   // Location Fixes
   createLocationFix(fix: InsertLocationFix): Promise<LocationFix>;
   getLocationFixes(sessionId: number, since?: Date): Promise<LocationFix[]>;
+  getLatestLocationForUser(userId: string): Promise<LocationFix | null>;
 
   // Trusted Contacts
   getTrustedContacts(ownerId: string): Promise<TrustedContact[]>;
@@ -1794,6 +1795,17 @@ export class DatabaseStorage implements IStorage {
       .from(locationFixes)
       .where(eq(locationFixes.sessionId, sessionId))
       .orderBy(locationFixes.timestamp);
+  }
+
+  async getLatestLocationForUser(userId: string): Promise<LocationFix | null> {
+    const [latestFix] = await db
+      .select()
+      .from(locationFixes)
+      .where(eq(locationFixes.userId, userId))
+      .orderBy(desc(locationFixes.timestamp))
+      .limit(1);
+    
+    return latestFix || null;
   }
 
   // Trusted Contacts
