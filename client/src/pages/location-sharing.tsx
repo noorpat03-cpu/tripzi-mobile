@@ -864,7 +864,7 @@ function MapPanel({
     setActiveDestination(null);
   }, []);
 
-  const showRoute = useCallback(async (targetUserId: string) => {
+  const showRoute = useCallback(async (targetUserId: string, mode: 'walking' | 'cycling' | 'driving' = 'driving') => {
     if (!mapRef.current || !currentUserLocation) return;
 
     const map = mapRef.current;
@@ -883,6 +883,13 @@ function MapPanel({
     // Clear any existing route
     clearRoute();
 
+    // Route color based on transport mode
+    const routeColors = {
+      walking: '#10b981',
+      cycling: '#f59e0b', 
+      driving: '#3b82f6'
+    };
+
     try {
       // Fetch route from navigation API
       const response = await apiRequest('POST', '/api/navigation/directions', {
@@ -894,7 +901,7 @@ function MapPanel({
           latitude: target.latitude,
           longitude: target.longitude
         },
-        mode: 'driving',
+        mode,
         steps: false
       });
 
@@ -912,7 +919,7 @@ function MapPanel({
           }
         });
 
-        // Add route layer
+        // Add route layer with color based on transport mode
         map.addLayer({
           id: layerId,
           type: 'line',
@@ -922,7 +929,7 @@ function MapPanel({
             'line-cap': 'round'
           },
           paint: {
-            'line-color': '#3b82f6',
+            'line-color': routeColors[mode],
             'line-width': 4,
             'line-opacity': 0.75
           }
@@ -931,8 +938,18 @@ function MapPanel({
         routeSourceIdRef.current = sourceId;
         routeLayerIdRef.current = layerId;
         setActiveRoute(response.route);
-        setActiveTransportMode('driving');
+        setActiveTransportMode(mode);
         setSelectedParticipant(targetUserId);
+        
+        // Store participant as active destination so transport mode toggle works
+        const participantName = target.firstName 
+          ? `${target.firstName}${target.lastName ? ' ' + target.lastName : ''}` 
+          : target.email || target.inviteEmail || 'Participant';
+        setActiveDestination({ 
+          name: participantName, 
+          lat: target.latitude, 
+          lon: target.longitude 
+        });
 
         toast({
           title: 'Route Displayed',
@@ -1105,6 +1122,31 @@ function MapPanel({
       clearRoute();
     }
   }, [members, participants]);
+
+  // Recalculate route when transport mode changes
+  useEffect(() => {
+    if (activeDestination && activeTransportMode && activeTransportMode !== transportMode) {
+      console.log('[MapPanel] Transport mode changed, recalculating route:', { 
+        old: activeTransportMode, 
+        new: transportMode,
+        destination: activeDestination 
+      });
+      
+      // If there's a selected participant, use showRoute
+      if (selectedParticipant) {
+        showRoute(selectedParticipant, transportMode);
+      } 
+      // Otherwise use showRouteToCoordinates for POI/places
+      else if (showRouteToCoordinates) {
+        showRouteToCoordinates(
+          activeDestination.lat,
+          activeDestination.lon,
+          activeDestination.name,
+          transportMode
+        );
+      }
+    }
+  }, [transportMode, activeDestination, activeTransportMode, selectedParticipant, showRoute, showRouteToCoordinates]);
 
   return (
     <Card className="h-full">
