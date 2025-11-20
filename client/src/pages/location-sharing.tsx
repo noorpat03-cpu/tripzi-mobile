@@ -490,21 +490,47 @@ function MapPanel({
 
     if (shouldAutoStart) {
       startAttemptedRef.current = true;
-      console.log('[MapPanel] Auto-starting location sharing for session:', sessionId);
       
-      startSharing('session', sessionId, sessionId).catch(error => {
-        console.error('[MapPanel] Failed to auto-start sharing:', error);
-        startAttemptedRef.current = false; // Allow retry on next mount
-        
-        // Only show toast if it's not a geolocation permission error
-        if (!error.message?.includes('denied') && !error.message?.includes('permission')) {
-          toast({
-            variant: 'destructive',
-            title: 'Failed to Start Sharing',
-            description: error instanceof Error ? error.message : 'Could not start location sharing'
-          });
-        }
-      });
+      // Check if user came from staleness email
+      const autoStartSessionId = sessionStorage.getItem('auto_start_session');
+      const isFromStalenessEmail = autoStartSessionId && parseInt(autoStartSessionId, 10) === sessionId;
+      
+      if (isFromStalenessEmail) {
+        console.log('[MapPanel] Auto-starting location sharing from staleness email:', sessionId);
+        sessionStorage.removeItem('auto_start_session'); // Clear flag
+      } else {
+        console.log('[MapPanel] Auto-starting location sharing for session:', sessionId);
+      }
+      
+      startSharing('session', sessionId, sessionId)
+        .then(() => {
+          // Show success toast only if user came from staleness email
+          if (isFromStalenessEmail) {
+            toast({
+              title: 'Location Sharing Started',
+              description: 'Your location is now being shared with the group'
+            });
+          }
+        })
+        .catch(error => {
+          console.error('[MapPanel] Failed to auto-start sharing:', error);
+          startAttemptedRef.current = false; // Allow retry on next mount
+          
+          // Only show toast if it's not a geolocation permission error
+          if (!error.message?.includes('denied') && !error.message?.includes('permission')) {
+            toast({
+              variant: 'destructive',
+              title: 'Failed to Start Sharing',
+              description: error instanceof Error ? error.message : 'Could not start location sharing'
+            });
+          }
+        });
+    } else if (isSharing) {
+      // If already sharing when arriving from staleness email, clear the flag
+      const autoStartSessionId = sessionStorage.getItem('auto_start_session');
+      if (autoStartSessionId && parseInt(autoStartSessionId, 10) === sessionId) {
+        sessionStorage.removeItem('auto_start_session');
+      }
     }
   }, [sessionId, isSharing, isAuthenticated, authLoading, startSharing, toast]);
 
@@ -3410,12 +3436,13 @@ export default function LocationSharingPage() {
     return distanceText;
   }, []);
 
-  // Handle session ID from URL (e.g., ?session=11) - for email wake-up links
+  // Handle session ID from URL (e.g., ?session=11&source=staleness_email) - for email wake-up links
   useEffect(() => {
     if (!isAuthenticated || !user || selectedSessionId !== null) return;
 
     const urlParams = new URLSearchParams(window.location.search);
     const sessionParam = urlParams.get('session');
+    const sourceParam = urlParams.get('source');
 
     if (sessionParam) {
       const sessionId = parseInt(sessionParam, 10);
@@ -3423,8 +3450,16 @@ export default function LocationSharingPage() {
         console.log('[LocationSharing] Auto-selecting session from URL:', sessionId);
         setSelectedSessionId(sessionId);
         
-        // Clear session param from URL (keep clean URL)
+        // If user came from staleness email, we'll auto-start sharing after session is selected
+        if (sourceParam === 'staleness_email') {
+          console.log('[LocationSharing] User came from staleness email - will auto-start sharing');
+          sessionStorage.setItem('auto_start_session', sessionId.toString());
+        }
+        
+        // Clear params from URL (keep clean URL)
         urlParams.delete('session');
+        urlParams.delete('source');
+        urlParams.delete('urgency');
         const newUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
         window.history.replaceState({}, '', newUrl);
       }
