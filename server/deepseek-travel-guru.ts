@@ -584,14 +584,13 @@ class DeepSeekTravelGuru {
     const locationContext = context?.locationContext;
     let locationAwareness = '';
     
-    if (locationContext?.locationSharingEnabled) {
+    if (locationContext?.hasActiveSessions) {
       locationAwareness = '\n\n📍 LOCATION SHARING & NAVIGATION (Real-Time GPS Context):';
       
-      if (locationContext.currentLocation) {
-        const loc = locationContext.currentLocation;
+      if (locationContext.currentUserLocation) {
+        const loc = locationContext.currentUserLocation;
         locationAwareness += `\nUser's GPS location: ${loc.latitude.toFixed(6)}, ${loc.longitude.toFixed(6)}`;
-        locationAwareness += `\nLocation accuracy: ~${Math.round(loc.accuracy)}m`;
-        locationAwareness += `\nLast updated: ${new Date(loc.timestamp).toLocaleTimeString()}`;
+        locationAwareness += `\nLast updated: ${Math.round(loc.minutesSinceUpdate)} minutes ago`;
       } else {
         locationAwareness += '\nUser has location sharing enabled but no GPS data yet';
       }
@@ -633,37 +632,32 @@ class DeepSeekTravelGuru {
         });
       }
       
-      // Location Sharing Sessions Awareness
-      if (locationContext.locationSharingSessions?.length > 0) {
+      // Location Sharing Sessions Awareness (NEW STRUCTURE)
+      if (locationContext.sessions?.length > 0) {
         locationAwareness += '\n\n🔴 ACTIVE LOCATION SHARING SESSIONS:';
-        locationAwareness += `\nThe user is actively sharing their location in ${locationContext.locationSharingSessions.length} session(s):`;
+        locationAwareness += `\nThe user is actively sharing their location in ${locationContext.sessions.length} session(s):`;
         
-        locationContext.locationSharingSessions.forEach((session: any, index: number) => {
-          locationAwareness += `\n\n📍 Session ${index + 1}: "${session.sessionName}"`;
+        locationContext.sessions.forEach((session: any, index: number) => {
+          locationAwareness += `\n\n📍 Session ${index + 1}:`;
           locationAwareness += `\n   Type: ${session.contextType === 'session' ? 'Standalone Location Sharing' : session.contextType === 'trip' ? 'Trip-Based Sharing' : 'Journey-Based Sharing'}`;
           locationAwareness += `\n   Participants (${session.participants.length}):`;
           
-          const requestTime = session.requestTimestamp || Date.now();
-          
           session.participants.forEach((p: any) => {
-            locationAwareness += `\n      • ${p.name}`;
+            locationAwareness += `\n      • ${p.displayName}`;
             
-            if (!p.hasLocation) {
+            if (!p.latitude || !p.longitude) {
               locationAwareness += ` (location not available)`;
             } else {
-              if (p.distance !== undefined) locationAwareness += ` - ${p.distance.toFixed(2)}km away`;
-              if (p.travelMode && p.travelMode !== 'unknown') {
-                const modeEmoji = p.travelMode === 'walking' ? '🚶' : p.travelMode === 'cycling' ? '🚴' : p.travelMode === 'driving' ? '🚗' : '📍';
+              if (p.distanceFromUser !== undefined) locationAwareness += ` - ${(p.distanceFromUser / 1000).toFixed(2)}km away`;
+              if (p.travelMode && p.travelMode !== 'stationary') {
+                const modeEmoji = p.travelMode === 'walking' ? '🚶' : p.travelMode === 'driving' ? '🚗' : '📍';
                 locationAwareness += ` ${modeEmoji} ${p.travelMode}`;
               }
-              if (p.batteryLevel !== undefined && p.batteryLevel !== null) {
-                locationAwareness += ` (🔋 ${p.batteryLevel}%)`;
+              if (p.battery !== undefined && p.battery !== null) {
+                locationAwareness += ` (🔋 ${p.battery}%)`;
               }
-              if (p.lastSeenTimestamp) {
-                const lastSeenMinutesAgo = Math.round((requestTime - p.lastSeenTimestamp) / 60000);
-                if (lastSeenMinutesAgo > 0) {
-                  locationAwareness += ` - last seen ${lastSeenMinutesAgo}m ago`;
-                }
+              if (p.minutesSinceUpdate) {
+                locationAwareness += ` - ${p.freshness} (${p.minutesSinceUpdate}m ago)`;
               }
             }
           });
