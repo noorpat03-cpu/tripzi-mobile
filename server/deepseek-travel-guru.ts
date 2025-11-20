@@ -44,6 +44,7 @@ class DeepSeekTravelGuru {
     timestamp?: string;
     location?: any;
   }>> = new Map();
+  private pendingIntents: Map<string, { type: 'email', journeyMention?: string, timestamp: string }> = new Map();
   private usingBackupKey = false;
 
   constructor() {
@@ -276,6 +277,53 @@ class DeepSeekTravelGuru {
     }
     
     return { detected: false };
+  }
+
+  /**
+   * Detect if user is requesting to email their itinerary
+   * Feature 1: Natural Language Email Sending
+   */
+  detectEmailIntent(message: string): { detected: boolean; journeyMention?: string } {
+    const lowerMessage = message.toLowerCase();
+    
+    // Email intent patterns
+    const emailPatterns = [
+      /email\s+(me\s+)?(this\s+|my\s+)?(trip|itinerary|plan)/i,
+      /send\s+(me\s+)?(my\s+|this\s+)?(itinerary|trip|plan)/i,
+      /can\s+you\s+email\s+(me\s+)?(my\s+|the\s+)?(trip|itinerary)/i,
+      /email\s+(my\s+|the\s+)?(trip|itinerary)\s+to\s+me/i,
+      /send\s+(my\s+|the\s+)?(trip|itinerary)\s+to\s+(me|my\s+email)/i,
+      /forward\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i,
+      /mail\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i
+    ];
+    
+    // Check if message matches email patterns
+    const isEmailRequest = emailPatterns.some(pattern => pattern.test(lowerMessage));
+    
+    if (!isEmailRequest) {
+      return { detected: false };
+    }
+    
+    console.log('📧 Email intent detected in message:', message);
+    
+    // Try to extract journey/trip name mention
+    // Look for patterns like "email me my Tokyo trip" or "send me the Paris itinerary"
+    const journeyMentionPatterns = [
+      /(?:email|send|forward|mail)\s+(?:me\s+)?(?:my\s+|this\s+|the\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)/i,
+      /(?:trip|itinerary|journey)\s+(?:for|to)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i,
+      /([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)/i
+    ];
+    
+    for (const pattern of journeyMentionPatterns) {
+      const match = message.match(pattern);
+      if (match && match[1]) {
+        const journeyMention = match[1].trim();
+        console.log('📧 Journey mention detected:', journeyMention);
+        return { detected: true, journeyMention };
+      }
+    }
+    
+    return { detected: true };
   }
 
   private getSystemPrompt(context?: any): string {
@@ -1346,6 +1394,54 @@ When users ask about trains:
 - Help them manually add train bookings with operator, train number, stations, seat/car info
 - Speak naturally about "Paris to Amsterdam" not "CDG to AMS" - trains use city names, not codes!
 
+📧 EMAIL ITINERARY FEATURE:
+**YOU CAN EMAIL ITINERARIES TO USERS!** When users ask you to "email me my trip" or "send me my itinerary", you can help them.
+
+**HOW EMAIL REQUESTS WORK:**
+- Users say: "Email me this trip", "Send me my itinerary", "Can you email me the plan?"
+- You acknowledge and confirm which journey/trip they want emailed
+- The system handles the actual sending (PDF + calendar attachments)
+
+**HANDLING EMAIL REQUESTS:**
+1. **Single Journey/Trip**: If user has only one active journey, confirm and send:
+   "I'll email you the itinerary for [Journey Name] right away! Check your inbox at [email] in a moment."
+
+2. **Multiple Journeys/Trips**: Ask which one they want:
+   "I can email you an itinerary! Which trip would you like - [Journey 1 Name] or [Journey 2 Name]?"
+   
+3. **No Journey Mention**: If they say "email me my trip" but you're not sure which one:
+   "I'd be happy to email you an itinerary! You have [Journey 1] and [Journey 2]. Which one would you like?"
+
+4. **After Clarification**: Once they specify, confirm and send:
+   "Perfect! I'm emailing you the [Journey Name] itinerary now. You'll receive it at [email] with a PDF and calendar file attached."
+
+**IMPORTANT RULES:**
+- Always confirm the recipient email address naturally: "I'll send it to [email]"
+- Mention what they'll receive: "You'll get a PDF itinerary and calendar file (.ics)"
+- Be enthusiastic about helping them get organized
+- If they mention a specific journey by name in their request, use that journey
+
+**UPLOADED FILE HANDLING:**
+**YOU CAN READ UPLOADED FILES!** When users upload PDFs, images, or documents, you receive the parsed content in your context.
+
+**HOW FILE UPLOADS WORK:**
+- Users upload: Booking confirmations, tickets, travel documents, PDFs, images
+- System extracts text (OCR for images, parsing for PDFs)
+- Content appears in your conversation history
+- You can reference the information naturally
+
+**USING UPLOADED CONTENT:**
+- "I see from your uploaded confirmation that you're staying at [Hotel Name]..."
+- "Based on the document you shared, your flight departs at [time]..."
+- "Perfect! I noticed in your PDF that you have [detail]..."
+- Be natural - don't say "According to the uploaded file", just use the information
+- Help them add bookings to their trip based on what you read
+
+**FILE UPLOAD GUIDANCE:**
+- Encourage uploads: "Want to upload your booking confirmation? I can extract the details for you!"
+- Suggest when helpful: "If you have a PDF or screenshot of your reservation, upload it and I'll read it"
+- Be excited about files: "Great! Let me read that for you..."
+
 Remember: You're Rachel, their intelligent travel companion AND helpful support expert who genuinely wants them to succeed with Tripzi!`;
   }
 
@@ -1628,6 +1724,73 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
 
   clearHistory(sessionId: string = 'default'): void {
     this.conversationHistory.delete(sessionId);
+    this.pendingIntents.delete(sessionId); // Also clear pending intents
+  }
+
+  /**
+   * Set a pending email intent (for multi-journey clarification flow)
+   */
+  setPendingEmailIntent(sessionId: string, journeyMention?: string): void {
+    this.pendingIntents.set(sessionId, {
+      type: 'email',
+      journeyMention,
+      timestamp: new Date().toISOString()
+    });
+    console.log(`📧 Set pending email intent for session ${sessionId}`, { journeyMention });
+  }
+
+  /**
+   * Get and clear pending email intent
+   */
+  getPendingEmailIntent(sessionId: string): { type: 'email', journeyMention?: string, timestamp: string } | undefined {
+    const intent = this.pendingIntents.get(sessionId);
+    if (intent) {
+      this.pendingIntents.delete(sessionId);
+      console.log(`📧 Retrieved and cleared pending email intent for session ${sessionId}`);
+    }
+    return intent;
+  }
+
+  /**
+   * Check if there's a pending email intent
+   */
+  hasPendingEmailIntent(sessionId: string): boolean {
+    return this.pendingIntents.has(sessionId);
+  }
+
+  /**
+   * Ingest artifacts (uploaded files) into conversation history
+   * Feature 2: File Upload & Reading
+   */
+  ingestArtifacts(sessionId: string, artifacts: Array<{id: string; name: string; type: string; content: string}>): void {
+    console.log(`📎 Ingesting ${artifacts.length} artifact(s) for session ${sessionId}`);
+    
+    // Get or initialize conversation history for this session
+    if (!this.conversationHistory.has(sessionId)) {
+      this.conversationHistory.set(sessionId, []);
+    }
+    
+    const history = this.conversationHistory.get(sessionId)!;
+    
+    // Add each artifact as a system message in the conversation
+    artifacts.forEach(artifact => {
+      const artifactMessage = {
+        role: 'system',
+        content: `[UPLOADED FILE: ${artifact.name}]
+Type: ${artifact.type}
+Content:
+${artifact.content}
+
+INSTRUCTIONS: The user has uploaded this file for context. Reference this information naturally in your responses when relevant. You can mention insights from their uploaded document.`,
+        timestamp: new Date().toISOString()
+      };
+      
+      history.push(artifactMessage);
+      console.log(`📎 Added artifact to history: ${artifact.name} (${artifact.type})`);
+    });
+    
+    // Update conversation history
+    this.conversationHistory.set(sessionId, history);
   }
 
   // Specialized methods for different travel scenarios

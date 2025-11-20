@@ -29,7 +29,11 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
-  Radio
+  Radio,
+  Paperclip,
+  FileText,
+  Upload,
+  Loader2
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
@@ -254,9 +258,17 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   });
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [showAudioUnlockButton, setShowAudioUnlockButton] = useState(false);
+  // Feature 2: File upload state
+  const [uploadedFile, setUploadedFile] = useState<{
+    artifactId: string;
+    fileName: string;
+    summary: string;
+    fileType: string;
+  } | null>(null);
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -1125,6 +1137,103 @@ What can I help you explore today?`,
       setMessages(prev => [...prev, errorMessage]);
     }
   });
+
+  // Feature 2: File upload mutation
+  const fileUploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch('/api/travel-guru/chat/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to upload file');
+      }
+      
+      return await response.json();
+    },
+    onMutate: () => {
+      toast({
+        title: '📎 Uploading file...',
+        description: 'Processing your document',
+        duration: 2000
+      });
+    },
+    onSuccess: (data) => {
+      console.log('📎 File uploaded successfully:', data);
+      
+      setUploadedFile({
+        artifactId: data.artifactId,
+        fileName: data.fileName,
+        summary: data.summary,
+        fileType: data.fileType
+      });
+      
+      // Add system message showing the file was uploaded
+      const systemMessage: Message = {
+        role: 'assistant',
+        content: `📎 I've read your file "${data.fileName}"! Here's a preview:\n\n"${data.summary}"\n\nFeel free to ask me questions about this document!`,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, systemMessage]);
+      
+      toast({
+        title: '✅ File uploaded successfully',
+        description: `Processed: ${data.fileName}`,
+        duration: 3000
+      });
+    },
+    onError: (error: Error) => {
+      console.error('📎 File upload error:', error);
+      toast({
+        title: '❌ Upload failed',
+        description: error.message,
+        variant: 'destructive',
+        duration: 4000
+      });
+    }
+  });
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    // Validate file size (10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: '❌ File too large',
+        description: 'Maximum file size is 10MB',
+        variant: 'destructive',
+        duration: 4000
+      });
+      return;
+    }
+    
+    // Validate file type
+    const allowedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/heic', 'text/plain'];
+    const allowedExtensions = /\.(pdf|png|jpg|jpeg|heic|txt)$/i;
+    
+    if (!allowedTypes.includes(file.type) && !allowedExtensions.test(file.name)) {
+      toast({
+        title: '❌ Invalid file type',
+        description: 'Only PDF, images (PNG, JPG, HEIC), and text files are supported',
+        variant: 'destructive',
+        duration: 4000
+      });
+      return;
+    }
+    
+    fileUploadMutation.mutate(file);
+    
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const sendMessage = (messageText: string) => {
     console.log('📨 sendMessage called:', { 
@@ -3144,6 +3253,31 @@ What can I help you explore today?`,
         {/* Embedded input area - simplified without redundant buttons */}
         <div className="bg-slate-700 border-t border-slate-600 p-3 flex-shrink-0">
           <div className="flex space-x-2 items-center">
+            {/* Hidden file input */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+              accept=".pdf,.png,.jpg,.jpeg,.heic,.txt"
+              className="hidden"
+              data-testid="input-file-upload"
+            />
+            
+            {/* File upload button */}
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={fileUploadMutation.isPending}
+              className="bg-slate-600 hover:bg-slate-500 h-12 w-12 rounded-lg flex-shrink-0"
+              data-testid="button-upload-file"
+              title="Upload PDF, image, or document"
+            >
+              {fileUploadMutation.isPending ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Paperclip className="w-5 h-5" />
+              )}
+            </Button>
+            
             <div className="flex-1">
               <Input
                 value={input}
@@ -3750,6 +3884,21 @@ What can I help you explore today?`,
         {/* Compact sticky input composer */}
         <div className="bg-slate-800 border-t border-slate-600 p-2 flex-shrink-0 pb-safe mb-safe" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
           <div className="flex space-x-2 items-center">
+            {/* File upload button */}
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={fileUploadMutation.isPending}
+              className="bg-slate-600 hover:bg-slate-500 h-10 w-10 rounded-lg flex-shrink-0"
+              data-testid="button-upload-file"
+              title="Upload PDF, image, or document"
+            >
+              {fileUploadMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Paperclip className="w-4 h-4" />
+              )}
+            </Button>
+            
             <div className="flex-1">
               <Input
                 value={input}

@@ -2328,6 +2328,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
         context: normalizedContext
       };
 
+      // Feature 1: Detect email intent and handle itinerary emailing
+      const sessionId = userId || 'anonymous';
+      const emailIntent = deepSeekTravelGuru.detectEmailIntent(req.body.message);
+      
+      // Check if there's a pending email intent from previous clarification
+      const pendingIntent = deepSeekTravelGuru.hasPendingEmailIntent(sessionId) 
+        ? deepSeekTravelGuru.getPendingEmailIntent(sessionId) 
+        : null;
+      
+      // Process email intent (either new or from pending)
+      if ((emailIntent.detected || pendingIntent) && userId && userProfile?.email) {
+        console.log('📧 Email intent detected (new or pending), resolving journey...');
+        
+        // Combine journey mentions from both sources
+        const journeyMention = emailIntent.journeyMention || pendingIntent?.journeyMention;
+        
+        // Try to resolve which journey to email
+        let targetJourney = null;
+        
+        // If user mentioned a journey name, find it
+        if (journeyMention && journeyHistory.length > 0) {
+          targetJourney = journeyHistory.find(j => 
+            j.name.toLowerCase().includes(journeyMention.toLowerCase()) ||
+            j.trips.some((t: any) => t.cityName.toLowerCase().includes(journeyMention.toLowerCase()))
+          );
+        }
+        
+        // If still not found, try to match journey name from current message for follow-up
+        // ULTRA-STRICT: Only allow exact journey/city name OR name + single confirmation word (no extra content)
+        if (!targetJourney && pendingIntent && journeyHistory.length > 0) {
+          const cleanMessage = req.body.message.toLowerCase().trim()
+            .replace(/[.,!?;:''\u2018\u2019]/g, '') // Remove punctuation including apostrophes (straight and curly)
+            .replace(/\bthe\b/g, '')   // Remove "the"
+            .replace(/\s+/g, ' ')      // Normalize multiple spaces to single space
+            .trim();
+          
+          // Whitelist of allowed confirmation suffixes (no extra words allowed)
+          const allowedSuffixes = ['trip', 'journey', 'itinerary', 'plan', 'that one', 'this one', 'one'];
+          
+          for (const journey of journeyHistory) {
+            const journeyNameClean = journey.name.toLowerCase()
+              .replace(/[.,!?;:''\u2018\u2019]/g, '')
+              .replace(/\bthe\b/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            const cityNamesClean = journey.trips.map((t: any) => 
+              t.cityName.toLowerCase()
+                .replace(/[.,!?;:''\u2018\u2019]/g, '')
+                .replace(/\bthe\b/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+            );
+            
+            // Check if message is EXACTLY a journey/city name
+            const isExactMatch = 
+              cleanMessage === journeyNameClean ||
+              cityNamesClean.some(city => cleanMessage === city);
+            
+            // Check if message is journey/city name + EXACTLY ONE allowed suffix
+            const isNamePlusSuffix = allowedSuffixes.some(suffix => {
+              const expectedPattern1 = `${journeyNameClean} ${suffix}`;
+              const expectedPattern2 = cityNamesClean.map(city => `${city} ${suffix}`);
+              return cleanMessage === expectedPattern1 || expectedPattern2.some(p => cleanMessage === p);
+            });
+            
+            if (isExactMatch || isNamePlusSuffix) {
+              targetJourney = journey;
+              console.log(`📧 Matched journey from follow-up: ${journey.name} (exact: ${isExactMatch})`);
+              break;
+            }
+          }
+        }
+        
+        // If not found and only one journey, use it
+        if (!targetJourney && journeyHistory.length === 1) {
+          targetJourney = journeyHistory[0];
+        }
+        
+        // If we have a clear journey, send the email
+        if (targetJourney) {
+          try {
+            console.log(`📧 Sending email for journey: ${targetJourney.name} (ID: ${targetJourney.id})`);
+            
+            // Call the email-itinerary endpoint
+            const emailResponse = await fetch(`${req.protocol}://${req.get('host')}/api/rachel/email-itinerary`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': req.headers.authorization || ''
+              },
+              body: JSON.stringify({
+                journeyId: targetJourney.id
+              })
+            });
+            
+            if (emailResponse.ok) {
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Email sent successfully for ${targetJourney.name}] ${req.body.message}`
+              });
+              
+              return res.json({
+                ...response,
+                emailSent: true,
+                journeyName: targetJourney.name
+              });
+            } else {
+              console.error('Failed to send email:', await emailResponse.text());
+              // Continue with normal chat response
+            }
+          } catch (error) {
+            console.error('Error sending email:', error);
+            // Continue with normal chat response
+          }
+        } else if (journeyHistory.length > 1) {
+          // Multiple journeys - set pending intent and let Rachel ask which one
+          deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention);
+          
+          const response = await deepSeekTravelGuru.chat({
+            ...enhancedRequest,
+            message: `[SYSTEM: User wants to email their itinerary but has ${journeyHistory.length} journeys. Ask which one.] ${req.body.message}`
+          });
+          
+          return res.json({
+            ...response,
+            needsJourneySelection: true,
+            availableJourneys: journeyHistory.map(j => ({ id: j.id, name: j.name }))
+          });
+        }
+        // If no journeys, continue with normal response
+      }
+
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
       res.json(response);
     } catch (error) {
@@ -2399,6 +2531,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Rachel AI reset error:', error);
       res.status(500).json({ message: "Failed to reset Rachel conversation" });
+    }
+  });
+
+  // Feature 2: File upload endpoint for Rachel AI
+  app.post("/api/travel-guru/chat/upload", optionalFirebaseAuth, uploadMiddleware, async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const file = req.file;
+      const firebaseUser = (req as any).firebaseUser;
+      const userId = firebaseUser?.uid;
+      
+      // Session ID for conversation tracking
+      const sessionId = userId || 'anonymous';
+
+      // Validate file size (10MB max)
+      if (file.size > 10 * 1024 * 1024) {
+        return res.status(400).json({ error: 'File size exceeds 10MB limit' });
+      }
+
+      // Validate MIME type
+      const allowedTypes = [
+        'application/pdf',
+        'image/png',
+        'image/jpeg',
+        'image/heic',
+        'text/plain'
+      ];
+      
+      if (!allowedTypes.includes(file.mimetype) && 
+          !file.originalname.match(/\.(pdf|png|jpg|jpeg|heic|txt)$/i)) {
+        return res.status(400).json({ error: 'Invalid file type. Only PDF, images, and text files are supported' });
+      }
+
+      console.log(`📎 Processing uploaded file: ${file.originalname} (${file.mimetype}, ${file.size} bytes)`);
+
+      let parsedText = '';
+      const artifactId = `artifact-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
+      // Parse based on file type
+      if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
+        // Parse PDF using pdf-parse
+        try {
+          const pdfParseModule = await import('pdf-parse');
+          const pdfParse = pdfParseModule.default;
+          const pdfData = await pdfParse(file.buffer);
+          parsedText = pdfData.text;
+          console.log(`📄 Extracted ${parsedText.length} characters from PDF`);
+        } catch (error) {
+          console.error('PDF parsing error:', error);
+          return res.status(400).json({ error: 'Failed to parse PDF file' });
+        }
+      } else if (file.mimetype.startsWith('image/')) {
+        // Use Tesseract.js for OCR on images
+        try {
+          const Tesseract = await import('tesseract.js');
+          const { data: { text } } = await Tesseract.recognize(file.buffer, 'eng', {
+            logger: info => console.log('OCR progress:', info)
+          });
+          parsedText = text;
+          console.log(`🖼️ Extracted ${parsedText.length} characters from image via OCR`);
+        } catch (error) {
+          console.error('OCR error:', error);
+          return res.status(400).json({ error: 'Failed to extract text from image' });
+        }
+      } else if (file.mimetype === 'text/plain') {
+        // Plain text file
+        parsedText = file.buffer.toString('utf-8');
+        console.log(`📝 Read ${parsedText.length} characters from text file`);
+      } else {
+        return res.status(400).json({ error: 'Unsupported file type' });
+      }
+
+      // Clean up parsed text
+      parsedText = parsedText
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+
+      if (!parsedText) {
+        return res.status(400).json({ error: 'No text could be extracted from the file' });
+      }
+
+      // Generate summary (first 200 characters)
+      const summary = parsedText.length > 200 
+        ? parsedText.substring(0, 200) + '...' 
+        : parsedText;
+
+      // Ingest artifact into conversation history
+      deepSeekTravelGuru.ingestArtifacts(sessionId, [{
+        id: artifactId,
+        name: file.originalname,
+        type: file.mimetype,
+        content: parsedText
+      }]);
+
+      // Save file to public/uploads for potential future reference
+      try {
+        const fs = await import('fs/promises');
+        const uploadsDir = './server/public/uploads';
+        await fs.mkdir(uploadsDir, { recursive: true });
+        
+        const safeFilename = `${sessionId}-${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        const filepath = `${uploadsDir}/${safeFilename}`;
+        await fs.writeFile(filepath, file.buffer);
+        console.log(`💾 Saved uploaded file to: ${filepath}`);
+      } catch (error) {
+        console.error('Failed to save uploaded file:', error);
+        // Continue anyway - the artifact is in memory
+      }
+
+      res.json({
+        artifactId,
+        summary,
+        parsedText: parsedText.substring(0, 1000), // Return first 1000 chars for preview
+        fileName: file.originalname,
+        fileType: file.mimetype,
+        fileSize: file.size,
+        message: 'File uploaded and processed successfully'
+      });
+
+    } catch (error) {
+      console.error('File upload error:', error);
+      res.status(500).json({ error: 'Failed to process uploaded file' });
     }
   });
 
