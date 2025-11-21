@@ -2086,6 +2086,10 @@ What can I help you explore today?`,
   const speakMessageWithGoogleCloud = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 Google Cloud TTS - Processing:', text.substring(0, 50) + '...');
 
+    // CRITICAL: Stop any currently playing audio to prevent overlap
+    console.log('🛑 Stopping previous audio before starting Google Cloud TTS');
+    stopSpeaking();
+
     // Store the text for potential voice switching
     setLastSpokenText(text);
 
@@ -2239,6 +2243,10 @@ What can I help you explore today?`,
   // Enhanced speech with ElevenLabs AI voices
   const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
+
+    // CRITICAL: Stop any currently playing audio to prevent overlap
+    console.log('🛑 Stopping previous audio before starting ElevenLabs TTS');
+    stopSpeaking();
 
     // Store the text for potential voice switching
     setLastSpokenText(text);
