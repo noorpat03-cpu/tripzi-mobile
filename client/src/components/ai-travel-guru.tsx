@@ -2009,10 +2009,17 @@ What can I help you explore today?`,
       setIsSpeaking(false);
     }
     
-    // All methods failed - fallback to browser TTS
-    console.log('❌ All ElevenLabs playback methods failed, falling back to browser TTS');
+    // REMOVED: Browser TTS fallback that was causing dual voices
+    // When audio blob exists but playback fails, we should NOT fallback to browser TTS
+    // because that creates overlapping voices (Google Cloud + Browser)
+    console.log('❌ All audio playback methods failed - audio will not play');
+    console.log('⚠️ This usually indicates browser audio restrictions or codec issues');
     setIsSpeaking(false);
-    speakMessageFallback(originalText, detectedLanguage);
+    toast({
+      title: "Audio Playback Failed",
+      description: "Please check your browser's audio permissions",
+      variant: "destructive"
+    });
   };
 
   // Unlock audio for iOS Safari  
