@@ -285,6 +285,11 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const activeAudioInstances = useRef<Set<HTMLAudioElement>>(new Set());
   const conversationContextRef = useRef<string>(''); // Track conversation flow for context
   
+  // MUTEX: Prevent concurrent TTS requests that cause audio overlap
+  const ttsInProgressRef = useRef<boolean>(false);
+  const ttsAbortControllerRef = useRef<AbortController | null>(null);
+  const ttsTokenRef = useRef<number>(0); // Unique token for each TTS request
+  
   // iOS Speech Recognition Fix: Track user intent vs auto-end events
   const isMicHeldRef = useRef<boolean>(false); // True when user is actively holding mic button
   const manualStopRequestedRef = useRef<boolean>(false); // True when user releases button
@@ -2086,19 +2091,41 @@ What can I help you explore today?`,
   const speakMessageWithGoogleCloud = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 Google Cloud TTS - Processing:', text.substring(0, 50) + '...');
 
-    // CRITICAL: Stop any currently playing audio to prevent overlap
-    console.log('🛑 Stopping previous audio before starting Google Cloud TTS');
-    stopSpeaking();
-
     // Store the text for potential voice switching
     setLastSpokenText(text);
 
+    // Early return checks BEFORE acquiring mutex
     if (!speechEnabled) {
       console.log('❌ Speech is disabled');
       return;
     }
 
+    // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
+    while (ttsInProgressRef.current) {
+      console.log('🔒 TTS lock held - aborting previous request');
+      // Abort previous fetch request
+      if (ttsAbortControllerRef.current) {
+        ttsAbortControllerRef.current.abort();
+      }
+      // Stop all audio
+      stopSpeaking();
+      // Small delay before rechecking (gives aborted request time to cleanup)
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+
+    // Acquire mutex with unique token (lock is now guaranteed free)
+    const myToken = ++ttsTokenRef.current;
+    ttsInProgressRef.current = true;
+    ttsAbortControllerRef.current = new AbortController();
+    const abortSignal = ttsAbortControllerRef.current.signal;
+    console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+
     try {
+      // CRITICAL: Stop any currently playing audio to prevent overlap
+      console.log('🛑 Stopping previous audio before starting Google Cloud TTS');
+      stopSpeaking();
+
+
       // Clean text for better speech quality
       const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
@@ -2166,7 +2193,7 @@ What can I help you explore today?`,
         personalityFromHook: personality
       });
       
-      // Call backend API
+      // Call backend API with abort signal
       const response = await fetch('/api/google-cloud/tts', {
         method: 'POST',
         headers: {
@@ -2180,6 +2207,7 @@ What can I help you explore today?`,
           pitch: pitch,
           speaking_rate: speakingRate
         }),
+        signal: abortSignal,
       });
 
       if (!response.ok) {
@@ -2228,15 +2256,41 @@ What can I help you explore today?`,
         
         // Fallback to system voice on playback error
         console.log('🔄 Falling back to system voice due to playback error');
-        speakMessageFallback(text, detectedLanguage);
+        // Release mutex before fallback to prevent deadlock
+        if (ttsTokenRef.current === myToken) {
+          ttsInProgressRef.current = false;
+          console.log(`🔓 Releasing mutex before fallback (token: ${myToken})`);
+        }
+        await speakMessageFallback(text, detectedLanguage);
+        return; // Skip finally block cleanup (already released)
       }
 
     } catch (error: any) {
+      // Check if this was an abort
+      if (error.name === 'AbortError') {
+        console.log('⏹️ TTS request aborted (new request started)');
+        return;
+      }
+      
       console.log('❌ Google Cloud TTS error:', error);
       
       // Fallback to system voice (seamless UX - no notification)
       console.log('🔄 Falling back to system voice');
-      speakMessageFallback(text, detectedLanguage);
+      // Release mutex before fallback to prevent deadlock
+      if (ttsTokenRef.current === myToken) {
+        ttsInProgressRef.current = false;
+        console.log(`🔓 Releasing mutex before fallback (token: ${myToken})`);
+      }
+      await speakMessageFallback(text, detectedLanguage);
+      return; // Skip finally block cleanup (already released)
+    } finally {
+      // CRITICAL: Only clear mutex if this request still owns it
+      if (ttsTokenRef.current === myToken) {
+        ttsInProgressRef.current = false;
+        console.log(`🔓 TTS mutex unlocked (token: ${myToken})`);
+      } else {
+        console.log(`⚠️ Mutex owned by different request (current: ${ttsTokenRef.current}, mine: ${myToken})`);
+      }
     }
   };
 
@@ -2244,19 +2298,16 @@ What can I help you explore today?`,
   const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
     console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
 
-    // CRITICAL: Stop any currently playing audio to prevent overlap
-    console.log('🛑 Stopping previous audio before starting ElevenLabs TTS');
-    stopSpeaking();
-
     // Store the text for potential voice switching
     setLastSpokenText(text);
 
+    // Early return checks BEFORE acquiring mutex
     if (!speechEnabled) {
       console.log('❌ Speech is disabled');
       return;
     }
 
-    // Check voice preference
+    // Check voice preference - delegate to other functions if needed
     if (voicePreference === 'browser') {
       console.log('💾 Using system voice per user preference');
       speakMessageFallback(text, detectedLanguage);
@@ -2269,7 +2320,32 @@ What can I help you explore today?`,
       return;
     }
 
+    // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
+    while (ttsInProgressRef.current) {
+      console.log('🔒 TTS lock held - aborting previous request');
+      // Abort previous fetch request
+      if (ttsAbortControllerRef.current) {
+        ttsAbortControllerRef.current.abort();
+      }
+      // Stop all audio
+      stopSpeaking();
+      // Small delay before rechecking (gives aborted request time to cleanup)
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+
+    // Acquire mutex with unique token (lock is now guaranteed free)
+    const myToken = ++ttsTokenRef.current;
+    ttsInProgressRef.current = true;
+    ttsAbortControllerRef.current = new AbortController();
+    const abortSignal = ttsAbortControllerRef.current.signal;
+    console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+
     try {
+      // CRITICAL: Stop any currently playing audio to prevent overlap
+      console.log('🛑 Stopping previous audio before starting ElevenLabs TTS');
+      stopSpeaking();
+
+
       // Clean text for better speech quality
       const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
@@ -2320,7 +2396,7 @@ What can I help you explore today?`,
 
       console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
 
-      // Use Rachel voice (ElevenLabs) with browser fallback
+      // Use Rachel voice (ElevenLabs) with browser fallback and abort signal
       const response = await fetch('/api/elevenlabs/tts', {
         method: 'POST',
         headers: {
@@ -2331,6 +2407,7 @@ What can I help you explore today?`,
           voice_id: DEFAULT_VOICE_ID,
           model_id: 'eleven_turbo_v2'
         }),
+        signal: abortSignal,
       });
       
       if (!response.ok) {
@@ -2348,8 +2425,13 @@ What can I help you explore today?`,
           localStorage.setItem('aiCompanionVoicePreference', 'puter');
         }
         
+        // Release mutex before fallback to prevent deadlock
+        if (ttsTokenRef.current === myToken) {
+          ttsInProgressRef.current = false;
+          console.log(`🔓 Releasing mutex before Google Cloud fallback (token: ${myToken})`);
+        }
         // Fallback to free Google Cloud Rachel voice (high quality, unlimited)
-        return speakMessageWithGoogleCloud(text, detectedLanguage);
+        return await speakMessageWithGoogleCloud(text, detectedLanguage);
       }
 
       console.log(`✅ ElevenLabs Rachel voice success!`);
@@ -2359,7 +2441,12 @@ What can I help you explore today?`,
       // Check if we actually got audio data
       if (audioBlob.size === 0) {
         console.log('❌ ElevenLabs returned empty audio blob');
-        return speakMessageFallback(text, detectedLanguage);
+        // Release mutex before fallback to prevent deadlock
+        if (ttsTokenRef.current === myToken) {
+          ttsInProgressRef.current = false;
+          console.log(`🔓 Releasing mutex before fallback (token: ${myToken})`);
+        }
+        return await speakMessageFallback(text, detectedLanguage);
       }
       
       console.log('🎵 ElevenLabs audio blob size:', audioBlob.size, 'bytes, type:', audioBlob.type);
@@ -2373,7 +2460,13 @@ What can I help you explore today?`,
       // Try multiple playback approaches for better compatibility
       await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
 
-    } catch (error) {
+    } catch (error: any) {
+      // Check if this was an abort
+      if (error.name === 'AbortError') {
+        console.log('⏹️ TTS request aborted (new request started)');
+        return;
+      }
+      
       console.log('❌ ElevenLabs error:', error);
       
       // Show user-friendly notification about automatic fallback
@@ -2386,8 +2479,22 @@ What can I help you explore today?`,
       setVoicePreference('puter');
       localStorage.setItem('aiCompanionVoicePreference', 'puter');
       
+      // Release mutex before fallback to prevent deadlock
+      if (ttsTokenRef.current === myToken) {
+        ttsInProgressRef.current = false;
+        console.log(`🔓 Releasing mutex before Google Cloud fallback (token: ${myToken})`);
+      }
       // Fallback to free Google Cloud Rachel voice (high quality, unlimited)
-      speakMessageWithGoogleCloud(text, detectedLanguage);
+      await speakMessageWithGoogleCloud(text, detectedLanguage);
+      return; // Skip finally block cleanup (already released)
+    } finally {
+      // CRITICAL: Only clear mutex if this request still owns it
+      if (ttsTokenRef.current === myToken) {
+        ttsInProgressRef.current = false;
+        console.log(`🔓 TTS mutex unlocked (token: ${myToken})`);
+      } else {
+        console.log(`⚠️ Mutex owned by different request (current: ${ttsTokenRef.current}, mine: ${myToken})`);
+      }
     }
   };
 
