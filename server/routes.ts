@@ -2274,22 +2274,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
               deepSeekTravelGuru.getPendingEmailIntent(sessionId, true); // Clear it
             }
             
-            // Call the email-itinerary endpoint
+            // CRITICAL FIX: Get Firebase ID token for authentication
+            // Firebase web clients use session cookies, not Authorization headers
+            let authToken = req.headers.authorization;
+            if (!authToken && firebaseUser) {
+              // Get ID token from Firebase user object (server-side access)
+              const admin = await import('firebase-admin');
+              try {
+                const customToken = await admin.auth().createCustomToken(firebaseUser.uid);
+                authToken = `Bearer ${customToken}`;
+                console.log('📧 Generated custom token for email authentication');
+              } catch (tokenError) {
+                console.error('Failed to generate custom token:', tokenError);
+              }
+            }
+            
+            // Call the email-itinerary endpoint with proper authentication
             const emailResponse = await fetch(`${req.protocol}://${req.get('host')}/api/rachel/email-itinerary`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'Authorization': req.headers.authorization || ''
+                'Authorization': authToken || '',
+                'Cookie': req.headers.cookie || '' // Propagate session cookies
               },
               body: JSON.stringify({
                 journeyId: targetJourney.id
               })
             });
             
+            console.log(`📧 Email API response status: ${emailResponse.status}`);
+            
             if (emailResponse.ok) {
+              console.log('✅ Email sent successfully!');
               const response = await deepSeekTravelGuru.chat({
                 ...enhancedRequest,
-                message: `[SYSTEM: Email sent successfully for ${targetJourney.name}] ${req.body.message}`
+                message: `[SYSTEM: Email sent successfully for ${targetJourney.name} to ${userProfile.email}] ${req.body.message}`
               });
               
               return res.json({
@@ -2298,12 +2317,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 journeyName: targetJourney.name
               });
             } else {
-              console.error('Failed to send email:', await emailResponse.text());
-              // Continue with normal chat response
+              const errorText = await emailResponse.text();
+              console.error('❌ Failed to send email:', errorText);
+              console.error('📧 Email API status:', emailResponse.status);
+              
+              // Tell Rachel the email failed so she can apologize
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Email sending failed (status ${emailResponse.status}). Apologize to user and suggest they try again or check their email settings] ${req.body.message}`
+              });
+              
+              return res.json(response);
             }
           } catch (error) {
-            console.error('Error sending email:', error);
-            // Continue with normal chat response
+            console.error('❌ Error sending email:', error);
+            
+            // Tell Rachel the email failed
+            const response = await deepSeekTravelGuru.chat({
+              ...enhancedRequest,
+              message: `[SYSTEM: Email sending failed with error. Apologize to user and suggest they try again later] ${req.body.message}`
+            });
+            
+            return res.json(response);
           }
         }  // Close if (targetJourney) block
         
