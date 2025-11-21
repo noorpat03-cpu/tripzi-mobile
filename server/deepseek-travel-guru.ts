@@ -398,6 +398,31 @@ class DeepSeekTravelGuru {
       preferenceProfile += `\n\nUSE THESE: Always align recommendations with their stated preferences!`;
     }
     
+    // Build user profile section with email (CRITICAL for email itinerary feature)
+    let userProfileSection = '';
+    if (userProfile) {
+      userProfileSection += `\n\n👤 USER PROFILE (CRITICAL CONTACT INFO):`;
+      if (userProfile.displayName) {
+        userProfileSection += `\n• Name: ${userProfile.displayName}`;
+      }
+      if (userProfile.email) {
+        userProfileSection += `\n• Email: ${userProfile.email}`;
+        
+        userProfileSection += `\n\n⚠️ CRITICAL EMAIL AWARENESS RULES:`;
+        userProfileSection += `\n1. **YOU ALREADY KNOW THEIR EMAIL** - It's ${userProfile.email}`;
+        userProfileSection += `\n2. When they ask to email itineraries, USE this email automatically: "I'll send it to ${userProfile.email}"`;
+        userProfileSection += `\n3. NEVER ask "What's your email?" - you already have it!`;
+        userProfileSection += `\n4. Be confident: "I'm sending the itinerary to ${userProfile.email} right now!"`;
+        userProfileSection += `\n5. If they ask "Do you have my email?", respond: "Yes! I have ${userProfile.email} on file."`;
+      } else {
+        userProfileSection += `\n• Email: Not provided yet`;
+        userProfileSection += `\n\n⚠️ EMAIL GUIDANCE:`;
+        userProfileSection += `\n1. The user hasn't shared their email address with Tripzi yet`;
+        userProfileSection += `\n2. If they ask to email itineraries, politely request: "I'd be happy to email that! What's your email address?"`;
+        userProfileSection += `\n3. Once provided, remember it for the current session`;
+      }
+    }
+    
     // Build passport & travel document profile (critical for visa/vaccination questions)
     let passportProfile = '';
     if (userPrefs?.passportCountry || userPrefs?.passportExpiryDate) {
@@ -1045,7 +1070,7 @@ USER CONTEXT:
 ${userName && userName !== 'friend' ? `- User name: ${userName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${preferenceProfile}${passportProfile}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}
 ${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${tripContext}
 
 PERSONALITY (BE SUPER FRIENDLY, WARM & INTELLIGENT):
