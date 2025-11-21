@@ -1,0 +1,79 @@
+{messageText: 'so no email yet', isPlayingAudio: false, isSpeaking: false, isPending: false}
+ai-travel-guru.tsx:1257 🛑 New message - stopping all audio to prevent overlap
+ai-travel-guru.tsx:2996 🛑 Stopping all speech...
+ai-travel-guru.tsx:2997 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:2113:51)
+    at sendMessage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:979:5)
+    at handleSendMessage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:1167:5)
+    at handleKeyPress (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:1173:7)
+    at HTMLUnknownElement.callCallback2 (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=5d45478f:3674:22)
+    at Object.invokeGuardedCallbackDev (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=5d45478f:3699:24)
+    at invokeGuardedCallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=5d45478f:3733:39)
+    at invokeGuardedCallbackAndCatchFirstError (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=5d45478f:3736:33)
+    at executeDispatch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=5d45478f:7014:11)
+    at processDispatchQueueItemsInOrder (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=5d45478f:7034:15)
+ai-travel-guru.tsx:3000 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3013 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3041 ✅ All speech stopped
+ai-travel-guru.tsx:2653 ⏹️ Browser TTS aborted by newer request (token: 14)
+ai-travel-guru.tsx:3049 🛑 Aborted TTS controller
+ai-travel-guru.tsx:3058 🔓 TTS lock released in stopSpeaking()
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:1119 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:1121 Speaking AI response: Oh no! Let me double-check that for you. I just re...
+ai-travel-guru.tsx:1122 User agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36
+ai-travel-guru.tsx:1123 Is mobile: false
+ai-travel-guru.tsx:1126 🌍 Speaking in language: en-US
+ai-travel-guru.tsx:2348 🎤 ElevenLabs TTS - Processing: Oh no! Let me double-check that for you. I just re...
+ai-travel-guru.tsx:2390 🔒 TTS mutex acquired (token: 15)
+ai-travel-guru.tsx:2403 🎙️ Using Google Cloud TTS per user preference
+ai-travel-guru.tsx:2112 🎤 Google Cloud TTS - Processing: Oh no! Let me double-check that for you. I just re...
+ai-travel-guru.tsx:2133 🔄 Reusing mutex from fallback (token: 15)
+ai-travel-guru.tsx:2159 🛑 Stopping previous audio before starting Google Cloud TTS
+ai-travel-guru.tsx:2996 🛑 Stopping all speech...
+ai-travel-guru.tsx:2997 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:2113:51)
+    at speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:1649:7)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:1793:20)
+    at Object.onSuccess (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763764574226:869:9)
+    at _a6.execute (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=5d45478f:1233:73)
+ai-travel-guru.tsx:3000 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3013 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3041 ✅ All speech stopped
+ai-travel-guru.tsx:3049 🛑 Aborted TTS controller
+ai-travel-guru.tsx:3058 🔓 TTS lock released in stopSpeaking()
+ai-travel-guru.tsx:2203 📝 Cleaned text for Google Cloud: Oh no! Let me double-check that for you. I just re-sent the itinerary for your Istanbul to Egypt to ... Length: 492
+ai-travel-guru.tsx:2213 🎭 BEFORE getVoiceForPersonality - rachelPersonality state: calm
+ai-travel-guru.tsx:2214 🎭 BEFORE getVoiceForPersonality - gender state: female
+ai-travel-guru.tsx:2220 🎙️ Using female voice with "calm" personality: {voice: 'en-US-Neural2-F', pitch: 0, speakingRate: 0.95, language: 'en-US', gender: 'female', …}
+ai-travel-guru.tsx:1136 🔄 Reset conversation interruption flags
+ai-travel-guru.tsx:2309 ⏹️ TTS request aborted (new request started)
+ai-travel-guru.tsx:2335 ♻️ Reused token fallback complete (token: 15) - NOT clearing mutex
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3096 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3097 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3099 [GPS Badge Debug] accuracy.meters: 31.034
