@@ -195,13 +195,13 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   // Defaults to en-US, changes when user writes in different language or explicitly requests it
   const [activeResponseLanguage, setActiveResponseLanguage] = useState<string>('en-US');
   
-  // Voice preference: 'puter' for Rachel (default, free), 'elevenlabs' for Rachel Premium, 'browser' for system voice
+  // Voice preference: 'elevenlabs' for Rachel Premium (default), 'puter' for Rachel (free), 'browser' for system voice
   const [voicePreference, setVoicePreference] = useState<'puter' | 'elevenlabs' | 'browser'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('aiCompanionVoicePreference');
-      return (saved as 'puter' | 'elevenlabs' | 'browser') || 'puter';
+      return (saved as 'puter' | 'elevenlabs' | 'browser') || 'elevenlabs';
     }
-    return 'puter';
+    return 'elevenlabs';
   });
   
   // Rachel personality/voice style for Google Cloud TTS
@@ -2279,21 +2279,19 @@ What can I help you explore today?`,
           return;
         }
         
-        // REMOVED: Browser TTS fallback that was causing dual voices
-        // Audio blob exists but playback failed - show error instead of triggering browser voice
-        console.log('❌ Google Cloud audio playback failed - no fallback to browser TTS');
+        // FALLBACK: Google Cloud audio playback failed - fallback to browser TTS
+        console.log('⚠️ Google Cloud audio playback failed - falling back to browser TTS');
         
-        // CRITICAL: Clean up audio state before returning
+        // CRITICAL: Clean up audio state before fallback
         setIsSpeaking(false);
         setIsPlayingAudio(false);
         stopSpeaking(); // Stop any partial audio that might be playing
         
-        toast({
-          title: "Audio Playback Failed",
-          description: "Please check your browser's audio settings and try again",
-          variant: "destructive"
+        // Fallback to browser TTS (reuse token to prevent competing with newer requests)
+        return await speakMessageFallback(text, detectedLanguage, {
+          reuseToken: myToken,
+          reuseAbort: ttsAbortControllerRef.current!
         });
-        return;
       }
 
     } catch (error: any) {
@@ -2305,21 +2303,19 @@ What can I help you explore today?`,
       
       console.log('❌ Google Cloud TTS error:', error);
       
-      // REMOVED: Browser TTS fallback that was causing dual voices
-      // Google Cloud TTS failed - show error instead of triggering browser voice
-      console.log('❌ Google Cloud TTS request failed - no fallback to browser TTS');
+      // FALLBACK: Google Cloud TTS request failed - fallback to browser TTS
+      console.log('⚠️ Google Cloud TTS request failed - falling back to browser TTS');
       
-      // CRITICAL: Clean up audio state before returning
+      // CRITICAL: Clean up audio state before fallback
       setIsSpeaking(false);
       setIsPlayingAudio(false);
       stopSpeaking(); // Stop any partial audio that might be playing
       
-      toast({
-        title: "Voice Service Error",
-        description: "Rachel's voice is temporarily unavailable. Please try again.",
-        variant: "destructive"
+      // Fallback to browser TTS (reuse token to prevent competing with newer requests)
+      return await speakMessageFallback(text, detectedLanguage, {
+        reuseToken: myToken,
+        reuseAbort: ttsAbortControllerRef.current!
       });
-      return;
     } finally {
       // CRITICAL: Only clear mutex and abort controller if NOT a reused token
       if (!isReusedToken && ttsTokenRef.current === myToken) {
