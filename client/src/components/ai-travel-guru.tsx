@@ -1756,7 +1756,8 @@ What can I help you explore today?`,
   };
 
   // Try multiple audio playback approaches for maximum compatibility
-  const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string) => {
+  // Returns true if audio played successfully, false if fallback needed
+  const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string): Promise<boolean> => {
     console.log('🎯 Attempting audio playback with multiple fallback methods...');
     
     const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
@@ -1777,7 +1778,9 @@ What can I help you explore today?`,
         title: "Audio Not Enabled",
         description: "Tap 'Enable Audio' button to hear Rachel's voice"
       });
-      return speakMessageFallback(originalText, detectedLanguage);
+      // Return false so caller can try browser TTS fallback (doesn't need unlock)
+      // CRITICAL: Don't call speakMessageFallback here - it would re-enter while lock is held!
+      return false;
     }
     
     // Safari-specific: Use Web Audio API for reliable playback
@@ -1821,9 +1824,9 @@ What can I help you explore today?`,
         
         // Start playback
         source.start(0);
-        console.log('✅ Safari Web Audio playback started');
+        console.log('✅ Safari Web Audio playback started successfully');
         
-        return;
+        return true; // Success!
       } catch (error) {
         console.error('❌ Safari Web Audio API failed:', error);
         setIsSpeaking(false);
@@ -1861,7 +1864,7 @@ What can I help you explore today?`,
       
       let hasResolved = false;
       
-      return new Promise<void>((resolve, reject) => {
+      await new Promise<void>((resolve, reject) => {
         const cleanup = () => {
           if (!hasResolved) {
             hasResolved = true;
@@ -1930,8 +1933,12 @@ What can I help you explore today?`,
         });
       });
       
+      // Method 1 succeeded!
+      console.log('✅ Method 1 audio playback completed successfully');
+      return true;
+      
     } catch (error) {
-      console.log('❌ Method 1 completely failed:', error);
+      console.log('❌ Method 1 failed, trying next method:', error);
       setIsSpeaking(false);
     }
     
@@ -1950,7 +1957,7 @@ What can I help you explore today?`,
         source.buffer = audioBuffer;
         source.connect(audioContext.destination);
         
-        return new Promise<void>((resolve) => {
+        await new Promise<void>((resolve) => {
           source.onended = () => {
             console.log('✅ ElevenLabs speech ended (Method 2)');
             setIsSpeaking(false);
@@ -1961,9 +1968,13 @@ What can I help you explore today?`,
           source.start(0);
           console.log('✅ Method 2 Web Audio API successful');
         });
+        
+        // Method 2 succeeded!
+        console.log('✅ Method 2 audio playback completed successfully');
+        return true;
       }
     } catch (error) {
-      console.log('❌ Method 2 Web Audio API failed:', error);
+      console.log('❌ Method 2 failed, trying next method:', error);
       setIsSpeaking(false);
     }
     
@@ -1976,7 +1987,7 @@ What can I help you explore today?`,
       audio.src = audioUrl;
       audio.preload = 'auto';
       
-      return new Promise<void>((resolve, reject) => {
+      await new Promise<void>((resolve, reject) => {
         const cleanup = () => {
           setIsSpeaking(false);
           window.URL.revokeObjectURL(audioUrl);
@@ -2004,22 +2015,20 @@ What can I help you explore today?`,
         });
       });
       
+      // Method 3 succeeded!
+      console.log('✅ Method 3 audio playback completed successfully');
+      return true;
+      
     } catch (error) {
-      console.log('❌ Method 3 alternative approach failed:', error);
+      console.log('❌ Method 3 failed:', error);
       setIsSpeaking(false);
     }
     
-    // REMOVED: Browser TTS fallback that was causing dual voices
-    // When audio blob exists but playback fails, we should NOT fallback to browser TTS
-    // because that creates overlapping voices (Google Cloud + Browser)
-    console.log('❌ All audio playback methods failed - audio will not play');
+    // All methods failed - return false to trigger browser TTS fallback
+    console.log('❌ All audio playback methods failed - returning false for browser TTS fallback');
     console.log('⚠️ This usually indicates browser audio restrictions or codec issues');
     setIsSpeaking(false);
-    toast({
-      title: "Audio Playback Failed",
-      description: "Please check your browser's audio permissions",
-      variant: "destructive"
-    });
+    return false;
   };
 
   // Unlock audio for iOS Safari  
@@ -2513,7 +2522,19 @@ What can I help you explore today?`,
       }
       
       // Try multiple playback approaches for better compatibility
-      await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
+      const playbackSuccess = await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
+      
+      // CRITICAL: Only fallback to browser TTS if audio playback actually failed
+      // This prevents overlapping voices (ElevenLabs + Browser TTS)
+      if (!playbackSuccess) {
+        console.log('❌ Audio playback failed - falling back to browser TTS');
+        return await speakMessageFallback(text, detectedLanguage, {
+          reuseToken: myToken,
+          reuseAbort: ttsAbortControllerRef.current!
+        });
+      }
+      
+      console.log('✅ Audio playback completed successfully - no browser TTS fallback needed');
 
     } catch (error: any) {
       // Check if this was an abort
@@ -2970,53 +2991,72 @@ What can I help you explore today?`,
   };
 
   const stopSpeaking = () => {
-    // Log who called this function for debugging
-    console.log('🛑 Stopping all speech...');
-    console.log('📍 stopSpeaking called from:', new Error().stack);
-    
-    // CRITICAL FIX: Stop ALL active audio instances, not just current ref
-    console.log(`🛑 Stopping ${activeAudioInstances.current.size} active audio instance(s)`);
-    activeAudioInstances.current.forEach((audio) => {
+    try {
+      // Log who called this function for debugging
+      console.log('🛑 Stopping all speech...');
+      console.log('📍 stopSpeaking called from:', new Error().stack);
+      
+      // CRITICAL FIX: Stop ALL active audio instances, not just current ref
+      console.log(`🛑 Stopping ${activeAudioInstances.current.size} active audio instance(s)`);
+      activeAudioInstances.current.forEach((audio) => {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.src = ''; // Force unload
+          console.log('  ✅ Stopped audio instance');
+        } catch (err) {
+          console.warn('  ⚠️ Error stopping audio instance:', err);
+        }
+      });
+      // CRITICAL: Clear the Set to prevent memory leaks
+      activeAudioInstances.current.clear();
+      console.log('🧹 Cleared active audio instances Set');
+      
+      // Stop audio (Google Cloud TTS, ElevenLabs, etc.) if playing
+      if (currentAudioRef.current) {
+        console.log('🛑 Stopping current audio reference');
+        currentAudioRef.current.pause();
+        currentAudioRef.current.currentTime = 0;
+        
+        // Clean up blob URL if it exists (Google Cloud TTS)
+        const blobUrl = (currentAudioRef.current as any).blobUrl;
+        if (blobUrl) {
+          URL.revokeObjectURL(blobUrl);
+          console.log('🧹 Cleaned up blob URL');
+        }
+        
+        currentAudioRef.current = null;
+      }
+      
+      // Stop browser speech synthesis if playing
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          console.log('🛑 Stopping browser speech synthesis');
+          window.speechSynthesis.cancel();
+        }
+      }
+      
+      setIsSpeaking(false);
+      setIsPlayingAudio(false);
+      console.log('✅ All speech stopped');
+    } finally {
+      // CRITICAL FIX: ALWAYS release the TTS lock, even if errors occurred
+      // This prevents the infinite abort loop when stopSpeaking() is called from error handlers
       try {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.src = ''; // Force unload
-        console.log('  ✅ Stopped audio instance');
-      } catch (err) {
-        console.warn('  ⚠️ Error stopping audio instance:', err);
-      }
-    });
-    // CRITICAL: Clear the Set to prevent memory leaks
-    activeAudioInstances.current.clear();
-    console.log('🧹 Cleared active audio instances Set');
-    
-    // Stop audio (Google Cloud TTS, ElevenLabs, etc.) if playing
-    if (currentAudioRef.current) {
-      console.log('🛑 Stopping current audio reference');
-      currentAudioRef.current.pause();
-      currentAudioRef.current.currentTime = 0;
-      
-      // Clean up blob URL if it exists (Google Cloud TTS)
-      const blobUrl = (currentAudioRef.current as any).blobUrl;
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
-        console.log('🧹 Cleaned up blob URL');
+        // Guard: Only abort if controller exists
+        if (ttsAbortControllerRef.current) {
+          ttsAbortControllerRef.current.abort();
+          console.log('🛑 Aborted TTS controller');
+        }
+      } catch (abortError) {
+        console.warn('⚠️ Error aborting TTS controller:', abortError);
       }
       
-      currentAudioRef.current = null;
+      // CRITICAL: Always clear these refs to release the lock
+      ttsInProgressRef.current = false;
+      ttsAbortControllerRef.current = null;
+      console.log('🔓 TTS lock released in stopSpeaking()');
     }
-    
-    // Stop browser speech synthesis if playing
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        console.log('🛑 Stopping browser speech synthesis');
-        window.speechSynthesis.cancel();
-      }
-    }
-    
-    setIsSpeaking(false);
-    setIsPlayingAudio(false);
-    console.log('✅ All speech stopped');
   };
 
   // Mobile-optimized chat interface
