@@ -58,6 +58,7 @@ export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
 export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   
+  console.log(`🔐 optionalFirebaseAuth - ${req.method} ${req.path}`);
   console.log('🔐 optionalFirebaseAuth - Auth header present:', !!authHeader);
   
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -66,6 +67,7 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
   }
 
   const token = authHeader.split('Bearer ')[1];
+  console.log(`🔐 optionalFirebaseAuth - Token length: ${token?.length || 0} chars`);
 
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
@@ -76,7 +78,7 @@ export const optionalFirebaseAuth: RequestHandler = async (req, res, next) => {
       name: decodedToken.name,
     };
     
-    console.log('✅ optionalFirebaseAuth - Firebase user verified:', decodedToken.uid);
+    console.log('✅ optionalFirebaseAuth - Firebase user verified:', decodedToken.uid, decodedToken.email);
   } catch (error) {
     console.error('❌ optionalFirebaseAuth - Token verification error:', error);
   }
