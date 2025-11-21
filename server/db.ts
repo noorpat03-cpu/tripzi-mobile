@@ -14,6 +14,11 @@ if (!process.env.DATABASE_URL) {
 // NODE_ENV=production in Replit deployments, REPLIT_CONTEXT=prod in some cases
 const isProduction = process.env.NODE_ENV === 'production' || process.env.REPLIT_CONTEXT === 'prod';
 
+// Log deployment identifiers for verification
+const deploymentId = process.env.REPLIT_DEPLOYMENT_ID || 'local';
+const buildTimestamp = new Date().toISOString();
+console.log(`[Database] 🚀 DEPLOYMENT INFO: ID=${deploymentId}, Build=${buildTimestamp}, Production=${isProduction}`);
+
 // Production: Polyfill fetch for Neon's HTTP mode (Replit prod doesn't have global fetch)
 if (isProduction && typeof globalThis.fetch === 'undefined') {
   const { fetch, Headers, Request, Response } = require('undici');
@@ -21,7 +26,7 @@ if (isProduction && typeof globalThis.fetch === 'undefined') {
   globalThis.Headers = Headers;
   globalThis.Request = Request;
   globalThis.Response = Response;
-  console.log('[Database] Added fetch polyfill for production');
+  console.log('[Database] ✅ Added fetch polyfill for production');
 }
 
 if (!isProduction) {
@@ -29,17 +34,25 @@ if (!isProduction) {
   neonConfig.webSocketConstructor = ws;
   neonConfig.useSecureWebSocket = true;
   neonConfig.pipelineConnect = false;
-  console.log('[Database] Development mode: Using WebSocket connection');
+  console.log('[Database] 🔧 Development mode: Using WebSocket connection');
 } else {
-  // Production: Use HTTP fetch instead of WebSockets
-  // CRITICAL: Explicitly disable WebSocket mode
+  // Production: FORCE HTTP mode - explicitly disable WebSockets
   neonConfig.webSocketConstructor = undefined;
   neonConfig.fetchConnectionCache = true;
   neonConfig.pipelineConnect = 'password';
-  console.log('[Database] Production mode: Using HTTP connection (WebSocket explicitly disabled)');
+  console.log('[Database] 🔒 Production mode: HTTP connection FORCED (WebSocket disabled)');
+  
+  // Runtime verification - ensure WebSocket is truly disabled
+  if (neonConfig.webSocketConstructor !== undefined) {
+    console.error('[Database] ⚠️ CRITICAL: WebSocket still enabled! Force disabling...');
+    neonConfig.webSocketConstructor = undefined;
+  }
+  
+  // Double-check after force-disable
+  console.log(`[Database] ✅ VERIFIED: webSocketConstructor = ${neonConfig.webSocketConstructor === undefined ? 'undefined (HTTP)' : 'ENABLED (ERROR!)'}`);
 }
 
-console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, isProduction=${isProduction}`);
+console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, NODE_ENV=${process.env.NODE_ENV || 'undefined'}`);
 
 // Create connection pool with optimized configuration for Neon serverless
 export const pool = new Pool({ 
