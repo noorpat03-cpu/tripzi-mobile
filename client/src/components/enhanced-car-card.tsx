@@ -308,7 +308,7 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
               )}
 
               {/* Action Buttons */}
-              <div className="flex gap-2 mt-4 pt-3 border-t border-purple-200 dark:border-purple-800 pr-2">
+              <div className="flex gap-2 mt-4 pt-3 border-t border-purple-200 dark:border-purple-800">
                 <Button
                   variant="outline"
                   size="sm"
