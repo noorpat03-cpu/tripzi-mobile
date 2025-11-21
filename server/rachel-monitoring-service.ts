@@ -1,5 +1,5 @@
 import { db } from './db';
-import { userPreferences, travelBookings, flightTracking } from '@shared/schema';
+import { userPreferences, travelBookings, flightTracking, users } from '@shared/schema';
 import { eq, and, gte, lte } from 'drizzle-orm';
 import { JourneyStateService } from './journey-state-service';
 import { toZonedTime, fromZonedTime } from 'date-fns-tz';
@@ -46,8 +46,14 @@ export class RachelMonitoringService {
     try {
       // Get all users with notifications enabled
       const activeUsers = await db
-        .select()
+        .select({
+          userId: userPreferences.userId,
+          email: users.email,
+          userTimezone: userPreferences.userTimezone,
+          journeyNotificationsEnabled: userPreferences.journeyNotificationsEnabled
+        })
         .from(userPreferences)
+        .leftJoin(users, eq(userPreferences.userId, users.id))
         .where(eq(userPreferences.journeyNotificationsEnabled, true));
       
       // Get active journeys
