@@ -31,10 +31,12 @@ if (!isProduction) {
   neonConfig.pipelineConnect = false;
   console.log('[Database] Development mode: Using WebSocket connection');
 } else {
-  // Production: Use HTTP fetch instead of WebSockets to avoid frozen Error crashes
+  // Production: Use HTTP fetch instead of WebSockets
+  // CRITICAL: Explicitly disable WebSocket mode
+  neonConfig.webSocketConstructor = undefined;
   neonConfig.fetchConnectionCache = true;
   neonConfig.pipelineConnect = 'password';
-  console.log('[Database] Production mode: Using HTTP connection (frozen Error workaround)');
+  console.log('[Database] Production mode: Using HTTP connection (WebSocket explicitly disabled)');
 }
 
 console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, isProduction=${isProduction}`);
