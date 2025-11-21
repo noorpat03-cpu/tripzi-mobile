@@ -2991,72 +2991,66 @@ What can I help you explore today?`,
   };
 
   const stopSpeaking = () => {
-    try {
-      // Log who called this function for debugging
-      console.log('🛑 Stopping all speech...');
-      console.log('📍 stopSpeaking called from:', new Error().stack);
-      
-      // CRITICAL FIX: Stop ALL active audio instances, not just current ref
-      console.log(`🛑 Stopping ${activeAudioInstances.current.size} active audio instance(s)`);
-      activeAudioInstances.current.forEach((audio) => {
-        try {
-          audio.pause();
-          audio.currentTime = 0;
-          audio.src = ''; // Force unload
-          console.log('  ✅ Stopped audio instance');
-        } catch (err) {
-          console.warn('  ⚠️ Error stopping audio instance:', err);
-        }
-      });
-      // CRITICAL: Clear the Set to prevent memory leaks
-      activeAudioInstances.current.clear();
-      console.log('🧹 Cleared active audio instances Set');
-      
-      // Stop audio (Google Cloud TTS, ElevenLabs, etc.) if playing
-      if (currentAudioRef.current) {
-        console.log('🛑 Stopping current audio reference');
-        currentAudioRef.current.pause();
-        currentAudioRef.current.currentTime = 0;
-        
-        // Clean up blob URL if it exists (Google Cloud TTS)
-        const blobUrl = (currentAudioRef.current as any).blobUrl;
-        if (blobUrl) {
-          URL.revokeObjectURL(blobUrl);
-          console.log('🧹 Cleaned up blob URL');
-        }
-        
-        currentAudioRef.current = null;
-      }
-      
-      // Stop browser speech synthesis if playing
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-          console.log('🛑 Stopping browser speech synthesis');
-          window.speechSynthesis.cancel();
-        }
-      }
-      
-      setIsSpeaking(false);
-      setIsPlayingAudio(false);
-      console.log('✅ All speech stopped');
-    } finally {
-      // CRITICAL FIX: ALWAYS release the TTS lock, even if errors occurred
-      // This prevents the infinite abort loop when stopSpeaking() is called from error handlers
+    // Log who called this function for debugging
+    console.log('🛑 Stopping all speech...');
+    console.log('📍 stopSpeaking called from:', new Error().stack);
+    
+    // CRITICAL FIX: Stop ALL active audio instances, not just current ref
+    console.log(`🛑 Stopping ${activeAudioInstances.current.size} active audio instance(s)`);
+    activeAudioInstances.current.forEach((audio) => {
       try {
-        // Guard: Only abort if controller exists
-        if (ttsAbortControllerRef.current) {
-          ttsAbortControllerRef.current.abort();
-          console.log('🛑 Aborted TTS controller');
-        }
-      } catch (abortError) {
-        console.warn('⚠️ Error aborting TTS controller:', abortError);
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = ''; // Force unload
+        console.log('  ✅ Stopped audio instance');
+      } catch (err) {
+        console.warn('  ⚠️ Error stopping audio instance:', err);
+      }
+    });
+    // CRITICAL: Clear the Set to prevent memory leaks
+    activeAudioInstances.current.clear();
+    console.log('🧹 Cleared active audio instances Set');
+    
+    // Stop audio (Google Cloud TTS, ElevenLabs, etc.) if playing
+    if (currentAudioRef.current) {
+      console.log('🛑 Stopping current audio reference');
+      currentAudioRef.current.pause();
+      currentAudioRef.current.currentTime = 0;
+      
+      // Clean up blob URL if it exists (Google Cloud TTS)
+      const blobUrl = (currentAudioRef.current as any).blobUrl;
+      if (blobUrl) {
+        URL.revokeObjectURL(blobUrl);
+        console.log('🧹 Cleaned up blob URL');
       }
       
-      // CRITICAL: Always clear these refs to release the lock
-      ttsInProgressRef.current = false;
-      ttsAbortControllerRef.current = null;
-      console.log('🔓 TTS lock released in stopSpeaking()');
+      currentAudioRef.current = null;
     }
+    
+    // Stop browser speech synthesis if playing
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        console.log('🛑 Stopping browser speech synthesis');
+        window.speechSynthesis.cancel();
+      }
+    }
+    
+    setIsSpeaking(false);
+    setIsPlayingAudio(false);
+    console.log('✅ All speech stopped');
+    
+    // CRITICAL: Abort the active TTS controller to cancel in-flight requests
+    // BUT do NOT release the mutex! The calling TTS function owns it and will release it in its finally block.
+    try {
+      if (ttsAbortControllerRef.current) {
+        ttsAbortControllerRef.current.abort();
+        console.log('🛑 Aborted active TTS controller (mutex ownership unchanged)');
+      }
+    } catch (abortError) {
+      console.warn('⚠️ Error aborting TTS controller:', abortError);
+    }
+    
+    console.log('ℹ️ stopSpeaking() complete - mutex ownership unchanged');
   };
 
   // Mobile-optimized chat interface
