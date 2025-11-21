@@ -14,6 +14,16 @@ if (!process.env.DATABASE_URL) {
 // NODE_ENV=production in Replit deployments, REPLIT_CONTEXT=prod in some cases
 const isProduction = process.env.NODE_ENV === 'production' || process.env.REPLIT_CONTEXT === 'prod';
 
+// Production: Polyfill fetch for Neon's HTTP mode (Replit prod doesn't have global fetch)
+if (isProduction && typeof globalThis.fetch === 'undefined') {
+  const { fetch, Headers, Request, Response } = require('undici');
+  globalThis.fetch = fetch;
+  globalThis.Headers = Headers;
+  globalThis.Request = Request;
+  globalThis.Response = Response;
+  console.log('[Database] Added fetch polyfill for production');
+}
+
 if (!isProduction) {
   // Development: Use WebSockets for better performance
   neonConfig.webSocketConstructor = ws;
