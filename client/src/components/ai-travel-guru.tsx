@@ -2155,11 +2155,6 @@ What can I help you explore today?`,
     }
 
     try {
-      // CRITICAL: Stop any currently playing audio to prevent overlap
-      console.log('🛑 Stopping previous audio before starting Google Cloud TTS');
-      stopSpeaking();
-
-
       // Clean text for better speech quality
       const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
@@ -2408,11 +2403,6 @@ What can I help you explore today?`,
     }
 
     try {
-      // CRITICAL: Stop any currently playing audio to prevent overlap
-      console.log('🛑 Stopping previous audio before starting ElevenLabs TTS');
-      stopSpeaking();
-
-
       // Clean text for better speech quality
       const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
       
