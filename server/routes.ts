@@ -2423,18 +2423,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'File size exceeds 10MB limit' });
       }
 
-      // Validate MIME type
+      // Validate MIME type - support formats that work reliably
       const allowedTypes = [
         'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // DOCX
+        'application/msword', // DOC
         'image/png',
         'image/jpeg',
-        'image/heic',
+        'image/jpg',
         'text/plain'
       ];
       
       if (!allowedTypes.includes(file.mimetype) && 
-          !file.originalname.match(/\.(pdf|png|jpg|jpeg|heic|txt)$/i)) {
-        return res.status(400).json({ error: 'Invalid file type. Only PDF, images, and text files are supported' });
+          !file.originalname.match(/\.(pdf|docx?|png|jpg|jpeg|txt)$/i)) {
+        return res.status(400).json({ 
+          error: 'Invalid file type. Supported formats: PDF, Word documents (DOC/DOCX), images (PNG, JPEG), and text files. Note: For photos, please convert HEIC/HEIF to JPEG or PNG first.' 
+        });
       }
 
       console.log(`📎 Processing uploaded file: ${file.originalname} (${file.mimetype}, ${file.size} bytes)`);
@@ -2459,6 +2463,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error('PDF parsing error:', error);
           return res.status(400).json({ error: 'Failed to parse PDF file' });
+        }
+      } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || 
+                 file.mimetype === 'application/msword' ||
+                 file.originalname.toLowerCase().match(/\.docx?$/)) {
+        // Parse Word documents using mammoth
+        try {
+          const mammothModule = await import('mammoth');
+          const mammoth = mammothModule.default ?? mammothModule;
+          
+          if (typeof mammoth.extractRawText !== 'function') {
+            throw new Error('mammoth module did not export extractRawText function');
+          }
+          
+          const result = await mammoth.extractRawText({ buffer: file.buffer });
+          parsedText = result.value;
+          console.log(`📝 Extracted ${parsedText.length} characters from Word document`);
+        } catch (error) {
+          console.error('Word document parsing error:', error);
+          return res.status(400).json({ error: 'Failed to parse Word document' });
         }
       } else if (file.mimetype.startsWith('image/')) {
         // Use Tesseract.js for OCR on images

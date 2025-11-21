@@ -3265,7 +3265,7 @@ What can I help you explore today?`,
               type="file"
               ref={fileInputRef}
               onChange={handleFileUpload}
-              accept=".pdf,.png,.jpg,.jpeg,.heic,.txt"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"
               className="hidden"
               data-testid="input-file-upload"
             />
@@ -3276,7 +3276,7 @@ What can I help you explore today?`,
               disabled={fileUploadMutation.isPending}
               className="bg-slate-600 hover:bg-slate-500 h-12 w-12 rounded-lg flex-shrink-0"
               data-testid="button-upload-file"
-              title="Upload PDF, image, or document"
+              title="Upload PDF, Word doc, image, or text file"
             >
               {fileUploadMutation.isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
