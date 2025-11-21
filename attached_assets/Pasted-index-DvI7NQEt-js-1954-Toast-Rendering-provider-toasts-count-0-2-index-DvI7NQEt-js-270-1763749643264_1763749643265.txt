@@ -1,0 +1,44 @@
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+2
+index-DvI7NQEt.js:2702 Cleaning up auth listener
+3
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+3
+index-DvI7NQEt.js:2702 Cleaning up auth listener
+2
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2992 [DEBUG] Journeys data: 
+[]
+index-DvI7NQEt.js:2992 [DEBUG] Journeys count: 0
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:2992 [DEBUG] Journeys data: 
+[]
+index-DvI7NQEt.js:2992 [DEBUG] Journeys count: 0
+index-DvI7NQEt.js:1954 
+ GET https://tripzi.app/api/trips 500 (Internal Server Error)
+index-DvI7NQEt.js:1954 
+ GET https://tripzi.app/api/journeys 500 (Internal Server Error)
+index-DvI7NQEt.js:1954 
+ GET https://tripzi.app/api/travel-bookings 500 (Internal Server Error)
+index-DvI7NQEt.js:2992 [DEBUG] Journeys data: 
+[]
+index-DvI7NQEt.js:2992 [DEBUG] Journeys count: 0
+﻿
+
