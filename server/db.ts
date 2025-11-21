@@ -1,5 +1,7 @@
-import { Pool, neonConfig } from '@neondatabase/serverless';
+import { Pool, neonConfig, neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
+import { drizzle as drizzleHttp } from 'drizzle-orm/neon-http';
+import { sql } from 'drizzle-orm';
 import ws from "ws";
 import * as schema from "@shared/schema";
 
@@ -54,44 +56,48 @@ if (!isProduction) {
 
 console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, NODE_ENV=${process.env.NODE_ENV || 'undefined'}`);
 
-// Create connection pool with optimized configuration for Neon serverless
-export const pool = new Pool({ 
-  connectionString: process.env.DATABASE_URL,
-  max: isProduction ? 10 : 20, // Lower max connections in production
-  idleTimeoutMillis: 30000, // Keep connections alive for 30 seconds
-  connectionTimeoutMillis: isProduction ? 30000 : 5000, // 30s for serverless wake-up in prod
-  
-  // Neon-specific optimizations
-  allowExitOnIdle: false, // Keep pool alive
-  maxUses: isProduction ? 7500 : Infinity, // Recycle connections in production
-  
-  // Additional connection settings for reliability
-  keepAlive: true,
-  keepAliveInitialDelayMillis: 10000,
-});
+// Create database client based on environment
+// Production uses HTTP-only neon() client (no WebSocket fallback)
+// Development uses WebSocket-based Pool() for better performance
+let pool: Pool | undefined;
+export const db = isProduction 
+  ? (() => {
+      console.log('[Database] 🔒 Using HTTP-only client (neon-http) - no WebSocket dependencies');
+      const sql = neon(process.env.DATABASE_URL!);
+      return drizzleHttp(sql, { schema });
+    })()
+  : (() => {
+      console.log('[Database] 🔧 Using WebSocket Pool client for development');
+      pool = new Pool({ 
+        connectionString: process.env.DATABASE_URL,
+        max: 20,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 5000,
+        allowExitOnIdle: false,
+        keepAlive: true,
+        keepAliveInitialDelayMillis: 10000,
+      });
 
-// Production-safe error handler - log but don't crash the entire app
-pool.on('error', (err) => {
-  console.error('[Database] Pool error:', String(err));
-  // Don't exit in production - let individual queries fail gracefully
-  if (!isProduction) {
-    console.error('[Database] Exiting due to pool error in development');
-    process.exit(-1);
-  } else {
-    console.error('[Database] Pool error in production - queries may fail temporarily');
-  }
-});
+      // Production-safe error handler - log but don't crash the entire app
+      pool.on('error', (err) => {
+        console.error('[Database] Pool error:', String(err));
+        console.error('[Database] Exiting due to pool error in development');
+        process.exit(-1);
+      });
 
-// Monitor pool health
-pool.on('connect', () => {
-  console.log('[Database] New connection established');
-});
+      // Monitor pool health
+      pool.on('connect', () => {
+        console.log('[Database] New connection established');
+      });
 
-pool.on('remove', () => {
-  console.log('[Database] Connection removed from pool');
-});
+      pool.on('remove', () => {
+        console.log('[Database] Connection removed from pool');
+      });
 
-export const db = drizzle({ client: pool, schema });
+      return drizzle({ client: pool, schema });
+    })();
+
+export { pool };
 
 // Automatic retry wrapper with exponential backoff for database queries
 export async function withRetry<T>(
@@ -134,8 +140,13 @@ async function performWarmupPing(): Promise<void> {
   const start = Date.now();
   try {
     await withRetry(async () => {
-      const result = await pool.query('SELECT 1 as warmup_ping');
-      return result;
+      if (isProduction) {
+        // HTTP-only client: use Drizzle query
+        await db.execute(sql`SELECT 1 as warmup_ping`);
+      } else {
+        // WebSocket Pool client: use pool.query
+        await pool!.query('SELECT 1 as warmup_ping');
+      }
     }, 2, 500); // Quick retry for warmup
     
     const elapsed = Date.now() - start;
@@ -168,10 +179,19 @@ export function stopDatabaseWarmup() {
 
 // Get pool statistics
 export function getPoolStats() {
+  if (isProduction) {
+    return {
+      totalCount: 0,
+      idleCount: 0,
+      waitingCount: 0,
+      maxConnections: 0,
+    };
+  }
+  
   return {
-    totalCount: pool.totalCount,
-    idleCount: pool.idleCount,
-    waitingCount: pool.waitingCount,
-    maxConnections: pool.options.max,
+    totalCount: pool!.totalCount,
+    idleCount: pool!.idleCount,
+    waitingCount: pool!.waitingCount,
+    maxConnections: pool!.options.max,
   };
 }

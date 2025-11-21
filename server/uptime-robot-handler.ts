@@ -1,6 +1,7 @@
 import { sendEmail } from './resend-email-service';
 import { healthCheckService } from './health-check';
-import { pool } from './db';
+import { db } from './db';
+import { sql } from 'drizzle-orm';
 
 interface UptimeRobotAlert {
   status: 'up' | 'down';
@@ -254,7 +255,7 @@ class UptimeRobotHandler {
   private async checkAndWarmDatabase(): Promise<RecoveryAction> {
     try {
       const start = Date.now();
-      await pool.query('SELECT 1 as warmup_check');
+      await db.execute(sql`SELECT 1 as warmup_check`);
       const elapsed = Date.now() - start;
       
       return {
