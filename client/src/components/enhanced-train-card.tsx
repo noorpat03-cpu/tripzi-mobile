@@ -220,7 +220,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
 
   return (
     <>
-      <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border-blue-200 dark:border-blue-800">
+      <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border-blue-200 dark:border-blue-800">
         <div className="p-4 pr-8 sm:pr-4">
           {/* Header */}
           <div className="flex items-start justify-between mb-4">

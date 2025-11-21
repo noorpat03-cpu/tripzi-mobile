@@ -574,7 +574,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   };
 
   return (
-    <Card className="border-sky-200 dark:border-sky-800 overflow-hidden" data-testid={`card-flight-${bookingId}`}>
+    <Card className="border-sky-200 dark:border-sky-800" data-testid={`card-flight-${bookingId}`}>
       {/* Airline Brand Bar */}
       <div className={`h-1.5 bg-gradient-to-r ${gradientClass}`} />
       

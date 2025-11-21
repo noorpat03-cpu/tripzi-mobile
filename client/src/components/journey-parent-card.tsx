@@ -362,14 +362,15 @@ export function JourneyParentCard({ journeyData, autoExpand = false }: JourneyPa
       <Card className="border-2 border-sky-400 dark:border-sky-600 overflow-hidden shadow-lg sm:shadow-2xl max-w-full">
         {/* Hero Image with Overlay */}
         {journey.heroImageUrl ? (
-          <div className="relative h-44 sm:h-48 md:h-56 overflow-hidden">
+          <div className="relative h-44 sm:h-48 md:h-56 overflow-hidden" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
             <img 
               src={journey.heroImageUrl} 
               alt={journey.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover absolute inset-0"
               loading="lazy"
+              style={{ top: 'env(safe-area-inset-top, 0px)' }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" style={{ top: 'env(safe-area-inset-top, 0px)' }} />
             
             {/* Journey Title on Image */}
             <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
