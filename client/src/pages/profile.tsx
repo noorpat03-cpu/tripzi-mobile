@@ -241,13 +241,46 @@ export default function ProfilePage() {
         onboardingCompleted: true,
       });
     },
-    onSuccess: () => {
+    onSuccess: async (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/preferences'] });
       toast({
         title: "Preferences Updated",
         description: "Your travel preferences have been saved successfully.",
       });
       setIsEditing(false);
+      
+      // Register push notifications if just enabled
+      if (variables.pushNotificationsEnabled && preferences?.pushNotificationsEnabled === false) {
+        console.log('[Profile] Push notifications enabled, registering subscription...');
+        try {
+          await registerPushNotifications();
+          toast({
+            title: "Push Notifications Enabled",
+            description: "You'll now receive real-time updates on your device.",
+          });
+        } catch (error: any) {
+          console.error('[Profile] Failed to register push subscription:', error);
+          toast({
+            title: "Push Registration Failed",
+            description: error.message || "Could not enable push notifications. Please try again later.",
+            variant: "destructive",
+          });
+        }
+      }
+      
+      // Unregister push notifications if just disabled
+      if (!variables.pushNotificationsEnabled && preferences?.pushNotificationsEnabled === true) {
+        console.log('[Profile] Push notifications disabled, unregistering subscription...');
+        try {
+          await unregisterPushNotifications();
+          toast({
+            title: "Push Notifications Disabled",
+            description: "You'll no longer receive push notifications.",
+          });
+        } catch (error: any) {
+          console.error('[Profile] Failed to unregister push subscription:', error);
+        }
+      }
     },
     onError: () => {
       toast({
