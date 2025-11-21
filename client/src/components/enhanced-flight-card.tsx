@@ -700,7 +700,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           </div>
 
           {/* Action Buttons Only - Always Visible with Mobile Optimization */}
-          <div className="flex items-start gap-1.5 sm:gap-2 flex-shrink-0 pr-6 sm:pr-2">
+          <div className="flex items-start gap-1.5 sm:gap-2 flex-shrink-0">
             <Button
               variant="ghost"
               size="sm"

@@ -1240,6 +1240,7 @@ export default function TripDetail() {
         className="relative h-72 bg-cover bg-center"
         style={{
           backgroundImage: trip.imageUrl ? `url(${trip.imageUrl})` : 'linear-gradient(135deg, #0ea5e9 0%, #22c55e 100%)',
+          paddingTop: 'env(safe-area-inset-top, 0px)',
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
