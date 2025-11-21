@@ -1762,7 +1762,7 @@ What can I help you explore today?`,
 
   // Try multiple audio playback approaches for maximum compatibility
   // Returns true if audio played successfully, false if fallback needed
-  const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string): Promise<boolean> => {
+  const tryPlayAudioWithFallbacks = async (audioBlob: Blob, originalText: string, detectedLanguage?: string, abortSignal?: AbortSignal): Promise<boolean> => {
     console.log('🎯 Attempting audio playback with multiple fallback methods...');
     
     const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
@@ -1874,6 +1874,7 @@ What can I help you explore today?`,
           if (!hasResolved) {
             hasResolved = true;
             setIsSpeaking(false);
+            setIsPlayingAudio(false);
             // CRITICAL: Unregister audio instance
             activeAudioInstances.current.delete(audio);
             currentAudioRef.current = null;
@@ -1882,16 +1883,33 @@ What can I help you explore today?`,
           }
         };
         
+        // CRITICAL: Listen to abort signal to stop audio immediately
+        const abortHandler = () => {
+          console.log('⏹️ Audio playback aborted by signal');
+          audio.pause();
+          audio.currentTime = 0;
+          cleanup();
+          resolve(); // Resolve immediately to allow finally block to execute
+        };
+        
+        if (abortSignal) {
+          abortSignal.addEventListener('abort', abortHandler);
+        }
+        
         audio.onended = () => {
           console.log('✅ ElevenLabs speech ended (Method 1)');
-          setIsPlayingAudio(false); // Audio finished playing
+          if (abortSignal) {
+            abortSignal.removeEventListener('abort', abortHandler);
+          }
           cleanup();
           resolve();
         };
         
         audio.onerror = (e) => {
           console.log('❌ Method 1 failed:', e, 'Error details:', audio.error);
-          setIsPlayingAudio(false); // Reset on error
+          if (abortSignal) {
+            abortSignal.removeEventListener('abort', abortHandler);
+          }
           cleanup();
           reject(new Error('Audio element failed'));
         };
@@ -2276,7 +2294,7 @@ What can I help you explore today?`,
 
       // Use the Web Audio API fallback method for Safari compatibility
       try {
-        await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
+        await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage, abortSignal);
         console.log('✅ Google Cloud audio playback completed');
       } catch (playError: any) {
         console.error('❌ Audio playback failed:', playError);
@@ -2547,7 +2565,7 @@ What can I help you explore today?`,
       }
       
       // Try multiple playback approaches for better compatibility
-      const playbackSuccess = await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage);
+      const playbackSuccess = await tryPlayAudioWithFallbacks(audioBlob, text, detectedLanguage, abortSignal);
       
       // CRITICAL: Only fallback to browser TTS if audio playback actually failed
       // This prevents overlapping voices (ElevenLabs + Browser TTS)

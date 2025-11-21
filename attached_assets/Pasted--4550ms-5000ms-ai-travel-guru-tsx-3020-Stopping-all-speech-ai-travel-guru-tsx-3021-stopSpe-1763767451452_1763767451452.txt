@@ -1,0 +1,192 @@
+(4550ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4600ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4650ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4700ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4750ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4800ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4850ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4900ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2393 🔒 TTS lock held - waiting for release (4950ms/5000ms)
+ai-travel-guru.tsx:3020 🛑 Stopping all speech...
+ai-travel-guru.tsx:3021 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:2129:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx?t=1763767030471:1788:9)
+ai-travel-guru.tsx:3024 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3037 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3065 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2410 ⚠️ TTS mutex timeout after 5000ms - force releasing
+speakMessageWithElevenLabs @ ai-travel-guru.tsx:2410Understand this warning
+ai-travel-guru.tsx:2420 🔒 TTS mutex acquired (token: 2)
+ai-travel-guru.tsx:2433 🎙️ Using Google Cloud TTS per user preference
+ai-travel-guru.tsx:2117 🎤 Google Cloud TTS - Processing: Let me check your full travel plans for **December...
+ai-travel-guru.tsx:2138 🔄 Reusing mutex from fallback (token: 2)
+ai-travel-guru.tsx:2218 📝 Cleaned text for Google Cloud: Let me check your full travel plans for December 18, 2025, to January 5, 2026. Based on your existin... Length: 1500
+ai-travel-guru.tsx:2228 🎭 BEFORE getVoiceForPersonality - rachelPersonality state: calm
+ai-travel-guru.tsx:2229 🎭 BEFORE getVoiceForPersonality - gender state: female
+ai-travel-guru.tsx:2235 🎙️ Using female voice with "calm" personality: Object
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+LocationUpdateManager.ts:73 [LocationUpdateManager] Tab became visible, sending immediate update
+LocationUpdateManager.ts:99 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+LocationUpdateManager.ts:157 [LocationUpdateManager] Stationary, using 90s interval
+LocationUpdateManager.ts:113 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 1763767402841ms
+LocationUpdateManager.ts:181 [LocationUpdateManager] Sending location update: Object
+LocationUpdateManager.ts:99 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+LocationUpdateManager.ts:157 [LocationUpdateManager] Stationary, using 90s interval
+LocationUpdateManager.ts:113 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 1763767402858ms
+LocationUpdateManager.ts:181 [LocationUpdateManager] Sending location update: Object
+LocationSharingContext.tsx:188 [GPS] Position rejected: Object
+LocationUpdateManager.ts:209 [LocationUpdateManager] Update successful: Object
+LocationSharingContext.tsx:661 [LocationUpdateManager] Update sent successfully: Object
+LocationUpdateManager.ts:209 [LocationUpdateManager] Update successful: Object
+LocationSharingContext.tsx:661 [LocationUpdateManager] Update sent successfully: Object
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+LocationUpdateManager.ts:99 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+LocationUpdateManager.ts:157 [LocationUpdateManager] Stationary, using 90s interval
+LocationUpdateManager.ts:113 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 2015ms
+LocationUpdateManager.ts:120 [LocationUpdateManager] Skipping update (2015ms < 90000ms)
+LocationSharingContext.tsx:188 [GPS] Position rejected: Object
+LocationSharingContext.tsx:202 [GPS] Relaxed threshold to 100m after 3 rejections
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: b6v08ty
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:2270 ✅ Google Cloud TTS success! Audio blob size: 1185792 bytes
+ai-travel-guru.tsx:2271 📱 Device info: Object
+ai-travel-guru.tsx:1766 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:1769 📱 Browser detection: Object
+ai-travel-guru.tsx:1847 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:1864 📊 Active audio instances: 1
+ai-travel-guru.tsx:1908 📱 Mobile device: false
+ai-travel-guru.tsx:1909 🔊 Audio properties before play: Object
+ai-travel-guru.tsx:1919 🎬 Play promise created: true
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:1900 ✅ Audio loaded, duration: 148.224 seconds
+ai-travel-guru.tsx:1922 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1924 🔊 Audio playing: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: Object
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: Object
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:1967 ✅ ElevenLabs speech ended (Method 2)
+ai-travel-guru.tsx:1978 ✅ Method 2 audio playback completed successfully
+ai-travel-guru.tsx:2562 ✅ Audio playback completed successfully - no browser TTS fallback needed
+ai-travel-guru.tsx:2597 ⚠️ Mutex owned by different request (current: 2, mine: 1)
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3102 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:3103 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:3105 [GPS Badge Debug] accuracy.meters: 22.381
