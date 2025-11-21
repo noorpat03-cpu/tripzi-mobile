@@ -1254,8 +1254,13 @@ What can I help you explore today?`,
     if (!messageText.trim()) return;
     
     // CRITICAL FIX: ALWAYS stop ALL audio before sending new message
-    console.log('🛑 New message - stopping all audio to prevent overlap');
-    stopSpeaking(); // This now stops ALL active audio instances
+    console.log('🛑 New message - aborting TTS and stopping all audio');
+    // Abort any in-flight TTS request
+    if (ttsAbortControllerRef.current) {
+      ttsAbortControllerRef.current.abort();
+    }
+    // Stop all currently playing audio (idempotent)
+    stopSpeaking();
     
     // Track conversation interruption for context
     if (isPlayingAudio || isSpeaking) {
@@ -2133,17 +2138,32 @@ What can I help you explore today?`,
       console.log(`🔄 Reusing mutex from fallback (token: ${myToken})`);
     } else {
       // Top-level request - acquire mutex
-      // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
-      while (ttsInProgressRef.current) {
-        console.log('🔒 TTS lock held - aborting previous request');
-        // Abort previous fetch request
+      // MUTEX: Wait for lock with bounded timeout to prevent deadlock
+      const MAX_WAIT_MS = 5000; // Maximum 5 seconds wait
+      const POLL_INTERVAL_MS = 50; // Check every 50ms
+      let waitedMs = 0;
+      
+      while (ttsInProgressRef.current && waitedMs < MAX_WAIT_MS) {
+        console.log(`🔒 TTS lock held - waiting for release (${waitedMs}ms/${MAX_WAIT_MS}ms)`);
+        
+        // Abort previous fetch request (triggers its finally block to release mutex)
         if (ttsAbortControllerRef.current) {
           ttsAbortControllerRef.current.abort();
         }
-        // Stop all audio
+        
+        // Stop all currently playing audio (idempotent - doesn't touch mutex)
         stopSpeaking();
-        // Small delay before rechecking (gives aborted request time to cleanup)
-        await new Promise(resolve => setTimeout(resolve, 10));
+        
+        // Wait before rechecking
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+        waitedMs += POLL_INTERVAL_MS;
+      }
+      
+      // If we hit timeout, force release mutex to prevent permanent deadlock
+      if (ttsInProgressRef.current) {
+        console.warn(`⚠️ TTS mutex timeout after ${MAX_WAIT_MS}ms - force releasing`);
+        ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
       }
 
       // Acquire mutex with unique token (lock is now guaranteed free)
@@ -2364,17 +2384,32 @@ What can I help you explore today?`,
       console.log(`🔄 Reusing mutex from fallback (token: ${myToken})`);
     } else {
       // Top-level request - acquire mutex
-      // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
-      while (ttsInProgressRef.current) {
-        console.log('🔒 TTS lock held - aborting previous request');
-        // Abort previous fetch request
+      // MUTEX: Wait for lock with bounded timeout to prevent deadlock
+      const MAX_WAIT_MS = 5000; // Maximum 5 seconds wait
+      const POLL_INTERVAL_MS = 50; // Check every 50ms
+      let waitedMs = 0;
+      
+      while (ttsInProgressRef.current && waitedMs < MAX_WAIT_MS) {
+        console.log(`🔒 TTS lock held - waiting for release (${waitedMs}ms/${MAX_WAIT_MS}ms)`);
+        
+        // Abort previous fetch request (triggers its finally block to release mutex)
         if (ttsAbortControllerRef.current) {
           ttsAbortControllerRef.current.abort();
         }
-        // Stop all audio
+        
+        // Stop all currently playing audio (idempotent - doesn't touch mutex)
         stopSpeaking();
-        // Small delay before rechecking (gives aborted request time to cleanup)
-        await new Promise(resolve => setTimeout(resolve, 10));
+        
+        // Wait before rechecking
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+        waitedMs += POLL_INTERVAL_MS;
+      }
+      
+      // If we hit timeout, force release mutex to prevent permanent deadlock
+      if (ttsInProgressRef.current) {
+        console.warn(`⚠️ TTS mutex timeout after ${MAX_WAIT_MS}ms - force releasing`);
+        ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
       }
 
       // Acquire mutex with unique token (lock is now guaranteed free)
@@ -3027,20 +3062,7 @@ What can I help you explore today?`,
     
     setIsSpeaking(false);
     setIsPlayingAudio(false);
-    console.log('✅ All speech stopped');
-    
-    // CRITICAL: Abort the active TTS controller to cancel in-flight requests
-    // BUT do NOT release the mutex! The calling TTS function owns it and will release it in its finally block.
-    try {
-      if (ttsAbortControllerRef.current) {
-        ttsAbortControllerRef.current.abort();
-        console.log('🛑 Aborted active TTS controller (mutex ownership unchanged)');
-      }
-    } catch (abortError) {
-      console.warn('⚠️ Error aborting TTS controller:', abortError);
-    }
-    
-    console.log('ℹ️ stopSpeaking() complete - mutex ownership unchanged');
+    console.log('✅ All speech stopped (idempotent audio cleanup complete)');
   };
 
   // Mobile-optimized chat interface

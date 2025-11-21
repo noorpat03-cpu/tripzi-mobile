@@ -1,0 +1,341 @@
+ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
+ai-travel-guru.tsx:2369 🔒 TTS lock held - aborting previous request
+ai-travel-guru.tsx:2985 🛑 Stopping all speech...
+ai-travel-guru.tsx:2986 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2108:49)
+    at speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1773:9)
+ai-travel-guru.tsx:2989 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3002 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3030 ✅ All speech stopped
+ai-travel-guru.tsx:3037 🛑 Aborted active TTS controller (mutex ownership unchanged)
+ai-travel-guru.tsx:3043 ℹ️ stopSpeaking() complete - mutex ownership unchanged
