@@ -1246,7 +1246,10 @@ export default function TripDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         
         {/* Navigation */}
-        <div className="absolute top-0 left-0 right-0 p-4 flex items-center justify-between ios-safe-header container-safe">
+        <div 
+          className="absolute left-0 right-0 p-4 flex items-center justify-between container-safe"
+          style={{ top: 'env(safe-area-inset-top, 0px)' }}
+        >
           <Button
             variant="ghost"
             size="sm"
