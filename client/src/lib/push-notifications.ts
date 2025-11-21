@@ -3,6 +3,8 @@
  * Handles browser push notification subscription and backend registration
  */
 
+import { auth } from '@/lib/firebase';
+
 const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
   const base64 = (base64String + padding)
@@ -86,11 +88,23 @@ export async function registerPushNotifications(): Promise<PushSubscriptionResul
 
     console.log('[Push] Push subscription created:', subscription.endpoint);
 
+    // Get Firebase auth token
+    const user = auth.currentUser;
+    if (!user) {
+      return {
+        success: false,
+        error: 'User not authenticated'
+      };
+    }
+
+    const token = await user.getIdToken();
+
     // Send subscription to backend
     const subscribeResponse = await fetch('/api/push/subscribe', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify({
         subscription: subscription.toJSON()
@@ -131,16 +145,23 @@ export async function unregisterPushNotifications(): Promise<boolean> {
       // Unsubscribe from browser
       await subscription.unsubscribe();
 
-      // Notify backend
-      await fetch('/api/push/unsubscribe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          endpoint: subscription.endpoint
-        })
-      });
+      // Get Firebase auth token
+      const user = auth.currentUser;
+      if (user) {
+        const token = await user.getIdToken();
+
+        // Notify backend
+        await fetch('/api/push/unsubscribe', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            endpoint: subscription.endpoint
+          })
+        });
+      }
 
       console.log('[Push] ✅ Push notifications unsubscribed');
       return true;
