@@ -69,6 +69,7 @@ import { LocationStalenessMonitor } from "./location-staleness-monitor";
 import express from "express";
 import path from "path";
 import fs from "fs/promises";
+import pdfParse from "pdf-parse";
 
 
 // Weather cache to reduce API calls and provide fallback data
@@ -2450,13 +2451,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
         // Parse PDF using pdf-parse
         try {
-          const pdfParseModule = await import('pdf-parse');
-          const pdfParse = pdfParseModule.default ?? pdfParseModule.pdfParse ?? pdfParseModule;
-          
-          if (typeof pdfParse !== 'function') {
-            throw new Error('pdf-parse module did not export a callable function');
-          }
-          
           const pdfData = await pdfParse(file.buffer);
           parsedText = pdfData.text;
           console.log(`📄 Extracted ${parsedText.length} characters from PDF`);

@@ -1,0 +1,35 @@
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: jq0nono
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: 
+{city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+﻿
+
