@@ -3038,6 +3038,13 @@ What can I help you explore today?`,
     console.log('🛑 Stopping all speech...');
     console.log('📍 stopSpeaking called from:', new Error().stack);
     
+    // CRITICAL: Abort the AbortController to stop TTS functions immediately
+    if (ttsAbortControllerRef.current) {
+      console.log('⏹️ Aborting TTS AbortController');
+      ttsAbortControllerRef.current.abort();
+      ttsAbortControllerRef.current = null;
+    }
+    
     // CRITICAL FIX: Stop ALL active audio instances, not just current ref
     console.log(`🛑 Stopping ${activeAudioInstances.current.size} active audio instance(s)`);
     activeAudioInstances.current.forEach((audio) => {
