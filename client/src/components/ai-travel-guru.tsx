@@ -2279,12 +2279,19 @@ What can I help you explore today?`,
           return;
         }
         
-        // Fallback to system voice on playback error
-        console.log('🔄 Falling back to system voice due to playback error');
-        // Don't release mutex - fallback will complete with same token
-        await speakMessageFallback(text, detectedLanguage, {
-          reuseToken: myToken,
-          reuseAbort: ttsAbortControllerRef.current!
+        // REMOVED: Browser TTS fallback that was causing dual voices
+        // Audio blob exists but playback failed - show error instead of triggering browser voice
+        console.log('❌ Google Cloud audio playback failed - no fallback to browser TTS');
+        
+        // CRITICAL: Clean up audio state before returning
+        setIsSpeaking(false);
+        setIsPlayingAudio(false);
+        stopSpeaking(); // Stop any partial audio that might be playing
+        
+        toast({
+          title: "Audio Playback Failed",
+          description: "Please check your browser's audio settings and try again",
+          variant: "destructive"
         });
         return;
       }
@@ -2298,12 +2305,19 @@ What can I help you explore today?`,
       
       console.log('❌ Google Cloud TTS error:', error);
       
-      // Fallback to system voice (seamless UX - no notification)
-      console.log('🔄 Falling back to system voice');
-      // Don't release mutex - fallback will complete with same token
-      await speakMessageFallback(text, detectedLanguage, {
-        reuseToken: myToken,
-        reuseAbort: ttsAbortControllerRef.current!
+      // REMOVED: Browser TTS fallback that was causing dual voices
+      // Google Cloud TTS failed - show error instead of triggering browser voice
+      console.log('❌ Google Cloud TTS request failed - no fallback to browser TTS');
+      
+      // CRITICAL: Clean up audio state before returning
+      setIsSpeaking(false);
+      setIsPlayingAudio(false);
+      stopSpeaking(); // Stop any partial audio that might be playing
+      
+      toast({
+        title: "Voice Service Error",
+        description: "Rachel's voice is temporarily unavailable. Please try again.",
+        variant: "destructive"
       });
       return;
     } finally {

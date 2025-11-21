@@ -1,0 +1,143 @@
+topping 1 active audio instance(s)
+ai-travel-guru.tsx:2745   ✅ Stopped audio instance
+ai-travel-guru.tsx:2752 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:2756 🛑 Stopping current audio reference
+ai-travel-guru.tsx:2780 ✅ All speech stopped
+ai-travel-guru.tsx:1259 📝 Conversation context: User interrupted mid-response
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:1880 ❌ Method 1 failed: Event {isTrusted: true, type: 'error', target: audio, currentTarget: audio, eventPhase: 2, …} Error details: MediaError {code: 4, message: 'MEDIA_ELEMENT_ERROR: Empty src attribute'}
+ai-travel-guru.tsx:1868 📊 Cleaned up audio. Remaining instances: 0
+ai-travel-guru.tsx:2201 ❌ Audio playback failed: Error: Audio element failed
+    at audio.onerror (ai-travel-guru.tsx:1883:18)
+speakMessageWithGoogleCloud @ ai-travel-guru.tsx:2201
+await in speakMessageWithGoogleCloud
+speakMessageWithElevenLabs @ ai-travel-guru.tsx:2260
+onSuccess @ ai-travel-guru.tsx:1122
+execute @ @tanstack_react-query.js?v=5d45478f:1233
+await in execute
+mutate @ @tanstack_react-query.js?v=5d45478f:2630
+(anonymous) @ @tanstack_react-query.js?v=5d45478f:3295
+sendMessage @ ai-travel-guru.tsx:1478
+handleSendMessage @ ai-travel-guru.tsx:1497
+callCallback2 @ chunk-RPCDYKBN.js?v=5d45478f:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=5d45478f:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=5d45478f:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=5d45478f:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=5d45478f:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=5d45478f:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=5d45478f:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=5d45478f:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=5d45478f:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=5d45478f:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=5d45478f:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=5d45478f:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=5d45478f:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=5d45478f:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=5d45478f:5449Understand this error
+ai-travel-guru.tsx:2202 📱 Play error details: {name: 'Error', message: 'Audio element failed', audioUnlocked: false, hasSessionStorage: null}
+ai-travel-guru.tsx:2226 🔄 Falling back to system voice due to playback error
+ai-travel-guru.tsx:2388 === FALLBACK SPEECH DEBUG ===
+ai-travel-guru.tsx:2389 Window available: true
+ai-travel-guru.tsx:2390 SpeechSynthesis available: true
+ai-travel-guru.tsx:2391 Speech enabled: true
+ai-travel-guru.tsx:2392 Is audio already playing: false
+ai-travel-guru.tsx:2421 Using language for speech: en-US Detected from text: en-US
+ai-travel-guru.tsx:2489 📝 Original text: Oh no – sorry about that delay Noor! Let’s troubleshoot together:
+
+First – could we double-check whi...
+ai-travel-guru.tsx:2490 🧹 Cleaned text: Oh no – sorry about that delay Noor! Let’s troubleshoot together: First – could we double-check whic...
+ai-travel-guru.tsx:2491 📏 Text length - Original: 1156 Cleaned: 1092
+ai-travel-guru.tsx:2509 Available voices: 22
+ai-travel-guru.tsx:2510 All available voices: (22) ['Microsoft David - English (United States) (en-US)', 'Microsoft Mark - English (United States) (en-US)', 'Microsoft Zira - English (United States) (en-US)', 'Google Deutsch (de-DE)', 'Google US English (en-US)', 'Google UK English Female (en-GB)', 'Google UK English Male (en-GB)', 'Google español (es-ES)', 'Google español de Estados Unidos (es-US)', 'Google français (fr-FR)', 'Google हिन्दी (hi-IN)', 'Google Bahasa Indonesia (id-ID)', 'Google italiano (it-IT)', 'Google 日本語 (ja-JP)', 'Google 한국의 (ko-KR)', 'Google Nederlands (nl-NL)', 'Google polski (pl-PL)', 'Google português do Brasil (pt-BR)', 'Google русский (ru-RU)', 'Google 普通话（中国大陆） (zh-CN)', 'Google 粤語（香港） (zh-HK)', 'Google 國語（臺灣） (zh-TW)']
+ai-travel-guru.tsx:2616 🌍 Language detected: en-US Language prefix: en
+ai-travel-guru.tsx:2617 📋 Total available voices: 22
+ai-travel-guru.tsx:2618 🔍 Urdu voices: []
+ai-travel-guru.tsx:2619 🔍 Hindi voices: ['Google हिन्दी (hi-IN)']
+ai-travel-guru.tsx:2620 🔍 Arabic voices: []
+ai-travel-guru.tsx:2621 ✅ Selected voice: Google UK English Female Language: en-GB
+ai-travel-guru.tsx:2631 Voice set to: Google UK English Female for language: en-GB
+ai-travel-guru.tsx:2653 🔊 Starting speech synthesis...
+ai-travel-guru.tsx:2638 ✅ Speech started successfully
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:1114 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:1116 Speaking AI response: Got it, Noor! Let’s resend your itinerary to **noo...
+ai-travel-guru.tsx:1117 User agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36
+ai-travel-guru.tsx:1118 Is mobile: false
+ai-travel-guru.tsx:1121 🌍 Speaking in language: en-US
+ai-travel-guru.tsx:2241 🎤 ElevenLabs TTS - Processing: Got it, Noor! Let’s resend your itinerary to **noo...
+ai-travel-guru.tsx:2259 🎙️ Using Google Cloud TTS per user preference
+ai-travel-guru.tsx:2087 🎤 Google Cloud TTS - Processing: Got it, Noor! Let’s resend your itinerary to **noo...
+ai-travel-guru.tsx:2138 📝 Cleaned text for Google Cloud: Got it, Noor! Let’s resend your itinerary to noorpat01@gmail right away. Before I trigger it – could... Length: 627
+ai-travel-guru.tsx:2148 🎭 BEFORE getVoiceForPersonality - rachelPersonality state: calm
+ai-travel-guru.tsx:2149 🎭 BEFORE getVoiceForPersonality - gender state: female
+ai-travel-guru.tsx:2155 🎙️ Using female voice with "calm" personality: {voice: 'en-US-Neural2-F', pitch: 0, speakingRate: 0.95, language: 'en-US', gender: 'female', …}
+ai-travel-guru.tsx:1131 🔄 Reset conversation interruption flags
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:2189 ✅ Google Cloud TTS success! Audio blob size: 429312 bytes
+ai-travel-guru.tsx:2190 📱 Device info: {userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb…KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', isMobile: false, isSafari: false}
+ai-travel-guru.tsx:1755 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:1758 📱 Browser detection: {userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb…KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', isSafari: false, audioUnlocked: false, hasAudioContext: false, audioContextState: undefined, …}
+ai-travel-guru.tsx:1834 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:1851 📊 Active audio instances: 1
+ai-travel-guru.tsx:1895 📱 Mobile device: false
+ai-travel-guru.tsx:1896 🔊 Audio properties before play: {volume: 1, muted: false, paused: true, readyState: 0, networkState: 3}
+ai-travel-guru.tsx:1906 🎬 Play promise created: true
+ai-travel-guru.tsx:1887 ✅ Audio loaded, duration: 53.664 seconds
+ai-travel-guru.tsx:1909 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1911 🔊 Audio playing: {volume: 1, muted: false, paused: false, currentTime: 0, duration: 53.664}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
+ai-travel-guru.tsx:149 [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2817 [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ai-travel-guru.tsx:2818 [GPS Badge Debug] accuracy exists: true
+ai-travel-guru.tsx:2820 [GPS Badge Debug] accuracy.meters: 21.917
