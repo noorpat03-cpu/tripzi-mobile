@@ -1,0 +1,207 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:1954 === CHECKING REDIRECT RESULT ===
+index-DvI7NQEt.js:1954 Current URL: https://tripzi.app/
+index-DvI7NQEt.js:1954 Auth state before getRedirectResult: null
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2702 [Motion Detection] State reset
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:1954 Redirect result: null
+index-DvI7NQEt.js:1954 No redirect result found
+index-DvI7NQEt.js:1954 Current auth user after check: lA
+index-DvI7NQEt.js:2702 [LocationSharing] Auto-restoring location sharing... Object
+index-DvI7NQEt.js:2702 [LocationSharing] Enabling location sharing for session 11
+index-DvI7NQEt.js:1952 ✅ Firebase auth persistence enabled - login will persist across sessions
+api/user/migrate-anonymous:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-DvI7NQEt.js:2702 [LocationSharing] Location sharing enabled successfully
+index-DvI7NQEt.js:2702 [LocationSharing] Connecting to WebSocket: wss://tripzi.app/ws/location
+index-DvI7NQEt.js:2702 [LocationSharing] Starting LocationUpdateManager for automatic updates
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Initialized for session 11
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Starting GPS watch with high accuracy
+index-DvI7NQEt.js:2702 [LocationUpdateManager] GPS watch started with ID: 1
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Page visibility listener added
+index-DvI7NQEt.js:2702 [LocationSharing] LocationUpdateManager started
+index-DvI7NQEt.js:2702 [GPS] First position accepted: Object
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Stationary, using 90s interval
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 1763754481314ms
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Sending location update: Object
+index-DvI7NQEt.js:2702 [LocationSharing] WebSocket connected
+index-DvI7NQEt.js:2702 [DeviceId] Using existing device ID: 4dcca91f-8fd8-497d-93cf-256d51f3d5be
+index-DvI7NQEt.js:2702 [LocationSharing] Sent auth with deviceId: 4dcca91f-8fd8-497d-93cf-256d51f3d5be
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Update successful: Object
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Update sent successfully: Object
+index-DvI7NQEt.js:2702 [LocationSharing] Authenticated successfully
+index-DvI7NQEt.js:1954 [🍞 Toast] Function called with: Object
+index-DvI7NQEt.js:1954 [🍞 Toast] Created toast: Object
+index-DvI7NQEt.js:1954 [🍞 Toast] Previous toasts: Array(0)
+index-DvI7NQEt.js:1954 [🍞 Toast] Updated toasts array: Array(1)
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Stationary, using 90s interval
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 2006ms
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Skipping update (2006ms < 90000ms)
+index-DvI7NQEt.js:2702 [GPS] Position rejected: Object
+index-DvI7NQEt.js:1954 [🍞 Toast] Auto-dismissing toast: 7w5utde
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Speed: 0.00 m/s, Moving: false
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Stationary, using 90s interval
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Tab visible: true, Throttle interval: 90000ms, Time since last: 6831ms
+index-DvI7NQEt.js:2702 [LocationUpdateManager] Skipping update (6831ms < 90000ms)
+index-DvI7NQEt.js:2702 [GPS] Position rejected: Object
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-DvI7NQEt.js:2706 🎭 Initial rachelPersonality from localStorage: null
+3index-DvI7NQEt.js:2702 Cleaning up auth listener
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2706 AITravelGuru props: Object
+index-DvI7NQEt.js:2706 AITravelGuru state: Object
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: Object
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2706 🔄 Syncing voice preference from database: Object
+index-DvI7NQEt.js:2706 🔄 Setting rachelPersonality to: calm
+index-DvI7NQEt.js:2706 ✅ rachelPersonality synced: calm
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2706 🖥️ Not mobile, audio unlock not needed
+index-DvI7NQEt.js:2706 🎙️ Puter authentication status: false
+index-DvI7NQEt.js:2706 🎤 Mobile Audio Detection: Object
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 🎤 Speech recognition mode: CONTINUOUS (push-to-talk)
+index-DvI7NQEt.js:2706 🌐 Setting speech recognition language to: en-US
+index-DvI7NQEt.js:2706    Device language: en-US
+index-DvI7NQEt.js:2706    Saved preference: null
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: Object
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:1954 [🍞 Toast] Function called with: {title: '📎 Uploading file...', description: 'Processing your document', variant: 'default'}
+index-DvI7NQEt.js:1954 [🍞 Toast] Created toast: {id: '3g6eq6t', title: '📎 Uploading file...', description: 'Processing your document', variant: 'default'}
+index-DvI7NQEt.js:1954 [🍞 Toast] Previous toasts: []
+index-DvI7NQEt.js:1954 [🍞 Toast] Updated toasts array: [{…}]
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 [{…}]
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2720  POST https://tripzi.app/api/travel-guru/chat/upload 400 (Bad Request)
+mutationFn @ index-DvI7NQEt.js:2720
+fn @ index-DvI7NQEt.js:48
+E @ index-DvI7NQEt.js:48
+start @ index-DvI7NQEt.js:48
+execute @ index-DvI7NQEt.js:48
+await in execute
+mutate @ index-DvI7NQEt.js:48
+(anonymous) @ index-DvI7NQEt.js:48
+No @ index-DvI7NQEt.js:2724
+g5e @ index-DvI7NQEt.js:37
+x5e @ index-DvI7NQEt.js:37
+v5e @ index-DvI7NQEt.js:37
+jZ @ index-DvI7NQEt.js:37
+kde @ index-DvI7NQEt.js:37
+(anonymous) @ index-DvI7NQEt.js:37
+CV @ index-DvI7NQEt.js:40
+tde @ index-DvI7NQEt.js:37
+WO @ index-DvI7NQEt.js:37
+J7 @ index-DvI7NQEt.js:37
+F5e @ index-DvI7NQEt.js:37Understand this error
+index-DvI7NQEt.js:2724 📎 File upload error: Error: Failed to parse PDF file
+    at Object.mutationFn (index-DvI7NQEt.js:2720:2387)
+onError @ index-DvI7NQEt.js:2724
+execute @ index-DvI7NQEt.js:48
+await in execute
+mutate @ index-DvI7NQEt.js:48
+(anonymous) @ index-DvI7NQEt.js:48
+No @ index-DvI7NQEt.js:2724
+g5e @ index-DvI7NQEt.js:37
+x5e @ index-DvI7NQEt.js:37
+v5e @ index-DvI7NQEt.js:37
+jZ @ index-DvI7NQEt.js:37
+kde @ index-DvI7NQEt.js:37
+(anonymous) @ index-DvI7NQEt.js:37
+CV @ index-DvI7NQEt.js:40
+tde @ index-DvI7NQEt.js:37
+WO @ index-DvI7NQEt.js:37
+J7 @ index-DvI7NQEt.js:37
+F5e @ index-DvI7NQEt.js:37Understand this error
+index-DvI7NQEt.js:1954 [🍞 Toast] Function called with: {title: '❌ Upload failed', description: 'Failed to parse PDF file', variant: 'destructive'}
+index-DvI7NQEt.js:1954 [🍞 Toast] Created toast: {id: 'io67gmo', title: '❌ Upload failed', description: 'Failed to parse PDF file', variant: 'destructive'}
+index-DvI7NQEt.js:1954 [🍞 Toast] Previous toasts: [{…}]
+index-DvI7NQEt.js:1954 [🍞 Toast] Updated toasts array: (2) [{…}, {…}]
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 2 (2) [{…}, {…}]
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:1954 [🍞 Toast] Auto-dismissing toast: 3g6eq6t
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 [{…}]
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:1954 [🍞 Toast] Auto-dismissing toast: io67gmo
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 []
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
+index-DvI7NQEt.js:2706 [AI Companion] Received shared location: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] userLocation: {city: 'Blackhawk', country: 'United States', coordinates: {…}, accuracy: {…}}
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy exists: true
+index-DvI7NQEt.js:2724 [GPS Badge Debug] accuracy.meters: 4121.391258510584
