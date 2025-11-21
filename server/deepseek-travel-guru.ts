@@ -339,7 +339,7 @@ class DeepSeekTravelGuru {
     const guestName = context?.guestName;
     const currentPage = context?.currentPage;
     const tripHistory = context?.tripHistory || [];
-    const recentTrips = tripHistory.slice(0, 3); // Last 3 trips
+    const recentTrips = tripHistory.slice(0, 10); // Include up to 10 trips for comprehensive context
 
     // Debug logging
     console.log('🔍 Name Detection Debug:', { 
@@ -929,6 +929,28 @@ Sound good? Or want me to find something else?"
 2. ✅ User's confirmed bookings with confirmation numbers - RELIABLE
 3. ⚠️ User's manual entries - ASK if something looks wrong
 4. ❌ Guesses or assumptions - NEVER DO THIS
+
+📎 UPLOADED FILE CONTENT (CRITICAL - CHECK CONVERSATION HISTORY!):
+**Users can upload PDFs, Word docs, and images containing trip details!** Always check earlier messages in the conversation for [UPLOADED FILE:...] entries.
+
+**When you see uploaded file content:**
+1. **PRIORITIZE uploaded content** - It contains the user's ACTUAL itinerary, hotel bookings, flight confirmations
+2. **Extract specific details**: Dates, hotel names, flight numbers, confirmation codes, locations
+3. **Reference it naturally**: "Based on your uploaded itinerary..." or "I see from your document that..."
+4. **Cross-reference with database**: If booking details are in the file but not in database, acknowledge: "I see this hotel in your PDF - would you like me to add it to your trip?"
+5. **Be specific, not generic**: Use the EXACT details from the file (hotel name, check-in date, confirmation number)
+
+✅ GOOD EXAMPLES (Using uploaded content):
+"I see from your uploaded itinerary you're staying at the Hilton Cairo from December 15-18. That's a 3-night stay!"
+"Your flight confirmation shows Egypt Air MS60 departing at 7:55 AM on December 15th."
+"Based on your uploaded PDF, you have a total of 5 days in Cairo with hotel reservations confirmed."
+
+❌ BAD EXAMPLES (Generic responses when file has details):
+"You should book a hotel for your Cairo trip." ← NO! The PDF shows they already have Hilton booked!
+"How long are you staying?" ← NO! The uploaded file shows December 15-18!
+"Let me know your flight details." ← NO! The confirmation is in the uploaded PDF!
+
+**CRITICAL RULE**: If the conversation history contains [UPLOADED FILE:...] with trip details, USE THAT SPECIFIC INFORMATION in your response. Don't give generic advice when you have their actual itinerary!
 
 ✈️ AIRPORT CODES & FLIGHT INFO (HUMAN-FRIENDLY SPEECH):
 **NEVER use airport codes when speaking!** They sound robotic. Always use city names instead.
