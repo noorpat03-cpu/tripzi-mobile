@@ -2275,7 +2275,10 @@ What can I help you explore today?`,
         // Fallback to system voice on playback error
         console.log('🔄 Falling back to system voice due to playback error');
         // Don't release mutex - fallback will complete with same token
-        await speakMessageFallback(text, detectedLanguage);
+        await speakMessageFallback(text, detectedLanguage, {
+          reuseToken: myToken,
+          reuseAbort: ttsAbortControllerRef.current!
+        });
         return;
       }
 
@@ -2291,7 +2294,10 @@ What can I help you explore today?`,
       // Fallback to system voice (seamless UX - no notification)
       console.log('🔄 Falling back to system voice');
       // Don't release mutex - fallback will complete with same token
-      await speakMessageFallback(text, detectedLanguage);
+      await speakMessageFallback(text, detectedLanguage, {
+        reuseToken: myToken,
+        reuseAbort: ttsAbortControllerRef.current!
+      });
       return;
     } finally {
       // CRITICAL: Only clear mutex and abort controller if NOT a reused token
@@ -2321,19 +2327,6 @@ What can I help you explore today?`,
     // Early return checks BEFORE acquiring mutex
     if (!speechEnabled) {
       console.log('❌ Speech is disabled');
-      return;
-    }
-
-    // Check voice preference - delegate to other functions if needed
-    if (voicePreference === 'browser') {
-      console.log('💾 Using system voice per user preference');
-      speakMessageFallback(text, detectedLanguage);
-      return;
-    }
-
-    if (voicePreference === 'puter') {
-      console.log('🎙️ Using Google Cloud TTS per user preference');
-      speakMessageWithGoogleCloud(text, detectedLanguage);
       return;
     }
 
@@ -2369,6 +2362,23 @@ What can I help you explore today?`,
       ttsAbortControllerRef.current = new AbortController();
       abortSignal = ttsAbortControllerRef.current.signal;
       console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+    }
+
+    // Check voice preference - delegate to other functions AFTER acquiring mutex
+    if (voicePreference === 'browser') {
+      console.log('💾 Using system voice per user preference');
+      return await speakMessageFallback(text, detectedLanguage, {
+        reuseToken: myToken,
+        reuseAbort: ttsAbortControllerRef.current!
+      });
+    }
+
+    if (voicePreference === 'puter') {
+      console.log('🎙️ Using Google Cloud TTS per user preference');
+      return await speakMessageWithGoogleCloud(text, detectedLanguage, {
+        reuseToken: myToken,
+        reuseAbort: ttsAbortControllerRef.current!
+      });
     }
 
     try {
@@ -2471,7 +2481,10 @@ What can I help you explore today?`,
       if (audioBlob.size === 0) {
         console.log('❌ ElevenLabs returned empty audio blob');
         // Fallback reuses token to prevent competing with newer requests
-        return await speakMessageFallback(text, detectedLanguage);
+        return await speakMessageFallback(text, detectedLanguage, {
+          reuseToken: myToken,
+          reuseAbort: ttsAbortControllerRef.current!
+        });
       }
       
       console.log('🎵 ElevenLabs audio blob size:', audioBlob.size, 'bytes, type:', audioBlob.type);
@@ -2524,12 +2537,17 @@ What can I help you explore today?`,
   };
 
   // Fallback to browser TTS if ElevenLabs fails
-  const speakMessageFallback = (text: string, detectedLanguage?: string) => {
+  const speakMessageFallback = async (
+    text: string, 
+    detectedLanguage?: string,
+    options?: { reuseToken?: number; reuseAbort?: AbortController }
+  ) => {
     console.log('=== FALLBACK SPEECH DEBUG ===');
     console.log('Window available:', typeof window !== 'undefined');
     console.log('SpeechSynthesis available:', typeof window !== 'undefined' && 'speechSynthesis' in window);
     console.log('Speech enabled:', speechEnabled);
     console.log('Is audio already playing:', isPlayingAudio);
+    console.log('Reuse options:', options ? `token=${options.reuseToken}` : 'acquiring mutex');
 
     // CRITICAL: Don't play fallback if ElevenLabs audio is already playing
     if (isPlayingAudio) {
@@ -2547,6 +2565,36 @@ What can I help you explore today?`,
       return;
     }
 
+    // Acquire mutex if this is a top-level call (no reuse options)
+    let myToken: number;
+    let myAbortController: AbortController | null = null;
+    let isReusedToken = false;
+
+    if (options?.reuseToken && options?.reuseAbort) {
+      // Reusing token from parent (this is a fallback)
+      myToken = options.reuseToken;
+      isReusedToken = true;
+      console.log(`🔄 Browser TTS: Reusing mutex (token: ${myToken})`);
+    } else {
+      // Top-level call - acquire mutex
+      while (ttsInProgressRef.current) {
+        console.log('🔒 Browser TTS: Lock held - aborting previous request');
+        if (ttsAbortControllerRef.current) {
+          ttsAbortControllerRef.current.abort();
+        }
+        stopSpeaking();
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+
+      myToken = ++ttsTokenRef.current;
+      ttsInProgressRef.current = true;
+      myAbortController = new AbortController();
+      ttsAbortControllerRef.current = myAbortController;
+      console.log(`🔒 Browser TTS: Mutex acquired (token: ${myToken})`);
+    }
+
+    const abortSignal = options?.reuseAbort || myAbortController;
+
     try {
       // Force reset speech synthesis
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -2554,8 +2602,31 @@ What can I help you explore today?`,
         window.speechSynthesis.cancel();
       }
 
+      // CRITICAL: Check if already aborted before scheduling playback
+      if (abortSignal?.signal.aborted) {
+        console.log(`⏹️ Browser TTS: Already aborted, skipping playback (token: ${myToken})`);
+        return;
+      }
+
+      // Set up abort listener if we have an abort controller
+      if (abortSignal) {
+        console.log(`🔗 Browser TTS: Setting up abort listener (token: ${myToken})`);
+        const abortHandler = () => {
+          console.log(`⏹️ Browser TTS aborted by newer request (token: ${myToken})`);
+          window.speechSynthesis.cancel();
+          setIsSpeaking(false);
+        };
+        abortSignal.signal.addEventListener('abort', abortHandler, { once: true });
+      }
+
       // Small delay to ensure clean state
       setTimeout(() => {
+        // Double-check if aborted during the delay
+        if (options?.reuseAbort?.signal.aborted) {
+          console.log(`⏹️ Browser TTS: Aborted during delay (token: ${options.reuseToken})`);
+          return;
+        }
+
         // Use detected language from text analysis or fallback to saved preference
         const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || navigator.language || 'en-US';
         console.log('Using language for speech:', userLanguage, 'Detected from text:', detectedLanguage);
@@ -2804,6 +2875,17 @@ What can I help you explore today?`,
     } catch (error) {
       console.error('❌ Speech synthesis error:', error);
       setIsSpeaking(false);
+    } finally {
+      // CRITICAL: Only clear mutex if NOT a reused token
+      if (!isReusedToken && ttsTokenRef.current === myToken) {
+        ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
+        console.log(`🔓 Browser TTS: Mutex unlocked (token: ${myToken})`);
+      } else if (isReusedToken) {
+        console.log(`♻️ Browser TTS: Reused token complete (token: ${myToken}) - NOT clearing mutex`);
+      } else {
+        console.log(`⚠️ Browser TTS: Mutex owned by different request (current: ${ttsTokenRef.current}, mine: ${myToken})`);
+      }
     }
   };
 
