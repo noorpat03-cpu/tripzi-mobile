@@ -221,7 +221,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
   return (
     <>
       <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border-blue-200 dark:border-blue-800">
-        <div className="p-4 pr-8 sm:pr-4">
+        <div className="p-4">
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-3 flex-1">
@@ -374,7 +374,7 @@ export function EnhancedTrainCard({ bookingId }: EnhancedTrainCardProps) {
               )}
 
               {/* Action Buttons */}
-              <div className="flex gap-2 mt-4 pt-3 border-t border-blue-200 dark:border-blue-800 pr-6 sm:pr-2">
+              <div className="flex gap-2 mt-4 pt-3 border-t border-blue-200 dark:border-blue-800">
                 <Button
                   variant="outline"
                   size="sm"

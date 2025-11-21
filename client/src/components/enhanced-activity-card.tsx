@@ -222,7 +222,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
       {/* Type Brand Bar */}
       <div className={`h-1.5 bg-gradient-to-r ${typeInfo.gradient}`} />
       
-      <CardHeader className="pb-3 pr-10 sm:pr-6">
+      <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             {/* Title */}
@@ -330,7 +330,7 @@ export function EnhancedActivityCard({ bookingId }: EnhancedActivityCardProps) {
         )}
 
         {/* Action Buttons */}
-        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex gap-1.5 justify-end pr-6 sm:pr-2">
+        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex gap-1.5 justify-end">
           <Button
             variant="ghost"
             size="sm"

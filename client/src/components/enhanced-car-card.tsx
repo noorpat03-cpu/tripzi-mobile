@@ -193,7 +193,7 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
   return (
     <>
       <Card className="hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 border-purple-200 dark:border-purple-800">
-        <div className="p-4 pr-8 sm:pr-4">
+        <div className="p-4">
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-3 flex-1">
@@ -308,7 +308,7 @@ export function EnhancedCarCard({ bookingId }: EnhancedCarCardProps) {
               )}
 
               {/* Action Buttons */}
-              <div className="flex gap-2 mt-4 pt-3 border-t border-purple-200 dark:border-purple-800 pr-6 sm:pr-2">
+              <div className="flex gap-2 mt-4 pt-3 border-t border-purple-200 dark:border-purple-800">
                 <Button
                   variant="outline"
                   size="sm"
