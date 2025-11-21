@@ -17,6 +17,65 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
+## Production Deployment
+
+### Critical Database Connection Issue (RESOLVED - Nov 21, 2025)
+
+**The Error**: 
+Production deployments were failing with continuous 500 errors and crashes. All API endpoints returned:
+```
+Error: All attempts to open a WebSocket to connect to the database failed. 
+Please refer to https://github.com/neondatabase/serverless/blob/main/CONFIG.md#websocketconstructor-typeof-websocket--undefined. 
+Details: fetch failed
+```
+
+**Root Cause**:
+The Neon serverless driver (`@neondatabase/serverless` with `drizzle-orm/neon-serverless`) uses a WebSocket-based Pool client that has a WebSocket fallback mechanism. Even when `neonConfig.webSocketConstructor = undefined` was set, the driver still attempted WebSocket connections in Replit's production Node.js environment, which doesn't support WebSocket database connections properly.
+
+**The Fix** (implemented in `server/db.ts`):
+1. **Production**: Now uses `neon()` function + `drizzle-orm/neon-http` adapter
+   - Pure HTTP-based connection with ZERO WebSocket dependencies
+   - Cannot fallback to WebSocket even if misconfigured
+   - Completely eliminates WebSocket connection attempts
+
+2. **Development**: Keeps `Pool()` + `drizzle-orm/neon-serverless`
+   - WebSocket connections work fine in development
+   - Better performance with connection pooling
+
+3. **Code Refactoring**:
+   - All services must use the `db` Drizzle client (not direct `pool.query()` calls)
+   - Raw SQL queries converted to `db.execute(sql\`...\`)` format
+   - Database warmup updated to work with both HTTP and WebSocket modes
+   - Pool statistics helper returns zeros in production (no pool exists)
+
+**Deployment Process**:
+1. **Build**: Run `npm run build` to create:
+   - `dist/index.js` (2.4MB server bundle via esbuild)
+   - `dist/public/` (frontend assets via Vite)
+
+2. **Deploy**: Click "Publish" in Replit Publishing tab
+   - Replit automatically runs `npm run build` during deployment
+   - Then runs `npm run start` (which executes `dist/index.js`)
+
+3. **Verify Successful Deployment** - Check Production Logs for:
+   ```
+   [Database] 🚀 DEPLOYMENT INFO: ID=<deployment-id>, Production=true
+   [Database] 🔒 Production mode: HTTP connection FORCED (WebSocket disabled)
+   [Database] ✅ VERIFIED: webSocketConstructor = undefined (HTTP)
+   [Database] 🔒 Using HTTP-only client (neon-http) - no WebSocket dependencies
+   ```
+
+4. **Red Flags** - If you see these in production logs, the wrong build is deployed:
+   - "All attempts to open a WebSocket to connect to the database failed"
+   - Missing the deployment verification logs above
+   - Old log format: "Production mode: Using HTTP connection (WebSocket explicitly disabled)" without emoji
+
+**Key Lessons**:
+- Never use Pool-based Neon clients in Replit production (they try WebSocket)
+- Always use HTTP-only `neon()` + `drizzle-orm/neon-http` for production
+- Verify deployment logs show the correct client mode after publishing
+- All database queries must go through the `db` Drizzle client (not raw pool queries)
+
 ## System Architecture
 
 ### Frontend
