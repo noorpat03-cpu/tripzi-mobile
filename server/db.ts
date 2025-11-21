@@ -10,9 +10,9 @@ if (!process.env.DATABASE_URL) {
 }
 
 // Production-safe Neon configuration
-// Use REPLIT_CONTEXT to detect production deployments (NOT NODE_ENV which Replit doesn't set)
-// REPLIT_CONTEXT = 'prod' in production deployments, undefined/not set in development
-const isProduction = process.env.REPLIT_CONTEXT === 'prod';
+// Check both NODE_ENV and REPLIT_CONTEXT for production detection
+// NODE_ENV=production in Replit deployments, REPLIT_CONTEXT=prod in some cases
+const isProduction = process.env.NODE_ENV === 'production' || process.env.REPLIT_CONTEXT === 'prod';
 
 if (!isProduction) {
   // Development: Use WebSockets for better performance
