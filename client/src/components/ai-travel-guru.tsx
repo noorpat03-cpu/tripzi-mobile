@@ -2088,7 +2088,11 @@ What can I help you explore today?`,
   };
 
   // Speech with Google Cloud TTS (default, free 4M chars/month, high-quality WaveNet voices)
-  const speakMessageWithGoogleCloud = async (text: string, detectedLanguage?: string) => {
+  const speakMessageWithGoogleCloud = async (
+    text: string, 
+    detectedLanguage?: string,
+    options?: { reuseToken?: number; reuseAbort?: AbortController }
+  ) => {
     console.log('🎤 Google Cloud TTS - Processing:', text.substring(0, 50) + '...');
 
     // Store the text for potential voice switching
@@ -2100,25 +2104,39 @@ What can I help you explore today?`,
       return;
     }
 
-    // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
-    while (ttsInProgressRef.current) {
-      console.log('🔒 TTS lock held - aborting previous request');
-      // Abort previous fetch request
-      if (ttsAbortControllerRef.current) {
-        ttsAbortControllerRef.current.abort();
-      }
-      // Stop all audio
-      stopSpeaking();
-      // Small delay before rechecking (gives aborted request time to cleanup)
-      await new Promise(resolve => setTimeout(resolve, 10));
-    }
+    let myToken: number;
+    let abortSignal: AbortSignal;
+    let isReusedToken = false;
 
-    // Acquire mutex with unique token (lock is now guaranteed free)
-    const myToken = ++ttsTokenRef.current;
-    ttsInProgressRef.current = true;
-    ttsAbortControllerRef.current = new AbortController();
-    const abortSignal = ttsAbortControllerRef.current.signal;
-    console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+    // MUTEX: Reuse token if this is an internal fallback, otherwise acquire new mutex
+    if (options?.reuseToken && options?.reuseAbort) {
+      // Internal fallback - reuse existing token and abort controller
+      myToken = options.reuseToken;
+      abortSignal = options.reuseAbort.signal;
+      isReusedToken = true;
+      console.log(`🔄 Reusing mutex from fallback (token: ${myToken})`);
+    } else {
+      // Top-level request - acquire mutex
+      // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
+      while (ttsInProgressRef.current) {
+        console.log('🔒 TTS lock held - aborting previous request');
+        // Abort previous fetch request
+        if (ttsAbortControllerRef.current) {
+          ttsAbortControllerRef.current.abort();
+        }
+        // Stop all audio
+        stopSpeaking();
+        // Small delay before rechecking (gives aborted request time to cleanup)
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+
+      // Acquire mutex with unique token (lock is now guaranteed free)
+      myToken = ++ttsTokenRef.current;
+      ttsInProgressRef.current = true;
+      ttsAbortControllerRef.current = new AbortController();
+      abortSignal = ttsAbortControllerRef.current.signal;
+      console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+    }
 
     try {
       // CRITICAL: Stop any currently playing audio to prevent overlap
@@ -2256,13 +2274,9 @@ What can I help you explore today?`,
         
         // Fallback to system voice on playback error
         console.log('🔄 Falling back to system voice due to playback error');
-        // Release mutex before fallback to prevent deadlock
-        if (ttsTokenRef.current === myToken) {
-          ttsInProgressRef.current = false;
-          console.log(`🔓 Releasing mutex before fallback (token: ${myToken})`);
-        }
+        // Don't release mutex - fallback will complete with same token
         await speakMessageFallback(text, detectedLanguage);
-        return; // Skip finally block cleanup (already released)
+        return;
       }
 
     } catch (error: any) {
@@ -2276,18 +2290,17 @@ What can I help you explore today?`,
       
       // Fallback to system voice (seamless UX - no notification)
       console.log('🔄 Falling back to system voice');
-      // Release mutex before fallback to prevent deadlock
-      if (ttsTokenRef.current === myToken) {
-        ttsInProgressRef.current = false;
-        console.log(`🔓 Releasing mutex before fallback (token: ${myToken})`);
-      }
+      // Don't release mutex - fallback will complete with same token
       await speakMessageFallback(text, detectedLanguage);
-      return; // Skip finally block cleanup (already released)
+      return;
     } finally {
-      // CRITICAL: Only clear mutex if this request still owns it
-      if (ttsTokenRef.current === myToken) {
+      // CRITICAL: Only clear mutex and abort controller if NOT a reused token
+      if (!isReusedToken && ttsTokenRef.current === myToken) {
         ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
         console.log(`🔓 TTS mutex unlocked (token: ${myToken})`);
+      } else if (isReusedToken) {
+        console.log(`♻️ Reused token fallback complete (token: ${myToken}) - NOT clearing mutex`);
       } else {
         console.log(`⚠️ Mutex owned by different request (current: ${ttsTokenRef.current}, mine: ${myToken})`);
       }
@@ -2295,7 +2308,11 @@ What can I help you explore today?`,
   };
 
   // Enhanced speech with ElevenLabs AI voices
-  const speakMessageWithElevenLabs = async (text: string, detectedLanguage?: string) => {
+  const speakMessageWithElevenLabs = async (
+    text: string, 
+    detectedLanguage?: string,
+    options?: { reuseToken?: number; reuseAbort?: AbortController }
+  ) => {
     console.log('🎤 ElevenLabs TTS - Processing:', text.substring(0, 50) + '...');
 
     // Store the text for potential voice switching
@@ -2320,25 +2337,39 @@ What can I help you explore today?`,
       return;
     }
 
-    // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
-    while (ttsInProgressRef.current) {
-      console.log('🔒 TTS lock held - aborting previous request');
-      // Abort previous fetch request
-      if (ttsAbortControllerRef.current) {
-        ttsAbortControllerRef.current.abort();
-      }
-      // Stop all audio
-      stopSpeaking();
-      // Small delay before rechecking (gives aborted request time to cleanup)
-      await new Promise(resolve => setTimeout(resolve, 10));
-    }
+    let myToken: number;
+    let abortSignal: AbortSignal;
+    let isReusedToken = false;
 
-    // Acquire mutex with unique token (lock is now guaranteed free)
-    const myToken = ++ttsTokenRef.current;
-    ttsInProgressRef.current = true;
-    ttsAbortControllerRef.current = new AbortController();
-    const abortSignal = ttsAbortControllerRef.current.signal;
-    console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+    // MUTEX: Reuse token if this is an internal fallback, otherwise acquire new mutex
+    if (options?.reuseToken && options?.reuseAbort) {
+      // Internal fallback - reuse existing token and abort controller
+      myToken = options.reuseToken;
+      abortSignal = options.reuseAbort.signal;
+      isReusedToken = true;
+      console.log(`🔄 Reusing mutex from fallback (token: ${myToken})`);
+    } else {
+      // Top-level request - acquire mutex
+      // MUTEX: Wait until lock is free (prevents newer requests from being cancelled by older ones)
+      while (ttsInProgressRef.current) {
+        console.log('🔒 TTS lock held - aborting previous request');
+        // Abort previous fetch request
+        if (ttsAbortControllerRef.current) {
+          ttsAbortControllerRef.current.abort();
+        }
+        // Stop all audio
+        stopSpeaking();
+        // Small delay before rechecking (gives aborted request time to cleanup)
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+
+      // Acquire mutex with unique token (lock is now guaranteed free)
+      myToken = ++ttsTokenRef.current;
+      ttsInProgressRef.current = true;
+      ttsAbortControllerRef.current = new AbortController();
+      abortSignal = ttsAbortControllerRef.current.signal;
+      console.log(`🔒 TTS mutex acquired (token: ${myToken})`);
+    }
 
     try {
       // CRITICAL: Stop any currently playing audio to prevent overlap
@@ -2425,13 +2456,11 @@ What can I help you explore today?`,
           localStorage.setItem('aiCompanionVoicePreference', 'puter');
         }
         
-        // Release mutex before fallback to prevent deadlock
-        if (ttsTokenRef.current === myToken) {
-          ttsInProgressRef.current = false;
-          console.log(`🔓 Releasing mutex before Google Cloud fallback (token: ${myToken})`);
-        }
-        // Fallback to free Google Cloud Rachel voice (high quality, unlimited)
-        return await speakMessageWithGoogleCloud(text, detectedLanguage);
+        // Fallback to free Google Cloud Rachel voice (reuse token to prevent competing with newer requests)
+        return await speakMessageWithGoogleCloud(text, detectedLanguage, {
+          reuseToken: myToken,
+          reuseAbort: ttsAbortControllerRef.current!
+        });
       }
 
       console.log(`✅ ElevenLabs Rachel voice success!`);
@@ -2441,11 +2470,7 @@ What can I help you explore today?`,
       // Check if we actually got audio data
       if (audioBlob.size === 0) {
         console.log('❌ ElevenLabs returned empty audio blob');
-        // Release mutex before fallback to prevent deadlock
-        if (ttsTokenRef.current === myToken) {
-          ttsInProgressRef.current = false;
-          console.log(`🔓 Releasing mutex before fallback (token: ${myToken})`);
-        }
+        // Fallback reuses token to prevent competing with newer requests
         return await speakMessageFallback(text, detectedLanguage);
       }
       
@@ -2479,19 +2504,19 @@ What can I help you explore today?`,
       setVoicePreference('puter');
       localStorage.setItem('aiCompanionVoicePreference', 'puter');
       
-      // Release mutex before fallback to prevent deadlock
-      if (ttsTokenRef.current === myToken) {
-        ttsInProgressRef.current = false;
-        console.log(`🔓 Releasing mutex before Google Cloud fallback (token: ${myToken})`);
-      }
-      // Fallback to free Google Cloud Rachel voice (high quality, unlimited)
-      await speakMessageWithGoogleCloud(text, detectedLanguage);
-      return; // Skip finally block cleanup (already released)
+      // Fallback to free Google Cloud Rachel voice (reuse token to prevent competing with newer requests)
+      return await speakMessageWithGoogleCloud(text, detectedLanguage, {
+        reuseToken: myToken,
+        reuseAbort: ttsAbortControllerRef.current!
+      });
     } finally {
-      // CRITICAL: Only clear mutex if this request still owns it
-      if (ttsTokenRef.current === myToken) {
+      // CRITICAL: Only clear mutex and abort controller if NOT a reused token
+      if (!isReusedToken && ttsTokenRef.current === myToken) {
         ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
         console.log(`🔓 TTS mutex unlocked (token: ${myToken})`);
+      } else if (isReusedToken) {
+        console.log(`♻️ Reused token fallback complete (token: ${myToken}) - NOT clearing mutex`);
       } else {
         console.log(`⚠️ Mutex owned by different request (current: ${ttsTokenRef.current}, mine: ${myToken})`);
       }
