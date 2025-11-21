@@ -1,0 +1,47 @@
+index-DvI7NQEt.js:2702 [LocationSharing] Error in startSharing: Error: All attempts to open a WebSocket to connect to the database failed. Please refer to https://github.com/neondatabase/serverless/blob/main/CONFIG.md#websocketconstructor-typeof-websocket--undefined. Details: fetch failed
+    at index-DvI7NQEt.js:2702:14121
+    at async index-DvI7NQEt.js:2702:18626
+index-DvI7NQEt.js:1954 [🍞 Toast] Function called with: 
+{title: 'Sharing Failed', description: 'All attempts to open a WebSocket to connect to the…ypeof-websocket--undefined. Details: fetch failed', variant: 'destructive'}
+index-DvI7NQEt.js:1954 [🍞 Toast] Created toast: 
+{id: 'y6l4u0e', title: 'Sharing Failed', description: 'All attempts to open a WebSocket to connect to the…ypeof-websocket--undefined. Details: fetch failed', variant: 'destructive'}
+index-DvI7NQEt.js:1954 [🍞 Toast] Previous toasts: 
+[]
+index-DvI7NQEt.js:1954 [🍞 Toast] Updated toasts array: 
+[{…}]
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+index-DvI7NQEt.js:1954 [🍞 Toast] Auto-dismissing toast: y6l4u0e
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+index-DvI7NQEt.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+3
+index-DvI7NQEt.js:2702 Cleaning up auth listener
+2
+index-DvI7NQEt.js:2702 === SETTING UP AUTH LISTENER ===
+index-DvI7NQEt.js:2992 [DEBUG] Journeys data: 
+[]
+index-DvI7NQEt.js:2992 [DEBUG] Journeys count: 0
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:2702 🔥 Auth state changed: User logged in
+index-DvI7NQEt.js:2702 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+index-DvI7NQEt.js:2992 [DEBUG] Journeys data: 
+[]
+index-DvI7NQEt.js:2992 [DEBUG] Journeys count: 0
+index-DvI7NQEt.js:1954 
+ GET https://tripzi.app/api/trips 500 (Internal Server Error)
+index-DvI7NQEt.js:1954 
+ GET https://tripzi.app/api/journeys 500 (Internal Server Error)
+index-DvI7NQEt.js:1954 
+ GET https://tripzi.app/api/travel-bookings 500 (Internal Server Error)
+index-DvI7NQEt.js:2992 [DEBUG] Journeys data: 
+[]
+index-DvI7NQEt.js:2992 [DEBUG] Journeys count: 0
+﻿
+
