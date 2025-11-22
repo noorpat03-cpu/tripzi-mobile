@@ -52,9 +52,10 @@ Testing Notes:
     - **Premium Location Sharing Features**: Share ETA, "I'm Here" Alerts, Emergency SOS, Battery Alert System, Location History, Geofencing.
     - **Expense Tracking System**: Comprehensive expense management with automatic extraction from booking emails, manual entry, receipt uploads (PDF/images) with deletion, and robust reporting by trip, journey, year, and category. Supports multi-currency, payment methods, and both booking-linked and standalone expenses. Features one-click import from bookings, full receipt lifecycle management including physical file cleanup, and smart AI-powered PDF receipt parsing to extract and create trips, journeys, and bookings.
     - **Rachel Email Itinerary System**: Integrated "Email my plan" feature in Rachel chat for sending trip summaries. Uses professional Resend templates with inline SVG graphics, trip statistics, detailed booking cards, personalized Rachel's tips, PDF attachments (jsPDF), and RFC 5545-compliant .ics calendar file generation with proper timezone handling. Includes robust access control.
-    - **Google TTS Voice Caching System**: In-memory LRU cache for TTS responses for sub-second response times, featuring voice profile versioning for cache invalidation, and text chunking for cache optimization. Chirp 3 HD voices are restored for premium quality, optimized with caching and chunking.
+    - **Google TTS Voice Caching System**: In-memory LRU cache for TTS responses for sub-second response times, featuring voice profile versioning for cache invalidation, and text chunking for cache optimization. Chirp 3 HD voices use correct Google Cloud TTS API names (Kore, Zephyr, Leda, Aoede for female; Charon, Fenrir, Puck, Orus for male) for premium quality voice synthesis.
     - **Enhanced Journey Awareness**: Leg-by-leg breakdown in system prompt for multi-city trips, providing Rachel with detailed flights/hotels for each segment.
     - **Email Intent Detection Refinement**: Fixed overly broad patterns by requiring explicit trip keywords and adding negative exclusions to prevent false positives.
+    - **Booking Detection System**: Intelligent detection of booking-related requests with SYSTEM message filtering to prevent false triggers from error messages. Strips internal system prompts before keyword analysis to avoid unintended booking searches.
 
 ## External Dependencies
 
