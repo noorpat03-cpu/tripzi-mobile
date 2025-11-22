@@ -319,12 +319,12 @@ async function send24HourCheckInReminders() {
         const flights = upcomingFlights.filter(b => b.type === 'flight');
 
         for (const flight of flights) {
-          // Check if flight has departureTime in details
-          const departureTime = flight.details?.departureTime;
-          if (!departureTime) continue;
+          // Check if flight has departure_utc field
+          const departureUtc = flight.departure_utc;
+          if (!departureUtc) continue;
 
           const now = new Date();
-          const departure = new Date(departureTime);
+          const departure = new Date(departureUtc);
           const hoursUntil = (departure.getTime() - now.getTime()) / (1000 * 60 * 60);
 
           // Check if flight is in the 23.5-24.5 hour window (catches 24h mark in 30-min intervals)

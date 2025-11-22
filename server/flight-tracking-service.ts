@@ -13,7 +13,7 @@ export class FlightTrackingService {
     const now = new Date();
     const hoursUntilDeparture = (scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
     
-    return hoursUntilDeparture <= 24 && hoursUntilDeparture >= -6;
+    return hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
   }
 
   calculateNextCheckTime(scheduledDepartureUtc: Date): Date {
@@ -459,7 +459,7 @@ export class FlightTrackingService {
     
     for (const flight of allFlights) {
       const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
-      const inTrackingWindow = hoursUntilDeparture <= 24 && hoursUntilDeparture >= -6;
+      const inTrackingWindow = hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
       
       if (!inTrackingWindow) {
         continue;
@@ -470,7 +470,7 @@ export class FlightTrackingService {
           .set({ trackingEnabled: true, updatedAt: now })
           .where(eq(flightTracking.id, flight.id));
         
-        console.log(`✅ Enabled tracking for flight ${flight.airline}${flight.flightNumber} (entered 24h window)`);
+        console.log(`✅ Enabled tracking for flight ${flight.airline}${flight.flightNumber} (entered 49h window)`);
       }
       
       const needsCheck = 

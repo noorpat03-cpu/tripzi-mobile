@@ -20,13 +20,18 @@ class FlightMonitoringCron {
     }
 
     cron.schedule('*/30 * * * *', async () => {
-      await this.checkActiveFlights();
+      await Promise.allSettled([
+        this.checkActiveFlights(),
+        this.checkNotificationWindows()
+      ]);
     }, {
       timezone: "UTC"
     });
 
     this.isActive = true;
     console.log('✈️ Flight monitoring cron scheduled - runs every 30 minutes');
+    console.log('   - Flight status tracking (24h window)');
+    console.log('   - Notification windows (48h/24h/90min)');
   }
 
   async checkActiveFlights(): Promise<void> {
@@ -49,81 +54,152 @@ class FlightMonitoringCron {
         try {
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - Date.now()) / (1000 * 60 * 60);
           
-          // Send Rachel's 48-hour executive summary email
+          // Note: 48h/24h/90min notifications now handled by checkNotificationWindows()
+          
+          if (hoursUntilDeparture < 0 && hoursUntilDeparture > -6) {
+            // Flight in progress - use OpenSky for real-time position tracking
+            await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
+            successCount++;
+          } else if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
+            // Pre-departure - try AviationStack for status, fallback to OpenSky
+            const status = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
+            
+            // NEW: Check inbound aircraft during 90-minute critical window
+            if (hoursUntilDeparture < 1.5) {
+              const inboundStatus = await flightTrackingService.checkInboundAircraftStatus(flight.id);
+              if (inboundStatus?.willAffectDeparture) {
+                console.warn(`⚠️ ${flight.airline}${flight.flightNumber}: Inbound aircraft delayed ${inboundStatus.inboundDelay}min`);
+              }
+            }
+            
+            if (!status) {
+              // AviationStack failed (no API key), try OpenSky as fallback
+              console.log(`ℹ️  Falling back to OpenSky for ${flight.airline}${flight.flightNumber}`);
+              await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
+            } else if (status.delayMinutes && status.delayMinutes >= 30) {
+              await flightTrackingService.createDelayAlert(flight.id, status.delayMinutes);
+            }
+            
+            successCount++;
+          }
+          
+          await new Promise(resolve => setTimeout(resolve, 100));
+        } catch (error) {
+          console.error(`❌ Error checking flight ${flight.airline}${flight.flightNumber}:`, error);
+          errorCount++;
+        }
+      }
+
+      console.log(`✅ Flight check complete: ${successCount} successful, ${errorCount} errors`);
+      
+      // Send notifications for unsent alerts
+      await this.sendPendingNotifications();
+    } catch (error) {
+      console.error('❌ Error in flight monitoring cron:', error);
+    }
+  }
+
+  /**
+   * Check notification windows for all upcoming flights
+   * Handles 48h executive summary, 24h pre-flight briefing, and 90min departure reminder
+   * Runs independently from flight status polling to ensure notifications are never missed
+   */
+  async checkNotificationWindows(): Promise<void> {
+    try {
+      console.log('[NotificationCheck] 🔔 Checking notification windows for all upcoming flights...');
+      
+      const { flightTracking: flightTrackingTable } = await import('../shared/schema');
+      
+      // Query ALL flights within 49h of departure (not just active tracking)
+      const allFlights = await db
+        .select()
+        .from(flightTrackingTable);
+      
+      const now = new Date();
+      const upcomingFlights = allFlights.filter(flight => {
+        const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
+        return hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
+      });
+      
+      console.log(`[NotificationCheck] Found ${upcomingFlights.length} flights within 49h window`);
+      
+      let notifications48h = 0;
+      let notifications24h = 0;
+      let notifications90min = 0;
+      
+      for (const flight of upcomingFlights) {
+        try {
+          const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
+          
+          console.log(`[NotificationCheck] Checking flight ${flight.airline}${flight.flightNumber} (ID: ${flight.id}) - ${hoursUntilDeparture.toFixed(1)}h until departure`);
+          
+          // Check 48-hour window (47.5-48.5h)
           if (hoursUntilDeparture > 47.5 && hoursUntilDeparture < 48.5) {
             const summaryKey = 'rachel_executive_summary_48h';
             if (!(flight.alertsSent || []).includes(summaryKey)) {
+              console.log(`[NotificationCheck] ⏰ Sending 48h executive summary for ${flight.airline}${flight.flightNumber}`);
+              
               const summarySent = await send48HourExecutiveSummary(flight.id);
               
               if (summarySent) {
-                await db.update(require('../shared/schema').flightTracking)
+                await db.update(flightTrackingTable)
                   .set({
                     alertsSent: [...(flight.alertsSent || []), summaryKey],
                     lastAlertSentAt: new Date()
                   })
-                  .where(eq(require('../shared/schema').flightTracking.id, flight.id));
+                  .where(eq(flightTrackingTable.id, flight.id));
                 
-                console.log(`✅ Rachel's 48-hour executive summary sent for ${flight.airline}${flight.flightNumber}`);
+                notifications48h++;
+                console.log(`[NotificationCheck] ✅ 48h executive summary sent for ${flight.airline}${flight.flightNumber}`);
               }
             }
           }
           
-          // Send Rachel's comprehensive pre-flight briefing at 24 hours before departure
+          // Check 24-hour window (24-26h) - CRITICAL for AS362 fix
           if (hoursUntilDeparture > 24 && hoursUntilDeparture < 26) {
-            // Check if briefing already sent
             const briefingKey = 'rachel_briefing_24h';
             if (!(flight.alertsSent || []).includes(briefingKey)) {
+              console.log(`[NotificationCheck] ⏰ Sending 24h pre-flight briefing for ${flight.airline}${flight.flightNumber}`);
+              
               const briefingSent = await sendRachelPreFlightBriefing(flight.id);
               
               if (briefingSent) {
-                // Mark briefing as sent
-                await db.update(require('../shared/schema').flightTracking)
+                await db.update(flightTrackingTable)
                   .set({
                     alertsSent: [...(flight.alertsSent || []), briefingKey],
                     lastAlertSentAt: new Date()
                   })
-                  .where(eq(require('../shared/schema').flightTracking.id, flight.id));
+                  .where(eq(flightTrackingTable.id, flight.id));
                 
-                console.log(`✅ Rachel's pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
+                notifications24h++;
+                console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
               }
+              
+              // Also send simple check-in reminder push notification
+              await flightTrackingService.createCheckInReminder(flight.id);
             }
-            
-            // Also send simple check-in reminder push notification
-            await flightTrackingService.createCheckInReminder(flight.id);
           }
           
-          // Send 90-minute departure reminder with TSA wait times
+          // Check 90-minute window (1-2h)
           if (hoursUntilDeparture > 1 && hoursUntilDeparture < 2) {
             const departureReminderKey = 'rachel_departure_90min';
             if (!(flight.alertsSent || []).includes(departureReminderKey)) {
+              console.log(`[NotificationCheck] ⏰ Sending 90min departure reminder for ${flight.airline}${flight.flightNumber}`);
+              
               try {
-                // Get user email
                 const user = await db.query.users.findFirst({
                   where: eq(users.id, flight.userId)
                 });
 
                 if (user?.email) {
-                  // Get departure airport timezone
                   const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
                   const airportTz = await getAirportTimezoneOffset(flight.departureAirport);
                   
-                  // Validate timezone is IANA-compliant (not "UTC±X" format from static map)
                   let departureTimezone = 'UTC';
-                  if (airportTz?.timezone) {
-                    if (airportTz.source === 'database') {
-                      // Database returns valid IANA timezones like "America/Chicago"
-                      departureTimezone = airportTz.timezone;
-                      console.log(`[90min Reminder] Using ${departureTimezone} for ${flight.departureAirport}`);
-                    } else if (airportTz.source === 'static') {
-                      // Static map returns invalid "UTC±X" - fall back to UTC
-                      console.warn(`[90min Reminder] ⚠️ ${flight.departureAirport} timezone from static map (${airportTz.timezone}) is not IANA-compliant, falling back to UTC`);
-                      departureTimezone = 'UTC';
-                    }
-                  } else {
-                    console.warn(`[90min Reminder] ⚠️ No timezone found for ${flight.departureAirport}, using UTC`);
+                  if (airportTz?.timezone && airportTz.source === 'database') {
+                    departureTimezone = airportTz.timezone;
                   }
                   
-                  // Get travel time to airport
                   const { TravelTimeService } = await import('./travel-time-service');
                   const travelTime = await TravelTimeService.getTravelTimeToAirport(
                     flight.userId,
@@ -137,7 +213,6 @@ class FlightMonitoringCron {
                     travelTimeSection = `\n🚗 **Travel Time to ${flight.departureAirport}:**\n${formattedTime}\n`;
                   }
                   
-                  // Get TSA wait time
                   const { TSAWaitTimeService } = await import('./tsa-wait-time-service');
                   const tsaData = await TSAWaitTimeService.getWaitTime(
                     flight.departureAirport, 
@@ -182,7 +257,6 @@ Have a fantastic flight! 🌟
 
 — Rachel, your AI travel companion`;
 
-                  // Send to ALL trip recipients (owner + accepted guests)
                   if (flight.tripId) {
                     await notificationFanoutService.sendNotificationToTripRecipients(
                       flight.tripId,
@@ -200,10 +274,8 @@ Have a fantastic flight! 🌟
                         htmlContent: body.replace(/\n/g, '<br>')
                       }
                     );
-                    
-                    console.log(`✅ Rachel's 90-minute departure reminder sent to all trip ${flight.tripId} recipients for ${flight.airline}${flight.flightNumber}`);
+                    console.log(`[NotificationCheck] ✅ 90min reminder sent to trip ${flight.tripId} recipients`);
                   } else {
-                    // Fallback: flight not assigned to trip, send to owner only
                     await sendRachelNotificationEmail(user.email, title, body);
                     await pushNotificationService.sendToUser(flight.userId, {
                       title,
@@ -211,62 +283,36 @@ Have a fantastic flight! 🌟
                       tag: 'departure-90min',
                       severity: 'critical'
                     });
-                    console.log(`✅ Rachel's 90-minute departure reminder sent to ${user.email} (no trip assigned)`);
+                    console.log(`[NotificationCheck] ✅ 90min reminder sent to ${user.email}`);
                   }
 
-                  await db.update(require('../shared/schema').flightTracking)
+                  await db.update(flightTrackingTable)
                     .set({
                       alertsSent: [...(flight.alertsSent || []), departureReminderKey],
                       lastAlertSentAt: new Date()
                     })
-                    .where(eq(require('../shared/schema').flightTracking.id, flight.id));
+                    .where(eq(flightTrackingTable.id, flight.id));
+                  
+                  notifications90min++;
                 }
               } catch (error) {
-                console.error(`❌ Error sending 90-min reminder:`, error);
+                console.error(`[NotificationCheck] ❌ Error sending 90min reminder:`, error);
               }
             }
           }
           
-          if (hoursUntilDeparture < 0 && hoursUntilDeparture > -6) {
-            // Flight in progress - use OpenSky for real-time position tracking
-            await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
-            successCount++;
-          } else if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
-            // Pre-departure - try AviationStack for status, fallback to OpenSky
-            const status = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
-            
-            // NEW: Check inbound aircraft during 90-minute critical window
-            if (hoursUntilDeparture < 1.5) {
-              const inboundStatus = await flightTrackingService.checkInboundAircraftStatus(flight.id);
-              if (inboundStatus?.willAffectDeparture) {
-                console.warn(`⚠️ ${flight.airline}${flight.flightNumber}: Inbound aircraft delayed ${inboundStatus.inboundDelay}min`);
-              }
-            }
-            
-            if (!status) {
-              // AviationStack failed (no API key), try OpenSky as fallback
-              console.log(`ℹ️  Falling back to OpenSky for ${flight.airline}${flight.flightNumber}`);
-              await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
-            } else if (status.delayMinutes && status.delayMinutes >= 30) {
-              await flightTrackingService.createDelayAlert(flight.id, status.delayMinutes);
-            }
-            
-            successCount++;
-          }
-          
+          // Rate limiting between flights
           await new Promise(resolve => setTimeout(resolve, 100));
+          
         } catch (error) {
-          console.error(`❌ Error checking flight ${flight.airline}${flight.flightNumber}:`, error);
-          errorCount++;
+          console.error(`[NotificationCheck] ❌ Error processing flight ${flight.airline}${flight.flightNumber}:`, error);
         }
       }
-
-      console.log(`✅ Flight check complete: ${successCount} successful, ${errorCount} errors`);
       
-      // Send notifications for unsent alerts
-      await this.sendPendingNotifications();
+      console.log(`[NotificationCheck] ✅ Complete: ${notifications48h} 48h summaries, ${notifications24h} 24h briefings, ${notifications90min} 90min reminders sent`);
+      
     } catch (error) {
-      console.error('❌ Error in flight monitoring cron:', error);
+      console.error('[NotificationCheck] ❌ Error in notification windows check:', error);
     }
   }
 
