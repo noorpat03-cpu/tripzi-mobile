@@ -3,11 +3,13 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { VoiceGender, VoicePersonality } from "@/lib/voiceMapping";
+import { VOICE_PROFILE_VERSION } from "@/lib/voiceMapping";
 
 // localStorage keys for session preferences
 const STORAGE_KEYS = {
   GENDER: "rachel-voice-gender",
   PERSONALITY: "rachel-voice-personality",
+  VERSION: "rachel-voice-profile-version",
 } as const;
 
 // Default voice settings
@@ -41,8 +43,28 @@ export function useVoicePreference() {
   });
 
   // Initialize session preferences from localStorage on mount
+  // Also check voice profile version and invalidate cache if outdated
   useEffect(() => {
     try {
+      const storedVersion = localStorage.getItem(STORAGE_KEYS.VERSION);
+      const currentVersion = VOICE_PROFILE_VERSION.toString();
+      
+      // Check if voice profile version has changed
+      if (storedVersion !== currentVersion) {
+        console.log(`🔄 Voice profile version changed (${storedVersion} → ${currentVersion}), clearing cached preferences`);
+        
+        // Clear all cached voice preferences
+        localStorage.removeItem(STORAGE_KEYS.GENDER);
+        localStorage.removeItem(STORAGE_KEYS.PERSONALITY);
+        localStorage.setItem(STORAGE_KEYS.VERSION, currentVersion);
+        
+        // Reset session state to defaults
+        setSessionGenderState(null);
+        setSessionPersonalityState(null);
+        return;
+      }
+      
+      // Load cached preferences if version matches
       const storedGender = localStorage.getItem(STORAGE_KEYS.GENDER) as VoiceGender | null;
       const storedPersonality = localStorage.getItem(STORAGE_KEYS.PERSONALITY) as VoicePersonality | null;
       
@@ -95,6 +117,7 @@ export function useVoicePreference() {
     setSessionGenderState(gender);
     try {
       localStorage.setItem(STORAGE_KEYS.GENDER, gender);
+      localStorage.setItem(STORAGE_KEYS.VERSION, VOICE_PROFILE_VERSION.toString());
     } catch (error) {
       console.error("Error saving gender to localStorage:", error);
     }
@@ -105,6 +128,7 @@ export function useVoicePreference() {
     setSessionPersonalityState(personality);
     try {
       localStorage.setItem(STORAGE_KEYS.PERSONALITY, personality);
+      localStorage.setItem(STORAGE_KEYS.VERSION, VOICE_PROFILE_VERSION.toString());
     } catch (error) {
       console.error("Error saving personality to localStorage:", error);
     }

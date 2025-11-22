@@ -2,11 +2,14 @@
 // Supports both male and female voices across all personalities and languages
 // Defaults to female voice (Rachel's core identity) unless explicitly requested
 //
-// **PERFORMANCE OPTIMIZATION (Nov 2025):**
-// - All languages use Neural2 voices for optimal speed-to-quality balance
-// - Chirp 3 HD had 4-10 second latency vs Neural2's 1-2 second response time
-// - Neural2 still delivers excellent quality at half the cost ($16/M vs $30/M chars)
-// - Cost: ~$16/million chars (still 10x cheaper than ElevenLabs $165-220/M)
+// **VOICE PROFILE VERSION (Nov 2025):**
+// Version 2: Chirp 3 HD voices for en-US with backend caching and chunking optimization
+// - Chirp 3 HD provides premium quality voice experience
+// - Backend caching reuses audio for identical text+voice combinations
+// - Text chunking (250-300 chars) enables progressive playback
+// - Cost: ~$30/million chars (still 5-10x cheaper than ElevenLabs $165-220/M)
+// Increment this version to invalidate all cached voice preferences
+export const VOICE_PROFILE_VERSION = 2;
 
 export type VoiceGender = 'male' | 'female';
 export type VoicePersonality = 'calm' | 'enthusiastic' | 'professional' | 'warm';
@@ -22,20 +25,20 @@ export interface VoiceConfig {
 export const VOICE_PROFILES: Record<string, Record<VoicePersonality, Record<VoiceGender, VoiceConfig>>> = {
   'en-US': {
     calm: {
-      female: { voice: 'en-US-Neural2-F', pitch: 0, speakingRate: 0.95 },
-      male: { voice: 'en-US-Neural2-D', pitch: -0.5, speakingRate: 0.95 }
+      female: { voice: 'en-US-Chirp3-HD-F1' },
+      male: { voice: 'en-US-Chirp3-HD-M1' }
     },
     enthusiastic: {
-      female: { voice: 'en-US-Neural2-H', pitch: 1.5, speakingRate: 1.05 },
-      male: { voice: 'en-US-Neural2-J', pitch: 1.0, speakingRate: 1.05 }
+      female: { voice: 'en-US-Chirp3-HD-F2' },
+      male: { voice: 'en-US-Chirp3-HD-M2' }
     },
     professional: {
-      female: { voice: 'en-US-Neural2-C', pitch: -1, speakingRate: 1.0 },
-      male: { voice: 'en-US-Neural2-A', pitch: -1.5, speakingRate: 1.0 }
+      female: { voice: 'en-US-Chirp3-HD-F3' },
+      male: { voice: 'en-US-Chirp3-HD-M3' }
     },
     warm: {
-      female: { voice: 'en-US-Neural2-F', pitch: 0.5, speakingRate: 0.98 },
-      male: { voice: 'en-US-Neural2-D', pitch: 0, speakingRate: 0.98 }
+      female: { voice: 'en-US-Chirp3-HD-F1' },
+      male: { voice: 'en-US-Chirp3-HD-M1' }
     }
   },
   'en-GB': {
