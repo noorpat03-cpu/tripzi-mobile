@@ -69,7 +69,7 @@ class FlightMonitoringCron {
           }
           
           // Send Rachel's comprehensive pre-flight briefing at 24 hours before departure
-          if (hoursUntilDeparture > 23.5 && hoursUntilDeparture < 24.5) {
+          if (hoursUntilDeparture > 24 && hoursUntilDeparture < 26) {
             // Check if briefing already sent
             const briefingKey = 'rachel_briefing_24h';
             if (!(flight.alertsSent || []).includes(briefingKey)) {

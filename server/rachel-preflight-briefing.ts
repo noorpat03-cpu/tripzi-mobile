@@ -2,6 +2,7 @@ import { Resend } from 'resend';
 import { db } from './db';
 import { users, cities, flightTracking } from '../shared/schema';
 import { eq } from 'drizzle-orm';
+import { getAirlineCheckInLink } from './airline-checkin-links';
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_DEEPSEEKBACKUP_KEY;
 const DEEPSEEK_MODEL = 'deepseek/deepseek-chat';
@@ -364,7 +365,8 @@ export async function sendRachelPreFlightBriefing(flightTrackingId: number): Pro
       hour12: true
     });
 
-    const html = generateBriefingHTML(flight, user, departureTime, arrivalTime, rachelInsights, arrivalCity);
+    const checkInLink = getAirlineCheckInLink(flight.airline);
+    const html = generateBriefingHTML(flight, user, departureTime, arrivalTime, rachelInsights, arrivalCity, checkInLink);
 
     const { data, error } = await client.emails.send({
       from: fromEmail,
@@ -393,7 +395,8 @@ function generateBriefingHTML(
   departureTime: string,
   arrivalTime: string,
   rachelInsights: string,
-  arrivalCity: any
+  arrivalCity: any,
+  checkInLink: string
 ): string {
   // Convert markdown-style insights to HTML with proper list wrapping
   const lines = rachelInsights.split('\n');
@@ -508,6 +511,16 @@ function generateBriefingHTML(
           ${arrivalCity.timezone ? `<strong>Timezone:</strong> ${arrivalCity.timezone}` : ''}
         </div>
         ` : ''}
+      </div>
+
+      <div style="text-align: center; margin: 30px 0;">
+        <a href="${checkInLink}" 
+           style="display: inline-block; background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: white; padding: 16px 40px; border-radius: 8px; text-decoration: none; font-size: 18px; font-weight: bold; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+          ✈️ Check In Now
+        </a>
+        <p style="font-size: 14px; color: #6B7280; margin-top: 10px;">
+          Get your boarding pass and secure your preferred seat
+        </p>
       </div>
 
       <div class="insights">
