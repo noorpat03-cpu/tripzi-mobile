@@ -1,8 +1,28 @@
 import { TextToSpeechClient, protos } from '@google-cloud/text-to-speech';
+import { createHash } from 'crypto';
+
+interface CacheEntry {
+  audioBuffer: Buffer;
+  timestamp: number;
+  accessCount: number;
+}
+
+interface CacheStats {
+  hits: number;
+  misses: number;
+  size: number;
+  totalRequests: number;
+}
 
 export class GoogleCloudTTS {
   private client: TextToSpeechClient | null = null;
   private apiKey: string;
+  
+  // In-memory cache for TTS responses
+  private voiceCache: Map<string, CacheEntry> = new Map();
+  private cacheStats: CacheStats = { hits: 0, misses: 0, size: 0, totalRequests: 0 };
+  private readonly MAX_CACHE_ENTRIES = 500; // ~50MB at 100KB per entry
+  private readonly CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
   constructor() {
     this.apiKey = process.env.GOOGLE_CLOUD_TTS_API_KEY || '';
@@ -14,8 +34,77 @@ export class GoogleCloudTTS {
       this.client = new TextToSpeechClient({
         apiKey: this.apiKey,
       });
-      console.log('✅ Google Cloud TTS initialized');
+      console.log('✅ Google Cloud TTS initialized with voice caching enabled');
     }
+  }
+  
+  /**
+   * Generate cache key from voice name and cleaned text
+   */
+  private getCacheKey(voiceName: string, cleanedText: string): string {
+    const textHash = createHash('sha256').update(cleanedText).digest('hex').substring(0, 16);
+    return `${voiceName}:${textHash}`;
+  }
+  
+  /**
+   * Get cached audio if available and not expired
+   */
+  private getCachedAudio(cacheKey: string): Buffer | null {
+    const entry = this.voiceCache.get(cacheKey);
+    if (!entry) return null;
+    
+    // Check if cache entry is expired
+    const age = Date.now() - entry.timestamp;
+    if (age > this.CACHE_TTL_MS) {
+      this.voiceCache.delete(cacheKey);
+      this.cacheStats.size--;
+      return null;
+    }
+    
+    // Update access count for LRU tracking
+    entry.accessCount++;
+    return entry.audioBuffer;
+  }
+  
+  /**
+   * Store audio in cache, evicting LRU entries if necessary
+   */
+  private setCachedAudio(cacheKey: string, audioBuffer: Buffer): void {
+    // If cache is full, remove least recently used entries
+    if (this.voiceCache.size >= this.MAX_CACHE_ENTRIES) {
+      // Find entries with lowest access count
+      const entries = Array.from(this.voiceCache.entries());
+      entries.sort((a, b) => a[1].accessCount - b[1].accessCount);
+      
+      // Remove bottom 10% to make room
+      const toRemove = Math.floor(this.MAX_CACHE_ENTRIES * 0.1);
+      for (let i = 0; i < toRemove; i++) {
+        this.voiceCache.delete(entries[i][0]);
+        this.cacheStats.size--;
+      }
+      
+      console.log(`🗑️ Voice cache eviction: removed ${toRemove} LRU entries`);
+    }
+    
+    // Add new entry
+    this.voiceCache.set(cacheKey, {
+      audioBuffer,
+      timestamp: Date.now(),
+      accessCount: 1
+    });
+    this.cacheStats.size++;
+  }
+  
+  /**
+   * Get cache statistics
+   */
+  getCacheStats(): CacheStats {
+    return {
+      ...this.cacheStats,
+      hitRate: this.cacheStats.totalRequests > 0 
+        ? (this.cacheStats.hits / this.cacheStats.totalRequests * 100).toFixed(1) + '%'
+        : '0%'
+    } as any;
   }
 
   /**
@@ -74,12 +163,38 @@ export class GoogleCloudTTS {
     // Clean text for speech - remove stage directions and formatting
     const cleanedText = this.cleanTextForSpeech(text);
 
+    // Determine effective voice name for caching
+    const effectiveVoiceName = voiceName || `${languageCode}-${voiceGender || 'FEMALE'}`;
+    
+    // Detect if using Chirp 3 HD voices (they don't support pitch/speakingRate)
+    const isChirp3HD = voiceName?.includes('Chirp3-HD') || voiceName?.includes('Chirp3HD');
+    
+    // Generate cache key (only voice name and text matter for Chirp 3 HD)
+    const cacheKey = this.getCacheKey(effectiveVoiceName, cleanedText);
+    
+    // Track total requests
+    this.cacheStats.totalRequests++;
+    
+    // Check cache first
+    const cachedAudio = this.getCachedAudio(cacheKey);
+    if (cachedAudio) {
+      this.cacheStats.hits++;
+      const hitRate = (this.cacheStats.hits / this.cacheStats.totalRequests * 100).toFixed(1);
+      console.log(`🎯 Voice cache HIT (${hitRate}% hit rate) - size: ${cachedAudio.length} bytes, key: ${cacheKey.substring(0, 40)}...`);
+      return cachedAudio;
+    }
+    
+    // Cache miss - generate new audio
+    this.cacheStats.misses++;
+    const missRate = (this.cacheStats.misses / this.cacheStats.totalRequests * 100).toFixed(1);
+    console.log(`❌ Voice cache MISS (${missRate}% miss rate) - synthesizing new audio`);
+
     // Build the voice selection parameters
     const voice: protos.google.cloud.texttospeech.v1.IVoiceSelectionParams = {
       languageCode: languageCode,
     };
 
-    // Add voice name if specified (e.g., 'en-US-Neural2-F' for WaveNet female)
+    // Add voice name if specified (e.g., 'en-US-Chirp3-HD-F1')
     if (voiceName) {
       voice.name = voiceName;
     } else if (voiceGender) {
@@ -90,9 +205,6 @@ export class GoogleCloudTTS {
         ? protos.google.cloud.texttospeech.v1.SsmlVoiceGender.FEMALE
         : protos.google.cloud.texttospeech.v1.SsmlVoiceGender.NEUTRAL;
     }
-
-    // Detect if using Chirp 3 HD voices (they don't support pitch/speakingRate)
-    const isChirp3HD = voiceName?.includes('Chirp3-HD') || voiceName?.includes('Chirp3HD');
 
     // Configure audio output with personality-based adjustments
     const audioConfig: protos.google.cloud.texttospeech.v1.IAudioConfig = {
@@ -110,6 +222,7 @@ export class GoogleCloudTTS {
       audioConfig: audioConfig,
     };
 
+    const startTime = Date.now();
     console.log('🎤 Google Cloud TTS request:', {
       language: languageCode,
       voice: voiceName || `${voiceGender || 'FEMALE'} voice`,
@@ -122,6 +235,7 @@ export class GoogleCloudTTS {
 
     try {
       const [response] = await this.client.synthesizeSpeech(request);
+      const latency = Date.now() - startTime;
       
       if (!response.audioContent) {
         throw new Error('No audio content received from Google Cloud TTS');
@@ -130,7 +244,10 @@ export class GoogleCloudTTS {
       // Convert Uint8Array to Buffer
       const audioBuffer = Buffer.from(response.audioContent as Uint8Array);
       
-      console.log('✅ Google Cloud TTS successful - audio size:', audioBuffer.length, 'bytes');
+      // Cache the result for future requests
+      this.setCachedAudio(cacheKey, audioBuffer);
+      
+      console.log('✅ Google Cloud TTS successful - latency:', latency + 'ms', 'audio size:', audioBuffer.length, 'bytes', 'cached:', true);
       
       return audioBuffer;
       
