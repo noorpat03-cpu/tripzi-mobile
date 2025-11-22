@@ -127,6 +127,11 @@ app.use((req, res, next) => {
     flightMonitoringCron.start();
     log('Flight monitoring system activated');
     
+    // Start flight tracking reconciliation service (safety net for orphaned flights)
+    const { flightReconciliationService } = await import("./flight-reconciliation-cron");
+    flightReconciliationService.start();
+    log('🔄 Flight tracking reconciliation service activated (scans every 5 minutes)');
+    
     // Start production health monitoring and alerting (every 5 minutes)
     const { productionMonitoringCron } = await import("./production-monitoring-cron");
     productionMonitoringCron.start();
