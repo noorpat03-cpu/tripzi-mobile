@@ -2,6 +2,7 @@ import { db } from './db';
 import { trips, travelBookings, flightTracking } from '@shared/schema';
 import { eq, and, isNull, inArray } from 'drizzle-orm';
 import { FlightTrackingService } from './flight-tracking-service';
+import { getAirportTimezoneOffset } from './airport-timezone-service';
 
 /**
  * Initialize flight tracking for bookings with nested time structure
@@ -63,7 +64,7 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       else if (details.arrival?.time) {
         const arrivalTimeStr = details.arrival.time;
         // Use the departure date as base
-        scheduledArrivalUtc = parseTimeWithDate(arrivalTimeStr, scheduledDepartureUtc);
+        scheduledArrivalUtc = await parseTimeWithDate(arrivalTimeStr, scheduledDepartureUtc, arrivalAirport);
         
         // If arrival is before departure, it's next day
         if (scheduledArrivalUtc < scheduledDepartureUtc) {
@@ -80,10 +81,10 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       const arrivalTimeStr = details.arrival.time;
       
       const tripStartDate = new Date(trip.startDate);
-      scheduledDepartureUtc = parseTimeWithDate(departureTimeStr, tripStartDate);
+      scheduledDepartureUtc = await parseTimeWithDate(departureTimeStr, tripStartDate, departureAirport);
       
       // Arrival might be next day
-      scheduledArrivalUtc = parseTimeWithDate(arrivalTimeStr, tripStartDate);
+      scheduledArrivalUtc = await parseTimeWithDate(arrivalTimeStr, tripStartDate, arrivalAirport);
       if (scheduledArrivalUtc < scheduledDepartureUtc) {
         // Arrival is next day
         scheduledArrivalUtc = new Date(scheduledArrivalUtc.getTime() + 24 * 60 * 60 * 1000);
@@ -132,7 +133,7 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
   }
 }
 
-function parseTimeWithDate(timeStr: string, baseDate: Date): Date {
+async function parseTimeWithDate(timeStr: string, baseDate: Date, airportCode: string): Promise<Date> {
   // Parse time like "1:25 PM" or "11:10 AM"
   const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
   
@@ -151,8 +152,14 @@ function parseTimeWithDate(timeStr: string, baseDate: Date): Date {
     hours = 0;
   }
 
+  // Get airport timezone offset
+  const tzData = await getAirportTimezoneOffset(airportCode, baseDate);
+  const offsetHours = tzData?.utcOffset || 0;
+  
+  // Convert local time to UTC by subtracting the timezone offset
+  // Example: 7:33 PM EST (19:33) with offset -5 → 19 - (-5) = 24 → wraps to 00:33 UTC next day
   const result = new Date(baseDate);
-  result.setUTCHours(hours, minutes, 0, 0);
+  result.setUTCHours(hours - offsetHours, minutes, 0, 0);
   
   return result;
 }
