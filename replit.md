@@ -21,14 +21,14 @@ Testing Notes:
 
 ### Rachel AI Intelligence & Voice Quality Enhancements
 
-**1. Google TTS Upgrade to Chirp 3 HD Voices** (Cost-Quality Balance)
-- Migrated from Neural2 voices to Chirp 3 HD for en-US (Kore, Leda, Aoede, Zephyr)
-- Conversational AI-optimized: 75-150ms latency (50% faster than Neural2)
-- More human-like quality with natural prosody and emotion
-- Cost increase: $16/M → $30/M chars (~$1.40/month typical usage)
-- Still 5-7x cheaper than ElevenLabs (~$220/M chars)
-- Technical: Removed pitch/speakingRate parameters for Chirp voices (not supported by Google)
-- Implementation: `voiceMapping.ts` + `google-cloud-tts.ts` updated to detect Chirp voices
+**1. Google TTS Performance Optimization** (Speed-Quality Balance)
+- **REVERTED** to Neural2 voices for en-US (from Chirp 3 HD) due to latency issues
+- Chirp 3 HD showed 4-10 second delays in production (vs marketed 75-150ms)
+- Neural2 provides 1-2 second response times - much better user experience
+- Cost reduced: $30/M → $16/M chars (back to original, 50% savings)
+- Still 10x cheaper than ElevenLabs (~$165-220/M chars)
+- Uses: en-US-Neural2-F (calm female), en-US-Neural2-H (enthusiastic), en-US-Neural2-C (professional)
+- Backend automatically detects voice type and applies pitch/speakingRate for Neural2
 
 **2. Enhanced Journey Awareness** (Multi-City Trip Visibility)
 - Added leg-by-leg breakdown in system prompt showing individual city segments
