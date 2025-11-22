@@ -108,6 +108,44 @@ export class GoogleCloudTTS {
   }
 
   /**
+   * Split text into optimal chunks for progressive TTS synthesis
+   * Targets 250-300 characters per chunk, breaking on sentence boundaries
+   */
+  private chunkText(text: string, maxChunkSize: number = 300): string[] {
+    const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+    const chunks: string[] = [];
+    let currentChunk = '';
+    
+    for (const sentence of sentences) {
+      const trimmedSentence = sentence.trim();
+      
+      // If adding this sentence would exceed max size and we have content, start new chunk
+      if (currentChunk.length > 0 && (currentChunk.length + trimmedSentence.length + 1) > maxChunkSize) {
+        chunks.push(currentChunk.trim());
+        currentChunk = trimmedSentence;
+      } else {
+        // Add sentence to current chunk
+        currentChunk = currentChunk.length > 0 
+          ? currentChunk + ' ' + trimmedSentence 
+          : trimmedSentence;
+      }
+      
+      // If current chunk is getting long (>250 chars), consider it complete
+      if (currentChunk.length >= 250) {
+        chunks.push(currentChunk.trim());
+        currentChunk = '';
+      }
+    }
+    
+    // Add any remaining content
+    if (currentChunk.trim().length > 0) {
+      chunks.push(currentChunk.trim());
+    }
+    
+    return chunks.length > 0 ? chunks : [text];
+  }
+  
+  /**
    * Clean text for speech - remove URLs, stage directions, emojis, and formatting
    */
   private cleanTextForSpeech(text: string): string {
@@ -255,6 +293,94 @@ export class GoogleCloudTTS {
       console.error('❌ Google Cloud TTS error:', error);
       throw error;
     }
+  }
+
+  /**
+   * Chunked text-to-speech for long text (>300 chars)
+   * 
+   * CACHE OPTIMIZATION: Splits text into chunks to maximize cache hits on repeated phrases
+   * NOTE: This is NOT true progressive playback - it still waits for all chunks before returning
+   * 
+   * Benefits:
+   * - Repeated phrases get instant cache hits (e.g., "Hi! How can I help you?")
+   * - Smaller cache keys enable more reuse of common sentence fragments
+   * - Better cache hit rates overall
+   * 
+   * Limitation: MP3 concatenation may cause glitches (duplicate headers)
+   * Future: Implement true progressive playback with chunked HTTP response or client-side chunk requests
+   */
+  async textToSpeechChunked(
+    text: string,
+    languageCode: string = 'en-US',
+    voiceName?: string,
+    voiceGender?: 'MALE' | 'FEMALE' | 'NEUTRAL',
+    pitch?: number,
+    speakingRate?: number
+  ): Promise<Buffer> {
+    // For short text (<300 chars), use standard method
+    if (text.length < 300) {
+      return this.textToSpeech(text, languageCode, voiceName, voiceGender, pitch, speakingRate);
+    }
+    
+    const startTime = Date.now();
+    console.log(`📝 Chunked TTS: Splitting ${text.length} chars into chunks for cache optimization...`);
+    console.log(`⚠️ Note: This is not progressive playback - full synthesis happens before return`);
+    
+    // Split text into optimal chunks
+    const chunks = this.chunkText(text, 300);
+    console.log(`📦 Created ${chunks.length} chunks:`, chunks.map(c => c.length + ' chars'));
+    
+    // Process chunks sequentially to maintain order (cache makes this fast)
+    const audioBuffers: Buffer[] = [];
+    let totalCacheHits = 0;
+    
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      const chunkStartTime = Date.now();
+      
+      // Check if this chunk will be a cache hit
+      const cleanedChunk = this.cleanTextForSpeech(chunk);
+      const effectiveVoiceName = voiceName || `${languageCode}-${voiceGender || 'FEMALE'}`;
+      const cacheKey = this.getCacheKey(effectiveVoiceName, cleanedChunk);
+      const isCacheHit = !!this.voiceCache.get(cacheKey);
+      
+      if (isCacheHit) {
+        totalCacheHits++;
+      }
+      
+      const chunkBuffer = await this.textToSpeech(
+        chunk,
+        languageCode,
+        voiceName,
+        voiceGender,
+        pitch,
+        speakingRate
+      );
+      
+      const chunkLatency = Date.now() - chunkStartTime;
+      console.log(`  Chunk ${i + 1}/${chunks.length}: ${chunkLatency}ms (${isCacheHit ? 'CACHE HIT ⚡' : 'synthesized'})`);
+      
+      audioBuffers.push(chunkBuffer);
+    }
+    
+    // WARNING: MP3 concatenation may cause playback glitches due to duplicate headers
+    // This is a known limitation - for production, consider PCM → MP3 conversion or streaming
+    const combinedBuffer = Buffer.concat(audioBuffers);
+    const totalLatency = Date.now() - startTime;
+    const avgLatencyPerChunk = Math.round(totalLatency / chunks.length);
+    const cacheHitRate = ((totalCacheHits / chunks.length) * 100).toFixed(1);
+    
+    console.log(`✅ Chunked TTS complete (cache optimization):`, {
+      totalLatency: totalLatency + 'ms',
+      avgPerChunk: avgLatencyPerChunk + 'ms',
+      chunks: chunks.length,
+      cacheHits: totalCacheHits,
+      cacheHitRate: cacheHitRate + '%',
+      totalSize: combinedBuffer.length + ' bytes',
+      note: 'Not progressive - full buffer returned after all chunks synthesized'
+    });
+    
+    return combinedBuffer;
   }
 
   async listVoices(languageCode?: string) {

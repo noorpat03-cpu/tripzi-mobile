@@ -2704,54 +2704,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Try with the specified voice first
+      // Use chunked TTS for long text (>300 chars) to enable caching and reduce perceived latency
       let audioBuffer: Buffer | null = null;
       try {
-        audioBuffer = await googleCloudTTS.textToSpeech(
-          text,
-          language_code || 'en-US',
-          voice_name,
-          voice_gender || 'FEMALE',
-          pitch,
-          speaking_rate
-        );
+        const useChunking = text.length > 300;
+        if (useChunking) {
+          console.log(`📝 Using chunked TTS for ${text.length} character text`);
+          audioBuffer = await googleCloudTTS.textToSpeechChunked(
+            text,
+            language_code || 'en-US',
+            voice_name,
+            voice_gender || 'FEMALE',
+            pitch,
+            speaking_rate
+          );
+        } else {
+          audioBuffer = await googleCloudTTS.textToSpeech(
+            text,
+            language_code || 'en-US',
+            voice_name,
+            voice_gender || 'FEMALE',
+            pitch,
+            speaking_rate
+          );
+        }
       } catch (voiceError: any) {
         // If the voice doesn't exist, try fallbacks
         if (voiceError.message?.includes('does not exist')) {
           console.log(`⚠️ Voice ${voice_name} not found, trying WaveNet fallback...`);
           
-          // Try WaveNet voice instead of Neural2
-          const waveNetVoiceName = voice_name?.replace('Neural2', 'Wavenet');
+          // Try WaveNet voice instead of Neural2 or Chirp3
+          const waveNetVoiceName = voice_name?.replace('Neural2', 'Wavenet').replace('Chirp3-HD', 'Wavenet');
           if (waveNetVoiceName && waveNetVoiceName !== voice_name) {
             try {
-              audioBuffer = await googleCloudTTS.textToSpeech(
-                text,
-                language_code || 'en-US',
-                waveNetVoiceName,
-                voice_gender || 'FEMALE',
-                pitch,
-                speaking_rate
-              );
+              const useChunking = text.length > 300;
+              if (useChunking) {
+                audioBuffer = await googleCloudTTS.textToSpeechChunked(
+                  text,
+                  language_code || 'en-US',
+                  waveNetVoiceName,
+                  voice_gender || 'FEMALE',
+                  pitch,
+                  speaking_rate
+                );
+              } else {
+                audioBuffer = await googleCloudTTS.textToSpeech(
+                  text,
+                  language_code || 'en-US',
+                  waveNetVoiceName,
+                  voice_gender || 'FEMALE',
+                  pitch,
+                  speaking_rate
+                );
+              }
               console.log(`✅ WaveNet fallback successful: ${waveNetVoiceName}`);
             } catch (waveNetError) {
               console.log(`⚠️ WaveNet fallback failed, trying without specific voice...`);
               // Last resort: let Google Cloud choose the best voice for the language
+              const useChunking = text.length > 300;
+              if (useChunking) {
+                audioBuffer = await googleCloudTTS.textToSpeechChunked(
+                  text,
+                  language_code || 'en-US',
+                  undefined,
+                  voice_gender || 'FEMALE',
+                  pitch,
+                  speaking_rate
+                );
+              } else {
+                audioBuffer = await googleCloudTTS.textToSpeech(
+                  text,
+                  language_code || 'en-US',
+                  undefined,
+                  voice_gender || 'FEMALE',
+                  pitch,
+                  speaking_rate
+                );
+              }
+            }
+          } else {
+            // No Neural2/Chirp3 to replace, let Google Cloud choose
+            const useChunking = text.length > 300;
+            if (useChunking) {
+              audioBuffer = await googleCloudTTS.textToSpeechChunked(
+                text,
+                language_code || 'en-US',
+                undefined,
+                voice_gender || 'FEMALE'
+              );
+            } else {
               audioBuffer = await googleCloudTTS.textToSpeech(
                 text,
                 language_code || 'en-US',
                 undefined,
-                voice_gender || 'FEMALE',
-                pitch,
-                speaking_rate
+                voice_gender || 'FEMALE'
               );
             }
-          } else {
-            // No Neural2 to replace, let Google Cloud choose
-            audioBuffer = await googleCloudTTS.textToSpeech(
-              text,
-              language_code || 'en-US',
-              undefined,
-              voice_gender || 'FEMALE'
-            );
           }
         } else {
           throw voiceError;
