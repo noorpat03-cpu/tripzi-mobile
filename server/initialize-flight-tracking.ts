@@ -3,6 +3,8 @@ import { trips, travelBookings, flightTracking } from '@shared/schema';
 import { eq, and, isNull, inArray } from 'drizzle-orm';
 import { FlightTrackingService } from './flight-tracking-service';
 import { getAirportTimezoneOffset } from './airport-timezone-service';
+import { fromZonedTime } from 'date-fns-tz';
+import { format } from 'date-fns';
 
 /**
  * Initialize flight tracking for bookings with nested time structure
@@ -152,16 +154,30 @@ async function parseTimeWithDate(timeStr: string, baseDate: Date, airportCode: s
     hours = 0;
   }
 
-  // Get airport timezone offset
+  // Get airport timezone (MUST return IANA timezone string)
   const tzData = await getAirportTimezoneOffset(airportCode, baseDate);
-  const offsetHours = tzData?.utcOffset || 0;
   
-  // Convert local time to UTC by subtracting the timezone offset
-  // Example: 7:33 PM EST (19:33) with offset -5 → 19 - (-5) = 24 → wraps to 00:33 UTC next day
-  const result = new Date(baseDate);
-  result.setUTCHours(hours - offsetHours, minutes, 0, 0);
+  if (!tzData?.timezone) {
+    throw new Error(`No timezone found for airport: ${airportCode}`);
+  }
   
-  return result;
+  // CRITICAL: Validate it's an IANA timezone, not "UTC±X" format
+  let timezone = tzData.timezone;
+  if (timezone.startsWith('UTC+') || timezone.startsWith('UTC-')) {
+    console.warn(`⚠️ ${airportCode} has invalid static timezone "${timezone}", falling back to UTC`);
+    timezone = 'UTC';
+  }
+
+  // Build local time string in airport timezone: "2025-11-23T19:33:00"
+  const dateStr = format(baseDate, 'yyyy-MM-dd');
+  const timeStr24 = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+  const localDateTimeStr = `${dateStr}T${timeStr24}`;
+  
+  // Convert from local timezone to UTC using date-fns-tz
+  const utcDate = fromZonedTime(localDateTimeStr, timezone);
+  
+  console.log(`[parseTimeWithDate] ${timeStr} at ${airportCode} (${timezone}) → ${utcDate.toISOString()}`);
+  return utcDate;
 }
 
 /**

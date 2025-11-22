@@ -2,6 +2,8 @@ import { db } from './db';
 import { flightTracking, travelBookings, trips } from '@shared/schema';
 import { eq } from 'drizzle-orm';
 import { getAirportTimezoneOffset } from './airport-timezone-service';
+import { fromZonedTime } from 'date-fns-tz';
+import { format } from 'date-fns';
 
 /**
  * Comprehensive UTC Conversion Fix for Flight Tracking Records
@@ -56,18 +58,30 @@ async function parseTimeWithDate(
     hours = 0;
   }
 
-  // Get airport timezone offset
+  // Get airport timezone (MUST return IANA timezone string)
   const tzData = await getAirportTimezoneOffset(airportCode, baseDate);
-  const offsetHours = tzData?.utcOffset || 0;
   
-  console.log(`  🕐 Parsing ${timeStr} at ${airportCode}: ${hours}:${minutes.toString().padStart(2, '0')} local (UTC${offsetHours >= 0 ? '+' : ''}${offsetHours})`);
+  if (!tzData?.timezone) {
+    throw new Error(`No timezone found for airport: ${airportCode}`);
+  }
   
-  // Convert local time to UTC by subtracting the timezone offset
-  // Example: 1:40 PM PST (13:40) with offset -8 → 13 - (-8) = 21 → 21:40 UTC ✓
-  const result = new Date(baseDate);
-  result.setUTCHours(hours - offsetHours, minutes, 0, 0);
+  // CRITICAL: Validate it's an IANA timezone, not "UTC±X" format
+  let timezone = tzData.timezone;
+  if (timezone.startsWith('UTC+') || timezone.startsWith('UTC-')) {
+    console.warn(`⚠️ ${airportCode} has invalid static timezone "${timezone}", falling back to UTC`);
+    timezone = 'UTC';
+  }
+
+  // Build local time string in airport timezone: "2025-11-23T19:33:00"
+  const dateStr = format(baseDate, 'yyyy-MM-dd');
+  const timeStr24 = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+  const localDateTimeStr = `${dateStr}T${timeStr24}`;
   
-  return result;
+  // Convert from local timezone to UTC using date-fns-tz
+  const utcDate = fromZonedTime(localDateTimeStr, timezone);
+  
+  console.log(`  🕐 [parseTimeWithDate] ${timeStr} at ${airportCode} (${timezone}) → ${utcDate.toISOString()}`);
+  return utcDate;
 }
 
 async function fixFlightUtcTimes() {
@@ -174,6 +188,19 @@ async function fixFlightUtcTimes() {
         console.log(`\n   ✨ AFTER:`);
         console.log(`      Departure: ${scheduledDepartureUtc.toISOString()}`);
         console.log(`      Arrival:   ${scheduledArrivalUtc.toISOString()}`);
+
+        // Before updating, validate the UTC date is not Invalid
+        if (isNaN(scheduledDepartureUtc.getTime())) {
+          console.error(`   ⚠️ Invalid departure UTC for flight ${flight.id}, skipping`);
+          skipCount++;
+          continue;
+        }
+        
+        if (isNaN(scheduledArrivalUtc.getTime())) {
+          console.error(`   ⚠️ Invalid arrival UTC for flight ${flight.id}, skipping`);
+          skipCount++;
+          continue;
+        }
 
         // Check if times actually changed
         const departureChanged = oldDeparture.getTime() !== scheduledDepartureUtc.getTime();
