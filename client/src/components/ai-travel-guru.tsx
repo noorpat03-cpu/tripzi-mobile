@@ -195,7 +195,7 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   // Defaults to en-US, changes when user writes in different language or explicitly requests it
   const [activeResponseLanguage, setActiveResponseLanguage] = useState<string>('en-US');
   
-  // Voice preference: 'elevenlabs' for Rachel Premium (default), 'puter' for Rachel (free), 'browser' for system voice
+  // Voice preference: 'elevenlabs' for Numa (premium voice), 'puter' for Rachel (free), 'browser' for system voice
   const [voicePreference, setVoicePreference] = useState<'puter' | 'elevenlabs' | 'browser'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('aiCompanionVoicePreference');
@@ -1336,24 +1336,25 @@ What can I help you explore today?`,
       return;
     }
     
-    // Rachel Premium (ElevenLabs) voice commands
+    // Numa (ElevenLabs Premium) voice commands
     const isPremiumVoiceCommand = lowerMessage === 'go to premium' || 
                                    lowerMessage === 'use premium' || 
                                    lowerMessage === 'switch to premium' ||
-                                   lowerMessage === 'go to rachel premium' ||
-                                   lowerMessage === 'use rachel premium';
+                                   lowerMessage === 'go to numa' ||
+                                   lowerMessage === 'use numa' ||
+                                   lowerMessage === 'switch to numa';
     
     if (isPremiumVoiceCommand) {
-      console.log('🔄 SWITCHING TO RACHEL PREMIUM VOICE (ElevenLabs)');
+      console.log('🔄 SWITCHING TO NUMA VOICE (ElevenLabs Premium)');
       setVoicePreference('elevenlabs');
       localStorage.setItem('aiCompanionVoicePreference', 'elevenlabs');
       
-      // CRITICAL: Unlock audio SYNCHRONOUSLY for mobile when switching to Rachel
+      // CRITICAL: Unlock audio SYNCHRONOUSLY for mobile when switching to Numa
       if (mobileRestrictions.requiresInteraction && !audioUnlocked) {
-        console.log('🔓 Unlocking audio for Rachel Premium voice on mobile...');
+        console.log('🔓 Unlocking audio for Numa voice on mobile...');
         const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
         silentAudio.play().then(() => {
-          console.log('✅ Audio unlocked for Rachel Premium!');
+          console.log('✅ Audio unlocked for Numa voice!');
           setAudioUnlocked(true);
           setShowAudioUnlockButton(false);
           sessionStorage.setItem('audioUnlocked', 'true');
@@ -1370,13 +1371,13 @@ What can I help you explore today?`,
       
       const confirmMessage: Message = {
         role: 'assistant',
-        content: "✅ Switched to Rachel Premium! I'll now use ElevenLabs for the highest quality voice. Make sure voice is enabled (green speaker button) to hear me speak!",
+        content: "✅ Switched to Numa! I'll now use ElevenLabs for the highest quality premium voice. Make sure voice is enabled (green speaker button) to hear me speak!",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
       
-      // Speak the confirmation with Rachel Premium voice
-      console.log('🔊 Speaking confirmation with Rachel Premium voice...');
+      // Speak the confirmation with Numa voice
+      console.log('🔊 Speaking confirmation with Numa voice...');
       if (speechEnabled) {
         setTimeout(() => {
           speakMessageWithElevenLabs(confirmMessage.content);
@@ -2506,7 +2507,7 @@ What can I help you explore today?`,
 
       console.log('📝 Cleaned text for ElevenLabs:', cleanedText.substring(0, 100) + '...', 'Length:', cleanedText.length);
 
-      // Use Rachel voice (ElevenLabs) with browser fallback and abort signal
+      // Use Numa voice (ElevenLabs) with browser fallback and abort signal
       const response = await fetch('/api/elevenlabs/tts', {
         method: 'POST',
         headers: {
@@ -2542,7 +2543,7 @@ What can I help you explore today?`,
         });
       }
 
-      console.log(`✅ ElevenLabs Rachel voice success!`);
+      console.log(`✅ ElevenLabs Numa voice success!`);
 
       const audioBlob = await response.blob();
       
@@ -3403,13 +3404,13 @@ What can I help you explore today?`,
                 localStorage.setItem('aiCompanionVoicePreference', value);
                 
                 // Show confirmation toast
-                const voiceName = value === 'puter' ? 'Rachel' : value === 'elevenlabs' ? 'Rachel (Premium)' : 'System Voice';
+                const voiceName = value === 'puter' ? 'Rachel' : value === 'elevenlabs' ? 'Numa' : 'System Voice';
                 toast({
                   title: "Voice Changed",
                   description: `Switched to ${voiceName}`,
                 });
                 
-                // Unlock audio for mobile if switching to Rachel or Rachel Premium
+                // Unlock audio for mobile if switching to Rachel or Numa
                 if ((value === 'puter' || value === 'elevenlabs') && mobileRestrictions.requiresInteraction && !audioUnlocked) {
                   const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
                   silentAudio.play().then(() => {
@@ -3426,7 +3427,7 @@ What can I help you explore today?`,
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="puter">🎙️ Rachel</SelectItem>
-                <SelectItem value="elevenlabs">✨ Rachel (Premium)</SelectItem>
+                <SelectItem value="elevenlabs">✨ Numa</SelectItem>
                 <SelectItem value="browser">🔊 System Voice</SelectItem>
               </SelectContent>
             </Select>
@@ -4064,13 +4065,13 @@ What can I help you explore today?`,
                 localStorage.setItem('aiCompanionVoicePreference', value);
                 
                 // Show confirmation toast
-                const voiceName = value === 'puter' ? 'Rachel' : value === 'elevenlabs' ? 'Rachel (Premium)' : 'System Voice';
+                const voiceName = value === 'puter' ? 'Rachel' : value === 'elevenlabs' ? 'Numa' : 'System Voice';
                 toast({
                   title: "Voice Changed",
                   description: `Switched to ${voiceName}`,
                 });
                 
-                // Unlock audio for mobile if switching to Rachel or Rachel Premium
+                // Unlock audio for mobile if switching to Rachel or Numa
                 if ((value === 'puter' || value === 'elevenlabs') && mobileRestrictions.requiresInteraction && !audioUnlocked) {
                   const silentAudio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPkAAAAAAD/+xDEAAP8ACIAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////////////////////////////////////AAAAAExhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4RYqpPk//sQxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');
                   silentAudio.play().then(() => {
@@ -4087,7 +4088,7 @@ What can I help you explore today?`,
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="puter">🎙️ Rachel</SelectItem>
-                <SelectItem value="elevenlabs">✨ Rachel (Premium)</SelectItem>
+                <SelectItem value="elevenlabs">✨ Numa</SelectItem>
                 <SelectItem value="browser">🔊 System Voice</SelectItem>
               </SelectContent>
             </Select>
