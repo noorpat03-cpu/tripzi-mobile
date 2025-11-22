@@ -56,6 +56,8 @@ Testing Notes:
     - **Enhanced Journey Awareness**: Leg-by-leg breakdown in system prompt for multi-city trips, providing Rachel with detailed flights/hotels for each segment.
     - **Email Intent Detection Refinement**: Fixed overly broad patterns by requiring explicit trip keywords and adding negative exclusions to prevent false positives.
     - **Booking Detection System**: Intelligent detection of booking-related requests with SYSTEM message filtering to prevent false triggers from error messages. Strips internal system prompts before keyword analysis to avoid unintended booking searches.
+    - **Flight Tracking Reconciliation System**: Automatic background cron (every 5 minutes) that finds and initializes orphaned flights using SQL LEFT JOIN queries for scalability. Processes flights in batches (100 per run) within 60-day lookback window. Scales from 1 to 1M users without manual intervention. Prevents flights from being missed regardless of creation method (email import, manual entry, journey sharing, etc.).
+    - **Multi-Recipient Notification Fan-Out System**: Centralized notification service that sends push (primary) and email (secondary) to ALL trip recipients (owner + accepted guests with admin/can_edit/can_view permissions). Respects individual notification preferences and handles unregistered guests. Integrated into 90-minute departure reminders with plans for 48hr summary, 24hr briefing, and arrival notifications.
 
 ## External Dependencies
 
