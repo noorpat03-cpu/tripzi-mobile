@@ -8,6 +8,7 @@ import { sendFlightAlertEmail } from './resend-flight-alerts';
 import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
 import { send48HourExecutiveSummary } from './rachel-48h-executive-summary';
 import { sendRachelNotificationEmail } from './resend-email-service';
+import { notificationFanoutService } from './notification-fanout-service';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
@@ -181,15 +182,37 @@ Have a fantastic flight! 🌟
 
 — Rachel, your AI travel companion`;
 
-                  await sendRachelNotificationEmail(user.email, title, body);
-                  
-                  // Also send push notification
-                  await pushNotificationService.sendToUser(flight.userId, {
-                    title,
-                    body: `Your flight departs in ${minutesUntil} min from ${flight.departureAirport}. TSA wait: ${tsaWaitTime}`,
-                    tag: 'departure-90min',
-                    severity: 'critical'
-                  });
+                  // Send to ALL trip recipients (owner + accepted guests)
+                  if (flight.tripId) {
+                    await notificationFanoutService.sendNotificationToTripRecipients(
+                      flight.tripId,
+                      {
+                        title,
+                        body: `Your flight departs in ${minutesUntil} min from ${flight.departureAirport}. TSA wait: ${tsaWaitTime}`,
+                        data: {
+                          tag: 'departure-90min',
+                          severity: 'critical',
+                          bookingId: flight.bookingId.toString()
+                        }
+                      },
+                      {
+                        subject: title,
+                        htmlContent: body.replace(/\n/g, '<br>')
+                      }
+                    );
+                    
+                    console.log(`✅ Rachel's 90-minute departure reminder sent to all trip ${flight.tripId} recipients for ${flight.airline}${flight.flightNumber}`);
+                  } else {
+                    // Fallback: flight not assigned to trip, send to owner only
+                    await sendRachelNotificationEmail(user.email, title, body);
+                    await pushNotificationService.sendToUser(flight.userId, {
+                      title,
+                      body: `Your flight departs in ${minutesUntil} min from ${flight.departureAirport}. TSA wait: ${tsaWaitTime}`,
+                      tag: 'departure-90min',
+                      severity: 'critical'
+                    });
+                    console.log(`✅ Rachel's 90-minute departure reminder sent to ${user.email} (no trip assigned)`);
+                  }
 
                   await db.update(require('../shared/schema').flightTracking)
                     .set({
@@ -197,8 +220,6 @@ Have a fantastic flight! 🌟
                       lastAlertSentAt: new Date()
                     })
                     .where(eq(require('../shared/schema').flightTracking.id, flight.id));
-                  
-                  console.log(`✅ Rachel's 90-minute departure reminder sent for ${flight.airline}${flight.flightNumber} to ${user.email}`);
                 }
               } catch (error) {
                 console.error(`❌ Error sending 90-min reminder:`, error);

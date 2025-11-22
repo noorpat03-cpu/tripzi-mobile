@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import { db } from './db';
 import { travelBookings, flightTracking, trips } from '../shared/schema';
-import { eq, and, isNull, sql, notInArray } from 'drizzle-orm';
+import { eq, and, isNull, sql } from 'drizzle-orm';
 import { initializeFlightTrackingForBooking } from './initialize-flight-tracking';
 
 /**
@@ -96,18 +96,15 @@ class FlightReconciliationService {
 
   /**
    * Find flight bookings that don't have tracking records
+   * Uses SQL LEFT JOIN for scalability - processes in database, not memory
    */
   private async findOrphanedFlights(): Promise<any[]> {
     const now = new Date();
     const futureWindow = new Date(now.getTime() + this.LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
 
-    // Get all flight bookings that:
-    // 1. Are of type 'flight'
-    // 2. Have a trip assigned (tripId not null)
-    // 3. Don't have a tracking record yet
-    // 4. Are departing within the next 60 days (or missing departure time)
-    
-    const allFlightBookings = await db
+    // Use LEFT JOIN to find bookings without tracking records in a single SQL query
+    // This scales to millions of flights without memory issues
+    const orphanedFlights = await db
       .select({
         id: travelBookings.id,
         userId: travelBookings.userId,
@@ -118,42 +115,22 @@ class FlightReconciliationService {
         details: travelBookings.details
       })
       .from(travelBookings)
+      .leftJoin(flightTracking, eq(travelBookings.id, flightTracking.bookingId))
       .where(
         and(
           eq(travelBookings.type, 'flight'),
-          sql`${travelBookings.tripId} IS NOT NULL`
+          sql`${travelBookings.tripId} IS NOT NULL`,
+          // No tracking record exists (LEFT JOIN returned null)
+          isNull(flightTracking.id),
+          // Departure within lookback window OR missing departure (needs initialization)
+          sql`(${travelBookings.departureUtc} IS NULL OR (${travelBookings.departureUtc} >= ${now} AND ${travelBookings.departureUtc} <= ${futureWindow}))`
         )
-      );
+      )
+      .limit(this.BATCH_SIZE);
 
-    this.stats.totalScanned = allFlightBookings.length;
-
-    // Get all existing tracking records
-    const existingTracking = await db
-      .select({ bookingId: flightTracking.bookingId })
-      .from(flightTracking);
-
-    const trackedBookingIds = new Set(existingTracking.map(t => t.bookingId));
-
-    // Filter for orphaned flights
-    const orphaned = allFlightBookings.filter(booking => {
-      // Skip if already tracked
-      if (trackedBookingIds.has(booking.id)) {
-        return false;
-      }
-
-      // Include if:
-      // - Has departureUtc in the future
-      // - OR missing departureUtc (needs initialization to fix this)
-      if (booking.departureUtc) {
-        const departureTime = new Date(booking.departureUtc);
-        return departureTime >= now && departureTime <= futureWindow;
-      }
-
-      // Missing departure time - include it so we can try to initialize
-      return true;
-    });
-
-    return orphaned;
+    this.stats.totalScanned = orphanedFlights.length;
+    
+    return orphanedFlights;
   }
 
   /**

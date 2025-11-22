@@ -151,14 +151,23 @@ class NotificationFanoutService {
       }
 
       try {
-        await pushNotificationService.sendNotification(
+        const count = await pushNotificationService.sendToUser(
           recipient.userId,
-          notification.title,
-          notification.body,
-          notification.data
+          {
+            title: notification.title,
+            body: notification.body,
+            data: notification.data,
+            tag: notification.data?.tag,
+            severity: notification.data?.severity
+          }
         );
-        sent++;
-        console.log(`[NotificationFanout] ✅ Push sent to ${recipient.email}`);
+        if (count > 0) {
+          sent++;
+          console.log(`[NotificationFanout] ✅ Push sent to ${recipient.email}`);
+        } else {
+          failed++;
+          console.log(`[NotificationFanout] ⚠️ No push subscriptions for ${recipient.email}`);
+        }
       } catch (error) {
         failed++;
         console.error(`[NotificationFanout] ❌ Failed to send push to ${recipient.email}:`, error);
