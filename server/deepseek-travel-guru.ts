@@ -293,15 +293,32 @@ class DeepSeekTravelGuru {
   detectEmailIntent(message: string): { detected: boolean; journeyMention?: string } {
     const lowerMessage = message.toLowerCase();
     
-    // Email intent patterns
+    // Email intent patterns - much more flexible to catch natural variations
     const emailPatterns = [
+      // Basic patterns (existing)
       /email\s+(me\s+)?(this\s+|my\s+)?(trip|itinerary|plan)/i,
       /send\s+(me\s+)?(my\s+|this\s+)?(itinerary|trip|plan)/i,
       /can\s+you\s+email\s+(me\s+)?(my\s+|the\s+)?(trip|itinerary)/i,
       /email\s+(my\s+|the\s+)?(trip|itinerary)\s+to\s+me/i,
       /send\s+(my\s+|the\s+)?(trip|itinerary)\s+to\s+(me|my\s+email)/i,
       /forward\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i,
-      /mail\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i
+      /mail\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i,
+      
+      // Flexible patterns to match "send me the details/plan/info"
+      /send\s+me\s+.{0,100}?(details|info|information|plan|itinerary|trip)/i,
+      /email\s+me\s+.{0,100}?(details|info|information|plan|itinerary|trip)/i,
+      
+      // "send me the [adjective] trip/plan" patterns
+      /send\s+me\s+the\s+(full|complete|entire|whole)?\s*.{0,80}?\s*(trip|itinerary|plan|details)/i,
+      /email\s+me\s+the\s+(full|complete|entire|whole)?\s*.{0,80}?\s*(trip|itinerary|plan|details)/i,
+      
+      // "can you send/email" variations
+      /can\s+you\s+send\s+me\s+.{0,100}?(details|info|plan|itinerary|trip)/i,
+      /could\s+you\s+(send|email)\s+me\s+.{0,100}?(details|info|plan|itinerary|trip)/i,
+      
+      // "I need/want the trip via email" patterns
+      /(?:i\s+)?(?:need|want)\s+.{0,50}?\s*(?:via\s+)?email/i,
+      /send\s+(?:it\s+)?to\s+(?:my\s+)?email/i
     ];
     
     // Check if message matches email patterns
@@ -316,9 +333,20 @@ class DeepSeekTravelGuru {
     // Try to extract journey/trip name mention
     // Look for patterns like "email me my Tokyo trip" or "send me the Paris itinerary"
     const journeyMentionPatterns = [
+      // Original patterns
       /(?:email|send|forward|mail)\s+(?:me\s+)?(?:my\s+|this\s+|the\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)/i,
       /(?:trip|itinerary|journey)\s+(?:for|to)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i,
-      /([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)/i
+      /([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)/i,
+      
+      // Flexible patterns to capture names before "trip/itinerary/details/plan"
+      // Matches "send me the [full/complete]? MEDITERRANEAN trip/details"
+      /(?:email|send|forward|mail)\s+me\s+(?:the\s+)?(?:full|complete|entire|whole)?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey|plan|details)/i,
+      
+      // Matches any capitalized word near trip-related keywords
+      /\b([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey|plan|details)/i,
+      
+      // Matches "the MEDITERRANEAN trip" or similar
+      /the\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey|plan)/i
     ];
     
     for (const pattern of journeyMentionPatterns) {
