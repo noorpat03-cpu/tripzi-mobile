@@ -23,18 +23,18 @@ export const VOICE_PROFILES: Record<string, Record<VoicePersonality, Record<Voic
   'en-US': {
     calm: {
       female: { voice: 'en-US-Chirp3-HD-Kore' },      // Soft, natural intonation (Chirp 3 HD - most human-like!)
-      male: { voice: 'en-US-Chirp3-HD-Charon' }       // Calm male voice
+      male: { voice: 'en-US-Chirp3-HD-Achernar' }     // Calm male voice (Chirp 3 HD)
     },
     enthusiastic: {
-      female: { voice: 'en-US-Chirp3-HD-Zephyr' },    // Bright, energetic
+      female: { voice: 'en-US-Chirp3-HD-Zephyr' },    // Bright, energetic (Chirp 3 HD)
       male: { voice: 'en-US-Chirp3-HD-Puck' }         // Enthusiastic male voice
     },
     professional: {
-      female: { voice: 'en-US-Chirp3-HD-Leda' },      // Clear, professional
-      male: { voice: 'en-US-Chirp3-HD-Fenrir' }       // Professional male voice
+      female: { voice: 'en-US-Chirp3-HD-Leda' },      // Clear, professional (Chirp 3 HD)
+      male: { voice: 'en-US-Chirp3-HD-Achird' }       // Professional male voice (Chirp 3 HD)
     },
     warm: {
-      female: { voice: 'en-US-Chirp3-HD-Aoede' },     // Friendly, welcoming
+      female: { voice: 'en-US-Chirp3-HD-Aoede' },     // Friendly, welcoming (Chirp 3 HD)
       male: { voice: 'en-US-Chirp3-HD-Orus' }         // Warm male voice
     }
   },
