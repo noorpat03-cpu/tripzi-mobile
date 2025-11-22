@@ -91,11 +91,17 @@ export class GoogleCloudTTS {
         : protos.google.cloud.texttospeech.v1.SsmlVoiceGender.NEUTRAL;
     }
 
+    // Detect if using Chirp 3 HD voices (they don't support pitch/speakingRate)
+    const isChirp3HD = voiceName?.includes('Chirp3-HD') || voiceName?.includes('Chirp3HD');
+
     // Configure audio output with personality-based adjustments
     const audioConfig: protos.google.cloud.texttospeech.v1.IAudioConfig = {
       audioEncoding: protos.google.cloud.texttospeech.v1.AudioEncoding.MP3,
-      speakingRate: speakingRate || 1.0,
-      pitch: pitch !== undefined ? pitch : 0.0,
+      // Chirp 3 HD voices don't support speakingRate and pitch - use defaults only
+      ...(isChirp3HD ? {} : {
+        speakingRate: speakingRate || 1.0,
+        pitch: pitch !== undefined ? pitch : 0.0,
+      })
     };
 
     const request: protos.google.cloud.texttospeech.v1.ISynthesizeSpeechRequest = {
@@ -107,6 +113,8 @@ export class GoogleCloudTTS {
     console.log('🎤 Google Cloud TTS request:', {
       language: languageCode,
       voice: voiceName || `${voiceGender || 'FEMALE'} voice`,
+      model: isChirp3HD ? 'Chirp 3 HD (premium quality)' : 'Neural2/WaveNet',
+      supports_pitch_rate: !isChirp3HD,
       original_length: text.length,
       cleaned_length: cleanedText.length,
       text_preview: cleanedText.substring(0, 50) + '...'

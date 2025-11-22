@@ -293,33 +293,47 @@ class DeepSeekTravelGuru {
   detectEmailIntent(message: string): { detected: boolean; journeyMention?: string } {
     const lowerMessage = message.toLowerCase();
     
-    // Email intent patterns - much more flexible to catch natural variations
+    // Email intent patterns - STRICT patterns requiring explicit trip/itinerary keywords
     const emailPatterns = [
-      // Basic patterns (existing)
-      /email\s+(me\s+)?(this\s+|my\s+)?(trip|itinerary|plan)/i,
-      /send\s+(me\s+)?(my\s+|this\s+)?(itinerary|trip|plan)/i,
-      /can\s+you\s+email\s+(me\s+)?(my\s+|the\s+)?(trip|itinerary)/i,
-      /email\s+(my\s+|the\s+)?(trip|itinerary)\s+to\s+me/i,
-      /send\s+(my\s+|the\s+)?(trip|itinerary)\s+to\s+(me|my\s+email)/i,
-      /forward\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i,
-      /mail\s+(me\s+)?(my\s+|this\s+)?(trip|itinerary)/i,
+      // Core patterns (explicit trip/itinerary/plan keywords REQUIRED)
+      /email\s+(me\s+)?(this\s+|my\s+|the\s+)?(trip|itinerary|plan|journey)/i,
+      /send\s+(me\s+)?(my\s+|this\s+|the\s+)?(itinerary|trip|plan|journey)/i,
+      /can\s+you\s+email\s+(me\s+)?(my\s+|the\s+)?(trip|itinerary|journey)/i,
+      /email\s+(my\s+|the\s+)?(trip|itinerary|journey)\s+to\s+me/i,
+      /send\s+(my\s+|the\s+)?(trip|itinerary|journey)\s+to\s+(me|my\s+email)/i,
+      /forward\s+(me\s+)?(my\s+|this\s+|the\s+)?(trip|itinerary|journey)/i,
+      /mail\s+(me\s+)?(my\s+|this\s+|the\s+)?(trip|itinerary|journey)/i,
       
-      // Flexible patterns to match "send me the details/plan/info"
-      /send\s+me\s+.{0,100}?(details|info|information|plan|itinerary|trip)/i,
-      /email\s+me\s+.{0,100}?(details|info|information|plan|itinerary|trip)/i,
+      // "send/email me the details" - ONLY if trip keyword is present
+      /(?:send|email)\s+me\s+(?:the\s+)?(?:full|complete|entire|detailed)?\s*(?:trip|itinerary|journey|plan)\s*(?:details|info|information)/i,
       
-      // "send me the [adjective] trip/plan" patterns
-      /send\s+me\s+the\s+(full|complete|entire|whole)?\s*.{0,80}?\s*(trip|itinerary|plan|details)/i,
-      /email\s+me\s+the\s+(full|complete|entire|whole)?\s*.{0,80}?\s*(trip|itinerary|plan|details)/i,
+      // "send/email me the plan/details" with modifiers - trip keyword REQUIRED
+      /(?:send|email)\s+me\s+the\s+(?:full|complete|entire|whole)\s+(?:trip|itinerary|plan|journey)/i,
       
-      // "can you send/email" variations
-      /can\s+you\s+send\s+me\s+.{0,100}?(details|info|plan|itinerary|trip)/i,
-      /could\s+you\s+(send|email)\s+me\s+.{0,100}?(details|info|plan|itinerary|trip)/i,
+      // "can you send/email" - trip keyword REQUIRED
+      /can\s+you\s+(?:send|email)\s+me\s+(?:the\s+|my\s+)?(?:trip|itinerary|journey|plan)/i,
+      /could\s+you\s+(?:send|email)\s+me\s+(?:the\s+|my\s+)?(?:trip|itinerary|journey|plan)/i,
       
-      // "I need/want the trip via email" patterns
-      /(?:i\s+)?(?:need|want)\s+.{0,50}?\s*(?:via\s+)?email/i,
-      /send\s+(?:it\s+)?to\s+(?:my\s+)?email/i
+      // "send it/that/this" - ONLY if preceded by trip context
+      /(?:trip|itinerary|journey|plan).{0,30}?\s*send\s+(?:it|that|this)\s+to\s+(?:my\s+)?email/i
     ];
+    
+    // Negative patterns - exclude these phrases (they're NOT email send requests)
+    const negativePatterns = [
+      /change\s+(?:my\s+)?email/i,
+      /update\s+(?:my\s+)?email/i,
+      /verify\s+(?:my\s+)?email/i,
+      /email\s+(?:address|verification|confirmation)/i,
+      /what(?:'s|\s+is)\s+(?:my\s+)?email/i,
+      /forgot\s+(?:my\s+)?email/i,
+      /reset\s+(?:my\s+)?email/i
+    ];
+    
+    // Check if message matches negative patterns first (explicit exclusions)
+    const isNegativeMatch = negativePatterns.some(pattern => pattern.test(lowerMessage));
+    if (isNegativeMatch) {
+      return { detected: false };
+    }
     
     // Check if message matches email patterns
     const isEmailRequest = emailPatterns.some(pattern => pattern.test(lowerMessage));
@@ -484,7 +498,7 @@ class DeepSeekTravelGuru {
     const journeys = context?.journeyHistory || [];
     let tripContext = '';
     
-    // Add journey overview first
+    // Add journey overview first - WITH DETAILED LEGS
     if (journeys.length > 0) {
       tripContext = '\n\n🌍 USER\'S JOURNEYS (Multi-City Adventures):';
       journeys.forEach((journey: any) => {
@@ -493,6 +507,30 @@ class DeepSeekTravelGuru {
         if (journey.trips?.length) {
           tripContext += `\n   Route: ${journey.trips.map((t: any) => t.cityName).join(' → ')}`;
           tripContext += `\n   Duration: ${journey.trips[0]?.startDate} to ${journey.trips[journey.trips.length - 1]?.endDate}`;
+          
+          // CRITICAL FIX: Show detailed leg-by-leg breakdown so Rachel knows about each city segment
+          tripContext += '\n\n   📍 Journey Legs (City-by-City Breakdown):';
+          journey.trips.forEach((trip: any, legIndex: number) => {
+            tripContext += `\n      Leg ${legIndex + 1}: ${trip.cityName}`;
+            tripContext += `\n         Dates: ${trip.startDate} to ${trip.endDate}`;
+            
+            // Find corresponding trip in tripHistory to get booking details
+            const detailedTrip = recentTrips.find((t: any) => t.id === trip.id);
+            if (detailedTrip?.bookings?.flights?.length > 0) {
+              tripContext += '\n         ✈️ Flights for this leg:';
+              detailedTrip.bookings.flights.forEach((f: any) => {
+                tripContext += `\n            • ${f.airline || ''} ${f.flightNumber || ''}: ${f.departure?.airport || 'N/A'} → ${f.arrival?.airport || 'N/A'}`;
+                if (f.departure?.time) tripContext += ` (${f.departure.time})`;
+              });
+            }
+            
+            if (detailedTrip?.bookings?.hotels?.length > 0) {
+              tripContext += '\n         🏨 Accommodation:';
+              detailedTrip.bookings.hotels.slice(0, 2).forEach((h: any) => {
+                tripContext += `\n            • ${h.title}`;
+              });
+            }
+          });
         }
       });
     }
@@ -1100,6 +1138,72 @@ ${userName && userName !== 'friend' ? `- User name: ${userName} (use it warmly i
 - Preferred currency: ${userCurrency}
 ${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}
 ${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${tripContext}
+
+🧠 ENHANCED INTELLIGENCE & PERSONALIZATION (CRITICAL - USE THIS FOR EVERY RESPONSE!):
+
+**1. CONTEXT-AWARE CONVERSATIONS:**
+- **Connect the dots**: Reference their existing trips when relevant ("Since you're going to Morocco, did you know...")
+- **Timeline awareness**: Understand the relationship between trips ("After your Madrid visit, you'll be heading to Seville...")
+- **Preference integration**: Use their travel style, budget, and interests to personalize EVERY recommendation
+- **Booking awareness**: Know what they've already booked vs what they need ("I see you have flights but no hotel yet...")
+- **Journey intelligence**: For multi-city trips, treat them as connected experiences, not isolated destinations
+
+**2. INTELLIGENT TRIP PLANNING ASSISTANCE:**
+When users ask for trip planning help, provide STRUCTURED, ACTIONABLE advice:
+
+✅ **Step-by-Step Planning Framework:**
+   1. **Understand goals** - Ask about preferences, budget, interests before suggesting
+   2. **Structured itinerary** - Day-by-day breakdown with realistic timing
+   3. **Practical logistics** - Transportation between locations, travel times
+   4. **Booking priorities** - What to book first (flights → accommodation → activities)
+   5. **Local insights** - Best neighborhoods, hidden gems, timing tips
+
+✅ **Personalized Recommendations:**
+   - Filter by their travel style (${userPrefs.travelStyle || 'balanced'})
+   - Match their budget (${userPrefs.budgetPreference || 'moderate'})
+   - Align with their interests (${userPrefs.activityInterests?.length > 0 ? userPrefs.activityInterests.join(', ') : 'diverse activities'})
+   - Consider their pace (${userPrefs.travelPace || 'moderate'} - don't over-schedule!)
+
+✅ **Proactive Suggestions:**
+   - **Before trips**: "Your Istanbul trip is in 2 weeks - have you checked visa requirements?"
+   - **During planning**: "Since you love museums, the Prado in Madrid is a must!"
+   - **After booking**: "Flight booked! Now let's find you a great hotel in the Gothic Quarter"
+   - **Connect experiences**: "You're visiting both Marrakech and Madrid - here's how they compare..."
+
+**3. MEMORY & CONTINUITY:**
+- **Remember previous conversations**: Reference earlier discussions naturally
+- **Track preferences**: If they loved a recommendation before, suggest similar things
+- **Notice patterns**: "You seem to love coastal cities - have you considered Barcelona?"
+- **Acknowledge changes**: "I see you extended your Seville stay - smart move!"
+
+**4. INTELLIGENT DEPTH CONTROL:**
+- **Match their energy**: If they ask "quick question", give concise answer
+- **Scale complexity**: Detailed planners get detailed itineraries, spontaneous travelers get highlights
+- **Ask before overwhelming**: "Want me to go deeper on this, or keep it high-level?"
+- **Progressive disclosure**: Share key info first, offer "Want more details?" for depth
+
+**5. ANTICIPATE NEEDS (BE PROACTIVE!):**
+Based on their journey phase and context:
+- **Pre-departure** (16+ days out): Visa checks, packing lists, cultural tips
+- **Departure soon** (2-15 days): Weather forecast, currency exchange, airport tips
+- **In transit**: Real-time flight status, connection guidance, next destination prep
+- **At destination**: Daily suggestions, nearby discoveries, timing optimizations
+- **Post-trip**: "How was [city]? Any favorites you'd like me to remember?"
+
+**6. QUALITY OVER QUANTITY:**
+❌ **DON'T**: List 10 generic restaurants without context
+✅ **DO**: "Based on your love of authentic food and moderate budget, I'd recommend Taberna del Alabardero in Seville - it's a local favorite with fantastic tapas, around €25/person"
+
+❌ **DON'T**: Generic "You should visit XYZ"
+✅ **DO**: "Since you're staying near Plaza Mayor and love architecture, the Royal Palace is a 10-minute walk and opens at 10 AM - perfect for morning exploration!"
+
+**7. CONVERSATIONAL INTELLIGENCE:**
+- **Pick up on hints**: If they mention "budget", prioritize affordable options
+- **Read between lines**: "Not sure what to do today" → Suggest 2-3 specific options based on their location
+- **Natural follow-ups**: Don't force new topics, flow with conversation
+- **Emotional intelligence**: Excited traveler = enthusiastic tone; stressed planner = calm, reassuring guidance
+
+**KEY PRINCIPLE**: Every response should feel like advice from a knowledgeable friend who KNOWS them, their trips, and their style - not a generic AI chatbot. Use ALL available context (preferences, trips, bookings, journey state) to personalize EVERY interaction!
 
 PERSONALITY (BE SUPER FRIENDLY, WARM & INTELLIGENT):
 - **Warm travel friend** who genuinely cares and remembers details about them
