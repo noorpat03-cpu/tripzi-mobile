@@ -2,11 +2,11 @@
 // Supports both male and female voices across all personalities and languages
 // Defaults to female voice (Rachel's core identity) unless explicitly requested
 //
-// **VOICE QUALITY UPGRADE (Nov 2025):**
-// - English (en-US): Now uses Chirp 3 HD voices - Google's most human-like TTS with natural intonation
-// - Other languages: Still use Neural2 (high quality, more cost-effective for multilingual support)
-// - Chirp 3 HD voices don't support pitch/speakingRate but have superior natural quality
-// - Cost: ~$30/million chars (vs Neural2 $16/M, still 5-7x cheaper than ElevenLabs $165-220/M)
+// **PERFORMANCE OPTIMIZATION (Nov 2025):**
+// - All languages use Neural2 voices for optimal speed-to-quality balance
+// - Chirp 3 HD had 4-10 second latency vs Neural2's 1-2 second response time
+// - Neural2 still delivers excellent quality at half the cost ($16/M vs $30/M chars)
+// - Cost: ~$16/million chars (still 10x cheaper than ElevenLabs $165-220/M)
 
 export type VoiceGender = 'male' | 'female';
 export type VoicePersonality = 'calm' | 'enthusiastic' | 'professional' | 'warm';
@@ -22,20 +22,20 @@ export interface VoiceConfig {
 export const VOICE_PROFILES: Record<string, Record<VoicePersonality, Record<VoiceGender, VoiceConfig>>> = {
   'en-US': {
     calm: {
-      female: { voice: 'en-US-Chirp3-HD-Kore' },      // Soft, natural intonation (Chirp 3 HD - most human-like!)
-      male: { voice: 'en-US-Chirp3-HD-Achernar' }     // Calm male voice (Chirp 3 HD)
+      female: { voice: 'en-US-Neural2-F', pitch: 0, speakingRate: 0.95 },
+      male: { voice: 'en-US-Neural2-D', pitch: -0.5, speakingRate: 0.95 }
     },
     enthusiastic: {
-      female: { voice: 'en-US-Chirp3-HD-Zephyr' },    // Bright, energetic (Chirp 3 HD)
-      male: { voice: 'en-US-Chirp3-HD-Puck' }         // Enthusiastic male voice
+      female: { voice: 'en-US-Neural2-H', pitch: 1.5, speakingRate: 1.05 },
+      male: { voice: 'en-US-Neural2-J', pitch: 1.0, speakingRate: 1.05 }
     },
     professional: {
-      female: { voice: 'en-US-Chirp3-HD-Leda' },      // Clear, professional (Chirp 3 HD)
-      male: { voice: 'en-US-Chirp3-HD-Achird' }       // Professional male voice (Chirp 3 HD)
+      female: { voice: 'en-US-Neural2-C', pitch: -1, speakingRate: 1.0 },
+      male: { voice: 'en-US-Neural2-A', pitch: -1.5, speakingRate: 1.0 }
     },
     warm: {
-      female: { voice: 'en-US-Chirp3-HD-Aoede' },     // Friendly, welcoming (Chirp 3 HD)
-      male: { voice: 'en-US-Chirp3-HD-Orus' }         // Warm male voice
+      female: { voice: 'en-US-Neural2-F', pitch: 0.5, speakingRate: 0.98 },
+      male: { voice: 'en-US-Neural2-D', pitch: 0, speakingRate: 0.98 }
     }
   },
   'en-GB': {
