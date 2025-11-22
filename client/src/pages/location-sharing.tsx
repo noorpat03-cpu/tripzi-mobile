@@ -1241,6 +1241,25 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
   const { isSharing, currentUserLocation, startSharing, stopSharing, sharingContext } = useLocationSharing();
   const { toast } = useToast();
   const [isToggling, setIsToggling] = useState(false);
+  const [lastUpdateTime, setLastUpdateTime] = useState<Date | null>(null);
+
+  // Track location updates
+  useEffect(() => {
+    if (currentUserLocation) {
+      setLastUpdateTime(new Date(currentUserLocation.timestamp));
+    }
+  }, [currentUserLocation]);
+
+  // Calculate time since last update
+  const getTimeSinceUpdate = () => {
+    if (!lastUpdateTime) return null;
+    const seconds = Math.floor((Date.now() - lastUpdateTime.getTime()) / 1000);
+    if (seconds < 60) return `${seconds}s ago`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    return `${hours}h ${minutes % 60}m ago`;
+  };
 
   const handleToggleSharing = async () => {
     setIsToggling(true);
@@ -1264,7 +1283,7 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
         await startSharing('session', sessionId, sessionId);
         toast({
           title: 'Sharing Started',
-          description: 'Your location is now being shared'
+          description: 'Your location updates automatically in the background'
         });
       }
     } catch (error) {
@@ -1279,7 +1298,6 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
   };
 
   const gpsAccuracy = currentUserLocation ? classifyGPSAccuracy(currentUserLocation.coords.accuracy) : null;
-  const batteryLevel = currentUserLocation?.coords ? null : null; // Will be populated from battery API
 
   const getSharingTypeLabel = () => {
     if (!sharingContext.contextType) return null;
@@ -1325,6 +1343,18 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
           <>
             <Separator />
             
+            {/* Subtle Automatic Update Indicator */}
+            <div className="flex items-center gap-2 text-xs bg-green-50 dark:bg-green-950 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800" data-testid="auto-update-indicator">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <div className="flex-1">
+                <span className="font-medium text-green-900 dark:text-green-100">Auto-updating location</span>
+                {lastUpdateTime && (
+                  <span className="text-green-700 dark:text-green-300 ml-1">• {getTimeSinceUpdate()}</span>
+                )}
+              </div>
+              <Activity className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />
+            </div>
+            
             {gpsAccuracy && (
               <div className="space-y-2">
                 <Label className="text-sm font-medium">GPS Accuracy</Label>
@@ -1340,14 +1370,6 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
               </div>
             )}
 
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Battery</Label>
-              <div className="flex items-center gap-2" data-testid="text-battery-level">
-                <Battery className="h-4 w-4" />
-                <span className="text-sm">Battery info available via browser API</span>
-              </div>
-            </div>
-
             {currentUserLocation && (
               <div className="space-y-2">
                 <Label className="text-sm font-medium">Last Update</Label>
@@ -1357,6 +1379,7 @@ function StatusPanel({ sessionId }: { sessionId: number | null }) {
                     {new Date(currentUserLocation.timestamp).toLocaleTimeString()}
                   </span>
                 </div>
+                <p className="text-xs text-muted-foreground">Updates automatically every 30-90 seconds</p>
               </div>
             )}
           </>

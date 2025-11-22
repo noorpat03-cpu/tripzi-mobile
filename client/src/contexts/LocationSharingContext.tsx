@@ -665,13 +665,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           });
         },
         (error) => {
-          console.error('[LocationUpdateManager] Error:', error);
-          toast({
-            variant: 'destructive',
-            title: 'Location Update Failed',
-            description: error,
-            duration: 3000
-          });
+          // Silent error handling - no toast notifications for automatic updates
+          // This keeps the experience subtle and non-intrusive
+          console.warn('[LocationUpdateManager] Error (silent):', error);
         }
       );
       

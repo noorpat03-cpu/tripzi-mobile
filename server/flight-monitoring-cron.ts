@@ -19,7 +19,7 @@ class FlightMonitoringCron {
       return;
     }
 
-    cron.schedule('*/30 * * * *', async () => {
+    cron.schedule('*/5 * * * *', async () => {
       await Promise.allSettled([
         this.checkActiveFlights(),
         this.checkNotificationWindows()
@@ -29,9 +29,9 @@ class FlightMonitoringCron {
     });
 
     this.isActive = true;
-    console.log('✈️ Flight monitoring cron scheduled - runs every 30 minutes');
+    console.log('✈️ Flight monitoring cron scheduled - runs every 5 minutes');
     console.log('   - Flight status tracking (24h window)');
-    console.log('   - Notification windows (48h/24h/90min)');
+    console.log('   - Notification windows (48h/24h/90min) checked every 5 min');
   }
 
   async checkActiveFlights(): Promise<void> {
@@ -134,13 +134,13 @@ class FlightMonitoringCron {
           
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
           
-          console.log(`[NotificationCheck] Checking flight ${flight.airline}${flight.flightNumber} (ID: ${flight.id}) - ${hoursUntilDeparture.toFixed(1)}h until departure`);
+          console.log(`[NotificationCheck] Checking flight ${flight.airline}${flight.flightNumber} (ID: ${flight.id}) - ${hoursUntilDeparture.toFixed(2)}h until departure`);
           
-          // Check 48-hour window (47.5-48.5h)
-          if (hoursUntilDeparture > 47.5 && hoursUntilDeparture < 48.5) {
+          // Check 48-hour window (47.75-48.25h) - 30-minute precision window
+          if (hoursUntilDeparture >= 47.75 && hoursUntilDeparture < 48.25) {
             const summaryKey = 'rachel_executive_summary_48h';
             if (!alertsSent.includes(summaryKey)) {
-              console.log(`[NotificationCheck] ⏰ Sending 48h executive summary for ${flight.airline}${flight.flightNumber}`);
+              console.log(`[NotificationCheck] ⏰ Sending 48h executive summary for ${flight.airline}${flight.flightNumber} (${hoursUntilDeparture.toFixed(2)}h until departure)`);
               
               const summarySent = await send48HourExecutiveSummary(flight.id);
               
@@ -158,11 +158,11 @@ class FlightMonitoringCron {
             }
           }
           
-          // Check 24-hour window (24-26h) - CRITICAL for AS362 fix
-          if (hoursUntilDeparture > 24 && hoursUntilDeparture < 26) {
+          // Check 24-hour window (23.75-24.25h) - 30-minute precision window for check-in
+          if (hoursUntilDeparture >= 23.75 && hoursUntilDeparture < 24.25) {
             const briefingKey = 'rachel_briefing_24h';
             if (!alertsSent.includes(briefingKey)) {
-              console.log(`[NotificationCheck] ⏰ Sending 24h pre-flight briefing for ${flight.airline}${flight.flightNumber}`);
+              console.log(`[NotificationCheck] ⏰ Sending 24h pre-flight briefing for ${flight.airline}${flight.flightNumber} (${hoursUntilDeparture.toFixed(2)}h until departure)`);
               
               const briefingSent = await sendRachelPreFlightBriefing(flight.id);
               
@@ -183,11 +183,11 @@ class FlightMonitoringCron {
             }
           }
           
-          // Check 90-minute window (1-2h)
-          if (hoursUntilDeparture > 1 && hoursUntilDeparture < 2) {
+          // Check 90-minute window (1.4-1.6h) - 12-minute precision window centered on 90min
+          if (hoursUntilDeparture >= 1.4 && hoursUntilDeparture < 1.6) {
             const departureReminderKey = 'rachel_departure_90min';
             if (!alertsSent.includes(departureReminderKey)) {
-              console.log(`[NotificationCheck] ⏰ Sending 90min departure reminder for ${flight.airline}${flight.flightNumber}`);
+              console.log(`[NotificationCheck] ⏰ Sending 90min departure reminder for ${flight.airline}${flight.flightNumber} (${hoursUntilDeparture.toFixed(2)}h until departure)`);
               
               try {
                 const user = await db.query.users.findFirst({
