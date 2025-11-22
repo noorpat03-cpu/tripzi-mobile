@@ -129,6 +129,9 @@ class FlightMonitoringCron {
       
       for (const flight of upcomingFlights) {
         try {
+          // DEFENSIVE DEFAULT: Handle null/undefined alertsSent
+          const alertsSent = flight.alertsSent || [];
+          
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
           
           console.log(`[NotificationCheck] Checking flight ${flight.airline}${flight.flightNumber} (ID: ${flight.id}) - ${hoursUntilDeparture.toFixed(1)}h until departure`);
@@ -136,7 +139,7 @@ class FlightMonitoringCron {
           // Check 48-hour window (47.5-48.5h)
           if (hoursUntilDeparture > 47.5 && hoursUntilDeparture < 48.5) {
             const summaryKey = 'rachel_executive_summary_48h';
-            if (!(flight.alertsSent || []).includes(summaryKey)) {
+            if (!alertsSent.includes(summaryKey)) {
               console.log(`[NotificationCheck] ⏰ Sending 48h executive summary for ${flight.airline}${flight.flightNumber}`);
               
               const summarySent = await send48HourExecutiveSummary(flight.id);
@@ -144,7 +147,7 @@ class FlightMonitoringCron {
               if (summarySent) {
                 await db.update(flightTrackingTable)
                   .set({
-                    alertsSent: [...(flight.alertsSent || []), summaryKey],
+                    alertsSent: [...alertsSent, summaryKey],
                     lastAlertSentAt: new Date()
                   })
                   .where(eq(flightTrackingTable.id, flight.id));
@@ -158,7 +161,7 @@ class FlightMonitoringCron {
           // Check 24-hour window (24-26h) - CRITICAL for AS362 fix
           if (hoursUntilDeparture > 24 && hoursUntilDeparture < 26) {
             const briefingKey = 'rachel_briefing_24h';
-            if (!(flight.alertsSent || []).includes(briefingKey)) {
+            if (!alertsSent.includes(briefingKey)) {
               console.log(`[NotificationCheck] ⏰ Sending 24h pre-flight briefing for ${flight.airline}${flight.flightNumber}`);
               
               const briefingSent = await sendRachelPreFlightBriefing(flight.id);
@@ -166,7 +169,7 @@ class FlightMonitoringCron {
               if (briefingSent) {
                 await db.update(flightTrackingTable)
                   .set({
-                    alertsSent: [...(flight.alertsSent || []), briefingKey],
+                    alertsSent: [...alertsSent, briefingKey],
                     lastAlertSentAt: new Date()
                   })
                   .where(eq(flightTrackingTable.id, flight.id));
@@ -183,7 +186,7 @@ class FlightMonitoringCron {
           // Check 90-minute window (1-2h)
           if (hoursUntilDeparture > 1 && hoursUntilDeparture < 2) {
             const departureReminderKey = 'rachel_departure_90min';
-            if (!(flight.alertsSent || []).includes(departureReminderKey)) {
+            if (!alertsSent.includes(departureReminderKey)) {
               console.log(`[NotificationCheck] ⏰ Sending 90min departure reminder for ${flight.airline}${flight.flightNumber}`);
               
               try {
@@ -288,7 +291,7 @@ Have a fantastic flight! 🌟
 
                   await db.update(flightTrackingTable)
                     .set({
-                      alertsSent: [...(flight.alertsSent || []), departureReminderKey],
+                      alertsSent: [...alertsSent, departureReminderKey],
                       lastAlertSentAt: new Date()
                     })
                     .where(eq(flightTrackingTable.id, flight.id));

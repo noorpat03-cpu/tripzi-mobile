@@ -10340,6 +10340,133 @@ The Tripzi Team
     }
   });
 
+  // BUG FIX: Reactivate location sharing for a journey (AUTHORIZATION REQUIRED: owner or editor only)
+  app.post('/api/location/journey/:journeyId/reactivate', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { journeyId } = req.params;
+
+      // AUTHORIZATION CHECK: Verify user is journey owner or has editor permissions
+      const journey = await db.query.tripJourneys.findFirst({
+        where: eq(tripJourneys.id, parseInt(journeyId))
+      });
+
+      if (!journey) {
+        return res.status(404).json({ success: false, error: 'Journey not found' });
+      }
+
+      // Check if user is owner OR has editor role
+      let isAuthorized = journey.userId === userId;
+
+      if (!isAuthorized) {
+        // Check journey_members for editor/owner role
+        const memberRole = await db.query.journeyMembers.findFirst({
+          where: and(
+            eq(journeyMembers.journeyId, parseInt(journeyId)),
+            eq(journeyMembers.userId, userId),
+            inArray(journeyMembers.role, ['owner', 'editor'])
+          )
+        });
+
+        isAuthorized = !!memberRole;
+      }
+
+      if (!isAuthorized) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'Insufficient permissions. Only owner or editors can reactivate location sharing.' 
+        });
+      }
+
+      // Calculate new expiresAt as 24 hours from now
+      const newExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+      // PRIVACY FIX: Only reactivate the requesting user's session (not all members)
+      // This prevents privacy violations where one user reactivates everyone's location
+      const result = await db
+        .update(activeSharingSessions)
+        .set({ 
+          isActive: true,
+          expiresAt: newExpiresAt
+        })
+        .where(
+          and(
+            eq(activeSharingSessions.journeyId, journeyId),
+            eq(activeSharingSessions.userId, userId)
+          )
+        )
+        .returning();
+
+      console.log(`[Location] Reactivated ${result.length} session(s) for journey ${journeyId} by user ${userId}`);
+      console.log(`[Location] New expiresAt: ${newExpiresAt.toISOString()}`);
+
+      res.json({ 
+        success: true,
+        reactivatedCount: result.length,
+        expiresAt: newExpiresAt.toISOString()
+      });
+    } catch (error: any) {
+      console.error('[Location] Error reactivating journey sharing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // BUG FIX: Reactivate location sharing for a trip (AUTHORIZATION REQUIRED: owner only)
+  app.post('/api/location/trip/:tripId/reactivate', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const { tripId } = req.params;
+
+      // AUTHORIZATION CHECK: Verify user is trip owner
+      const trip = await db.query.trips.findFirst({
+        where: eq(trips.id, parseInt(tripId))
+      });
+
+      if (!trip) {
+        return res.status(404).json({ success: false, error: 'Trip not found' });
+      }
+
+      // Check if user is owner
+      if (trip.userId !== userId) {
+        return res.status(403).json({ 
+          success: false, 
+          error: 'Insufficient permissions. Only the trip owner can reactivate location sharing.' 
+        });
+      }
+
+      // Calculate new expiresAt as 24 hours from now
+      const newExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+      // PRIVACY FIX: Only reactivate the requesting user's session (not all members)
+      // This prevents privacy violations where one user reactivates everyone's location
+      const result = await db
+        .update(activeSharingSessions)
+        .set({ 
+          isActive: true,
+          expiresAt: newExpiresAt
+        })
+        .where(
+          and(
+            eq(activeSharingSessions.tripId, tripId),
+            eq(activeSharingSessions.userId, userId)
+          )
+        )
+        .returning();
+
+      console.log(`[Location] Reactivated ${result.length} session(s) for trip ${tripId} by user ${userId}`);
+      console.log(`[Location] New expiresAt: ${newExpiresAt.toISOString()}`);
+
+      res.json({ 
+        success: true,
+        reactivatedCount: result.length,
+        expiresAt: newExpiresAt.toISOString()
+      });
+    } catch (error: any) {
+      console.error('[Location] Error reactivating trip sharing:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Enable location sharing for a specific trip
   app.post('/api/location/trip/:tripId/enable', requireFirebaseAuth, async (req: any, res) => {
     try {
@@ -10428,6 +10555,9 @@ The Tripzi Team
         return res.status(403).json({ success: false, error: 'You do not have access to this journey' });
       }
 
+      // BUG FIX: Filter out stale participants (last update > 24 hours ago) and inactive sessions
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
       const participants = await db
         .select({
           userId: activeSharingSessions.userId,
@@ -10443,7 +10573,13 @@ The Tripzi Team
         })
         .from(activeSharingSessions)
         .innerJoin(users, eq(activeSharingSessions.userId, users.id))
-        .where(eq(activeSharingSessions.journeyId, journeyId));
+        .where(
+          and(
+            eq(activeSharingSessions.journeyId, journeyId),
+            eq(activeSharingSessions.isActive, true),
+            sql`${activeSharingSessions.lastLocationUpdate} > ${twentyFourHoursAgo}`
+          )
+        );
 
       res.json({
         participants: participants.map(p => ({

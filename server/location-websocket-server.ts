@@ -298,13 +298,19 @@ class LocationWebSocketServer {
         .limit(1);
 
       if (session.length === 0) {
+        // Calculate expiresAt as 24 hours from now
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        
         await db.insert(activeSharingSessions).values({
           userId,
           journeyId: actualContextType === 'journey' ? journeyId : null,
           tripId: actualContextType === 'trip' ? numericTripId : null,
           contextType: actualContextType,
           isActive: true,
+          expiresAt,
         });
+        
+        console.log(`[LocationWS] Created new session with expiresAt: ${expiresAt.toISOString()}`);
       }
     }
 
@@ -354,6 +360,34 @@ class LocationWebSocketServer {
     this.lastLocationTimestamp.set(timestampKey, updateTimestamp);
     const currentSequence = (this.locationSequence.get(timestampKey) || 0) + 1;
     this.locationSequence.set(timestampKey, currentSequence);
+
+    // BUG FIX: Check if session/journey/trip is active before processing location updates
+    if (ws.contextType !== 'session') {
+      // For journey/trip, check if active sharing session is still active
+      const activeSession = await db
+        .select()
+        .from(activeSharingSessions)
+        .where(
+          and(
+            eq(activeSharingSessions.userId, ws.userId),
+            ws.contextType === 'trip'
+              ? eq(activeSharingSessions.tripId, ws.tripId!)
+              : eq(activeSharingSessions.journeyId, ws.journeyId!),
+            eq(activeSharingSessions.isActive, true)
+          )
+        )
+        .limit(1);
+
+      if (activeSession.length === 0) {
+        console.log(`[LocationWS] Rejecting location update - session is inactive for user ${ws.userId}`);
+        this.safeSend(ws, { 
+          type: 'location_update_rejected', 
+          reason: 'session_inactive',
+          message: 'Location sharing session is no longer active'
+        });
+        return;
+      }
+    }
 
     const locationUpdate: LocationUpdate = {
       userId: ws.userId,

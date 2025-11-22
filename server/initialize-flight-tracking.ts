@@ -118,7 +118,6 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       : `${departureAirport}-${arrivalAirport}`;
     
     const service = new FlightTrackingService();
-    const shouldTrack = await service.shouldTrackFlight(scheduledDepartureUtc);
     const nextCheckAt = service.calculateNextCheckTime(scheduledDepartureUtc);
 
     const [trackingRecord] = await db.insert(flightTracking).values({
@@ -134,7 +133,8 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       departureTimezone: null,
       arrivalTimezone: null,
       flightStatus: 'scheduled',
-      trackingEnabled: shouldTrack,
+      trackingEnabled: true,
+      alertsSent: [],
       nextCheckAt,
       checkCount: 0,
       dataSourceHistory: [],
