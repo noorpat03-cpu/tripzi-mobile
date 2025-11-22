@@ -82,11 +82,26 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       const departureTimeStr = details.departure.time;
       const arrivalTimeStr = details.arrival.time;
       
-      const tripStartDate = new Date(trip.startDate);
-      scheduledDepartureUtc = await parseTimeWithDate(departureTimeStr, tripStartDate, departureAirport);
+      // FIXED: Use booking's actual start date, not trip start date
+      const bookingDepartureDate = new Date(booking.startDate || trip.startDate);
+      scheduledDepartureUtc = await parseTimeWithDate(departureTimeStr, bookingDepartureDate, departureAirport);
       
-      // Arrival might be next day
-      scheduledArrivalUtc = await parseTimeWithDate(arrivalTimeStr, tripStartDate, arrivalAirport);
+      // Validation: Ensure UTC date matches the local departure date
+      const utcDateOnly = scheduledDepartureUtc.toISOString().split('T')[0];
+      const expectedDateOnly = booking.startDate;
+      if (utcDateOnly !== expectedDateOnly && booking.startDate) {
+        console.warn(`⚠️ UTC conversion mismatch for booking ${bookingId}: expected ${expectedDateOnly}, got ${utcDateOnly}`);
+        // Allow 1-day variance for overnight flights/timezone boundaries
+        const dayDiff = Math.abs((new Date(utcDateOnly).getTime() - new Date(expectedDateOnly).getTime()) / (24 * 60 * 60 * 1000));
+        if (dayDiff > 1) {
+          console.error(`❌ Date mismatch exceeds 1 day - skipping flight tracking initialization`);
+          return null;
+        }
+      }
+      
+      // Use booking's end date if available, otherwise use departure date
+      const bookingArrivalDate = new Date(booking.endDate || booking.startDate || trip.startDate);
+      scheduledArrivalUtc = await parseTimeWithDate(arrivalTimeStr, bookingArrivalDate, arrivalAirport);
       if (scheduledArrivalUtc < scheduledDepartureUtc) {
         // Arrival is next day
         scheduledArrivalUtc = new Date(scheduledArrivalUtc.getTime() + 24 * 60 * 60 * 1000);
