@@ -1,15 +1,18 @@
 import cron from 'node-cron';
 import { db } from './db';
-import { users } from '@shared/schema';
+import { users, trips } from '@shared/schema';
 import { RachelProactiveService } from './rachel-proactive-service';
 import { JourneyStateService } from './journey-state-service';
 import { log } from './vite';
-import { eq } from 'drizzle-orm';
+import { eq, and, lte, gte } from 'drizzle-orm';
 import { pushNotificationService } from './push-notification-service';
 import { sendRachelNotificationEmail } from './resend-email-service';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
+import { addDays, subDays, format } from 'date-fns';
 import { EffectiveTimezoneService } from './effective-timezone-service';
 import { AlertTrackingService } from './alert-tracking-service';
+import { notificationFanoutService } from './notification-fanout-service';
+import { ItineraryTimelineService } from './itinerary-timeline-service';
 
 /**
  * Journey Monitoring Cron
@@ -148,113 +151,138 @@ async function checkActiveJourneys() {
 }
 
 /**
- * Send morning briefings to users at their destination (TIMEZONE-AWARE)
- * Only sends if it's 8 AM in the user's local timezone AND not already sent today
+ * Send morning briefings - TRIP-CENTRIC (REFACTORED)
+ * All trip recipients (owner + guests) receive notifications at the same time
+ * based on the trip's timezone, not individual user timezones.
+ * Only sends if it's 8 AM in the trip's timezone AND not already sent today for this trip.
  */
 export async function sendMorningBriefings() {
   try {
-    log('[Journey Monitoring] Checking for morning briefings (timezone-aware)...');
+    log('[Morning Briefing] Checking for trip-centric morning briefings...');
     
-    const usersData = await db
+    // Query active trips (bookings span current time ±1 day window)
+    const activeTrips = await db
       .select()
-      .from(users)
-      .where(eq(users.journeyNotificationsEnabled, true));
+      .from(trips)
+      .where(
+        and(
+          lte(trips.startDate, format(addDays(new Date(), 1), 'yyyy-MM-dd')),
+          gte(trips.endDate || trips.startDate, format(subDays(new Date(), 1), 'yyyy-MM-dd'))
+        )
+      );
 
+    log(`[Morning Briefing] Found ${activeTrips.length} active trips`);
     let briefingsSent = 0;
 
-    for (const user of usersData) {
+    for (const trip of activeTrips) {
       try {
-        if (user.rachelProactivityLevel === 'stand_down') {
-          continue;
-        }
+        log(`[Morning Briefing] Checking trip ${trip.id} (${trip.name})...`);
 
-        // Check if daily briefing already sent today (DEDUPLICATION)
-        const alreadySent = await AlertTrackingService.hasDailyBriefingBeenSentToday(user.id);
+        // Check if morning briefing already sent today for this trip (TRIP-SCOPED DEDUPLICATION)
+        const alreadySent = await AlertTrackingService.hasMorningBriefingBeenSentForTripToday(trip.id);
         if (alreadySent) {
-          log(`[Journey Monitoring] Daily briefing already sent to user ${user.id} today - skipping`);
+          log(`[Morning Briefing] Already sent for trip ${trip.id} today - skipping`);
           continue;
         }
 
-        // Get effective timezone (home when at home, destination when traveling)
-        const effectiveTimezone = await EffectiveTimezoneService.getEffectiveTimezone(user.id);
-        
-        // Check if it's 8 AM in user's effective timezone
-        if (!isUserLocalHour(effectiveTimezone, 8)) {
-          continue; // Not the right time for this user
+        // Get trip's effective timezone using itinerary timeline
+        let tripTimezone: string;
+        try {
+          tripTimezone = await ItineraryTimelineService.getEffectiveTimezone(trip.id, new Date());
+          log(`[Morning Briefing] Trip ${trip.id} timezone: ${tripTimezone}`);
+        } catch (error) {
+          log(`[Morning Briefing] ⚠️  Error getting timezone for trip ${trip.id}, defaulting to UTC: ${error}`);
+          tripTimezone = 'UTC';
         }
 
-        const journeyState = await JourneyStateService.getUserJourneyState(user.id);
+        // Check if it's 8 AM in the trip's timezone
+        if (!isUserLocalHour(tripTimezone, 8)) {
+          continue; // Not 8 AM in this trip's timezone
+        }
+
+        log(`[Morning Briefing] ✅ It's 8 AM in trip ${trip.id}'s timezone (${tripTimezone})`);
+
+        // Get trip owner to check journey state
+        const tripOwner = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, trip.userId))
+          .limit(1);
+
+        if (tripOwner.length === 0) {
+          log(`[Morning Briefing] ⚠️  Trip owner ${trip.userId} not found for trip ${trip.id}`);
+          continue;
+        }
+
+        const owner = tripOwner[0];
+
+        // Check if owner has journey notifications enabled
+        if (!owner.journeyNotificationsEnabled) {
+          log(`[Morning Briefing] Owner ${owner.id} has notifications disabled - skipping trip ${trip.id}`);
+          continue;
+        }
+
+        // Check if owner is in stand_down mode
+        if (owner.rachelProactivityLevel === 'stand_down') {
+          log(`[Morning Briefing] Owner ${owner.id} is in stand_down mode - skipping trip ${trip.id}`);
+          continue;
+        }
+
+        // Get trip owner's journey state to verify they're at destination
+        const journeyState = await JourneyStateService.getUserJourneyState(owner.id);
         
         if (!journeyState || journeyState.phase !== 'at_destination') {
+          log(`[Morning Briefing] Owner not at destination (phase: ${journeyState?.phase || 'none'}) - skipping trip ${trip.id}`);
           continue;
         }
 
-        // Generate daily briefing
+        // Generate daily briefing for the trip
         const briefing = await RachelProactiveService.generateDailyBriefing(
-          user.id,
+          owner.id,
           journeyState
         );
 
         if (briefing) {
-          let emailSent = false;
-          let pushSent = false;
+          log(`[Morning Briefing] 📧 Sending to all recipients for trip ${trip.id}...`);
 
-          // Send push notification if enabled
-          if (user.pushNotificationsEnabled) {
-            try {
-              const pushCount = await pushNotificationService.sendToUser(user.id, {
-                title: briefing.title,
-                body: briefing.body,
-                tag: briefing.type,
-                severity: 'info'
-              });
-              
-              if (pushCount > 0) {
-                log(`[Journey Monitoring] ✅ Sent push briefing: ${briefing.title}`);
-                pushSent = true;
-                briefingsSent++;
-              }
-            } catch (error) {
-              log(`[Journey Monitoring] ❌ Push briefing failed: ${error}`);
+          // Send to ALL trip recipients (owner + guests) using fanout service
+          const results = await notificationFanoutService.sendNotificationToTripRecipients(
+            trip.id,
+            { 
+              title: briefing.title, 
+              body: briefing.body, 
+              data: { tag: 'morning-briefing', severity: 'info' } 
+            },
+            { 
+              subject: briefing.title, 
+              htmlContent: briefing.body 
             }
-          }
-          
-          // Send email briefing if enabled
-          if (user.emailNotificationsEnabled && user.email) {
-            try {
-              await sendRachelNotificationEmail(
-                user.email,
-                briefing.title,
-                briefing.body
-              );
-              log(`[Journey Monitoring] ✅ Sent email briefing: ${briefing.title}`);
-              emailSent = true;
-            } catch (error) {
-              log(`[Journey Monitoring] ❌ Email briefing failed: ${error}`);
-            }
-          }
-
-          // Record that we sent this briefing (PREVENTS DUPLICATES)
-          await AlertTrackingService.recordDailyBriefing(
-            user.id,
-            briefing.title,
-            briefing.body,
-            emailSent,
-            pushSent
           );
+
+          log(`[Morning Briefing] ✅ Sent to trip ${trip.id}: Push ${results.push.sent}/${results.push.sent + results.push.failed}, Email ${results.email.sent}/${results.email.sent + results.email.failed}`);
+
+          // Record that briefing was sent for this trip (PREVENTS DUPLICATES)
+          await AlertTrackingService.recordMorningBriefingForTrip(
+            trip.id,
+            briefing.title,
+            briefing.body
+          );
+
+          briefingsSent++;
         }
 
+        // Rate limiting between trips
         await new Promise(resolve => setTimeout(resolve, 100));
         
       } catch (error) {
-        log(`[Journey Monitoring] Error sending briefing to user ${user.id}: ${error}`);
+        log(`[Morning Briefing] ❌ Error processing trip ${trip.id}: ${error}`);
       }
     }
 
-    log(`[Journey Monitoring] Sent ${briefingsSent} morning briefings.`);
+    log(`[Morning Briefing] Completed. Sent ${briefingsSent} trip-centric briefings.`);
     
   } catch (error) {
-    log(`[Journey Monitoring] Error sending morning briefings: ${error}`);
+    log(`[Morning Briefing] ❌ Error in trip-centric morning briefings: ${error}`);
   }
 }
 
@@ -361,92 +389,138 @@ async function send24HourCheckInReminders() {
 }
 
 /**
- * Check for users with upcoming departures and send reminders (TIMEZONE-AWARE)
- * Only sends if it's 6 AM or 12 PM in the user's local timezone
+ * Send departure reminders - TRIP-CENTRIC (REFACTORED)
+ * All trip recipients (owner + guests) receive notifications at the same time
+ * based on the trip's timezone, not individual user timezones.
+ * Only sends if it's 6 AM or 12 PM in the trip's timezone AND not already sent today for this trip.
  */
 async function sendDepartureReminders() {
   try {
-    log('[Journey Monitoring] Checking for departure reminders (timezone-aware)...');
+    log('[Departure Reminder] Checking for trip-centric departure reminders...');
     
-    const usersData = await db
+    // Query active trips (bookings span current time ±1 day window)
+    const activeTrips = await db
       .select()
-      .from(users)
-      .where(eq(users.journeyNotificationsEnabled, true));
+      .from(trips)
+      .where(
+        and(
+          lte(trips.startDate, format(addDays(new Date(), 1), 'yyyy-MM-dd')),
+          gte(trips.endDate || trips.startDate, format(subDays(new Date(), 1), 'yyyy-MM-dd'))
+        )
+      );
 
+    log(`[Departure Reminder] Found ${activeTrips.length} active trips`);
     let remindersSent = 0;
 
-    for (const user of usersData) {
+    for (const trip of activeTrips) {
       try {
-        if (user.rachelProactivityLevel === 'stand_down') {
+        log(`[Departure Reminder] Checking trip ${trip.id} (${trip.name})...`);
+
+        // Check if departure reminder already sent today for this trip (TRIP-SCOPED DEDUPLICATION)
+        const alreadySent = await AlertTrackingService.hasDepartureReminderBeenSentForTripToday(trip.id);
+        if (alreadySent) {
+          log(`[Departure Reminder] Already sent for trip ${trip.id} today - skipping`);
           continue;
         }
 
-        // Get effective timezone (home when at home, destination when traveling)
-        const effectiveTimezone = await EffectiveTimezoneService.getEffectiveTimezone(user.id);
-        
-        // Check if it's 6 AM or 12 PM in user's effective timezone
-        if (!isUserLocalHours(effectiveTimezone, [6, 12])) {
-          continue; // Not the right time for this user
+        // Get trip's effective timezone using itinerary timeline
+        let tripTimezone: string;
+        try {
+          tripTimezone = await ItineraryTimelineService.getEffectiveTimezone(trip.id, new Date());
+          log(`[Departure Reminder] Trip ${trip.id} timezone: ${tripTimezone}`);
+        } catch (error) {
+          log(`[Departure Reminder] ⚠️  Error getting timezone for trip ${trip.id}, defaulting to UTC: ${error}`);
+          tripTimezone = 'UTC';
         }
 
-        const journeyState = await JourneyStateService.getUserJourneyState(user.id);
+        // Check if it's 6 AM or 12 PM in the trip's timezone
+        if (!isUserLocalHours(tripTimezone, [6, 12])) {
+          continue; // Not 6 AM or 12 PM in this trip's timezone
+        }
+
+        log(`[Departure Reminder] ✅ It's 6 AM or 12 PM in trip ${trip.id}'s timezone (${tripTimezone})`);
+
+        // Get trip owner to check journey state
+        const tripOwner = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, trip.userId))
+          .limit(1);
+
+        if (tripOwner.length === 0) {
+          log(`[Departure Reminder] ⚠️  Trip owner ${trip.userId} not found for trip ${trip.id}`);
+          continue;
+        }
+
+        const owner = tripOwner[0];
+
+        // Check if owner has journey notifications enabled
+        if (!owner.journeyNotificationsEnabled) {
+          log(`[Departure Reminder] Owner ${owner.id} has notifications disabled - skipping trip ${trip.id}`);
+          continue;
+        }
+
+        // Check if owner is in stand_down mode
+        if (owner.rachelProactivityLevel === 'stand_down') {
+          log(`[Departure Reminder] Owner ${owner.id} is in stand_down mode - skipping trip ${trip.id}`);
+          continue;
+        }
+
+        // Get trip owner's journey state to verify departure is soon
+        const journeyState = await JourneyStateService.getUserJourneyState(owner.id);
         
         if (!journeyState || journeyState.phase !== 'departure_soon') {
+          log(`[Departure Reminder] Not departure_soon phase (phase: ${journeyState?.phase || 'none'}) - skipping trip ${trip.id}`);
           continue;
         }
 
-        // Generate departure reminder
+        // Generate departure reminder for the trip
         const reminder = await RachelProactiveService.generateDepartureReminder(
-          user.id,
+          owner.id,
           journeyState
         );
 
         if (reminder) {
-          // Send push notification if enabled
-          if (user.pushNotificationsEnabled) {
-            try {
-              const pushCount = await pushNotificationService.sendToUser(user.id, {
-                title: reminder.title,
-                body: reminder.body,
-                tag: reminder.type,
-                severity: 'critical'
-              });
-              
-              if (pushCount > 0) {
-                log(`[Journey Monitoring] ✅ Sent push reminder: ${reminder.title}`);
-                remindersSent++;
-              }
-            } catch (error) {
-              log(`[Journey Monitoring] ❌ Push reminder failed: ${error}`);
+          log(`[Departure Reminder] 📧 Sending to all recipients for trip ${trip.id}...`);
+
+          // Send to ALL trip recipients (owner + guests) using fanout service
+          const results = await notificationFanoutService.sendNotificationToTripRecipients(
+            trip.id,
+            { 
+              title: reminder.title, 
+              body: reminder.body, 
+              data: { tag: 'departure-reminder', severity: 'critical' } 
+            },
+            { 
+              subject: reminder.title, 
+              htmlContent: reminder.body 
             }
-          }
-          
-          // Send email reminder if enabled
-          if (user.emailNotificationsEnabled && user.email) {
-            try {
-              await sendRachelNotificationEmail(
-                user.email,
-                reminder.title,
-                reminder.body
-              );
-              log(`[Journey Monitoring] ✅ Sent email reminder: ${reminder.title}`);
-            } catch (error) {
-              log(`[Journey Monitoring] ❌ Email reminder failed: ${error}`);
-            }
-          }
+          );
+
+          log(`[Departure Reminder] ✅ Sent to trip ${trip.id}: Push ${results.push.sent}/${results.push.sent + results.push.failed}, Email ${results.email.sent}/${results.email.sent + results.email.failed}`);
+
+          // Record that reminder was sent for this trip (PREVENTS DUPLICATES)
+          await AlertTrackingService.recordDepartureReminderForTrip(
+            trip.id,
+            reminder.title,
+            reminder.body
+          );
+
+          remindersSent++;
         }
 
+        // Rate limiting between trips
         await new Promise(resolve => setTimeout(resolve, 100));
         
       } catch (error) {
-        log(`[Journey Monitoring] Error sending reminder to user ${user.id}: ${error}`);
+        log(`[Departure Reminder] ❌ Error processing trip ${trip.id}: ${error}`);
       }
     }
 
-    log(`[Journey Monitoring] Sent ${remindersSent} departure reminders.`);
+    log(`[Departure Reminder] Completed. Sent ${remindersSent} trip-centric reminders.`);
     
   } catch (error) {
-    log(`[Journey Monitoring] Error sending departure reminders: ${error}`);
+    log(`[Departure Reminder] ❌ Error in trip-centric departure reminders: ${error}`);
   }
 }
 

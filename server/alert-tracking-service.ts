@@ -118,4 +118,142 @@ export class AlertTrackingService {
     const alertKey = this.generateDailyBriefingKey(userId);
     await this.recordAlert(userId, alertKey, 'daily_briefing', title, message, emailSent, pushSent);
   }
+
+  // ============================================================================
+  // TRIP-SCOPED DEDUPLICATION (for trip-centric notifications)
+  // ============================================================================
+
+  /**
+   * Generate a morning briefing alert key for a specific trip and date
+   * @param tripId Trip ID
+   * @param date Date for the briefing (defaults to today)
+   * @returns Unique alert key like "morning_briefing_trip_123_2025-11-22"
+   */
+  static generateMorningBriefingTripKey(tripId: number, date: Date = new Date()): string {
+    const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+    return `morning_briefing_trip_${tripId}_${dateStr}`;
+  }
+
+  /**
+   * Check if a morning briefing has been sent for a trip today
+   * @param tripId Trip ID
+   * @returns true if morning briefing already sent for this trip today, false otherwise
+   */
+  static async hasMorningBriefingBeenSentForTripToday(tripId: number): Promise<boolean> {
+    const alertKey = this.generateMorningBriefingTripKey(tripId);
+    
+    try {
+      const existing = await db
+        .select()
+        .from(rachelAlerts)
+        .where(eq(rachelAlerts.alertKey, alertKey))
+        .limit(1);
+
+      return existing.length > 0;
+    } catch (error) {
+      log(`[AlertTracking] Error checking trip morning briefing: ${error}`);
+      return false; // Fail open - allow sending if check fails
+    }
+  }
+
+  /**
+   * Record that a morning briefing was sent for a trip
+   * @param tripId Trip ID
+   * @param title Briefing title
+   * @param body Briefing message
+   */
+  static async recordMorningBriefingForTrip(
+    tripId: number,
+    title: string,
+    body: string
+  ): Promise<void> {
+    const alertKey = this.generateMorningBriefingTripKey(tripId);
+    
+    try {
+      await db.insert(rachelAlerts).values({
+        userId: `trip_${tripId}`,
+        alertKey,
+        alertType: 'daily_briefing',
+        title,
+        message: body,
+        emailSent: true,
+        pushSent: true
+      });
+
+      log(`[AlertTracking] ✅ Recorded trip morning briefing (trip ${tripId})`);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('unique')) {
+        log(`[AlertTracking] Trip morning briefing already recorded: ${alertKey}`);
+      } else {
+        log(`[AlertTracking] ❌ Error recording trip morning briefing: ${error}`);
+      }
+    }
+  }
+
+  /**
+   * Generate a departure reminder alert key for a specific trip and date
+   * @param tripId Trip ID
+   * @param date Date for the reminder (defaults to today)
+   * @returns Unique alert key like "departure_reminder_trip_123_2025-11-22"
+   */
+  static generateDepartureReminderTripKey(tripId: number, date: Date = new Date()): string {
+    const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+    return `departure_reminder_trip_${tripId}_${dateStr}`;
+  }
+
+  /**
+   * Check if a departure reminder has been sent for a trip today
+   * @param tripId Trip ID
+   * @returns true if departure reminder already sent for this trip today, false otherwise
+   */
+  static async hasDepartureReminderBeenSentForTripToday(tripId: number): Promise<boolean> {
+    const alertKey = this.generateDepartureReminderTripKey(tripId);
+    
+    try {
+      const existing = await db
+        .select()
+        .from(rachelAlerts)
+        .where(eq(rachelAlerts.alertKey, alertKey))
+        .limit(1);
+
+      return existing.length > 0;
+    } catch (error) {
+      log(`[AlertTracking] Error checking trip departure reminder: ${error}`);
+      return false; // Fail open - allow sending if check fails
+    }
+  }
+
+  /**
+   * Record that a departure reminder was sent for a trip
+   * @param tripId Trip ID
+   * @param title Reminder title
+   * @param body Reminder message
+   */
+  static async recordDepartureReminderForTrip(
+    tripId: number,
+    title: string,
+    body: string
+  ): Promise<void> {
+    const alertKey = this.generateDepartureReminderTripKey(tripId);
+    
+    try {
+      await db.insert(rachelAlerts).values({
+        userId: `trip_${tripId}`,
+        alertKey,
+        alertType: 'departure_reminder',
+        title,
+        message: body,
+        emailSent: true,
+        pushSent: true
+      });
+
+      log(`[AlertTracking] ✅ Recorded trip departure reminder (trip ${tripId})`);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('unique')) {
+        log(`[AlertTracking] Trip departure reminder already recorded: ${alertKey}`);
+      } else {
+        log(`[AlertTracking] ❌ Error recording trip departure reminder: ${error}`);
+      }
+    }
+  }
 }
