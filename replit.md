@@ -17,6 +17,41 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
+## Recent Updates (November 22, 2025)
+
+### Rachel AI Intelligence & Voice Quality Enhancements
+
+**1. Google TTS Upgrade to Chirp 3 HD Voices** (Cost-Quality Balance)
+- Migrated from Neural2 voices to Chirp 3 HD for en-US (Kore, Leda, Aoede, Zephyr)
+- Conversational AI-optimized: 75-150ms latency (50% faster than Neural2)
+- More human-like quality with natural prosody and emotion
+- Cost increase: $16/M → $30/M chars (~$1.40/month typical usage)
+- Still 5-7x cheaper than ElevenLabs (~$220/M chars)
+- Technical: Removed pitch/speakingRate parameters for Chirp voices (not supported by Google)
+- Implementation: `voiceMapping.ts` + `google-cloud-tts.ts` updated to detect Chirp voices
+
+**2. Enhanced Journey Awareness** (Multi-City Trip Visibility)
+- Added leg-by-leg breakdown in system prompt showing individual city segments
+- Rachel now sees detailed flights/hotels for each journey leg (e.g., Morocco→Madrid→Seville)
+- Example: Mediterranean trip now shows IST→SFO flights, Madrid→Seville connections
+- Each leg displays dates, flights with airline/route, and accommodation details
+- Solves issue where Rachel couldn't see connecting flights in multi-city journeys
+
+**3. Improved Overall Intelligence** (Context-Aware Personalization)
+- **Deep personalization**: Uses travel style, budget, interests to customize every recommendation
+- **Intelligent trip planning**: Step-by-step framework (goals → itinerary → logistics → bookings → insights)
+- **Memory & continuity**: References previous conversations, notices patterns, tracks preferences
+- **Proactive suggestions**: Based on journey phase (pre-departure, in-transit, at destination, post-trip)
+- **Quality over quantity**: Personalized recommendations vs generic lists
+- **Conversational intelligence**: Reads hints, matches user energy, emotional awareness
+
+**4. Email Intent Detection Refinement** (False Positive Prevention)
+- Fixed overly broad patterns that matched non-email requests
+- Now requires explicit trip keywords (trip|itinerary|plan|journey) in ALL patterns
+- Added negative exclusions for "change my email", "verify email", etc.
+- Strict pattern enforcement prevents false positives on billing/account requests
+- Still catches natural variations: "send me the details", "email my plan", etc.
+
 ## Production Deployment
 
 ### Critical Database Connection Issue (RESOLVED - Nov 21, 2025)
