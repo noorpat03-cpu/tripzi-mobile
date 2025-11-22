@@ -1971,6 +1971,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
               bookings: {
                 flights: flights.map((f: any) => {
                   const details = f.details || {};
+                  
+                  // Format departure date/time with correct day of week
+                  let formattedDepartureDate = '';
+                  let formattedDepartureTime = '';
+                  if (f.startDate && f.startTime) {
+                    try {
+                      const departureDateTime = new Date(`${f.startDate}T${f.startTime}`);
+                      // Format: "Sunday, November 23, 2025"
+                      formattedDepartureDate = departureDateTime.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      });
+                      // Format: "7:33 PM"
+                      formattedDepartureTime = departureDateTime.toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                      });
+                    } catch (err) {
+                      console.error('Error formatting flight date:', err);
+                    }
+                  }
+                  
                   return {
                     title: f.title || `${details.flightNumber || 'Flight'}`,
                     confirmationNumber: f.confirmationNumber,
@@ -1978,7 +2003,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     flightNumber: details.flightNumber,
                     departure: {
                       airport: details.departure?.airport || '',
-                      time: details.departure?.time || f.startTime || ''
+                      time: details.departure?.time || f.startTime || '',
+                      formattedDate: formattedDepartureDate,
+                      formattedTime: formattedDepartureTime
                     },
                     arrival: {
                       airport: details.arrival?.airport || '',
