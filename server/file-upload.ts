@@ -12,24 +12,29 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit
   },
   fileFilter: (req, file, cb) => {
-    // Allow PDF, Word docs, text files, and email files
+    // Allow PDF, Word docs, text files, email files, AND images (for screenshots, tickets, etc.)
     const allowedTypes = [
       'application/pdf',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
       'application/msword', // .doc
       'text/plain',
       'message/rfc822', // .eml
-      'application/vnd.ms-outlook' // .msg
+      'application/vnd.ms-outlook', // .msg
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/heic'
     ];
     
-    const allowedExtensions = ['.pdf', '.docx', '.doc', '.txt', '.eml', '.msg'];
+    const allowedExtensions = ['.pdf', '.docx', '.doc', '.txt', '.eml', '.msg', '.jpg', '.jpeg', '.png', '.webp', '.heic'];
     const hasValidType = allowedTypes.includes(file.mimetype);
     const hasValidExtension = allowedExtensions.some(ext => file.originalname.toLowerCase().endsWith(ext));
     
     if (hasValidType || hasValidExtension) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Please upload PDF, Word, Text, or Email files.'));
+      cb(new Error('Invalid file type. Please upload PDF, Word, Text, Email, or Image files (JPG, PNG, HEIC).'));
     }
   }
 });

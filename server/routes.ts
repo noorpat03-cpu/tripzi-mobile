@@ -2457,13 +2457,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'image/png',
         'image/jpeg',
         'image/jpg',
+        'image/webp',
+        'image/heic',
         'text/plain'
       ];
       
       if (!allowedTypes.includes(file.mimetype) && 
-          !file.originalname.match(/\.(pdf|docx?|png|jpg|jpeg|txt)$/i)) {
+          !file.originalname.match(/\.(pdf|docx?|png|jpg|jpeg|webp|heic|txt)$/i)) {
         return res.status(400).json({ 
-          error: 'Invalid file type. Supported formats: PDF, Word documents (DOC/DOCX), images (PNG, JPEG), and text files. Note: For photos, please convert HEIC/HEIF to JPEG or PNG first.' 
+          error: 'Invalid file type. Supported formats: PDF, Word documents (DOC/DOCX), images (PNG, JPEG, WEBP, HEIC), and text files.' 
         });
       }
 
