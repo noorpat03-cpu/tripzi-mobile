@@ -1376,14 +1376,6 @@ What can I help you explore today?`,
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
       
-      // Speak the confirmation with Numa voice
-      console.log('🔊 Speaking confirmation with Numa voice...');
-      if (speechEnabled) {
-        setTimeout(() => {
-          speakMessageWithElevenLabs(confirmMessage.content);
-        }, 300);
-      }
-      
       return;
     }
     
@@ -1425,14 +1417,6 @@ What can I help you explore today?`,
         timestamp: new Date()
       };
       setMessages(prev => [...prev, { role: 'user', content: messageText, timestamp: new Date() }, confirmMessage]);
-      
-      // Speak the confirmation with Rachel voice
-      console.log('🔊 Speaking confirmation with Rachel voice...');
-      if (speechEnabled) {
-        setTimeout(() => {
-          speakMessageWithElevenLabs(confirmMessage.content);
-        }, 300);
-      }
       
       return;
     }

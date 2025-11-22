@@ -1,0 +1,1240 @@
+https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ai-travel-guru.tsx:3039 🛑 Stopping all speech...
+ai-travel-guru.tsx:3040 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ai-travel-guru.tsx:3050 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3063 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3091 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:2663 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ [AI Companion] Received shared location: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ [GPS Badge Debug] userLocation: {city: 'Camino Tassajara', country: 'United States', coordinates: {…}, accuracy: {…}}
+ [GPS Badge Debug] accuracy exists: true
+ [GPS Badge Debug] accuracy.meters: 30.087
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
+ 🛑 Stopping all speech...
+ 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2144:49)
+    at speakMessageFallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1953:9)
+    at async speakMessageWithGoogleCloud (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1763:14)
+    at async speakMessageWithElevenLabs (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1827:14)
+ 🛑 Stopping 0 active audio instance(s)
+ 🧹 Cleared active audio instances Set
+ ✅ All speech stopped (idempotent audio cleanup complete)
+ 🔒 Browser TTS: Lock held - aborting previous request
