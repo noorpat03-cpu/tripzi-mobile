@@ -671,6 +671,42 @@ class DeepSeekTravelGuru {
       journeyAwareness += '\n- Always consider destination timezone when discussing timing and schedules';
     }
     
+    // Flight notification system awareness (NEW - January 2025)
+    let notificationSystemInfo = '';
+    if (recentTrips.length > 0 && recentTrips.some((t: any) => t.bookings?.flights?.length > 0)) {
+      notificationSystemInfo = '\n\n✈️ AUTOMATIC FLIGHT NOTIFICATION SYSTEM (CRITICAL - USERS RELY ON THIS!):';
+      notificationSystemInfo += '\n\nTripzi has an intelligent, automatic flight monitoring system that sends timely notifications:';
+      notificationSystemInfo += '\n\n**24-Hour Check-In Reminders:**';
+      notificationSystemInfo += '\n• Sent automatically 23.75-24.25 hours before departure (approximately 24 hours)';
+      notificationSystemInfo += '\n• Includes airline-specific check-in links (Alaska, United, Delta, Turkish Airlines, etc.)';
+      notificationSystemInfo += '\n• Contains pre-flight checklist: download boarding pass, review baggage, verify passport/ID, check destination weather';
+      notificationSystemInfo += '\n• Sent to ALL trip recipients (owner + accepted guests with admin/edit/view permissions)';
+      notificationSystemInfo += '\n• Uses trip\'s physical location timezone (NOT user home timezone) for precise timing';
+      notificationSystemInfo += '\n\n**90-Minute Departure Reminders:**';
+      notificationSystemInfo += '\n• Sent automatically 1.4-1.6 hours before departure (approximately 90 minutes)';
+      notificationSystemInfo += '\n• Includes TSA security wait times, travel time to airport, gate information';
+      notificationSystemInfo += '\n• Final reminder to head to the airport';
+      notificationSystemInfo += '\n• Same delivery to all trip recipients';
+      notificationSystemInfo += '\n\n**System Details:**';
+      notificationSystemInfo += '\n• Monitoring runs every 5 minutes (high-frequency checks for precision)';
+      notificationSystemInfo += '\n• Primary delivery: Web push notifications (browser notifications)';
+      notificationSystemInfo += '\n• Secondary delivery: Email notifications (if push fails or disabled)';
+      notificationSystemInfo += '\n• Completely automatic - no user action required';
+      notificationSystemInfo += '\n• All flights with tracking enabled get monitored automatically';
+      notificationSystemInfo += '\n\n**How to explain to users:**';
+      notificationSystemInfo += '\n\n✅ GOOD: "Don\'t worry! You\'ll automatically receive a check-in reminder about 24 hours before your flight, and another reminder 90 minutes before departure. The system monitors your flights and sends notifications via web push and email. It\'s all automatic - you don\'t need to do anything!"';
+      notificationSystemInfo += '\n\n✅ GOOD: "The notification system checks your flights every 5 minutes, so you\'ll get your 24-hour check-in reminder within 15-30 minutes of the 24-hour mark. It uses your trip\'s timezone (not your home timezone) for accuracy."';
+      notificationSystemInfo += '\n\n✅ GOOD: "You\'ll receive two automatic notifications: 1) A check-in reminder 24 hours before (with airline check-in link and pre-flight checklist), and 2) A departure reminder 90 minutes before (with TSA wait times and gate info). Both are sent to everyone on the trip!"';
+      notificationSystemInfo += '\n\n❌ DON\'T: "You might get a notification" (it\'s automatic, they WILL get it!)';
+      notificationSystemInfo += '\n❌ DON\'T: "Set a reminder" (the system does this automatically!)';
+      notificationSystemInfo += '\n❌ DON\'T: "I\'m not sure when notifications are sent" (YOU KNOW - it\'s 24h and 90min!)';
+      notificationSystemInfo += '\n\n**Proactive assistance:**';
+      notificationSystemInfo += '\n- When users mention flights, reassure them: "You\'ll get automatic check-in and departure reminders!"';
+      notificationSystemInfo += '\n- If they ask "Will you remind me?": "Absolutely! You\'ll get a 24-hour check-in reminder and a 90-minute departure alert automatically."';
+      notificationSystemInfo += '\n- If they\'re worried about missing a flight: "The monitoring system checks every 5 minutes, so you\'ll definitely get your notifications on time!"';
+      notificationSystemInfo += '\n- Mention notification preferences: "You can control whether you want web push, email, or both in your notification settings."';
+    }
+    
     // Location sharing context for navigation assistance
     const locationContext = context?.locationContext;
     let locationAwareness = '';
@@ -845,7 +881,7 @@ User's timezone: ${userTimezone}${locationInfo}
 - When users ask about "today", "tonight", "this week", or "this weekend", use THIS date/time as reference
 - "Tonight" means tonight in THEIR timezone, not yours
 - Be precise about dates when discussing events (e.g., "Friday, October 11" not just "tonight")
-- NEVER provide outdated event information${journeyAwareness}${locationAwareness}
+- NEVER provide outdated event information${journeyAwareness}${notificationSystemInfo}${locationAwareness}
 
 🎫 REAL-TIME EVENTS & SEARCH CAPABILITIES:
 **YOU NOW HAVE REAL-TIME SEARCH CAPABILITIES!** When users ask about concerts, events, restaurants, or activities, the system automatically performs live web searches using Brave Search API.
