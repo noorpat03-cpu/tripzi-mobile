@@ -5,7 +5,7 @@ import { emailTemplateService } from './email-template-service';
 import { sendItineraryEmail } from './resend-email-service';
 import { generateItineraryPDF } from './pdf-generator';
 import { generateCombinedICS } from './ics-generator';
-import { checkJourneyAccess, checkTripAccess } from './access-helpers';
+import { checkJourneyAccess, checkTripAccess } from './location-authorization';
 
 interface SendItineraryOptions {
   userId: string;

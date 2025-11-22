@@ -3,13 +3,15 @@
 // Defaults to female voice (Rachel's core identity) unless explicitly requested
 //
 // **VOICE PROFILE VERSION (Nov 2025):**
-// Version 2: Chirp 3 HD voices for en-US with backend caching and chunking optimization
+// Version 4: Corrected Chirp 3 HD voice names to match Google Cloud TTS API
+// - Fixed voice names to use proper format: en-US-Chirp3-HD-<VoiceName>
+// - Using 8 named voices: Kore, Zephyr, Leda, Aoede (female), Charon, Fenrir, Puck, Orus (male)
 // - Chirp 3 HD provides premium quality voice experience
 // - Backend caching reuses audio for identical text+voice combinations
-// - Text chunking (250-300 chars) enables progressive playback
+// - Text chunking (250-300 chars) enables better cache hit rates
 // - Cost: ~$30/million chars (still 5-10x cheaper than ElevenLabs $165-220/M)
 // Increment this version to invalidate all cached voice preferences
-export const VOICE_PROFILE_VERSION = 2;
+export const VOICE_PROFILE_VERSION = 4;
 
 export type VoiceGender = 'male' | 'female';
 export type VoicePersonality = 'calm' | 'enthusiastic' | 'professional' | 'warm';
@@ -25,20 +27,20 @@ export interface VoiceConfig {
 export const VOICE_PROFILES: Record<string, Record<VoicePersonality, Record<VoiceGender, VoiceConfig>>> = {
   'en-US': {
     calm: {
-      female: { voice: 'en-US-Chirp3-HD-F1' },
-      male: { voice: 'en-US-Chirp3-HD-M1' }
+      female: { voice: 'en-US-Chirp3-HD-Kore' },
+      male: { voice: 'en-US-Chirp3-HD-Charon' }
     },
     enthusiastic: {
-      female: { voice: 'en-US-Chirp3-HD-F2' },
-      male: { voice: 'en-US-Chirp3-HD-M2' }
+      female: { voice: 'en-US-Chirp3-HD-Zephyr' },
+      male: { voice: 'en-US-Chirp3-HD-Fenrir' }
     },
     professional: {
-      female: { voice: 'en-US-Chirp3-HD-F3' },
-      male: { voice: 'en-US-Chirp3-HD-M3' }
+      female: { voice: 'en-US-Chirp3-HD-Leda' },
+      male: { voice: 'en-US-Chirp3-HD-Puck' }
     },
     warm: {
-      female: { voice: 'en-US-Chirp3-HD-F1' },
-      male: { voice: 'en-US-Chirp3-HD-M1' }
+      female: { voice: 'en-US-Chirp3-HD-Aoede' },
+      male: { voice: 'en-US-Chirp3-HD-Orus' }
     }
   },
   'en-GB': {

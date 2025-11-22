@@ -2096,7 +2096,11 @@ INSTRUCTIONS: The user has uploaded this file for context. Reference this inform
    * Detect if user message is requesting booking search
    */
   private detectBookingRequest(message: string): { needsBooking: boolean; type: 'flight' | 'hotel' | 'activity' | 'event' | 'all' | null } {
-    const lowerMessage = message.toLowerCase();
+    // Strip [SYSTEM: ...] prefix to avoid false positives from system messages
+    // Example: "[SYSTEM: Email sending failed with error. Apologize to user and suggest they try again later]"
+    // The word "suggest" would otherwise trigger activity search
+    const cleanMessage = message.replace(/^\[SYSTEM:.*?\]\s*/i, '');
+    const lowerMessage = cleanMessage.toLowerCase();
     
     // Flight keywords
     const flightKeywords = ['flight', 'fly', 'airplane', 'airline', 'ticket', 'airfare'];
