@@ -235,6 +235,14 @@ Have a fantastic flight! 🌟
             // Pre-departure - try AviationStack for status, fallback to OpenSky
             const status = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
             
+            // NEW: Check inbound aircraft during 90-minute critical window
+            if (hoursUntilDeparture < 1.5) {
+              const inboundStatus = await flightTrackingService.checkInboundAircraftStatus(flight.id);
+              if (inboundStatus?.willAffectDeparture) {
+                console.warn(`⚠️ ${flight.airline}${flight.flightNumber}: Inbound aircraft delayed ${inboundStatus.inboundDelay}min`);
+              }
+            }
+            
             if (!status) {
               // AviationStack failed (no API key), try OpenSky as fallback
               console.log(`ℹ️  Falling back to OpenSky for ${flight.airline}${flight.flightNumber}`);

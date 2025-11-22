@@ -23,10 +23,17 @@ export class FlightTrackingService {
     let intervalMinutes = 30;
     
     if (hoursUntilDeparture < 0) {
+      // In-flight: 60 min intervals
       intervalMinutes = 60;
+    } else if (hoursUntilDeparture < 1.5) {
+      // CRITICAL 90-MINUTE WINDOW: 5 min intervals for near-real-time updates
+      intervalMinutes = 5;
+      console.log(`⚡ Flight entering 90-min critical window - switching to 5-min polling`);
     } else if (hoursUntilDeparture < 24) {
+      // Pre-departure (1.5-24h): 30 min intervals
       intervalMinutes = 30;
     } else {
+      // Far future: daily check
       intervalMinutes = 1440;
     }
     
@@ -159,6 +166,203 @@ export class FlightTrackingService {
     } catch (error) {
       console.error('❌ Error updating flight status from AviationStack:', error);
       return null;
+    }
+  }
+
+  /**
+   * Check inbound aircraft status - critical for connecting flights and same-aircraft routing
+   * If the plane from the previous leg is delayed, this flight will also be delayed
+   */
+  async checkInboundAircraftStatus(trackingId: number): Promise<{
+    inboundFlightNumber: string | null;
+    inboundStatus: string | null;
+    inboundDelay: number | null;
+    willAffectDeparture: boolean;
+  } | null> {
+    try {
+      const tracking = await db.query.flightTracking.findFirst({
+        where: eq(flightTracking.id, trackingId)
+      });
+
+      if (!tracking) {
+        // Can't track inbound without tracking record
+        return null;
+      }
+
+      const flightDate = tracking.scheduledDepartureUtc.toISOString().split('T')[0];
+      
+      // Extract airline IATA code from flight number (e.g., "AS362" → "AS", "B6123" → "B6", "9W123" → "9W")
+      // Supports alphanumeric codes: letters (AA, DL) and mixed (B6, 9W)
+      let airlineIataCode = tracking.flightNumber.match(/^([A-Z0-9]{2})/i)?.[1]?.toUpperCase();
+      
+      // Fallback 1: Check booking details for airline code
+      if (!airlineIataCode && tracking.bookingId) {
+        try {
+          const booking = await db.query.travelBookings.findFirst({
+            where: eq(require('../shared/schema').travelBookings.id, tracking.bookingId)
+          });
+          
+          if (booking?.details && typeof booking.details === 'object') {
+            const details = booking.details as any;
+            airlineIataCode = details.airlineCode || details.airline_code || details.carrierCode;
+          }
+        } catch (err) {
+          console.warn('⚠️ Could not fetch booking details for airline code');
+        }
+      }
+      
+      // Fallback 2: Map airline name to IATA code
+      if (!airlineIataCode) {
+        const airlineCodeMap: Record<string, string> = {
+          'Alaska Airlines': 'AS',
+          'American Airlines': 'AA',
+          'United Airlines': 'UA',
+          'Delta': 'DL',
+          'Delta Airlines': 'DL',
+          'Southwest': 'WN',
+          'Southwest Airlines': 'WN',
+          'JetBlue': 'B6',
+          'JetBlue Airways': 'B6',
+          'Spirit Airlines': 'NK',
+          'Frontier Airlines': 'F9',
+          'Hawaiian Airlines': 'HA',
+          'Turkish Airlines': 'TK',
+          'EgyptAir': 'MS',
+          'Lufthansa': 'LH',
+          'British Airways': 'BA',
+          'Air France': 'AF',
+          'KLM': 'KL',
+          'Emirates': 'EK',
+          'Qatar Airways': 'QR',
+          'Singapore Airlines': 'SQ',
+          'Cathay Pacific': 'CX',
+          'Ryanair': 'FR',
+          'easyJet': 'U2',
+          'Wizz Air': 'W6',
+          'Vueling': 'VY',
+          'Iberia': 'IB',
+          'Alitalia': 'AZ',
+          'TAP Air Portugal': 'TP',
+          'Swiss': 'LX',
+          'Austrian Airlines': 'OS',
+          'Scandinavian Airlines': 'SK',
+          'Finnair': 'AY',
+          'LOT Polish Airlines': 'LO',
+          'Air Canada': 'AC',
+          'WestJet': 'WS',
+          'ANA': 'NH',
+          'Japan Airlines': 'JL',
+          'Korean Air': 'KE',
+          'Asiana Airlines': 'OZ',
+          'Qantas': 'QF',
+          'Virgin Australia': 'VA',
+          'Air New Zealand': 'NZ',
+          'LATAM': 'LA',
+          'Avianca': 'AV',
+          'Copa Airlines': 'CM'
+        };
+        
+        airlineIataCode = airlineCodeMap[tracking.airline];
+      }
+      
+      if (!airlineIataCode) {
+        console.warn(`⚠️ Could not extract airline IATA code from flight "${tracking.flightNumber}" or airline name "${tracking.airline}"`);
+        return null;
+      }
+      
+      console.log(`[Inbound Check] Looking for inbound aircraft for ${airlineIataCode}${tracking.flightNumber.substring(2)} arriving at ${tracking.departureAirport}`);
+      
+      // Use AviationStack to get aircraft routing for the day
+      const inboundData = await aviationstackAPI.getInboundAircraftStatus(
+        airlineIataCode,
+        tracking.flightNumber,
+        flightDate,
+        tracking.departureAirport
+      );
+
+      if (!inboundData) {
+        console.log(`ℹ️  No inbound aircraft data for ${tracking.airline}${tracking.flightNumber}`);
+        return null;
+      }
+
+      const willAffectDeparture = inboundData.delayMinutes ? inboundData.delayMinutes > 15 : false;
+      
+      if (willAffectDeparture) {
+        console.warn(`⚠️ Inbound aircraft ${inboundData.flightNumber} delayed ${inboundData.delayMinutes}min - may affect ${tracking.flightNumber} departure`);
+        
+        // Create proactive alert
+        await this.createInboundDelayAlert(
+          trackingId, 
+          inboundData.flightNumber, 
+          inboundData.delayMinutes
+        );
+      }
+
+      return {
+        inboundFlightNumber: inboundData.flightNumber,
+        inboundStatus: inboundData.status,
+        inboundDelay: inboundData.delayMinutes,
+        willAffectDeparture
+      };
+    } catch (error) {
+      console.error('❌ Error checking inbound aircraft:', error);
+      return null;
+    }
+  }
+
+  async createInboundDelayAlert(trackingId: number, inboundFlightNumber: string, delayMinutes: number): Promise<void> {
+    try {
+      const tracking = await db.query.flightTracking.findFirst({
+        where: eq(flightTracking.id, trackingId)
+      });
+
+      if (!tracking) return;
+
+      // Check if alert already exists
+      const existingAlert = await db.query.flightAlerts.findFirst({
+        where: and(
+          eq(flightAlerts.flightTrackingId, trackingId),
+          eq(flightAlerts.alertType, 'inbound_delay')
+        )
+      });
+
+      if (existingAlert) {
+        console.log(`ℹ️  Inbound delay alert already exists for flight ${tracking.flightNumber}`);
+        return;
+      }
+
+      const title = `⚠️ Possible Delay: ${tracking.airline} ${tracking.flightNumber}`;
+      const message = `The inbound aircraft (${inboundFlightNumber}) arriving at ${tracking.departureAirport} is delayed by ${delayMinutes} minutes. Your flight ${tracking.flightNumber} may be affected.`;
+      
+      const aiSummary = await generateDelayAlertSummary(
+        tracking.airline,
+        tracking.flightNumber,
+        delayMinutes,
+        tracking.scheduledDepartureUtc,
+        tracking.estimatedDepartureUtc || tracking.scheduledDepartureUtc
+      );
+
+      await db.insert(flightAlerts).values({
+        flightTrackingId: trackingId,
+        bookingId: tracking.bookingId,
+        userId: tracking.userId,
+        tripId: tracking.tripId,
+        alertType: 'inbound_delay',
+        severity: delayMinutes >= 60 ? 'critical' : 'warning',
+        title,
+        message,
+        aiSummary: aiSummary || undefined,
+        alertData: {
+          inboundFlightNumber,
+          delayMinutes,
+          timestamp: new Date().toISOString()
+        },
+        notificationSent: false
+      });
+
+      console.log(`✅ Created inbound delay alert for ${tracking.airline}${tracking.flightNumber}`);
+    } catch (error) {
+      console.error('❌ Error creating inbound delay alert:', error);
     }
   }
 

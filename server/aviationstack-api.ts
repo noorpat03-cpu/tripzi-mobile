@@ -207,6 +207,74 @@ export class AviationstackAPI {
     }
   }
 
+  async getInboundAircraftStatus(
+    airlineIataCode: string,
+    flightNumber: string,
+    date: string,
+    departureAirport: string
+  ): Promise<{
+    flightNumber: string;
+    status: string;
+    delayMinutes: number | null;
+  } | null> {
+    if (!this.apiKey) {
+      return null;
+    }
+
+    try {
+      console.log(`[AviationStack] Querying inbound flights: airline=${airlineIataCode}, arriving at ${departureAirport}, date=${date}`);
+
+      const response = await axios.get<AviationstackResponse>(`${BASE_URL}/flights`, {
+        params: {
+          access_key: this.apiKey,
+          arr_iata: departureAirport,
+          airline_iata: airlineIataCode,
+          flight_date: date,
+          limit: 10
+        },
+        timeout: 10000
+      });
+
+      if (!response.data?.data || response.data.data.length === 0) {
+        console.log(`[AviationStack] No inbound flights found for ${airlineIataCode} arriving at ${departureAirport}`);
+        return null;
+      }
+
+      // Find the flight arriving closest to (but before) our departure flight
+      // This is likely the inbound aircraft
+      const arrivals = response.data.data
+        .filter((f: any) => f.arrival?.actual || f.arrival?.estimated)
+        .sort((a: any, b: any) => {
+          const timeA = new Date(a.arrival.actual || a.arrival.estimated).getTime();
+          const timeB = new Date(b.arrival.actual || b.arrival.estimated).getTime();
+          return timeB - timeA; // Most recent first
+        });
+
+      if (arrivals.length === 0) {
+        console.log(`[AviationStack] No arrivals with actual/estimated times for ${airlineIataCode}`);
+        return null;
+      }
+
+      const inbound = arrivals[0];
+      const scheduledArrival = new Date(inbound.arrival.scheduled);
+      const actualArrival = new Date(inbound.arrival.actual || inbound.arrival.estimated);
+      const delayMinutes = Math.round((actualArrival.getTime() - scheduledArrival.getTime()) / 60000);
+
+      const inboundFlightNumber = `${inbound.airline.iata}${inbound.flight.number}`;
+      console.log(`✅ [AviationStack] Found inbound: ${inboundFlightNumber}, delay: ${delayMinutes}min`);
+
+      return {
+        flightNumber: inboundFlightNumber,
+        status: inbound.flight_status,
+        delayMinutes: delayMinutes > 0 ? delayMinutes : null
+      };
+    } catch (error: any) {
+      console.error('❌ AviationStack inbound aircraft error:', error);
+      return null;
+    }
+  }
+
+
   private parseFlightStatus(flight: AviationstackFlight): FlightStatusSummary {
     const departureDelay = flight.departure.delay || 0;
     const arrivalDelay = flight.arrival.delay || 0;
