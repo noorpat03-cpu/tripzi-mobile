@@ -96,10 +96,15 @@ self.addEventListener('push', function(event) {
     tag: data.tag || 'flight-alert',
     data: data,
     requireInteraction: data.severity === 'critical',
-    actions: [
-      { action: 'view', title: 'View Details' },
-      { action: 'dismiss', title: 'Dismiss' }
-    ]
+    actions: data.tag === 'flight-24h-checkin' && data.checkInUrl
+      ? [
+          { action: 'checkin', title: '✈️ Check-in' },
+          { action: 'view', title: 'View Trip' }
+        ]
+      : [
+          { action: 'view', title: 'View Details' },
+          { action: 'dismiss', title: 'Dismiss' }
+        ]
   };
 
   event.waitUntil(
@@ -113,10 +118,31 @@ self.addEventListener('notificationclick', function(event) {
   
   event.notification.close();
 
-  if (event.action === 'view') {
-    // Open the app to view details
+  // Handle check-in action - open airline check-in URL
+  if (event.action === 'checkin' && event.notification.data?.checkInUrl) {
     event.waitUntil(
-      clients.openWindow('/')
+      clients.openWindow(event.notification.data.checkInUrl)
     );
+    return;
+  }
+
+  // Handle view action or default click
+  if (event.action === 'view' || !event.action) {
+    // If there's a check-in URL, open it (for 24h check-in notifications)
+    if (event.notification.data?.checkInUrl && event.notification.data?.tag === 'flight-24h-checkin') {
+      event.waitUntil(
+        clients.openWindow(event.notification.data.checkInUrl)
+      );
+    } else if (event.notification.data?.bookingId) {
+      // Otherwise, open the trip page with the booking
+      event.waitUntil(
+        clients.openWindow(`/trips/${event.notification.data.tripId || ''}`)
+      );
+    } else {
+      // Fallback to homepage
+      event.waitUntil(
+        clients.openWindow('/')
+      );
+    }
   }
 });

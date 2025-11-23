@@ -254,7 +254,7 @@ class FlightMonitoringCron {
               // Automatically set check-in status to 'available' (TripIt-style feature)
               // ONLY if not already checked in (preserve user's early check-in)
               const { travelBookings } = await import('../shared/schema');
-              const { isNull } = await import('drizzle-orm');
+              const { isNull, and } = await import('drizzle-orm');
               await db.update(travelBookings)
                 .set({
                   checkInStatus: 'available',
