@@ -601,14 +601,82 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       <CardHeader className="pb-3 pr-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            {/* Route Header with Animated Plane */}
-            <div className="flex items-center gap-2 mb-1">
-              <div className="relative">
-                <Plane className={`h-5 w-5 text-sky-600 dark:text-sky-400 transform rotate-45 transition-transform hover:translate-x-1 hover:-translate-y-1`} />
+            {/* Route Header with Animated Plane and Action Icons */}
+            <div className="flex items-center gap-2 mb-1 justify-between">
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Plane className={`h-5 w-5 text-sky-600 dark:text-sky-400 transform rotate-45 transition-transform hover:translate-x-1 hover:-translate-y-1`} />
+                </div>
+                <h3 className="text-xl font-bold">
+                  {departureAirport} → {arrivalAirport}
+                </h3>
               </div>
-              <h3 className="text-xl font-bold">
-                {departureAirport} → {arrivalAirport}
-              </h3>
+              
+              {/* Action Buttons - Mobile Optimized */}
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setEditForm({
+                      confirmationNumber: booking.confirmationNumber || "",
+                      airline: details.airline || "",
+                      flightNumber: details.flightNumber || "",
+                      departureAirport: departureAirport,
+                      arrivalAirport: arrivalAirport,
+                      departureTime: departureTime,
+                      arrivalTime: arrivalTime,
+                      baggage: details.baggage || "",
+                      class: details.class || "",
+                      gate: details.gate || "",
+                      terminal: details.terminal || "",
+                      notes: booking.notes || "",
+                      airlineIata: airlineIata,
+                      aircraft: aircraft,
+                      cost: details.cost || "",
+                      currency: details.currency || "USD",
+                    });
+                    setShowEditDialog(true);
+                  }}
+                  className="h-7 w-7 p-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  data-testid={`button-edit-flight-${bookingId}`}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </Button>
+                {booking.tripId && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowDecoupleDialog(true)}
+                    className="h-7 w-7 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
+                    data-testid={`button-decouple-flight-${bookingId}`}
+                    title="Remove from this trip"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+                {!booking.tripId && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAssignDialog(true)}
+                    className="h-7 w-7 p-0 bg-green-50 dark:bg-green-950 border border-green-300 dark:border-green-700 text-green-600 hover:text-green-700 hover:bg-green-100 dark:hover:bg-green-900"
+                    data-testid={`button-assign-flight-${bookingId}`}
+                    title="Assign to trip"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="h-7 w-7 p-0 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-700 text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900"
+                  data-testid={`button-delete-flight-${bookingId}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
             
             {/* Airline, Flight Number, and Status Badge */}
@@ -785,72 +853,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 </>
               )}
             </div>
-          </div>
-
-          {/* Action Buttons Only - Always Visible with Mobile Optimization */}
-          <div className="flex items-start gap-1.5 sm:gap-2 flex-shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setEditForm({
-                  confirmationNumber: booking.confirmationNumber || "",
-                  airline: details.airline || "",
-                  flightNumber: details.flightNumber || "",
-                  departureAirport: departureAirport,
-                  arrivalAirport: arrivalAirport,
-                  departureTime: departureTime,
-                  arrivalTime: arrivalTime,
-                  baggage: details.baggage || "",
-                  class: details.class || "",
-                  gate: details.gate || "",
-                  terminal: details.terminal || "",
-                  notes: booking.notes || "",
-                  airlineIata: airlineIata,
-                  aircraft: aircraft,
-                  cost: details.cost || "",
-                  currency: details.currency || "USD",
-                });
-                setShowEditDialog(true);
-              }}
-              className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
-              data-testid={`button-edit-flight-${bookingId}`}
-            >
-              <Pencil className="h-4 w-4 sm:h-5 sm:w-5" />
-            </Button>
-            {booking.tripId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowDecoupleDialog(true)}
-                className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-orange-50 dark:bg-orange-950 border border-orange-300 dark:border-orange-700 text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900"
-                data-testid={`button-decouple-flight-${bookingId}`}
-                title="Remove from this trip"
-              >
-                <X className="h-4 w-4 sm:h-5 sm:w-5" />
-              </Button>
-            )}
-            {!booking.tripId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowAssignDialog(true)}
-                className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-green-50 dark:bg-green-950 border border-green-300 dark:border-green-700 text-green-600 hover:text-green-700 hover:bg-green-100 dark:hover:bg-green-900"
-                data-testid={`button-assign-flight-${bookingId}`}
-                title="Assign to trip"
-              >
-                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowDeleteDialog(true)}
-              className="h-8 w-8 sm:h-9 sm:w-9 p-0 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-700 text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900"
-              data-testid={`button-delete-flight-${bookingId}`}
-            >
-              <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
-            </Button>
           </div>
         </div>
       </CardHeader>
