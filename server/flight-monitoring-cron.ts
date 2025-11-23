@@ -61,8 +61,92 @@ class FlightMonitoringCron {
             await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
             successCount++;
           } else if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
-            // Pre-departure - try AviationStack for status, fallback to OpenSky
-            const status = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
+            // CRITICAL FIX: Try AeroDataBox first (more accurate delay detection via revisedTime)
+            let delayDetected = false;
+            let delayMinutes = 0;
+            
+            const aeroStatus = await flightTrackingService.updateFlightStatusFromAeroDataBox(flight.id);
+            
+            if (aeroStatus) {
+              delayMinutes = aeroStatus.delayMinutes || 0;
+              
+              // CRITICAL FIX: Lower threshold from 30min to 15min for earlier passenger warnings
+              if (delayMinutes >= 15) {
+                console.log(`⚠️ DELAY DETECTED: ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes`);
+                await flightTrackingService.createDelayAlert(flight.id, delayMinutes);
+                
+                // Send immediate notification to all trip recipients
+                if (flight.tripId) {
+                  const title = `✈️ Flight Delay Alert: ${flight.airline}${flight.flightNumber}`;
+                  const body = `Your flight is delayed by ${delayMinutes} minutes. New departure time updated.`;
+                  
+                  await notificationFanoutService.sendNotificationToTripRecipients(
+                    flight.tripId,
+                    {
+                      title,
+                      body,
+                      data: {
+                        tag: 'flight-delay',
+                        severity: delayMinutes >= 60 ? 'critical' : 'warning',
+                        bookingId: flight.bookingId.toString(),
+                        delayMinutes: delayMinutes.toString()
+                      }
+                    },
+                    {
+                      subject: title,
+                      html: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p>`
+                    }
+                  );
+                  console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients`);
+                }
+                
+                delayDetected = true;
+              }
+            } else {
+              // Fallback to AviationStack if AeroDataBox fails
+              const status = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
+              
+              if (status) {
+                delayMinutes = status.delayMinutes || 0;
+                
+                // CRITICAL FIX: Lower threshold from 30min to 15min
+                if (delayMinutes >= 15) {
+                  console.log(`⚠️ DELAY DETECTED (AviationStack): ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes`);
+                  await flightTrackingService.createDelayAlert(flight.id, delayMinutes);
+                  
+                  // Send immediate notification
+                  if (flight.tripId) {
+                    const title = `✈️ Flight Delay Alert: ${flight.airline}${flight.flightNumber}`;
+                    const body = `Your flight is delayed by ${delayMinutes} minutes. New departure time updated.`;
+                    
+                    await notificationFanoutService.sendNotificationToTripRecipients(
+                      flight.tripId,
+                      {
+                        title,
+                        body,
+                        data: {
+                          tag: 'flight-delay',
+                          severity: delayMinutes >= 60 ? 'critical' : 'warning',
+                          bookingId: flight.bookingId.toString(),
+                          delayMinutes: delayMinutes.toString()
+                        }
+                      },
+                      {
+                        subject: title,
+                        html: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p>`
+                      }
+                    );
+                    console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients`);
+                  }
+                  
+                  delayDetected = true;
+                }
+              } else {
+                // Both AeroDataBox and AviationStack failed, fallback to OpenSky
+                console.log(`ℹ️  Falling back to OpenSky for ${flight.airline}${flight.flightNumber}`);
+                await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
+              }
+            }
             
             // NEW: Check inbound aircraft during 90-minute critical window
             if (hoursUntilDeparture < 1.5) {
@@ -70,14 +154,6 @@ class FlightMonitoringCron {
               if (inboundStatus?.willAffectDeparture) {
                 console.warn(`⚠️ ${flight.airline}${flight.flightNumber}: Inbound aircraft delayed ${inboundStatus.inboundDelay}min`);
               }
-            }
-            
-            if (!status) {
-              // AviationStack failed (no API key), try OpenSky as fallback
-              console.log(`ℹ️  Falling back to OpenSky for ${flight.airline}${flight.flightNumber}`);
-              await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
-            } else if (status.delayMinutes && status.delayMinutes >= 30) {
-              await flightTrackingService.createDelayAlert(flight.id, status.delayMinutes);
             }
             
             successCount++;

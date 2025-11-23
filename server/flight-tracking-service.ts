@@ -9,6 +9,13 @@ export class FlightTrackingService {
   private readonly CACHE_TTL = 30 * 60 * 1000; // 30 minutes
   private readonly MAX_API_CALLS_PER_DAY = 4000; // OpenSky free limit
   
+  // CRITICAL FIX #3: In-memory cache for AeroDataBox lookups (5-minute TTL)
+  private readonly AERODATABOX_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+  private aerodataboxCache: Map<string, { data: any, timestamp: number }> = new Map();
+  
+  // CRITICAL FIX #4: Track last logged interval to reduce verbosity
+  private lastLoggedInterval: Map<string, number> = new Map();
+  
   async shouldTrackFlight(scheduledDepartureUtc: Date): Promise<boolean> {
     const now = new Date();
     const hoursUntilDeparture = (scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
@@ -16,7 +23,7 @@ export class FlightTrackingService {
     return hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
   }
 
-  calculateNextCheckTime(scheduledDepartureUtc: Date): Date {
+  calculateNextCheckTime(scheduledDepartureUtc: Date, flightKey?: string): Date {
     const now = new Date();
     const hoursUntilDeparture = (scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
     
@@ -28,13 +35,46 @@ export class FlightTrackingService {
     } else if (hoursUntilDeparture < 1.5) {
       // CRITICAL 90-MINUTE WINDOW: 5 min intervals for near-real-time updates
       intervalMinutes = 5;
-      console.log(`⚡ Flight entering 90-min critical window - switching to 5-min polling`);
+    } else if (hoursUntilDeparture < 3) {
+      // CRITICAL FIX: 1.5-3h before departure - 5 min intervals (tighter monitoring)
+      intervalMinutes = 5;
+    } else if (hoursUntilDeparture < 6) {
+      // CRITICAL FIX: 3-6h before departure - 10 min intervals (catch delays early)
+      intervalMinutes = 10;
+    } else if (hoursUntilDeparture < 12) {
+      // CRITICAL FIX: 6-12h before departure - 15 min intervals (monitor for delays)
+      intervalMinutes = 15;
     } else if (hoursUntilDeparture < 24) {
-      // Pre-departure (1.5-24h): 30 min intervals
+      // Pre-departure (12-24h): 30 min intervals
       intervalMinutes = 30;
     } else {
       // Far future: daily check
       intervalMinutes = 1440;
+    }
+    
+    // CRITICAL FIX #4: Only log interval changes, not every calculation
+    if (flightKey) {
+      const lastInterval = this.lastLoggedInterval.get(flightKey);
+      if (lastInterval !== intervalMinutes) {
+        this.lastLoggedInterval.set(flightKey, intervalMinutes);
+        
+        // Log interval tier changes
+        if (intervalMinutes === 5 && hoursUntilDeparture < 1.5) {
+          console.log(`⚡ Flight entering 90-min critical window - switching to 5-min polling`);
+        } else if (intervalMinutes === 5 && hoursUntilDeparture < 3) {
+          console.log(`⚡ Flight 1.5-3h before departure - 5-min intervals for delay detection`);
+        } else if (intervalMinutes === 10) {
+          console.log(`⏰ Flight 3-6h before departure - 10-min intervals for early delay detection`);
+        } else if (intervalMinutes === 15) {
+          console.log(`⏰ Flight 6-12h before departure - 15-min intervals for delay monitoring`);
+        } else if (intervalMinutes === 30) {
+          console.log(`📅 Flight 12-24h before departure - 30-min intervals`);
+        } else if (intervalMinutes === 60) {
+          console.log(`✈️ Flight in-flight - 60-min intervals for position tracking`);
+        } else if (intervalMinutes === 1440) {
+          console.log(`📆 Flight >24h away - daily check intervals`);
+        }
+      }
     }
     
     return new Date(now.getTime() + intervalMinutes * 60 * 1000);
@@ -98,6 +138,124 @@ export class FlightTrackingService {
       return trackingRecord;
     } catch (error) {
       console.error('❌ Error initializing flight tracking:', error);
+      return null;
+    }
+  }
+
+  /**
+   * CRITICAL FIX: Use AeroDataBox for accurate delay detection
+   * AeroDataBox provides `revisedTime` field which is more reliable than AviationStack
+   * CRITICAL FIX #3: Added in-memory caching with 5-minute TTL to avoid rate limits
+   */
+  async updateFlightStatusFromAeroDataBox(trackingId: number): Promise<any> {
+    try {
+      const tracking = await db.query.flightTracking.findFirst({
+        where: eq(flightTracking.id, trackingId)
+      });
+
+      if (!tracking) {
+        console.error(`❌ Flight tracking ${trackingId} not found`);
+        return null;
+      }
+
+      const flightDate = tracking.scheduledDepartureUtc.toISOString().split('T')[0];
+      const cacheKey = `${tracking.airline}${tracking.flightNumber}_${flightDate}`;
+      
+      // CRITICAL FIX #3: Check cache first (5-minute TTL)
+      const cached = this.aerodataboxCache.get(cacheKey);
+      const now = new Date();
+      
+      let flights: any;
+      
+      if (cached && (now.getTime() - cached.timestamp) < this.AERODATABOX_CACHE_TTL) {
+        // Use cached data
+        flights = cached.data;
+        console.log(`✅ [CACHE HIT] Using cached AeroDataBox data for ${tracking.airline}${tracking.flightNumber} (age: ${Math.round((now.getTime() - cached.timestamp) / 1000)}s)`);
+      } else {
+        // Cache miss or stale - make API call
+        console.log(`📡 [API CALL] Fetching fresh AeroDataBox data for ${tracking.airline}${tracking.flightNumber}`);
+        
+        const { AerodataboxService } = await import('./aerodatabox-service');
+        const aerodatabox = new AerodataboxService();
+        
+        flights = await aerodatabox.lookupFlight(
+          tracking.airline,
+          tracking.flightNumber,
+          flightDate
+        );
+        
+        // Update cache
+        if (flights && flights.length > 0) {
+          this.aerodataboxCache.set(cacheKey, {
+            data: flights,
+            timestamp: now.getTime()
+          });
+        }
+      }
+
+      if (!flights || flights.length === 0) {
+        console.log(`⚠️ No flight data from AeroDataBox for ${tracking.airline}${tracking.flightNumber}`);
+        return null;
+      }
+
+      const flight = flights[0];
+
+      // CRITICAL: Calculate delay using revisedTime (estimated departure)
+      let delayMinutes = 0;
+      let estimatedDepartureUtc: Date | null = null;
+      
+      if (flight.departure.estimatedTime) {
+        // Parse both times to calculate delay
+        const scheduled = new Date(flight.departure.scheduledTime);
+        const estimated = new Date(flight.departure.estimatedTime);
+        delayMinutes = Math.round((estimated.getTime() - scheduled.getTime()) / (1000 * 60));
+        estimatedDepartureUtc = estimated;
+        
+        console.log(`🕒 Delay calculation: ${flight.departure.scheduledTime} → ${flight.departure.estimatedTime} = ${delayMinutes} minutes`);
+      }
+
+      const flightKey = `${tracking.airline}${tracking.flightNumber}`;
+      const nextCheckAt = this.calculateNextCheckTime(tracking.scheduledDepartureUtc, flightKey);
+
+      const dataSourceHistory = [
+        ...(tracking.dataSourceHistory || []),
+        {
+          source: 'aerodatabox',
+          timestamp: now.getTime(),
+          status: flight.status,
+          delayMinutes
+        }
+      ].slice(-10);
+
+      await db.update(flightTracking)
+        .set({
+          flightStatus: flight.status,
+          estimatedDepartureUtc,
+          actualDepartureUtc: flight.departure.actualTime ? new Date(flight.departure.actualTime) : null,
+          estimatedArrivalUtc: flight.arrival.estimatedTime ? new Date(flight.arrival.estimatedTime) : null,
+          actualArrivalUtc: flight.arrival.actualTime ? new Date(flight.arrival.actualTime) : null,
+          delayMinutes,
+          gate: flight.departure.gate || tracking.gate,
+          terminal: flight.departure.terminal || tracking.terminal,
+          lastDataSource: 'aerodatabox',
+          dataSourceHistory,
+          lastCheckedAt: now,
+          nextCheckAt,
+          checkCount: tracking.checkCount + 1,
+          updatedAt: now
+        })
+        .where(eq(flightTracking.id, trackingId));
+
+      console.log(`✅ [AeroDataBox] Updated ${tracking.airline}${tracking.flightNumber}: ${flight.status} (${delayMinutes > 0 ? `+${delayMinutes}min delay` : 'on time'})`);
+      
+      return {
+        status: flight.status,
+        delayMinutes,
+        gate: flight.departure.gate,
+        terminal: flight.departure.terminal
+      };
+    } catch (error) {
+      console.error('❌ Error updating flight status from AeroDataBox:', error);
       return null;
     }
   }

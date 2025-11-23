@@ -1763,6 +1763,113 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         }
       }
 
+      // Check if user is asking about flight status/delays
+      let flightStatusInfo: any = null;
+      const flightStatusQuery = this.detectFlightStatusQuery(request.message);
+      
+      if (flightStatusQuery.isFlightStatusQuery) {
+        console.log('✈️ Flight status query detected:', flightStatusQuery);
+        
+        try {
+          // CRITICAL FIX: Properly resolve userId from email when userProfile.id is missing
+          let userId = request.context?.userProfile?.id;
+
+          if (!userId && request.context?.userProfile?.email) {
+            // Fallback: lookup UID by email from users table
+            const { db } = await import('./db');
+            const { users } = await import('../shared/schema');
+            const { eq } = await import('drizzle-orm');
+            
+            const user = await db.query.users.findFirst({
+              where: eq(users.email, request.context.userProfile.email)
+            });
+            
+            if (user) {
+              userId = user.id;
+              console.log(`✅ Resolved userId from email: ${request.context.userProfile.email} → ${userId}`);
+            } else {
+              console.warn(`⚠️ Could not resolve userId for email: ${request.context.userProfile.email}`);
+            }
+          }
+
+          if (!userId) {
+            console.error('❌ No userId available for flight tracking lookup');
+          }
+          
+          if (userId) {
+            const { db } = await import('./db');
+            const { flightTracking } = await import('../shared/schema');
+            const { eq } = await import('drizzle-orm');
+            
+            // Query flight tracking data for this user
+            const userFlights = await db
+              .select()
+              .from(flightTracking)
+              .where(eq(flightTracking.userId, userId as string));
+            
+            // Filter for active flights (within 48h of departure)
+            const now = new Date();
+            const activeFlights = userFlights.filter(flight => {
+              const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
+              return hoursUntilDeparture <= 48 && hoursUntilDeparture >= -6;
+            });
+            
+            if (activeFlights.length > 0) {
+              // If they mentioned a specific flight number, find it
+              let targetFlight = activeFlights[0];
+              if (flightStatusQuery.flightNumber) {
+                const mentioned = activeFlights.find(f => 
+                  f.flightNumber.toLowerCase().includes(flightStatusQuery.flightNumber!.toLowerCase())
+                );
+                if (mentioned) targetFlight = mentioned;
+              }
+              
+              // Calculate delay
+              const delayMinutes = targetFlight.delayMinutes || 0;
+              const hasDelay = delayMinutes > 0;
+              
+              // CRITICAL FIX #1: Add defensive null guards for scheduledDepartureUtc
+              try {
+                flightStatusInfo = {
+                  airline: targetFlight.airline,
+                  flightNumber: targetFlight.flightNumber,
+                  departureAirport: targetFlight.departureAirport,
+                  arrivalAirport: targetFlight.arrivalAirport,
+                  scheduledDeparture: targetFlight.scheduledDepartureUtc?.toISOString() || 'Unknown',
+                  estimatedDeparture: targetFlight.estimatedDepartureUtc?.toISOString(),
+                  actualDeparture: targetFlight.actualDepartureUtc?.toISOString(),
+                  delayMinutes,
+                  hasDelay,
+                  status: targetFlight.flightStatus,
+                  gate: targetFlight.gate,
+                  terminal: targetFlight.terminal,
+                  lastChecked: targetFlight.lastCheckedAt?.toISOString()
+                };
+              } catch (dateError) {
+                console.error('❌ Error formatting flight dates:', dateError);
+                // Continue with partial data
+                flightStatusInfo = {
+                  airline: targetFlight.airline,
+                  flightNumber: targetFlight.flightNumber,
+                  departureAirport: targetFlight.departureAirport,
+                  arrivalAirport: targetFlight.arrivalAirport,
+                  scheduledDeparture: 'Unknown',
+                  delayMinutes,
+                  hasDelay,
+                  status: targetFlight.flightStatus
+                };
+              }
+              
+              console.log('✅ Flight status found:', flightStatusInfo);
+            } else {
+              console.log('ℹ️ No active flights found for user');
+            }
+          }
+        } catch (error) {
+          console.error('❌ Flight status query failed:', error);
+        }
+      }
+
       // Check if we need booking search (flights, hotels, activities)
       let bookingResults: any = null;
       let bookingContext: any = null;
@@ -1854,6 +1961,27 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
       // Update the last message in history with search-enriched version
       if (searchPerformed && searchResults.length > 0) {
         history[history.length - 1].content = userMessageWithSearch;
+      }
+
+      // Inject flight status info if available
+      let userMessageWithFlightStatus = history[history.length - 1].content;
+      if (flightStatusInfo) {
+        const statusSummary = `\n\n[REAL-TIME FLIGHT STATUS DATA - Critical information from database]:
+Flight: ${flightStatusInfo.airline} ${flightStatusInfo.flightNumber}
+Route: ${flightStatusInfo.departureAirport} → ${flightStatusInfo.arrivalAirport}
+Status: ${flightStatusInfo.status}
+Scheduled Departure: ${new Date(flightStatusInfo.scheduledDeparture).toLocaleString()}
+${flightStatusInfo.estimatedDeparture ? `Estimated Departure: ${new Date(flightStatusInfo.estimatedDeparture).toLocaleString()}` : ''}
+${flightStatusInfo.actualDeparture ? `Actual Departure: ${new Date(flightStatusInfo.actualDeparture).toLocaleString()}` : ''}
+Delay: ${flightStatusInfo.hasDelay ? `${flightStatusInfo.delayMinutes} minutes` : 'On time'}
+${flightStatusInfo.gate ? `Gate: ${flightStatusInfo.gate}` : ''}
+${flightStatusInfo.terminal ? `Terminal: ${flightStatusInfo.terminal}` : ''}
+Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChecked).toLocaleString() : 'Never'}
+
+[CRITICAL: Use this EXACT data to answer their question. If delayed, tell them the delay in minutes. If on time, confirm it's on time. Be specific with the actual times and gate/terminal if available.]`;
+        
+        userMessageWithFlightStatus = `${request.message}${statusSummary}`;
+        history[history.length - 1].content = userMessageWithFlightStatus;
       }
 
       // Inject booking results if available
@@ -2127,6 +2255,54 @@ INSTRUCTIONS: The user has uploaded this file for context. Reference this inform
       message: query,
       context: { location }
     });
+  }
+
+  /**
+   * Detect if user is asking about flight status/delays
+   * CRITICAL FIX: Rachel should query database for real-time flight status
+   */
+  private detectFlightStatusQuery(message: string): { isFlightStatusQuery: boolean; flightNumber?: string } {
+    const lowerMessage = message.toLowerCase();
+    
+    // Flight status keywords
+    const statusKeywords = [
+      'is my flight',
+      'flight status',
+      'flight delayed',
+      'flight on time',
+      'on time',
+      'delayed',
+      'flight delay',
+      'check my flight',
+      'track my flight',
+      'flight tracking',
+      'how is my flight',
+      'any delays',
+      'is there a delay',
+      'departure time',
+      'what time does my flight',
+      'when does my flight leave',
+      'flight departure',
+      'gate change',
+      'terminal change'
+    ];
+    
+    const hasStatusKeyword = statusKeywords.some(kw => lowerMessage.includes(kw));
+    
+    if (!hasStatusKeyword) {
+      return { isFlightStatusQuery: false };
+    }
+    
+    // Try to extract flight number (e.g., "AS362", "DL1234", "UA456")
+    const flightNumberMatch = message.match(/\b([A-Z]{2}\d{2,4})\b/);
+    const flightNumber = flightNumberMatch ? flightNumberMatch[1] : undefined;
+    
+    console.log('✈️ Flight status query detected:', { hasStatusKeyword, flightNumber });
+    
+    return {
+      isFlightStatusQuery: true,
+      flightNumber
+    };
   }
 
   /**
