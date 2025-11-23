@@ -178,17 +178,46 @@ class FlightMonitoringCron {
             }
           }
           
-          // Check 24-hour window (23.75-24.25h) - 30-minute precision window for check-in
-          if (hoursUntilDeparture >= 23.75 && hoursUntilDeparture < 24.25) {
+          // Check 24-hour window (23.8-24.2h) - 24-minute precision window for check-in
+          // Earlier start (23.8h = 23h 48m) ensures notification arrives before exact 24h mark
+          if (hoursUntilDeparture >= 23.8 && hoursUntilDeparture < 24.2) {
             const briefingKey = 'rachel_briefing_24h';
             if (!alertsSent.includes(briefingKey)) {
               console.log(`[NotificationCheck] ⏰ Sending 24h pre-flight briefing for ${flight.airline}${flight.flightNumber} (${hoursUntilDeparture.toFixed(2)}h until departure)`);
               
-              const briefingSent = await sendRachelPreFlightBriefing(flight.id);
-              
-              if (briefingSent) {
-                // Send push notification to all trip recipients (only if flight has a trip)
-                if (flight.tripId) {
+              // Send to ALL trip recipients (owner + guests) via fanout service
+              if (flight.tripId) {
+                // Generate email content for 24h check-in reminder
+                const { generatePreFlightBriefingEmail } = await import('./rachel-preflight-briefing');
+                const emailContent = await generatePreFlightBriefingEmail(flight.id);
+                
+                if (emailContent) {
+                  const { getAirlineCheckInLink } = await import('./airline-checkin-links');
+                  const checkInLink = await getAirlineCheckInLink(flight.airline, flight.flightNumber);
+                  
+                  const title = `✈️ Check-In Now: ${flight.airline}${flight.flightNumber}`;
+                  const body = `Your flight departs tomorrow from ${flight.departureAirport}. Online check-in is open now!`;
+                  
+                  // Send BOTH push and email to ALL trip recipients (owner + guests)
+                  await notificationFanoutService.sendNotificationToTripRecipients(
+                    flight.tripId,
+                    {
+                      title,
+                      body,
+                      data: {
+                        tag: 'flight-24h-checkin',
+                        severity: 'warning',
+                        bookingId: flight.bookingId.toString(),
+                        checkInUrl: checkInLink
+                      }
+                    },
+                    {
+                      subject: emailContent.subject,
+                      html: emailContent.html
+                    }
+                  );
+                } else {
+                  // Fallback: send push-only if email generation fails
                   const { getAirlineCheckInLink } = await import('./airline-checkin-links');
                   const checkInLink = await getAirlineCheckInLink(flight.airline, flight.flightNumber);
                   
@@ -209,6 +238,10 @@ class FlightMonitoringCron {
                     }
                   );
                 }
+              } else {
+                // No trip - send to flight owner only (legacy behavior)
+                await sendRachelPreFlightBriefing(flight.id);
+              }
                 
                 // CRITICAL: Always update alert flag, even if no tripId (prevents infinite spam)
                 await db.update(flightTrackingTable)

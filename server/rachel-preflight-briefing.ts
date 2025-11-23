@@ -267,6 +267,120 @@ async function getDestinationWeather(cityId: number): Promise<any> {
   }
 }
 
+/**
+ * Generate pre-flight briefing email content (HTML + subject) without sending
+ * Used by fanout service to send to ALL trip recipients
+ */
+export async function generatePreFlightBriefingEmail(flightTrackingId: number): Promise<{ subject: string; html: string } | null> {
+  try {
+    console.log(`📧 Generating Rachel's pre-flight briefing content for flight ${flightTrackingId}...`);
+
+    // Get flight tracking data
+    const flight = await db.query.flightTracking.findFirst({
+      where: eq(flightTracking.id, flightTrackingId)
+    });
+
+    if (!flight) {
+      console.error(`Flight tracking ${flightTrackingId} not found`);
+      return null;
+    }
+
+    // Get user data (for first name personalization)
+    const user = await db.query.users.findFirst({
+      where: eq(users.id, flight.userId)
+    });
+
+    if (!user) {
+      console.error(`User ${flight.userId} not found`);
+      return null;
+    }
+
+    // Get booking to find city IDs
+    const booking = await db.query.travelBookings.findFirst({
+      where: eq(travelBookings.id, flight.bookingId)
+    });
+
+    let departureCity = null;
+    let arrivalCity = null;
+
+    // Expand destination matching - try IATA codes and city names
+    if (booking?.details) {
+      const details = booking.details as any;
+      
+      // Try to find departure city (by name or by IATA code lookup)
+      if (details.departure?.city) {
+        departureCity = await db.query.cities.findFirst({
+          where: eq(cities.name, details.departure.city)
+        });
+      }
+      
+      // If not found, try using IATA code from flight object
+      if (!departureCity && flight.departureAirport) {
+        departureCity = await findCityByAirportCode(flight.departureAirport);
+      }
+      
+      // Try to find arrival city (by name or by IATA code lookup)
+      if (details.arrival?.city) {
+        arrivalCity = await db.query.cities.findFirst({
+          where: eq(cities.name, details.arrival.city)
+        });
+      }
+      
+      // If not found, try using IATA code from flight object
+      if (!arrivalCity && flight.arrivalAirport) {
+        arrivalCity = await findCityByAirportCode(flight.arrivalAirport);
+      }
+    }
+
+    // Get destination weather
+    const weather = arrivalCity ? await getDestinationWeather(arrivalCity.id) : null;
+
+    // Prepare briefing data
+    const briefingData: FlightBriefingData = {
+      flight,
+      user,
+      departureCity,
+      arrivalCity,
+      weather
+    };
+
+    // Generate Rachel's AI insights
+    const rachelInsights = await generateRachelInsights(briefingData);
+
+    const departureTime = new Date(flight.scheduledDepartureUtc).toLocaleString('en-US', {
+      timeZone: flight.departureTimezone || 'UTC',
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+
+    const arrivalTime = new Date(flight.scheduledArrivalUtc).toLocaleString('en-US', {
+      timeZone: flight.arrivalTimezone || 'UTC',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+
+    const checkInLink = getAirlineCheckInLink(flight.airline);
+    const html = generateBriefingHTML(flight, user, departureTime, arrivalTime, rachelInsights, arrivalCity, checkInLink);
+
+    return {
+      subject: `✈️ Your Flight Tomorrow: ${flight.airline}${flight.flightNumber} - Rachel's Travel Briefing`,
+      html
+    };
+  } catch (error: any) {
+    console.error('❌ Error generating Rachel pre-flight briefing:', error.message);
+    return null;
+  }
+}
+
+/**
+ * Send pre-flight briefing to flight owner only (legacy function)
+ * For trips with multiple people, use generatePreFlightBriefingEmail() + fanout service instead
+ */
 export async function sendRachelPreFlightBriefing(flightTrackingId: number): Promise<boolean> {
   try {
     console.log(`📧 Preparing Rachel's pre-flight briefing for flight ${flightTrackingId}...`);
@@ -291,89 +405,21 @@ export async function sendRachelPreFlightBriefing(flightTrackingId: number): Pro
       return false;
     }
 
-    // Get booking to find city IDs
-    const booking = await db.query.travelBookings.findFirst({
-      where: eq(travelBookings.id, flight.bookingId)
-    });
-
-    let departureCity = null;
-    let arrivalCity = null;
-
-    // Expand destination matching - try IATA codes and city names
-    if (booking?.details) {
-      const details = booking.details as any;
-      
-      // Try to find departure city (by name or by IATA code lookup)
-      if (details.departure?.city) {
-        departureCity = await db.query.cities.findFirst({
-          where: eq(cities.name, details.departure.city)
-        });
-      }
-      
-      // If not found, try using IATA code from flight object
-      if (!departureCity && flight.departureAirport) {
-        // Try to find city by IATA code mapping
-        departureCity = await findCityByAirportCode(flight.departureAirport);
-      }
-      
-      // Try to find arrival city (by name or by IATA code lookup)
-      if (details.arrival?.city) {
-        arrivalCity = await db.query.cities.findFirst({
-          where: eq(cities.name, details.arrival.city)
-        });
-      }
-      
-      // If not found, try using IATA code from flight object
-      if (!arrivalCity && flight.arrivalAirport) {
-        // Try to find city by IATA code mapping
-        arrivalCity = await findCityByAirportCode(flight.arrivalAirport);
-      }
+    // Generate email content
+    const emailContent = await generatePreFlightBriefingEmail(flightTrackingId);
+    if (!emailContent) {
+      return false;
     }
-
-    // Get destination weather
-    const weather = arrivalCity ? await getDestinationWeather(arrivalCity.id) : null;
-
-    // Prepare briefing data
-    const briefingData: FlightBriefingData = {
-      flight,
-      user,
-      departureCity,
-      arrivalCity,
-      weather
-    };
-
-    // Generate Rachel's AI insights
-    const rachelInsights = await generateRachelInsights(briefingData);
 
     // Send email via Resend (using cached credentials)
     const { client, fromEmail } = await getResendClient();
 
-    const departureTime = new Date(flight.scheduledDepartureUtc).toLocaleString('en-US', {
-      timeZone: flight.departureTimezone || 'UTC',
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
-
-    const arrivalTime = new Date(flight.scheduledArrivalUtc).toLocaleString('en-US', {
-      timeZone: flight.arrivalTimezone || 'UTC',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
-
-    const checkInLink = getAirlineCheckInLink(flight.airline);
-    const html = generateBriefingHTML(flight, user, departureTime, arrivalTime, rachelInsights, arrivalCity, checkInLink);
-
     const { data, error } = await client.emails.send({
       from: fromEmail,
       to: user.email,
-      subject: `✈️ Your Flight Tomorrow: ${flight.airline}${flight.flightNumber} - Rachel's Travel Briefing`,
-      html,
-      text: `Hi ${user.firstName || 'there'},\n\nYour flight ${flight.airline}${flight.flightNumber} departs tomorrow!\n\n${rachelInsights}\n\nHave a wonderful trip!\n\n- Rachel, your Tripzi AI companion`
+      subject: emailContent.subject,
+      html: emailContent.html,
+      text: `Hi ${user.firstName || 'there'},\n\nYour flight ${flight.airline}${flight.flightNumber} departs tomorrow!\n\nHave a wonderful trip!\n\n- Rachel, your Tripzi AI companion`
     });
 
     if (error) {
