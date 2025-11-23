@@ -120,6 +120,10 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
     const service = new FlightTrackingService();
     const nextCheckAt = service.calculateNextCheckTime(scheduledDepartureUtc);
 
+    // Get timezone data for departure and arrival airports
+    const depTz = await getAirportTimezoneOffset(departureAirport);
+    const arrTz = await getAirportTimezoneOffset(arrivalAirport);
+
     const [trackingRecord] = await db.insert(flightTracking).values({
       bookingId,
       userId: booking.userId,
@@ -130,8 +134,8 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
       arrivalAirport,
       scheduledDepartureUtc,
       scheduledArrivalUtc,
-      departureTimezone: null,
-      arrivalTimezone: null,
+      departureTimezone: depTz?.timezone || 'UTC',
+      arrivalTimezone: arrTz?.timezone || 'UTC',
       flightStatus: 'scheduled',
       trackingEnabled: true,
       alertsSent: [],
