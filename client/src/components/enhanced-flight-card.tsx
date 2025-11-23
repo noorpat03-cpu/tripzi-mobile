@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
 import { format, parseISO, differenceInMinutes, addDays } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -407,6 +408,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     return `${displayHour}:${minutes} ${period}`;
   };
 
+  // Convert UTC timestamp to airport timezone
+  const formatUtcToLocal = (utcTimestamp: string, timezone: string): string => {
+    if (!utcTimestamp) return '';
+    try {
+      const utcDate = parseISO(utcTimestamp);
+      const zonedDate = toZonedTime(utcDate, timezone);
+      return format(zonedDate, 'h:mm a');
+    } catch {
+      return '';
+    }
+  };
+
   const handleFlightSelect = (flight: any) => {
     setEditForm({
       ...editForm,
@@ -464,6 +477,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   // Check if this flight is being actively tracked
   const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
   const isActivelyTracked = flightTracking?.trackingEnabled === true;
+  
+  // Extract delay information from tracking data
+  const delayMinutes = flightTracking?.delayMinutes || 0;
+  const actualDepartureUtc = flightTracking?.actualDepartureUtc;
+  const actualArrivalUtc = flightTracking?.actualArrivalUtc;
+  const trackedFlightStatus = flightTracking?.flightStatus;
   
   // Calculate duration if we have both times
   const calculateDuration = () => {
@@ -701,6 +720,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 <Badge className={statusColors[displayStatus as keyof typeof statusColors] || statusColors['Scheduled']}>
                   {displayStatus}
                 </Badge>
+                {delayMinutes > 0 && (
+                  <Badge className="bg-orange-500 text-white" data-testid="badge-delay">
+                    Delayed {delayMinutes} min
+                  </Badge>
+                )}
                 {isActivelyTracked && (
                   <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
                     <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
@@ -877,14 +901,36 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               <div className="text-sm text-gray-600 dark:text-gray-300">
                 Depart {departureAirport} {booking.startDate && format(parseISO(booking.startDate), 'MMM d')}
               </div>
-              <div className="flex items-baseline gap-1">
-                <div className="text-2xl font-bold">{departureTime || '—'}</div>
-                {booking.departureTimezoneAbbr && (
-                  <div className="text-xs text-gray-400 dark:text-gray-500">
-                    ({booking.departureTimezoneAbbr})
+              {actualDepartureUtc && formatUtcToLocal(actualDepartureUtc, booking.departureTimezone || 'UTC') !== departureTime ? (
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">Scheduled:</span>
+                    <div className="text-lg font-medium text-gray-400 dark:text-gray-500 line-through">
+                      {departureTime || '—'}
+                    </div>
                   </div>
-                )}
-              </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">Actual:</span>
+                    <div className="text-2xl font-bold text-orange-600 dark:text-orange-400" data-testid="text-actual-departure">
+                      {formatUtcToLocal(actualDepartureUtc, booking.departureTimezone || 'UTC')}
+                    </div>
+                    {booking.departureTimezoneAbbr && (
+                      <div className="text-xs text-gray-400 dark:text-gray-500">
+                        ({booking.departureTimezoneAbbr})
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-1">
+                  <div className="text-2xl font-bold">{departureTime || '—'}</div>
+                  {booking.departureTimezoneAbbr && (
+                    <div className="text-xs text-gray-400 dark:text-gray-500">
+                      ({booking.departureTimezoneAbbr})
+                    </div>
+                  )}
+                </div>
+              )}
               <a 
                 href={`https://www.google.com/maps/search/${departureAirport}+airport`}
                 target="_blank"
@@ -912,14 +958,36 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   Arrive {arrivalAirport} {booking.endDate && format(parseISO(booking.endDate), 'MMM d')}
                   {booking.endDate !== booking.startDate && ' (+1 day)'}
                 </div>
-                <div className="flex items-baseline gap-1">
-                  <div className="text-2xl font-bold">{arrivalTime}</div>
-                  {booking.arrivalTimezoneAbbr && (
-                    <div className="text-xs text-gray-400 dark:text-gray-500">
-                      ({booking.arrivalTimezoneAbbr})
+                {actualArrivalUtc && formatUtcToLocal(actualArrivalUtc, booking.arrivalTimezone || 'UTC') !== arrivalTime ? (
+                  <div className="space-y-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">Scheduled:</span>
+                      <div className="text-lg font-medium text-gray-400 dark:text-gray-500 line-through">
+                        {arrivalTime}
+                      </div>
                     </div>
-                  )}
-                </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">Actual:</span>
+                      <div className="text-2xl font-bold text-orange-600 dark:text-orange-400" data-testid="text-actual-arrival">
+                        {formatUtcToLocal(actualArrivalUtc, booking.arrivalTimezone || 'UTC')}
+                      </div>
+                      {booking.arrivalTimezoneAbbr && (
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
+                          ({booking.arrivalTimezoneAbbr})
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-baseline gap-1">
+                    <div className="text-2xl font-bold">{arrivalTime}</div>
+                    {booking.arrivalTimezoneAbbr && (
+                      <div className="text-xs text-gray-400 dark:text-gray-500">
+                        ({booking.arrivalTimezoneAbbr})
+                      </div>
+                    )}
+                  </div>
+                )}
                 <a 
                   href={`https://www.google.com/maps/search/${arrivalAirport}+airport`}
                   target="_blank"

@@ -155,22 +155,43 @@ export async function initializeFlightTrackingForBooking(bookingId: number): Pro
 }
 
 async function parseTimeWithDate(timeStr: string, baseDate: Date, airportCode: string): Promise<Date> {
-  // Parse time like "1:25 PM" or "11:10 AM"
-  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  let hours: number;
+  let minutes: number;
   
-  if (!match) {
-    throw new Error(`Invalid time format: ${timeStr}`);
+  // Format 1: Check if it's already an ISO timestamp (e.g., "2025-11-24T19:33:00-05:00" or contains "T")
+  if (timeStr.includes('T') || timeStr.match(/^\d{4}-\d{2}-\d{2}/)) {
+    console.log(`[parseTimeWithDate] ISO timestamp detected: ${timeStr}`);
+    return new Date(timeStr);
   }
+  
+  // Format 2: 12-hour format with AM/PM (e.g., "1:25 PM" or "11:10 AM")
+  const match12h = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (match12h) {
+    hours = parseInt(match12h[1]);
+    minutes = parseInt(match12h[2]);
+    const period = match12h[3].toUpperCase();
 
-  let hours = parseInt(match[1]);
-  const minutes = parseInt(match[2]);
-  const period = match[3].toUpperCase();
-
-  // Convert to 24-hour format
-  if (period === 'PM' && hours !== 12) {
-    hours += 12;
-  } else if (period === 'AM' && hours === 12) {
-    hours = 0;
+    // Convert to 24-hour format
+    if (period === 'PM' && hours !== 12) {
+      hours += 12;
+    } else if (period === 'AM' && hours === 12) {
+      hours = 0;
+    }
+  }
+  // Format 3: 24-hour format without AM/PM (e.g., "13:53" or "17:50")
+  else {
+    const match24h = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+    if (match24h) {
+      hours = parseInt(match24h[1]);
+      minutes = parseInt(match24h[2]);
+      
+      // Validate 24-hour format
+      if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        throw new Error(`Invalid time format: ${timeStr} (hours must be 0-23, minutes 0-59)`);
+      }
+    } else {
+      throw new Error(`Invalid time format: ${timeStr}. Expected formats: "HH:MM", "H:MM AM/PM", or ISO timestamp`);
+    }
   }
 
   // Get airport timezone (MUST return IANA timezone string)
