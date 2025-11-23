@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 import { db } from './db';
-import { users, cities, flightTracking } from '../shared/schema';
+import { users, cities, flightTracking, travelBookings } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 import { getAirlineCheckInLink } from './airline-checkin-links';
 
@@ -293,7 +293,7 @@ export async function sendRachelPreFlightBriefing(flightTrackingId: number): Pro
 
     // Get booking to find city IDs
     const booking = await db.query.travelBookings.findFirst({
-      where: eq(require('../shared/schema').travelBookings.id, flight.bookingId)
+      where: eq(travelBookings.id, flight.bookingId)
     });
 
     let departureCity = null;
