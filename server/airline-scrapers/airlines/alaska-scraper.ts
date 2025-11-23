@@ -75,39 +75,39 @@ export class AlaskaAirlinesScraper extends BaseAirlineScraper {
       console.log(`🔍 [${this.airlineCode}] Searching for form in main DOM and Shadow DOM`);
 
       const formInput = await page.evaluateHandle(() => {
-        const searchInShadow = (root: Document | ShadowRoot): HTMLInputElement | null => {
-          const selectors = [
-            'input[name="flightNumber"]',
-            'input[id*="flight"]',
-            'input[placeholder*="flight" i]',
-            'input[placeholder*="Flight"]',
-            'input[type="text"]',
-            'input[type="number"]'
-          ];
+        var selectors = [
+          'input[name="flightNumber"]',
+          'input[id*="flight"]',
+          'input[placeholder*="flight" i]',
+          'input[placeholder*="Flight"]',
+          'input[type="text"]',
+          'input[type="number"]'
+        ];
 
-          for (const selector of selectors) {
-            const input = root.querySelector(selector) as HTMLInputElement;
+        var toSearch = [document];
+        while (toSearch.length > 0) {
+          var root = toSearch.shift();
+          
+          for (var i = 0; i < selectors.length; i++) {
+            var input = root.querySelector(selectors[i]);
             if (input) {
-              console.log(`Found input with selector: ${selector}`);
+              console.log('Found input with selector: ' + selectors[i]);
               return input;
             }
           }
 
-          const elements = root.querySelectorAll('*');
-          for (const el of Array.from(elements)) {
-            if ((el as any).shadowRoot) {
-              const result = searchInShadow((el as any).shadowRoot);
-              if (result) return result;
+          var elements = root.querySelectorAll('*');
+          for (var j = 0; j < elements.length; j++) {
+            if (elements[j].shadowRoot) {
+              toSearch.push(elements[j].shadowRoot);
             }
           }
-          
-          return null;
-        };
+        }
         
-        return searchInShadow(document);
+        return null;
       });
 
-      const inputExists = await page.evaluate((handle: any) => handle !== null, formInput);
+      const inputExists = await page.evaluate((handle) => handle !== null, formInput);
       
       if (!inputExists) {
         console.warn(`⚠️ [${this.airlineCode}] Flight search form not found in DOM or Shadow DOM`);
@@ -117,7 +117,7 @@ export class AlaskaAirlinesScraper extends BaseAirlineScraper {
 
       console.log(`✅ [${this.airlineCode}] Found flight input field`);
 
-      await page.evaluate((flightNum: string, handle: any) => {
+      await page.evaluate((flightNum, handle) => {
         if (handle) {
           handle.value = flightNum;
           handle.dispatchEvent(new Event('input', { bubbles: true }));
@@ -128,38 +128,38 @@ export class AlaskaAirlinesScraper extends BaseAirlineScraper {
       await this.delay(1000);
 
       const searchButton = await page.evaluateHandle(() => {
-        const searchInShadow = (root: Document | ShadowRoot): HTMLElement | null => {
-          const selectors = [
-            'button[type="submit"]',
-            'button:has-text("Search")',
-            'input[type="submit"]',
-            'button[class*="search"]',
-            'button[class*="submit"]'
-          ];
+        var selectors = [
+          'button[type="submit"]',
+          'button:has-text("Search")',
+          'input[type="submit"]',
+          'button[class*="search"]',
+          'button[class*="submit"]'
+        ];
 
-          for (const selector of selectors) {
-            const button = root.querySelector(selector) as HTMLElement;
+        var toSearch = [document];
+        while (toSearch.length > 0) {
+          var root = toSearch.shift();
+          
+          for (var i = 0; i < selectors.length; i++) {
+            var button = root.querySelector(selectors[i]);
             if (button) return button;
           }
 
-          const elements = root.querySelectorAll('*');
-          for (const el of Array.from(elements)) {
-            if ((el as any).shadowRoot) {
-              const result = searchInShadow((el as any).shadowRoot);
-              if (result) return result;
+          var elements = root.querySelectorAll('*');
+          for (var j = 0; j < elements.length; j++) {
+            if (elements[j].shadowRoot) {
+              toSearch.push(elements[j].shadowRoot);
             }
           }
-          
-          return null;
-        };
+        }
         
-        return searchInShadow(document);
+        return null;
       });
 
-      const buttonExists = await page.evaluate((handle: any) => handle !== null, searchButton);
+      const buttonExists = await page.evaluate((handle) => handle !== null, searchButton);
       
       if (buttonExists) {
-        await page.evaluate((handle: any) => {
+        await page.evaluate((handle) => {
           if (handle) handle.click();
         }, searchButton);
       } else {
@@ -187,35 +187,38 @@ export class AlaskaAirlinesScraper extends BaseAirlineScraper {
 
   private async extractFlightData(page: Page): Promise<any> {
     return await page.evaluate(() => {
-      const getText = (selector: string): string | null => {
-        const element = document.querySelector(selector);
-        return element?.textContent?.trim() || null;
+      var getText = function(selector) {
+        var element = document.querySelector(selector);
+        return element && element.textContent ? element.textContent.trim() : null;
       };
 
-      const getTextFromShadow = (): string[] => {
-        const texts: string[] = [];
+      var getTextFromShadow = function() {
+        var texts = [];
+        var toSearch = [document];
         
-        const searchInShadow = (root: Document | ShadowRoot) => {
-          const elements = root.querySelectorAll('*');
-          for (const el of Array.from(elements)) {
+        while (toSearch.length > 0) {
+          var root = toSearch.shift();
+          var elements = root.querySelectorAll('*');
+          
+          for (var i = 0; i < elements.length; i++) {
+            var el = elements[i];
             if (el.textContent && el.children.length === 0) {
-              const text = el.textContent.trim();
+              var text = el.textContent.trim();
               if (text && text.length > 0 && text.length < 200) {
                 texts.push(text);
               }
             }
             
-            if ((el as any).shadowRoot) {
-              searchInShadow((el as any).shadowRoot);
+            if (el.shadowRoot) {
+              toSearch.push(el.shadowRoot);
             }
           }
-        };
+        }
         
-        searchInShadow(document);
         return texts;
       };
 
-      const getAllText = (): string => {
+      var getAllText = function() {
         return document.body.innerText;
       };
 
