@@ -99,7 +99,7 @@ class FlightMonitoringCron {
                     },
                     {
                       subject: title,
-                      html: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: Aviationstack</small></p>`
+                      htmlContent: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: Aviationstack</small></p>`
                     }
                   );
                   console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients (source: Aviationstack)`);
@@ -146,7 +146,7 @@ class FlightMonitoringCron {
                       },
                       {
                         subject: title,
-                        html: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: AeroDataBox (fallback, ${confidence} confidence)</small></p>`
+                        htmlContent: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: AeroDataBox (fallback, ${confidence} confidence)</small></p>`
                       }
                     );
                     console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients (source: AeroDataBox fallback)`);
@@ -304,7 +304,7 @@ class FlightMonitoringCron {
                     },
                     {
                       subject: emailContent.subject,
-                      html: emailContent.html
+                      htmlContent: emailContent.html
                     }
                   );
                 } else {

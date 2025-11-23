@@ -940,11 +940,16 @@ export class FlightTrackingService {
 
       if (!tracking) return;
 
-      const delayThreshold = 30;
+      // CRITICAL FIX: Lower threshold from 30min to 15min to match TripIt Pro standards
+      // Passengers need earlier warnings for delays to adjust plans
+      const delayThreshold = 15;
       if (delayMinutes < delayThreshold) return;
 
-      const alertKey = `delay_${Math.floor(delayMinutes / 30) * 30}`;
-      const existingAlert = (tracking.alertsSent || []).includes(alertKey);
+      // Alert buckets: 15min, 30min, 60min, 90min, 120min (prevents spam from minor fluctuations)
+      const alertKey = `delay_${Math.floor(delayMinutes / 15) * 15}`;
+      // Handle both array and non-array values from JSONB column
+      const alertsSent = Array.isArray(tracking.alertsSent) ? tracking.alertsSent : [];
+      const existingAlert = alertsSent.includes(alertKey);
       if (existingAlert) {
         console.log(`⚠️ Delay alert already sent for ${delayMinutes} minutes`);
         return;

@@ -83,10 +83,15 @@ class PushNotificationService {
       }
 
       // Send to all subscriptions
+      // Note: JSONB columns are auto-parsed by Postgres, no need for JSON.parse
       const results = await Promise.allSettled(
-        subscriptions.rows.map(row => 
-          this.sendPushNotification(JSON.parse(row.subscription), payload)
-        )
+        subscriptions.rows.map(row => {
+          // Handle both parsed objects and JSON strings for backward compatibility
+          const subscription = typeof row.subscription === 'string' 
+            ? JSON.parse(row.subscription) 
+            : row.subscription;
+          return this.sendPushNotification(subscription, payload);
+        })
       );
 
       const successCount = results.filter(r => r.status === 'fulfilled' && r.value).length;
