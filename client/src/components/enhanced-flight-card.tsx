@@ -168,6 +168,26 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     },
   });
 
+  // Check-in status mutation (TripIt-style feature)
+  const updateCheckInStatusMutation = useMutation({
+    mutationFn: async (status: 'available' | 'checked_in' | null) => {
+      return await apiRequest('PATCH', `/api/travel-bookings/${bookingId}/check-in`, { status });
+    },
+    onSuccess: (_, newStatus) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+      if (booking?.tripId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/trips/${booking.tripId}/bookings`] });
+      }
+      const message = newStatus === 'checked_in'
+        ? "Marked as checked in! Have a great flight!" 
+        : "Check-in status updated";
+      toast({ 
+        title: message,
+        description: newStatus === 'checked_in' ? "🎉" : undefined
+      });
+    },
+  });
+
   const updateFlightMutation = useMutation({
     mutationFn: async (data: any) => {
       const payload = {
@@ -631,6 +651,74 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   Add Expense
                 </Button>
               </div>
+              
+              {/* Check-in Status Alert (TripIt-style) */}
+              {booking?.checkInStatus && (
+                <div className={`mt-2 rounded-lg border-2 ${
+                  booking.checkInStatus === 'checked_in'
+                    ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-800'
+                    : 'bg-sky-50 dark:bg-sky-900/20 border-sky-300 dark:border-sky-800'
+                }`}>
+                  <div className="p-3 flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 flex-1">
+                      <div className={`mt-0.5 p-1.5 rounded-md ${
+                        booking.checkInStatus === 'checked_in'
+                          ? 'bg-green-100 dark:bg-green-800'
+                          : 'bg-sky-100 dark:bg-sky-800'
+                      }`}>
+                        <Plane className={`h-4 w-4 ${
+                          booking.checkInStatus === 'checked_in'
+                            ? 'text-green-600 dark:text-green-400'
+                            : 'text-sky-600 dark:text-sky-400'
+                        }`} />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <h4 className={`font-semibold text-sm ${
+                            booking.checkInStatus === 'checked_in'
+                              ? 'text-green-900 dark:text-green-100'
+                              : 'text-sky-900 dark:text-sky-100'
+                          }`}>
+                            {booking.checkInStatus === 'checked_in' 
+                              ? `✓ Checked In for ${flightNumber}`
+                              : `Check-in Available for ${flightNumber}`
+                            }
+                          </h4>
+                        </div>
+                        <p className="text-xs text-gray-600 dark:text-gray-400">
+                          {booking.checkInStatus === 'checked_in'
+                            ? `Checked in on ${booking.checkedInAt ? format(parseISO(booking.checkedInAt), 'MMM d, h:mm a') : 'recently'}`
+                            : `Check-in may be available for ${flightNumber}, departing ${departureAirport} ${booking.startDate ? format(parseISO(booking.startDate), 'MMM d, yyyy') : ''} ${booking.startTime || ''}. Conf# ${booking.confirmationNumber}`
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant={booking.checkInStatus === 'checked_in' ? 'outline' : 'default'}
+                      onClick={() => {
+                        const newStatus = booking.checkInStatus === 'checked_in' ? 'available' : 'checked_in';
+                        updateCheckInStatusMutation.mutate(newStatus);
+                      }}
+                      disabled={updateCheckInStatusMutation.isPending}
+                      className={`whitespace-nowrap text-xs px-3 h-8 ${
+                        booking.checkInStatus === 'checked_in'
+                          ? 'border-green-300 dark:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20'
+                          : 'bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600'
+                      }`}
+                      data-testid="button-check-in-status"
+                    >
+                      {updateCheckInStatusMutation.isPending ? (
+                        "Updating..."
+                      ) : booking.checkInStatus === 'checked_in' ? (
+                        "Undo"
+                      ) : (
+                        "Mark as Checked In"
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
               
               {/* Gate & Terminal from lookup */}
               {(details.gate || details.terminal) && (

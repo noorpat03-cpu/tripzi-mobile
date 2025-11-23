@@ -3,7 +3,7 @@ import { flightTrackingService } from './flight-tracking-service';
 import { pushNotificationService } from './push-notification-service';
 import { db } from './db';
 import { flightAlerts, users } from '../shared/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { sendFlightAlertEmail } from './resend-flight-alerts';
 import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
 import { send48HourExecutiveSummary } from './rachel-48h-executive-summary';
@@ -217,6 +217,22 @@ class FlightMonitoringCron {
                     lastAlertSentAt: new Date()
                   })
                   .where(eq(flightTrackingTable.id, flight.id));
+                
+                // Automatically set check-in status to 'available' (TripIt-style feature)
+                // ONLY if not already checked in (preserve user's early check-in)
+                const { travelBookings } = await import('../shared/schema');
+                const { isNull } = await import('drizzle-orm');
+                await db.update(travelBookings)
+                  .set({
+                    checkInStatus: 'available',
+                    updatedAt: new Date()
+                  })
+                  .where(
+                    and(
+                      eq(travelBookings.id, flight.bookingId),
+                      isNull(travelBookings.checkInStatus) // Only update if null (not already checked in)
+                    )
+                  );
                 
                 notifications24h++;
                 console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
