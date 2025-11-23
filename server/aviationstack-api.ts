@@ -300,16 +300,38 @@ export class AviationstackAPI {
         break;
     }
 
+    // Calculate estimated times: use API value if different from scheduled, 
+    // otherwise calculate from delay field
+    const scheduledDep = new Date(flight.departure.scheduled);
+    const scheduledArr = new Date(flight.arrival.scheduled);
+    
+    let estimatedDep: Date | null = null;
+    if (flight.departure.estimated && flight.departure.estimated !== flight.departure.scheduled) {
+      estimatedDep = new Date(flight.departure.estimated);
+    } else if (departureDelay > 0) {
+      // Aviationstack sometimes returns estimated = scheduled even with delay
+      // Calculate estimated time from delay field
+      estimatedDep = new Date(scheduledDep.getTime() + departureDelay * 60 * 1000);
+    }
+    
+    let estimatedArr: Date | null = null;
+    if (flight.arrival.estimated && flight.arrival.estimated !== flight.arrival.scheduled) {
+      estimatedArr = new Date(flight.arrival.estimated);
+    } else if (arrivalDelay > 0) {
+      // Calculate estimated time from delay field
+      estimatedArr = new Date(scheduledArr.getTime() + arrivalDelay * 60 * 1000);
+    }
+
     return {
       status,
       departureTime: {
-        scheduled: new Date(flight.departure.scheduled),
-        estimated: flight.departure.estimated ? new Date(flight.departure.estimated) : null,
+        scheduled: scheduledDep,
+        estimated: estimatedDep,
         actual: flight.departure.actual ? new Date(flight.departure.actual) : null
       },
       arrivalTime: {
-        scheduled: new Date(flight.arrival.scheduled),
-        estimated: flight.arrival.estimated ? new Date(flight.arrival.estimated) : null,
+        scheduled: scheduledArr,
+        estimated: estimatedArr,
         actual: flight.arrival.actual ? new Date(flight.arrival.actual) : null
       },
       delayMinutes: totalDelay > 0 ? totalDelay : null,
