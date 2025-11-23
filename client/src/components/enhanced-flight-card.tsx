@@ -479,9 +479,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const isActivelyTracked = flightTracking?.trackingEnabled === true;
   
   // Extract delay information from tracking data
+  // Use actual times if available, fall back to estimated (common for delays)
   const delayMinutes = flightTracking?.delayMinutes || 0;
-  const actualDepartureUtc = flightTracking?.actualDepartureUtc;
-  const actualArrivalUtc = flightTracking?.actualArrivalUtc;
+  const actualDepartureUtc = flightTracking?.actualDepartureUtc || flightTracking?.estimatedDepartureUtc;
+  const actualArrivalUtc = flightTracking?.actualArrivalUtc || flightTracking?.estimatedArrivalUtc;
   const trackedFlightStatus = flightTracking?.flightStatus;
   
   // Calculate duration if we have both times
