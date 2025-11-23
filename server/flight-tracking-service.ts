@@ -473,12 +473,18 @@ export class FlightTrackingService {
         return null;
       }
 
-      const flightDate = tracking.scheduledDepartureUtc.toISOString().split('T')[0];
+      // Extract airline IATA code from flight number (e.g., "AS362" → "AS")
+      // flight_number is stored as "AS362" (includes airline code)
+      const airlineIataMatch = tracking.flightNumber.match(/^([A-Z]{2})/);
+      const airlineIata = airlineIataMatch ? airlineIataMatch[1] : tracking.flightNumber.substring(0, 2);
+      const numericFlightNumber = tracking.flightNumber.replace(/^[A-Z]+/, '');
 
+      // Don't pass date parameter - Aviationstack returns most recent flight data
+      // This handles timezone complexities better (e.g., flight scheduled for 00:33 UTC tomorrow
+      // but departing "today" in local time)
       const status = await aviationstackAPI.getFlightStatus(
-        tracking.airline,
-        tracking.flightNumber,
-        flightDate
+        airlineIata,
+        numericFlightNumber
       );
 
       if (!status) {
