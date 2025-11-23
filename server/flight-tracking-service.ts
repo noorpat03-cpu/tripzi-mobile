@@ -143,9 +143,10 @@ export class FlightTrackingService {
   }
 
   /**
-   * CRITICAL FIX: Use AeroDataBox for accurate delay detection
-   * AeroDataBox provides `revisedTime` field which is more reliable than AviationStack
+   * CRITICAL FIX: Use AeroDataBox for accurate delay detection with Aviationstack cross-verification
+   * AeroDataBox provides `revisedTime` field which is most reliable, but may be missing
    * CRITICAL FIX #3: Added in-memory caching with 5-minute TTL to avoid rate limits
+   * MULTI-SOURCE FIX: Always verify with Aviationstack if no revisedTime within 6h of departure
    */
   async updateFlightStatusFromAeroDataBox(trackingId: number): Promise<any> {
     try {
@@ -203,6 +204,8 @@ export class FlightTrackingService {
       // CRITICAL: Calculate delay using revisedTime (estimated departure)
       let delayMinutes = 0;
       let estimatedDepartureUtc: Date | null = null;
+      let dataSource = 'aerodatabox';
+      let confidence: 'high' | 'medium' | 'low' = flight.delayDetection?.confidence || 'low';
       
       if (flight.departure.estimatedTime) {
         // Parse both times to calculate delay
@@ -211,7 +214,53 @@ export class FlightTrackingService {
         delayMinutes = Math.round((estimated.getTime() - scheduled.getTime()) / (1000 * 60));
         estimatedDepartureUtc = estimated;
         
-        console.log(`🕒 Delay calculation: ${flight.departure.scheduledTime} → ${flight.departure.estimatedTime} = ${delayMinutes} minutes`);
+        console.log(`🕒 [AeroDataBox] Delay calculation: ${flight.departure.scheduledTime} → ${flight.departure.estimatedTime} = ${delayMinutes} minutes (confidence: ${confidence})`);
+      }
+
+      // MULTI-SOURCE CRITICAL FIX: Check if we need cross-verification with Aviationstack
+      const hoursUntilDeparture = (tracking.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
+      const isWithinCriticalWindow = hoursUntilDeparture >= 0 && hoursUntilDeparture < 6;
+      const needsVerification = flight.delayDetection?.needsVerification || false;
+      
+      if (isWithinCriticalWindow && needsVerification) {
+        console.warn(`⚠️ [Multi-Source] ${tracking.airline}${tracking.flightNumber} within 6h critical window with unreliable delay data - verifying with Aviationstack...`);
+        
+        try {
+          // Call Aviationstack for verification
+          const aviationstackStatus = await aviationstackAPI.getFlightStatus(
+            tracking.airline,
+            tracking.flightNumber,
+            flightDate
+          );
+          
+          if (aviationstackStatus) {
+            const aviationstackDelay = aviationstackStatus.delayMinutes || 0;
+            
+            console.log(`📊 [Cross-Verification] AeroDataBox: ${delayMinutes}min delay | Aviationstack: ${aviationstackDelay}min delay`);
+            
+            // CRITICAL: If Aviationstack shows significant delay (>=15min) but AeroDataBox doesn't, trust Aviationstack
+            if (aviationstackDelay >= 15 && delayMinutes < 15) {
+              console.warn(`🚨 [DISCREPANCY DETECTED] Aviationstack shows ${aviationstackDelay}min delay but AeroDataBox shows ${delayMinutes}min - trusting Aviationstack`);
+              
+              delayMinutes = aviationstackDelay;
+              estimatedDepartureUtc = aviationstackStatus.departureTime.estimated;
+              dataSource = 'aviationstack_verification';
+              confidence = 'medium';
+              
+              console.log(`✅ [Aviationstack] Delay detected: ${delayMinutes} minutes (fallback source)`);
+            } else if (Math.abs(aviationstackDelay - delayMinutes) > 10) {
+              // Log discrepancies for debugging
+              console.warn(`⚠️ [Data Quality Warning] Delay mismatch: AeroDataBox ${delayMinutes}min vs Aviationstack ${aviationstackDelay}min`);
+            } else {
+              console.log(`✅ [Cross-Verification] Delay data consistent between sources (${delayMinutes}min)`);
+            }
+          } else {
+            console.warn(`⚠️ [Aviationstack] No verification data available for ${tracking.airline}${tracking.flightNumber}`);
+          }
+        } catch (verifyError) {
+          console.error(`❌ [Aviationstack] Verification failed:`, verifyError);
+          // Continue with AeroDataBox data
+        }
       }
 
       const flightKey = `${tracking.airline}${tracking.flightNumber}`;
@@ -220,10 +269,11 @@ export class FlightTrackingService {
       const dataSourceHistory = [
         ...(tracking.dataSourceHistory || []),
         {
-          source: 'aerodatabox',
+          source: dataSource,
           timestamp: now.getTime(),
           status: flight.status,
-          delayMinutes
+          delayMinutes,
+          confidence
         }
       ].slice(-10);
 
@@ -237,7 +287,7 @@ export class FlightTrackingService {
           delayMinutes,
           gate: flight.departure.gate || tracking.gate,
           terminal: flight.departure.terminal || tracking.terminal,
-          lastDataSource: 'aerodatabox',
+          lastDataSource: dataSource,
           dataSourceHistory,
           lastCheckedAt: now,
           nextCheckAt,
@@ -246,13 +296,20 @@ export class FlightTrackingService {
         })
         .where(eq(flightTracking.id, trackingId));
 
-      console.log(`✅ [AeroDataBox] Updated ${tracking.airline}${tracking.flightNumber}: ${flight.status} (${delayMinutes > 0 ? `+${delayMinutes}min delay` : 'on time'})`);
+      const sourceLabel = dataSource === 'aviationstack_verification' 
+        ? 'Aviationstack (verified)' 
+        : `AeroDataBox (${confidence} confidence)`;
+      
+      console.log(`✅ [${sourceLabel}] Updated ${tracking.airline}${tracking.flightNumber}: ${flight.status} (${delayMinutes > 0 ? `+${delayMinutes}min delay` : 'on time'})`);
       
       return {
         status: flight.status,
         delayMinutes,
         gate: flight.departure.gate,
-        terminal: flight.departure.terminal
+        terminal: flight.departure.terminal,
+        dataSource,
+        confidence,
+        needsVerification
       };
     } catch (error) {
       console.error('❌ Error updating flight status from AeroDataBox:', error);

@@ -98,6 +98,13 @@ export interface FlightLookupResult {
     registration?: string;
   };
   duration?: string;
+  // CRITICAL: Delay detection metadata
+  delayDetection?: {
+    hasRevisedTime: boolean; // True if API provided revisedTime (high confidence)
+    statusIndicatesDelay: boolean; // True if status is "Delayed", "Late", etc.
+    needsVerification: boolean; // True if delay data is unreliable/missing
+    confidence: 'high' | 'medium' | 'low'; // Data confidence level
+  };
 }
 
 export class AerodataboxService {
@@ -257,6 +264,8 @@ export class AerodataboxService {
             airport: flight.departure.airport.iata,
             scheduledLocal: flight.departure.scheduledTime?.local,
             scheduledUTC: flight.departure.scheduledTime?.utc,
+            revisedTimeLocal: flight.departure.revisedTime?.local,
+            revisedTimeUTC: flight.departure.revisedTime?.utc,
             terminal: flight.departure.terminal,
             gate: flight.departure.gate
           },
@@ -264,11 +273,43 @@ export class AerodataboxService {
             airport: flight.arrival.airport.iata,
             scheduledLocal: flight.arrival.scheduledTime?.local,
             scheduledUTC: flight.arrival.scheduledTime?.utc,
+            revisedTimeLocal: flight.arrival.revisedTime?.local,
+            revisedTimeUTC: flight.arrival.revisedTime?.utc,
             terminal: flight.arrival.terminal,
             gate: flight.arrival.gate
           },
           status: flight.status
         }, null, 2));
+        
+        // CRITICAL: Delay detection metadata
+        const hasRevisedTime = !!(flight.departure.revisedTime || flight.arrival.revisedTime);
+        
+        // Status-based delay detection (fallback when revisedTime is missing)
+        const delayStatusKeywords = ['delayed', 'late', 'postponed', 'rescheduled'];
+        const statusIndicatesDelay = flight.status 
+          ? delayStatusKeywords.some(keyword => flight.status.toLowerCase().includes(keyword))
+          : false;
+        
+        // Determine if we need verification from another source
+        const needsVerification = !hasRevisedTime; // No revisedTime = unreliable delay data
+        
+        // Confidence level based on data quality
+        let confidence: 'high' | 'medium' | 'low';
+        if (hasRevisedTime) {
+          confidence = 'high'; // revisedTime is the most reliable indicator
+        } else if (statusIndicatesDelay) {
+          confidence = 'medium'; // Status indicates delay but no revised time
+        } else {
+          confidence = 'low'; // No delay indicators - may be missing data
+        }
+        
+        if (needsVerification) {
+          console.warn(`⚠️ [Aerodatabox] ${fullFlightNumber}: Missing revisedTime field - delay detection unreliable (confidence: ${confidence})`);
+        }
+        
+        if (statusIndicatesDelay && !hasRevisedTime) {
+          console.warn(`⚠️ [Aerodatabox] ${fullFlightNumber}: Status "${flight.status}" indicates delay but no revisedTime - needs verification`);
+        }
         
         // Extract city names from airport data
         const departureCity = flight.departure.airport.municipalityName || 
@@ -317,7 +358,13 @@ export class AerodataboxService {
             model: flight.aircraft.model,
             registration: flight.aircraft.registration
           } : undefined,
-          duration
+          duration,
+          delayDetection: {
+            hasRevisedTime,
+            statusIndicatesDelay,
+            needsVerification,
+            confidence
+          }
         };
       });
 
