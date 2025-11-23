@@ -7,13 +7,23 @@ export class AlaskaAirlinesScraper extends BaseAirlineScraper {
   protected flightStatusUrl = 'https://www.alaskaair.com/flight-status';
 
   async scrape(flightNumber: string, date: Date): Promise<FlightScraperResult | null> {
+    console.log(`✈️ [${this.airlineCode}] Scraping flight ${flightNumber} on ${this.formatDate(date)}`);
+    
+    const cleanFlightNumber = flightNumber.replace(/^AS/i, '');
+    
+    // Try API method first (discovered via network interception)
+    console.log(`🔌 [${this.airlineCode}] Attempting API-based scrape...`);
+    const apiResult = await this.scrapeViaAPI(cleanFlightNumber, date);
+    if (apiResult) {
+      console.log(`✅ [${this.airlineCode}] Successfully retrieved data via API`);
+      return apiResult;
+    }
+    
+    // Fallback to browser-based scraping
+    console.log(`⚠️ [${this.airlineCode}] API method failed, falling back to browser scraping...`);
     const page = await this.initializePage();
     
     try {
-      console.log(`✈️ [${this.airlineCode}] Scraping flight ${flightNumber} on ${this.formatDate(date)}`);
-      
-      const cleanFlightNumber = flightNumber.replace(/^AS/i, '');
-      
       const directUrl = `https://www.alaskaair.com/flight-status/AS${cleanFlightNumber}/${this.formatDate(date)}`;
       console.log(`🔗 [${this.airlineCode}] Attempting direct URL: ${directUrl}`);
       
@@ -61,6 +71,115 @@ export class AlaskaAirlinesScraper extends BaseAirlineScraper {
     } finally {
       await page.close();
     }
+  }
+
+  private async scrapeViaAPI(cleanFlightNumber: string, date: Date): Promise<FlightScraperResult | null> {
+    try {
+      // Discovered API endpoint: SvelteKit __data.json pattern
+      const apiUrl = `https://www.alaskaair.com/flight-status/AS${cleanFlightNumber}/${this.formatDate(date)}/__data.json`;
+      console.log(`🌐 [${this.airlineCode}] Fetching API: ${apiUrl}`);
+      
+      const response = await fetch(apiUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          'Accept': 'application/json',
+          'Referer': 'https://www.alaskaair.com/flight-status'
+        }
+      });
+
+      if (!response.ok) {
+        console.warn(`⚠️ [${this.airlineCode}] API returned ${response.status}`);
+        return null;
+      }
+
+      const data = await response.json();
+      console.log(`📦 [${this.airlineCode}] API Response:`, JSON.stringify(data).substring(0, 500));
+
+      // SvelteKit response format: { type: "data", nodes: [...] }
+      if (data.type !== 'data' || !Array.isArray(data.nodes) || data.nodes.length < 2) {
+        console.warn(`⚠️ [${this.airlineCode}] Unexpected API response format`);
+        return null;
+      }
+
+      const flightNode = data.nodes[1];
+      
+      // Check for error response
+      if (flightNode.type === 'error') {
+        console.warn(`⚠️ [${this.airlineCode}] API error: ${flightNode.error?.message || 'Unknown error'}`);
+        return null;
+      }
+
+      // Extract flight data from successful response
+      const flightData = flightNode.data || flightNode;
+      
+      return this.parseAPIResponse(flightData, cleanFlightNumber);
+
+    } catch (error: any) {
+      console.error(`❌ [${this.airlineCode}] API fetch error:`, error.message);
+      return null;
+    }
+  }
+
+  private parseAPIResponse(data: any, cleanFlightNumber: string): FlightScraperResult {
+    let status: FlightScraperResult['status'] = 'unknown';
+    let delayMinutes = 0;
+    let confidence: FlightScraperResult['confidence'] = 'high'; // API responses are high confidence
+    let gate: string | null = null;
+    let terminal: string | null = null;
+
+    // Extract status
+    const statusText = (data.status || data.flightStatus || data.state || '').toLowerCase();
+    
+    if (statusText.includes('delayed') || statusText.includes('delay')) {
+      status = 'delayed';
+    } else if (statusText.includes('on time') || statusText.includes('on-time') || statusText.includes('ontime')) {
+      status = 'on_time';
+    } else if (statusText.includes('departed')) {
+      status = 'departed';
+    } else if (statusText.includes('arrived')) {
+      status = 'arrived';
+    } else if (statusText.includes('cancelled') || statusText.includes('canceled')) {
+      status = 'cancelled';
+    }
+
+    // Extract delay information
+    if (data.delayMinutes !== undefined) {
+      delayMinutes = parseInt(data.delayMinutes, 10);
+    } else if (data.delay) {
+      delayMinutes = this.parseDelay(data.delay.toString());
+    }
+
+    // Calculate delay from scheduled vs actual times if available
+    if (delayMinutes === 0 && data.scheduledDeparture && data.actualDeparture) {
+      try {
+        const scheduled = new Date(data.scheduledDeparture);
+        const actual = new Date(data.actualDeparture);
+        delayMinutes = this.calculateDelayFromTimes(scheduled, actual);
+        if (delayMinutes > 0) {
+          status = 'delayed';
+        }
+      } catch (e) {
+        // Ignore time parsing errors
+      }
+    }
+
+    // Extract gate and terminal
+    gate = data.gate || data.departureGate || null;
+    terminal = data.terminal || data.departureTerminal || null;
+
+    console.log(`📊 [${this.airlineCode}] Parsed API data: status=${status}, delay=${delayMinutes}min, gate=${gate}, terminal=${terminal}`);
+
+    return {
+      flightNumber: `AS${cleanFlightNumber}`,
+      status,
+      delayMinutes,
+      gate,
+      terminal,
+      confidence,
+      source: 'alaska_airlines_api',
+      timestamp: Date.now(),
+      rawData: data
+    };
   }
 
   private async scrapeViaForm(page: Page, cleanFlightNumber: string, date: Date): Promise<FlightScraperResult | null> {
