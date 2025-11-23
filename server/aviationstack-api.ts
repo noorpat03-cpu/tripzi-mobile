@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const AVIATIONSTACK_API_KEY = process.env.AVIATIONSTACK_API_KEY;
-const BASE_URL = 'http://api.aviationstack.com/v1';
+const BASE_URL = 'https://api.aviationstack.com/v1';
 
 export interface AviationstackFlight {
   flight_date: string;
