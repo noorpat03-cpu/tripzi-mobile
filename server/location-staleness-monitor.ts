@@ -20,6 +20,7 @@ export class LocationStalenessMonitor {
   // Thresholds
   private static readonly STALE_THRESHOLD_MINUTES = 5;
   private static readonly CRITICAL_THRESHOLD_MINUTES = 60;
+  private static readonly MAX_STALENESS_MINUTES = 180; // Stop notifying after 3 hours (user probably stopped sharing)
   
   // Notification cooldown: 30 minutes between alerts to avoid spam
   private static readonly NOTIFICATION_COOLDOWN_MINUTES = 30;
@@ -73,23 +74,20 @@ export class LocationStalenessMonitor {
       }
 
       if (!row.lastUpdate) {
-        // Never shared location - CRITICAL
-        staleParticipants.push({
-          userId: row.userId,
-          sessionId: row.sessionId,
-          email: row.email,
-          firstName: row.firstName,
-          lastName: row.lastName,
-          lastUpdateTime: 'never',
-          minutesSinceUpdate: Infinity,
-          staleness: 'critical',
-          shouldAlert: true
-        });
+        // Never shared location - SKIP (don't spam users who haven't enabled location)
+        // If they want to share, they'll open the app and enable it themselves
+        console.log(`[StalenessMonitor] Skipping user ${row.userId} - never shared location (probably doesn't have GPS enabled)`);
         continue;
       }
 
       const lastUpdate = new Date(row.lastUpdate);
       const minutesSince = (now.getTime() - lastUpdate.getTime()) / 1000 / 60;
+
+      // Skip if location is TOO old (>3 hours) - user probably stopped sharing
+      if (minutesSince > this.MAX_STALENESS_MINUTES) {
+        console.log(`[StalenessMonitor] Skipping user ${row.userId} - location too old (${Math.round(minutesSince)}min, probably stopped sharing)`);
+        continue;
+      }
 
       let staleness: 'live' | 'active' | 'stale' | 'critical';
       let shouldAlert = false;
