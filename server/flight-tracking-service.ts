@@ -147,6 +147,7 @@ export class FlightTrackingService {
    * AeroDataBox provides `revisedTime` field which is most reliable, but may be missing
    * CRITICAL FIX #3: Added in-memory caching with 5-minute TTL to avoid rate limits
    * MULTI-SOURCE FIX: Always verify with Aviationstack if no revisedTime within 6h of departure
+   * SCRAPER INTEGRATION: Try airline-specific web scraper first (most accurate), fallback to AeroDataBox
    */
   async updateFlightStatusFromAeroDataBox(trackingId: number): Promise<any> {
     try {
@@ -159,12 +160,157 @@ export class FlightTrackingService {
         return null;
       }
 
+      // ============================================================
+      // SCRAPER INTEGRATION: Try airline-specific scraper first
+      // ============================================================
+      const now = new Date();
+      const hoursUntilDeparture = (tracking.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
+      
+      // Only use scrapers within 24h of departure (most critical period)
+      if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
+        try {
+          const { AirlineDataService } = await import('./shared-data-utils');
+          const { getScraperForAirline, hasScraperForAirline } = await import('./airline-scrapers/scraper-registry');
+          const { scraperMonitor } = await import('./airline-scrapers/scraper-monitor');
+          const { jitScraperGenerator } = await import('./airline-scrapers/jit-scraper-generator');
+          
+          const airlineCode = AirlineDataService.getAirlineCode(tracking.airline);
+          
+          console.log(`🔍 [Scraper] Checking for scraper: ${tracking.airline} → ${airlineCode}`);
+          
+          // Check if scraper is enabled
+          if (!scraperMonitor.isScraperEnabled(airlineCode)) {
+            console.warn(`🚫 [Scraper] ${airlineCode} scraper is disabled - falling back to AeroDataBox`);
+          } else {
+            let scraper = null;
+            
+            // Check if scraper exists in registry
+            if (hasScraperForAirline(airlineCode)) {
+              scraper = getScraperForAirline(airlineCode);
+              console.log(`✅ [Scraper] Found existing scraper for ${airlineCode}`);
+            } else {
+              // Try JIT generation for unknown airlines
+              console.log(`⚡ [JIT] No scraper found for ${airlineCode}, attempting JIT generation...`);
+              const generated = await jitScraperGenerator.generateAndRegisterScraper(airlineCode, tracking.airline);
+              
+              if (generated) {
+                scraper = getScraperForAirline(airlineCode);
+                console.log(`✅ [JIT] Successfully generated and registered scraper for ${airlineCode}`);
+              } else {
+                console.warn(`⚠️ [JIT] Failed to generate scraper for ${airlineCode} - falling back to AeroDataBox`);
+              }
+            }
+            
+            // If we have a scraper, try to use it
+            if (scraper) {
+              console.log(`🌐 [Scraper] Attempting to scrape ${airlineCode}${tracking.flightNumber}...`);
+              
+              try {
+                const scrapedData = await scraper.scrapeWithTimeout(
+                  tracking.flightNumber,
+                  tracking.scheduledDepartureUtc
+                );
+                
+                if (scrapedData) {
+                  console.log(`✅ [Scraper] Successfully scraped ${airlineCode}${tracking.flightNumber}:`, {
+                    status: scrapedData.status,
+                    delayMinutes: scrapedData.delayMinutes,
+                    confidence: scrapedData.confidence
+                  });
+                  
+                  // Use scraped data if confidence is high or medium
+                  if (scrapedData.confidence === 'high' || scrapedData.confidence === 'medium') {
+                    scraperMonitor.recordSuccess(
+                      airlineCode,
+                      scrapedData.delayMinutes,
+                      scrapedData.confidence
+                    );
+                    
+                    // Update flight tracking with scraped data
+                    const flightKey = `${tracking.airline}${tracking.flightNumber}`;
+                    const nextCheckAt = this.calculateNextCheckTime(tracking.scheduledDepartureUtc, flightKey);
+                    
+                    await db.update(flightTracking)
+                      .set({
+                        flightStatus: scrapedData.status,
+                        delayMinutes: scrapedData.delayMinutes,
+                        gate: scrapedData.gate || tracking.gate,
+                        terminal: scrapedData.terminal || tracking.terminal,
+                        lastDataSource: scrapedData.source,
+                        dataSourceHistory: [
+                          ...(tracking.dataSourceHistory || []),
+                          {
+                            source: scrapedData.source,
+                            timestamp: scrapedData.timestamp,
+                            status: scrapedData.status,
+                            delayMinutes: scrapedData.delayMinutes,
+                            confidence: scrapedData.confidence
+                          }
+                        ].slice(-10),
+                        lastCheckedAt: now,
+                        nextCheckAt,
+                        checkCount: tracking.checkCount + 1,
+                        updatedAt: now
+                      })
+                      .where(eq(flightTracking.id, trackingId));
+                    
+                    console.log(`✅ [Scraper] Updated flight tracking with scraped data (${scrapedData.confidence} confidence)`);
+                    
+                    await scraper.closeBrowser();
+                    
+                    return {
+                      success: true,
+                      delayMinutes: scrapedData.delayMinutes,
+                      dataSource: scrapedData.source,
+                      confidence: scrapedData.confidence
+                    };
+                  } else {
+                    console.warn(`⚠️ [Scraper] Low confidence (${scrapedData.confidence}) - falling back to AeroDataBox`);
+                    scraperMonitor.recordFailure(airlineCode, 'no_data');
+                  }
+                  
+                  await scraper.closeBrowser();
+                } else {
+                  console.warn(`⚠️ [Scraper] No data returned from ${airlineCode} scraper`);
+                  scraperMonitor.recordFailure(airlineCode, 'no_data');
+                }
+              } catch (scraperError: any) {
+                console.error(`❌ [Scraper] Error scraping ${airlineCode}:`, scraperError.message);
+                
+                // Determine failure reason
+                const errorMsg = scraperError.message.toLowerCase();
+                let failureReason: 'captcha' | 'timeout' | 'error' | 'no_data' = 'error';
+                
+                if (errorMsg.includes('captcha')) {
+                  failureReason = 'captcha';
+                } else if (errorMsg.includes('timeout')) {
+                  failureReason = 'timeout';
+                }
+                
+                scraperMonitor.recordFailure(airlineCode, failureReason);
+                
+                if (scraper) {
+                  await scraper.closeBrowser();
+                }
+              }
+            }
+          }
+        } catch (importError) {
+          console.error(`❌ [Scraper] Failed to import scraper modules:`, importError);
+        }
+      }
+      
+      // ============================================================
+      // FALLBACK: AeroDataBox (original implementation)
+      // ============================================================
+      console.log(`📡 [AeroDataBox] Falling back to AeroDataBox for ${tracking.airline}${tracking.flightNumber}`);
+
+
       const flightDate = tracking.scheduledDepartureUtc.toISOString().split('T')[0];
       const cacheKey = `${tracking.airline}${tracking.flightNumber}_${flightDate}`;
       
       // CRITICAL FIX #3: Check cache first (5-minute TTL)
       const cached = this.aerodataboxCache.get(cacheKey);
-      const now = new Date();
       
       let flights: any;
       
@@ -217,8 +363,7 @@ export class FlightTrackingService {
         console.log(`🕒 [AeroDataBox] Delay calculation: ${flight.departure.scheduledTime} → ${flight.departure.estimatedTime} = ${delayMinutes} minutes (confidence: ${confidence})`);
       }
 
-      // MULTI-SOURCE CRITICAL FIX: Check if we need cross-verification with Aviationstack
-      const hoursUntilDeparture = (tracking.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
+      // MULTI-SOURCE CRITICAL FIX: Check if we need cross-verification with Aviationstack (reuse hoursUntilDeparture from line 167)
       const isWithinCriticalWindow = hoursUntilDeparture >= 0 && hoursUntilDeparture < 6;
       const needsVerification = flight.delayDetection?.needsVerification || false;
       
@@ -666,9 +811,14 @@ export class FlightTrackingService {
 
   async getFlightsNeedingCheck(): Promise<any[]> {
     const now = new Date();
+    const nowWithGracePeriod = new Date(now.getTime() + 5000); // Add 5-second grace period for timing variations
     const cacheExpiry = new Date(now.getTime() - this.CACHE_TTL);
     
     const allFlights = await db.query.flightTracking.findMany();
+    
+    console.log(`🔍 [DEBUG] getFlightsNeedingCheck: Found ${allFlights.length} total flights in database`);
+    console.log(`🔍 [DEBUG] Current time: ${now.toISOString()}`);
+    console.log(`🔍 [DEBUG] Cache expiry: ${cacheExpiry.toISOString()}`);
     
     const eligibleFlights = [];
     
@@ -676,7 +826,10 @@ export class FlightTrackingService {
       const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
       const inTrackingWindow = hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
       
+      console.log(`🔍 [DEBUG] Flight ${flight.airline}${flight.flightNumber}: hours=${hoursUntilDeparture.toFixed(2)}, inWindow=${inTrackingWindow}, trackingEnabled=${flight.trackingEnabled}`);
+      
       if (!inTrackingWindow) {
+        console.log(`  ↳ SKIPPED: Not in tracking window (${hoursUntilDeparture.toFixed(2)}h until departure)`);
         continue;
       }
       
@@ -691,11 +844,18 @@ export class FlightTrackingService {
       const needsCheck = 
         flight.lastCheckedAt === null ||
         flight.nextCheckAt === null ||
-        flight.nextCheckAt <= now ||
+        flight.nextCheckAt <= nowWithGracePeriod ||
         (flight.lastCheckedAt && flight.lastCheckedAt <= cacheExpiry);
       
+      console.log(`  ↳ lastCheckedAt=${flight.lastCheckedAt?.toISOString() || 'null'}, nextCheckAt=${flight.nextCheckAt?.toISOString() || 'null'}`);
+      console.log(`  ↳ nextCheckAt <= nowWithGracePeriod? ${flight.nextCheckAt ? (flight.nextCheckAt <= nowWithGracePeriod) : 'N/A'}`);
+      console.log(`  ↳ needsCheck=${needsCheck}`);
+      
       if (needsCheck) {
+        console.log(`  ↳ ✅ ADDED to eligible flights`);
         eligibleFlights.push(flight);
+      } else {
+        console.log(`  ↳ ⏭️  SKIPPED: Does not need check`);
       }
     }
 
