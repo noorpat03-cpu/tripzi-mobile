@@ -29,8 +29,10 @@ export class LocationStalenessMonitor {
    */
   static async getStaleParticipants(): Promise<StalenessStatus[]> {
     const now = new Date();
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     
     // Query all active session members with their latest location fix
+    // CRITICAL FIX: Only check sessions created in last 24 hours to avoid spam
     const result = await db
       .select({
         userId: locationSessionMembers.userId,
@@ -50,7 +52,8 @@ export class LocationStalenessMonitor {
       .where(
         and(
           eq(locationSessionMembers.inviteStatus, 'accepted'),
-          eq(locationSessions.status, 'active')
+          eq(locationSessions.status, 'active'),
+          sql`${locationSessions.createdAt} >= ${twentyFourHoursAgo}` // Only recent sessions
         )
       )
       .groupBy(

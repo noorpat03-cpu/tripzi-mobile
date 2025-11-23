@@ -144,7 +144,24 @@ class FlightMonitoringCron {
               
               const summarySent = await send48HourExecutiveSummary(flight.id);
               
-              if (summarySent) {
+              if (summarySent && flight.tripId) {
+                // Send push notification to all trip recipients
+                const title = `✈️ 48-Hour Travel Summary: ${flight.airline}${flight.flightNumber}`;
+                const body = `Your flight departs in 2 days from ${flight.departureAirport} to ${flight.arrivalAirport}. Check your email for Rachel's complete travel briefing.`;
+                
+                await notificationFanoutService.sendPushToTripRecipients(
+                  flight.tripId,
+                  {
+                    title,
+                    body,
+                    data: {
+                      tag: 'flight-48h-summary',
+                      severity: 'info',
+                      bookingId: flight.bookingId.toString()
+                    }
+                  }
+                );
+                
                 await db.update(flightTrackingTable)
                   .set({
                     alertsSent: [...alertsSent, summaryKey],
@@ -166,7 +183,29 @@ class FlightMonitoringCron {
               
               const briefingSent = await sendRachelPreFlightBriefing(flight.id);
               
-              if (briefingSent) {
+              if (briefingSent && flight.tripId) {
+                // Get airline check-in link
+                const { getAirlineCheckInLink } = await import('./airline-checkin-links');
+                const checkInLink = await getAirlineCheckInLink(flight.airline, flight.flightNumber);
+                
+                // Send push notification to all trip recipients
+                const title = `✈️ Check-In Now: ${flight.airline}${flight.flightNumber}`;
+                const body = `Your flight departs tomorrow from ${flight.departureAirport}. Online check-in is open now!`;
+                
+                await notificationFanoutService.sendPushToTripRecipients(
+                  flight.tripId,
+                  {
+                    title,
+                    body,
+                    data: {
+                      tag: 'flight-24h-checkin',
+                      severity: 'warning',
+                      bookingId: flight.bookingId.toString(),
+                      checkInUrl: checkInLink
+                    }
+                  }
+                );
+                
                 await db.update(flightTrackingTable)
                   .set({
                     alertsSent: [...alertsSent, briefingKey],
@@ -177,9 +216,6 @@ class FlightMonitoringCron {
                 notifications24h++;
                 console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
               }
-              
-              // Also send simple check-in reminder push notification
-              await flightTrackingService.createCheckInReminder(flight.id);
             }
           }
           
