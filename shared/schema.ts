@@ -444,6 +444,10 @@ export const travelBookings = pgTable("travel_bookings", {
   currency: text("currency"), // ISO currency code (USD, EUR, GBP, etc.) - nullable
   paymentMethod: text("payment_method"), // e.g., "Visa •••• 1234", "Amex", "Cash" - nullable
   
+  // Check-in status for flights (TripIt-style feature)
+  checkInStatus: text("check_in_status").$type<'available' | 'checked_in' | null>(), // null = not applicable/not in check-in window
+  checkedInAt: timestamp("checked_in_at"), // When user marked as checked in
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

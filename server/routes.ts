@@ -3168,6 +3168,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update check-in status for flights (TripIt-style feature)
+  app.patch("/api/travel-bookings/:id/check-in", requireFirebaseAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body; // 'available' or 'checked_in'
+      const userId = req.user!.uid;
+      
+      // Validate status
+      if (status !== 'available' && status !== 'checked_in' && status !== null) {
+        return res.status(400).json({ message: "Invalid check-in status. Must be 'available', 'checked_in', or null" });
+      }
+      
+      // Get the booking to verify ownership/access
+      const existingBooking = await storage.getTravelBookingById(id);
+      if (!existingBooking) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      
+      // Verify user has access (owner or trip guest with permissions)
+      if (existingBooking.userId !== userId) {
+        // Check if user is a guest on this booking's trip with edit permissions
+        if (existingBooking.tripId) {
+          const { tripGuests } = await import("../shared/schema");
+          const [guest] = await db
+            .select()
+            .from(tripGuests)
+            .where(
+              and(
+                eq(tripGuests.tripId, existingBooking.tripId),
+                eq(tripGuests.guestEmail, req.user!.email!)
+              )
+            );
+          
+          if (!guest || (guest.permission !== 'admin' && guest.permission !== 'can_edit')) {
+            return res.status(403).json({ message: "Unauthorized to update this booking" });
+          }
+        } else {
+          return res.status(403).json({ message: "Unauthorized to update this booking" });
+        }
+      }
+      
+      // Update check-in status
+      const updateData: any = {
+        checkInStatus: status,
+        updatedAt: new Date()
+      };
+      
+      // If marking as checked in, record the timestamp
+      if (status === 'checked_in') {
+        updateData.checkedInAt = new Date();
+      } else if (status === null) {
+        updateData.checkedInAt = null;
+      }
+      
+      const booking = await storage.updateTravelBooking(id, updateData);
+      
+      if (!booking) {
+        return res.status(404).json({ message: "Travel booking not found" });
+      }
+      
+      res.json(booking);
+    } catch (error) {
+      console.error("Error updating check-in status:", error);
+      res.status(500).json({ message: "Failed to update check-in status" });
+    }
+  });
+
   // Move booking to a different trip or decouple from journey
   app.patch("/api/travel-bookings/:id/trip", async (req, res) => {
     try {
