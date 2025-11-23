@@ -396,33 +396,36 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
                 )}
               </div>
             </div>
-            
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (isExpanded) {
-                  setIsExpanded(false);
-                  setFilterType('all');
-                } else {
-                  setIsExpanded(true);
-                  setFilterType('all');
-                }
-              }}
-              className="ml-4 flex items-center gap-2"
-              data-testid="button-view-details"
-            >
-              <span className="text-sm text-gray-600 dark:text-gray-300">
-                {isExpanded ? 'Hide Details' : 'View All'}
-              </span>
-              {isExpanded ? (
-                <ChevronUp className="h-5 w-5" />
-              ) : (
-                <ChevronDown className="h-5 w-5" />
-              )}
-            </Button>
           </div>
         </CardHeader>
+        
+        {/* Toggle Footer - Mobile-Friendly */}
+        <div className="border-t border-gray-200 dark:border-gray-700">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (isExpanded) {
+                setIsExpanded(false);
+                setFilterType('all');
+              } else {
+                setIsExpanded(true);
+                setFilterType('all');
+              }
+            }}
+            className="w-full min-h-[44px] flex items-center justify-between px-4 rounded-none hover:bg-gray-50 dark:hover:bg-gray-800"
+            data-testid="button-toggle-trip-details"
+          >
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+              {isExpanded ? 'Hide Details' : 'View All Details'}
+            </span>
+            {isExpanded ? (
+              <ChevronUp className="h-5 w-5 text-gray-500" />
+            ) : (
+              <ChevronDown className="h-5 w-5 text-gray-500" />
+            )}
+          </Button>
+        </div>
       </Card>
       
       {/* Child City Cards */}
