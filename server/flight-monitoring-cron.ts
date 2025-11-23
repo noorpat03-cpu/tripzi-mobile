@@ -242,34 +242,33 @@ class FlightMonitoringCron {
                 // No trip - send to flight owner only (legacy behavior)
                 await sendRachelPreFlightBriefing(flight.id);
               }
-                
-                // CRITICAL: Always update alert flag, even if no tripId (prevents infinite spam)
-                await db.update(flightTrackingTable)
-                  .set({
-                    alertsSent: [...alertsSent, briefingKey],
-                    lastAlertSentAt: new Date()
-                  })
-                  .where(eq(flightTrackingTable.id, flight.id));
-                
-                // Automatically set check-in status to 'available' (TripIt-style feature)
-                // ONLY if not already checked in (preserve user's early check-in)
-                const { travelBookings } = await import('../shared/schema');
-                const { isNull } = await import('drizzle-orm');
-                await db.update(travelBookings)
-                  .set({
-                    checkInStatus: 'available',
-                    updatedAt: new Date()
-                  })
-                  .where(
-                    and(
-                      eq(travelBookings.id, flight.bookingId),
-                      isNull(travelBookings.checkInStatus) // Only update if null (not already checked in)
-                    )
-                  );
-                
-                notifications24h++;
-                console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
-              }
+              
+              // CRITICAL: Always update alert flag, even if no tripId (prevents infinite spam)
+              await db.update(flightTrackingTable)
+                .set({
+                  alertsSent: [...alertsSent, briefingKey],
+                  lastAlertSentAt: new Date()
+                })
+                .where(eq(flightTrackingTable.id, flight.id));
+              
+              // Automatically set check-in status to 'available' (TripIt-style feature)
+              // ONLY if not already checked in (preserve user's early check-in)
+              const { travelBookings } = await import('../shared/schema');
+              const { isNull } = await import('drizzle-orm');
+              await db.update(travelBookings)
+                .set({
+                  checkInStatus: 'available',
+                  updatedAt: new Date()
+                })
+                .where(
+                  and(
+                    eq(travelBookings.id, flight.bookingId),
+                    isNull(travelBookings.checkInStatus) // Only update if null (not already checked in)
+                  )
+                );
+              
+              notifications24h++;
+              console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
               
               // CRITICAL: Create check-in reminder (was accidentally removed)
               await flightTrackingService.createCheckInReminder(flight.id);
