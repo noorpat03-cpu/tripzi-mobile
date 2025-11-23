@@ -129,8 +129,8 @@ class FlightMonitoringCron {
       
       for (const flight of upcomingFlights) {
         try {
-          // DEFENSIVE DEFAULT: Handle null/undefined alertsSent
-          const alertsSent = flight.alertsSent || [];
+          // DEFENSIVE DEFAULT: Ensure alertsSent is always an array
+          const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
           
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
           
@@ -144,24 +144,27 @@ class FlightMonitoringCron {
               
               const summarySent = await send48HourExecutiveSummary(flight.id);
               
-              if (summarySent && flight.tripId) {
-                // Send push notification to all trip recipients
-                const title = `✈️ 48-Hour Travel Summary: ${flight.airline}${flight.flightNumber}`;
-                const body = `Your flight departs in 2 days from ${flight.departureAirport} to ${flight.arrivalAirport}. Check your email for Rachel's complete travel briefing.`;
-                
-                await notificationFanoutService.sendPushToTripRecipients(
-                  flight.tripId,
-                  {
-                    title,
-                    body,
-                    data: {
-                      tag: 'flight-48h-summary',
-                      severity: 'info',
-                      bookingId: flight.bookingId.toString()
+              if (summarySent) {
+                // Send push notification to all trip recipients (only if flight has a trip)
+                if (flight.tripId) {
+                  const title = `✈️ 48-Hour Travel Summary: ${flight.airline}${flight.flightNumber}`;
+                  const body = `Your flight departs in 2 days from ${flight.departureAirport} to ${flight.arrivalAirport}. Check your email for Rachel's complete travel briefing.`;
+                  
+                  await notificationFanoutService.sendPushToTripRecipients(
+                    flight.tripId,
+                    {
+                      title,
+                      body,
+                      data: {
+                        tag: 'flight-48h-summary',
+                        severity: 'info',
+                        bookingId: flight.bookingId.toString()
+                      }
                     }
-                  }
-                );
+                  );
+                }
                 
+                // CRITICAL: Always update alert flag, even if no tripId (prevents infinite spam)
                 await db.update(flightTrackingTable)
                   .set({
                     alertsSent: [...alertsSent, summaryKey],
@@ -183,29 +186,31 @@ class FlightMonitoringCron {
               
               const briefingSent = await sendRachelPreFlightBriefing(flight.id);
               
-              if (briefingSent && flight.tripId) {
-                // Get airline check-in link
-                const { getAirlineCheckInLink } = await import('./airline-checkin-links');
-                const checkInLink = await getAirlineCheckInLink(flight.airline, flight.flightNumber);
-                
-                // Send push notification to all trip recipients
-                const title = `✈️ Check-In Now: ${flight.airline}${flight.flightNumber}`;
-                const body = `Your flight departs tomorrow from ${flight.departureAirport}. Online check-in is open now!`;
-                
-                await notificationFanoutService.sendPushToTripRecipients(
-                  flight.tripId,
-                  {
-                    title,
-                    body,
-                    data: {
-                      tag: 'flight-24h-checkin',
-                      severity: 'warning',
-                      bookingId: flight.bookingId.toString(),
-                      checkInUrl: checkInLink
+              if (briefingSent) {
+                // Send push notification to all trip recipients (only if flight has a trip)
+                if (flight.tripId) {
+                  const { getAirlineCheckInLink } = await import('./airline-checkin-links');
+                  const checkInLink = await getAirlineCheckInLink(flight.airline, flight.flightNumber);
+                  
+                  const title = `✈️ Check-In Now: ${flight.airline}${flight.flightNumber}`;
+                  const body = `Your flight departs tomorrow from ${flight.departureAirport}. Online check-in is open now!`;
+                  
+                  await notificationFanoutService.sendPushToTripRecipients(
+                    flight.tripId,
+                    {
+                      title,
+                      body,
+                      data: {
+                        tag: 'flight-24h-checkin',
+                        severity: 'warning',
+                        bookingId: flight.bookingId.toString(),
+                        checkInUrl: checkInLink
+                      }
                     }
-                  }
-                );
+                  );
+                }
                 
+                // CRITICAL: Always update alert flag, even if no tripId (prevents infinite spam)
                 await db.update(flightTrackingTable)
                   .set({
                     alertsSent: [...alertsSent, briefingKey],
@@ -216,6 +221,9 @@ class FlightMonitoringCron {
                 notifications24h++;
                 console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
               }
+              
+              // CRITICAL: Create check-in reminder (was accidentally removed)
+              await flightTrackingService.createCheckInReminder(flight.id);
             }
           }
           
