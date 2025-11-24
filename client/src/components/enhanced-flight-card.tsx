@@ -387,6 +387,28 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     (flightTracking.actualDepartureUtc && !flightTracking.actualArrivalUtc)
   );
   
+  // Determine if live monitoring is actively running
+  // Show indicator ONLY when:
+  // 1. Within 6 hours of departure (or already departed)
+  // 2. Flight has NOT landed yet
+  const isActivelyMonitoring = useMemo(() => {
+    if (!flightTracking) return false;
+    
+    // If flight has landed, monitoring is complete
+    if (flightTracking.actualArrivalUtc) return false;
+    
+    try {
+      const scheduledDeparture = parseISO(flightTracking.scheduledDepartureUtc);
+      const now = new Date();
+      const hoursUntilDeparture = differenceInHours(scheduledDeparture, now);
+      
+      // Start monitoring 6 hours before departure, continue until landing
+      return hoursUntilDeparture <= 6;
+    } catch {
+      return false;
+    }
+  }, [flightTracking]);
+  
   
   useEffect(() => {
     if (!isInFlight) return;
@@ -1145,23 +1167,25 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   </span>
                 </div>
                 
-                {/* Live monitoring status with animation */}
-                <div className="flex flex-col items-center gap-0.5 pt-2 border-t border-sky-200/50 dark:border-sky-700/50 mt-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="relative flex items-center justify-center">
-                      {/* Pulsing outer ring */}
-                      <div className="absolute w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full animate-ping opacity-75" />
-                      {/* Solid inner dot */}
-                      <div className="w-1.5 h-1.5 bg-green-500 dark:bg-green-400 rounded-full relative z-10" />
+                {/* Live monitoring status with animation - only show when actively monitoring */}
+                {isActivelyMonitoring && (
+                  <div className="flex flex-col items-center gap-0.5 pt-2 border-t border-sky-200/50 dark:border-sky-700/50 mt-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <div className="relative flex items-center justify-center">
+                        {/* Pulsing outer ring */}
+                        <div className="absolute w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full animate-ping opacity-75" />
+                        {/* Solid inner dot */}
+                        <div className="w-1.5 h-1.5 bg-green-500 dark:bg-green-400 rounded-full relative z-10" />
+                      </div>
+                      <span className="text-[11px] font-semibold text-green-600 dark:text-green-400 tracking-wide">
+                        Live Monitoring
+                      </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-green-600 dark:text-green-400 tracking-wide">
-                      Live Monitoring
-                    </span>
+                    <div className="text-[10px] text-gray-400 dark:text-gray-500 italic">
+                      Updates every 15 min
+                    </div>
                   </div>
-                  <div className="text-[10px] text-gray-400 dark:text-gray-500 italic">
-                    Updates every 15 min
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           )}
