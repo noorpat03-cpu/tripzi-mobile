@@ -5827,6 +5827,9 @@ The Tripzi Team
         .from(flightAlerts)
         .where(eq(flightAlerts.flightTrackingId, trackingId));
       
+      // FIX: Ensure alertsSent is always an array (database may return null or string)
+      const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
+      
       // FIX: Use correct alert keys that match actual implementation
       const alert48hrKey = 'rachel_executive_summary_48h';
       const alert24hrKey = 'rachel_briefing_24h';
@@ -5859,7 +5862,7 @@ The Tripzi Team
           label: '48-Hour Executive Summary',
           description: 'Comprehensive pre-travel briefing with weather, tips, and preparation checklist',
           scheduledTime: new Date(scheduledDeparture.getTime() - 48 * 60 * 60 * 1000).toISOString(),
-          status: flight.alertsSent.includes(alert48hrKey) ? 'completed' : 
+          status: alertsSent.includes(alert48hrKey) ? 'completed' : 
                   hoursUntilDeparture <= 48 ? 'active' : 'pending',
           completedAt: findAlertByTypeAndTiming('check_in_reminder', 48, 2)?.createdAt?.toISOString() || null,
         },
@@ -5870,7 +5873,7 @@ The Tripzi Team
           label: '24-Hour Check-In Reminder',
           description: 'Airline check-in link and pre-flight checklist',
           scheduledTime: new Date(scheduledDeparture.getTime() - 24 * 60 * 60 * 1000).toISOString(),
-          status: flight.alertsSent.includes(alert24hrKey) ? 'completed' :
+          status: alertsSent.includes(alert24hrKey) ? 'completed' :
                   hoursUntilDeparture <= 24 ? 'active' : 'pending',
           completedAt: findAlertByTypeAndTiming('check_in_reminder', 24, 2)?.createdAt?.toISOString() || null,
         },
@@ -5893,7 +5896,7 @@ The Tripzi Team
           label: '90-Minute Departure Reminder',
           description: 'Final reminder to head to airport with TSA wait times',
           scheduledTime: new Date(scheduledDeparture.getTime() - 90 * 60 * 1000).toISOString(),
-          status: flight.alertsSent.includes(alert90minKey) ? 'completed' :
+          status: alertsSent.includes(alert90minKey) ? 'completed' :
                   hoursUntilDeparture <= 1.5 ? 'active' : 'pending',
           completedAt: findAlertByTypeAndTiming('boarding', 1.5, 0.5)?.createdAt?.toISOString() || null,
         },
@@ -5988,12 +5991,15 @@ The Tripzi Team
       
       const upcomingNotifications = [];
       
+      // FIX: Ensure alertsSent is always an array (database may return null or string)
+      const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
+      
       // FIX: Use correct alert keys that match actual implementation
       const alert48hrKey = 'rachel_executive_summary_48h';
       const alert24hrKey = 'rachel_briefing_24h';
       const alert90minKey = 'rachel_departure_90min';
       
-      if (!flight.alertsSent.includes(alert48hrKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 72) {
+      if (!alertsSent.includes(alert48hrKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 72) {
         upcomingNotifications.push({
           id: 'upcoming_48hr',
           type: 'upcoming',
@@ -6006,7 +6012,7 @@ The Tripzi Team
         });
       }
       
-      if (!flight.alertsSent.includes(alert24hrKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 48) {
+      if (!alertsSent.includes(alert24hrKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 48) {
         upcomingNotifications.push({
           id: 'upcoming_24hr',
           type: 'upcoming',
@@ -6019,7 +6025,7 @@ The Tripzi Team
         });
       }
       
-      if (!flight.alertsSent.includes(alert90minKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 24) {
+      if (!alertsSent.includes(alert90minKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 24) {
         upcomingNotifications.push({
           id: 'upcoming_90min',
           type: 'upcoming',
