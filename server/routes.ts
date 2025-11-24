@@ -70,6 +70,8 @@ import express from "express";
 import path from "path";
 import fs from "fs/promises";
 import pdfParse from "pdf-parse";
+import { fromZonedTime } from 'date-fns-tz';
+import { format } from 'date-fns';
 
 
 // Weather cache to reduce API calls and provide fallback data
@@ -88,11 +90,98 @@ const routeCache = new Map<string, {
 const ROUTE_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours (as per replit.md)
 
 /**
+ * Parse 12-hour time format and convert to 24-hour format
+ * @param timeStr Time like "7:33 PM" or "11:20 AM"
+ * @returns Hours and minutes in 24-hour format
+ */
+function parse12HourTime(timeStr: string): { hours: number; minutes: number } | null {
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  
+  if (!match) {
+    // Try parsing as 24-hour format
+    const match24 = timeStr.match(/(\d+):(\d+)/);
+    if (match24) {
+      return {
+        hours: parseInt(match24[1]),
+        minutes: parseInt(match24[2])
+      };
+    }
+    return null;
+  }
+
+  let hours = parseInt(match[1]);
+  const minutes = parseInt(match[2]);
+  const period = match[3].toUpperCase();
+
+  // Convert to 24-hour format
+  if (period === 'PM' && hours !== 12) {
+    hours += 12;
+  } else if (period === 'AM' && hours === 12) {
+    hours = 0;
+  }
+
+  return { hours, minutes };
+}
+
+/**
+ * Convert local flight time to UTC using airport timezone
+ * @param dateStr Date like "2025-11-23"
+ * @param timeStr Time like "7:33 PM"
+ * @param airportCode IATA code like "BOS"
+ * @returns UTC timestamp as ISO string
+ */
+async function convertFlightTimeToUTC(
+  dateStr: string,
+  timeStr: string,
+  airportCode: string
+): Promise<string | null> {
+  try {
+    const timeComponents = parse12HourTime(timeStr);
+    if (!timeComponents) {
+      console.error(`[Flight Time Conversion] Invalid time format: ${timeStr}`);
+      return null;
+    }
+
+    const { hours, minutes } = timeComponents;
+
+    // Get airport timezone
+    const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
+    const tzData = await getAirportTimezoneOffset(airportCode, new Date(dateStr));
+    
+    if (!tzData?.timezone) {
+      console.error(`[Flight Time Conversion] No timezone found for airport: ${airportCode}`);
+      return null;
+    }
+    
+    // Validate it's an IANA timezone, not "UTC±X" format
+    let timezone = tzData.timezone;
+    if (timezone.startsWith('UTC+') || timezone.startsWith('UTC-')) {
+      console.warn(`⚠️ ${airportCode} has invalid static timezone "${timezone}", falling back to UTC`);
+      timezone = 'UTC';
+    }
+
+    // Build local time string: "2025-11-23T19:33:00"
+    const timeStr24 = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+    const localDateTimeStr = `${dateStr}T${timeStr24}`;
+    
+    // Convert from local timezone to UTC
+    const utcDate = fromZonedTime(localDateTimeStr, timezone);
+    
+    console.log(`[Flight Time Conversion] ${timeStr} at ${airportCode} (${timezone}) → ${utcDate.toISOString()}`);
+    return utcDate.toISOString();
+  } catch (error) {
+    console.error(`[Flight Time Conversion] Error converting ${timeStr} at ${airportCode}:`, error);
+    return null;
+  }
+}
+
+/**
  * Normalize flight booking data to ensure Rachel AI can detect it
  * CRITICAL: Adds details.departureTime field for timezone-aware monitoring
  * CRITICAL: Derives startDate/startTime from nested data when missing
+ * CRITICAL: Properly converts local times to UTC using airport timezones
  */
-function normalizeFlightBooking(bookingData: any): any {
+async function normalizeFlightBooking(bookingData: any): Promise<any> {
   if (bookingData.type !== 'flight') {
     return bookingData;
   }
@@ -126,11 +215,51 @@ function normalizeFlightBooking(bookingData: any): any {
     console.log(`[Flight Normalization] Derived endTime: ${bookingData.endTime}`);
   }
 
-  // Create ISO 8601 timestamp for details.departureTime if not present
-  if (!bookingData.details.departureTime && bookingData.startDate && bookingData.startTime) {
-    const departureTimestamp = `${bookingData.startDate}T${bookingData.startTime}:00Z`;
-    bookingData.details.departureTime = departureTimestamp;
-    console.log(`[Flight Normalization] Added departureTime: ${departureTimestamp}`);
+  // Create properly timezone-converted UTC timestamps for departure and arrival
+  // CRITICAL: Convert from local airport time to UTC using airport timezone
+  if (!bookingData.details.departure_time && bookingData.startDate && bookingData.startTime) {
+    const departureAirport = bookingData.details.departure?.airport || 
+                            bookingData.details.from || 
+                            bookingData.details.departureAirport;
+    
+    if (departureAirport) {
+      const departureUtc = await convertFlightTimeToUTC(
+        bookingData.startDate,
+        bookingData.startTime,
+        departureAirport
+      );
+      
+      if (departureUtc) {
+        bookingData.details.departure_time = departureUtc;
+        console.log(`[Flight Normalization] ✅ Converted departure time to UTC: ${departureUtc}`);
+      } else {
+        console.warn(`[Flight Normalization] ⚠️ Could not convert departure time, using fallback`);
+        // Fallback: Store as-is but mark it
+        bookingData.details.departure_time = `${bookingData.startDate}T${bookingData.startTime}`;
+      }
+    }
+  }
+
+  if (!bookingData.details.arrival_time && bookingData.endDate && bookingData.endTime) {
+    const arrivalAirport = bookingData.details.arrival?.airport || 
+                          bookingData.details.to || 
+                          bookingData.details.arrivalAirport;
+    
+    if (arrivalAirport) {
+      const arrivalUtc = await convertFlightTimeToUTC(
+        bookingData.endDate,
+        bookingData.endTime,
+        arrivalAirport
+      );
+      
+      if (arrivalUtc) {
+        bookingData.details.arrival_time = arrivalUtc;
+        console.log(`[Flight Normalization] ✅ Converted arrival time to UTC: ${arrivalUtc}`);
+      } else {
+        console.warn(`[Flight Normalization] ⚠️ Could not convert arrival time, using fallback`);
+        bookingData.details.arrival_time = `${bookingData.endDate}T${bookingData.endTime}`;
+      }
+    }
   }
 
   // Translate IATA aircraft code to full name (e.g., "738" → "Boeing 737-800")
@@ -2917,14 +3046,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let bookings = await storage.getTravelBookingsByUser(userId);
       
       // Normalize all bookings to ensure consistent structure
-      bookings = bookings.map((booking: any) => {
+      bookings = await Promise.all(bookings.map(async (booking: any) => {
         if (booking.type === 'hotel') {
           return normalizeHotelBooking(booking);
         } else if (booking.type === 'flight') {
-          return normalizeFlightBooking(booking);
+          return await normalizeFlightBooking(booking);
         }
         return booking;
-      });
+      }));
       
       res.json(bookings);
     } catch (error) {
@@ -2952,7 +3081,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // CRITICAL: Normalize flight data for Rachel AI monitoring
       if (bookingData.type === 'flight') {
-        bookingData = normalizeFlightBooking(bookingData);
+        bookingData = await normalizeFlightBooking(bookingData);
         
         // Calculate timezone-aware flight duration and UTC timestamps
         // Support both flat (details.departureAirport) and nested (details.departure.airport) formats
@@ -3025,7 +3154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Normalize flight bookings to ensure aircraft translation and other enhancements
       if (booking.type === 'flight') {
-        booking = normalizeFlightBooking(booking);
+        booking = await normalizeFlightBooking(booking);
         
         // Calculate timezone data if missing (for legacy bookings)
         if (!booking.departureTimezone || !booking.arrivalTimezone) {
@@ -7835,7 +7964,7 @@ The Tripzi Team
               }
 
               // Normalize and create booking
-              const normalizedData = normalizeFlightBooking(bookingData);
+              const normalizedData = await normalizeFlightBooking(bookingData);
               const createdBooking = await storage.createTravelBooking(normalizedData);
               createdBookings.push(createdBooking);
 
