@@ -380,7 +380,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   });
 
   // Real-time timer for in-flight progress tracking (MUST be before any conditional returns)
-  const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
+  const flightTracking = trackingData?.flights?.find((t: any) => t.bookingId === bookingId);
   
   // Smart in-flight detection: Check if flight has departed but not landed yet
   const isInFlight = flightTracking && (
