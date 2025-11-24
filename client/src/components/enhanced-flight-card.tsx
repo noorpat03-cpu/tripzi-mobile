@@ -387,14 +387,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     (flightTracking.actualDepartureUtc && !flightTracking.actualArrivalUtc)
   );
   
-  // Debug: Log flight tracking data
-  useEffect(() => {
-    if (flightTracking) {
-      console.log(`[Flight ${bookingId}] Status: ${flightTracking.flightStatus}, isInFlight: ${isInFlight}`);
-      console.log(`[Flight ${bookingId}] Has departed: ${!!flightTracking.actualDepartureUtc}, Has landed: ${!!flightTracking.actualArrivalUtc}`);
-      console.log(`[Flight ${bookingId}] Tracking data:`, flightTracking);
-    }
-  }, [flightTracking, isInFlight, bookingId]);
   
   useEffect(() => {
     if (!isInFlight) return;
@@ -461,10 +453,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       // Get actual or scheduled departure/arrival times (already in proper UTC from backend)
       const departureUtc = flightTracking.actualDepartureUtc || flightTracking.scheduledDepartureUtc;
       const arrivalUtc = flightTracking.actualArrivalUtc || flightTracking.estimatedArrivalUtc || flightTracking.scheduledArrivalUtc;
-      
-      // Debug: Log which times we're using
-      console.log(`[Flight ${bookingId}] Using departure: ${departureUtc} (actual: ${flightTracking.actualDepartureUtc}, scheduled: ${flightTracking.scheduledDepartureUtc})`);
-      console.log(`[Flight ${bookingId}] Using arrival: ${arrivalUtc} (actual: ${flightTracking.actualArrivalUtc}, estimated: ${flightTracking.estimatedArrivalUtc}, scheduled: ${flightTracking.scheduledArrivalUtc})`);
       
       // Defensive: return pending state if missing arrival time
       if (!departureUtc) return null;
