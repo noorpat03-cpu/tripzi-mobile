@@ -643,6 +643,9 @@ Have a fantastic flight! 🌟
                     })
                     .where(eq(flightTrackingTable.id, flight.id));
                   
+                  // Create flightAlert record for timeline tracking
+                  await flightTrackingService.createDepartureReminder(flight.id);
+                  
                   notifications90min++;
                 }
               } catch (error) {

@@ -5794,6 +5794,256 @@ The Tripzi Team
     }
   });
 
+  // Flight monitoring timeline endpoint - computes notification milestone states
+  app.get("/api/flights/:trackingId/timeline", async (req, res) => {
+    try {
+      const trackingId = parseInt(req.params.trackingId);
+      const { flightTracking, flightAlerts } = await import("../shared/schema");
+      
+      // Get flight tracking record
+      const tracking = await db.select()
+        .from(flightTracking)
+        .where(eq(flightTracking.id, trackingId))
+        .limit(1);
+      
+      if (tracking.length === 0) {
+        return res.status(404).json({ message: "Flight tracking not found" });
+      }
+      
+      const flight = tracking[0];
+      const now = new Date();
+      const scheduledDeparture = new Date(flight.scheduledDepartureUtc);
+      const hoursUntilDeparture = (scheduledDeparture.getTime() - now.getTime()) / (1000 * 60 * 60);
+      
+      // Determine if flight has departed/landed
+      const hasDeparted = flight.flightStatus === 'departed' || flight.flightStatus === 'in_air' || flight.flightStatus === 'landed';
+      const hasLanded = flight.flightStatus === 'landed';
+      
+      // CRITICAL: Use exact isActivelyMonitoring logic from enhanced-flight-card.tsx
+      const isActivelyMonitoring = (hoursUntilDeparture <= 6 || hasDeparted) && !hasLanded;
+      
+      // Query flightAlerts table to get individual completion timestamps
+      const alerts = await db.select()
+        .from(flightAlerts)
+        .where(eq(flightAlerts.flightTrackingId, trackingId));
+      
+      // FIX: Use correct alert keys that match actual implementation
+      const alert48hrKey = 'rachel_executive_summary_48h';
+      const alert24hrKey = 'rachel_briefing_24h';
+      const alert90minKey = 'rachel_departure_90min';
+      
+      // Helper function to find alert timestamp by matching both alertType AND timing
+      // Filters by expected alertType first, then checks if createdAt is within expected time window
+      const findAlertByTypeAndTiming = (
+        expectedAlertType: string, 
+        hoursBeforeDeparture: number, 
+        tolerance: number = 1
+      ) => {
+        const expectedTime = new Date(scheduledDeparture.getTime() - hoursBeforeDeparture * 60 * 60 * 1000);
+        return alerts.find(alert => {
+          // First filter: Must match expected alertType
+          if (alert.alertType !== expectedAlertType) return false;
+          // Second filter: Must have createdAt timestamp
+          if (!alert.createdAt) return false;
+          // Third filter: Must be within tolerance hours of expected notification time
+          const hoursDiff = Math.abs((expectedTime.getTime() - alert.createdAt.getTime()) / (1000 * 60 * 60));
+          return hoursDiff <= tolerance;
+        });
+      };
+      
+      // Compute notification milestone states
+      const timeline = {
+        // 48-hour executive summary
+        executiveSummary: {
+          type: '48hr_summary',
+          label: '48-Hour Executive Summary',
+          description: 'Comprehensive pre-travel briefing with weather, tips, and preparation checklist',
+          scheduledTime: new Date(scheduledDeparture.getTime() - 48 * 60 * 60 * 1000).toISOString(),
+          status: flight.alertsSent.includes(alert48hrKey) ? 'completed' : 
+                  hoursUntilDeparture <= 48 ? 'active' : 'pending',
+          completedAt: findAlertByTypeAndTiming('check_in_reminder', 48, 2)?.createdAt?.toISOString() || null,
+        },
+        
+        // 24-hour check-in reminder
+        checkInReminder: {
+          type: '24hr_checkin',
+          label: '24-Hour Check-In Reminder',
+          description: 'Airline check-in link and pre-flight checklist',
+          scheduledTime: new Date(scheduledDeparture.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+          status: flight.alertsSent.includes(alert24hrKey) ? 'completed' :
+                  hoursUntilDeparture <= 24 ? 'active' : 'pending',
+          completedAt: findAlertByTypeAndTiming('check_in_reminder', 24, 2)?.createdAt?.toISOString() || null,
+        },
+        
+        // 6-hour monitoring activation
+        liveMonitoring: {
+          type: '6hr_monitoring',
+          label: 'Live Monitoring Active',
+          description: 'Real-time flight tracking with 30-60 second updates from Aviationstack API',
+          scheduledTime: new Date(scheduledDeparture.getTime() - 6 * 60 * 60 * 1000).toISOString(),
+          status: isActivelyMonitoring ? 'active' :
+                  hoursUntilDeparture <= 6.5 ? 'activating' : 'pending',
+          isActive: isActivelyMonitoring,
+          activeFor: isActivelyMonitoring && hoursUntilDeparture <= 6 ? Math.floor((6 - hoursUntilDeparture) * 60) : 0, // minutes
+        },
+        
+        // 90-minute departure reminder
+        departureReminder: {
+          type: '90min_departure',
+          label: '90-Minute Departure Reminder',
+          description: 'Final reminder to head to airport with TSA wait times',
+          scheduledTime: new Date(scheduledDeparture.getTime() - 90 * 60 * 1000).toISOString(),
+          status: flight.alertsSent.includes(alert90minKey) ? 'completed' :
+                  hoursUntilDeparture <= 1.5 ? 'active' : 'pending',
+          completedAt: findAlertByTypeAndTiming('boarding', 1.5, 0.5)?.createdAt?.toISOString() || null,
+        },
+        
+        // In-flight tracking (when departed)
+        inFlight: hasDeparted && !hasLanded ? {
+          type: 'in_flight',
+          label: 'In-Flight Tracking',
+          description: 'Live countdown timer and progress tracker updating every second',
+          status: 'active',
+          actualDeparture: flight.actualDepartureUtc?.toISOString(),
+          estimatedArrival: flight.estimatedArrivalUtc?.toISOString(),
+          currentPosition: flight.lastPosition,
+        } : null,
+        
+        // Landing detection
+        landing: hasLanded ? {
+          type: 'landed',
+          label: 'Flight Landed',
+          description: 'Arrival gate, terminal, and baggage claim information',
+          status: 'completed',
+          actualArrival: flight.actualArrivalUtc?.toISOString(),
+          arrivalGate: flight.arrivalGate,
+          arrivalTerminal: flight.arrivalTerminal,
+          baggageClaim: flight.baggageClaim,
+        } : null,
+        
+        // Overall timeline metadata
+        metadata: {
+          trackingId: flight.id,
+          bookingId: flight.bookingId,
+          airline: flight.airline,
+          flightNumber: flight.flightNumber,
+          route: `${flight.departureAirport} → ${flight.arrivalAirport}`,
+          scheduledDeparture: flight.scheduledDepartureUtc.toISOString(),
+          scheduledArrival: flight.scheduledArrivalUtc.toISOString(),
+          currentStatus: flight.flightStatus,
+          hoursUntilDeparture: Math.max(0, hoursUntilDeparture),
+          trackingEnabled: flight.trackingEnabled,
+        }
+      };
+      
+      res.json(timeline);
+    } catch (error) {
+      console.error("Error computing flight timeline:", error);
+      res.status(500).json({ message: "Failed to compute flight timeline" });
+    }
+  });
+
+  // Flight alerts endpoint - enriched with latest tracking data
+  app.get("/api/flights/:trackingId/alerts", async (req, res) => {
+    try {
+      const trackingId = parseInt(req.params.trackingId);
+      const { flightTracking, flightAlerts } = await import("../shared/schema");
+      
+      // Get flight tracking record for enrichment data
+      const tracking = await db.select()
+        .from(flightTracking)
+        .where(eq(flightTracking.id, trackingId))
+        .limit(1);
+      
+      if (tracking.length === 0) {
+        return res.status(404).json({ message: "Flight tracking not found" });
+      }
+      
+      const flight = tracking[0];
+      
+      // Get all alerts for this flight
+      const alerts = await db.select()
+        .from(flightAlerts)
+        .where(eq(flightAlerts.flightTrackingId, trackingId))
+        .orderBy(desc(flightAlerts.createdAt));
+      
+      // Enrich alerts with latest flight data
+      const enrichedAlerts = alerts.map(alert => ({
+        ...alert,
+        enrichment: {
+          currentGate: flight.gate,
+          currentTerminal: flight.terminal,
+          arrivalGate: flight.arrivalGate,
+          arrivalTerminal: flight.arrivalTerminal,
+          baggageClaim: flight.baggageClaim,
+          currentDelay: flight.delayMinutes,
+          flightStatus: flight.flightStatus,
+        }
+      }));
+      
+      // Also include "upcoming" scheduled notifications that haven't been sent yet
+      const now = new Date();
+      const scheduledDeparture = new Date(flight.scheduledDepartureUtc);
+      const hoursUntilDeparture = (scheduledDeparture.getTime() - now.getTime()) / (1000 * 60 * 60);
+      
+      const upcomingNotifications = [];
+      
+      // FIX: Use correct alert keys that match actual implementation
+      const alert48hrKey = 'rachel_executive_summary_48h';
+      const alert24hrKey = 'rachel_briefing_24h';
+      const alert90minKey = 'rachel_departure_90min';
+      
+      if (!flight.alertsSent.includes(alert48hrKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 72) {
+        upcomingNotifications.push({
+          id: 'upcoming_48hr',
+          type: 'upcoming',
+          alertType: 'check_in_reminder',
+          severity: 'info',
+          title: '48-Hour Summary Scheduled',
+          message: `Executive summary will be sent ${Math.floor(hoursUntilDeparture - 48)} hours from now`,
+          scheduledFor: new Date(scheduledDeparture.getTime() - 48 * 60 * 60 * 1000).toISOString(),
+          createdAt: now.toISOString(),
+        });
+      }
+      
+      if (!flight.alertsSent.includes(alert24hrKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 48) {
+        upcomingNotifications.push({
+          id: 'upcoming_24hr',
+          type: 'upcoming',
+          alertType: 'check_in_reminder',
+          severity: 'info',
+          title: 'Check-In Reminder Scheduled',
+          message: `Check-in reminder will be sent in ${Math.floor(hoursUntilDeparture - 24)} hours`,
+          scheduledFor: new Date(scheduledDeparture.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+          createdAt: now.toISOString(),
+        });
+      }
+      
+      if (!flight.alertsSent.includes(alert90minKey) && hoursUntilDeparture > 0 && hoursUntilDeparture <= 24) {
+        upcomingNotifications.push({
+          id: 'upcoming_90min',
+          type: 'upcoming',
+          alertType: 'boarding',
+          severity: 'info',
+          title: 'Departure Reminder Scheduled',
+          message: `Departure reminder will be sent in ${Math.floor((hoursUntilDeparture - 1.5) * 60)} minutes`,
+          scheduledFor: new Date(scheduledDeparture.getTime() - 90 * 60 * 1000).toISOString(),
+          createdAt: now.toISOString(),
+        });
+      }
+      
+      // Combine enriched alerts with upcoming notifications
+      const combined = [...enrichedAlerts, ...upcomingNotifications].sort((a, b) => {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      
+      res.json(combined);
+    } catch (error) {
+      console.error("Error fetching flight alerts:", error);
+      res.status(500).json({ message: "Failed to fetch flight alerts" });
+    }
+  });
+
   // Push notification endpoints
   app.get("/api/push/vapid-public-key", async (req, res) => {
     const { pushNotificationService } = await import("./push-notification-service");

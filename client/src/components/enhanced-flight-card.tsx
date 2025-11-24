@@ -21,7 +21,8 @@ import {
   Plus,
   Receipt,
   DollarSign,
-  PlusCircle
+  PlusCircle,
+  Bell
 } from "lucide-react";
 import {
   Dialog,
@@ -54,6 +55,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Expense, ExpenseCategory } from "@shared/schema";
+import { FlightMonitoringModal } from "@/components/flight-monitoring-modal";
 
 // Extended Expense type with populated relations
 interface ExpenseWithRelations extends Expense {
@@ -77,6 +79,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [showFlightSearchDialog, setShowFlightSearchDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showAddExpenseDialog, setShowAddExpenseDialog] = useState(false);
+  const [showMonitoringModal, setShowMonitoringModal] = useState(false);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
   const [currentTimeUtc, setCurrentTimeUtc] = useState(() => parseISO(new Date().toISOString()));
   const [searchForm, setSearchForm] = useState({
@@ -868,6 +871,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   <PlusCircle className="h-3 w-3 mr-1" />
                   Add Expense
                 </Button>
+                {trackingData?.flights?.some((f: any) => f.bookingId === bookingId) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowMonitoringModal(true)}
+                    className="h-6 px-2 text-xs bg-blue-50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300"
+                    data-testid="button-monitoring-alerts"
+                  >
+                    <Bell className="h-3 w-3 mr-1" />
+                    Monitoring & Alerts
+                  </Button>
+                )}
               </div>
               
               {/* Check-in Status Alert (TripIt-style) */}
@@ -1920,6 +1935,20 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Flight Monitoring Modal */}
+      {trackingData?.flights?.some((f: any) => f.bookingId === bookingId) && (
+        <FlightMonitoringModal
+          open={showMonitoringModal}
+          onOpenChange={setShowMonitoringModal}
+          trackingId={trackingData?.flights?.find((f: any) => f.bookingId === bookingId)?.id || null}
+          flightInfo={{
+            airline: airline || '',
+            flightNumber: flightNumber || '',
+            route: `${departureAirport} → ${arrivalAirport}`,
+          }}
+        />
+      )}
     </Card>
   );
 }

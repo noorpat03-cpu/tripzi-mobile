@@ -1052,6 +1052,54 @@ export class FlightTrackingService {
       console.error('❌ Error creating check-in reminder:', error);
     }
   }
+
+  async createDepartureReminder(trackingId: number): Promise<void> {
+    try {
+      const [tracking] = await db.select()
+        .from(flightTracking)
+        .where(eq(flightTracking.id, trackingId))
+        .limit(1);
+
+      if (!tracking) {
+        console.error(`❌ Flight tracking not found for ID: ${trackingId}`);
+        return;
+      }
+
+      // Check if reminder already sent
+      const alertKey = 'departure_reminder';
+      if (tracking.alertsSent?.includes(alertKey)) {
+        console.log(`⚠️ Departure reminder already sent`);
+        return;
+      }
+
+      const departureTime = tracking.scheduledDepartureUtc.toLocaleString('en-US', {
+        timeZone: tracking.departureTimezone || 'UTC',
+        dateStyle: 'full',
+        timeStyle: 'short'
+      });
+
+      await db.insert(flightAlerts).values({
+        flightTrackingId: trackingId,
+        userId: tracking.userId,
+        alertType: 'boarding',
+        severity: 'critical',
+        title: `Departure Reminder: ${tracking.airline}${tracking.flightNumber}`,
+        message: `Your flight ${tracking.airline}${tracking.flightNumber} departs in 90 minutes from ${tracking.departureAirport}. Time to head to the airport!`,
+        aiSummary: `Final reminder! Your flight ${tracking.airline}${tracking.flightNumber} departs in 90 minutes at ${departureTime}. Make sure you're heading to the airport now.`,
+        alertData: {
+          departureTime: tracking.scheduledDepartureUtc,
+          departureAirport: tracking.departureAirport,
+          gate: tracking.gate,
+          terminal: tracking.terminal
+        },
+        notificationSent: false
+      });
+
+      console.log(`✈️ Departure reminder alert created for ${tracking.airline}${tracking.flightNumber}`);
+    } catch (error) {
+      console.error('❌ Error creating departure reminder:', error);
+    }
+  }
 }
 
 export const flightTrackingService = new FlightTrackingService();
