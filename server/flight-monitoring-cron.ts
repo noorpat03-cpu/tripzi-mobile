@@ -57,16 +57,21 @@ class FlightMonitoringCron {
           // Note: 48h/24h/90min notifications now handled by checkNotificationWindows()
           
           if (hoursUntilDeparture < 0 && hoursUntilDeparture > -24) {
-            // Flight in progress or recently landed - call BOTH sources:
-            // 1. Aviationstack for status/arrival/gate updates (PRIMARY)
-            // 2. OpenSky for live position tracking (SECONDARY)
+            // Flight in progress or recently landed - DUAL-SOURCE VALIDATION
+            // Queries both AeroDataBox and Aviationstack, applies intelligent decision logic
             
-            const avStatus = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
-            if (avStatus) {
-              console.log(`✅ In-flight update from Aviationstack: ${flight.airline}${flight.flightNumber} (${avStatus.status})`);
+            const dualSourceResult = await flightTrackingService.updateFlightStatusDualSource(flight.id);
+            if (dualSourceResult) {
+              console.log(`✅ In-flight update (${dualSourceResult.chosenSource}): ${flight.airline}${flight.flightNumber}`);
+              
+              // Re-fetch tracking to get latest status after dual-source update
+              const { flightTracking: flightTrackingTable } = await import('../shared/schema');
+              const updatedTracking = await db.query.flightTracking.findFirst({
+                where: eq(flightTrackingTable.id, flight.id)
+              });
               
               // Check for landing notification
-              if (avStatus.status === 'landed') {
+              if (updatedTracking && updatedTracking.flightStatus === 'landed') {
                 const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
                 const landedKey = 'arrival_notification';
                 
@@ -147,22 +152,21 @@ class FlightMonitoringCron {
             
             successCount++;
           } else if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
-            // PRIMARY SOURCE: Aviationstack (30-60 sec updates, paid Basic plan $49.99/month)
-            // FALLBACK: AeroDataBox (15-min batch updates, free tier)
+            // DUAL-SOURCE VALIDATION: Query both APIs, apply intelligent decision logic
+            // Queries AeroDataBox and Aviationstack in parallel, logs for future analysis
             let delayDetected = false;
             let delayMinutes = 0;
             let dataSource = 'unknown';
             
-            // Try Aviationstack first (primary source)
-            const avStatus = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
+            const dualSourceResult = await flightTrackingService.updateFlightStatusDualSource(flight.id);
             
-            if (avStatus) {
-              delayMinutes = avStatus.delayMinutes || 0;
-              dataSource = 'aviationstack';
+            if (dualSourceResult) {
+              delayMinutes = dualSourceResult.delayMinutes || 0;
+              dataSource = dualSourceResult.chosenSource;
               
               // CRITICAL FIX: Lower threshold from 30min to 15min for earlier passenger warnings
               if (delayMinutes >= 15) {
-                console.log(`⚠️ DELAY DETECTED: ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes - ✅ Aviationstack (30-60s updates)`);
+                console.log(`⚠️ DELAY DETECTED: ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes - ✅ ${dataSource} (${dualSourceResult.chosenReason})`);
                 await flightTrackingService.createDelayAlert(flight.id, delayMinutes);
                 
                 // Send immediate notification to all trip recipients
@@ -185,21 +189,27 @@ class FlightMonitoringCron {
                     },
                     {
                       subject: title,
-                      htmlContent: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: Aviationstack</small></p>`
+                      htmlContent: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: ${dataSource}</small></p>`
                     }
                   );
-                  console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients (source: Aviationstack)`);
+                  console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients (source: ${dataSource})`);
                 }
                 
                 delayDetected = true;
               } else if (delayMinutes > 0 && delayMinutes < 15) {
-                console.log(`ℹ️  Minor delay detected: ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes (below 15min threshold) - ✅ Aviationstack`);
+                console.log(`ℹ️  Minor delay detected: ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes (below 15min threshold) - ✅ ${dataSource}`);
               } else {
-                console.log(`✅ Flight ${flight.airline}${flight.flightNumber} on time - ✅ Aviationstack`);
+                console.log(`✅ Flight ${flight.airline}${flight.flightNumber} on time - ✅ ${dataSource}`);
               }
               
+              // Re-fetch tracking to get latest status after dual-source update
+              const { flightTracking: flightTrackingTable } = await import('../shared/schema');
+              const updatedTracking = await db.query.flightTracking.findFirst({
+                where: eq(flightTrackingTable.id, flight.id)
+              });
+              
               // ARRIVAL NOTIFICATION: Send when flight lands
-              if (avStatus.status === 'landed') {
+              if (updatedTracking && updatedTracking.flightStatus === 'landed') {
                 const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
                 const landedKey = 'arrival_notification';
                 
@@ -276,55 +286,8 @@ class FlightMonitoringCron {
                 }
               }
             } else {
-              // Fallback to AeroDataBox if Aviationstack fails
-              console.warn(`⚠️ Aviationstack failed for ${flight.airline}${flight.flightNumber} - falling back to AeroDataBox`);
-              const aeroStatus = await flightTrackingService.updateFlightStatusFromAeroDataBox(flight.id);
-              
-              if (aeroStatus) {
-                delayMinutes = aeroStatus.delayMinutes || 0;
-                dataSource = 'aerodatabox_fallback';
-                const confidence = aeroStatus.confidence || 'low';
-                
-                // CRITICAL FIX: Lower threshold from 30min to 15min
-                if (delayMinutes >= 15) {
-                  console.log(`⚠️ DELAY DETECTED (AeroDataBox fallback): ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes (${confidence} confidence)`);
-                  await flightTrackingService.createDelayAlert(flight.id, delayMinutes);
-                  
-                  // Send immediate notification
-                  if (flight.tripId) {
-                    const title = `✈️ Flight Delay Alert: ${flight.airline}${flight.flightNumber}`;
-                    const body = `Your flight is delayed by ${delayMinutes} minutes. New departure time updated.`;
-                    
-                    await notificationFanoutService.sendNotificationToTripRecipients(
-                      flight.tripId,
-                      {
-                        title,
-                        body,
-                        data: {
-                          tag: 'flight-delay',
-                          severity: delayMinutes >= 60 ? 'critical' : 'warning',
-                          bookingId: flight.bookingId.toString(),
-                          delayMinutes: delayMinutes.toString(),
-                          dataSource
-                        }
-                      },
-                      {
-                        subject: title,
-                        htmlContent: `<p>${body}</p><p>Original departure: ${flight.scheduledDepartureUtc.toLocaleString()}</p><p><small>Source: AeroDataBox (fallback, ${confidence} confidence)</small></p>`
-                      }
-                    );
-                    console.log(`📢 Delay notification sent to trip ${flight.tripId} recipients (source: AeroDataBox fallback)`);
-                  }
-                  
-                  delayDetected = true;
-                } else if (delayMinutes > 0 && delayMinutes < 15) {
-                  console.log(`ℹ️  Minor delay detected: ${flight.airline}${flight.flightNumber} delayed ${delayMinutes} minutes (below 15min threshold) - AeroDataBox fallback`);
-                }
-              } else {
-                // Both Aviationstack and AeroDataBox failed, fallback to OpenSky (position tracking only)
-                console.warn(`⚠️ Both Aviationstack and AeroDataBox failed for ${flight.airline}${flight.flightNumber} - falling back to OpenSky (position only)`);
-                await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
-              }
+              // Dual-source failed - both APIs unavailable (already handled internally by dual-source)
+              console.warn(`⚠️ Dual-source tracking failed for ${flight.airline}${flight.flightNumber}`);
             }
             
             // NEW: Check inbound aircraft during 90-minute critical window

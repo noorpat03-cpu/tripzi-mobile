@@ -5946,6 +5946,185 @@ The Tripzi Team
     }
   });
 
+  // API Analysis Endpoints - Track dual-source API accuracy for data-driven decisions
+  
+  // Get all API comparisons with optional filters
+  app.get("/api/flight-api-comparisons", async (req, res) => {
+    try {
+      const { flightApiComparisons } = await import("../shared/schema");
+      const { desc, and, gte, lte, eq } = await import("drizzle-orm");
+      
+      const filters = [];
+      
+      // Optional filters from query params
+      if (req.query.hasDiscrepancy === 'true') {
+        filters.push(eq(flightApiComparisons.hasSignificantDiscrepancy, true));
+      }
+      
+      if (req.query.fromDate) {
+        filters.push(gte(flightApiComparisons.sampledAt, new Date(req.query.fromDate as string)));
+      }
+      
+      if (req.query.toDate) {
+        filters.push(lte(flightApiComparisons.sampledAt, new Date(req.query.toDate as string)));
+      }
+      
+      if (req.query.airline) {
+        filters.push(eq(flightApiComparisons.airline, req.query.airline as string));
+      }
+      
+      const comparisons = await db.select()
+        .from(flightApiComparisons)
+        .where(filters.length > 0 ? and(...filters) : undefined)
+        .orderBy(desc(flightApiComparisons.sampledAt))
+        .limit(parseInt(req.query.limit as string) || 100);
+      
+      res.json(comparisons);
+    } catch (error) {
+      console.error("Error fetching API comparisons:", error);
+      res.status(500).json({ message: "Failed to fetch API comparisons" });
+    }
+  });
+  
+  // Get discrepancy statistics for decision-making
+  app.get("/api/flight-api-comparisons/stats", async (req, res) => {
+    try {
+      const { flightApiComparisons } = await import("../shared/schema");
+      const { sql, count, avg, and, gte } = await import("drizzle-orm");
+      
+      // Get date range (default to last 30 days)
+      const daysAgo = parseInt(req.query.days as string) || 30;
+      const fromDate = new Date();
+      fromDate.setDate(fromDate.getDate() - daysAgo);
+      
+      // Total comparisons
+      const totalResult = await db.select({ count: count() })
+        .from(flightApiComparisons)
+        .where(gte(flightApiComparisons.sampledAt, fromDate));
+      
+      const total = totalResult[0]?.count || 0;
+      
+      // Comparisons with significant discrepancies
+      const discrepancyResult = await db.select({ count: count() })
+        .from(flightApiComparisons)
+        .where(and(
+          gte(flightApiComparisons.sampledAt, fromDate),
+          sql`${flightApiComparisons.hasSignificantDiscrepancy} = true`
+        ));
+      
+      const discrepancies = discrepancyResult[0]?.count || 0;
+      
+      // Average time differences
+      const avgTimeDiffResult = await db.select({
+        avgArrivalDiff: avg(flightApiComparisons.arrivalTimeDiffMinutes),
+        avgDepartureDiff: avg(flightApiComparisons.departureTimeDiffMinutes)
+      })
+        .from(flightApiComparisons)
+        .where(gte(flightApiComparisons.sampledAt, fromDate));
+      
+      // Gate match statistics
+      const gateMatchResult = await db.select({ count: count() })
+        .from(flightApiComparisons)
+        .where(and(
+          gte(flightApiComparisons.sampledAt, fromDate),
+          sql`${flightApiComparisons.gateMatch} = true`
+        ));
+      
+      const gateMismatches = await db.select({ count: count() })
+        .from(flightApiComparisons)
+        .where(and(
+          gte(flightApiComparisons.sampledAt, fromDate),
+          sql`${flightApiComparisons.gateMatch} = false`
+        ));
+      
+      // Source distribution
+      const sourceDistribution = await db.select({
+        source: flightApiComparisons.chosenSource,
+        count: count()
+      })
+        .from(flightApiComparisons)
+        .where(gte(flightApiComparisons.sampledAt, fromDate))
+        .groupBy(flightApiComparisons.chosenSource);
+      
+      const stats = {
+        period: {
+          days: daysAgo,
+          from: fromDate.toISOString(),
+          to: new Date().toISOString()
+        },
+        overview: {
+          totalComparisons: total,
+          significantDiscrepancies: discrepancies,
+          discrepancyRate: total > 0 ? ((discrepancies / total) * 100).toFixed(2) + '%' : '0%',
+          agreement: total > 0 ? (((total - discrepancies) / total) * 100).toFixed(2) + '%' : '0%'
+        },
+        timingAccuracy: {
+          avgArrivalDifference: Math.abs(parseFloat(avgTimeDiffResult[0]?.avgArrivalDiff) || 0).toFixed(1) + ' min',
+          avgDepartureDifference: Math.abs(parseFloat(avgTimeDiffResult[0]?.avgDepartureDiff) || 0).toFixed(1) + ' min'
+        },
+        gateAccuracy: {
+          matches: gateMatchResult[0]?.count || 0,
+          mismatches: gateMismatches[0]?.count || 0,
+          matchRate: (gateMatchResult[0]?.count || 0) > 0 ? 
+            (((gateMatchResult[0]?.count || 0) / ((gateMatchResult[0]?.count || 0) + (gateMismatches[0]?.count || 0))) * 100).toFixed(2) + '%' : '0%'
+        },
+        sourceDistribution: sourceDistribution.reduce((acc, row) => {
+          acc[row.source] = row.count;
+          return acc;
+        }, {} as Record<string, number>),
+        recommendation: discrepancies > (total * 0.3) 
+          ? 'HIGH_DISCREPANCY: Consider consolidating to single most accurate API'
+          : discrepancies < (total * 0.1)
+          ? 'LOW_DISCREPANCY: Both APIs provide consistent data'
+          : 'MODERATE_DISCREPANCY: Continue monitoring for more samples'
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error computing API stats:", error);
+      res.status(500).json({ message: "Failed to compute API statistics" });
+    }
+  });
+  
+  // Get detailed breakdown by airline
+  app.get("/api/flight-api-comparisons/by-airline", async (req, res) => {
+    try {
+      const { flightApiComparisons } = await import("../shared/schema");
+      const { sql, count, avg, gte } = await import("drizzle-orm");
+      
+      const daysAgo = parseInt(req.query.days as string) || 30;
+      const fromDate = new Date();
+      fromDate.setDate(fromDate.getDate() - daysAgo);
+      
+      const airlineStats = await db.select({
+        airline: flightApiComparisons.airline,
+        totalFlights: count(),
+        discrepancies: sql<number>`COUNT(CASE WHEN ${flightApiComparisons.hasSignificantDiscrepancy} = true THEN 1 END)`,
+        avgTimeDiff: avg(flightApiComparisons.arrivalTimeDiffMinutes),
+        gateMismatches: sql<number>`COUNT(CASE WHEN ${flightApiComparisons.gateMatch} = false THEN 1 END)`
+      })
+        .from(flightApiComparisons)
+        .where(gte(flightApiComparisons.sampledAt, fromDate))
+        .groupBy(flightApiComparisons.airline)
+        .orderBy(sql`COUNT(*) DESC`)
+        .limit(20);
+      
+      const formatted = airlineStats.map(stat => ({
+        airline: stat.airline,
+        totalFlights: stat.totalFlights,
+        discrepancies: stat.discrepancies,
+        discrepancyRate: ((stat.discrepancies / stat.totalFlights) * 100).toFixed(1) + '%',
+        avgTimeDiff: Math.abs(parseFloat(stat.avgTimeDiff) || 0).toFixed(1) + ' min',
+        gateMismatches: stat.gateMismatches
+      }));
+      
+      res.json(formatted);
+    } catch (error) {
+      console.error("Error computing airline stats:", error);
+      res.status(500).json({ message: "Failed to compute airline statistics" });
+    }
+  });
+
   // Flight alerts endpoint - enriched with latest tracking data
   app.get("/api/flights/:trackingId/alerts", async (req, res) => {
     try {
