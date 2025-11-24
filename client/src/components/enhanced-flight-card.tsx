@@ -824,6 +824,50 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   )}
                 </div>
               )}
+              
+              {/* Arrival Information (shown when flight has landed) */}
+              {trackedFlightStatus === 'landed' && (flightTracking?.arrivalGate || flightTracking?.arrivalTerminal || flightTracking?.baggageClaim || flightTracking?.actualArrivalUtc) && (
+                <div className="mt-3 rounded-lg border-2 bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-800">
+                  <div className="p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="p-1 rounded-md bg-blue-100 dark:bg-blue-800">
+                        <Plane className="h-4 w-4 text-blue-600 dark:text-blue-400 rotate-45" />
+                      </div>
+                      <h4 className="font-semibold text-sm text-blue-900 dark:text-blue-100">
+                        🛬 Flight Arrived
+                      </h4>
+                    </div>
+                    <div className="space-y-1.5 text-xs">
+                      {flightTracking.actualArrivalUtc && (
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                          <span className="text-gray-700 dark:text-gray-300">
+                            Landed at {format(parseISO(flightTracking.actualArrivalUtc), 'h:mm a')}
+                          </span>
+                        </div>
+                      )}
+                      {(flightTracking.arrivalGate || flightTracking.arrivalTerminal) && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                          <span className="text-gray-700 dark:text-gray-300">
+                            {flightTracking.arrivalGate && `Gate ${flightTracking.arrivalGate}`}
+                            {flightTracking.arrivalGate && flightTracking.arrivalTerminal && ' • '}
+                            {flightTracking.arrivalTerminal && `Terminal ${flightTracking.arrivalTerminal}`}
+                          </span>
+                        </div>
+                      )}
+                      {flightTracking.baggageClaim && (
+                        <div className="flex items-center gap-2">
+                          <Luggage className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                          <span className="text-gray-700 dark:text-gray-300">
+                            Baggage Claim: {flightTracking.baggageClaim}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
             
             {/* Confirmation Number */}
