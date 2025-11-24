@@ -1,0 +1,82 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=noNR9f-JvWn0' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=noNR9f-JvWn0' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=d6da003a:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/260
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:108 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+4enhanced-flight-card.tsx:394 Uncaught ReferenceError: useMemo is not defined
+    at EnhancedFlightCard (enhanced-flight-card.tsx:394:32)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=d6da003a:11548:26)
+    at mountIndeterminateComponent (chunk-RPCDYKBN.js?v=d6da003a:14926:21)
+    at beginWork (chunk-RPCDYKBN.js?v=d6da003a:15914:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=d6da003a:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=d6da003a:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=d6da003a:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=d6da003a:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=d6da003a:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=d6da003a:19137:13)Understand this error
+2chunk-RPCDYKBN.js?v=d6da003a:14032 The above error occurred in the <EnhancedFlightCard> component:
+
+    at EnhancedFlightCard (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/enhanced-flight-card.tsx:67:38)
+    at div
+    at div
+    at _c9 (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/card.tsx:114:12)
+    at div
+    at _c (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/card.tsx:20:11)
+    at CityDateCard (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/trip-parent-card.tsx:670:25)
+    at div
+    at TripParentCard (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/trip-parent-card.tsx:46:34)
+    at div
+    at div
+    at _c (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/card.tsx:20:11)
+    at div
+    at div
+    at TripDetail (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/pages/trip-detail.tsx:141:22)
+    at Route (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=d6da003a:323:16)
+    at Switch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=d6da003a:379:17)
+    at Router (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=_IXEdSnaRDw-lrkt8NyAj:60:48)
+    at div
+    at MobileSafeAreaLayout (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/layout/mobile-safe-area-layout.tsx:18:3)
+    at LocationSharingProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/LocationSharingContext.tsx:203:43)
+    at CityProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/contexts/city-context.tsx:22:32)
+    at ToastProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ui/toast-provider.tsx:20:33)
+    at QueryClientProvider (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=d6da003a:2805:3)
+    at App (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/App.tsx?v=_IXEdSnaRDw-lrkt8NyAj:279:22)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-RPCDYKBN.js?v=d6da003a:14032Understand this error
+chunk-RPCDYKBN.js?v=d6da003a:9129 Uncaught ReferenceError: useMemo is not defined
+    at EnhancedFlightCard (enhanced-flight-card.tsx:394:32)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=d6da003a:11548:26)
+    at mountIndeterminateComponent (chunk-RPCDYKBN.js?v=d6da003a:14926:21)
+    at beginWork (chunk-RPCDYKBN.js?v=d6da003a:15914:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=d6da003a:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=d6da003a:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=d6da003a:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=d6da003a:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=d6da003a:18736:28)
+    at performSyncWorkOnRoot (chunk-RPCDYKBN.js?v=d6da003a:18879:28)Understand this error
+4useAuth.ts:35 Cleaning up auth listener
