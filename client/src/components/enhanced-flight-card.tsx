@@ -1144,6 +1144,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     {flightProgress.hasLanded ? '✅ Landing' : `⏱️ ${flightProgress.remainingTime} left`}
                   </span>
                 </div>
+                
+                {/* Subtle data freshness note */}
+                <div className="text-[10px] text-gray-400 dark:text-gray-500 italic text-center pt-0.5">
+                  Updates every 15 min
+                </div>
               </div>
             </div>
           )}
