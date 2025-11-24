@@ -323,6 +323,59 @@ export default function ProfilePage() {
     },
   });
 
+  // Gmail Connection Status
+  const { data: gmailStatus, isLoading: gmailStatusLoading } = useQuery<{
+    connected: boolean;
+    email: string | null;
+    connectedAt: string | null;
+    lastSyncAt: string | null;
+  }>({
+    queryKey: ['/api/user/gmail/status'],
+    enabled: isAuthenticated,
+  });
+
+  const handleGmailConnect = async () => {
+    try {
+      const idToken = await user?.getIdToken();
+      const response = await fetch('/api/user/gmail/connect', {
+        headers: {
+          'Authorization': `Bearer ${idToken}`,
+        },
+      });
+      const data = await response.json();
+      
+      if (data.authUrl) {
+        window.location.href = data.authUrl;
+      }
+    } catch (error) {
+      toast({
+        title: "Connection Failed",
+        description: "Could not initiate Gmail connection. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const disconnectGmailMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/user/gmail/disconnect", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user/gmail/status'] });
+      toast({
+        title: "Gmail Disconnected",
+        description: "Your Gmail has been disconnected successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Disconnection Failed",
+        description: "Could not disconnect Gmail. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onCropComplete = useCallback((croppedArea: Area, croppedAreaPixels: Area) => {
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
@@ -1069,6 +1122,116 @@ export default function ProfilePage() {
                     />
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-green-200 bg-gradient-to-br from-green-50/50 to-emerald-50/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Mail className="w-5 h-5 text-green-600" />
+                  Gmail Auto-Import
+                </CardTitle>
+                <CardDescription>
+                  Automatically import travel bookings from your Gmail inbox
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {gmailStatusLoading ? (
+                  <div className="flex items-center gap-2 text-gray-500">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Loading Gmail status...</span>
+                  </div>
+                ) : gmailStatus?.connected ? (
+                  <>
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                          <Mail className="w-5 h-5 text-green-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                            <span className="font-medium text-green-900">Connected</span>
+                          </div>
+                          <p className="text-sm text-gray-700 mb-1 break-all">{gmailStatus.email}</p>
+                          <p className="text-xs text-gray-500">
+                            Connected {gmailStatus.connectedAt ? new Date(gmailStatus.connectedAt).toLocaleDateString() : 'recently'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <div className="flex items-start gap-2">
+                        <span className="text-lg">✨</span>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-gray-900 mb-1">Auto-Import Active</p>
+                          <p className="text-xs text-gray-600">
+                            Tripzi automatically scans your Gmail for flight confirmations, hotel bookings, 
+                            and car rental emails from airlines and booking sites.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      onClick={() => disconnectGmailMutation.mutate()}
+                      disabled={disconnectGmailMutation.isPending}
+                      variant="outline"
+                      className="w-full border-red-200 text-red-600 hover:bg-red-50"
+                      data-testid="button-disconnect-gmail"
+                    >
+                      {disconnectGmailMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Disconnecting...
+                        </>
+                      ) : (
+                        <>
+                          <X className="w-4 h-4 mr-2" />
+                          Disconnect Gmail
+                        </>
+                      )}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-start gap-3 mb-3">
+                        <span className="text-2xl">📧</span>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-gray-900 mb-1">Connect Your Gmail</p>
+                          <p className="text-xs text-gray-600 mb-3">
+                            Let Tripzi automatically find and organize your travel bookings from:
+                          </p>
+                          <ul className="text-xs text-gray-600 space-y-1 mb-3">
+                            <li className="flex items-center gap-2">
+                              <span className="w-1 h-1 bg-blue-500 rounded-full"></span>
+                              Airlines (Delta, United, Emirates, etc.)
+                            </li>
+                            <li className="flex items-center gap-2">
+                              <span className="w-1 h-1 bg-blue-500 rounded-full"></span>
+                              Hotels (Booking.com, Hotels.com, Marriott, etc.)
+                            </li>
+                            <li className="flex items-center gap-2">
+                              <span className="w-1 h-1 bg-blue-500 rounded-full"></span>
+                              Car Rentals (Hertz, Enterprise, etc.)
+                            </li>
+                          </ul>
+                          <p className="text-xs text-gray-500 italic">
+                            🔒 We only read travel-related emails. Your privacy is our priority.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      onClick={handleGmailConnect}
+                      className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                      data-testid="button-connect-gmail"
+                    >
+                      <Mail className="w-4 h-4 mr-2" />
+                      Connect Gmail Account
+                    </Button>
+                  </>
+                )}
               </CardContent>
             </Card>
 
