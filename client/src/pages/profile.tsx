@@ -196,6 +196,7 @@ export default function ProfilePage() {
   });
   const [isSavingVoice, setIsSavingVoice] = useState(false);
   const [isPushToggling, setIsPushToggling] = useState(false);
+  const [isGmailConnecting, setIsGmailConnecting] = useState(false);
 
   const [formData, setFormData] = useState({
     travelStyle: "",
@@ -336,21 +337,34 @@ export default function ProfilePage() {
 
   const handleGmailConnect = async () => {
     try {
+      setIsGmailConnecting(true);
       const idToken = await user?.getIdToken();
       const response = await fetch('/api/user/gmail/connect', {
         headers: {
           'Authorization': `Bearer ${idToken}`,
         },
       });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      
       const data = await response.json();
       
       if (data.authUrl) {
+        toast({
+          title: "Redirecting to Google",
+          description: "Please authorize Gmail access in the new window...",
+        });
         window.location.href = data.authUrl;
+      } else {
+        throw new Error("No authorization URL received");
       }
-    } catch (error) {
+    } catch (error: any) {
+      setIsGmailConnecting(false);
       toast({
         title: "Connection Failed",
-        description: "Could not initiate Gmail connection. Please try again.",
+        description: error.message || "Could not initiate Gmail connection. Please try again.",
         variant: "destructive",
       });
     }
@@ -367,10 +381,10 @@ export default function ProfilePage() {
         description: "Your Gmail has been disconnected successfully.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Disconnection Failed",
-        description: "Could not disconnect Gmail. Please try again.",
+        description: error.message || "Could not disconnect Gmail. Please try again.",
         variant: "destructive",
       });
     },
@@ -486,6 +500,42 @@ export default function ProfilePage() {
       });
     }
   }, [voicePreference.gender, voicePreference.personality, voicePreference.isLoading]);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const gmailStatus = urlParams.get('gmail');
+    const errorReason = urlParams.get('reason');
+    
+    if (gmailStatus === 'connected') {
+      toast({
+        title: "Gmail Connected",
+        description: "Your Gmail account has been successfully connected. We'll start importing your travel bookings automatically.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/user/gmail/status'] });
+      window.history.replaceState({}, '', '/profile');
+    } else if (gmailStatus === 'error') {
+      let errorMessage = "Could not connect your Gmail account. Please try again.";
+      
+      if (errorReason === 'csrf_detected') {
+        errorMessage = "Security error detected. Please try connecting again.";
+      } else if (errorReason === 'state_expired') {
+        errorMessage = "Connection request expired. Please try again.";
+      } else if (errorReason === 'no_session') {
+        errorMessage = "Session expired. Please try connecting again.";
+      } else if (errorReason === 'missing_code' || errorReason === 'missing_state') {
+        errorMessage = "Invalid response from Google. Please try again.";
+      } else if (errorReason === 'server_error') {
+        errorMessage = "Server error occurred. Please try again later.";
+      }
+      
+      toast({
+        title: "Gmail Connection Failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+      window.history.replaceState({}, '', '/profile');
+    }
+  }, [toast]);
 
   const handleActivityToggle = (value: string) => {
     setFormData(prev => ({
@@ -1224,11 +1274,21 @@ export default function ProfilePage() {
                     </div>
                     <Button
                       onClick={handleGmailConnect}
+                      disabled={isGmailConnecting}
                       className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
                       data-testid="button-connect-gmail"
                     >
-                      <Mail className="w-4 h-4 mr-2" />
-                      Connect Gmail Account
+                      {isGmailConnecting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Connecting...
+                        </>
+                      ) : (
+                        <>
+                          <Mail className="w-4 h-4 mr-2" />
+                          Connect Gmail Account
+                        </>
+                      )}
                     </Button>
                   </>
                 )}

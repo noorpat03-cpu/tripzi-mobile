@@ -67,6 +67,8 @@ import { normalizeContextLocations } from "./utils/location-normalizer";
 import { LocationStalenessMonitor } from "./location-staleness-monitor";
 
 import express from "express";
+import session from "express-session";
+import crypto from "crypto";
 import path from "path";
 import fs from "fs/promises";
 import pdfParse from "pdf-parse";
@@ -342,6 +344,22 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware setup
   await setupAuth(app);
+
+  // Session configuration for OAuth CSRF protection
+  if (!process.env.SESSION_SECRET) {
+    console.warn('⚠️ SESSION_SECRET not set, using random secret (will reset on server restart)');
+  }
+  app.use(session({
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      maxAge: 5 * 60 * 1000,
+      sameSite: 'lax'
+    }
+  }));
 
   // PWA Static Files
   app.get('/manifest.json', (req, res) => {
@@ -1827,13 +1845,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
-      const { googleCloudOAuthService } = await import('./google-cloud-oauth');
+      const { googleCloudOAuth } = await import('./google-cloud-oauth');
       
-      // Generate OAuth URL with state parameter to identify user after callback
-      const state = Buffer.from(JSON.stringify({ userId })).toString('base64');
-      const authUrl = googleCloudOAuthService.getAuthUrl() + `&state=${state}`;
+      // Generate secure random state for CSRF protection
+      const state = crypto.randomBytes(32).toString('hex');
       
-      console.log(`🔗 [Gmail] Generating OAuth URL for user ${userId}`);
+      // Store state in session with user ID and expiration
+      (req.session as any).oauthState = {
+        state,
+        userId,
+        createdAt: Date.now()
+      };
+      
+      // Generate OAuth URL with state parameter
+      const authUrl = googleCloudOAuth.getAuthUrl() + `&state=${state}`;
+      
+      console.log(`🔗 [Gmail] Generating OAuth URL for user ${userId} with CSRF protection`);
       res.json({ authUrl });
     } catch (error) {
       console.error("❌ [Gmail] Error generating OAuth URL:", error);
@@ -1846,44 +1873,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { code, state } = req.query;
       
       if (!code || typeof code !== 'string') {
-        return res.status(400).send("Missing authorization code");
+        console.error("❌ [Gmail] Missing authorization code");
+        return res.redirect('/profile?gmail=error&reason=missing_code');
       }
 
-      // Decode state to get userId
-      let userId: string;
-      try {
-        const stateData = JSON.parse(Buffer.from(state as string, 'base64').toString());
-        userId = stateData.userId;
-      } catch (error) {
-        return res.status(400).send("Invalid state parameter");
+      if (!state || typeof state !== 'string') {
+        console.error("❌ [Gmail] Missing state parameter");
+        return res.redirect('/profile?gmail=error&reason=missing_state');
       }
 
-      const { googleCloudOAuthService } = await import('./google-cloud-oauth');
+      // Validate CSRF state
+      const sessionState = (req.session as any).oauthState;
+      if (!sessionState) {
+        console.error("❌ [Gmail] No OAuth state found in session");
+        return res.redirect('/profile?gmail=error&reason=no_session');
+      }
+
+      // Check state matches
+      if (sessionState.state !== state) {
+        console.error("❌ [Gmail] State parameter mismatch - possible CSRF attack");
+        delete (req.session as any).oauthState;
+        return res.redirect('/profile?gmail=error&reason=csrf_detected');
+      }
+
+      // Check state hasn't expired (5 minutes)
+      const stateAge = Date.now() - sessionState.createdAt;
+      if (stateAge > 5 * 60 * 1000) {
+        console.error("❌ [Gmail] OAuth state expired");
+        delete (req.session as any).oauthState;
+        return res.redirect('/profile?gmail=error&reason=state_expired');
+      }
+
+      const userId = sessionState.userId;
+      
+      // Clear the state from session
+      delete (req.session as any).oauthState;
+
+      const { googleCloudOAuth, encryptRefreshToken } = await import('./google-cloud-oauth');
       
       // Exchange code for tokens
-      const tokens = await googleCloudOAuthService.getTokensFromCode(code);
+      const tokens = await googleCloudOAuth.getTokensFromCode(code);
       
       // Get user's Gmail email address
-      const gmail = await googleCloudOAuthService.getGmailClient();
+      const gmail = await googleCloudOAuth.getGmailClient();
       const profile = await gmail.users.getProfile({ userId: 'me' });
       const gmailEmail = profile.data.emailAddress;
 
-      // Store tokens and email in database
+      // Encrypt refresh token before storing
+      const encryptedRefreshToken = encryptRefreshToken(tokens.refresh_token);
+
+      // Store encrypted tokens and email in database
       await db.update(users)
         .set({
           connectedGmailEmail: gmailEmail,
-          gmailRefreshToken: tokens.refresh_token,
+          gmailRefreshToken: encryptedRefreshToken,
           gmailConnectedAt: new Date(),
         })
         .where(eq(users.id, userId));
 
-      console.log(`✅ [Gmail] User ${userId} connected Gmail: ${gmailEmail}`);
+      console.log(`✅ [Gmail] User ${userId} connected Gmail: ${gmailEmail} (token encrypted)`);
       
       // Redirect to profile page with success message
       res.redirect('/profile?gmail=connected');
     } catch (error) {
       console.error("❌ [Gmail] OAuth callback error:", error);
-      res.redirect('/profile?gmail=error');
+      
+      // Clear session state on error
+      if ((req.session as any).oauthState) {
+        delete (req.session as any).oauthState;
+      }
+      
+      res.redirect('/profile?gmail=error&reason=server_error');
     }
   });
 

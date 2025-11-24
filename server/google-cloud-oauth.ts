@@ -1,5 +1,6 @@
 import { google } from 'googleapis';
 import { OAuth2Client } from 'google-auth-library';
+import crypto from 'crypto';
 
 // Gmail API scopes - we need readonly to read inbox and attachments
 const GMAIL_SCOPES = [
@@ -7,12 +8,65 @@ const GMAIL_SCOPES = [
   'https://www.googleapis.com/auth/gmail.modify', // For marking emails as read
 ];
 
+const ENCRYPTION_ALGORITHM = 'aes-256-gcm';
+const IV_LENGTH = 16;
+const AUTH_TAG_LENGTH = 16;
+
 interface StoredCredentials {
   access_token: string;
   refresh_token: string;
   scope: string;
   token_type: string;
   expiry_date: number;
+}
+
+function getEncryptionKey(): Buffer {
+  const key = process.env.GMAIL_TOKEN_ENCRYPTION_KEY;
+  if (!key) {
+    throw new Error('GMAIL_TOKEN_ENCRYPTION_KEY environment variable is not set');
+  }
+  
+  const keyBuffer = Buffer.from(key, 'hex');
+  if (keyBuffer.length !== 32) {
+    throw new Error('GMAIL_TOKEN_ENCRYPTION_KEY must be a 32-byte (64 character) hex string');
+  }
+  
+  return keyBuffer;
+}
+
+export function encryptRefreshToken(token: string): string {
+  const key = getEncryptionKey();
+  const iv = crypto.randomBytes(IV_LENGTH);
+  
+  const cipher = crypto.createCipheriv(ENCRYPTION_ALGORITHM, key, iv);
+  
+  let encrypted = cipher.update(token, 'utf8', 'hex');
+  encrypted += cipher.final('hex');
+  
+  const authTag = cipher.getAuthTag();
+  
+  return iv.toString('hex') + ':' + authTag.toString('hex') + ':' + encrypted;
+}
+
+export function decryptRefreshToken(encryptedData: string): string {
+  const key = getEncryptionKey();
+  const parts = encryptedData.split(':');
+  
+  if (parts.length !== 3) {
+    throw new Error('Invalid encrypted token format');
+  }
+  
+  const iv = Buffer.from(parts[0], 'hex');
+  const authTag = Buffer.from(parts[1], 'hex');
+  const encrypted = parts[2];
+  
+  const decipher = crypto.createDecipheriv(ENCRYPTION_ALGORITHM, key, iv);
+  decipher.setAuthTag(authTag);
+  
+  let decrypted = decipher.update(encrypted, 'hex', 'utf8');
+  decrypted += decipher.final('utf8');
+  
+  return decrypted;
 }
 
 class GoogleCloudOAuthService {
