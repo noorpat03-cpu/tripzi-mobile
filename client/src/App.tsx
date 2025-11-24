@@ -37,6 +37,8 @@ import TestEmailReceive from "./pages/test-email-receive";
 import TripItImport from "./pages/tripit-import";
 import SystemStatus from "./pages/system-status";
 import Expenses from "./pages/expenses";
+import Privacy from "./pages/privacy";
+import Terms from "./pages/terms";
 import NotFound from "./pages/not-found";
 
 function Router() {
@@ -114,6 +116,8 @@ function Router() {
       <Route path="/system-status" component={SystemStatus} />
       <Route path="/test-email" component={TestEmail} />
       <Route path="/test-email-receive" component={TestEmailReceive} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
       <Route component={NotFound} />
     </Switch>
   );
