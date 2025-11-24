@@ -1098,6 +1098,87 @@ export const insertApiUsageTrackingSchema = createInsertSchema(apiUsageTracking)
 export type ApiUsageTracking = typeof apiUsageTracking.$inferSelect;
 export type InsertApiUsageTracking = z.infer<typeof insertApiUsageTrackingSchema>;
 
+// Flight API Comparisons - Track dual-source validation for data-driven API decision
+export const flightApiComparisons = pgTable("flight_api_comparisons", {
+  id: serial("id").primaryKey(),
+  flightTrackingId: integer("flight_tracking_id").references(() => flightTracking.id, { onDelete: 'cascade' }),
+  
+  // Flight identification
+  airline: text("airline").notNull(),
+  flightNumber: text("flight_number").notNull(),
+  departureAirport: text("departure_airport").notNull(),
+  arrivalAirport: text("arrival_airport").notNull(),
+  flightDate: text("flight_date").notNull(), // YYYY-MM-DD
+  
+  // AeroDataBox data (source: aerodatabox)
+  aeroScheduledDeparture: timestamp("aero_scheduled_departure", { withTimezone: true }),
+  aeroEstimatedDeparture: timestamp("aero_estimated_departure", { withTimezone: true }),
+  aeroActualDeparture: timestamp("aero_actual_departure", { withTimezone: true }),
+  aeroScheduledArrival: timestamp("aero_scheduled_arrival", { withTimezone: true }),
+  aeroEstimatedArrival: timestamp("aero_estimated_arrival", { withTimezone: true }),
+  aeroActualArrival: timestamp("aero_actual_arrival", { withTimezone: true }),
+  aeroDepartureGate: text("aero_departure_gate"),
+  aeroArrivalGate: text("aero_arrival_gate"),
+  aeroDepartureTerminal: text("aero_departure_terminal"),
+  aeroArrivalTerminal: text("aero_arrival_terminal"),
+  aeroStatus: text("aero_status"),
+  aeroConfidence: text("aero_confidence").$type<'high' | 'medium' | 'low'>(),
+  aeroResponseTime: integer("aero_response_time"), // API response time in ms
+  aeroError: text("aero_error"), // Error message if API failed
+  
+  // Aviationstack data (source: aviationstack)
+  avioScheduledDeparture: timestamp("avio_scheduled_departure", { withTimezone: true }),
+  avioEstimatedDeparture: timestamp("avio_estimated_departure", { withTimezone: true }),
+  avioActualDeparture: timestamp("avio_actual_departure", { withTimezone: true }),
+  avioScheduledArrival: timestamp("avio_scheduled_arrival", { withTimezone: true }),
+  avioEstimatedArrival: timestamp("avio_estimated_arrival", { withTimezone: true }),
+  avioActualArrival: timestamp("avio_actual_arrival", { withTimezone: true }),
+  avioDepartureGate: text("avio_departure_gate"),
+  avioArrivalGate: text("avio_arrival_gate"),
+  avioDepartureTerminal: text("avio_departure_terminal"),
+  avioArrivalTerminal: text("avio_arrival_terminal"),
+  avioStatus: text("avio_status"),
+  avioDelayMinutes: integer("avio_delay_minutes"),
+  avioResponseTime: integer("avio_response_time"), // API response time in ms
+  avioError: text("avio_error"), // Error message if API failed
+  
+  // Decision tracking
+  chosenSource: text("chosen_source").notNull().$type<'aerodatabox' | 'aviationstack' | 'both_agree'>(),
+  chosenReason: text("chosen_reason").notNull(), // Why we chose this source
+  
+  // Discrepancy metrics
+  arrivalTimeDiffMinutes: integer("arrival_time_diff_minutes"), // Difference in estimated arrival (signed)
+  departureTimeDiffMinutes: integer("departure_time_diff_minutes"), // Difference in estimated departure (signed)
+  gateMatch: boolean("gate_match"), // Do arrival gates match?
+  terminalMatch: boolean("terminal_match"), // Do arrival terminals match?
+  statusMatch: boolean("status_match"), // Do statuses match?
+  hasSignificantDiscrepancy: boolean("has_significant_discrepancy").notNull(), // >10 min difference or gate mismatch
+  
+  // Metadata
+  sampledAt: timestamp("sampled_at").notNull().defaultNow(),
+  
+  // Optional: Ground truth for validation (can be updated later)
+  groundTruthSource: text("ground_truth_source"), // e.g., "tripit_pro", "alaska_airlines", "manual"
+  groundTruthArrival: timestamp("ground_truth_arrival", { withTimezone: true }),
+  groundTruthGate: text("ground_truth_gate"),
+  correctSource: text("correct_source").$type<'aerodatabox' | 'aviationstack' | 'both' | 'neither' | 'unknown'>(),
+}, (table) => [
+  // Index for time-based analysis
+  index("flight_api_comparisons_sampled_idx").on(table.sampledAt),
+  // Index for flight lookup
+  index("flight_api_comparisons_flight_idx").on(table.airline, table.flightNumber, table.flightDate),
+  // Index for discrepancy analysis
+  index("flight_api_comparisons_discrepancy_idx").on(table.hasSignificantDiscrepancy, table.sampledAt)
+]);
+
+export const insertFlightApiComparisonSchema = createInsertSchema(flightApiComparisons).omit({ 
+  id: true, 
+  sampledAt: true 
+});
+
+export type FlightApiComparison = typeof flightApiComparisons.$inferSelect;
+export type InsertFlightApiComparison = z.infer<typeof insertFlightApiComparisonSchema>;
+
 // Location Sessions - Standalone location sharing sessions
 export const locationSessions = pgTable("location_sessions", {
   id: serial("id").primaryKey(),
