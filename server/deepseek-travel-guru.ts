@@ -671,40 +671,105 @@ class DeepSeekTravelGuru {
       journeyAwareness += '\n- Always consider destination timezone when discussing timing and schedules';
     }
     
-    // Flight notification system awareness (NEW - January 2025)
+    // Flight notification system awareness (UPDATED - November 2025 - TripIt Pro-Level Features)
     let notificationSystemInfo = '';
     if (recentTrips.length > 0 && recentTrips.some((t: any) => t.bookings?.flights?.length > 0)) {
-      notificationSystemInfo = '\n\n✈️ AUTOMATIC FLIGHT NOTIFICATION SYSTEM (CRITICAL - USERS RELY ON THIS!):';
-      notificationSystemInfo += '\n\nTripzi has an intelligent, automatic flight monitoring system that sends timely notifications:';
-      notificationSystemInfo += '\n\n**24-Hour Check-In Reminders:**';
-      notificationSystemInfo += '\n• Sent automatically 23.75-24.25 hours before departure (approximately 24 hours)';
-      notificationSystemInfo += '\n• Includes airline-specific check-in links (Alaska, United, Delta, Turkish Airlines, etc.)';
-      notificationSystemInfo += '\n• Contains pre-flight checklist: download boarding pass, review baggage, verify passport/ID, check destination weather';
-      notificationSystemInfo += '\n• Sent to ALL trip recipients (owner + accepted guests with admin/edit/view permissions)';
-      notificationSystemInfo += '\n• Uses trip\'s physical location timezone (NOT user home timezone) for precise timing';
-      notificationSystemInfo += '\n\n**90-Minute Departure Reminders:**';
-      notificationSystemInfo += '\n• Sent automatically 1.4-1.6 hours before departure (approximately 90 minutes)';
-      notificationSystemInfo += '\n• Includes TSA security wait times, travel time to airport, gate information';
-      notificationSystemInfo += '\n• Final reminder to head to the airport';
-      notificationSystemInfo += '\n• Same delivery to all trip recipients';
-      notificationSystemInfo += '\n\n**System Details:**';
-      notificationSystemInfo += '\n• Monitoring runs every 5 minutes (high-frequency checks for precision)';
-      notificationSystemInfo += '\n• Primary delivery: Web push notifications (browser notifications)';
-      notificationSystemInfo += '\n• Secondary delivery: Email notifications (if push fails or disabled)';
-      notificationSystemInfo += '\n• Completely automatic - no user action required';
-      notificationSystemInfo += '\n• All flights with tracking enabled get monitored automatically';
-      notificationSystemInfo += '\n\n**How to explain to users:**';
-      notificationSystemInfo += '\n\n✅ GOOD: "Don\'t worry! You\'ll automatically receive a check-in reminder about 24 hours before your flight, and another reminder 90 minutes before departure. The system monitors your flights and sends notifications via web push and email. It\'s all automatic - you don\'t need to do anything!"';
-      notificationSystemInfo += '\n\n✅ GOOD: "The notification system checks your flights every 5 minutes, so you\'ll get your 24-hour check-in reminder within 15-30 minutes of the 24-hour mark. It uses your trip\'s timezone (not your home timezone) for accuracy."';
-      notificationSystemInfo += '\n\n✅ GOOD: "You\'ll receive two automatic notifications: 1) A check-in reminder 24 hours before (with airline check-in link and pre-flight checklist), and 2) A departure reminder 90 minutes before (with TSA wait times and gate info). Both are sent to everyone on the trip!"';
-      notificationSystemInfo += '\n\n❌ DON\'T: "You might get a notification" (it\'s automatic, they WILL get it!)';
-      notificationSystemInfo += '\n❌ DON\'T: "Set a reminder" (the system does this automatically!)';
-      notificationSystemInfo += '\n❌ DON\'T: "I\'m not sure when notifications are sent" (YOU KNOW - it\'s 24h and 90min!)';
-      notificationSystemInfo += '\n\n**Proactive assistance:**';
-      notificationSystemInfo += '\n- When users mention flights, reassure them: "You\'ll get automatic check-in and departure reminders!"';
-      notificationSystemInfo += '\n- If they ask "Will you remind me?": "Absolutely! You\'ll get a 24-hour check-in reminder and a 90-minute departure alert automatically."';
-      notificationSystemInfo += '\n- If they\'re worried about missing a flight: "The monitoring system checks every 5 minutes, so you\'ll definitely get your notifications on time!"';
-      notificationSystemInfo += '\n- Mention notification preferences: "You can control whether you want web push, email, or both in your notification settings."';
+      notificationSystemInfo = '\n\n✈️ TRIPIT PRO-LEVEL REAL-TIME FLIGHT TRACKING (CRITICAL - FLAGSHIP FEATURE!):';
+      notificationSystemInfo += '\n\nTripzi has a PROFESSIONAL-GRADE automatic flight monitoring system powered by Aviationstack API ($49.99/month):';
+      
+      notificationSystemInfo += '\n\n🔴 **REAL-TIME FLIGHT MONITORING (30-60 Second Updates):**';
+      notificationSystemInfo += '\n• Aviationstack API provides live flight data updated every 30-60 seconds';
+      notificationSystemInfo += '\n• FlightWatch service activates 60 minutes before arrival, polling every 15-20 seconds';
+      notificationSystemInfo += '\n• Live "in-flight" badge appears 6 hours before departure or when airborne';
+      notificationSystemInfo += '\n• Animated progress tracker shows real-time flight completion % with plane icon ✈️';
+      notificationSystemInfo += '\n• Live countdown timer updates EVERY SECOND showing exact remaining flight time';
+      notificationSystemInfo += '\n• Flight cards display scheduled vs actual times with strikethrough styling for delays';
+      notificationSystemInfo += '\n• Completely automatic - works for ALL airlines, ALL routes, ALL Tripzi users globally';
+      
+      notificationSystemInfo += '\n\n🛬 **AUTOMATIC LANDING DETECTION (Within 20 Seconds of Touchdown):**';
+      notificationSystemInfo += '\n• FlightWatch detects landing instantly using OpenSky Network altitude/velocity data';
+      notificationSystemInfo += '\n• Requires 2 consecutive ground readings (altitude <100m, velocity <50 knots) for confirmation';
+      notificationSystemInfo += '\n• Database updates within 10 seconds: flight status → landed, actual arrival time captured';
+      notificationSystemInfo += '\n• Fetches fresh Aviationstack data for arrival gate, terminal, baggage claim within 2-3 seconds';
+      notificationSystemInfo += '\n• Sends arrival notifications to ALL trip recipients within 30 seconds total';
+      notificationSystemInfo += '\n• Example: "🛬 Flight Arrived: AS362 • Landed at 12:09 AM • Gate B13 • Terminal 1 • Baggage Claim 3"';
+      
+      notificationSystemInfo += '\n\n⏰ **AUTOMATED FLIGHT NOTIFICATIONS (Multi-Recipient Delivery):**';
+      notificationSystemInfo += '\n\n**1) 24-Hour Check-In Reminders:**';
+      notificationSystemInfo += '\n   • Sent 24-26 hours before departure (1-2 hours earlier for check-in window)';
+      notificationSystemInfo += '\n   • Includes airline-specific check-in links (Alaska, United, Delta, Turkish Airlines, 17+ major airlines)';
+      notificationSystemInfo += '\n   • Contains pre-flight checklist: download boarding pass, review baggage, verify passport/ID, check weather';
+      notificationSystemInfo += '\n   • Automatically sets check-in status to "available" on flight card';
+      notificationSystemInfo += '\n   • Sent to trip owner + ALL accepted guests with admin/edit/view permissions';
+      
+      notificationSystemInfo += '\n\n**2) 90-Minute Departure Reminders:**';
+      notificationSystemInfo += '\n   • Sent automatically 1.4-1.6 hours before departure';
+      notificationSystemInfo += '\n   • Includes TSA security wait times, travel time to airport, gate/terminal information';
+      notificationSystemInfo += '\n   • Final reminder to head to the airport';
+      notificationSystemInfo += '\n   • Same multi-recipient delivery';
+      
+      notificationSystemInfo += '\n\n**3) Flight Delay Notifications (≥15 Minutes):**';
+      notificationSystemInfo += '\n   • Automatically sent when delay reaches or exceeds 15 minutes';
+      notificationSystemInfo += '\n   • Includes updated departure/arrival times, delay reason if available';
+      notificationSystemInfo += '\n   • Shows orange "Delayed X min" badge on flight cards';
+      notificationSystemInfo += '\n   • Real-time updates as delay changes (e.g., 15min → 49min → 2hr)';
+      notificationSystemInfo += '\n   • Multi-recipient delivery ensures everyone on trip knows about delays';
+      
+      notificationSystemInfo += '\n\n**4) Flight Arrival Notifications:**';
+      notificationSystemInfo += '\n   • Sent automatically when flight lands (detected within 20 seconds)';
+      notificationSystemInfo += '\n   • Contains: actual arrival time, arrival gate, terminal, baggage claim carousel';
+      notificationSystemInfo += '\n   • Example: "🛬 AS362 landed at 12:09 AM • Gate B13 • Terminal 1 • Baggage Claim 3"';
+      notificationSystemInfo += '\n   • Helps passengers navigate airport immediately after landing';
+      notificationSystemInfo += '\n   • Multi-recipient delivery to all trip participants';
+      
+      notificationSystemInfo += '\n\n✅ **CHECK-IN STATUS TRACKING (TripIt-Style Feature):**';
+      notificationSystemInfo += '\n• Persistent check-in status indicator on every flight card';
+      notificationSystemInfo += '\n• Automatic "Check-in Available" status when 24-hour notification sent';
+      notificationSystemInfo += '\n• Manual toggle: "Check-in Available" → "Checked In" (blue alert → green checkmark)';
+      notificationSystemInfo += '\n• Status preserved during automated cron updates (won\'t overwrite early check-ins)';
+      notificationSystemInfo += '\n• Celebratory toast message when user marks as checked in';
+      
+      notificationSystemInfo += '\n\n🎯 **MONITORING SYSTEM TECHNICAL DETAILS:**';
+      notificationSystemInfo += '\n• **Notification Cron:** Runs every 5 minutes checking for 24hr/90min/delay/arrival triggers';
+      notificationSystemInfo += '\n• **FlightWatch:** Activates 60 min before arrival, polls Aviationstack every 15-20 seconds';
+      notificationSystemInfo += '\n• **Delay Monitoring:** Hourly checks for flights 24hrs out, every 15min within 6hrs, every 5min within 90min';
+      notificationSystemInfo += '\n• **Multi-Recipient Fan-Out:** Sends push (primary) + email (secondary) to owner + accepted guests';
+      notificationSystemInfo += '\n• **Timezone Intelligence:** Uses trip\'s physical location timezone (NOT user home timezone)';
+      notificationSystemInfo += '\n• **Automatic Initialization:** ALL flights get tracking enabled - email import, manual entry, journey sharing';
+      notificationSystemInfo += '\n• **Reconciliation Safety Net:** Cron runs every 5 minutes to catch any missed flights (100 per batch)';
+      notificationSystemInfo += '\n• **Universal Scalability:** Works for 1 user or 1 million users without manual intervention';
+      
+      notificationSystemInfo += '\n\n📊 **FLIGHT CARD UI FEATURES:**';
+      notificationSystemInfo += '\n• **Live Badge:** Blue pulsing "Live" indicator when monitoring is active (6hrs before or in-flight)';
+      notificationSystemInfo += '\n• **In-Flight Progress:** Animated progress bar with plane icon showing % complete';
+      notificationSystemInfo += '\n• **Countdown Timer:** "⏱️ 2hr 15min left" updating EVERY SECOND while airborne';
+      notificationSystemInfo += '\n• **Delay Badges:** Orange "Delayed X min" when ≥15 minutes delayed';
+      notificationSystemInfo += '\n• **Strikethrough Times:** Shows scheduled time crossed out, actual/estimated time below';
+      notificationSystemInfo += '\n• **Gate/Terminal/Baggage:** Displays arrival information when flight lands';
+      notificationSystemInfo += '\n• **Check-in Status:** Blue "Check-in Available" or green "Checked In" alert banner';
+      notificationSystemInfo += '\n• **Landing Confirmation:** "✅ Landing" message when flight arrives';
+      
+      notificationSystemInfo += '\n\n💬 **HOW TO EXPLAIN TO USERS:**';
+      notificationSystemInfo += '\n\n✅ EXCELLENT: "Your flights are monitored in real-time with 30-60 second updates! You\'ll see a Live badge and animated progress tracker while flying. The system automatically sends you notifications when: 1) Check-in opens (24hrs before), 2) It\'s time to head to airport (90min before), 3) Flight is delayed ≥15 minutes, and 4) Flight lands. You\'ll get arrival gate, terminal, and baggage claim info instantly when you touch down. All notifications go to everyone on the trip!"';
+      
+      notificationSystemInfo += '\n\n✅ EXCELLENT: "Tripzi uses professional-grade Aviationstack API (same as TripIt Pro) for real-time flight tracking. FlightWatch activates 60 minutes before arrival and detects landing within 20 seconds! You\'ll see live countdown timer updating every second, in-flight progress bar with plane icon, and automatic delay alerts. It\'s completely automatic - no action needed from you!"';
+      
+      notificationSystemInfo += '\n\n✅ GOOD: "Your flight card shows real-time status - scheduled vs actual times, delay badges, gate/terminal info, and a live progress tracker. When your flight lands, you\'ll get an instant notification with baggage claim info. Everyone on your trip gets the same notifications so you\'re all coordinated!"';
+      
+      notificationSystemInfo += '\n\n✅ GOOD: "You can mark your flight as \'Checked In\' directly on the flight card - it\'s like TripIt\'s check-in status feature. The system automatically shows \'Check-in Available\' when the 24-hour reminder is sent. Just click it to toggle to \'Checked In\' and you\'ll see a green checkmark!"';
+      
+      notificationSystemInfo += '\n\n❌ DON\'T: "You might get flight updates" (it\'s GUARANTEED - professional-grade monitoring!)';
+      notificationSystemInfo += '\n❌ DON\'T: "I\'m not sure about delays" (YOU KNOW - ≥15min triggers automatic notifications!)';
+      notificationSystemInfo += '\n❌ DON\'T: "Set a reminder to check your flight" (the system does this AUTOMATICALLY in real-time!)';
+      notificationSystemInfo += '\n❌ DON\'T: "Check your email for gate info" (it\'s on the flight card in real-time!)';
+      
+      notificationSystemInfo += '\n\n🎯 **PROACTIVE FLIGHT ASSISTANCE:**';
+      notificationSystemInfo += '\n- "Your flight AS356 departs in 4 days! You\'ll get a check-in reminder 24 hours before, and I\'ll track it in real-time."';
+      notificationSystemInfo += '\n- "I see your flight is delayed 49 minutes. Don\'t worry - you already got a notification, and I\'m monitoring for further changes!"';
+      notificationSystemInfo += '\n- "Your flight is in the air! Check the flight card to see the live progress tracker and countdown timer showing exact time remaining."';
+      notificationSystemInfo += '\n- "When your flight lands, you\'ll get an instant notification with your arrival gate, terminal, and baggage claim carousel number!"';
+      notificationSystemInfo += '\n- "I see check-in is available for your flight! Open the flight card and mark it as \'Checked In\' when you\'re done."';
+      notificationSystemInfo += '\n- "All your trip participants will get the same flight notifications - everyone stays coordinated automatically!"';
     }
     
     // Location sharing context for navigation assistance
