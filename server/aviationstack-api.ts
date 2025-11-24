@@ -340,9 +340,22 @@ export class AviationstackAPI {
     let estimatedArr: Date | null = null;
     if (flight.arrival.estimated && flight.arrival.estimated !== flight.arrival.scheduled) {
       estimatedArr = parseAviationstackTime(flight.arrival.estimated, flight.arrival.timezone);
+    } else if (flight.departure.actual || estimatedDep) {
+      // Better calculation: actual_departure + scheduled_flight_duration = estimated_arrival
+      // This accounts for the fact that the flight will maintain its scheduled duration
+      // from the actual (delayed) departure time, rather than adding delay to scheduled arrival
+      const actualDep = flight.departure.actual 
+        ? parseAviationstackTime(flight.departure.actual, flight.departure.timezone)
+        : estimatedDep;
+      
+      if (actualDep) {
+        // Calculate scheduled flight duration
+        const scheduledDuration = scheduledArr.getTime() - scheduledDep.getTime();
+        // Apply it from actual departure
+        estimatedArr = new Date(actualDep.getTime() + scheduledDuration);
+      }
     } else if (totalDelay > 0) {
-      // Calculate estimated arrival from total delay when API doesn't provide it
-      // Use arrival delay if available, otherwise use total delay (usually departure delay)
+      // Fallback: add delay to scheduled arrival if we don't have actual departure
       const delayToUse = arrivalDelay > 0 ? arrivalDelay : totalDelay;
       estimatedArr = new Date(scheduledArr.getTime() + delayToUse * 60 * 1000);
     }

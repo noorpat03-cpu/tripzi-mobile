@@ -1,0 +1,25 @@
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: 
+_UserImpl {providerId: 'firebase', proactiveRefresh: ProactiveRefresh, reloadUserInfo: {…}, reloadListener: null, uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', …}
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+260:1 Mixed Content: The page at 'https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/260' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/AS@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html
+enhanced-flight-card.tsx:393 [Flight 432] Status: delayed, isInFlight: true
+enhanced-flight-card.tsx:394 [Flight 432] Has departed: true, Has landed: false
+enhanced-flight-card.tsx:395 [Flight 432] Tracking data: 
+{id: 37, bookingId: 432, userId: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', tripId: 260, airline: 'Alaska Airlines', …}
+enhanced-flight-card.tsx:393 [Flight 433] Status: scheduled, isInFlight: null
+enhanced-flight-card.tsx:394 [Flight 433] Has departed: false, Has landed: false
+enhanced-flight-card.tsx:395 [Flight 433] Tracking data: 
+{id: 30, bookingId: 433, userId: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', tripId: 260, airline: 'Alaska Airlines', …}
+260:1 Mixed Content: The page at 'https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/260' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/AS@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.html
+﻿
+
