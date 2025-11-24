@@ -1,0 +1,94 @@
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+trip-parent-card.tsx:89 🔍 Extracting city from: "Boston"
+trip-parent-card.tsx:90 📋 Parts: 
+['Boston']
+trip-parent-card.tsx:96   Checking part 0: "Boston"
+trip-parent-card.tsx:117     ✅ Found city: "Boston"
+﻿
+

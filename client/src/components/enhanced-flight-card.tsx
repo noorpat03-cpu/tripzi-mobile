@@ -380,6 +380,14 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
   const isInFlight = flightTracking?.flightStatus === 'in_air' || flightTracking?.flightStatus === 'departed';
   
+  // Debug: Log flight tracking data
+  useEffect(() => {
+    if (flightTracking) {
+      console.log(`[Flight ${bookingId}] Status: ${flightTracking.flightStatus}, isInFlight: ${isInFlight}`);
+      console.log(`[Flight ${bookingId}] Tracking data:`, flightTracking);
+    }
+  }, [flightTracking, isInFlight, bookingId]);
+  
   useEffect(() => {
     if (!isInFlight) return;
     

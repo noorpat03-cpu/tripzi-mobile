@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,42 +86,32 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
     // Split by both regular and Arabic commas
     const parts = location.split(/[,،]/).map(p => p.trim());
     
-    console.log(`🔍 Extracting city from: "${location}"`);
-    console.log(`📋 Parts:`, parts);
-    
     // Common patterns: "Address, City, State/Province, Country" or "Address, City"
     // City names are simple words, addresses contain numbers/symbols
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
-      console.log(`  Checking part ${i}: "${part}"`);
       
       // Skip parts with numbers or plus signs (addresses/postal codes)
       if (/[0-9+]/.test(part)) {
-        console.log(`    ❌ Has numbers/plus - skip`);
         continue;
       }
       
       // Skip very short parts (country codes)
       if (part.length < 3) {
-        console.log(`    ❌ Too short - skip`);
         continue;
       }
       
       // Skip parts that are clearly not cities
       if (/Governorate|Province|State|County/i.test(part)) {
-        console.log(`    ❌ Is Governorate/Province - skip`);
         continue;
       }
       
       // This is likely the city name
-      console.log(`    ✅ Found city: "${part}"`);
       return part;
     }
     
     // Fallback to second part (often city) or first part
-    const fallback = parts[1] || parts[0];
-    console.log(`  ⚠️ No match, using fallback: "${fallback}"`);
-    return fallback;
+    return parts[1] || parts[0];
   };
 
   // Helper to map airport codes to city names
@@ -215,7 +205,8 @@ export function TripParentCard({ tripId, tripName, startDate, endDate, bookings 
     );
   };
   
-  const cityGroups = groupBookingsByCity();
+  // Memoize city grouping to prevent infinite re-renders
+  const cityGroups = useMemo(() => groupBookingsByCity(), [bookings]);
   const totalFlights = bookings.filter(b => b.type === 'flight').length;
   const totalHotels = bookings.filter(b => b.type === 'hotel').length;
   const totalTrains = bookings.filter(b => b.type === 'train').length;
