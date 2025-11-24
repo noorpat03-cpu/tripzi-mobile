@@ -1,34 +1,20 @@
 import { Link } from "wouter";
-import { TripziLogo } from "@/components/tripzi-logo";
-import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export default function Privacy() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50">
-      {/* Header - Matching TripziHeader design */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
-        <div className="container mx-auto px-6 py-5">
-          <div className="flex items-center justify-between">
-            <Link href="/">
-              <TripziLogo size="lg" />
-            </Link>
-            <Link href="/">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-sm font-medium"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Home
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Content */}
+      {/* Simple content-only layout */}
       <div className="container mx-auto px-6 py-12 max-w-4xl">
+        {/* Back link */}
+        <Link href="/">
+          <button className="mb-8 flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </button>
+        </Link>
+
+        {/* Content */}
         <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12">
           <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">
             Privacy Policy
