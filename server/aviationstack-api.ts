@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { fromZonedTime } from 'date-fns-tz';
 
 const AVIATIONSTACK_API_KEY = process.env.AVIATIONSTACK_API_KEY;
 const BASE_URL = 'https://api.aviationstack.com/v1';
@@ -306,8 +307,6 @@ export class AviationstackAPI {
     // CRITICAL: Aviationstack returns times in LOCAL timezone formatted as UTC!
     // e.g., "2025-11-23T19:33:00+00:00" means 7:33 PM local time, NOT 7:33 PM UTC
     // We need to parse these as local times and convert to actual UTC
-    
-    const { fromZonedTime } = require('date-fns-tz');
     
     const parseAviationstackTime = (timeStr: string, timezone: string): Date => {
       // Parse the "UTC" string as if it's a local time in the airport's timezone
