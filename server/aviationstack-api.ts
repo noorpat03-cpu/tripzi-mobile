@@ -100,6 +100,9 @@ export interface FlightStatusSummary {
   delayMinutes: number | null;
   gate: string | null;
   terminal: string | null;
+  arrivalGate: string | null;
+  arrivalTerminal: string | null;
+  baggageClaim: string | null;
   timezone: {
     departure: string;
     arrival: string;
@@ -335,8 +338,11 @@ export class AviationstackAPI {
         actual: flight.arrival.actual ? new Date(flight.arrival.actual) : null
       },
       delayMinutes: totalDelay > 0 ? totalDelay : null,
-      gate: flight.departure.gate || flight.arrival.gate || null,
-      terminal: flight.departure.terminal || flight.arrival.terminal || null,
+      gate: flight.departure.gate || null,
+      terminal: flight.departure.terminal || null,
+      arrivalGate: flight.arrival.gate || null,
+      arrivalTerminal: flight.arrival.terminal || null,
+      baggageClaim: flight.arrival.baggage || null,
       timezone: {
         departure: flight.departure.timezone,
         arrival: flight.arrival.timezone

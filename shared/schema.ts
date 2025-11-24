@@ -485,8 +485,11 @@ export const flightTracking = pgTable("flight_tracking", {
   // Status tracking
   flightStatus: text("flight_status").notNull().default("scheduled").$type<'scheduled' | 'delayed' | 'boarding' | 'departed' | 'in_air' | 'landed' | 'cancelled' | 'diverted'>(),
   delayMinutes: integer("delay_minutes"), // Delay in minutes
-  gate: text("gate"),
-  terminal: text("terminal"),
+  gate: text("gate"), // Departure gate
+  terminal: text("terminal"), // Departure terminal
+  arrivalGate: text("arrival_gate"), // Arrival gate (captured when flight lands)
+  arrivalTerminal: text("arrival_terminal"), // Arrival terminal
+  baggageClaim: text("baggage_claim"), // Baggage claim area
   
   // Real-time position (from OpenSky Network)
   lastPosition: jsonb("last_position").$type<{

@@ -111,6 +111,84 @@ class FlightMonitoringCron {
               } else {
                 console.log(`✅ Flight ${flight.airline}${flight.flightNumber} on time - ✅ Aviationstack`);
               }
+              
+              // ARRIVAL NOTIFICATION: Send when flight lands
+              if (avStatus.status === 'landed') {
+                const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
+                const landedKey = 'arrival_notification';
+                
+                if (!alertsSent.includes(landedKey) && flight.tripId) {
+                  console.log(`🛬 FLIGHT LANDED: ${flight.airline}${flight.flightNumber} - sending arrival notification`);
+                  
+                  // Fetch updated flight data with arrival info
+                  const { flightTracking } = await import('../shared/schema');
+                  const updatedFlight = await db.query.flightTracking.findFirst({
+                    where: eq(flightTracking.id, flight.id)
+                  });
+                  
+                  if (updatedFlight) {
+                    // Build arrival details message
+                    const arrivalDetails: string[] = [];
+                    if (updatedFlight.actualArrivalUtc) {
+                      arrivalDetails.push(`Landed at ${updatedFlight.actualArrivalUtc.toLocaleTimeString()}`);
+                    }
+                    if (updatedFlight.arrivalGate) {
+                      arrivalDetails.push(`Gate ${updatedFlight.arrivalGate}`);
+                    }
+                    if (updatedFlight.arrivalTerminal) {
+                      arrivalDetails.push(`Terminal ${updatedFlight.arrivalTerminal}`);
+                    }
+                    if (updatedFlight.baggageClaim) {
+                      arrivalDetails.push(`Baggage Claim ${updatedFlight.baggageClaim}`);
+                    }
+                    
+                    const title = `🛬 Flight Arrived: ${flight.airline}${flight.flightNumber}`;
+                    const body = arrivalDetails.length > 0 
+                      ? arrivalDetails.join(' • ')
+                      : 'Your flight has landed!';
+                    
+                    const htmlContent = `
+                      <h2>${title}</h2>
+                      <p><strong>${body}</strong></p>
+                      ${updatedFlight.actualArrivalUtc ? `<p>Arrival Time: ${updatedFlight.actualArrivalUtc.toLocaleString()}</p>` : ''}
+                      ${updatedFlight.arrivalGate ? `<p>🚪 Gate: ${updatedFlight.arrivalGate}</p>` : ''}
+                      ${updatedFlight.arrivalTerminal ? `<p>🏢 Terminal: ${updatedFlight.arrivalTerminal}</p>` : ''}
+                      ${updatedFlight.baggageClaim ? `<p>🧳 Baggage Claim: ${updatedFlight.baggageClaim}</p>` : ''}
+                      <p><small>Have a great trip!</small></p>
+                    `;
+                    
+                    await notificationFanoutService.sendNotificationToTripRecipients(
+                      flight.tripId,
+                      {
+                        title,
+                        body,
+                        data: {
+                          tag: 'flight-arrival',
+                          severity: 'info',
+                          bookingId: flight.bookingId.toString(),
+                          arrivalGate: updatedFlight.arrivalGate || '',
+                          arrivalTerminal: updatedFlight.arrivalTerminal || '',
+                          baggageClaim: updatedFlight.baggageClaim || ''
+                        }
+                      },
+                      {
+                        subject: title,
+                        htmlContent
+                      }
+                    );
+                    
+                    // Mark notification as sent
+                    await db.update(flightTracking)
+                      .set({
+                        alertsSent: [...alertsSent, landedKey],
+                        lastAlertSentAt: new Date()
+                      })
+                      .where(eq(flightTracking.id, flight.id));
+                    
+                    console.log(`📢 Arrival notification sent to trip ${flight.tripId} recipients with gate/baggage info`);
+                  }
+                }
+              }
             } else {
               // Fallback to AeroDataBox if Aviationstack fails
               console.warn(`⚠️ Aviationstack failed for ${flight.airline}${flight.flightNumber} - falling back to AeroDataBox`);
