@@ -1,0 +1,34 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=stsYU1hVrET2' failed: 
+setupWebSocket @ client:536Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=stsYU1hVrET2' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)Understand this error
+chunk-RPCDYKBN.js?v=d6da003a:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/260
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:108 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+enhanced-flight-card.tsx:386 [Flight 432] Status: delayed, isInFlight: false
+enhanced-flight-card.tsx:387 [Flight 432] Tracking data: Object
+enhanced-flight-card.tsx:386 [Flight 433] Status: scheduled, isInFlight: false
+enhanced-flight-card.tsx:387 [Flight 433] Tracking data: Object
+260:1 Mixed Content: The page at 'https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/260' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/AS@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+260:1 Mixed Content: The page at 'https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/trips/260' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/AS@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning

@@ -378,12 +378,20 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   // Real-time timer for in-flight progress tracking (MUST be before any conditional returns)
   const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
-  const isInFlight = flightTracking?.flightStatus === 'in_air' || flightTracking?.flightStatus === 'departed';
+  
+  // Smart in-flight detection: Check if flight has departed but not landed yet
+  const isInFlight = flightTracking && (
+    flightTracking.flightStatus === 'in_air' || 
+    flightTracking.flightStatus === 'departed' ||
+    // Also check timestamps: departed but not landed
+    (flightTracking.actualDepartureUtc && !flightTracking.actualArrivalUtc)
+  );
   
   // Debug: Log flight tracking data
   useEffect(() => {
     if (flightTracking) {
       console.log(`[Flight ${bookingId}] Status: ${flightTracking.flightStatus}, isInFlight: ${isInFlight}`);
+      console.log(`[Flight ${bookingId}] Has departed: ${!!flightTracking.actualDepartureUtc}, Has landed: ${!!flightTracking.actualArrivalUtc}`);
       console.log(`[Flight ${bookingId}] Tracking data:`, flightTracking);
     }
   }, [flightTracking, isInFlight, bookingId]);
