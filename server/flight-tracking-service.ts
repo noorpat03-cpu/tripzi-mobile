@@ -29,9 +29,11 @@ export class FlightTrackingService {
     
     let intervalMinutes = 30;
     
-    if (hoursUntilDeparture < 0) {
-      // In-flight: 60 min intervals
-      intervalMinutes = 60;
+    if (hoursUntilDeparture < 0 && hoursUntilDeparture > -8) {
+      // In-flight or recently landed: AGGRESSIVE 5-min intervals for real-time arrival/gate updates
+      // NOTE: FlightWatch handles landing detection with 20-second polling
+      // This 5-min interval is for Aviationstack status/gate/baggage updates
+      intervalMinutes = 5;
     } else if (hoursUntilDeparture < 1.5) {
       // CRITICAL 90-MINUTE WINDOW: 5 min intervals for near-real-time updates
       intervalMinutes = 5;
