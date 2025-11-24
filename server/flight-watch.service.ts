@@ -48,7 +48,7 @@ class FlightWatchService {
   private readonly POLL_INTERVAL_MS = 20000; // 20 seconds
   private readonly DEPARTURE_MONITORING_START_MINUTES = 90; // Start 90 mins before departure
   private readonly ARRIVAL_MONITORING_START_MINUTES = 60; // Start 60 mins before arrival
-  private readonly MONITORING_END_MINUTES = 30; // End 30 mins after scheduled time
+  private readonly MONITORING_END_MINUTES = 240; // End 240 mins (4 hours) after scheduled time
   private readonly LANDING_ALTITUDE_THRESHOLD = 100; // meters
   private readonly CONSECUTIVE_GROUND_READINGS_REQUIRED = 2; // Confirm landing with 2 consecutive readings
   
@@ -112,18 +112,19 @@ class FlightWatchService {
       // Check for flights arriving in the next 60 minutes (arrival monitoring)
       const arrivalWindow = new Date(now.getTime() + this.ARRIVAL_MONITORING_START_MINUTES * 60000);
 
-      // Find flights departing or arriving soon
+      // Find flights that need monitoring based on status
       const upcomingFlights = await db
         .select({
           trackingId: flightTracking.id,
           scheduledDepartureUtc: flightTracking.scheduledDepartureUtc,
           scheduledArrivalUtc: flightTracking.scheduledArrivalUtc,
+          flightStatus: flightTracking.flightStatus,
         })
         .from(flightTracking)
         .where(
           and(
-            // Either departing soon or arriving soon
-            gte(flightTracking.scheduledDepartureUtc, now)
+            // Monitor flights that are scheduled, delayed, or in-air (not yet landed)
+            sql`${flightTracking.flightStatus} IN ('scheduled', 'delayed', 'in_air', 'boarding')`
           )
         );
 
