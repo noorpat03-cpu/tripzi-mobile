@@ -303,23 +303,43 @@ export class AviationstackAPI {
         break;
     }
 
-    // Calculate estimated times: use API value if different from scheduled, 
-    // otherwise calculate from delay field
-    const scheduledDep = new Date(flight.departure.scheduled);
-    const scheduledArr = new Date(flight.arrival.scheduled);
+    // CRITICAL: Aviationstack returns times in LOCAL timezone formatted as UTC!
+    // e.g., "2025-11-23T19:33:00+00:00" means 7:33 PM local time, NOT 7:33 PM UTC
+    // We need to parse these as local times and convert to actual UTC
+    
+    const { fromZonedTime } = require('date-fns-tz');
+    
+    const parseAviationstackTime = (timeStr: string, timezone: string): Date => {
+      // Parse the "UTC" string as if it's a local time in the airport's timezone
+      const localDate = new Date(timeStr);
+      const year = localDate.getUTCFullYear();
+      const month = localDate.getUTCMonth();
+      const day = localDate.getUTCDate();
+      const hours = localDate.getUTCHours();
+      const minutes = localDate.getUTCMinutes();
+      const seconds = localDate.getUTCSeconds();
+      
+      // Create a date object representing this time in the local timezone
+      const localDateObj = new Date(year, month, day, hours, minutes, seconds);
+      
+      // Convert from local timezone to UTC
+      return fromZonedTime(localDateObj, timezone);
+    };
+    
+    const scheduledDep = parseAviationstackTime(flight.departure.scheduled, flight.departure.timezone);
+    const scheduledArr = parseAviationstackTime(flight.arrival.scheduled, flight.arrival.timezone);
     
     let estimatedDep: Date | null = null;
     if (flight.departure.estimated && flight.departure.estimated !== flight.departure.scheduled) {
-      estimatedDep = new Date(flight.departure.estimated);
+      estimatedDep = parseAviationstackTime(flight.departure.estimated, flight.departure.timezone);
     } else if (departureDelay > 0) {
-      // Aviationstack sometimes returns estimated = scheduled even with delay
       // Calculate estimated time from delay field
       estimatedDep = new Date(scheduledDep.getTime() + departureDelay * 60 * 1000);
     }
     
     let estimatedArr: Date | null = null;
     if (flight.arrival.estimated && flight.arrival.estimated !== flight.arrival.scheduled) {
-      estimatedArr = new Date(flight.arrival.estimated);
+      estimatedArr = parseAviationstackTime(flight.arrival.estimated, flight.arrival.timezone);
     } else if (arrivalDelay > 0) {
       // Calculate estimated time from delay field
       estimatedArr = new Date(scheduledArr.getTime() + arrivalDelay * 60 * 1000);
@@ -330,12 +350,12 @@ export class AviationstackAPI {
       departureTime: {
         scheduled: scheduledDep,
         estimated: estimatedDep,
-        actual: flight.departure.actual ? new Date(flight.departure.actual) : null
+        actual: flight.departure.actual ? parseAviationstackTime(flight.departure.actual, flight.departure.timezone) : null
       },
       arrivalTime: {
         scheduled: scheduledArr,
         estimated: estimatedArr,
-        actual: flight.arrival.actual ? new Date(flight.arrival.actual) : null
+        actual: flight.arrival.actual ? parseAviationstackTime(flight.arrival.actual, flight.arrival.timezone) : null
       },
       delayMinutes: totalDelay > 0 ? totalDelay : null,
       gate: flight.departure.gate || null,
