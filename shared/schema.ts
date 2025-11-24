@@ -55,6 +55,12 @@ export const users = pgTable("users", {
   emailNotificationsEnabled: boolean("email_notifications_enabled").notNull().default(true),
   journeyNotificationsEnabled: boolean("journey_notifications_enabled").notNull().default(true),
   
+  // User Gmail Connection (for automatic booking import from personal Gmail)
+  connectedGmailEmail: text("connected_gmail_email"), // The Gmail address they connected
+  gmailRefreshToken: text("gmail_refresh_token"), // OAuth refresh token (encrypted)
+  gmailConnectedAt: timestamp("gmail_connected_at"), // When they connected their Gmail
+  gmailLastSyncAt: timestamp("gmail_last_sync_at"), // Last time we scanned their Gmail
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -1791,6 +1791,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User Gmail Connection endpoints (for automatic booking import)
+  app.get("/api/user/gmail/status", verifyFirebaseToken, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const [user] = await db.select({
+        connectedGmailEmail: users.connectedGmailEmail,
+        gmailConnectedAt: users.gmailConnectedAt,
+        gmailLastSyncAt: users.gmailLastSyncAt,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+      res.json({
+        connected: !!user?.connectedGmailEmail,
+        email: user?.connectedGmailEmail || null,
+        connectedAt: user?.gmailConnectedAt || null,
+        lastSyncAt: user?.gmailLastSyncAt || null,
+      });
+    } catch (error) {
+      console.error("❌ [Gmail] Error checking Gmail status:", error);
+      res.status(500).json({ message: "Failed to check Gmail connection status" });
+    }
+  });
+
+  app.get("/api/user/gmail/connect", verifyFirebaseToken, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { googleCloudOAuthService } = await import('./google-cloud-oauth');
+      
+      // Generate OAuth URL with state parameter to identify user after callback
+      const state = Buffer.from(JSON.stringify({ userId })).toString('base64');
+      const authUrl = googleCloudOAuthService.getAuthUrl() + `&state=${state}`;
+      
+      console.log(`🔗 [Gmail] Generating OAuth URL for user ${userId}`);
+      res.json({ authUrl });
+    } catch (error) {
+      console.error("❌ [Gmail] Error generating OAuth URL:", error);
+      res.status(500).json({ message: "Failed to generate Gmail connection URL" });
+    }
+  });
+
+  app.get("/api/user/gmail/callback", async (req, res) => {
+    try {
+      const { code, state } = req.query;
+      
+      if (!code || typeof code !== 'string') {
+        return res.status(400).send("Missing authorization code");
+      }
+
+      // Decode state to get userId
+      let userId: string;
+      try {
+        const stateData = JSON.parse(Buffer.from(state as string, 'base64').toString());
+        userId = stateData.userId;
+      } catch (error) {
+        return res.status(400).send("Invalid state parameter");
+      }
+
+      const { googleCloudOAuthService } = await import('./google-cloud-oauth');
+      
+      // Exchange code for tokens
+      const tokens = await googleCloudOAuthService.getTokensFromCode(code);
+      
+      // Get user's Gmail email address
+      const gmail = await googleCloudOAuthService.getGmailClient();
+      const profile = await gmail.users.getProfile({ userId: 'me' });
+      const gmailEmail = profile.data.emailAddress;
+
+      // Store tokens and email in database
+      await db.update(users)
+        .set({
+          connectedGmailEmail: gmailEmail,
+          gmailRefreshToken: tokens.refresh_token,
+          gmailConnectedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+
+      console.log(`✅ [Gmail] User ${userId} connected Gmail: ${gmailEmail}`);
+      
+      // Redirect to profile page with success message
+      res.redirect('/profile?gmail=connected');
+    } catch (error) {
+      console.error("❌ [Gmail] OAuth callback error:", error);
+      res.redirect('/profile?gmail=error');
+    }
+  });
+
+  app.post("/api/user/gmail/disconnect", verifyFirebaseToken, async (req, res) => {
+    try {
+      const userId = (req as any).firebaseUser?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Remove Gmail connection
+      await db.update(users)
+        .set({
+          connectedGmailEmail: null,
+          gmailRefreshToken: null,
+          gmailConnectedAt: null,
+          gmailLastSyncAt: null,
+        })
+        .where(eq(users.id, userId));
+
+      console.log(`🔌 [Gmail] User ${userId} disconnected Gmail`);
+      res.json({ success: true, message: "Gmail disconnected successfully" });
+    } catch (error) {
+      console.error("❌ [Gmail] Error disconnecting Gmail:", error);
+      res.status(500).json({ message: "Failed to disconnect Gmail" });
+    }
+  });
+
   // Journey State endpoint
   app.get("/api/user/journey-state", verifyFirebaseToken, async (req, res) => {
     try {
