@@ -376,6 +376,21 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     },
   });
 
+  // Real-time timer for in-flight progress tracking (MUST be before any conditional returns)
+  const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
+  const isInFlight = flightTracking?.flightStatus === 'in_air' || flightTracking?.flightStatus === 'departed';
+  
+  useEffect(() => {
+    if (!isInFlight) return;
+    
+    // Update current UTC time every second when flight is in the air
+    const timer = setInterval(() => {
+      setCurrentTimeUtc(parseISO(new Date().toISOString()));
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, [isInFlight]);
+
   // If booking was deleted (404) or doesn't exist, don't render anything
   if (error || !booking) return null;
 
@@ -421,21 +436,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       return '';
     }
   };
-
-  // Real-time timer for in-flight progress tracking
-  const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
-  const isInFlight = flightTracking?.flightStatus === 'in_air' || flightTracking?.flightStatus === 'departed';
-  
-  useEffect(() => {
-    if (!isInFlight) return;
-    
-    // Update current UTC time every second when flight is in the air
-    const timer = setInterval(() => {
-      setCurrentTimeUtc(parseISO(new Date().toISOString()));
-    }, 1000);
-    
-    return () => clearInterval(timer);
-  }, [isInFlight]);
 
   // Calculate flight progress and remaining time
   const getFlightProgress = () => {
