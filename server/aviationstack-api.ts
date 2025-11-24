@@ -158,9 +158,31 @@ export class AviationstackAPI {
       }
 
       const flight = response.data.data[0];
+      
+      // Log raw API response for debugging
+      console.log(`📊 [AviationStack] Raw API response for ${flightIata}:`, {
+        flight_status: flight.flight_status,
+        departure: {
+          scheduled: flight.departure.scheduled,
+          estimated: flight.departure.estimated,
+          actual: flight.departure.actual,
+          delay: flight.departure.delay
+        },
+        arrival: {
+          scheduled: flight.arrival.scheduled,
+          estimated: flight.arrival.estimated,
+          actual: flight.arrival.actual,
+          delay: flight.arrival.delay
+        }
+      });
+      
       const summary = this.parseFlightStatus(flight);
 
-      console.log(`✅ AviationStack: Flight ${flightIata} status: ${summary.status}`);
+      console.log(`✅ AviationStack: Flight ${flightIata} status: ${summary.status}`, {
+        scheduledArrival: summary.arrivalTime.scheduled,
+        estimatedArrival: summary.arrivalTime.estimated,
+        delayMinutes: summary.delayMinutes
+      });
       
       return summary;
     } catch (error: any) {
