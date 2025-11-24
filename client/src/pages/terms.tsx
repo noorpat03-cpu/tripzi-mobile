@@ -5,34 +5,42 @@ import { ArrowLeft } from "lucide-react";
 
 export default function Terms() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900">
-      {/* Header */}
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <TripziLogo size="md" />
-          <Link href="/">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
-          </Link>
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50">
+      {/* Header - Matching TripziHeader design */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+        <div className="container mx-auto px-6 py-5">
+          <div className="flex items-center justify-between">
+            <Link href="/">
+              <TripziLogo size="lg" />
+            </Link>
+            <Link href="/">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-sm font-medium"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Home
+              </Button>
+            </Link>
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12">
+      <div className="container mx-auto px-6 py-12 max-w-4xl">
+        <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12">
           <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">
             Terms of Service
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mb-8">
+          <p className="text-gray-500 mb-8">
             Last updated: November 24, 2025
           </p>
 
-          <div className="space-y-8 text-gray-700 dark:text-gray-300">
+          <div className="space-y-8 text-gray-700">
             {/* Agreement to Terms */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 1. Agreement to Terms
               </h2>
               <p>
@@ -42,7 +50,7 @@ export default function Terms() {
 
             {/* Description of Service */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 2. Description of Service
               </h2>
               <p>
@@ -52,12 +60,12 @@ export default function Terms() {
 
             {/* User Accounts */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 3. User Accounts
               </h2>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     3.1 Account Creation
                   </h3>
                   <p>
@@ -65,7 +73,7 @@ export default function Terms() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     3.2 Account Responsibility
                   </h3>
                   <p>
@@ -73,7 +81,7 @@ export default function Terms() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     3.3 Age Requirement
                   </h3>
                   <p>
@@ -85,7 +93,7 @@ export default function Terms() {
 
             {/* Gmail Integration */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 4. Gmail Integration
               </h2>
               <p className="mb-4">
@@ -102,12 +110,12 @@ export default function Terms() {
 
             {/* Subscriptions and Payments */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 5. Subscriptions and Payments
               </h2>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     5.1 Free and Premium Tiers
                   </h3>
                   <p>
@@ -115,7 +123,7 @@ export default function Terms() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     5.2 Billing
                   </h3>
                   <p>
@@ -123,7 +131,7 @@ export default function Terms() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     5.3 Cancellation and Refunds
                   </h3>
                   <p>
@@ -135,12 +143,12 @@ export default function Terms() {
 
             {/* User Content */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 6. User Content and Data
               </h2>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     6.1 Your Content
                   </h3>
                   <p>
@@ -148,7 +156,7 @@ export default function Terms() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     6.2 Prohibited Content
                   </h3>
                   <p>
@@ -156,7 +164,7 @@ export default function Terms() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     6.3 Data Accuracy
                   </h3>
                   <p>
@@ -168,7 +176,7 @@ export default function Terms() {
 
             {/* AI Assistant */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 7. AI Travel Assistant (Rachel)
               </h2>
               <p className="mb-4">
@@ -184,7 +192,7 @@ export default function Terms() {
 
             {/* Location Sharing */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 8. Location Sharing
               </h2>
               <p className="mb-4">
@@ -200,7 +208,7 @@ export default function Terms() {
 
             {/* Third-Party Services */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 9. Third-Party Services and Bookings
               </h2>
               <p className="mb-4">
@@ -216,7 +224,7 @@ export default function Terms() {
 
             {/* Affiliate Disclosure */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 10. Affiliate Disclosure
               </h2>
               <p>
@@ -226,7 +234,7 @@ export default function Terms() {
 
             {/* Intellectual Property */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 11. Intellectual Property
               </h2>
               <p>
@@ -236,7 +244,7 @@ export default function Terms() {
 
             {/* Limitation of Liability */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 12. Limitation of Liability
               </h2>
               <p className="mb-4">
@@ -254,7 +262,7 @@ export default function Terms() {
 
             {/* Service Availability */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 13. Service Availability
               </h2>
               <p>
@@ -264,7 +272,7 @@ export default function Terms() {
 
             {/* Termination */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 14. Termination
               </h2>
               <p>
@@ -274,7 +282,7 @@ export default function Terms() {
 
             {/* Changes to Terms */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 15. Changes to Terms
               </h2>
               <p>
@@ -284,7 +292,7 @@ export default function Terms() {
 
             {/* Governing Law */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 16. Governing Law
               </h2>
               <p>
@@ -294,7 +302,7 @@ export default function Terms() {
 
             {/* Contact */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 17. Contact Information
               </h2>
               <p>
@@ -304,7 +312,7 @@ export default function Terms() {
                 <strong>Email:</strong>{" "}
                 <a 
                   href="mailto:support@tripzi.com" 
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-blue-600 hover:underline"
                 >
                   support@tripzi.com
                 </a>
@@ -312,8 +320,8 @@ export default function Terms() {
             </section>
 
             {/* Acceptance */}
-            <section className="border-t border-gray-200 dark:border-gray-700 pt-8">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+            <section className="border-t border-gray-200 pt-8">
+              <p className="text-sm text-gray-600">
                 By using Tripzi, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service and our Privacy Policy.
               </p>
             </section>

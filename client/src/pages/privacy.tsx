@@ -5,34 +5,42 @@ import { ArrowLeft } from "lucide-react";
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900">
-      {/* Header */}
-      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <TripziLogo size="md" />
-          <Link href="/">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
-          </Link>
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50">
+      {/* Header - Matching TripziHeader design */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+        <div className="container mx-auto px-6 py-5">
+          <div className="flex items-center justify-between">
+            <Link href="/">
+              <TripziLogo size="lg" />
+            </Link>
+            <Link href="/">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-sm font-medium"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Home
+              </Button>
+            </Link>
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12">
+      <div className="container mx-auto px-6 py-12 max-w-4xl">
+        <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12">
           <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">
             Privacy Policy
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mb-8">
+          <p className="text-gray-500 mb-8">
             Last updated: November 24, 2025
           </p>
 
-          <div className="space-y-8 text-gray-700 dark:text-gray-300">
+          <div className="space-y-8 text-gray-700">
             {/* Introduction */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Introduction
               </h2>
               <p>
@@ -42,12 +50,12 @@ export default function Privacy() {
 
             {/* Information We Collect */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Information We Collect
               </h2>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     Account Information
                   </h3>
                   <p>
@@ -55,7 +63,7 @@ export default function Privacy() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     Trip and Booking Information
                   </h3>
                   <p>
@@ -63,7 +71,7 @@ export default function Privacy() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     Gmail Access (Optional)
                   </h3>
                   <p>
@@ -80,7 +88,7 @@ export default function Privacy() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     Location Information
                   </h3>
                   <p>
@@ -88,7 +96,7 @@ export default function Privacy() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-medium mb-2 text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-medium mb-2 text-gray-900">
                     AI Assistant Conversations
                   </h3>
                   <p>
@@ -100,7 +108,7 @@ export default function Privacy() {
 
             {/* How We Use Your Information */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 How We Use Your Information
               </h2>
               <ul className="list-disc list-inside space-y-2">
@@ -117,7 +125,7 @@ export default function Privacy() {
 
             {/* Data Sharing */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 How We Share Your Information
               </h2>
               <p className="mb-4">
@@ -133,7 +141,7 @@ export default function Privacy() {
 
             {/* Google API Services */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Google API Services User Data Policy
               </h2>
               <p className="mb-4">
@@ -142,7 +150,7 @@ export default function Privacy() {
                   href="https://developers.google.com/terms/api-services-user-data-policy" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-blue-600 hover:underline"
                 >
                   Google API Services User Data Policy
                 </a>, including the Limited Use requirements.
@@ -154,7 +162,7 @@ export default function Privacy() {
 
             {/* Data Security */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Data Security
               </h2>
               <p>
@@ -164,7 +172,7 @@ export default function Privacy() {
 
             {/* Your Rights */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Your Rights and Choices
               </h2>
               <ul className="list-disc list-inside space-y-2">
@@ -179,7 +187,7 @@ export default function Privacy() {
 
             {/* Third-Party Services */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Third-Party Services
               </h2>
               <p>
@@ -189,7 +197,7 @@ export default function Privacy() {
 
             {/* Children's Privacy */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Children's Privacy
               </h2>
               <p>
@@ -199,7 +207,7 @@ export default function Privacy() {
 
             {/* Changes to Privacy Policy */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Changes to This Privacy Policy
               </h2>
               <p>
@@ -209,7 +217,7 @@ export default function Privacy() {
 
             {/* Contact */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-semibold mb-4 text-gray-900">
                 Contact Us
               </h2>
               <p>
@@ -219,7 +227,7 @@ export default function Privacy() {
                 <strong>Email:</strong>{" "}
                 <a 
                   href="mailto:support@tripzi.com" 
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-blue-600 hover:underline"
                 >
                   support@tripzi.com
                 </a>
