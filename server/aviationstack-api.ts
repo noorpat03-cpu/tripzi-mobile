@@ -340,9 +340,11 @@ export class AviationstackAPI {
     let estimatedArr: Date | null = null;
     if (flight.arrival.estimated && flight.arrival.estimated !== flight.arrival.scheduled) {
       estimatedArr = parseAviationstackTime(flight.arrival.estimated, flight.arrival.timezone);
-    } else if (arrivalDelay > 0) {
-      // Calculate estimated time from delay field
-      estimatedArr = new Date(scheduledArr.getTime() + arrivalDelay * 60 * 1000);
+    } else if (totalDelay > 0) {
+      // Calculate estimated arrival from total delay when API doesn't provide it
+      // Use arrival delay if available, otherwise use total delay (usually departure delay)
+      const delayToUse = arrivalDelay > 0 ? arrivalDelay : totalDelay;
+      estimatedArr = new Date(scheduledArr.getTime() + delayToUse * 60 * 1000);
     }
 
     return {
