@@ -56,9 +56,95 @@ class FlightMonitoringCron {
           
           // Note: 48h/24h/90min notifications now handled by checkNotificationWindows()
           
-          if (hoursUntilDeparture < 0 && hoursUntilDeparture > -6) {
-            // Flight in progress - use OpenSky for real-time position tracking
-            await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
+          if (hoursUntilDeparture < 0 && hoursUntilDeparture > -24) {
+            // Flight in progress or recently landed - call BOTH sources:
+            // 1. Aviationstack for status/arrival/gate updates (PRIMARY)
+            // 2. OpenSky for live position tracking (SECONDARY)
+            
+            const avStatus = await flightTrackingService.updateFlightStatusFromAviationStack(flight.id);
+            if (avStatus) {
+              console.log(`✅ In-flight update from Aviationstack: ${flight.airline}${flight.flightNumber} (${avStatus.status})`);
+              
+              // Check for landing notification
+              if (avStatus.status === 'landed') {
+                const alertsSent = Array.isArray(flight.alertsSent) ? flight.alertsSent : [];
+                const landedKey = 'arrival_notification';
+                
+                if (!alertsSent.includes(landedKey) && flight.tripId) {
+                  console.log(`🛬 FLIGHT LANDED: ${flight.airline}${flight.flightNumber} - sending arrival notification`);
+                  
+                  // Fetch updated flight data with arrival info
+                  const { flightTracking } = await import('../shared/schema');
+                  const updatedFlight = await db.query.flightTracking.findFirst({
+                    where: eq(flightTracking.id, flight.id)
+                  });
+                  
+                  if (updatedFlight) {
+                    // Build arrival details message
+                    const arrivalDetails: string[] = [];
+                    if (updatedFlight.actualArrivalUtc) {
+                      arrivalDetails.push(`Landed at ${updatedFlight.actualArrivalUtc.toLocaleTimeString()}`);
+                    }
+                    if (updatedFlight.arrivalGate) {
+                      arrivalDetails.push(`Gate ${updatedFlight.arrivalGate}`);
+                    }
+                    if (updatedFlight.arrivalTerminal) {
+                      arrivalDetails.push(`Terminal ${updatedFlight.arrivalTerminal}`);
+                    }
+                    if (updatedFlight.baggageClaim) {
+                      arrivalDetails.push(`Baggage Claim ${updatedFlight.baggageClaim}`);
+                    }
+                    
+                    const title = `🛬 Flight Arrived: ${flight.airline}${flight.flightNumber}`;
+                    const body = arrivalDetails.length > 0 
+                      ? arrivalDetails.join(' • ')
+                      : 'Your flight has landed!';
+                    
+                    const htmlContent = `
+                      <h2>${title}</h2>
+                      <p><strong>${body}</strong></p>
+                      ${updatedFlight.actualArrivalUtc ? `<p>Arrival Time: ${updatedFlight.actualArrivalUtc.toLocaleString()}</p>` : ''}
+                      ${updatedFlight.arrivalGate ? `<p>🚪 Gate: ${updatedFlight.arrivalGate}</p>` : ''}
+                      ${updatedFlight.arrivalTerminal ? `<p>🏢 Terminal: ${updatedFlight.arrivalTerminal}</p>` : ''}
+                      ${updatedFlight.baggageClaim ? `<p>🧳 Baggage Claim: ${updatedFlight.baggageClaim}</p>` : ''}
+                      <p><small>Have a great trip!</small></p>
+                    `;
+                    
+                    await notificationFanoutService.sendNotificationToTripRecipients(
+                      flight.tripId,
+                      {
+                        title,
+                        body,
+                        data: {
+                          tag: 'flight-arrival',
+                          bookingId: flight.bookingId.toString(),
+                          arrivalGate: updatedFlight.arrivalGate || '',
+                          arrivalTerminal: updatedFlight.arrivalTerminal || '',
+                          baggageClaim: updatedFlight.baggageClaim || ''
+                        }
+                      },
+                      {
+                        subject: title,
+                        htmlContent
+                      }
+                    );
+                    
+                    // Mark as sent
+                    await db.update(flightTracking)
+                      .set({ alertsSent: [...alertsSent, landedKey] })
+                      .where(eq(flightTracking.id, flight.id));
+                    
+                    console.log(`📢 Arrival notification sent to trip ${flight.tripId} recipients`);
+                  }
+                }
+              }
+            }
+            
+            // Also get live position from OpenSky if available
+            if (hoursUntilDeparture > -6) {
+              await flightTrackingService.updateFlightPositionFromOpenSky(flight.id);
+            }
+            
             successCount++;
           } else if (hoursUntilDeparture >= 0 && hoursUntilDeparture < 24) {
             // PRIMARY SOURCE: Aviationstack (30-60 sec updates, paid Basic plan $49.99/month)

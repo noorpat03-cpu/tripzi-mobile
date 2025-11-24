@@ -1198,8 +1198,20 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               </div>
               <div className="flex-1">
                 <div className="text-sm text-gray-600 dark:text-gray-300">
-                  Arrive {arrivalAirport} {booking.endDate && format(parseISO(booking.endDate), 'MMM d')}
-                  {booking.endDate !== booking.startDate && ' (+1 day)'}
+                  Arrive {arrivalAirport} {(() => {
+                    // Calculate arrival date from actual/estimated/scheduled time in local timezone
+                    const arrivalUtc = actualArrivalUtc || flightTracking?.estimatedArrivalUtc || flightTracking?.scheduledArrivalUtc;
+                    if (arrivalUtc && booking.arrivalTimezone) {
+                      try {
+                        const localArrival = toZonedTime(parseISO(arrivalUtc), booking.arrivalTimezone);
+                        return format(localArrival, 'MMM d');
+                      } catch {
+                        // Fallback to booking endDate if conversion fails
+                        return booking.endDate ? format(parseISO(booking.endDate), 'MMM d') : '';
+                      }
+                    }
+                    return booking.endDate ? format(parseISO(booking.endDate), 'MMM d') : '';
+                  })()}
                 </div>
                 {actualArrivalUtc && formatUtcToLocal(actualArrivalUtc, booking.arrivalTimezone || 'UTC') !== arrivalTime ? (
                   <div className="space-y-1">
