@@ -3,7 +3,7 @@ import { flightTrackingService } from './flight-tracking-service';
 import { pushNotificationService } from './push-notification-service';
 import { db } from './db';
 import { flightAlerts, users } from '../shared/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, lte } from 'drizzle-orm';
 import { sendFlightAlertEmail } from './resend-flight-alerts';
 import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
 import { send48HourExecutiveSummary } from './rachel-48h-executive-summary';
@@ -42,15 +42,13 @@ class FlightMonitoringCron {
       
       if (flights.length === 0) {
         console.log('✅ No flights currently need checking');
-        return;
-      }
+      } else {
+        console.log(`📋 Checking ${flights.length} flights...`);
 
-      console.log(`📋 Checking ${flights.length} flights...`);
+        let successCount = 0;
+        let errorCount = 0;
 
-      let successCount = 0;
-      let errorCount = 0;
-
-      for (const flight of flights) {
+        for (const flight of flights) {
         try {
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - Date.now()) / (1000 * 60 * 60);
           
@@ -308,12 +306,79 @@ class FlightMonitoringCron {
         }
       }
 
-      console.log(`✅ Flight check complete: ${successCount} successful, ${errorCount} errors`);
+        console.log(`✅ Flight check complete: ${successCount} successful, ${errorCount} errors`);
+      }
       
-      // Send notifications for unsent alerts
+      // Send notifications for unsent alerts (runs unconditionally every cron execution)
       await this.sendPendingNotifications();
+      
+      // Sweep for flights stuck in 'in_air' status past arrival time
+      // This runs independently of the regular flight check
+      await this.sweepStuckInAirFlights();
     } catch (error) {
       console.error('❌ Error in flight monitoring cron:', error);
+    }
+  }
+
+  /**
+   * Sweep for flights stuck in 'in_air' status past their scheduled arrival time
+   * Automatically recovers flights that may have landed but APIs didn't update status
+   * Runs every 5 minutes to catch flights missed by normal tracking windows
+   */
+  async sweepStuckInAirFlights(): Promise<void> {
+    try {
+      console.log('🔍 [Recovery] Sweeping for flights stuck in "in_air" status...');
+      
+      const { flightTracking: flightTrackingTable } = await import('../shared/schema');
+      const now = new Date();
+      
+      // Query for flights stuck in 'in_air' past their scheduled arrival
+      const stuckFlights = await db
+        .select()
+        .from(flightTrackingTable)
+        .where(
+          and(
+            eq(flightTrackingTable.flightStatus, 'in_air'),
+            lte(flightTrackingTable.scheduledArrivalUtc, now),
+            eq(flightTrackingTable.trackingEnabled, true)
+          )
+        );
+      
+      if (stuckFlights.length === 0) {
+        console.log('✅ [Recovery] No stuck flights found');
+        return;
+      }
+      
+      console.log(`⚠️ [Recovery] Found ${stuckFlights.length} flights stuck in "in_air" status past arrival time`);
+      
+      let recoveredCount = 0;
+      let errorCount = 0;
+      
+      for (const flight of stuckFlights) {
+        try {
+          const minutesPastArrival = Math.round((now.getTime() - flight.scheduledArrivalUtc.getTime()) / (1000 * 60));
+          console.log(`🔧 [Recovery] Attempting to recover ${flight.airline}${flight.flightNumber} (${minutesPastArrival} min past scheduled arrival)`);
+          
+          const result = await flightTrackingService.updateFlightStatusDualSource(flight.id);
+          
+          if (result) {
+            console.log(`✅ [Recovery] Successfully updated ${flight.airline}${flight.flightNumber} to status '${result.status}' using ${result.chosenSource}`);
+            recoveredCount++;
+          } else {
+            console.warn(`⚠️ [Recovery] No update available for ${flight.airline}${flight.flightNumber}`);
+          }
+          
+          // Small delay to avoid overwhelming APIs
+          await new Promise(resolve => setTimeout(resolve, 100));
+        } catch (error) {
+          console.error(`❌ [Recovery] Error recovering flight ${flight.airline}${flight.flightNumber}:`, error);
+          errorCount++;
+        }
+      }
+      
+      console.log(`✅ [Recovery] Sweep complete: ${recoveredCount} recovered, ${errorCount} errors`);
+    } catch (error) {
+      console.error('❌ [Recovery] Error in stuck flight sweep:', error);
     }
   }
 
