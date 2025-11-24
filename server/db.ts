@@ -81,8 +81,8 @@ export const db = isProduction
       // Production-safe error handler - log but don't crash the entire app
       pool.on('error', (err) => {
         console.error('[Database] Pool error:', String(err));
-        console.error('[Database] Exiting due to pool error in development');
-        process.exit(-1);
+        console.error('[Database] Connection will be automatically recreated by the pool');
+        // Do NOT exit - let the pool handle reconnection gracefully
       });
 
       // Monitor pool health
