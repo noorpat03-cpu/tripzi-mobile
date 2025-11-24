@@ -47,8 +47,9 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
-import { format, parseISO, differenceInMinutes, addDays } from "date-fns";
+import { format, parseISO, differenceInMinutes, addDays, differenceInSeconds } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
+import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -77,6 +78,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showAddExpenseDialog, setShowAddExpenseDialog] = useState(false);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
+  const [currentTimeUtc, setCurrentTimeUtc] = useState(() => parseISO(new Date().toISOString()));
   const [searchForm, setSearchForm] = useState({
     departureCity: "",
     arrivalCity: "",
@@ -420,6 +422,103 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     }
   };
 
+  // Real-time timer for in-flight progress tracking
+  const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
+  const isInFlight = flightTracking?.flightStatus === 'in_air' || flightTracking?.flightStatus === 'departed';
+  
+  useEffect(() => {
+    if (!isInFlight) return;
+    
+    // Update current UTC time every second when flight is in the air
+    const timer = setInterval(() => {
+      setCurrentTimeUtc(parseISO(new Date().toISOString()));
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, [isInFlight]);
+
+  // Calculate flight progress and remaining time
+  const getFlightProgress = () => {
+    if (!flightTracking || !isInFlight) return null;
+    
+    try {
+      // Get actual or scheduled departure/arrival times (already in proper UTC from backend)
+      const departureUtc = flightTracking.actualDepartureUtc || flightTracking.scheduledDepartureUtc;
+      const arrivalUtc = flightTracking.actualArrivalUtc || flightTracking.estimatedArrivalUtc || flightTracking.scheduledArrivalUtc;
+      
+      // Defensive: return pending state if missing arrival time
+      if (!departureUtc) return null;
+      if (!arrivalUtc) {
+        return {
+          progressPercent: 0,
+          totalDuration: 'Calculating...',
+          remainingTime: 'Awaiting arrival update',
+          hasLanded: false,
+          isPending: true
+        };
+      }
+      
+      // Parse UTC timestamps (backend has already converted from Aviationstack pseudo-UTC)
+      const departureTime = parseISO(departureUtc);
+      const arrivalTime = parseISO(arrivalUtc);
+      const now = currentTimeUtc; // Use UTC-normalized current time
+      
+      // Validate parsed dates
+      if (isNaN(departureTime.getTime()) || isNaN(arrivalTime.getTime())) {
+        console.error('Invalid date in flight tracking:', { departureUtc, arrivalUtc });
+        return null;
+      }
+      
+      // Total flight duration in seconds
+      const totalDuration = differenceInSeconds(arrivalTime, departureTime);
+      if (totalDuration <= 0) return null;
+      
+      // Elapsed time since departure in seconds
+      const elapsed = differenceInSeconds(now, departureTime);
+      
+      // Don't show if flight hasn't departed yet
+      if (elapsed < 0) return null;
+      
+      // Remaining time in seconds
+      const remaining = differenceInSeconds(arrivalTime, now);
+      
+      // Progress percentage (capped at 100%)
+      const progressPercent = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+      
+      // Format durations
+      const formatDuration = (seconds: number) => {
+        const absSeconds = Math.abs(seconds);
+        const hours = Math.floor(absSeconds / 3600);
+        const minutes = Math.floor((absSeconds % 3600) / 60);
+        return { hours, minutes };
+      };
+      
+      const totalDur = formatDuration(totalDuration);
+      const remainingDur = formatDuration(Math.max(0, remaining));
+      
+      // Better UX for imminent landing
+      let remainingText = `${remainingDur.hours}h ${remainingDur.minutes}m`;
+      if (remaining <= 0) {
+        remainingText = 'Landing now';
+      } else if (remaining < 300) { // Less than 5 minutes
+        remainingText = 'Landing soon';
+      }
+      
+      return {
+        progressPercent,
+        totalDuration: `${totalDur.hours}h ${totalDur.minutes}m`,
+        remainingTime: remainingText,
+        hasLanded: remaining <= 0,
+        isPending: false
+      };
+    } catch (error) {
+      console.error('Error calculating flight progress:', error);
+      return null;
+    }
+  };
+
+  const flightProgress = getFlightProgress();
+
   const handleFlightSelect = (flight: any) => {
     setEditForm({
       ...editForm,
@@ -474,8 +573,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   
   const gradientClass = airlineColors[airline] || airlineColors['default'];
   
-  // Check if this flight is being actively tracked
-  const flightTracking = trackingData?.tracking?.find((t: any) => t.bookingId === bookingId);
+  // Check if this flight is being actively tracked (flightTracking already declared above)
   const isActivelyTracked = flightTracking?.trackingEnabled === true;
   
   // Extract delay information from tracking data
@@ -985,12 +1083,46 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 Show {departureAirport} map
               </a>
             </div>
-            {duration && (
+            {duration && !flightProgress && (
               <div className="text-sm text-gray-500 dark:text-gray-400">
                 Duration {duration}
               </div>
             )}
           </div>
+
+          {/* In-Flight Progress Tracker */}
+          {flightProgress && (
+            <div className="flex items-start gap-3 py-2">
+              <div className="flex flex-col items-center pt-1">
+                <Plane className="h-4 w-4 text-sky-500 dark:text-sky-400 animate-pulse rotate-90" />
+              </div>
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium text-sky-700 dark:text-sky-300">In Flight</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{flightProgress.totalDuration} total</span>
+                </div>
+                
+                {/* Progress Bar */}
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="bg-gradient-to-r from-sky-500 to-blue-600 h-full transition-all duration-1000 ease-linear relative"
+                    style={{ width: `${flightProgress.progressPercent}%` }}
+                  >
+                    <div className="absolute inset-0 bg-white/20 animate-pulse" />
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-600 dark:text-gray-400">
+                    {Math.round(flightProgress.progressPercent)}% complete
+                  </span>
+                  <span className="font-medium text-sky-600 dark:text-sky-400" data-testid="text-remaining-time">
+                    {flightProgress.hasLanded ? '✓ Landing' : `⏱️ ${flightProgress.remainingTime} remaining`}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Arrival */}
           {arrivalTime && (
