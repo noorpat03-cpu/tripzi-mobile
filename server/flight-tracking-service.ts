@@ -1,5 +1,5 @@
 import { db } from './db';
-import { flightTracking, flightAlerts, travelBookings } from '../shared/schema';
+import { flightTracking, flightAlerts, travelBookings, flightApiComparisons } from '../shared/schema';
 import { eq, and, lte, gte, isNull } from 'drizzle-orm';
 import { openskyAPI, OpenSkyFlightPosition } from './opensky-api';
 import { aviationstackAPI, FlightStatusSummary } from './aviationstack-api';
@@ -816,6 +816,353 @@ export class FlightTrackingService {
       return position;
     } catch (error) {
       console.error('❌ Error updating flight position from OpenSky:', error);
+      return null;
+    }
+  }
+
+  /**
+   * DUAL-SOURCE VALIDATION SYSTEM
+   * Queries both AeroDataBox and Aviationstack in parallel, compares results,
+   * applies intelligent decision logic, and logs for future API consolidation analysis
+   */
+  async updateFlightStatusDualSource(trackingId: number): Promise<any> {
+    const startTime = Date.now();
+    
+    try {
+      const tracking = await db.query.flightTracking.findFirst({
+        where: eq(flightTracking.id, trackingId)
+      });
+
+      if (!tracking) {
+        console.error(`❌ Flight tracking ${trackingId} not found`);
+        return null;
+      }
+
+      const flightDate = tracking.scheduledDepartureUtc.toISOString().split('T')[0];
+      
+      console.log(`🔄 [Dual-Source] Querying both APIs for ${tracking.airline}${tracking.flightNumber}`);
+      
+      // ============================================================
+      // STEP 1: Query both APIs in parallel for speed
+      // ============================================================
+      const [aeroResult, avioResult] = await Promise.allSettled([
+        // AeroDataBox query
+        (async () => {
+          const aeroStart = Date.now();
+          try {
+            const { AerodataboxService } = await import('./aerodatabox-service');
+            const aerodatabox = new AerodataboxService();
+            const flights = await aerodatabox.lookupFlight(
+              tracking.airline,
+              tracking.flightNumber,
+              flightDate
+            );
+            return {
+              data: flights?.[0] || null,
+              responseTime: Date.now() - aeroStart,
+              error: null
+            };
+          } catch (error: any) {
+            return {
+              data: null,
+              responseTime: Date.now() - aeroStart,
+              error: error.message
+            };
+          }
+        })(),
+        
+        // Aviationstack query
+        (async () => {
+          const avioStart = Date.now();
+          try {
+            const airlineIataMatch = tracking.flightNumber.match(/^([A-Z]{2})/);
+            const airlineIata = airlineIataMatch ? airlineIataMatch[1] : tracking.flightNumber.substring(0, 2);
+            const numericFlightNumber = tracking.flightNumber.replace(/^[A-Z]+/, '');
+            
+            const status = await aviationstackAPI.getFlightStatus(
+              airlineIata,
+              numericFlightNumber
+            );
+            
+            return {
+              data: status,
+              responseTime: Date.now() - avioStart,
+              error: null
+            };
+          } catch (error: any) {
+            return {
+              data: null,
+              responseTime: Date.now() - avioStart,
+              error: error.message
+            };
+          }
+        })()
+      ]);
+
+      const aeroData = aeroResult.status === 'fulfilled' ? aeroResult.value : null;
+      const avioData = avioResult.status === 'fulfilled' ? avioResult.value : null;
+      
+      // ============================================================
+      // STEP 2: Extract structured data from both sources
+      // ============================================================
+      const aero = aeroData?.data ? {
+        scheduledDeparture: aeroData.data.departure?.scheduledTime ? new Date(aeroData.data.departure.scheduledTime) : null,
+        estimatedDeparture: aeroData.data.departure?.estimatedTime ? new Date(aeroData.data.departure.estimatedTime) : null,
+        actualDeparture: aeroData.data.departure?.actualTime ? new Date(aeroData.data.departure.actualTime) : null,
+        scheduledArrival: aeroData.data.arrival?.scheduledTime ? new Date(aeroData.data.arrival.scheduledTime) : null,
+        estimatedArrival: aeroData.data.arrival?.estimatedTime ? new Date(aeroData.data.arrival.estimatedTime) : null,
+        actualArrival: aeroData.data.arrival?.actualTime ? new Date(aeroData.data.arrival.actualTime) : null,
+        departureGate: aeroData.data.departure?.gate || null,
+        arrivalGate: aeroData.data.arrival?.gate || null,
+        departureTerminal: aeroData.data.departure?.terminal || null,
+        arrivalTerminal: aeroData.data.arrival?.terminal || null,
+        status: aeroData.data.status || null,
+        confidence: aeroData.data.delayDetection?.confidence || 'low',
+        responseTime: aeroData.responseTime,
+        error: aeroData.error
+      } : null;
+
+      const avio = avioData?.data ? {
+        scheduledDeparture: avioData.data.departureTime?.scheduled || null,
+        estimatedDeparture: avioData.data.departureTime?.estimated || null,
+        actualDeparture: avioData.data.departureTime?.actual || null,
+        scheduledArrival: avioData.data.arrivalTime?.scheduled || null,
+        estimatedArrival: avioData.data.arrivalTime?.estimated || null,
+        actualArrival: avioData.data.arrivalTime?.actual || null,
+        departureGate: avioData.data.departureGate || null,
+        arrivalGate: avioData.data.gate || null,
+        departureTerminal: avioData.data.departureTerminal || null,
+        arrivalTerminal: avioData.data.terminal || null,
+        status: avioData.data.status || null,
+        delayMinutes: avioData.data.delayMinutes || 0,
+        responseTime: avioData.responseTime,
+        error: avioData.error
+      } : null;
+
+      // ============================================================
+      // STEP 3: Compare and calculate discrepancies
+      // ============================================================
+      let arrivalTimeDiffMinutes: number | null = null;
+      let departureTimeDiffMinutes: number | null = null;
+      let gateMatch: boolean | null = null;
+      let terminalMatch: boolean | null = null;
+      let statusMatch: boolean | null = null;
+      
+      if (aero && avio) {
+        // Compare arrival times (prefer estimated over scheduled)
+        const aeroArrival = aero.estimatedArrival || aero.scheduledArrival;
+        const avioArrival = avio.estimatedArrival || avio.scheduledArrival;
+        
+        if (aeroArrival && avioArrival) {
+          arrivalTimeDiffMinutes = Math.round(
+            (aeroArrival.getTime() - avioArrival.getTime()) / (1000 * 60)
+          );
+        }
+        
+        // Compare departure times
+        const aeroDeparture = aero.estimatedDeparture || aero.scheduledDeparture;
+        const avioDeparture = avio.estimatedDeparture || avio.scheduledDeparture;
+        
+        if (aeroDeparture && avioDeparture) {
+          departureTimeDiffMinutes = Math.round(
+            (aeroDeparture.getTime() - avioDeparture.getTime()) / (1000 * 60)
+          );
+        }
+        
+        // Compare gates (arrival gate is most critical)
+        if (aero.arrivalGate && avio.arrivalGate) {
+          gateMatch = aero.arrivalGate === avio.arrivalGate;
+        }
+        
+        // Compare terminals
+        if (aero.arrivalTerminal && avio.arrivalTerminal) {
+          terminalMatch = aero.arrivalTerminal === avio.arrivalTerminal;
+        }
+        
+        // Compare statuses
+        if (aero.status && avio.status) {
+          statusMatch = aero.status.toLowerCase() === avio.status.toLowerCase();
+        }
+        
+        console.log(`📊 [Comparison] Arrival time difference: ${arrivalTimeDiffMinutes || 'N/A'} minutes`);
+        console.log(`📊 [Comparison] Gate match: ${gateMatch !== null ? (gateMatch ? '✅' : '❌') : 'N/A'}`);
+        console.log(`📊 [Comparison] AeroDataBox arrival gate: ${aero.arrivalGate || 'N/A'}`);
+        console.log(`📊 [Comparison] Aviationstack arrival gate: ${avio.arrivalGate || 'N/A'}`);
+      }
+      
+      // Determine if there's a significant discrepancy
+      const hasSignificantDiscrepancy = 
+        (arrivalTimeDiffMinutes !== null && Math.abs(arrivalTimeDiffMinutes) > 10) ||
+        (gateMatch === false);
+
+      // ============================================================
+      // STEP 4: Apply intelligent decision logic
+      // ============================================================
+      let chosenSource: 'aerodatabox' | 'aviationstack' | 'both_agree' = 'both_agree';
+      let chosenReason = '';
+      let finalData: any = {};
+
+      if (!aero && !avio) {
+        console.error(`❌ [Dual-Source] Both APIs failed for ${tracking.airline}${tracking.flightNumber}`);
+        return null;
+      } else if (!aero && avio) {
+        // Only Aviationstack available
+        chosenSource = 'aviationstack';
+        chosenReason = 'AeroDataBox failed, using Aviationstack as fallback';
+        finalData = avio;
+      } else if (aero && !avio) {
+        // Only AeroDataBox available
+        chosenSource = 'aerodatabox';
+        chosenReason = 'Aviationstack failed, using AeroDataBox';
+        finalData = aero;
+      } else if (aero && avio) {
+        // Both available - apply trust hierarchy
+        
+        // Check if they agree (±5 minutes)
+        const timesAgree = arrivalTimeDiffMinutes !== null && Math.abs(arrivalTimeDiffMinutes) <= 5;
+        const gatesAgree = gateMatch === true || gateMatch === null;
+        
+        if (timesAgree && gatesAgree) {
+          chosenSource = 'both_agree';
+          chosenReason = 'Both APIs agree (±5min), high confidence';
+          finalData = aero; // Use AeroDataBox when both agree
+        } else {
+          // Disagreement - prefer AeroDataBox based on verified accuracy
+          chosenSource = 'aerodatabox';
+          
+          const reasons = [];
+          if (arrivalTimeDiffMinutes !== null && Math.abs(arrivalTimeDiffMinutes) > 5) {
+            reasons.push(`${Math.abs(arrivalTimeDiffMinutes)}min time discrepancy`);
+          }
+          if (gateMatch === false) {
+            reasons.push(`gate mismatch (Aero: ${aero.arrivalGate}, Avio: ${avio.arrivalGate})`);
+          }
+          
+          chosenReason = `Discrepancy detected (${reasons.join(', ')}), preferring AeroDataBox (proven more accurate)`;
+          finalData = aero;
+        }
+      }
+
+      console.log(`✅ [Decision] Chose ${chosenSource}: ${chosenReason}`);
+
+      // ============================================================
+      // STEP 5: Log comparison sample for future analysis
+      // ============================================================
+      await db.insert(flightApiComparisons).values({
+        flightTrackingId: trackingId,
+        airline: tracking.airline,
+        flightNumber: tracking.flightNumber,
+        departureAirport: tracking.departureAirport,
+        arrivalAirport: tracking.arrivalAirport,
+        flightDate,
+        
+        // AeroDataBox data
+        aeroScheduledDeparture: aero?.scheduledDeparture || null,
+        aeroEstimatedDeparture: aero?.estimatedDeparture || null,
+        aeroActualDeparture: aero?.actualDeparture || null,
+        aeroScheduledArrival: aero?.scheduledArrival || null,
+        aeroEstimatedArrival: aero?.estimatedArrival || null,
+        aeroActualArrival: aero?.actualArrival || null,
+        aeroDepartureGate: aero?.departureGate || null,
+        aeroArrivalGate: aero?.arrivalGate || null,
+        aeroDepartureTerminal: aero?.departureTerminal || null,
+        aeroArrivalTerminal: aero?.arrivalTerminal || null,
+        aeroStatus: aero?.status || null,
+        aeroConfidence: aero?.confidence || null,
+        aeroResponseTime: aero?.responseTime || null,
+        aeroError: aero?.error || null,
+        
+        // Aviationstack data
+        avioScheduledDeparture: avio?.scheduledDeparture || null,
+        avioEstimatedDeparture: avio?.estimatedDeparture || null,
+        avioActualDeparture: avio?.actualDeparture || null,
+        avioScheduledArrival: avio?.scheduledArrival || null,
+        avioEstimatedArrival: avio?.estimatedArrival || null,
+        avioActualArrival: avio?.actualArrival || null,
+        avioDepartureGate: avio?.departureGate || null,
+        avioArrivalGate: avio?.arrivalGate || null,
+        avioDepartureTerminal: avio?.departureTerminal || null,
+        avioArrivalTerminal: avio?.arrivalTerminal || null,
+        avioStatus: avio?.status || null,
+        avioDelayMinutes: avio?.delayMinutes || null,
+        avioResponseTime: avio?.responseTime || null,
+        avioError: avio?.error || null,
+        
+        // Decision tracking
+        chosenSource,
+        chosenReason,
+        
+        // Discrepancy metrics
+        arrivalTimeDiffMinutes,
+        departureTimeDiffMinutes,
+        gateMatch,
+        terminalMatch,
+        statusMatch,
+        hasSignificantDiscrepancy
+      });
+
+      console.log(`📝 [Sampling] Logged API comparison for future analysis`);
+
+      // ============================================================
+      // STEP 6: Update flight tracking with chosen data
+      // ============================================================
+      const now = new Date();
+      const flightKey = `${tracking.airline}${tracking.flightNumber}`;
+      const nextCheckAt = this.calculateNextCheckTime(tracking.scheduledDepartureUtc, flightKey);
+      
+      // Calculate delay from chosen source
+      let delayMinutes = 0;
+      if (chosenSource === 'aviationstack') {
+        delayMinutes = avio?.delayMinutes || 0;
+      } else if (finalData.estimatedDeparture && finalData.scheduledDeparture) {
+        delayMinutes = Math.round(
+          (finalData.estimatedDeparture.getTime() - finalData.scheduledDeparture.getTime()) / (1000 * 60)
+        );
+      }
+
+      await db.update(flightTracking)
+        .set({
+          flightStatus: finalData.status || tracking.flightStatus,
+          estimatedDepartureUtc: finalData.estimatedDeparture,
+          actualDepartureUtc: finalData.actualDeparture,
+          estimatedArrivalUtc: finalData.estimatedArrival,
+          actualArrivalUtc: finalData.actualArrival,
+          delayMinutes,
+          gate: finalData.arrivalGate || tracking.gate,
+          terminal: finalData.arrivalTerminal || tracking.terminal,
+          lastDataSource: chosenSource,
+          dataSourceHistory: [
+            ...(tracking.dataSourceHistory || []),
+            {
+              source: chosenSource,
+              timestamp: now.getTime(),
+              status: finalData.status,
+              delayMinutes,
+              confidence: chosenSource === 'aerodatabox' ? (aero?.confidence || 'low') : 'medium',
+              reason: chosenReason
+            }
+          ].slice(-10),
+          lastCheckedAt: now,
+          nextCheckAt,
+          checkCount: tracking.checkCount + 1,
+          updatedAt: now
+        })
+        .where(eq(flightTracking.id, trackingId));
+
+      const totalTime = Date.now() - startTime;
+      console.log(`✅ [Dual-Source] Updated ${tracking.airline}${tracking.flightNumber} in ${totalTime}ms (${chosenSource})`);
+
+      return {
+        success: true,
+        chosenSource,
+        chosenReason,
+        delayMinutes,
+        hasDiscrepancy: hasSignificantDiscrepancy,
+        totalTime
+      };
+
+    } catch (error) {
+      console.error('❌ [Dual-Source] Error:', error);
       return null;
     }
   }
