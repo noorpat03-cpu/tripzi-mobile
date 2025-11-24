@@ -462,6 +462,10 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       const departureUtc = flightTracking.actualDepartureUtc || flightTracking.scheduledDepartureUtc;
       const arrivalUtc = flightTracking.actualArrivalUtc || flightTracking.estimatedArrivalUtc || flightTracking.scheduledArrivalUtc;
       
+      // Debug: Log which times we're using
+      console.log(`[Flight ${bookingId}] Using departure: ${departureUtc} (actual: ${flightTracking.actualDepartureUtc}, scheduled: ${flightTracking.scheduledDepartureUtc})`);
+      console.log(`[Flight ${bookingId}] Using arrival: ${arrivalUtc} (actual: ${flightTracking.actualArrivalUtc}, estimated: ${flightTracking.estimatedArrivalUtc}, scheduled: ${flightTracking.scheduledArrivalUtc})`);
+      
       // Defensive: return pending state if missing arrival time
       if (!departureUtc) return null;
       if (!arrivalUtc) {
@@ -1108,32 +1112,48 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
           {/* In-Flight Progress Tracker */}
           {flightProgress && (
-            <div className="flex items-start gap-3 py-2">
+            <div className="flex items-start gap-3 py-3 bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/30 -mx-4 px-4 rounded-lg border border-sky-200 dark:border-sky-800">
               <div className="flex flex-col items-center pt-1">
-                <Plane className="h-4 w-4 text-sky-500 dark:text-sky-400 animate-pulse rotate-90" />
+                <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400 animate-pulse rotate-90" />
               </div>
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 space-y-2.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-sky-700 dark:text-sky-300">In Flight</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">{flightProgress.totalDuration} total</span>
+                  <span className="font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-2">
+                    ✈️ In Flight
+                  </span>
+                  <span className="text-xs font-medium text-gray-600 dark:text-gray-400 bg-white/60 dark:bg-gray-800/60 px-2 py-1 rounded">
+                    Total: {flightProgress.totalDuration}
+                  </span>
                 </div>
                 
-                {/* Progress Bar */}
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-                  <div 
-                    className="bg-gradient-to-r from-sky-500 to-blue-600 h-full transition-all duration-1000 ease-linear relative"
-                    style={{ width: `${flightProgress.progressPercent}%` }}
-                  >
-                    <div className="absolute inset-0 bg-white/20 animate-pulse" />
+                {/* Animated Progress Bar with Plane */}
+                <div className="relative">
+                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-visible shadow-inner">
+                    <div 
+                      className="bg-gradient-to-r from-sky-500 via-blue-500 to-blue-600 h-full transition-all duration-1000 ease-linear relative rounded-full"
+                      style={{ width: `${flightProgress.progressPercent}%` }}
+                    >
+                      {/* Shimmer effect */}
+                      <div className="absolute inset-0 bg-white/30 animate-pulse rounded-full" />
+                      
+                      {/* Animated plane at the tip */}
+                      <div className="absolute -right-1 top-1/2 -translate-y-1/2">
+                        <div className="relative">
+                          <Plane className="h-4 w-4 text-white drop-shadow-lg rotate-90 animate-bounce" style={{ animationDuration: '2s' }} />
+                          {/* Glow effect */}
+                          <div className="absolute inset-0 bg-white/50 blur-sm rounded-full animate-pulse" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-600 dark:text-gray-400">
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">
                     {Math.round(flightProgress.progressPercent)}% complete
                   </span>
-                  <span className="font-medium text-sky-600 dark:text-sky-400" data-testid="text-remaining-time">
-                    {flightProgress.hasLanded ? '✓ Landing' : `⏱️ ${flightProgress.remainingTime} remaining`}
+                  <span className="font-bold text-sky-700 dark:text-sky-400" data-testid="text-remaining-time">
+                    {flightProgress.hasLanded ? '✅ Landing' : `⏱️ ${flightProgress.remainingTime} left`}
                   </span>
                 </div>
               </div>
