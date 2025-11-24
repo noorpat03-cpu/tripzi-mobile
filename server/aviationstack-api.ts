@@ -344,7 +344,12 @@ export class AviationstackAPI {
       const localDateObj = new Date(year, month, day, hours, minutes, seconds);
       
       // Convert from local timezone to UTC
-      return fromZonedTime(localDateObj, timezone);
+      const utcResult = fromZonedTime(localDateObj, timezone);
+      
+      // VALIDATION: Log conversion for debugging timezone issues
+      console.log(`🕐 [Timezone Convert] "${timeStr}" in ${timezone} → ${utcResult.toISOString()}`);
+      
+      return utcResult;
     };
     
     const scheduledDep = parseAviationstackTime(flight.departure.scheduled, flight.departure.timezone);
