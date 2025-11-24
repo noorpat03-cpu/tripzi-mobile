@@ -603,9 +603,6 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   
   const gradientClass = airlineColors[airline] || airlineColors['default'];
   
-  // Check if this flight is being actively tracked (flightTracking already declared above)
-  const isActivelyTracked = flightTracking?.trackingEnabled === true;
-  
   // Extract delay information from tracking data
   // Use actual times if available, fall back to estimated (common for delays)
   const delayMinutes = flightTracking?.delayMinutes || 0;
@@ -854,7 +851,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     Delayed {delayMinutes} min
                   </Badge>
                 )}
-                {isActivelyTracked && (
+                {isActivelyMonitoring && (
                   <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
                     <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
                     <div className="h-2 w-2 bg-white rounded-full mr-1" />
