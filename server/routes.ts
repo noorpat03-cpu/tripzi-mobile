@@ -8893,7 +8893,7 @@ The Tripzi Team
         success: true,
         total: trackingRecords.length,
         active: trackingRecords.filter(t => t.trackingEnabled).length,
-        tracking: trackingRecords
+        flights: trackingRecords  // Fixed: was "tracking", should be "flights" to match frontend
       });
     } catch (error) {
       console.error("Flight tracking status error:", error);
