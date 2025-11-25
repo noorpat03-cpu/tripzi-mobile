@@ -120,7 +120,7 @@ class GoogleCloudOAuthService {
   }
 
   /**
-   * Generate OAuth URL for user authorization
+   * Generate OAuth URL for backend service authorization
    */
   getAuthUrl(): string {
     if (!this.oauth2Client) {
@@ -131,6 +131,33 @@ class GoogleCloudOAuthService {
       access_type: 'offline', // Get refresh token
       scope: GMAIL_SCOPES,
       prompt: 'consent', // Force consent screen to get refresh token
+    });
+  }
+
+  /**
+   * Generate OAuth URL for user Gmail connections (uses different redirect URI)
+   */
+  getUserAuthUrl(): string {
+    const clientId = process.env.GOOGLE_CLOUD_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLOUD_CLIENT_SECRET;
+    
+    if (!clientId || !clientSecret) {
+      throw new Error('OAuth client not configured');
+    }
+
+    // Create temporary OAuth client with user callback redirect URI
+    const userOAuthClient = new google.auth.OAuth2(
+      clientId,
+      clientSecret,
+      process.env.REPLIT_DEPLOYMENT_URL 
+        ? `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`
+        : 'http://localhost:5000/api/user/gmail/callback'
+    );
+
+    return userOAuthClient.generateAuthUrl({
+      access_type: 'offline',
+      scope: GMAIL_SCOPES,
+      prompt: 'consent',
     });
   }
 

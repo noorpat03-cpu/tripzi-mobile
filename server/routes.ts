@@ -1857,10 +1857,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdAt: Date.now()
       };
       
-      // Generate OAuth URL with state parameter
-      const authUrl = googleCloudOAuth.getAuthUrl() + `&state=${state}`;
+      // Generate OAuth URL with state parameter (using user callback URL)
+      const authUrl = googleCloudOAuth.getUserAuthUrl() + `&state=${state}`;
       
-      console.log(`🔗 [Gmail] Generating OAuth URL for user ${userId} with CSRF protection`);
+      console.log(`🔗 [Gmail] Generating user OAuth URL for ${userId} with CSRF protection`);
       res.json({ authUrl });
     } catch (error) {
       console.error("❌ [Gmail] Error generating OAuth URL:", error);
@@ -1909,18 +1909,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clear the state from session
       delete (req.session as any).oauthState;
 
-      const { googleCloudOAuth, encryptRefreshToken } = await import('./google-cloud-oauth');
+      const { encryptRefreshToken } = await import('./google-cloud-oauth');
+      const { google } = await import('googleapis');
+      
+      // Create OAuth client with user callback redirect URI
+      const clientId = process.env.GOOGLE_CLOUD_CLIENT_ID;
+      const clientSecret = process.env.GOOGLE_CLOUD_CLIENT_SECRET;
+      const redirectUri = process.env.REPLIT_DEPLOYMENT_URL 
+        ? `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`
+        : 'http://localhost:5000/api/user/gmail/callback';
+      
+      const userOAuthClient = new google.auth.OAuth2(
+        clientId,
+        clientSecret,
+        redirectUri
+      );
       
       // Exchange code for tokens
-      const tokens = await googleCloudOAuth.getTokensFromCode(code);
+      const { tokens } = await userOAuthClient.getToken(code);
+      
+      // Set credentials and get Gmail client
+      userOAuthClient.setCredentials(tokens);
+      const gmail = google.gmail({ version: 'v1', auth: userOAuthClient });
       
       // Get user's Gmail email address
-      const gmail = await googleCloudOAuth.getGmailClient();
       const profile = await gmail.users.getProfile({ userId: 'me' });
       const gmailEmail = profile.data.emailAddress;
 
       // Encrypt refresh token before storing
-      const encryptedRefreshToken = encryptRefreshToken(tokens.refresh_token);
+      const encryptedRefreshToken = encryptRefreshToken(tokens.refresh_token!);
 
       // Store encrypted tokens and email in database
       await db.update(users)
