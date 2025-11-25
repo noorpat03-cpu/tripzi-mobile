@@ -44,6 +44,8 @@ class DeepSeekTravelGuru {
     content: string; 
     timestamp?: string;
     location?: any;
+    imageData?: string;  // Base64 encoded image data for vision analysis
+    imageMimeType?: string;  // MIME type (e.g., 'image/jpeg')
   }>> = new Map();
   private pendingIntents: Map<string, { 
     type: 'email', 
@@ -2404,9 +2406,9 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
       
       // Process history to extract images and build proper vision format
       for (let i = 0; i < history.length; i++) {
-        const h = history[i];
+        const h: any = history[i];
         const hasImageData = !!(h.imageData && h.imageMimeType);
-        console.log(`  [${i}] role=${h.role}, hasImageData=${hasImageData}, contentLen=${(h.content || '').length}`);
+        console.log(`  [${i}] role=${h.role}, hasImageData=${hasImageData}, contentLen=${(h.content || '').length}, imageDataLen=${h.imageData ? h.imageData.length : 0}`);
         
         // Check if this is a message with separate image data (from artifact ingestion)
         if (h.imageData && h.imageMimeType) {
