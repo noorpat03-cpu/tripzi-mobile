@@ -181,15 +181,16 @@ export async function extractTextFromFile(req: Request, res: Response) {
         return res.status(400).json({ error: 'Failed to extract text from Word document. The file may be corrupted.' });
       }
     } else if (file.mimetype.includes('image') || ['jpg', 'jpeg', 'png', 'webp', 'heic'].some(ext => file.originalname.toLowerCase().endsWith('.' + ext))) {
-      // Handle images - send as base64 so Rachel can see/analyze them
-      try {
-        console.log('Processing image:', file.originalname);
-        const base64Image = file.buffer.toString('base64');
-        extractedText = `[IMAGE UPLOAD]\n📸 Filename: ${file.originalname}\n📦 Size: ${(file.size / 1024).toFixed(2)} KB\n✅ Image ready for Rachel to analyze\n\n[DATA:IMAGE/${file.mimetype.split('/')[1].toUpperCase()};base64,${base64Image.substring(0, 200)}...(truncated for display)]`;
-      } catch (error) {
-        console.error('Image processing error:', error);
-        return res.status(400).json({ error: 'Failed to process image. Please try again.' });
-      }
+      // Handle images - Images don't need text extraction, just return metadata for Rachel
+      console.log('✅ Image file uploaded:', file.originalname, 'MIME:', file.mimetype);
+      return res.json({
+        text: `[IMAGE] ${file.originalname}`,
+        filename: file.originalname,
+        size: file.size,
+        type: file.mimetype,
+        isImage: true,
+        message: 'Image uploaded successfully. Rachel can now analyze it.'
+      });
     } else {
       // Handle text files and email files
       try {
