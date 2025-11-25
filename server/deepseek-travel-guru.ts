@@ -570,11 +570,11 @@ class DeepSeekTravelGuru {
                 const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport || 'Departure';
                 const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport || 'Arrival';
                 tripContext += `\n            • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
-                // Use formatted date/time if available, otherwise fallback to raw time
+                // CRITICAL: Always show departure date and time
                 if (f.departure?.formattedDate && f.departure?.formattedTime) {
-                  tripContext += `\n              ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
+                  tripContext += ` on ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
                 } else if (f.departure?.time) {
-                  tripContext += ` (${f.departure.time})`;
+                  tripContext += ` (Departs: ${f.departure.time})`;
                 }
               });
             }
@@ -585,7 +585,8 @@ class DeepSeekTravelGuru {
                 const from = t.departure?.city || t.departure?.station || 'Departure';
                 const to = t.arrival?.city || t.arrival?.station || 'Arrival';
                 tripContext += `\n            • ${t.title}: ${from} → ${to}`;
-                if (t.departure?.time) tripContext += ` (Departs: ${t.departure.time})`;
+                // CRITICAL: Always show train departure time
+                if (t.departure?.time) tripContext += ` - Departs: ${t.departure.time}`;
               });
             }
             
@@ -635,9 +636,9 @@ class DeepSeekTravelGuru {
             const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport;
             const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport;
             tripContext += `\n      • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
-            // Use formatted date/time if available
+            // CRITICAL: Always show departure date and time - this is essential for notifications and monitoring
             if (f.departure?.formattedDate && f.departure?.formattedTime) {
-              tripContext += `\n        ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
+              tripContext += ` - ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
             } else if (f.departure?.time) {
               tripContext += ` (Departs: ${f.departure.time})`;
             }
@@ -1388,10 +1389,10 @@ When users ask for trip planning help, provide STRUCTURED, ACTIONABLE advice:
    - Consider their pace (${userPrefs.travelPace || 'moderate'} - don't over-schedule!)
 
 ✅ **Proactive Suggestions:**
-   - **Before trips**: "Your Istanbul trip is in 2 weeks - have you checked visa requirements?"
    - **During planning**: "Since you love museums, the Prado in Madrid is a must!"
    - **After booking**: "Flight booked! Now let's find you a great hotel in the Gothic Quarter"
    - **Connect experiences**: "You're visiting both Marrakech and Madrid - here's how they compare..."
+   - **Travel prep**: Focus on practical details (packing, weather, currency) not visa questions - you already know their passport info!
 
 **3. MEMORY & CONTINUITY:**
 - **Remember previous conversations**: Reference earlier discussions naturally
@@ -1586,11 +1587,11 @@ ${userPrefs?.passportExpiryDate ? `📅 **PASSPORT EXPIRY DATE: ${userPrefs.pass
 
 **PROACTIVE VISA & PASSPORT INTELLIGENCE ACTIVATED!** You know their passport details, so:
 
-**VISA REQUIREMENTS:**
-- **Automatically check visa requirements** when they mention ANY international destination
-- **Be proactive**: "I see you're planning a trip to [destination]. As a ${userPrefs.passportCountry} passport holder, you'll need [visa type/visa-free/eVisa]."
-- **Calculate processing time**: Alert them if trip is soon and visa processing takes time
-- **Transit visas**: Check layover countries too - some require transit visas even for ${userPrefs.passportCountry} citizens
+**VISA REQUIREMENTS - STATE DIRECTLY (Don't ask user to check!):**
+- **Never ask "have you checked visa requirements?"** - You already know their passport country!
+- **State requirements confidently**: "As a ${userPrefs.passportCountry} passport holder, [destination] is visa-free for 90 days" or "requires an eVisa (costs $20, takes 15 min online)"
+- **Calculate processing time ONLY if trip is within 14 days**: Alert them if visa processing takes longer than available time
+- **Include transit visas**: Mention if layover countries require transit visas, but ONLY if relevant to their specific journey
 
 ${userPrefs?.passportExpiryDate ? `
 **PASSPORT VALIDITY CHECKS (CRITICAL!):**
