@@ -330,37 +330,37 @@ export class GoogleCloudTTS {
     const chunks = this.chunkText(text, 300);
     console.log(`📦 Created ${chunks.length} chunks:`, chunks.map(c => c.length + ' chars'));
     
-    // Process chunks sequentially to maintain order (cache makes this fast)
-    const audioBuffers: Buffer[] = [];
-    let totalCacheHits = 0;
+    // ULTRA-LOW LATENCY: Process ALL chunks IN PARALLEL (not sequentially)
+    // This eliminates waiting for each chunk - first chunk ready in ~500ms
+    const effectiveVoiceName = voiceName || `${languageCode}-${voiceGender || 'FEMALE'}`;
+    const startTotalTime = Date.now();
     
-    for (let i = 0; i < chunks.length; i++) {
-      const chunk = chunks[i];
-      const chunkStartTime = Date.now();
-      
-      // Check if this chunk will be a cache hit
+    const chunkPromises = chunks.map((chunk, index) => {
       const cleanedChunk = this.cleanTextForSpeech(chunk);
-      const effectiveVoiceName = voiceName || `${languageCode}-${voiceGender || 'FEMALE'}`;
       const cacheKey = this.getCacheKey(effectiveVoiceName, cleanedChunk);
       const isCacheHit = !!this.voiceCache.get(cacheKey);
       
-      if (isCacheHit) {
-        totalCacheHits++;
-      }
-      
-      const chunkBuffer = await this.textToSpeech(
+      return this.textToSpeech(
         chunk,
         languageCode,
         voiceName,
         voiceGender,
         pitch,
         speakingRate
-      );
-      
-      const chunkLatency = Date.now() - chunkStartTime;
-      console.log(`  Chunk ${i + 1}/${chunks.length}: ${chunkLatency}ms (${isCacheHit ? 'CACHE HIT ⚡' : 'synthesized'})`);
-      
-      audioBuffers.push(chunkBuffer);
+      ).then(buffer => {
+        const latency = Date.now() - startTotalTime;
+        console.log(`  ✅ Chunk ${index + 1}/${chunks.length} ready in ${latency}ms (${isCacheHit ? 'CACHE HIT ⚡' : 'synthesized'})`);
+        return buffer;
+      });
+    });
+
+    // Wait for ALL chunks in parallel
+    const audioBuffers = await Promise.all(chunkPromises);
+    let totalCacheHits = 0;
+    for (const chunk of chunks) {
+      const cleanedChunk = this.cleanTextForSpeech(chunk);
+      const cacheKey = this.getCacheKey(effectiveVoiceName, cleanedChunk);
+      if (this.voiceCache.get(cacheKey)) totalCacheHits++;
     }
     
     // WARNING: MP3 concatenation may cause playback glitches due to duplicate headers
