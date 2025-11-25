@@ -2261,6 +2261,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const tripBookings = userBookings.filter((b: any) => b.tripId === trip.id);
             const flights = tripBookings.filter((b: any) => b.type === 'flight');
             const hotels = tripBookings.filter((b: any) => b.type === 'hotel');
+            const trains = tripBookings.filter((b: any) => b.type === 'train' || b.type === 'train/bus');
+            const otherTransport = tripBookings.filter((b: any) => b.type && !['flight', 'hotel', 'train', 'train/bus'].includes(b.type));
             
             return {
               id: trip.id,
@@ -2324,11 +2326,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     checkOut: details.checkOut || '',
                     location: h.location || details.address
                   };
-                })
+                }),
+                trains: trains.map((t: any) => {
+                  const details = t.details || {};
+                  return {
+                    title: t.title || 'Train/Bus',
+                    confirmationNumber: t.confirmationNumber,
+                    departure: {
+                      station: details.departure?.station || '',
+                      city: details.departure?.city || '',
+                      time: details.departure?.time || t.startTime || ''
+                    },
+                    arrival: {
+                      station: details.arrival?.station || '',
+                      city: details.arrival?.city || '',
+                      time: details.arrival?.time || ''
+                    }
+                  };
+                }),
+                other: otherTransport.map((o: any) => ({
+                  title: o.title || o.type || 'Transportation',
+                  type: o.type,
+                  confirmationNumber: o.confirmationNumber,
+                  startDate: o.startDate,
+                  details: o.details
+                }))
               },
               // Trip completeness indicators
               hasFlights: flights.length > 0,
-              hasHotels: hotels.length > 0
+              hasHotels: hotels.length > 0,
+              hasTrains: trains.length > 0,
+              hasOtherTransport: otherTransport.length > 0
             };
           });
         } catch (err) {

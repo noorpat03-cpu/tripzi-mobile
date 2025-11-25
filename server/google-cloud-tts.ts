@@ -110,34 +110,44 @@ export class GoogleCloudTTS {
   /**
    * Split text into optimal chunks for progressive TTS synthesis
    * Targets 250-300 characters per chunk, breaking on sentence boundaries
+   * CRITICAL: Max 500 chars per chunk to avoid Google Cloud "sentence too long" errors
    */
   private chunkText(text: string, maxChunkSize: number = 300): string[] {
-    const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+    // First pass: split by sentences
+    const sentences = text.match(/[^.!?:\n]+[.!?:\n]+|[^.!?:\n]+$/g) || [text];
     const chunks: string[] = [];
     let currentChunk = '';
     
-    for (const sentence of sentences) {
-      const trimmedSentence = sentence.trim();
+    for (let sentence of sentences) {
+      sentence = sentence.trim();
+      if (!sentence) continue;
       
-      // If adding this sentence would exceed max size and we have content, start new chunk
-      if (currentChunk.length > 0 && (currentChunk.length + trimmedSentence.length + 1) > maxChunkSize) {
-        chunks.push(currentChunk.trim());
-        currentChunk = trimmedSentence;
-      } else {
-        // Add sentence to current chunk
-        currentChunk = currentChunk.length > 0 
-          ? currentChunk + ' ' + trimmedSentence 
-          : trimmedSentence;
+      // Add period if missing (fixes run-on sentences from AI responses)
+      if (!sentence.match(/[.!?:]$/)) {
+        sentence += '.';
       }
       
-      // If current chunk is getting long (>250 chars), consider it complete
-      if (currentChunk.length >= 250) {
+      // If this sentence alone is too long, split it further
+      if (sentence.length > maxChunkSize) {
+        // Split by commas or colons for very long sentences
+        const subSentences = sentence.split(/[,;:]/g).map(s => s.trim()).filter(s => s.length > 0);
+        for (let sub of subSentences) {
+          if (!sub.match(/[.!?:]$/)) sub += '.';
+          if (currentChunk.length + sub.length + 1 > maxChunkSize && currentChunk.length > 0) {
+            chunks.push(currentChunk.trim());
+            currentChunk = sub;
+          } else {
+            currentChunk = currentChunk.length > 0 ? currentChunk + ' ' + sub : sub;
+          }
+        }
+      } else if (currentChunk.length + sentence.length + 1 > maxChunkSize && currentChunk.length > 0) {
         chunks.push(currentChunk.trim());
-        currentChunk = '';
+        currentChunk = sentence;
+      } else {
+        currentChunk = currentChunk.length > 0 ? currentChunk + ' ' + sentence : sentence;
       }
     }
     
-    // Add any remaining content
     if (currentChunk.trim().length > 0) {
       chunks.push(currentChunk.trim());
     }
@@ -351,6 +361,10 @@ export class GoogleCloudTTS {
         const latency = Date.now() - startTotalTime;
         console.log(`  ✅ Chunk ${index + 1}/${chunks.length} ready in ${latency}ms (${isCacheHit ? 'CACHE HIT ⚡' : 'synthesized'})`);
         return buffer;
+      }).catch((error: any) => {
+        console.error(`❌ Chunk ${index + 1}/${chunks.length} failed:`, error.message);
+        // Return empty buffer on error - don't break entire response
+        return Buffer.alloc(0);
       });
     });
 

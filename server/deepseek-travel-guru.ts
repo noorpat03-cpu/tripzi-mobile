@@ -558,6 +558,18 @@ class DeepSeekTravelGuru {
           });
         }
         
+        // Detailed train/bus information
+        if (bookings.trains?.length) {
+          tripContext += '\n   🚂 Trains/Buses:';
+          bookings.trains.forEach((t: any) => {
+            const fromText = t.departure?.city || t.departure?.station || 'Departure';
+            const toText = t.arrival?.city || t.arrival?.station || 'Arrival';
+            tripContext += `\n      • ${t.title}: ${fromText} → ${toText}`;
+            if (t.departure?.time) tripContext += ` (Departs: ${t.departure.time})`;
+            if (t.confirmationNumber) tripContext += ` [${t.confirmationNumber}]`;
+          });
+        }
+        
         // Detailed hotel information
         if (bookings.hotels?.length) {
           tripContext += '\n   🏨 Hotels:';
@@ -568,9 +580,18 @@ class DeepSeekTravelGuru {
           });
         }
         
+        // Other transportation
+        if (bookings.other?.length) {
+          tripContext += '\n   🚗 Other Transportation:';
+          bookings.other.forEach((o: any) => {
+            tripContext += `\n      • ${o.title}`;
+            if (o.confirmationNumber) tripContext += ` [${o.confirmationNumber}]`;
+          });
+        }
+        
         // Trip completeness check
         const missing = [];
-        if (!trip.hasFlights) missing.push('flights');
+        if (!trip.hasFlights && !trip.hasTrains && !trip.hasOtherTransport) missing.push('transportation');
         if (!trip.hasHotels) missing.push('accommodation');
         
         if (missing.length > 0) {
