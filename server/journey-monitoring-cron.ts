@@ -256,16 +256,29 @@ export async function sendMorningBriefings() {
         log(`[Morning Briefing] ✅ Owner is at destination (phase: ${journeyState.phase}) - proceeding with briefing`);
         log(`[Morning Briefing] 📍 Current city: ${journeyState.currentCity || 'Unknown'}, Trip: ${trip.name}`);
 
-        // Generate daily briefing for the trip
-        const briefing = await RachelProactiveService.generateDailyBriefing(
-          owner.id,
-          journeyState
-        );
-
+        // Generate personalized briefing for each recipient
         if (briefing) {
-          log(`[Morning Briefing] 📧 Sending to all recipients for trip ${trip.id}...`);
+          log(`[Morning Briefing] 📧 Sending personalized briefings to all recipients for trip ${trip.id}...`);
 
-          // Send to ALL trip recipients (owner + guests) using fanout service
+          // Personalization callback - generates customized content for each recipient
+          const personalizeForRecipient = async (recipient: any, baseEmail: any) => {
+            // Generate personalized briefing for this specific recipient
+            const personalizedBriefing = await RachelProactiveService.generateDailyBriefing(
+              owner.id,
+              journeyState,
+              recipient.firstName || undefined  // Pass recipient's first name
+            );
+
+            if (personalizedBriefing) {
+              return {
+                subject: personalizedBriefing.title,
+                htmlContent: personalizedBriefing.body
+              };
+            }
+            return baseEmail;
+          };
+
+          // Send to ALL trip recipients (owner + guests) using fanout service with personalization
           const results = await notificationFanoutService.sendNotificationToTripRecipients(
             trip.id,
             { 
@@ -276,7 +289,8 @@ export async function sendMorningBriefings() {
             { 
               subject: briefing.title, 
               htmlContent: briefing.body 
-            }
+            },
+            personalizeForRecipient  // Pass personalization callback
           );
 
           log(`[Morning Briefing] ✅ Sent to trip ${trip.id}: Push ${results.push.sent}/${results.push.sent + results.push.failed}, Email ${results.email.sent}/${results.email.sent + results.email.failed}`);

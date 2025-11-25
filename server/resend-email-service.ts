@@ -603,13 +603,16 @@ export async function sendArrivalWelcome(payload: ArrivalNotificationPayload): P
 /**
  * Send Rachel AI notification email
  * Used for proactive journey notifications (briefings, reminders, etc.)
+ * Supports personalization with recipient first name
  */
 export async function sendRachelNotificationEmail(
   recipientEmail: string,
   title: string,
-  message: string
+  message: string,
+  recipientFirstName?: string
 ): Promise<boolean> {
   const { client, fromEmail } = await getUncachableResendClient();
+  const greeting = recipientFirstName ? `Hi ${recipientFirstName},` : 'Hello,';
 
   const emailContent = `
 <!DOCTYPE html>
@@ -622,6 +625,7 @@ export async function sendRachelNotificationEmail(
         .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
         .header p { margin: 8px 0 0 0; opacity: 0.9; font-size: 14px; }
         .content { padding: 32px 24px; }
+        .greeting { color: #4b5563; font-size: 16px; margin-bottom: 16px; }
         .message { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); padding: 20px; border-left: 4px solid #a855f7; border-radius: 8px; margin: 16px 0; }
         .message p { margin: 8px 0; color: #4b5563; line-height: 1.7; }
         .cta { text-align: center; margin: 24px 0; }
@@ -634,10 +638,11 @@ export async function sendRachelNotificationEmail(
 <body>
     <div class="container">
         <div class="header">
-            <h1>🤖 Rachel from Tripzi</h1>
+            <h1>✨ Rachel from Tripzi</h1>
             <p>Your AI Travel Companion</p>
         </div>
         <div class="content">
+            <p class="greeting"><strong>${greeting}</strong></p>
             <div class="message">
                 <p>${message.replace(/\n/g, '<br>')}</p>
             </div>

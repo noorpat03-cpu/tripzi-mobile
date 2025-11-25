@@ -86,10 +86,12 @@ Keep it friendly, concise, and helpful.`;
   /**
    * Generate daily morning briefing during trip
    * Comprehensive briefing with sightseeing, food, and weather
+   * Personalized for individual recipients with their names
    */
   static async generateDailyBriefing(
     userId: string,
-    journeyState: JourneyState
+    journeyState: JourneyState,
+    recipientFirstName?: string
   ): Promise<ProactiveMessage | null> {
     try {
       const { currentCity, todaysBookings, upcomingBookings, phase, currentTrip } = journeyState;
@@ -133,7 +135,12 @@ Keep it friendly, concise, and helpful.`;
       }
 
       // Generate comprehensive AI briefing
+      const personalGreeting = recipientFirstName ? `Good morning, ${recipientFirstName}!` : 'Good morning!';
       const prompt = `You are Rachel, an AI travel companion. Generate a comprehensive morning briefing for a traveler in ${currentCity}.
+
+START WITH THIS GREETING: "${personalGreeting}"
+
+Then include:
 
 CONTEXT:
 ${hotelName ? `Staying at: ${hotelName} in ${hotelLocation}` : `Location: ${currentCity}`}
@@ -145,14 +152,12 @@ Today's bookings: ${todaysBookings.length > 0 ? JSON.stringify(todaysBookings.ma
         time: b.startDate || b.checkInDate || b.activityDate
       }))) : 'Free day - no bookings'}
 
-Create a warm, comprehensive morning briefing that includes:
+1. Today's Overview - Mention today's activities or that it's a free day
+2. Sightseeing Suggestions - ${todaysBookings.length === 0 ? `Recommend 2-3 must-see attractions or activities near ${hotelLocation}. Be specific with names.` : 'If there\'s free time, suggest one nearby attraction'}
+3. Food Recommendations - Suggest 1-2 local food specialties or restaurants to try in ${currentCity}
+4. Weather Tip - ${weatherInfo ? `Based on the weather (${weatherInfo}), provide a practical tip (what to wear, bring umbrella, etc.)` : 'Remind them to check the weather'}
 
-1. **Greeting & Today's Overview** - Mention today's activities or that it's a free day
-2. **Sightseeing Suggestions** - ${todaysBookings.length === 0 ? `Recommend 2-3 must-see attractions or activities near ${hotelLocation}. Be specific with names.` : 'If there\'s free time, suggest one nearby attraction'}
-3. **Food Recommendations** - Suggest 1-2 local food specialties or restaurants to try in ${currentCity}
-4. **Weather Tip** - ${weatherInfo ? `Based on the weather (${weatherInfo}), provide a practical tip (what to wear, bring umbrella, etc.)` : 'Remind them to check the weather'}
-
-Keep it conversational, warm, and actionable. Make it feel like a friend giving travel tips. Use natural paragraphs, not numbered lists.`;
+Keep it conversational, warm, and actionable. Make it feel like a friend giving travel tips. Use natural paragraphs, not numbered lists. Address ${recipientFirstName || 'the traveler'} personally throughout.`;
 
       const response = await axios.post(
         'https://openrouter.ai/api/v1/chat/completions',
@@ -174,10 +179,10 @@ Keep it conversational, warm, and actionable. Make it feel like a friend giving 
       );
 
       const messageBody = response.data.choices[0]?.message?.content || 
-        `Good morning! ${todaysBookings.length > 0 ? 'You have activities planned today.' : `Today is your free day in ${currentCity}—perfect for exploring at your own pace.`} ${weatherInfo ? weatherInfo + '. ' : ''}Let me know if you need any recommendations!`;
+        `${personalGreeting} ${todaysBookings.length > 0 ? 'You have activities planned today.' : `Today is your free day in ${currentCity}—perfect for exploring at your own pace.`} ${weatherInfo ? weatherInfo + '. ' : ''}Let me know if you need any recommendations!`;
 
       return {
-        title: `Good Morning! ☀️`,
+        title: `Good Morning, ${recipientFirstName || 'Traveler'}! ☀️`,
         body: messageBody,
         type: 'daily_briefing',
         priority: 'medium'
