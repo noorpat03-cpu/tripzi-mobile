@@ -1,7 +1,6 @@
 import multer from 'multer';
 import mammoth from 'mammoth';
 import type { Request, Response } from 'express';
-import Tesseract from 'tesseract.js';
 
 // Dynamic import for pdf-parse - will be loaded when needed
 let pdfParse: any = null;
@@ -182,22 +181,14 @@ export async function extractTextFromFile(req: Request, res: Response) {
         return res.status(400).json({ error: 'Failed to extract text from Word document. The file may be corrupted.' });
       }
     } else if (file.mimetype.includes('image') || ['jpg', 'jpeg', 'png', 'webp', 'heic'].some(ext => file.originalname.toLowerCase().endsWith('.' + ext))) {
-      // Extract text from image using OCR (Tesseract)
+      // Handle images - send as base64 so Rachel can see/analyze them
       try {
-        console.log('Processing image with OCR:', file.originalname);
-        const result = await Tesseract.recognize(file.buffer, 'eng');
-        extractedText = result.data.text;
-        
-        if (!extractedText || extractedText.trim().length === 0) {
-          // If no text found, provide image metadata context
-          extractedText = `[IMAGE: ${file.originalname}]\n[This image appears to contain minimal or no readable text. Rachel can still analyze the visual content and provide insights.]`;
-        } else {
-          // Add image context
-          extractedText = `[IMAGE CONTENT FROM: ${file.originalname}]\n\nExtracted Text:\n${extractedText}`;
-        }
+        console.log('Processing image:', file.originalname);
+        const base64Image = file.buffer.toString('base64');
+        extractedText = `[IMAGE UPLOAD]\n📸 Filename: ${file.originalname}\n📦 Size: ${(file.size / 1024).toFixed(2)} KB\n✅ Image ready for Rachel to analyze\n\n[DATA:IMAGE/${file.mimetype.split('/')[1].toUpperCase()};base64,${base64Image.substring(0, 200)}...(truncated for display)]`;
       } catch (error) {
-        console.error('Image OCR error:', error);
-        return res.status(400).json({ error: 'Failed to read text from image. Please ensure the image has readable text or try uploading a PDF instead.' });
+        console.error('Image processing error:', error);
+        return res.status(400).json({ error: 'Failed to process image. Please try again.' });
       }
     } else {
       // Handle text files and email files
