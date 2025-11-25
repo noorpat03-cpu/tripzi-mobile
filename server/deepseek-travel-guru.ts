@@ -1,4 +1,5 @@
 import { SearchOrchestrator } from './search-orchestrator';
+import { RachelLearningService } from './rachel-learning-service';
 
 interface TravelGuruRequest {
   message: string;
@@ -1239,7 +1240,7 @@ ${userName && userName !== 'friend' ? `- User name: ${userName} (use it warmly i
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
 ${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}
-${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${tripContext}
+${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${context?.learnedPreferences ? `\n${context.learnedPreferences}` : ''}${tripContext}
 
 🧠 ENHANCED INTELLIGENCE & PERSONALIZATION (CRITICAL - USE THIS FOR EVERY RESPONSE!):
 
@@ -1796,6 +1797,33 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         history.splice(0, history.length - maxHistory);
       }
 
+      // Rachel Learning: Extract insights from user message and get learned context
+      let learnedPreferencesContext = '';
+      const userId = request.context?.userProfile?.id;
+      
+      if (userId) {
+        try {
+          // Record the conversation and extract any learnings
+          await RachelLearningService.recordConversation(
+            userId,
+            'user',
+            request.message,
+            undefined, // tripId - could be extracted from context
+            sessionId
+          );
+          
+          // Get accumulated learned preferences for context
+          learnedPreferencesContext = await RachelLearningService.generateLearningContext(userId);
+          
+          if (learnedPreferencesContext) {
+            console.log(`[Rachel Learning] Including ${learnedPreferencesContext.split('\n').length} lines of learned context`);
+          }
+        } catch (learningError) {
+          console.error('[Rachel Learning] Error processing learning:', learningError);
+          // Continue without learning - non-critical feature
+        }
+      }
+
       // Check if we need real-time search
       const searchAnalysis = SearchOrchestrator.shouldSearch(request.message);
       let searchResults: any[] = [];
@@ -1996,7 +2024,8 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         ...request.context,
         userLearning: this.generateUserInsights(history, request.context),
         conversationTone: this.detectConversationTone(history),
-        proactiveInsights
+        proactiveInsights,
+        learnedPreferences: learnedPreferencesContext // Rachel's accumulated knowledge about this user
       };
 
       // Build messages with search results if available

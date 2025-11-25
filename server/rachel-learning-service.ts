@@ -18,47 +18,89 @@ import { eq, and, desc, gte, sql } from "drizzle-orm";
 import type { RachelLearning, InsertRachelLearning, RachelConversation, InsertRachelConversation } from "@shared/schema";
 
 // Learning categories and their common patterns
+// EXPANDED: More flexible patterns to capture natural language variations
 const LEARNING_PATTERNS = {
   travel_preference: [
-    { pattern: /(?:i (?:prefer|always|like|love|want) )?(window|aisle|middle) seat/i, key: 'seat_preference' },
-    { pattern: /(?:i (?:prefer|always|like|love|fly) )?(delta|united|american|southwest|jetblue|alaska|spirit|frontier)/i, key: 'airline_preference' },
-    { pattern: /(?:i (?:prefer|always|take|book) )?(morning|early|afternoon|evening|late|red-eye) flights?/i, key: 'flight_time_preference' },
-    { pattern: /(?:i (?:prefer|need|always get) )?(extra legroom|business|first class|economy|premium economy)/i, key: 'cabin_preference' },
-    { pattern: /(?:i (?:always|usually|prefer to) )?(check|carry-on only|travel light)/i, key: 'luggage_preference' },
+    // Seat preferences - multiple phrasings
+    { pattern: /\b(?:i\s+)?(?:prefer|like|love|want|need|always\s+(?:get|take|book)|usually\s+(?:get|take|book)|tend\s+to\s+(?:get|take|book))\s+(?:the\s+|a\s+)?(window|aisle|middle)\s*(?:seat)?/i, key: 'seat_preference' },
+    { pattern: /\b(window|aisle|middle)\s+(?:seat\s+)?(?:is\s+)?(?:my\s+)?(?:preference|favorite|go-to)/i, key: 'seat_preference' },
+    { pattern: /\bgive\s+me\s+(?:the\s+|a\s+)?(window|aisle|middle)/i, key: 'seat_preference' },
+    
+    // Airline preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:prefer|like|love|fly|always\s+fly|usually\s+fly|tend\s+to\s+fly|book\s+with|use)\s+(?:with\s+)?(delta|united|american|southwest|jetblue|alaska|spirit|frontier|british\s+airways?|lufthansa|emirates|qatar|singapore|air\s+france|klm)/i, key: 'airline_preference' },
+    { pattern: /\b(?:my\s+)?(?:go-to|favorite|preferred)\s+airline\s+is\s+(delta|united|american|southwest|jetblue|alaska|spirit|frontier)/i, key: 'airline_preference' },
+    { pattern: /\b(delta|united|american|southwest|jetblue|alaska)\s+(?:is\s+)?(?:my\s+)?(?:preferred|favorite|go-to)/i, key: 'airline_preference' },
+    
+    // Flight time preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:prefer|like|take|book|fly|tend\s+to\s+(?:take|book|fly))\s+(?:the\s+)?(morning|early|afternoon|evening|late|red-eye|overnight|first\s+flight|last\s+flight)\s*(?:flights?)?/i, key: 'flight_time_preference' },
+    { pattern: /\b(?:i\s+)?(?:hate|avoid|don't\s+like|never\s+take)\s+(?:the\s+)?(morning|early|afternoon|evening|late|red-eye|overnight)\s*(?:flights?)?/i, key: 'flight_time_avoidance' },
+    
+    // Cabin preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:prefer|like|book|fly|always\s+(?:book|fly)|usually\s+(?:book|fly))\s+(?:in\s+)?(extra\s+legroom|business|first\s+class|economy|premium\s+economy|basic\s+economy|comfort\s+plus)/i, key: 'cabin_preference' },
+    
+    // Luggage preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:always|usually|prefer\s+to|like\s+to|tend\s+to)\s+(?:just\s+)?(check\s+(?:a\s+)?bag|carry[- ]on\s+only|travel\s+light|pack\s+light)/i, key: 'luggage_preference' },
+    { pattern: /\bi\s+(?:never|don't)\s+check\s+(?:bags?|luggage)/i, key: 'luggage_preference', value: 'carry-on only' },
   ],
   dietary: [
-    { pattern: /(?:i(?:'m| am) )?(vegetarian|vegan|pescatarian|gluten-free|dairy-free|kosher|halal)/i, key: 'dietary_restriction' },
-    { pattern: /(?:i(?:'m| am) )?allergic to ([\w\s,]+)/i, key: 'food_allergy' },
-    { pattern: /(?:i )?(?:don't|can't) eat ([\w\s,]+)/i, key: 'food_restriction' },
-    { pattern: /(?:i (?:love|prefer|enjoy) )?(spicy|mild|local|street) food/i, key: 'food_preference' },
+    // Dietary restrictions - expanded
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(vegetarian|vegan|pescatarian|gluten[- ]free|dairy[- ]free|kosher|halal|keto|paleo)/i, key: 'dietary_restriction' },
+    { pattern: /\b(?:i\s+)?(?:eat|follow)\s+(?:a\s+)?(vegetarian|vegan|pescatarian|gluten[- ]free|dairy[- ]free|kosher|halal|keto|paleo)\s+(?:diet)?/i, key: 'dietary_restriction' },
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:allergic|have\s+(?:an?\s+)?allergy)\s+to\s+([\w\s,]+?)(?:\.|,|$)/i, key: 'food_allergy' },
+    { pattern: /\b(?:i\s+)?(?:can't|cannot|don't)\s+eat\s+([\w\s,]+?)(?:\.|,|$)/i, key: 'food_restriction' },
+    { pattern: /\b(?:i\s+)?(?:love|prefer|enjoy|like)\s+(spicy|mild|local|street|authentic|fine\s+dining)\s+food/i, key: 'food_preference' },
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:a\s+)?foodie/i, key: 'food_preference', value: 'adventurous eater' },
   ],
   accommodation: [
-    { pattern: /(?:i (?:prefer|always|like|stay at|love) )?(hilton|marriott|hyatt|airbnb|hostel|boutique|luxury|budget)/i, key: 'accommodation_preference' },
-    { pattern: /(?:i (?:need|prefer|always get) )?(king|queen|two beds|suite|room with a view)/i, key: 'room_preference' },
-    { pattern: /(?:i (?:need|prefer) )?(?:a )?(gym|pool|breakfast|late checkout)/i, key: 'amenity_preference' },
+    // Hotel chain preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:prefer|like|love|stay\s+at|usually\s+stay\s+at|always\s+stay\s+at|book\s+with)\s+(?:the\s+)?(hilton|marriott|hyatt|ihg|wyndham|airbnb|vrbo|hostel|boutique\s+hotels?|luxury\s+hotels?|budget\s+hotels?)/i, key: 'accommodation_preference' },
+    { pattern: /\b(hilton|marriott|hyatt|airbnb)\s+(?:is\s+)?(?:my\s+)?(?:go-to|favorite|preferred)/i, key: 'accommodation_preference' },
+    
+    // Room preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:prefer|like|need|always\s+get|usually\s+get)\s+(?:a\s+)?(king|queen|two\s+(?:double\s+)?beds?|suite|room\s+with\s+(?:a\s+)?view|ocean\s+view|balcony)/i, key: 'room_preference' },
+    
+    // Amenity preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:need|want|prefer|like|must\s+have)\s+(?:a\s+)?(gym|pool|breakfast|free\s+breakfast|late\s+checkout|early\s+check-in|spa|wifi|parking)/i, key: 'amenity_preference' },
   ],
   activity: [
-    { pattern: /(?:i (?:love|enjoy|prefer) )?(hiking|museums|beaches|nightlife|shopping|adventure|relaxation)/i, key: 'activity_preference' },
-    { pattern: /(?:i(?:'m| am) )?(?:a )?(early bird|night owl|morning person)/i, key: 'schedule_preference' },
-    { pattern: /(?:i (?:prefer|like) )?(guided tours|self-guided|private tours)/i, key: 'tour_preference' },
+    // Activity preferences - expanded
+    { pattern: /\b(?:i\s+)?(?:love|enjoy|prefer|like|into)\s+(hiking|museums?|beaches?|nightlife|shopping|adventure|relaxation|sightseeing|photography|art|history|architecture|nature|wildlife|food\s+tours?)/i, key: 'activity_preference' },
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:a\s+)?(beach\s+person|city\s+person|mountain\s+person|outdoors?y|adventurous|foodie)/i, key: 'activity_preference' },
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:an?\s+)?(early\s+bird|night\s+owl|morning\s+person|not\s+a\s+morning\s+person)/i, key: 'schedule_preference' },
+    { pattern: /\b(?:i\s+)?(?:prefer|like)\s+(guided\s+tours?|self[- ]guided|private\s+tours?|group\s+tours?|solo\s+exploration)/i, key: 'tour_preference' },
   ],
   companion: [
-    { pattern: /(?:i(?:'m| am) )?traveling with (?:my )?(wife|husband|partner|kids|children|family|friends|colleagues|alone|solo)/i, key: 'travel_companion' },
-    { pattern: /(?:my (?:wife|husband|partner|kid|child|daughter|son) is )?([\w\s]+) years old/i, key: 'companion_age' },
-    { pattern: /(?:my (?:wife|husband|partner|kid|child) )?(?:has|needs) (wheelchair|accessibility|special assistance)/i, key: 'accessibility_need' },
+    // Travel companion - expanded
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:traveling|going|flying)\s+(?:with\s+)?(?:my\s+)?(wife|husband|partner|spouse|kids?|children|family|friends?|colleagues?|girlfriend|boyfriend|fiancee?)/i, key: 'travel_companion' },
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:traveling|going|flying)\s+(alone|solo|by\s+myself)/i, key: 'travel_companion' },
+    { pattern: /\b(?:this\s+is\s+)?(?:a\s+)?(solo\s+trip|couples?\s+trip|family\s+trip|group\s+trip|business\s+trip|work\s+trip)/i, key: 'trip_type' },
+    { pattern: /\b(?:my\s+)?(?:wife|husband|partner|kid|child|daughter|son)\s+is\s+(\d+)\s*(?:years?\s+old)?/i, key: 'companion_age' },
+    { pattern: /\b(?:i\s+)?(?:have|travel\s+with)\s+(?:a\s+)?(\d+)[- ]year[- ]old/i, key: 'companion_age' },
+    { pattern: /\b(?:we\s+)?need\s+(wheelchair|accessibility|special\s+assistance|mobility\s+assistance)/i, key: 'accessibility_need' },
   ],
   health: [
-    { pattern: /(?:i )?(?:have|suffer from) (motion sickness|jet lag issues|mobility issues)/i, key: 'health_concern' },
-    { pattern: /(?:i )?need (?:to )?take (?:my )?(medication|insulin|medicine) (?:with me|on the plane)/i, key: 'medication_need' },
+    // Health concerns - expanded
+    { pattern: /\b(?:i\s+)?(?:have|get|suffer\s+from|deal\s+with)\s+(motion\s+sickness|jet\s+lag|mobility\s+issues?|anxiety|claustrophobia)/i, key: 'health_concern' },
+    { pattern: /\b(?:i\s+)?need\s+(?:to\s+)?(?:take|bring|carry)\s+(?:my\s+)?(medication|insulin|medicine|meds)/i, key: 'medication_need' },
   ],
   budget: [
-    { pattern: /(?:i(?:'m| am) )?on a (tight|limited|flexible|generous) budget/i, key: 'budget_level' },
-    { pattern: /(?:i )?(?:prefer|like to) (splurge on|save on) (food|accommodation|experiences|flights)/i, key: 'spending_priority' },
+    // Budget preferences - expanded
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:on\s+)?(?:a\s+)?(tight|limited|flexible|generous|unlimited)\s+budget/i, key: 'budget_level' },
+    { pattern: /\b(?:i\s+)?(?:want\s+to|like\s+to|prefer\s+to)\s+(splurge\s+on|save\s+on|spend\s+more\s+on|spend\s+less\s+on)\s+(food|accommodation|experiences|flights|hotels?)/i, key: 'spending_priority' },
+    { pattern: /\b(?:budget|price)\s+(?:is\s+)?(?:not\s+)?(?:a\s+)?(?:concern|issue|problem)/i, key: 'budget_level' },
+    { pattern: /\b(?:i(?:'m|\s+am)\s+)?(?:looking\s+for|want)\s+(budget|cheap|affordable|mid-range|luxury|upscale)/i, key: 'budget_level' },
   ],
   communication_style: [
-    { pattern: /(?:please )?(?:keep it|be) (brief|concise|short|detailed|thorough)/i, key: 'response_length_preference' },
-    { pattern: /(?:i )?(?:prefer|like) (bullet points|lists|paragraphs)/i, key: 'format_preference' },
-    { pattern: /(?:don't|please don't) (send too many|spam|overdo) (?:notifications|messages|emails)/i, key: 'notification_preference' },
+    // Communication preferences - expanded
+    { pattern: /\b(?:please\s+)?(?:keep\s+it|be|make\s+it)\s+(brief|concise|short|detailed|thorough)/i, key: 'response_length_preference' },
+    { pattern: /\b(?:i\s+)?(?:prefer|like|want)\s+(bullet\s+points?|lists?|paragraphs?|short\s+answers?|detailed\s+answers?)/i, key: 'format_preference' },
+    { pattern: /\b(?:don't|please\s+don't|stop)\s+(?:send(?:ing)?|spam(?:ming)?)\s+(?:me\s+)?(?:too\s+many\s+)?(?:notifications?|messages?|emails?)/i, key: 'notification_preference', value: 'minimal' },
+    { pattern: /\b(?:i\s+)?(?:want|like)\s+(?:more|frequent)\s+(?:notifications?|updates?)/i, key: 'notification_preference', value: 'frequent' },
+  ],
+  feedback: [
+    // Feedback/corrections - these help identify when user is correcting Rachel
+    { pattern: /\b(?:no|actually|not\s+quite),?\s+(?:i\s+)?(?:prefer|meant|want|like)/i, key: 'correction_detected' },
+    { pattern: /\b(?:that's\s+)?(?:wrong|incorrect|not\s+right|not\s+what\s+i\s+(?:meant|said))/i, key: 'correction_detected' },
   ],
 };
 
@@ -136,6 +178,7 @@ export class RachelLearningService {
 
   /**
    * Extract learnings from a user message
+   * Uses expanded regex patterns to capture natural language variations
    */
   static extractLearningsFromMessage(
     userId: string,
@@ -143,19 +186,30 @@ export class RachelLearningService {
     tripId?: number
   ): InsertRachelLearning[] {
     const learnings: InsertRachelLearning[] = [];
+    
+    // First, check if this message contains a correction
+    const isCorrection = LEARNING_PATTERNS.feedback?.some(
+      ({ pattern }) => pattern.test(message)
+    ) || false;
 
     for (const [category, patterns] of Object.entries(LEARNING_PATTERNS)) {
-      for (const { pattern, key } of patterns) {
+      // Skip the feedback category - it's just for detection
+      if (category === 'feedback') continue;
+      
+      for (const patternDef of patterns) {
+        const { pattern, key, value: staticValue } = patternDef as { pattern: RegExp; key: string; value?: string };
         const match = message.match(pattern);
         if (match) {
-          const value = match[1] || match[0];
+          // Use static value from pattern definition if provided, otherwise use captured group
+          const extractedValue = staticValue || match[1] || match[0];
+          
           learnings.push({
             userId,
             category: category as InsertRachelLearning['category'],
             key,
-            value: value.toLowerCase().trim(),
-            confidence: CONFIDENCE_BOOSTS.explicit_statement,
-            source: 'explicit_statement',
+            value: extractedValue.toLowerCase().trim(),
+            confidence: isCorrection ? CONFIDENCE_BOOSTS.correction : CONFIDENCE_BOOSTS.explicit_statement,
+            source: isCorrection ? 'correction' : 'explicit_statement',
             context: message.substring(0, 200),
             tripId: tripId || null,
           });
