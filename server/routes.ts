@@ -2219,10 +2219,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const userJourneys = await storage.getJourneysByUserWithSegments(userId);
           
-          // Sort journeys chronologically by earliest trip start date
+          // Sort journeys chronologically by earliest segment start date
           const sortedJourneys = userJourneys.sort((a: any, b: any) => {
-            const aEarliestDate = a.trips?.[0]?.startDate || '9999-12-31';
-            const bEarliestDate = b.trips?.[0]?.startDate || '9999-12-31';
+            const aEarliestDate = a.segments?.[0]?.startDate || '9999-12-31';
+            const bEarliestDate = b.segments?.[0]?.startDate || '9999-12-31';
             return new Date(aEarliestDate).getTime() - new Date(bEarliestDate).getTime();
           });
           
@@ -2230,7 +2230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             id: j.journey.id,
             name: j.journey.name,
             description: j.journey.description,
-            trips: (j.trips || [])
+            trips: (j.segments || [])
               // Sort trips within journey chronologically
               .sort((a: any, b: any) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
               .map((t: any) => ({
