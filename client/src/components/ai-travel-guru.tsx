@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { auth } from "@/lib/firebase";
 import { useLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1154,9 +1155,19 @@ What can I help you explore today?`,
       const formData = new FormData();
       formData.append('file', file);
       
+      // Get auth token from Firebase user
+      const headers: Record<string, string> = {};
+      const authUser = auth.currentUser;
+      if (authUser) {
+        const token = await authUser.getIdToken();
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
       const response = await fetch('/api/travel-guru/chat/upload', {
         method: 'POST',
         body: formData,
+        headers,
+        credentials: 'include'
       });
       
       if (!response.ok) {
