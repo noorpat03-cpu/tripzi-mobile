@@ -4,11 +4,8 @@
 import type { InsertDestination, InsertRestaurant } from "@shared/schema";
 import { bulletproofImageManager, BulletproofImageManager } from "../services/bulletproof-image-manager";
 import { storage } from "../storage";
-import { googlePlacesCache } from "@shared/schema";
 import { eq, and, lte } from "drizzle-orm";
 import { db } from "../db";
-import { GooglePlacesIngestionService } from "../services/google-places-ingestion";
-import { ImageProxyService } from "../services/image-proxy-service";
 
 export interface POIResult<T> {
   success: boolean;
@@ -4246,13 +4243,11 @@ export class POIProviderManager {
   private providers: POIProvider[] = [];
 
   constructor() {
-    // Add Google Places Cache as highest priority provider (authentic data with real images)
-    this.providers.push(new GooglePlacesCachePOIProvider());
-    console.log('[POIProviderManager] Added Google Places Cache as primary POI provider (authentic images)');
-
-    // Add Database Storage as second priority provider (fastest, stored data)
+    // Google Places Cache REMOVED - migrated to Mapbox/OSM to eliminate API charges
+    
+    // Add Database Storage as primary provider (fastest, stored data)
     this.providers.push(new DatabasePOIProvider());
-    console.log('[POIProviderManager] Added Database Storage as secondary POI provider (fastest rendering)');
+    console.log('[POIProviderManager] Added Database Storage as primary POI provider (fastest rendering)');
 
     // Add Curated Google Links as fallback provider (cost-free, high-quality data)
     this.providers.push(new CuratedGooglePOIProvider());

@@ -607,12 +607,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/cities/validate", async (req, res) => {
     try {
       const { cityName, country } = req.body;
-      
-      if (!process.env.GOOGLE_PLACES_API_KEY) {
-        return res.status(503).json({ 
-          message: "City validation requires Google Places API key configuration" 
-        });
-      }
 
       // Check if city already exists
       const existingCity = await storage.findCityByNameAndCountry(cityName, country);
@@ -622,9 +616,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const { validateCityWithGooglePlaces, getTimezoneFromCoordinates, getCurrencyForCountry, getLanguageForCountry } = await import("./city-validation-api");
+      const { validateCityWithProviders, getTimezoneFromCoordinates, getCurrencyForCountry, getLanguageForCountry } = await import("./city-validation-api");
       
-      const validation = await validateCityWithGooglePlaces(cityName, country);
+      const validation = await validateCityWithProviders(cityName, country);
       
       if (!validation.isValid) {
         return res.status(400).json({ message: validation.error });

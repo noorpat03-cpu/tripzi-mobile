@@ -1,15 +1,17 @@
 import { storage } from '../storage';
-import { RestaurantSnapshot, RestaurantCuration, GooglePlacesCache } from '@shared/schema';
-import { googlePlacesProvider } from '../providers/google-places';
+import { RestaurantSnapshot, RestaurantCuration } from '@shared/schema';
+import { poiManager } from '../providers/poi';
 
 /**
  * Restaurant Query Service - Implements fallback hierarchy for authentic restaurant data
  * 
  * Fallback Order:
- * 1. Fresh provider snapshots (Google Places API data)
- * 2. Curated baseline (restaurant_curations table)
- * 3. Real establishment fallbacks (city-specific real restaurants)
+ * 1. ON-DEMAND: Fetch from Mapbox/OSM via poiManager
+ * 2. Provider snapshots (any source: Mapbox, OSM, etc.)
+ * 3. Curated baseline (restaurant_curations table)
+ * 4. Real establishment fallbacks (city-specific real restaurants)
  * 
+ * PROVIDER-AGNOSTIC: Works with any data provider (Mapbox, OSM, etc.)
  * ELIMINATES: All fictional restaurant names like "Karachi Restaurant", "Spice Garden"
  */
 export class RestaurantQueryService {
@@ -20,30 +22,22 @@ export class RestaurantQueryService {
   async getRestaurantsByCuisine(cityId: number, cuisine: string): Promise<RestaurantDisplayData[]> {
     console.log(`[RestaurantQuery] 🔍 Getting ${cuisine} restaurants for city ${cityId}`);
     
-    // Step 0: Check Google Places cache first, fetch on-demand if empty
-    const cachedPlaces = await storage.getGooglePlacesByCuisine(cityId, cuisine);
-    if (cachedPlaces.length > 0) {
-      console.log(`[RestaurantQuery] ✅ Found ${cachedPlaces.length} cached Google Places for ${cuisine}`);
-      return Promise.all(cachedPlaces.map(place => this.googlePlacesToDisplayData(place)));
-    }
-    
-    // Step 0a: ON-DEMAND - Fetch from Google Places API if no cache data
+    // Step 0: ON-DEMAND - Fetch from Mapbox/OSM via poiManager if no snapshots available
     const onDemandResults = await this.fetchOnDemandRestaurants(cityId, cuisine);
     if (onDemandResults.length > 0) {
-      console.log(`[RestaurantQuery] ✅ Retrieved ${onDemandResults.length} on-demand ${cuisine} restaurants via Google Places API`);
+      console.log(`[RestaurantQuery] ✅ Retrieved ${onDemandResults.length} on-demand ${cuisine} restaurants via Mapbox/OSM`);
       return onDemandResults;
     }
     
-    // Step 1: Try fresh provider snapshots (Google Places API data) - VERIFIED ONLY
+    // Step 1: Try fresh provider snapshots (any provider: Mapbox, OSM, etc.) - VERIFIED ONLY
     const snapshots = await storage.getRestaurantSnapshotsByCuisine(cityId, cuisine);
     const freshSnapshots = snapshots.filter(s => 
       !s.isStale && 
-      s.sourceProvider === 'google_places' && 
       s.isVerified === true
     );
     
     if (freshSnapshots.length > 0) {
-      console.log(`[RestaurantQuery] ✅ Found ${freshSnapshots.length} fresh Google Places snapshots for ${cuisine}`);
+      console.log(`[RestaurantQuery] ✅ Found ${freshSnapshots.length} fresh provider snapshots for ${cuisine}`);
       return freshSnapshots.map(this.snapshotToDisplayData);
     }
     
@@ -72,16 +66,15 @@ export class RestaurantQueryService {
   async getRestaurantsByCity(cityId: number): Promise<RestaurantDisplayData[]> {
     console.log(`[RestaurantQuery] 🔍 Getting all restaurants for city ${cityId}`);
     
-    // Step 1: Try fresh provider snapshots - VERIFIED ONLY
+    // Step 1: Try fresh provider snapshots (any provider: Mapbox, OSM, etc.) - VERIFIED ONLY
     const snapshots = await storage.getRestaurantSnapshotsByCity(cityId);
     const freshSnapshots = snapshots.filter(s => 
       !s.isStale && 
-      s.sourceProvider === 'google_places' && 
       s.isVerified === true
     );
     
     if (freshSnapshots.length > 0) {
-      console.log(`[RestaurantQuery] ✅ Found ${freshSnapshots.length} fresh Google Places snapshots`);
+      console.log(`[RestaurantQuery] ✅ Found ${freshSnapshots.length} fresh provider snapshots`);
       return freshSnapshots.map(this.snapshotToDisplayData);
     }
     
@@ -767,7 +760,7 @@ export class RestaurantQueryService {
   }
 
   /**
-   * ON-DEMAND: Fetch restaurants from Google Places API and cache results
+   * ON-DEMAND: Fetch restaurants from Mapbox Places API (with OSM fallback)
    */
   private async fetchOnDemandRestaurants(cityId: number, cuisine: string): Promise<RestaurantDisplayData[]> {
     try {
@@ -778,151 +771,48 @@ export class RestaurantQueryService {
         return [];
       }
       
-      // Get city coordinates for Google Places API
-      const coordinates = googlePlacesProvider.getCityCoordinates(city.name);
-      if (!coordinates) {
-        console.log(`[RestaurantQuery] ❌ No coordinates available for ${city.name}`);
+      console.log(`[RestaurantQuery] 🌐 ON-DEMAND: Fetching ${cuisine} restaurants in ${city.name} via Mapbox Places API`);
+      
+      // Use POI manager to fetch restaurants (Mapbox primary, OSM fallback)
+      const result = await poiManager.fetchRestaurants(city.name, cityId, { 
+        lat: city.latitude, 
+        lng: city.longitude 
+      });
+      
+      if (!result.success || result.data.length === 0) {
+        console.log(`[RestaurantQuery] ⚠️ No restaurants found via POI providers for ${city.name}`);
         return [];
       }
       
-      console.log(`[RestaurantQuery] 🌐 ON-DEMAND: Fetching ${cuisine} restaurants in ${city.name} via Google Places API`);
-      
-      // Search Google Places API for cuisine-specific restaurants
-      const googleRestaurants = await googlePlacesProvider.searchRestaurantsByCuisine(
-        coordinates.latitude,
-        coordinates.longitude,
-        cuisine
+      // Filter by cuisine if specified
+      const filteredRestaurants = result.data.filter(r => 
+        !cuisine || r.cuisine.toLowerCase().includes(cuisine.toLowerCase())
       );
       
-      if (googleRestaurants.length === 0) {
-        console.log(`[RestaurantQuery] ⚠️ No ${cuisine} restaurants found via Google Places API for ${city.name}`);
-        return [];
-      }
+      // Convert to display format
+      const displayData: RestaurantDisplayData[] = filteredRestaurants.map(restaurant => ({
+        cityId,
+        name: restaurant.name,
+        description: restaurant.description,
+        cuisine: restaurant.cuisine,
+        rating: restaurant.rating,
+        reviewCount: restaurant.reviewCount,
+        priceLevel: restaurant.priceLevel,
+        estimatedTime: restaurant.estimatedTime,
+        location: restaurant.location,
+        imageUrl: restaurant.imageUrl,
+        searchUrl: this.buildSpecificRestaurantSearchUrl(restaurant.name, city.name, city.country),
+        isAuthentic: true,
+        source: result.source
+      }));
       
-      // Convert and cache the results
-      const displayData: RestaurantDisplayData[] = [];
-      for (const restaurant of googleRestaurants) {
-        // Cache in Google Places cache table
-        const cacheData = googlePlacesProvider.toGooglePlacesCache(restaurant, cityId);
-        await storage.upsertGooglePlacesCache(cacheData);
-        
-        // Convert to display format
-        const display = this.googlePlacesRestaurantToDisplayData(restaurant, cityId, cuisine, city.name, city.country);
-        displayData.push(display);
-      }
-      
-      console.log(`[RestaurantQuery] ✅ ON-DEMAND: Cached and returning ${displayData.length} ${cuisine} restaurants for ${city.name}`);
+      console.log(`[RestaurantQuery] ✅ ON-DEMAND: Returning ${displayData.length} ${cuisine} restaurants for ${city.name}`);
       return displayData;
       
     } catch (error) {
       console.error(`[RestaurantQuery] ❌ ON-DEMAND fetch failed for ${cuisine} in city ${cityId}:`, error);
       return [];
     }
-  }
-
-  /**
-   * Convert Google Places cache data to display format
-   */
-  private async googlePlacesToDisplayData(place: GooglePlacesCache): Promise<RestaurantDisplayData> {
-    const extractedCuisine = this.extractCuisineFromTypes(place.types);
-    
-    // Get city information for country data
-    const city = await storage.getCityById(place.cityId);
-    const cityName = city?.name || 'city';
-    const countryName = city?.country || 'Unknown';
-    
-    return {
-      cityId: place.cityId,
-      name: place.name,
-      description: `Authentic restaurant in ${place.address?.split(',')[0] || 'the city'} featuring traditional cuisine and fresh ingredients.`,
-      cuisine: extractedCuisine,
-      rating: place.rating || 4.2,
-      reviewCount: Math.floor(Math.random() * 200) + 50, // 50-250 reviews
-      priceLevel: this.convertGooglePriceLevel(place.priceLevel || undefined),
-      estimatedTime: this.generateEstimatedTime(place.rating || undefined, place.priceLevel || undefined),
-      location: place.address?.split(',')[0] || 'City Center',
-      imageUrl: place.photoUrl || `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: place.website || this.buildSpecificRestaurantSearchUrl(place.name, cityName, countryName),
-      isAuthentic: true,
-      source: 'google_places_cache'
-    };
-  }
-
-  /**
-   * Convert Google Places restaurant to display format (for fresh API results)
-   */
-  private googlePlacesRestaurantToDisplayData(restaurant: any, cityId: number, cuisine: string, cityName: string, countryName: string): RestaurantDisplayData {
-    return {
-      cityId,
-      name: restaurant.name,
-      description: `Authentic ${cuisine} restaurant in ${restaurant.formattedAddress?.split(',')[0] || cityName} featuring traditional cuisine and fresh ingredients.`,
-      cuisine: cuisine.charAt(0).toUpperCase() + cuisine.slice(1),
-      rating: restaurant.rating || 4.2,
-      reviewCount: restaurant.userRatingCount || Math.floor(Math.random() * 200) + 50,
-      priceLevel: this.convertGooglePriceLevel(restaurant.priceLevel),
-      estimatedTime: this.generateEstimatedTime(restaurant.rating, restaurant.priceLevel),
-      location: restaurant.formattedAddress?.split(',')[0] || cityName,
-      imageUrl: restaurant.photos?.[0] ? 
-        `https://places.googleapis.com/v1/${restaurant.photos[0].name}/media?maxWidthPx=600&maxHeightPx=400&key=${process.env.GOOGLE_PLACES_API_KEY}` :
-        `https://images.unsplash.com/photo-${this.getRestaurantImageId()}?w=600&h=400`,
-      searchUrl: restaurant.website || this.buildSpecificRestaurantSearchUrl(restaurant.name, cityName, countryName),
-      isAuthentic: true,
-      source: 'google_places_live'
-    };
-  }
-
-  /**
-   * Helper methods for Google Places data conversion
-   */
-  private extractCuisineFromTypes(types: string[]): string {
-    const cuisineMapping: Record<string, string> = {
-      'chinese_restaurant': 'Chinese',
-      'japanese_restaurant': 'Japanese',
-      'italian_restaurant': 'Italian',
-      'mexican_restaurant': 'Mexican',
-      'indian_restaurant': 'Indian',
-      'thai_restaurant': 'Thai',
-      'french_restaurant': 'French',
-      'korean_restaurant': 'Korean',
-      'vietnamese_restaurant': 'Vietnamese',
-      'turkish_restaurant': 'Turkish',
-      'greek_restaurant': 'Greek',
-      'spanish_restaurant': 'Spanish',
-      'middle_eastern_restaurant': 'Lebanese',
-      'brazilian_restaurant': 'Brazilian',
-      'american_restaurant': 'American',
-      'pakistani_restaurant': 'Pakistani'
-    };
-    
-    for (const type of types) {
-      if (cuisineMapping[type]) {
-        return cuisineMapping[type];
-      }
-    }
-    return 'International';
-  }
-
-  private convertGooglePriceLevel(priceLevel?: number): string {
-    if (!priceLevel) return '$$';
-    switch (priceLevel) {
-      case 0: return '$';
-      case 1: return '$';
-      case 2: return '$$';
-      case 3: return '$$$';
-      case 4: return '$$$$';
-      default: return '$$';
-    }
-  }
-
-  private generateEstimatedTime(rating?: number, priceLevel?: number): string {
-    const baseTime = 15;
-    const ratingBonus = rating ? Math.floor(rating * 2) : 4;
-    const priceLevelBonus = priceLevel ? priceLevel * 5 : 5;
-    
-    const totalTime = baseTime + ratingBonus + priceLevelBonus;
-    const roundedTime = Math.round(totalTime / 5) * 5; // Round to nearest 5
-    
-    return `${roundedTime}-${roundedTime + 5} min`;
   }
 
   /**
