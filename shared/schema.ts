@@ -587,6 +587,87 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Rachel Learning System - tracks what Rachel learns about users over time
+// This enables personalized, context-aware responses based on accumulated knowledge
+export const rachelLearnings = pgTable("rachel_learnings", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  
+  // Learning category for grouping related insights
+  category: text("category").notNull().$type<
+    'communication_style' |      // How user prefers to communicate (brief/detailed, formal/casual)
+    'travel_preference' |         // Travel habits (window/aisle, early flights, airline preferences)
+    'dietary' |                   // Food restrictions and preferences
+    'activity' |                  // Activity preferences (adventure vs relaxation)
+    'budget' |                    // Spending patterns and budget sensitivity
+    'accommodation' |             // Hotel vs Airbnb, amenity preferences
+    'packing' |                   // Packing habits, common forgotten items
+    'scheduling' |                // Time preferences (early bird, night owl)
+    'destination' |               // Destination preferences (beach, city, nature)
+    'companion' |                 // Who they travel with, family needs
+    'health' |                    // Medical needs, accessibility requirements
+    'feedback' |                  // Direct feedback about Rachel's suggestions
+    'other'
+  >(),
+  
+  // The specific insight learned
+  key: text("key").notNull(),           // e.g., "airline_preference", "seat_preference", "dietary_restriction"
+  value: text("value").notNull(),       // e.g., "Delta", "window", "vegetarian"
+  
+  // Confidence and source tracking
+  confidence: real("confidence").notNull().default(0.5), // 0.0 to 1.0 - how confident Rachel is
+  source: text("source").notNull().$type<
+    'explicit_statement' |    // User directly told Rachel
+    'booking_pattern' |       // Inferred from booking behavior
+    'conversation_inference' | // Inferred from chat conversation
+    'correction' |            // User corrected Rachel's assumption
+    'feedback' |              // Direct positive/negative feedback
+    'preference_setting'      // From user preference settings
+  >(),
+  
+  // Context for when this was learned
+  context: text("context"),             // The conversation/situation where this was learned
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: 'set null' }),
+  
+  // Tracking
+  learnedAt: timestamp("learned_at", { withTimezone: true }).notNull().defaultNow(),
+  lastValidated: timestamp("last_validated", { withTimezone: true }), // Last time this preference was confirmed
+  validationCount: integer("validation_count").notNull().default(1), // How many times validated
+  contradictionCount: integer("contradiction_count").notNull().default(0), // How many times contradicted
+  
+  // Whether this learning is still active (user might change preferences)
+  isActive: boolean("is_active").notNull().default(true),
+}, (table) => [
+  index("rachel_learnings_user_idx").on(table.userId),
+  index("rachel_learnings_category_idx").on(table.category),
+]);
+
+// Rachel Conversation History - for context across sessions
+export const rachelConversations = pgTable("rachel_conversations", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: 'set null' }),
+  
+  // Conversation content
+  role: text("role").notNull().$type<'user' | 'rachel'>(),
+  message: text("message").notNull(),
+  
+  // Extracted insights from this message (if any were learned)
+  extractedInsights: jsonb("extracted_insights").$type<Array<{
+    category: string;
+    key: string;
+    value: string;
+    confidence: number;
+  }>>(),
+  
+  // Metadata
+  sessionId: text("session_id"), // To group conversations in the same session
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("rachel_conversations_user_idx").on(table.userId),
+  index("rachel_conversations_session_idx").on(table.sessionId),
+]);
+
 // Expense categories table (for managing expense types)
 export const expenseCategories = pgTable("expense_categories", {
   id: serial("id").primaryKey(),
@@ -903,6 +984,10 @@ export const insertFlightAlertSchema = createInsertSchema(flightAlerts).omit({ i
 export const insertRestaurantSnapshotSchema = createInsertSchema(restaurantSnapshots).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertRestaurantCurationSchema = createInsertSchema(restaurantCurations).omit({ id: true, createdAt: true, updatedAt: true });
 
+// Rachel Learning System schemas
+export const insertRachelLearningSchema = createInsertSchema(rachelLearnings).omit({ id: true, learnedAt: true });
+export const insertRachelConversationSchema = createInsertSchema(rachelConversations).omit({ id: true, createdAt: true });
+
 // Replit Auth schemas
 export const insertUserSchema = createInsertSchema(users);
 export const upsertUserSchema = insertUserSchema.omit({ createdAt: true, updatedAt: true });
@@ -940,6 +1025,12 @@ export type GooglePlacesCache = typeof googlePlacesCache.$inferSelect;
 export type CityIngestionStatus = typeof cityIngestionStatus.$inferSelect;
 export type RestaurantSnapshot = typeof restaurantSnapshots.$inferSelect;
 export type RestaurantCuration = typeof restaurantCurations.$inferSelect;
+
+// Rachel Learning System types
+export type RachelLearning = typeof rachelLearnings.$inferSelect;
+export type InsertRachelLearning = z.infer<typeof insertRachelLearningSchema>;
+export type RachelConversation = typeof rachelConversations.$inferSelect;
+export type InsertRachelConversation = z.infer<typeof insertRachelConversationSchema>;
 
 // Visa Requirements Cache Table
 export const visaRequirements = pgTable("visa_requirements", {
