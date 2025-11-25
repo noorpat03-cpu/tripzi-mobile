@@ -2399,48 +2399,49 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
         { role: 'system', content: this.getSystemPrompt(enhancedContext) }
       ];
       
+      let hasImage = false;
+      
       // Process history to extract images and build proper vision format
       for (const h of history) {
-        // Check if this is a system message with image data (from artifact ingestion)
-        if (h.role === 'system' && h.content && h.content.includes('[UPLOADED IMAGE:')) {
-          // Extract image data from content
-          const imageMatch = h.content.match(/IMAGE DATA \(base64\):\s*data:(image\/\w+);base64,([A-Za-z0-9+/=]+)/);
-          if (imageMatch) {
-            const mimeType = imageMatch[1];
-            const base64Data = imageMatch[2];
-            
-            // Build vision message with proper format
-            const visionMessage = {
-              role: 'user',
-              content: [
-                {
-                  type: 'image',
-                  source: {
-                    type: 'base64',
-                    media_type: mimeType,
-                    data: base64Data
-                  }
-                },
-                {
-                  type: 'text',
-                  text: `You have been provided with an uploaded image. CRITICAL INSTRUCTIONS:
-1. Examine this image CAREFULLY and describe everything you see in detail
-2. Read ALL text, forms, buttons, labels visible in the image
-3. Identify any errors, warnings, or important information
-4. Provide specific, actionable insights based on what you observe
-5. If it's a portal, form, or system interface, explain what the user is seeing and what they should do next
-
-Be thorough and specific in your analysis.`
+        // Check if this is a message with separate image data (from artifact ingestion)
+        if (h.imageData && h.imageMimeType) {
+          // Build vision message with proper format - Claude can now SEE the image
+          const visionMessage = {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: h.imageMimeType,
+                  data: h.imageData  // Use the separate image data field
                 }
-              ]
-            };
-            messages.push(visionMessage);
-            console.log(`📸 Vision message added for image (${mimeType})`);
-          }
-        } else {
+              },
+              {
+                type: 'text',
+                text: `You have been provided with an uploaded image. CRITICAL INSTRUCTIONS:
+1. Examine this image CAREFULLY and describe EVERYTHING you see in detail
+2. Read ALL text, forms, buttons, labels, values visible in the image
+3. If it's a portal or form, identify all fields and their values
+4. Identify any errors, warnings, or important information
+5. Provide specific, actionable insights based on what you observe
+6. If it's an eVisa or travel document, extract the key information and explain the next steps
+
+Be thorough, specific, and detailed. The user is relying on you to see what they see.`
+              }
+            ]
+          };
+          messages.push(visionMessage);
+          hasImage = true;
+          console.log(`📸 Vision message added for image (${h.imageMimeType})`);
+        } else if (h.role && h.content) {
           // Regular text messages
           messages.push({ role: h.role, content: h.content });
         }
+      }
+      
+      if (hasImage) {
+        console.log('✅ Vision-capable message array built with image data');
       }
 
       const response = await this.makeApiRequest(messages);
@@ -2656,19 +2657,10 @@ Be thorough and specific in your analysis.`
           content: `[UPLOADED IMAGE: ${artifact.name}]
 MIME Type: ${artifact.type}
 
-CRITICAL VISION INSTRUCTION: This image has been uploaded for your analysis. You MUST examine and describe:
-1. What do you see in this image? (describe all visual elements)
-2. What text or information is displayed? (read any text, forms, buttons, etc.)
-3. What action or next step should the user take?
-4. Are there any errors, warnings, or important details?
-
-Analyze the image thoroughly and provide specific, actionable insights based on what you observe.
-
-IMAGE DATA (base64):
-data:${artifact.type};base64,${artifact.imageData}
-
-INSTRUCTIONS: Reference this image in your response. Provide detailed analysis of what's shown, any text you can read, and recommendations based on the visual content.`,
-          timestamp: new Date().toISOString()
+This image is ready for analysis.`,
+          timestamp: new Date().toISOString(),
+          imageData: artifact.imageData,  // Store base64 data SEPARATELY for vision
+          imageMimeType: artifact.type
         };
         
         history.push(artifactMessage);
