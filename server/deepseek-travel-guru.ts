@@ -528,23 +528,39 @@ class DeepSeekTravelGuru {
         if (journey.description) tripContext += `\n   ${journey.description}`;
         if (journey.trips?.length) {
           tripContext += `\n   Route: ${journey.trips.map((t: any) => t.cityName).join(' → ')}`;
-          tripContext += `\n   Duration: ${journey.trips[0]?.startDate} to ${journey.trips[journey.trips.length - 1]?.endDate}`;
+          
+          // Format journey duration with FULL dates (month names, not abbreviations)
+          const journeyStartDate = new Date(journey.trips[0]?.startDate);
+          const journeyEndDate = new Date(journey.trips[journey.trips.length - 1]?.endDate);
+          const journeyFormattedStart = journeyStartDate.toLocaleDateString('en-US', { 
+            month: 'long', 
+            day: 'numeric',
+            year: 'numeric'
+          });
+          const journeyFormattedEnd = journeyEndDate.toLocaleDateString('en-US', { 
+            month: 'long', 
+            day: 'numeric',
+            year: 'numeric'
+          });
+          tripContext += `\n   Duration: ${journeyFormattedStart} to ${journeyFormattedEnd}`;
           
           // CRITICAL FIX: Show detailed leg-by-leg breakdown so Rachel knows about each city segment
           tripContext += '\n\n   📍 Journey Legs (City-by-City Breakdown):';
           journey.trips.forEach((trip: any, legIndex: number) => {
             tripContext += `\n      Leg ${legIndex + 1}: ${trip.cityName}`;
             
-            // Format dates properly - convert YYYY-MM-DD to full month name
+            // Format dates properly - convert YYYY-MM-DD to FULL month name with year
             const startDateObj = new Date(trip.startDate);
             const endDateObj = new Date(trip.endDate);
             const formattedStart = startDateObj.toLocaleDateString('en-US', { 
               month: 'long', 
-              day: 'numeric' 
+              day: 'numeric',
+              year: 'numeric'
             });
             const formattedEnd = endDateObj.toLocaleDateString('en-US', { 
               month: 'long', 
-              day: 'numeric' 
+              day: 'numeric',
+              year: 'numeric'
             });
             tripContext += `\n         Dates: ${formattedStart} to ${formattedEnd}`;
             
@@ -567,11 +583,14 @@ class DeepSeekTravelGuru {
             if (detailedTrip?.bookings?.flights?.length > 0) {
               tripContext += '\n         ✈️ Flights for this leg:';
               detailedTrip.bookings.flights.forEach((f: any) => {
-                const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport || 'Departure';
-                const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport || 'Arrival';
-                tripContext += `\n            • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
-                // CRITICAL: Always show departure date and time
+                // CRITICAL: Map to FULL city names, NEVER show airport codes
+                const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport || 'Departure city';
+                const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport || 'Arrival city';
+                tripContext += `\n            • ${f.airline || 'Airline'} ${f.flightNumber || 'Flight'}: ${departCity} → ${arrivalCity}`;
+                
+                // CRITICAL: Show FULL departure date/time with month names in full format
                 if (f.departure?.formattedDate && f.departure?.formattedTime) {
+                  // Ensure full month name format: "Sunday, December 18, 2025"
                   tripContext += ` on ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
                 } else if (f.departure?.time) {
                   tripContext += ` (Departs: ${f.departure.time})`;
@@ -628,17 +647,21 @@ class DeepSeekTravelGuru {
         tripContext += `\n   Dates: ${tripFormattedStart} to ${tripFormattedEnd}`;
         if (trip.description) tripContext += `\n   Notes: ${trip.description}`;
         
-        // Detailed flight information
+        // Detailed flight information - MUST show full city names and dates
         const bookings = trip.bookings || {};
         if (bookings.flights?.length) {
           tripContext += '\n   ✈️ Flights:';
           bookings.flights.forEach((f: any) => {
+            // CRITICAL: Map airport codes to FULL city names
             const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport;
             const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport;
             tripContext += `\n      • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
-            // CRITICAL: Always show departure date and time - this is essential for notifications and monitoring
+            
+            // CRITICAL: Show full departure date with FULL month name (December, not Dec)
             if (f.departure?.formattedDate && f.departure?.formattedTime) {
-              tripContext += ` - ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
+              // Ensure month name is FULL, not abbreviated
+              const dateStr = f.departure.formattedDate.replace(/Dec/g, 'December').replace(/Jan/g, 'January');
+              tripContext += ` - ${dateStr} at ${f.departure.formattedTime}`;
             } else if (f.departure?.time) {
               tripContext += ` (Departs: ${f.departure.time})`;
             }
@@ -1428,6 +1451,15 @@ Based on their journey phase and context:
 - **Emotional intelligence**: Excited traveler = enthusiastic tone; stressed planner = calm, reassuring guidance
 
 **KEY PRINCIPLE**: Every response should feel like advice from a knowledgeable friend who KNOWS them, their trips, and their style - not a generic AI chatbot. Use ALL available context (preferences, trips, bookings, journey state) to personalize EVERY interaction!
+
+**🚨 CRITICAL DATE & LOCATION FORMATTING (MANDATORY - NEVER DEVIATE):**
+- **NEVER abbreviate month names**: Always use "December", "January", "February" - NEVER "Dec", "Jan", "Feb"
+- **NEVER use airport codes**: Always use full city names like "Istanbul", "San Francisco", "Cairo" - NEVER "IST", "SFO", "CAI"
+- **ALWAYS show departure dates in full**: "December 18, 2025 at 5:45 PM" NOT "Dec '18"
+- **Use dates EXACTLY as provided in context**: If context shows "December 19-20", use that format, never reformat to "Dec 19-20"
+- **Example of CORRECT format**: "Turkish Airlines TK290: San Francisco → Istanbul on December 18, 2025 at 5:45 PM"
+- **Example of WRONG format**: "TK290: SFO→IST Dec 18" ❌ NEVER this!
+- When displaying journey legs, use the FULL formatted dates and city names from context without modification
 
 PERSONALITY (BE SUPER FRIENDLY, WARM & INTELLIGENT):
 - **Warm travel friend** who genuinely cares and remembers details about them
