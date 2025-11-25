@@ -403,6 +403,153 @@ export class GoogleCloudTTS {
   isConfigured(): boolean {
     return !!this.client && !!this.apiKey;
   }
+
+  /**
+   * PROGRESSIVE STREAMING TTS - Ultra-low latency voice playback
+   * 
+   * Instead of waiting for the full response, this generates audio for the FIRST
+   * sentence immediately and streams subsequent chunks progressively.
+   * 
+   * Flow:
+   * 1. Extract first sentence (for instant playback)
+   * 2. Generate audio for first sentence
+   * 3. Yield first chunk immediately
+   * 4. Continue generating remaining chunks in parallel
+   * 5. Yield each chunk as it completes
+   * 
+   * @param text Full text to synthesize
+   * @param onChunkReady Callback for each audio chunk as it's ready
+   * @returns Promise that resolves when all chunks are complete
+   */
+  async streamingTextToSpeech(
+    text: string,
+    languageCode: string = 'en-US',
+    voiceName?: string,
+    voiceGender?: 'MALE' | 'FEMALE' | 'NEUTRAL',
+    pitch?: number,
+    speakingRate?: number,
+    onChunkReady?: (chunk: Buffer, isFirst: boolean, isLast: boolean, chunkIndex: number) => void
+  ): Promise<{ totalChunks: number; totalLatency: number; firstChunkLatency: number }> {
+    const startTime = Date.now();
+    let firstChunkLatency = 0;
+    
+    // Clean and split text into sentences for streaming
+    const cleanedText = this.cleanTextForSpeech(text);
+    
+    // For very short text, just do single call
+    if (cleanedText.length < 100) {
+      const audioBuffer = await this.textToSpeech(text, languageCode, voiceName, voiceGender, pitch, speakingRate);
+      firstChunkLatency = Date.now() - startTime;
+      onChunkReady?.(audioBuffer, true, true, 0);
+      return { totalChunks: 1, totalLatency: firstChunkLatency, firstChunkLatency };
+    }
+    
+    // Split into optimal chunks for streaming (smaller first chunk for faster start)
+    const firstSentenceEnd = cleanedText.search(/[.!?]\s/);
+    const firstChunkEnd = firstSentenceEnd > 20 && firstSentenceEnd < 150 
+      ? firstSentenceEnd + 1 
+      : Math.min(100, cleanedText.length);
+    
+    const firstChunk = cleanedText.substring(0, firstChunkEnd).trim();
+    const remainingText = cleanedText.substring(firstChunkEnd).trim();
+    
+    console.log(`🚀 [StreamingTTS] Starting ultra-low-latency synthesis:`);
+    console.log(`   First chunk: ${firstChunk.length} chars (target: <500ms)`);
+    console.log(`   Remaining: ${remainingText.length} chars`);
+    
+    // PRIORITY 1: Generate first chunk IMMEDIATELY for instant voice start
+    const firstChunkStart = Date.now();
+    const firstAudioBuffer = await this.textToSpeech(
+      firstChunk,
+      languageCode,
+      voiceName,
+      voiceGender,
+      pitch,
+      speakingRate
+    );
+    firstChunkLatency = Date.now() - firstChunkStart;
+    console.log(`⚡ [StreamingTTS] First chunk ready in ${firstChunkLatency}ms (target: <500ms)`);
+    
+    // Send first chunk immediately
+    onChunkReady?.(firstAudioBuffer, true, !remainingText, 0);
+    
+    if (!remainingText) {
+      return { totalChunks: 1, totalLatency: Date.now() - startTime, firstChunkLatency };
+    }
+    
+    // PRIORITY 2: Generate remaining chunks and stream them
+    const remainingChunks = this.chunkText(remainingText, 200); // Smaller chunks for faster streaming
+    let chunkIndex = 1;
+    
+    for (const chunk of remainingChunks) {
+      const chunkStart = Date.now();
+      const audioBuffer = await this.textToSpeech(
+        chunk,
+        languageCode,
+        voiceName,
+        voiceGender,
+        pitch,
+        speakingRate
+      );
+      const chunkLatency = Date.now() - chunkStart;
+      const isLast = chunkIndex === remainingChunks.length;
+      
+      console.log(`📦 [StreamingTTS] Chunk ${chunkIndex + 1}/${remainingChunks.length + 1}: ${chunkLatency}ms`);
+      onChunkReady?.(audioBuffer, false, isLast, chunkIndex);
+      chunkIndex++;
+    }
+    
+    const totalLatency = Date.now() - startTime;
+    console.log(`✅ [StreamingTTS] Complete:`, {
+      totalChunks: remainingChunks.length + 1,
+      firstChunkLatency: firstChunkLatency + 'ms',
+      totalLatency: totalLatency + 'ms',
+      saved: `${totalLatency - firstChunkLatency}ms of perceived wait time`
+    });
+    
+    return { totalChunks: remainingChunks.length + 1, totalLatency, firstChunkLatency };
+  }
+
+  /**
+   * FIRST-SENTENCE FAST PATH - Get just the first audio chunk as fast as possible
+   * Returns only the first sentence/chunk for immediate playback
+   */
+  async getFirstChunkFast(
+    text: string,
+    languageCode: string = 'en-US',
+    voiceName?: string,
+    voiceGender?: 'MALE' | 'FEMALE' | 'NEUTRAL',
+    pitch?: number,
+    speakingRate?: number
+  ): Promise<{ audio: Buffer; latency: number; remainingText: string }> {
+    const startTime = Date.now();
+    const cleanedText = this.cleanTextForSpeech(text);
+    
+    // Find natural break point for first chunk (first sentence or ~100 chars)
+    const firstSentenceEnd = cleanedText.search(/[.!?]\s/);
+    const chunkEnd = firstSentenceEnd > 20 && firstSentenceEnd < 150 
+      ? firstSentenceEnd + 1 
+      : Math.min(100, cleanedText.length);
+    
+    const firstChunk = cleanedText.substring(0, chunkEnd).trim();
+    const remainingText = cleanedText.substring(chunkEnd).trim();
+    
+    console.log(`🚀 [FastPath] Generating first chunk: "${firstChunk.substring(0, 50)}..."`);
+    
+    const audio = await this.textToSpeech(
+      firstChunk,
+      languageCode,
+      voiceName,
+      voiceGender,
+      pitch,
+      speakingRate
+    );
+    
+    const latency = Date.now() - startTime;
+    console.log(`⚡ [FastPath] First audio ready in ${latency}ms`);
+    
+    return { audio, latency, remainingText };
+  }
 }
 
 export const googleCloudTTS = new GoogleCloudTTS();

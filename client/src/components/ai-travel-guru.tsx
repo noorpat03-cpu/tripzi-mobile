@@ -1124,7 +1124,9 @@ What can I help you explore today?`,
         
         // Use active response language for TTS
         console.log('🌍 Speaking in language:', activeResponseLanguage);
-        speakMessageWithElevenLabs(data.message, activeResponseLanguage);
+        // Use streaming TTS for ultra-low latency voice playback
+        // Falls back to regular Google Cloud TTS if streaming fails
+        speakMessageStreaming(data.message, activeResponseLanguage);
       } else {
         console.log('Speech disabled or no message to speak - speechEnabled:', speechEnabled, 'data.message:', !!data.message);
       }
@@ -2108,6 +2110,177 @@ What can I help you explore today?`,
             description: "Please try again"
           });
         });
+    }
+  };
+
+  // STREAMING TTS - Ultra-low latency progressive audio playback
+  // Plays first sentence immediately while generating remaining audio in background
+  const speakMessageStreaming = async (
+    text: string,
+    detectedLanguage?: string,
+    options?: { reuseToken?: number; reuseAbort?: AbortController }
+  ) => {
+    console.log('🚀 [StreamingTTS] Starting ultra-low-latency playback:', text.substring(0, 50) + '...');
+
+    // Store the text for potential voice switching
+    setLastSpokenText(text);
+
+    if (!speechEnabled) {
+      console.log('❌ Speech is disabled');
+      return;
+    }
+
+    let myToken: number;
+    let abortSignal: AbortSignal;
+    let isReusedToken = false;
+
+    // MUTEX: Handle token reuse for fallbacks
+    if (options?.reuseToken && options?.reuseAbort) {
+      myToken = options.reuseToken;
+      abortSignal = options.reuseAbort.signal;
+      isReusedToken = true;
+    } else {
+      // Acquire mutex with timeout
+      const MAX_WAIT_MS = 5000;
+      const POLL_INTERVAL_MS = 50;
+      let waitedMs = 0;
+      
+      while (ttsInProgressRef.current && waitedMs < MAX_WAIT_MS) {
+        if (ttsAbortControllerRef.current) {
+          ttsAbortControllerRef.current.abort();
+        }
+        stopSpeaking();
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+        waitedMs += POLL_INTERVAL_MS;
+      }
+      
+      if (ttsInProgressRef.current) {
+        ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
+      }
+
+      myToken = ++ttsTokenRef.current;
+      ttsInProgressRef.current = true;
+      ttsAbortControllerRef.current = new AbortController();
+      abortSignal = ttsAbortControllerRef.current.signal;
+    }
+
+    try {
+      // Clean text for speech
+      const emojiRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\u2700-\u27BF]|[\uFE00-\uFE0F]/g;
+      const cleanedText = text
+        .replace(emojiRegex, '')
+        .replace(/#{1,6}\s*/g, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\+/g, ' ')
+        .replace(/\.com|\.org|\.net|\.io/g, '')
+        .replace(/https?:\/\/[^\s]+/g, '')
+        .replace(/[•·]/g, '')
+        .replace(/→/g, ' to ')
+        .replace(/←/g, ' from ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const finalText = cleanedText && cleanedText.length >= 5 ? cleanedText : "I'm here to help!";
+
+      // Get voice configuration
+      const userLanguage = detectedLanguage || localStorage.getItem('aiCompanionLanguage') || 'en-US';
+      const languageCode = userLanguage.split('-').slice(0, 2).join('-');
+      const personalityConfig = getVoiceForPersonality(languageCode, rachelPersonality, gender);
+      const voiceName = personalityConfig.voice;
+      const pitch = personalityConfig.pitch || 0;
+      const speakingRate = personalityConfig.speakingRate || 1.0;
+
+      console.log('🚀 [StreamingTTS] Using fast-path for instant audio start');
+
+      // STEP 1: Get first chunk FAST for instant playback
+      const startTime = performance.now();
+      const fastResponse = await fetch('/api/google-cloud/tts/fast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: finalText,
+          language_code: languageCode,
+          voice_name: voiceName,
+          voice_gender: gender === 'male' ? 'MALE' : 'FEMALE',
+          pitch: pitch,
+          speaking_rate: speakingRate
+        }),
+        signal: abortSignal,
+      });
+
+      if (!fastResponse.ok) {
+        throw new Error('Fast-path TTS failed');
+      }
+
+      const fastResult = await fastResponse.json();
+      const firstChunkLatency = performance.now() - startTime;
+      console.log(`⚡ [StreamingTTS] First chunk ready in ${Math.round(firstChunkLatency)}ms`);
+
+      // Convert base64 to audio blob
+      const firstAudioBytes = Uint8Array.from(atob(fastResult.audio), c => c.charCodeAt(0));
+      const firstAudioBlob = new Blob([firstAudioBytes], { type: 'audio/mpeg' });
+
+      // STEP 2: Start playing IMMEDIATELY
+      setIsSpeaking(true);
+      setIsPlayingAudio(true);
+      
+      // Play first chunk while fetching rest
+      const playPromise = tryPlayAudioWithFallbacks(firstAudioBlob, text, detectedLanguage, abortSignal);
+
+      // STEP 3: If there's more text, fetch remaining audio in background
+      if (fastResult.hasMore && fastResult.remainingText) {
+        console.log(`📦 [StreamingTTS] Fetching remaining ${fastResult.remainingText.length} chars...`);
+        
+        // Queue the rest to play after first chunk
+        fetch('/api/google-cloud/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: fastResult.remainingText,
+            language_code: languageCode,
+            voice_name: voiceName,
+            voice_gender: gender === 'male' ? 'MALE' : 'FEMALE',
+            pitch: pitch,
+            speaking_rate: speakingRate
+          }),
+          signal: abortSignal,
+        }).then(async (restResponse) => {
+          if (restResponse.ok && !abortSignal.aborted) {
+            const restBlob = await restResponse.blob();
+            console.log('📦 [StreamingTTS] Remaining audio ready, queuing...');
+            // Wait for first chunk to finish, then play rest
+            await playPromise;
+            if (!abortSignal.aborted) {
+              await tryPlayAudioWithFallbacks(restBlob, '', detectedLanguage, abortSignal);
+            }
+          }
+        }).catch(err => {
+          if (!abortSignal.aborted) {
+            console.warn('⚠️ [StreamingTTS] Failed to fetch remaining audio:', err);
+          }
+        });
+      }
+
+      await playPromise;
+      console.log('✅ [StreamingTTS] Playback completed');
+
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        console.log('⏹️ [StreamingTTS] Aborted');
+        return;
+      }
+      console.error('❌ [StreamingTTS] Error, falling back:', error);
+      // Fallback to regular TTS
+      return speakMessageWithGoogleCloud(text, detectedLanguage, { reuseToken: myToken, reuseAbort: ttsAbortControllerRef.current! });
+    } finally {
+      if (!isReusedToken && ttsTokenRef.current === myToken) {
+        ttsInProgressRef.current = false;
+        ttsAbortControllerRef.current = null;
+      }
     }
   };
 

@@ -3154,6 +3154,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // STREAMING TTS API - Ultra-low latency progressive audio
+  // Sends audio chunks via Server-Sent Events for near-instant voice playback
+  app.post("/api/google-cloud/tts/stream", async (req, res) => {
+    try {
+      const { text, language_code, voice_name, voice_gender, pitch, speaking_rate } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ error: "Text is required" });
+      }
+
+      if (!googleCloudTTS.isConfigured()) {
+        return res.status(503).json({ error: "Google Cloud TTS API not configured" });
+      }
+
+      console.log('🚀 [StreamingTTS] Starting low-latency stream for:', text.substring(0, 50) + '...');
+
+      // Set up Server-Sent Events for streaming audio chunks
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
+      res.flushHeaders();
+
+      let chunksSent = 0;
+
+      await googleCloudTTS.streamingTextToSpeech(
+        text,
+        language_code || 'en-US',
+        voice_name,
+        voice_gender || 'FEMALE',
+        pitch,
+        speaking_rate,
+        (chunk: Buffer, isFirst: boolean, isLast: boolean, chunkIndex: number) => {
+          // Send audio chunk as base64-encoded SSE event
+          const base64Audio = chunk.toString('base64');
+          const eventData = JSON.stringify({
+            audio: base64Audio,
+            isFirst,
+            isLast,
+            chunkIndex,
+            size: chunk.length
+          });
+          
+          res.write(`data: ${eventData}\n\n`);
+          chunksSent++;
+          
+          if (isLast) {
+            // Send end event
+            res.write(`data: ${JSON.stringify({ done: true, totalChunks: chunksSent })}\n\n`);
+            res.end();
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error('❌ [StreamingTTS] Error:', error);
+      // Send error as SSE event
+      res.write(`data: ${JSON.stringify({ error: "Failed to generate speech" })}\n\n`);
+      res.end();
+    }
+  });
+
+  // FAST-PATH TTS API - Get first sentence audio immediately
+  // Returns just the first chunk for instant playback, with remaining text for subsequent request
+  app.post("/api/google-cloud/tts/fast", async (req, res) => {
+    try {
+      const { text, language_code, voice_name, voice_gender, pitch, speaking_rate } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ error: "Text is required" });
+      }
+
+      if (!googleCloudTTS.isConfigured()) {
+        return res.status(503).json({ error: "Google Cloud TTS API not configured" });
+      }
+
+      console.log('⚡ [FastPath] Getting first chunk for:', text.substring(0, 50) + '...');
+
+      const result = await googleCloudTTS.getFirstChunkFast(
+        text,
+        language_code || 'en-US',
+        voice_name,
+        voice_gender || 'FEMALE',
+        pitch,
+        speaking_rate
+      );
+
+      // Return JSON with audio and metadata
+      res.json({
+        audio: result.audio.toString('base64'),
+        latency: result.latency,
+        remainingText: result.remainingText,
+        hasMore: result.remainingText.length > 0
+      });
+
+    } catch (error) {
+      console.error('❌ [FastPath] Error:', error);
+      res.status(500).json({ error: "Failed to generate speech" });
+    }
+  });
+
   // Trips API routes  
   app.get("/api/trips", optionalFirebaseAuth, async (req, res) => {
     try {
