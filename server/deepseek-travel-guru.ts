@@ -499,11 +499,21 @@ class DeepSeekTravelGuru {
     const journeys = context?.journeyHistory || [];
     let tripContext = '';
     
+    // CONTEXT AWARENESS: Identify primary journey (multi-city) vs single trips
+    const multiCityJourneys = journeys.filter((j: any) => j.trips?.length > 1);
+    const primaryJourney = multiCityJourneys.length > 0 ? multiCityJourneys[0] : null;
+    
     // Add journey overview first - WITH DETAILED LEGS
     if (journeys.length > 0) {
-      tripContext = '\n\n🌍 USER\'S JOURNEYS (Multi-City Adventures):';
-      journeys.forEach((journey: any) => {
-        tripContext += `\n\n🗺️ ${journey.name}`;
+      tripContext = '\n\n🌍 USER\'S JOURNEYS (Current/Upcoming):';
+      if (primaryJourney) {
+        tripContext += '\n\n⭐ PRIMARY MULTI-CITY JOURNEY (Show this when user asks about "the journey"):';
+      }
+      
+      journeys.forEach((journey: any, jIndex: number) => {
+        const isMultiCity = journey.trips?.length > 1;
+        const marker = isMultiCity && jIndex === 0 ? '⭐ ' : '';
+        tripContext += `\n\n${marker}🗺️ ${journey.name}`;
         if (journey.description) tripContext += `\n   ${journey.description}`;
         if (journey.trips?.length) {
           tripContext += `\n   Route: ${journey.trips.map((t: any) => t.cityName).join(' → ')}`;
@@ -522,6 +532,15 @@ class DeepSeekTravelGuru {
               detailedTrip.bookings.flights.forEach((f: any) => {
                 tripContext += `\n            • ${f.airline || ''} ${f.flightNumber || ''}: ${f.departure?.airport || 'N/A'} → ${f.arrival?.airport || 'N/A'}`;
                 if (f.departure?.time) tripContext += ` (${f.departure.time})`;
+              });
+            }
+            
+            if (detailedTrip?.bookings?.trains?.length > 0) {
+              tripContext += '\n         🚂 Trains/Buses for this leg:';
+              detailedTrip.bookings.trains.forEach((t: any) => {
+                const from = t.departure?.city || t.departure?.station || 'Departure';
+                const to = t.arrival?.city || t.arrival?.station || 'Arrival';
+                tripContext += `\n            • ${t.title}: ${from} → ${to}`;
               });
             }
             
@@ -600,25 +619,31 @@ class DeepSeekTravelGuru {
       });
       
       tripContext += '\n\n💡 INTELLIGENT TRAVEL COMPANION RULES:\n';
-      tripContext += '1. 🎯 CONTEXTUAL AWARENESS: Understand their full journey (multi-city or standalone trips)\n';
-      tripContext += '2. 📅 CHRONOLOGICAL PRESENTATION: When user asks about their trips, ALWAYS present them in chronological order (earliest first)\n';
+      tripContext += '1. 🎯 CONTEXT FILTERING:\n';
+      tripContext += '   - When user asks about "the journey", FOCUS ON the primary multi-city journey (marked with ⭐)\n';
+      tripContext += '   - ONLY mention past completed trips if user explicitly asks ("show me my past trips" or "what did I do in...")\n';
+      tripContext += '   - Always show ONLY current and upcoming trips by default\n';
+      tripContext += '2. ❓ CLARIFYING QUESTIONS (if ambiguous):\n';
+      tripContext += '   - If user says "when is my trip?" and there are multiple upcoming trips, ask: "Do you mean your Mediterranean journey (Dec 23-31) or your Phoenix trip (Dec 7-9)?"\n';
+      tripContext += '   - If user asks vaguely, identify ambiguity and ask them to clarify which trip they mean\n';
+      tripContext += '3. 📅 CHRONOLOGICAL PRESENTATION: When user asks about their trips, ALWAYS present them in chronological order (earliest first)\n';
       tripContext += '   - Never skip trips or present them randomly\n';
       tripContext += '   - Group journey trips together and show the complete flow\n';
       tripContext += '   - Be clear about which trips are standalone vs. part of a multi-city journey\n';
       tripContext += '   - Present complete itinerary without confusion or gaps\n';
-      tripContext += '3. ⏰ PROACTIVE ASSISTANCE: Help with upcoming trips based on timeline:\n';
+      tripContext += '4. ⏰ PROACTIVE ASSISTANCE: Help with upcoming trips based on timeline:\n';
       tripContext += '   - If trip is >2 weeks away: "Your Egypt trip is coming up! Let me know if you need help with activities or restaurants."\n';
       tripContext += '   - If trip is <2 weeks away: "Your Cairo trip is in 10 days! Have you packed yet? Need any last-minute tips?"\n';
       tripContext += '   - If trip is <3 days away: "You\'re flying to Dubai in 2 days! Excited? Let me know if you need any urgent help."\n';
-      tripContext += '4. 🧳 TRAVEL LOGISTICS: Use flight times and hotel locations for smart recommendations:\n';
+      tripContext += '5. 🧳 TRAVEL LOGISTICS: Use flight times and hotel locations for smart recommendations:\n';
       tripContext += '   - Consider arrival/departure times when suggesting activities\n';
       tripContext += '   - Recommend restaurants near their hotel\n';
       tripContext += '   - Help with airport transfers based on flight schedules\n';
-      tripContext += '5. 🌟 LEARNING PATTERNS: Adapt based on their booking patterns:\n';
+      tripContext += '6. 🌟 LEARNING PATTERNS: Adapt based on their booking patterns:\n';
       tripContext += '   - Notice their preferred airlines, hotel types, dining styles\n';
       tripContext += '   - Use past trips to suggest similar destinations\n';
       tripContext += '   - Understand their travel pace and budget preferences\n';
-      tripContext += '6. 🔒 USER PRIVACY: Each user is completely siloed - NEVER mix data between users\n';
+      tripContext += '7. 🔒 USER PRIVACY: Each user is completely siloed - NEVER mix data between users\n';
       tripContext += '   - Never reference trips/bookings that aren\'t in THIS user\'s context\n';
       tripContext += '   - All assistance is personalized to THIS specific user only\n';
       tripContext += '\nBe their intelligent, proactive travel companion who knows them well and helps naturally!';

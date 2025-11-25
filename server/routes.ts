@@ -2226,21 +2226,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return new Date(aEarliestDate).getTime() - new Date(bEarliestDate).getTime();
           });
           
-          journeyHistory = sortedJourneys.slice(0, 10).map((j: any) => ({
-            id: j.journey.id,
-            name: j.journey.name,
-            description: j.journey.description,
-            trips: (j.segments || [])
-              // Sort trips within journey chronologically
-              .sort((a: any, b: any) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
-              .map((t: any) => ({
-                id: t.id,
-                name: t.name,
-                cityName: t.cityName,
-                startDate: t.startDate,
-                endDate: t.endDate
-              }))
-          }));
+          const today2 = new Date();
+          today2.setHours(0, 0, 0, 0);
+          
+          // Filter journeys to only show current/upcoming (not completed)
+          journeyHistory = sortedJourneys
+            .map((j: any) => {
+              const latestEndDate = new Date(Math.max(...(j.segments || []).map((s: any) => new Date(s.endDate).getTime())));
+              latestEndDate.setHours(23, 59, 59, 999);
+              const isCompleted = latestEndDate < today2;
+              return { ...j, isCompleted };
+            })
+            .filter(j => !j.isCompleted) // Only show current/upcoming journeys
+            .slice(0, 10)
+            .map((j: any) => ({
+              id: j.journey.id,
+              name: j.journey.name,
+              description: j.journey.description,
+              trips: (j.segments || [])
+                // Sort trips within journey chronologically
+                .sort((a: any, b: any) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+                .map((t: any) => ({
+                  id: t.id,
+                  name: t.name,
+                  cityName: t.cityName,
+                  startDate: t.startDate,
+                  endDate: t.endDate
+                }))
+            }));
         } catch (err) {
           console.error('Error fetching journey history for AI:', err);
         }
@@ -2256,7 +2269,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           
           // Transform to include detailed context for AI with trip completeness analysis
-          tripHistory = sortedTrips.slice(0, 10).map((trip: any) => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          
+          // Mark trips as past/current/upcoming and filter to show only current+upcoming by default
+          const activeTrips = sortedTrips
+            .map((trip: any) => {
+              const tripEndDate = new Date(trip.endDate);
+              tripEndDate.setHours(23, 59, 59, 999);
+              let status = 'past';
+              if (tripEndDate >= today) {
+                status = 'upcoming';
+              }
+              if (new Date(trip.startDate) <= today && tripEndDate >= today) {
+                status = 'current';
+              }
+              return { ...trip, tripStatus: status };
+            })
+            .filter(t => t.tripStatus !== 'past') // Only show current/upcoming unless asked
+            .slice(0, 10);
+          
+          tripHistory = activeTrips.map((trip: any) => {
             // Get travel bookings for this trip
             const tripBookings = userBookings.filter((b: any) => b.tripId === trip.id);
             const flights = tripBookings.filter((b: any) => b.type === 'flight');
@@ -2272,6 +2305,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               endDate: trip.endDate,
               description: trip.description,
               journeyId: trip.journeyId,
+              tripStatus: trip.tripStatus,
               // Detailed booking status
               bookings: {
                 flights: flights.map((f: any) => {
