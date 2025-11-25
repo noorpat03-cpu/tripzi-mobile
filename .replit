@@ -104,4 +104,4 @@ integrations = ["javascript_stripe:1.0.0", "resend:1.0.0", "google-mail:1.0.0"]
 [userenv.shared]
 AVIATIONSTACK_API_KEY = "8d061c8830e0ba1a6b2a1841e9171e0e"
 VITE_HMR_PROTOCOL = "wss"
-VITE_HMR_TIMEOUT = "30000"
+VITE_HMR_PORT = "443"
