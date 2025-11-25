@@ -75,7 +75,9 @@ class NotificationFanoutService {
       emailEnabled: owner.emailNotificationsEnabled || false
     });
 
-    // Get all accepted guests (have acceptedAt timestamp)
+    // Get ALL trip participants (admin, can_edit, view_only, pending, etc.)
+    // User feedback: Anyone who is part of the trip is assumed to be traveling on that trip
+    // Therefore, send notifications to ALL participants regardless of acceptance status
     const guests = await db
       .select({
         userId: tripGuests.userId,
@@ -84,15 +86,18 @@ class NotificationFanoutService {
         permission: tripGuests.permission
       })
       .from(tripGuests)
-      .where(
-        and(
-          eq(tripGuests.tripId, tripId),
-          isNotNull(tripGuests.acceptedAt) // Only accepted guests
-        )
-      );
+      .where(eq(tripGuests.tripId, tripId));
 
-    // For each accepted guest, get their user profile if they're registered
+    console.log(`[NotificationFanout] Found ${guests.length} total participants for trip ${tripId}`);
+
+    // For each participant (regardless of acceptance status), add to recipients
     for (const guest of guests) {
+      // Skip if no email
+      if (!guest.email) {
+        console.log(`[NotificationFanout] Skipping guest with no email`);
+        continue;
+      }
+
       if (guest.userId) {
         // Registered guest - get full preferences
         const guestUser = await db.query.users.findFirst({
@@ -111,9 +116,12 @@ class NotificationFanoutService {
             pushEnabled: guestUser.pushNotificationsEnabled || false,
             emailEnabled: guestUser.emailNotificationsEnabled || false
           });
+
+          console.log(`[NotificationFanout] Added registered participant: ${guestUser.email} (${guest.permission}, accepted: ${guest.acceptedAt ? 'yes' : 'pending'})`);
         }
       } else {
         // Unregistered guest - only has email, no push
+        // Send to ALL unregistered participants (even pending invites)
         recipients.push({
           userId: '', // No user ID
           email: guest.email,
@@ -122,6 +130,8 @@ class NotificationFanoutService {
           pushEnabled: false, // Can't send push to unregistered users
           emailEnabled: true // Always send email to unregistered guests
         });
+
+        console.log(`[NotificationFanout] Added unregistered participant: ${guest.email} (${guest.permission}, accepted: ${guest.acceptedAt ? 'yes' : 'pending'})`);
       }
     }
 

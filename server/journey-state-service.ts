@@ -305,7 +305,19 @@ export class JourneyStateService {
   }
   
   private static getBookingDate(booking: any): string {
-    // Check for departureTime in details JSON (for normalized flight data)
+    // PRIORITY 1: Use departure_utc for flights (proper UTC timestamp)
+    // This is the most reliable source for flight timing
+    if (booking.type === 'flight' && booking.departure_utc) {
+      return booking.departure_utc;
+    }
+    
+    // PRIORITY 2: Use details.departure.scheduledTime (ISO format with timezone)
+    if (booking.type === 'flight' && booking.details?.departure?.scheduledTime) {
+      return booking.details.departure.scheduledTime;
+    }
+    
+    // PRIORITY 3: Check for departureTime in details JSON (for normalized flight data)
+    // CAUTION: This may be in local time without timezone - use with care
     if (booking.details?.departureTime) {
       return booking.details.departureTime;
     }

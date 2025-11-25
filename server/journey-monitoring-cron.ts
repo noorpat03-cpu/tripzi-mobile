@@ -231,10 +231,30 @@ export async function sendMorningBriefings() {
         // Get trip owner's journey state to verify they're at destination
         const journeyState = await JourneyStateService.getUserJourneyState(owner.id);
         
-        if (!journeyState || journeyState.phase !== 'at_destination') {
-          log(`[Morning Briefing] Owner not at destination (phase: ${journeyState?.phase || 'none'}) - skipping trip ${trip.id}`);
+        // ENHANCED PHASE CHECK: Morning briefings ONLY when user is physically at destination
+        // - pre_departure: User hasn't left yet (wrong time for destination briefing)
+        // - departure_soon: User is about to leave (send departure reminder instead)
+        // - in_transit: User is on a flight (can't receive briefing meaningfully)
+        // - at_destination: ✅ User is at destination - send morning briefing!
+        // - between_destinations: User is moving between places
+        // - returning_home: User is heading back (not at destination)
+        // - post_trip: Trip is over
+        const validPhasesForBriefing = ['at_destination'];
+        const invalidPhases = ['pre_departure', 'departure_soon', 'in_transit', 'returning_home', 'post_trip'];
+        
+        if (!journeyState) {
+          log(`[Morning Briefing] No journey state for owner ${owner.id} - skipping trip ${trip.id}`);
           continue;
         }
+        
+        if (!validPhasesForBriefing.includes(journeyState.phase)) {
+          log(`[Morning Briefing] ❌ Owner phase is "${journeyState.phase}" (not at_destination) - skipping trip ${trip.id}`);
+          log(`[Morning Briefing] 💡 This is correct behavior: morning briefings only sent when user is physically at destination`);
+          continue;
+        }
+        
+        log(`[Morning Briefing] ✅ Owner is at destination (phase: ${journeyState.phase}) - proceeding with briefing`);
+        log(`[Morning Briefing] 📍 Current city: ${journeyState.currentCity || 'Unknown'}, Trip: ${trip.name}`);
 
         // Generate daily briefing for the trip
         const briefing = await RachelProactiveService.generateDailyBriefing(
