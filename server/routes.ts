@@ -2286,13 +2286,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return { ...trip, tripStatus: status };
           });
           
-          // For display: only show current+upcoming (but keep ALL in tripHistory for lookups)
-          const displayTrips = allTripsWithStatus
-            .filter(t => t.tripStatus !== 'past') // Only show current/upcoming unless asked
-            .slice(0, 10);
+          // Prioritize active trips first, then include past for completeness
+          const activeTrips = allTripsWithStatus.filter(t => t.tripStatus !== 'past');
+          const pastTrips = allTripsWithStatus.filter(t => t.tripStatus === 'past');
           
-          // Build tripHistory with ALL trips (for journey leg lookups) but mark them with status
-          tripHistory = allTripsWithStatus.map((trip: any) => {
+          // Combine: active first, then past (so lookups find active trips in first slots)
+          const tripsForLookup = [...activeTrips, ...pastTrips];
+          
+          // Build tripHistory with active trips prioritized (for journey leg lookups)
+          tripHistory = tripsForLookup.map((trip: any) => {
             // Get travel bookings for this trip
             const tripBookings = userBookings.filter((b: any) => b.tripId === trip.id);
             const flights = tripBookings.filter((b: any) => b.type === 'flight');

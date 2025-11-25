@@ -382,7 +382,9 @@ class DeepSeekTravelGuru {
     const guestName = context?.guestName;
     const currentPage = context?.currentPage;
     const tripHistory = context?.tripHistory || [];
-    const recentTrips = tripHistory.slice(0, 10); // Include up to 10 trips for comprehensive context
+    // Use ALL trips for lookups (journey leg matching), not just first 10
+    // This ensures bookings for all journey legs are found
+    const recentTrips = tripHistory; // Full trip history for comprehensive booking lookups
 
     // Debug logging
     console.log('🔍 Name Detection Debug:', { 
