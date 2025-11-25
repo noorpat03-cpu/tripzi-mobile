@@ -191,10 +191,12 @@ class NotificationFanoutService {
   /**
    * Send email to all trip recipients
    * Respects individual email notification preferences
+   * Supports per-recipient personalization via callback
    */
   async sendEmailToTripRecipients(
     tripId: number,
-    email: EmailPayload
+    email: EmailPayload,
+    personalizeForRecipient?: (recipient: NotificationRecipient, baseEmail: EmailPayload) => EmailPayload
   ): Promise<{ sent: number; failed: number }> {
     const recipients = await this.getTripRecipients(tripId);
     
@@ -209,13 +211,19 @@ class NotificationFanoutService {
       }
 
       try {
+        // Personalize email content if callback provided
+        const personalizedEmail = personalizeForRecipient 
+          ? personalizeForRecipient(recipient, email)
+          : email;
+
         await sendRachelNotificationEmail(
           recipient.email,
-          email.subject,
-          email.htmlContent
+          personalizedEmail.subject,
+          personalizedEmail.htmlContent,
+          recipient.firstName || undefined
         );
         sent++;
-        console.log(`[NotificationFanout] ✅ Email sent to ${recipient.email}`);
+        console.log(`[NotificationFanout] ✅ Email sent to ${recipient.firstName || recipient.email}`);
       } catch (error) {
         failed++;
         console.error(`[NotificationFanout] ❌ Failed to send email to ${recipient.email}:`, error);
@@ -229,19 +237,21 @@ class NotificationFanoutService {
   /**
    * Send both push and email to all trip recipients
    * Push is primary, email is fallback/secondary
+   * Supports per-recipient personalization
    */
   async sendNotificationToTripRecipients(
     tripId: number,
     notification: NotificationPayload,
-    email: EmailPayload
+    email: EmailPayload,
+    personalizeForRecipient?: (recipient: NotificationRecipient, baseEmail: EmailPayload) => EmailPayload
   ): Promise<{ push: { sent: number; failed: number }, email: { sent: number; failed: number } }> {
     console.log(`\n[NotificationFanout] Sending notification to all recipients for trip ${tripId}...`);
     
     // Send push notifications first (primary channel)
     const pushResults = await this.sendPushToTripRecipients(tripId, notification);
     
-    // Send emails (secondary/fallback channel)
-    const emailResults = await this.sendEmailToTripRecipients(tripId, email);
+    // Send emails (secondary/fallback channel) with optional personalization
+    const emailResults = await this.sendEmailToTripRecipients(tripId, email, personalizeForRecipient);
     
     console.log(`[NotificationFanout] Complete: Push ${pushResults.sent}/${pushResults.sent + pushResults.failed}, Email ${emailResults.sent}/${emailResults.sent + emailResults.failed}\n`);
     
