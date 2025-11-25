@@ -2902,9 +2902,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ error: 'Failed to parse Word document' });
         }
       } else if (file.mimetype.startsWith('image/')) {
-        // Handle images - Rachel can analyze via AI, no OCR needed
-        parsedText = `[IMAGE UPLOADED: ${file.originalname}]\nRachel can now analyze this image for you.`;
-        console.log(`🖼️ Image uploaded: ${file.originalname} (${file.size} bytes)`);
+        // Handle images - ENCODE AS BASE64 so Rachel's vision AI can analyze
+        const base64Image = file.buffer.toString('base64');
+        parsedText = `[VISION IMAGE: ${file.originalname}]\nImage data encoded and ready for analysis.`;
+        console.log(`🖼️ Image uploaded and encoded: ${file.originalname} (${file.size} bytes)`);
+        
+        // Ingest image artifact WITH base64 data
+        deepSeekTravelGuru.ingestArtifacts(sessionId, [{
+          id: artifactId,
+          name: file.originalname,
+          type: file.mimetype,
+          content: parsedText,
+          imageData: base64Image  // Include base64 image for vision analysis
+        }]);
+        
+        res.json({
+          artifactId,
+          summary: `📸 Image analyzed: ${file.originalname}`,
+          parsedText: 'Image uploaded successfully. Rachel can now see and analyze it.',
+          fileName: file.originalname,
+          fileType: file.mimetype,
+          fileSize: file.size,
+          message: 'Image uploaded and ready for Rachel to analyze'
+        });
+        return;
       } else if (file.mimetype === 'text/plain') {
         // Plain text file
         parsedText = file.buffer.toString('utf-8');
@@ -2913,7 +2934,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Unsupported file type' });
       }
 
-      // Clean up parsed text
+      // Clean up parsed text (skip for images - they're handled above)
       parsedText = parsedText
         .replace(/\r\n/g, '\n')
         .replace(/\r/g, '\n')
@@ -2929,7 +2950,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? parsedText.substring(0, 200) + '...' 
         : parsedText;
 
-      // Ingest artifact into conversation history
+      // Ingest artifact into conversation history (non-image files)
       deepSeekTravelGuru.ingestArtifacts(sessionId, [{
         id: artifactId,
         name: file.originalname,

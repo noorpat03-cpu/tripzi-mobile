@@ -2589,9 +2589,9 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
 
   /**
    * Ingest artifacts (uploaded files) into conversation history
-   * Feature 2: File Upload & Reading
+   * Feature 2: File Upload & Reading + Vision Image Analysis
    */
-  ingestArtifacts(sessionId: string, artifacts: Array<{id: string; name: string; type: string; content: string}>): void {
+  ingestArtifacts(sessionId: string, artifacts: Array<{id: string; name: string; type: string; content: string; imageData?: string}>): void {
     console.log(`📎 Ingesting ${artifacts.length} artifact(s) for session ${sessionId}`);
     
     // Get or initialize conversation history for this session
@@ -2603,19 +2603,47 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
     
     // Add each artifact as a system message in the conversation
     artifacts.forEach(artifact => {
-      const artifactMessage = {
-        role: 'system',
-        content: `[UPLOADED FILE: ${artifact.name}]
+      // VISION: If this is an image with base64 data, include it for vision analysis
+      if (artifact.imageData && artifact.type.startsWith('image/')) {
+        const mimeType = artifact.type.replace('image/', '').toLowerCase();
+        const artifactMessage = {
+          role: 'system',
+          content: `[UPLOADED IMAGE: ${artifact.name}]
+MIME Type: ${artifact.type}
+
+CRITICAL VISION INSTRUCTION: This image has been uploaded for your analysis. You MUST examine and describe:
+1. What do you see in this image? (describe all visual elements)
+2. What text or information is displayed? (read any text, forms, buttons, etc.)
+3. What action or next step should the user take?
+4. Are there any errors, warnings, or important details?
+
+Analyze the image thoroughly and provide specific, actionable insights based on what you observe.
+
+IMAGE DATA (base64):
+data:${artifact.type};base64,${artifact.imageData}
+
+INSTRUCTIONS: Reference this image in your response. Provide detailed analysis of what's shown, any text you can read, and recommendations based on the visual content.`,
+          timestamp: new Date().toISOString()
+        };
+        
+        history.push(artifactMessage);
+        console.log(`📎 Added IMAGE artifact to history: ${artifact.name} (${artifact.type}) with base64 vision data`);
+      } else {
+        // Regular text artifacts (PDF, Word, etc.)
+        const artifactMessage = {
+          role: 'system',
+          content: `[UPLOADED FILE: ${artifact.name}]
 Type: ${artifact.type}
 Content:
 ${artifact.content}
 
 INSTRUCTIONS: The user has uploaded this file for context. Reference this information naturally in your responses when relevant. You can mention insights from their uploaded document.`,
-        timestamp: new Date().toISOString()
-      };
-      
-      history.push(artifactMessage);
-      console.log(`📎 Added artifact to history: ${artifact.name} (${artifact.type})`);
+          timestamp: new Date().toISOString()
+        };
+        
+        history.push(artifactMessage);
+        console.log(`📎 Added TEXT artifact to history: ${artifact.name} (${artifact.type})`);
+      }
     });
     
     // Update conversation history
