@@ -204,6 +204,109 @@ class DeepSeekTravelGuru {
     return 'friendly';
   }
 
+  /**
+   * BULLETPROOF DATE & CURRENCY CLEANING (POST-PROCESSING)
+   * Aggressively fixes abbreviated dates and converts currency formats for natural TTS speech
+   */
+  private cleanResponseForPresentation(text: string): string {
+    let cleaned = text;
+    
+    // STEP 1: AGGRESSIVE DATE CLEANING - Fix all abbreviated months
+    const monthReplacements = [
+      { pattern: /\bDec\b/g, replacement: 'December' },
+      { pattern: /\bJan\b/g, replacement: 'January' },
+      { pattern: /\bFeb\b/g, replacement: 'February' },
+      { pattern: /\bMar\b/g, replacement: 'March' },
+      { pattern: /\bApr\b/g, replacement: 'April' },
+      { pattern: /\bMay\b/g, replacement: 'May' },
+      { pattern: /\bJun\b/g, replacement: 'June' },
+      { pattern: /\bJul\b/g, replacement: 'July' },
+      { pattern: /\bAug\b/g, replacement: 'August' },
+      { pattern: /\bSep\b/g, replacement: 'September' },
+      { pattern: /\bOct\b/g, replacement: 'October' },
+      { pattern: /\bNov\b/g, replacement: 'November' }
+    ];
+    
+    monthReplacements.forEach(({ pattern, replacement }) => {
+      cleaned = cleaned.replace(pattern, replacement);
+    });
+    
+    // STEP 2: CURRENCY CONVERSION FOR NATURAL SPEECH
+    // Convert "$25" → "$25 (twenty-five dollars)" or "€50" → "€50 (fifty euros)" for TTS
+    const currencyMap: Record<string, string> = {
+      '$': 'dollars',
+      '€': 'euros',
+      '£': 'pounds',
+      '¥': 'yen',
+      'CAD': 'Canadian dollars',
+      'GBP': 'pounds',
+      'EUR': 'euros',
+      'JPY': 'yen',
+      'AUD': 'Australian dollars',
+      'CHF': 'Swiss francs',
+      'INR': 'Indian rupees',
+      'AED': 'dirhams'
+    };
+    
+    // Pattern: $number or currency+number (e.g., "$25", "€50", "25 USD")
+    cleaned = cleaned.replace(/(\$|€|£|¥)(\d+(?:\.\d{2})?)/g, (match, symbol, amount) => {
+      const currencyName = currencyMap[symbol] || 'currency';
+      const numericAmount = parseFloat(amount);
+      const wordsAmount = this.numberToWords(numericAmount);
+      return `${match} (${wordsAmount} ${currencyName})`;
+    });
+    
+    // Handle currency codes like "25 USD" or "USD 25"
+    cleaned = cleaned.replace(/(\d+(?:\.\d{2})?)\s+(USD|EUR|GBP|CAD|AUD|CHF|INR|AED|JPY)/gi, (match, amount, code) => {
+      const currencyName = currencyMap[code.toUpperCase()] || code;
+      const numericAmount = parseFloat(amount);
+      const wordsAmount = this.numberToWords(numericAmount);
+      return `${amount} ${code} (${wordsAmount} ${currencyName})`;
+    });
+    
+    // Handle reverse pattern like "USD 25"
+    cleaned = cleaned.replace(/(USD|EUR|GBP|CAD|AUD|CHF|INR|AED|JPY)\s+(\d+(?:\.\d{2})?)/gi, (match, code, amount) => {
+      const currencyName = currencyMap[code.toUpperCase()] || code;
+      const numericAmount = parseFloat(amount);
+      const wordsAmount = this.numberToWords(numericAmount);
+      return `${code} ${amount} (${wordsAmount} ${currencyName})`;
+    });
+    
+    return cleaned;
+  }
+
+  /**
+   * Convert numbers to words for natural speech (e.g., 25 → "twenty-five")
+   */
+  private numberToWords(num: number): string {
+    const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+    const teens = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    
+    if (num === 0) return 'zero';
+    if (num < 0) return 'negative ' + this.numberToWords(-num);
+    if (num < 10) return ones[num];
+    if (num < 20) return teens[num - 10];
+    if (num < 100) {
+      const ten = Math.floor(num / 10);
+      const one = num % 10;
+      return one === 0 ? tens[ten] : tens[ten] + '-' + ones[one];
+    }
+    if (num < 1000) {
+      const hundred = Math.floor(num / 100);
+      const remainder = num % 100;
+      const result = ones[hundred] + ' hundred';
+      return remainder === 0 ? result : result + ' ' + this.numberToWords(remainder);
+    }
+    if (num < 1000000) {
+      const thousand = Math.floor(num / 1000);
+      const remainder = num % 1000;
+      const result = this.numberToWords(thousand) + ' thousand';
+      return remainder === 0 ? result : result + ' ' + this.numberToWords(remainder);
+    }
+    return num.toString();
+  }
+
   private generateContextualSuggestions(context: any, response: string): string[] {
     const suggestions = [];
     const tripHistory = context?.tripHistory || [];
