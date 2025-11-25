@@ -1,6 +1,7 @@
 import multer from 'multer';
 import mammoth from 'mammoth';
 import type { Request, Response } from 'express';
+import Tesseract from 'tesseract.js';
 
 // Dynamic import for pdf-parse - will be loaded when needed
 let pdfParse: any = null;
@@ -179,6 +180,24 @@ export async function extractTextFromFile(req: Request, res: Response) {
       } catch (error) {
         console.error('Word document parsing error:', error);
         return res.status(400).json({ error: 'Failed to extract text from Word document. The file may be corrupted.' });
+      }
+    } else if (file.mimetype.includes('image') || ['jpg', 'jpeg', 'png', 'webp', 'heic'].some(ext => file.originalname.toLowerCase().endsWith('.' + ext))) {
+      // Extract text from image using OCR (Tesseract)
+      try {
+        console.log('Processing image with OCR:', file.originalname);
+        const result = await Tesseract.recognize(file.buffer, 'eng');
+        extractedText = result.data.text;
+        
+        if (!extractedText || extractedText.trim().length === 0) {
+          // If no text found, provide image metadata context
+          extractedText = `[IMAGE: ${file.originalname}]\n[This image appears to contain minimal or no readable text. Rachel can still analyze the visual content and provide insights.]`;
+        } else {
+          // Add image context
+          extractedText = `[IMAGE CONTENT FROM: ${file.originalname}]\n\nExtracted Text:\n${extractedText}`;
+        }
+      } catch (error) {
+        console.error('Image OCR error:', error);
+        return res.status(400).json({ error: 'Failed to read text from image. Please ensure the image has readable text or try uploading a PDF instead.' });
       }
     } else {
       // Handle text files and email files
