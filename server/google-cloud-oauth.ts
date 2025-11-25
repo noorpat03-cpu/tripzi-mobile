@@ -145,13 +145,24 @@ class GoogleCloudOAuthService {
       throw new Error('OAuth client not configured');
     }
 
+    // Determine redirect URI based on environment
+    let redirectUri: string;
+    if (process.env.REPLIT_DOMAINS) {
+      // Replit deployment - use REPLIT_DOMAINS with https
+      redirectUri = `https://${process.env.REPLIT_DOMAINS}/api/user/gmail/callback`;
+    } else if (process.env.REPLIT_DEPLOYMENT_URL) {
+      // Custom deployment URL
+      redirectUri = `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`;
+    } else {
+      // Local development
+      redirectUri = 'http://localhost:5000/api/user/gmail/callback';
+    }
+
     // Create temporary OAuth client with user callback redirect URI
     const userOAuthClient = new google.auth.OAuth2(
       clientId,
       clientSecret,
-      process.env.REPLIT_DEPLOYMENT_URL 
-        ? `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`
-        : 'http://localhost:5000/api/user/gmail/callback'
+      redirectUri
     );
 
     return userOAuthClient.generateAuthUrl({

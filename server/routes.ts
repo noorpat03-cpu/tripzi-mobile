@@ -1915,9 +1915,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create OAuth client with user callback redirect URI
       const clientId = process.env.GOOGLE_CLOUD_CLIENT_ID;
       const clientSecret = process.env.GOOGLE_CLOUD_CLIENT_SECRET;
-      const redirectUri = process.env.REPLIT_DEPLOYMENT_URL 
-        ? `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`
-        : 'http://localhost:5000/api/user/gmail/callback';
+      
+      // Determine redirect URI based on environment (same logic as getUserAuthUrl)
+      let redirectUri: string;
+      if (process.env.REPLIT_DOMAINS) {
+        redirectUri = `https://${process.env.REPLIT_DOMAINS}/api/user/gmail/callback`;
+      } else if (process.env.REPLIT_DEPLOYMENT_URL) {
+        redirectUri = `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`;
+      } else {
+        redirectUri = 'http://localhost:5000/api/user/gmail/callback';
+      }
       
       const userOAuthClient = new google.auth.OAuth2(
         clientId,
