@@ -2902,18 +2902,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ error: 'Failed to parse Word document' });
         }
       } else if (file.mimetype.startsWith('image/')) {
-        // Use Tesseract.js for OCR on images
-        try {
-          const Tesseract = await import('tesseract.js');
-          const { data: { text } } = await Tesseract.recognize(file.buffer, 'eng', {
-            logger: info => console.log('OCR progress:', info)
-          });
-          parsedText = text;
-          console.log(`🖼️ Extracted ${parsedText.length} characters from image via OCR`);
-        } catch (error) {
-          console.error('OCR error:', error);
-          return res.status(400).json({ error: 'Failed to extract text from image' });
-        }
+        // Handle images - Rachel can analyze via AI, no OCR needed
+        parsedText = `[IMAGE UPLOADED: ${file.originalname}]\nRachel can now analyze this image for you.`;
+        console.log(`🖼️ Image uploaded: ${file.originalname} (${file.size} bytes)`);
       } else if (file.mimetype === 'text/plain') {
         // Plain text file
         parsedText = file.buffer.toString('utf-8');
