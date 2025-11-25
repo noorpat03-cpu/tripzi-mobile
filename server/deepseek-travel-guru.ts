@@ -376,6 +376,14 @@ class DeepSeekTravelGuru {
     return { detected: true };
   }
 
+  // Airport code to city name mapping
+  private airportToCityMap: Record<string, string> = {
+    'IST': 'Istanbul', 'SFO': 'San Francisco', 'BOS': 'Boston', 'JFK': 'New York',
+    'CAI': 'Cairo', 'CMN': 'Casablanca', 'TNG': 'Tangier', 'MAD': 'Madrid',
+    'SVQ': 'Seville', 'LUX': 'Luxor', 'ASW': 'Aswan', 'RUH': 'Riyadh',
+    'LAX': 'Los Angeles', 'LHR': 'London', 'CDG': 'Paris', 'FCO': 'Rome'
+  };
+
   private getSystemPrompt(context?: any): string {
     const location = context?.location;
     const userProfile = context?.userProfile;
@@ -392,7 +400,8 @@ class DeepSeekTravelGuru {
       userProfileObject: userProfile,
       hasGuestName: !!guestName,
       guestNameValue: guestName,
-      shouldAskForName: !guestName && !userProfile
+      shouldAskForName: !guestName && !userProfile,
+      recentTripsCount: recentTrips.length
     });
 
     // Extract user preferences for personalization (from onboarding + conversations)
@@ -525,15 +534,48 @@ class DeepSeekTravelGuru {
           tripContext += '\n\n   📍 Journey Legs (City-by-City Breakdown):';
           journey.trips.forEach((trip: any, legIndex: number) => {
             tripContext += `\n      Leg ${legIndex + 1}: ${trip.cityName}`;
-            tripContext += `\n         Dates: ${trip.startDate} to ${trip.endDate}`;
+            
+            // Format dates properly - convert YYYY-MM-DD to full month name
+            const startDateObj = new Date(trip.startDate);
+            const endDateObj = new Date(trip.endDate);
+            const formattedStart = startDateObj.toLocaleDateString('en-US', { 
+              month: 'long', 
+              day: 'numeric' 
+            });
+            const formattedEnd = endDateObj.toLocaleDateString('en-US', { 
+              month: 'long', 
+              day: 'numeric' 
+            });
+            tripContext += `\n         Dates: ${formattedStart} to ${formattedEnd}`;
             
             // Find corresponding trip in tripHistory to get booking details
             const detailedTrip = recentTrips.find((t: any) => t.id === trip.id);
+            console.log(`[Journey Leg ${legIndex + 1}] Looking for trip ID ${trip.id} (${trip.cityName})`);
+            console.log(`  Available trip IDs in recentTrips:`, recentTrips.map((t: any) => `${t.id}(${t.cityName})`).join(', '));
+            
+            if (detailedTrip) {
+              console.log(`  ✅ FOUND trip ${trip.id}:`, {
+                hasFlights: detailedTrip.bookings?.flights?.length || 0,
+                hasHotels: detailedTrip.bookings?.hotels?.length || 0,
+                hasTrains: detailedTrip.bookings?.trains?.length || 0,
+                flightDetails: detailedTrip.bookings?.flights?.map((f: any) => `${f.airline} ${f.flightNumber}`)
+              });
+            } else {
+              console.log(`  ❌ NO trip found matching ID ${trip.id} in recentTrips`);
+            }
+            
             if (detailedTrip?.bookings?.flights?.length > 0) {
               tripContext += '\n         ✈️ Flights for this leg:';
               detailedTrip.bookings.flights.forEach((f: any) => {
-                tripContext += `\n            • ${f.airline || ''} ${f.flightNumber || ''}: ${f.departure?.airport || 'N/A'} → ${f.arrival?.airport || 'N/A'}`;
-                if (f.departure?.time) tripContext += ` (${f.departure.time})`;
+                const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport || 'Departure';
+                const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport || 'Arrival';
+                tripContext += `\n            • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
+                // Use formatted date/time if available, otherwise fallback to raw time
+                if (f.departure?.formattedDate && f.departure?.formattedTime) {
+                  tripContext += `\n              ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
+                } else if (f.departure?.time) {
+                  tripContext += ` (${f.departure.time})`;
+                }
               });
             }
             
@@ -543,13 +585,15 @@ class DeepSeekTravelGuru {
                 const from = t.departure?.city || t.departure?.station || 'Departure';
                 const to = t.arrival?.city || t.arrival?.station || 'Arrival';
                 tripContext += `\n            • ${t.title}: ${from} → ${to}`;
+                if (t.departure?.time) tripContext += ` (Departs: ${t.departure.time})`;
               });
             }
             
             if (detailedTrip?.bookings?.hotels?.length > 0) {
               tripContext += '\n         🏨 Accommodation:';
-              detailedTrip.bookings.hotels.slice(0, 2).forEach((h: any) => {
+              detailedTrip.bookings.hotels.slice(0, 3).forEach((h: any) => {
                 tripContext += `\n            • ${h.title}`;
+                if (h.location) tripContext += ` - ${h.location}`;
               });
             }
           });
@@ -566,7 +610,21 @@ class DeepSeekTravelGuru {
       displayTrips.forEach((trip: any, index: number) => {
         const isPartOfJourney = trip.journeyId ? `(part of journey)` : '(standalone trip)';
         tripContext += `\n\n📌 TRIP ${index + 1}: ${trip.name} - ${trip.cityName} ${isPartOfJourney}`;
-        tripContext += `\n   Dates: ${trip.startDate} to ${trip.endDate}`;
+        
+        // Format dates with full month names
+        const tripStartObj = new Date(trip.startDate);
+        const tripEndObj = new Date(trip.endDate);
+        const tripFormattedStart = tripStartObj.toLocaleDateString('en-US', { 
+          month: 'long', 
+          day: 'numeric',
+          year: 'numeric'
+        });
+        const tripFormattedEnd = tripEndObj.toLocaleDateString('en-US', { 
+          month: 'long', 
+          day: 'numeric',
+          year: 'numeric'
+        });
+        tripContext += `\n   Dates: ${tripFormattedStart} to ${tripFormattedEnd}`;
         if (trip.description) tripContext += `\n   Notes: ${trip.description}`;
         
         // Detailed flight information
@@ -574,8 +632,15 @@ class DeepSeekTravelGuru {
         if (bookings.flights?.length) {
           tripContext += '\n   ✈️ Flights:';
           bookings.flights.forEach((f: any) => {
-            tripContext += `\n      • ${f.airline || ''} ${f.flightNumber || ''}: ${f.departure?.airport} → ${f.arrival?.airport}`;
-            if (f.departure?.time) tripContext += ` (Departs: ${f.departure.time})`;
+            const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport;
+            const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport;
+            tripContext += `\n      • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
+            // Use formatted date/time if available
+            if (f.departure?.formattedDate && f.departure?.formattedTime) {
+              tripContext += `\n        ${f.departure.formattedDate} at ${f.departure.formattedTime}`;
+            } else if (f.departure?.time) {
+              tripContext += ` (Departs: ${f.departure.time})`;
+            }
             if (f.confirmationNumber) tripContext += ` [${f.confirmationNumber}]`;
           });
         }
@@ -597,8 +662,9 @@ class DeepSeekTravelGuru {
           tripContext += '\n   🏨 Hotels:';
           bookings.hotels.forEach((h: any) => {
             tripContext += `\n      • ${h.title}`;
-            if (h.checkIn) tripContext += ` (Check-in: ${h.checkIn}${h.checkOut ? `, Check-out: ${h.checkOut}` : ''})`;
-            if (h.location) tripContext += ` - ${h.location}`;
+            if (h.location) tripContext += ` (${h.location})`;
+            if (h.checkIn) tripContext += `\n        Check-in: ${h.checkIn}`;
+            if (h.checkOut) tripContext += `, Check-out: ${h.checkOut}`;
           });
         }
         
