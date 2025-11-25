@@ -555,12 +555,13 @@ class DeepSeekTravelGuru {
       });
     }
     
-    // Add detailed trip context
-    if (recentTrips.length > 0) {
+    // Add detailed trip context - filter to only show active trips in display
+    const displayTrips = recentTrips.filter((t: any) => t.tripStatus !== 'past');
+    if (displayTrips.length > 0) {
       tripContext += '\n\n📍 DETAILED TRIP BREAKDOWN (CHRONOLOGICAL ORDER - EARLIEST TO LATEST):';
       tripContext += '\n⚠️ CRITICAL: All trips below are sorted chronologically by start date. When discussing trips, ALWAYS present them in this exact order to avoid confusion!';
       
-      recentTrips.forEach((trip: any, index: number) => {
+      displayTrips.forEach((trip: any, index: number) => {
         const isPartOfJourney = trip.journeyId ? `(part of journey)` : '(standalone trip)';
         tripContext += `\n\n📌 TRIP ${index + 1}: ${trip.name} - ${trip.cityName} ${isPartOfJourney}`;
         tripContext += `\n   Dates: ${trip.startDate} to ${trip.endDate}`;

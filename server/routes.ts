@@ -2272,24 +2272,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const today = new Date();
           today.setHours(0, 0, 0, 0);
           
-          // Mark trips as past/current/upcoming and filter to show only current+upcoming by default
-          const activeTrips = sortedTrips
-            .map((trip: any) => {
-              const tripEndDate = new Date(trip.endDate);
-              tripEndDate.setHours(23, 59, 59, 999);
-              let status = 'past';
-              if (tripEndDate >= today) {
-                status = 'upcoming';
-              }
-              if (new Date(trip.startDate) <= today && tripEndDate >= today) {
-                status = 'current';
-              }
-              return { ...trip, tripStatus: status };
-            })
+          // Mark trips as past/current/upcoming
+          const allTripsWithStatus = sortedTrips.map((trip: any) => {
+            const tripEndDate = new Date(trip.endDate);
+            tripEndDate.setHours(23, 59, 59, 999);
+            let status = 'past';
+            if (tripEndDate >= today) {
+              status = 'upcoming';
+            }
+            if (new Date(trip.startDate) <= today && tripEndDate >= today) {
+              status = 'current';
+            }
+            return { ...trip, tripStatus: status };
+          });
+          
+          // For display: only show current+upcoming (but keep ALL in tripHistory for lookups)
+          const displayTrips = allTripsWithStatus
             .filter(t => t.tripStatus !== 'past') // Only show current/upcoming unless asked
             .slice(0, 10);
           
-          tripHistory = activeTrips.map((trip: any) => {
+          // Build tripHistory with ALL trips (for journey leg lookups) but mark them with status
+          tripHistory = allTripsWithStatus.map((trip: any) => {
             // Get travel bookings for this trip
             const tripBookings = userBookings.filter((b: any) => b.tripId === trip.id);
             const flights = tripBookings.filter((b: any) => b.type === 'flight');
