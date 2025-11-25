@@ -2393,10 +2393,55 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
         history[history.length - 1].content = userMessageWithBookings;
       }
 
-      const messages = [
-        { role: 'system', content: this.getSystemPrompt(enhancedContext) },
-        ...history.map(h => ({ role: h.role, content: h.content }))
+      // BUILD MESSAGES WITH VISION SUPPORT
+      // Extract image artifacts from history and format properly for Claude vision API
+      const messages: any[] = [
+        { role: 'system', content: this.getSystemPrompt(enhancedContext) }
       ];
+      
+      // Process history to extract images and build proper vision format
+      for (const h of history) {
+        // Check if this is a system message with image data (from artifact ingestion)
+        if (h.role === 'system' && h.content && h.content.includes('[UPLOADED IMAGE:')) {
+          // Extract image data from content
+          const imageMatch = h.content.match(/IMAGE DATA \(base64\):\s*data:(image\/\w+);base64,([A-Za-z0-9+/=]+)/);
+          if (imageMatch) {
+            const mimeType = imageMatch[1];
+            const base64Data = imageMatch[2];
+            
+            // Build vision message with proper format
+            const visionMessage = {
+              role: 'user',
+              content: [
+                {
+                  type: 'image',
+                  source: {
+                    type: 'base64',
+                    media_type: mimeType,
+                    data: base64Data
+                  }
+                },
+                {
+                  type: 'text',
+                  text: `You have been provided with an uploaded image. CRITICAL INSTRUCTIONS:
+1. Examine this image CAREFULLY and describe everything you see in detail
+2. Read ALL text, forms, buttons, labels visible in the image
+3. Identify any errors, warnings, or important information
+4. Provide specific, actionable insights based on what you observe
+5. If it's a portal, form, or system interface, explain what the user is seeing and what they should do next
+
+Be thorough and specific in your analysis.`
+                }
+              ]
+            };
+            messages.push(visionMessage);
+            console.log(`📸 Vision message added for image (${mimeType})`);
+          }
+        } else {
+          // Regular text messages
+          messages.push({ role: h.role, content: h.content });
+        }
+      }
 
       const response = await this.makeApiRequest(messages);
       
