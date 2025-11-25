@@ -2400,11 +2400,18 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
       ];
       
       let hasImage = false;
+      console.log(`🔍 [VISION DEBUG] Processing ${history.length} history items for vision detection`);
       
       // Process history to extract images and build proper vision format
-      for (const h of history) {
+      for (let i = 0; i < history.length; i++) {
+        const h = history[i];
+        const hasImageData = !!(h.imageData && h.imageMimeType);
+        console.log(`  [${i}] role=${h.role}, hasImageData=${hasImageData}, contentLen=${(h.content || '').length}`);
+        
         // Check if this is a message with separate image data (from artifact ingestion)
         if (h.imageData && h.imageMimeType) {
+          console.log(`  📸 DETECTED IMAGE - mimeType: ${h.imageMimeType}, dataLen: ${h.imageData.length}`);
+          
           // Build vision message with proper format - Claude can now SEE the image
           const visionMessage = {
             role: 'user',
@@ -2433,7 +2440,7 @@ Be thorough, specific, and detailed. The user is relying on you to see what they
           };
           messages.push(visionMessage);
           hasImage = true;
-          console.log(`📸 Vision message added for image (${h.imageMimeType})`);
+          console.log(`✅ Vision message added for image (${h.imageMimeType})`);
         } else if (h.role && h.content) {
           // Regular text messages
           messages.push({ role: h.role, content: h.content });
@@ -2442,6 +2449,8 @@ Be thorough, specific, and detailed. The user is relying on you to see what they
       
       if (hasImage) {
         console.log('✅ Vision-capable message array built with image data');
+      } else {
+        console.log('⚠️ No images detected in history - building text-only message array');
       }
 
       const response = await this.makeApiRequest(messages);
