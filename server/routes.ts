@@ -2988,10 +2988,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ElevenLabs TTS API
+  // ElevenLabs TTS API - Supports 70+ languages with V3 model
   app.post("/api/elevenlabs/tts", async (req, res) => {
     try {
-      const { text, voice_id, model_id } = req.body;
+      const { text, voice_id, model_id, language_code } = req.body;
 
       if (!text) {
         return res.status(400).json({ error: "Text is required" });
@@ -3001,7 +3001,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ error: "ElevenLabs API not configured" });
       }
 
-      const audioBuffer = await elevenLabsTTS.textToSpeech(text, voice_id, model_id);
+      console.log(`🌍 ElevenLabs V3 generating speech in language: ${language_code || 'auto-detect'}`);
+      const audioBuffer = await elevenLabsTTS.textToSpeech(text, voice_id, model_id, language_code);
       
       res.setHeader('Content-Type', 'audio/mpeg');
       res.setHeader('Content-Length', audioBuffer.length.toString());

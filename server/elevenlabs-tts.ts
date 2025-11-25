@@ -22,14 +22,14 @@ export class ElevenLabsTTS {
     }
   }
 
-  async textToSpeech(text: string, voiceId: string = 'oWAxZDx7w5VEj9dCyTzz', modelId: string = 'eleven_multilingual_v3'): Promise<Buffer> {
+  async textToSpeech(text: string, voiceId: string = 'oWAxZDx7w5VEj9dCyTzz', modelId: string = 'eleven_multilingual_v3', languageCode?: string): Promise<Buffer> {
     if (!this.apiKey) {
       throw new Error('ElevenLabs API key not configured');
     }
 
     const url = `${this.baseUrl}/text-to-speech/${voiceId}`;
     
-    const requestBody = {
+    const requestBody: any = {
       text: text,
       model_id: modelId,
       voice_settings: {
@@ -40,9 +40,15 @@ export class ElevenLabsTTS {
       }
     };
 
-    console.log('🎤 ElevenLabs TTS request:', {
+    // V3 supports 70+ languages - add language code if provided
+    if (languageCode && modelId === 'eleven_multilingual_v3') {
+      requestBody.language_code = languageCode;
+    }
+
+    console.log('🎤 ElevenLabs V3 TTS request:', {
       voice_id: voiceId,
       model_id: modelId,
+      language_code: languageCode || 'auto-detect',
       text_length: text.length,
       text_preview: text.substring(0, 50) + '...'
     });
