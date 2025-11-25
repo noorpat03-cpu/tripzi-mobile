@@ -15,7 +15,7 @@ interface SystemMetrics {
     conversionRate: number;
   };
   apis: {
-    googlePlaces: { status: 'healthy' | 'degraded' | 'down'; responseTime: number };
+    mapbox: { status: 'healthy' | 'degraded' | 'down'; responseTime: number };
     weather: { status: 'healthy' | 'degraded' | 'down'; responseTime: number };
     currency: { status: 'healthy' | 'degraded' | 'down'; responseTime: number };
     deepSeek: { status: 'healthy' | 'degraded' | 'down'; responseTime: number };

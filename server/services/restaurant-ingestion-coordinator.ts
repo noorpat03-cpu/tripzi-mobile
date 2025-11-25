@@ -1,5 +1,4 @@
 import { storage } from '../storage';
-import { restaurantIngestionService } from './restaurant-ingestion';
 import { RestaurantSnapshot, InsertRestaurantSnapshot, InsertRestaurantCuration } from '@shared/schema';
 
 /**
@@ -29,10 +28,11 @@ export class RestaurantIngestionCoordinator {
       
       console.log(`[IngestionCoordinator] 🔄 Populating restaurant data for ${city.name}`);
       
-      // Step 1: Try Google Places API ingestion for common cuisines
-      await this.attemptProviderIngestion(cityId, city.name);
+      // MIGRATION NOTE (Nov 2025): Provider ingestion disabled - migrated to Mapbox + OSM Nominatim
+      // The attemptProviderIngestion method used Google Places API which has been eliminated
+      // await this.attemptProviderIngestion(cityId, city.name);
       
-      // Step 2: Populate curated real restaurants as fallback
+      // Populate curated real restaurants as fallback
       await this.populateCuratedRealRestaurants(cityId, city.name);
       
       // Step 3: Update ingestion status
@@ -64,8 +64,9 @@ export class RestaurantIngestionCoordinator {
       // Mark existing snapshots as stale
       await storage.markRestaurantSnapshotsStale(cityId);
       
-      // Attempt fresh ingestion
-      await this.attemptProviderIngestion(cityId, city.name);
+      // MIGRATION NOTE (Nov 2025): Provider ingestion disabled - migrated to Mapbox + OSM Nominatim
+      // The attemptProviderIngestion method used Google Places API which has been eliminated
+      // await this.attemptProviderIngestion(cityId, city.name);
       
       // Update ingestion status
       await this.updateIngestionStatus(cityId);
@@ -81,36 +82,10 @@ export class RestaurantIngestionCoordinator {
    * Attempt to ingest restaurant data from external providers (Google Places API)
    */
   private async attemptProviderIngestion(cityId: number, cityName: string): Promise<void> {
-    const commonCuisines = [
-      'italian', 'french', 'indian', 'chinese', 'american', 'japanese', 
-      'mexican', 'thai', 'vietnamese', 'korean', 'greek', 'spanish'
-    ];
-    
-    console.log(`[IngestionCoordinator] 🔍 Attempting provider ingestion for ${cityName}`);
-    
-    for (const cuisine of commonCuisines) {
-      try {
-        console.log(`[IngestionCoordinator] 📡 Ingesting ${cuisine} restaurants for ${cityName}`);
-        
-        // Use existing restaurant ingestion service
-        const restaurants = await restaurantIngestionService.getRestaurantsByCuisine(cityId, cuisine, cityName);
-        
-        if (restaurants && restaurants.length > 0) {
-          // Convert to snapshots and store
-          await this.storeProviderSnapshots(cityId, cuisine, restaurants, 'google_places');
-          console.log(`[IngestionCoordinator] ✅ Stored ${restaurants.length} ${cuisine} restaurants from provider`);
-        } else {
-          console.log(`[IngestionCoordinator] ⚠️ No provider data for ${cuisine} in ${cityName}, will use curated fallback`);
-        }
-        
-        // Add small delay to respect rate limits
-        await this.delay(200);
-        
-      } catch (error) {
-        console.error(`[IngestionCoordinator] ❌ Provider ingestion failed for ${cuisine} in ${cityName}:`, error);
-        // Continue with next cuisine even if one fails
-      }
-    }
+    // DEPRECATED (Nov 2025): Google Places ingestion removed - migrated to Mapbox + OSM Nominatim
+    // This method is no longer used (all call sites commented out)
+    console.log(`[IngestionCoordinator] ⚠️ attemptProviderIngestion called but deprecated`);
+    return;
   }
 
   /**

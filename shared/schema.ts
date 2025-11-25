@@ -740,6 +740,9 @@ export const memoryLikes = pgTable("memory_likes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// DEPRECATED: Preserved for data migration. Migrated to Mapbox + OSM Nominatim (Nov 2025)
+// This table is no longer actively used but is preserved to maintain existing cached data.
+// New POI data is sourced from Mapbox and OSM Nominatim providers instead.
 // Google Places Cache Tables - for authentic destination and restaurant data
 export const googlePlacesCache = pgTable("google_places_cache", {
   id: serial("id").primaryKey(),

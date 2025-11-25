@@ -547,6 +547,7 @@ export default function AITravelAgent() {
                   </div>
                 </>
               )}
+              </div>
             </CardContent>
           </Card>
         </div>

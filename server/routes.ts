@@ -46,7 +46,6 @@ import { bulletproofImageManager } from "./services/bulletproof-image-manager";
 import { googleImageSearchService } from "./services/google-image-search-service";
 import { curatedCityImagesService } from "./services/curated-city-images-service";
 import { authenticPOIService } from "./services/authentic-poi-service";
-import { restaurantIngestionService } from "./services/restaurant-ingestion";
 import { restaurantQueryService } from "./services/restaurant-query-service";
 import { elevenLabsTTS } from "./elevenlabs-tts";
 import { googleCloudTTS } from "./google-cloud-tts";
@@ -1159,19 +1158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteRestaurantCurationsByCuisine(cityId, cuisineType);
       console.log(`[RestaurantRefresh] ✅ Cleared restaurant curations for ${cuisineType} in ${city.name}`);
       
-      // Step 3: Clear Google Places cache for restaurants in this city
-      const googlePlacesCache = await import('@shared/schema');
-      const { eq, and } = await import('drizzle-orm');
-      await db.delete(googlePlacesCache.googlePlacesCache)
-        .where(
-          and(
-            eq(googlePlacesCache.googlePlacesCache.cityId, cityId),
-            eq(googlePlacesCache.googlePlacesCache.entityType, 'restaurant')
-          )
-        );
-      console.log(`[RestaurantRefresh] ✅ Cleared Google Places cache for restaurants in ${city.name}`);
-      
-      // Step 4: Force fresh search using web search  
+      // Step 3: Force fresh search using web search  
       const searchQuery = `Best ${cuisineType} restaurants in ${city.name}, ${city.country}`;
       console.log(`[RestaurantRefresh] 🌐 Fresh search: "${searchQuery}"`);
       
@@ -1326,19 +1313,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.log(`[AllRestaurantRefresh] ✅ Cleared restaurant curations for ${city.name}`);
       
-      // Step 3: Clear Google Places cache for restaurants in this city
-      const googlePlacesCache = await import('@shared/schema');
-      const { eq, and } = await import('drizzle-orm');
-      await db.delete(googlePlacesCache.googlePlacesCache)
-        .where(
-          and(
-            eq(googlePlacesCache.googlePlacesCache.cityId, cityId),
-            eq(googlePlacesCache.googlePlacesCache.entityType, 'restaurant')
-          )
-        );
-      console.log(`[AllRestaurantRefresh] ✅ Cleared Google Places cache for restaurants in ${city.name}`);
-      
-      // Step 4: Force fresh search using web search  
+      // Step 3: Force fresh search using web search  
       const searchQuery = `Top 10 best restaurants in ${city.name}, ${city.country}`;
       console.log(`[AllRestaurantRefresh] 🌐 Fresh search: "${searchQuery}"`);
       
