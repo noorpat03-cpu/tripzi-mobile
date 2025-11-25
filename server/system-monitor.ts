@@ -100,21 +100,21 @@ class SystemMonitor {
 
   private async checkAPIHealth() {
     const checks = {
-      googlePlaces: this.checkAPI('https://maps.googleapis.com/maps/api/place/textsearch/json?query=test&key=' + process.env.GOOGLE_PLACES_API_KEY),
+      mapbox: this.checkAPI('https://api.mapbox.com/geocoding/v5/mapbox.places/-73.989,40.733.json?access_token=' + (process.env.MAPBOX_ACCESS_TOKEN || 'test')),
       weather: this.checkAPI('https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current_weather=true'),
       currency: this.checkAPI('https://api.exchangerate-api.com/v4/latest/USD'),
       deepSeek: Promise.resolve({ status: 'healthy' as const, responseTime: 150 }) // Skip actual check for now
     };
 
     const results = await Promise.allSettled([
-      checks.googlePlaces,
+      checks.mapbox,
       checks.weather, 
       checks.currency,
       checks.deepSeek
     ]);
 
     return {
-      googlePlaces: results[0].status === 'fulfilled' ? results[0].value : { status: 'down' as const, responseTime: 0 },
+      mapbox: results[0].status === 'fulfilled' ? results[0].value : { status: 'down' as const, responseTime: 0 },
       weather: results[1].status === 'fulfilled' ? results[1].value : { status: 'down' as const, responseTime: 0 },
       currency: results[2].status === 'fulfilled' ? results[2].value : { status: 'down' as const, responseTime: 0 },
       deepSeek: results[3].status === 'fulfilled' ? results[3].value : { status: 'down' as const, responseTime: 0 }

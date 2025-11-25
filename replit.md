@@ -10,6 +10,7 @@ Preferred communication style: Simple, everyday language.
 
 Development Priorities:
 - Cost optimization: Minimize operational costs using free APIs until solid revenue stream
+  - **Google Places API Elimination (Nov 2025)**: Completely migrated from Google Places API ($2.83-$32 per 1,000 requests) to Mapbox Places API (100k free/month) + OSM Nominatim (free) for city autocomplete, restaurant searches, and POI discovery. **Zero Google Places charges going forward.**
 - Mobile-first UX: All pages optimized for touch interaction and mobile viewports (44px minimum touch targets, responsive spacing, smooth animations)
 
 Testing Notes:
