@@ -1,5 +1,14 @@
 import fetch from 'node-fetch';
 
+// V3 Voice Presets with 80% discount profile
+export const V3_VOICE_PRESETS = {
+  'rachel': { voiceId: 'oWAxZDx7w5VEj9dCyTzz', name: 'Rachel - Professional', model: 'eleven_multilingual_v3' },
+  'numa': { voiceId: 'IKne3meq5aSrNwlLFXcK', name: 'Numa - Premium Travel Guide', model: 'eleven_multilingual_v3' },
+  'marcus': { voiceId: 'EXAVITQu4vr4xnSDxMaL', name: 'Marcus - Deep & Warm', model: 'eleven_multilingual_v3' },
+  'sarah': { voiceId: '3SE7tTaEmiBYAMvL1KPH', name: 'Sarah - Bright & Friendly', model: 'eleven_multilingual_v3' },
+  'james': { voiceId: 'pNInz6obpgDQGcFmaJgB', name: 'James - Calm & Assured', model: 'eleven_multilingual_v3' }
+};
+
 export class ElevenLabsTTS {
   private apiKey: string;
   private baseUrl = 'https://api.elevenlabs.io/v1';
@@ -8,10 +17,12 @@ export class ElevenLabsTTS {
     this.apiKey = process.env.ELEVENLABS_API_KEY || '';
     if (!this.apiKey) {
       console.warn('⚠️ ELEVENLABS_API_KEY not configured - TTS will fall back to browser voices');
+    } else {
+      console.log('✅ ElevenLabs V3 TTS initialized with premium voice presets (80% discount plan)');
     }
   }
 
-  async textToSpeech(text: string, voiceId: string = 'pNInz6obpgDQGcFmaJgB', modelId: string = 'eleven_turbo_v2'): Promise<Buffer> {
+  async textToSpeech(text: string, voiceId: string = 'oWAxZDx7w5VEj9dCyTzz', modelId: string = 'eleven_multilingual_v3'): Promise<Buffer> {
     if (!this.apiKey) {
       throw new Error('ElevenLabs API key not configured');
     }
@@ -23,8 +34,8 @@ export class ElevenLabsTTS {
       model_id: modelId,
       voice_settings: {
         stability: 0.5,
-        similarity_boost: 0.8,
-        style: 0.2,
+        similarity_boost: 0.85,
+        style: 0.3,
         use_speaker_boost: true
       }
     };
