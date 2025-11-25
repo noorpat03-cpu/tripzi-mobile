@@ -1,0 +1,135 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=61RgGR-KMMWz' failed: 
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=61RgGR-KMMWz' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+chunk-RPCDYKBN.js?v=d6da003a:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+4useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/profile
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:108 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+3useAuth.ts:35 Cleaning up auth listener
+3useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+ai-travel-guru.tsx:211 🎭 Initial rachelPersonality from localStorage: calm
+3useAuth.ts:35 Cleaning up auth listener
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:126 AITravelGuru props: Object
+ai-travel-guru.tsx:127 AITravelGuru state: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:224 🔄 Syncing voice preference from database: Object
+ai-travel-guru.tsx:225 🔄 Setting rachelPersonality to: calm
+ai-travel-guru.tsx:229 ✅ rachelPersonality synced: calm
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:366 🖥️ Not mobile, audio unlock not needed
+ai-travel-guru.tsx:373 🎙️ Puter authentication status: false
+ai-travel-guru.tsx:376 🎤 Mobile Audio Detection: Object
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: Object
+ai-travel-guru.tsx:434 🎤 Speech recognition mode: CONTINUOUS (push-to-talk)
+ai-travel-guru.tsx:443 🌐 Setting speech recognition language to: en-US
+ai-travel-guru.tsx:444    Device language: en-US
+ai-travel-guru.tsx:445    Saved preference: null
+ai-travel-guru.tsx:3559 🎙️ Voice selector changed to: elevenlabs
+toast-provider.tsx:25 [🍞 Toast] Function called with: Object
+toast-provider.tsx:28 [🍞 Toast] Created toast: Object
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: Array(0)
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: Array(1)
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: qerh4hj
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+ai-travel-guru.tsx:1249 📨 sendMessage called: Object
+ai-travel-guru.tsx:1259 🛑 New message - aborting TTS and stopping all audio
+ai-travel-guru.tsx:3196 🛑 Stopping all speech...
+ai-travel-guru.tsx:3197 📍 stopSpeaking called from: Error
+    at stopSpeaking (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:2248:49)
+    at sendMessage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:982:5)
+    at handleSendMessage (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1158:5)
+    at handleKeyPress (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/src/components/ai-travel-guru.tsx:1164:7)
+    at HTMLUnknownElement.callCallback2 (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=d6da003a:3674:22)
+    at Object.invokeGuardedCallbackDev (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=d6da003a:3699:24)
+    at invokeGuardedCallback (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=d6da003a:3733:39)
+    at invokeGuardedCallbackAndCatchFirstError (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=d6da003a:3736:33)
+    at executeDispatch (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=d6da003a:7014:11)
+    at processDispatchQueueItemsInOrder (https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-RPCDYKBN.js?v=d6da003a:7034:15)
+ai-travel-guru.tsx:3207 🛑 Stopping 0 active audio instance(s)
+ai-travel-guru.tsx:3220 🧹 Cleared active audio instances Set
+ai-travel-guru.tsx:3248 ✅ All speech stopped (idempotent audio cleanup complete)
+ai-travel-guru.tsx:1119 Response received - Speech enabled: true Message available: true
+ai-travel-guru.tsx:1121 Speaking AI response: Let me check your upcoming trips chronologically.....
+ai-travel-guru.tsx:1122 User agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36
+ai-travel-guru.tsx:1123 Is mobile: false
+ai-travel-guru.tsx:1126 🌍 Speaking in language: en-US
+ai-travel-guru.tsx:2123 🚀 [StreamingTTS] Starting ultra-low-latency playback: Let me check your upcoming trips chronologically.....
+ai-travel-guru.tsx:2197 🚀 [StreamingTTS] Using fast-path for instant audio start
+ai-travel-guru.tsx:1138 🔄 Reset conversation interruption flags
+ai-travel-guru.tsx:2221 ⚡ [StreamingTTS] First chunk ready in 2989ms
+ai-travel-guru.tsx:1753 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:1756 📱 Browser detection: Object
+ai-travel-guru.tsx:1834 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:1851 📊 Active audio instances: 1
+ai-travel-guru.tsx:1913 📱 Mobile device: false
+ai-travel-guru.tsx:1914 🔊 Audio properties before play: Object
+ai-travel-guru.tsx:1924 🎬 Play promise created: true
+ai-travel-guru.tsx:2236 📦 [StreamingTTS] Fetching remaining 291 chars...
+ai-travel-guru.tsx:1905 ✅ Audio loaded, duration: 2.088 seconds
+ai-travel-guru.tsx:1927 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1929 🔊 Audio playing: Object
+ai-travel-guru.tsx:1887 ✅ ElevenLabs speech ended (Method 1)
+ai-travel-guru.tsx:1869 📊 Cleaned up audio. Remaining instances: 0
+ai-travel-guru.tsx:1947 ✅ Method 1 audio playback completed successfully
+ai-travel-guru.tsx:2269 ✅ [StreamingTTS] Playback completed
+ai-travel-guru.tsx:2254 📦 [StreamingTTS] Remaining audio ready, queuing...
+ai-travel-guru.tsx:1753 🎯 Attempting audio playback with multiple fallback methods...
+ai-travel-guru.tsx:1756 📱 Browser detection: Object
+ai-travel-guru.tsx:1834 🔄 Method 1: Standard Audio() element
+ai-travel-guru.tsx:1851 📊 Active audio instances: 1
+ai-travel-guru.tsx:1913 📱 Mobile device: false
+ai-travel-guru.tsx:1914 🔊 Audio properties before play: Object
+ai-travel-guru.tsx:1924 🎬 Play promise created: true
+ai-travel-guru.tsx:1905 ✅ Audio loaded, duration: 21.408 seconds
+ai-travel-guru.tsx:1927 ✅ Method 1 audio.play() successful
+ai-travel-guru.tsx:1929 🔊 Audio playing: Object
+ai-travel-guru.tsx:1887 ✅ ElevenLabs speech ended (Method 1)
+ai-travel-guru.tsx:1869 📊 Cleaned up audio. Remaining instances: 0
+ai-travel-guru.tsx:1947 ✅ Method 1 audio playback completed successfully
