@@ -527,7 +527,26 @@ class DeepSeekTravelGuru {
         tripContext += `\n\n${marker}🗺️ ${journey.name}`;
         if (journey.description) tripContext += `\n   ${journey.description}`;
         if (journey.trips?.length) {
-          tripContext += `\n   Route: ${journey.trips.map((t: any) => t.cityName).join(' → ')}`;
+          // CRITICAL: Show FULL route with proper city names
+          const journeyStart = journey.trips[0];
+          const journeyEnd = journey.trips[journey.trips.length - 1];
+          
+          // Get origin city from first trip (may have arrival info for multi-leg flights)
+          let originDisplay = journeyStart.cityName;
+          
+          // Check if first trip has incoming flight to determine true origin
+          const firstTripBookings = recentTrips.find((t: any) => t.id === journeyStart.id)?.bookings || {};
+          if (firstTripBookings.flights?.length > 0) {
+            const firstFlight = firstTripBookings.flights[0];
+            const originAirport = firstFlight.departure?.airport;
+            if (originAirport) {
+              originDisplay = this.airportToCityMap[originAirport] || originAirport;
+            }
+          }
+          
+          // Build route with origin → all cities → return to origin
+          const cityRoute = journey.trips.map((t: any) => t.cityName).join(' → ');
+          tripContext += `\n   Route: ${originDisplay} → ${cityRoute} → ${originDisplay}`;
           
           // Format journey duration with FULL dates (month names, not abbreviations)
           const journeyStartDate = new Date(journey.trips[0]?.startDate);
@@ -621,8 +640,20 @@ class DeepSeekTravelGuru {
       });
     }
     
-    // Add detailed trip context - filter to only show active trips in display
-    const displayTrips = recentTrips.filter((t: any) => t.tripStatus !== 'past');
+    // Add detailed trip context - ONLY show trips that are in a journey or upcoming/current
+    // Filter OUT past trips that are not part of a journey
+    const allJourneyTripIds = new Set<string>();
+    journeys.forEach((j: any) => {
+      j.trips?.forEach((t: any) => allJourneyTripIds.add(t.id));
+    });
+    
+    const displayTrips = recentTrips.filter((t: any) => {
+      // Include if: part of a journey, OR status is not past
+      if (allJourneyTripIds.has(t.id)) return true;
+      if (t.tripStatus !== 'past') return true;
+      return false;
+    }).sort((a: any, b: any) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+    
     if (displayTrips.length > 0) {
       tripContext += '\n\n📍 DETAILED TRIP BREAKDOWN (CHRONOLOGICAL ORDER - EARLIEST TO LATEST):';
       tripContext += '\n⚠️ CRITICAL: All trips below are sorted chronologically by start date. When discussing trips, ALWAYS present them in this exact order to avoid confusion!';
@@ -652,15 +683,27 @@ class DeepSeekTravelGuru {
         if (bookings.flights?.length) {
           tripContext += '\n   ✈️ Flights:';
           bookings.flights.forEach((f: any) => {
-            // CRITICAL: Map airport codes to FULL city names
+            // CRITICAL: Map airport codes to FULL city names ALWAYS
             const departCity = this.airportToCityMap[f.departure?.airport] || f.departure?.airport;
             const arrivalCity = this.airportToCityMap[f.arrival?.airport] || f.arrival?.airport;
             tripContext += `\n      • ${f.airline || ''} ${f.flightNumber || ''}: ${departCity} → ${arrivalCity}`;
             
-            // CRITICAL: Show full departure date with FULL month name (December, not Dec)
+            // CRITICAL: Show FULL departure date with FULL month name (December, not Dec)
             if (f.departure?.formattedDate && f.departure?.formattedTime) {
-              // Ensure month name is FULL, not abbreviated
-              const dateStr = f.departure.formattedDate.replace(/Dec/g, 'December').replace(/Jan/g, 'January');
+              // BULLETPROOF: Replace all month abbreviations with full names
+              let dateStr = f.departure.formattedDate;
+              dateStr = dateStr.replace(/\bDec\b/g, 'December');
+              dateStr = dateStr.replace(/\bJan\b/g, 'January');
+              dateStr = dateStr.replace(/\bFeb\b/g, 'February');
+              dateStr = dateStr.replace(/\bMar\b/g, 'March');
+              dateStr = dateStr.replace(/\bApr\b/g, 'April');
+              dateStr = dateStr.replace(/\bMay\b/g, 'May');
+              dateStr = dateStr.replace(/\bJun\b/g, 'June');
+              dateStr = dateStr.replace(/\bJul\b/g, 'July');
+              dateStr = dateStr.replace(/\bAug\b/g, 'August');
+              dateStr = dateStr.replace(/\bSep\b/g, 'September');
+              dateStr = dateStr.replace(/\bOct\b/g, 'October');
+              dateStr = dateStr.replace(/\bNov\b/g, 'November');
               tripContext += ` - ${dateStr} at ${f.departure.formattedTime}`;
             } else if (f.departure?.time) {
               tripContext += ` (Departs: ${f.departure.time})`;
@@ -1460,6 +1503,12 @@ Based on their journey phase and context:
 - **Example of CORRECT format**: "Turkish Airlines TK290: San Francisco → Istanbul on December 18, 2025 at 5:45 PM"
 - **Example of WRONG format**: "TK290: SFO→IST Dec 18" ❌ NEVER this!
 - When displaying journey legs, use the FULL formatted dates and city names from context without modification
+- **BEFORE outputting any flight/train dates or city names, do a validation pass**:
+  - Search response for "Dec", "Jan", "Feb" (abbreviations) and replace with full month names
+  - Search response for airport codes (3-letter all caps like "SFO", "IST", "CAI") and replace with city names
+  - Search response for date ranges like "Dec '18" or "Dec 19-20" and replace with full format like "December 19-20"
+- **CRITICAL**: If you display a trip's city name OR a flight's departure/arrival city, it MUST be the full city name, NEVER the airport code
+- **ORIGIN CONTEXT**: This journey starts from San Francisco and returns to San Francisco
 
 PERSONALITY (BE SUPER FRIENDLY, WARM & INTELLIGENT):
 - **Warm travel friend** who genuinely cares and remembers details about them
