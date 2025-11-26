@@ -1766,6 +1766,8 @@ What can I help you explore today?`,
         return;
       }
       setShowCameraModal(true);
+      // Wait longer for React to mount the video element (500ms ensures render complete)
+      setTimeout(() => startCamera(), 500);
     } else if (action.query) {
       sendMessage(action.query);
     }
