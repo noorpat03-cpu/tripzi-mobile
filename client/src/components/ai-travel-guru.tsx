@@ -1793,23 +1793,35 @@ What can I help you explore today?`,
       
       console.log('✅ Camera permission granted!');
       streamRef.current = stream;
-      
-      // Give React time to render the modal and video element (500ms is usually enough)
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Attach stream to video element
-      const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
-      console.log('📱 Looking for video element...', { hasRef: !!videoRef.current, querySelectorFound: !!document.querySelector('video[data-camera-preview]') });
-      if (videoEl) {
-        console.log('✅ Found video element, attaching stream...');
-        videoEl.srcObject = stream;
-        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-        setCameraActive(true);
-      } else {
-        console.error('❌ Video element not found');
-      }
-      
       setPermissionGranted(true);
+      
+      // Poll for video element to appear in DOM (React rendering can take time)
+      let attempts = 0;
+      const maxAttempts = 100; // 10 seconds with 100ms intervals
+      const attachStreamToVideo = () => {
+        const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+        
+        if (videoEl && stream) {
+          console.log('✅ Found video element on attempt', attempts, '- attaching stream...');
+          videoEl.srcObject = stream;
+          videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+          setCameraActive(true);
+        } else if (attempts < maxAttempts) {
+          attempts++;
+          console.log('📱 Waiting for video element... attempt', attempts);
+          setTimeout(attachStreamToVideo, 100);
+        } else {
+          console.error('❌ Video element not found after 10 seconds');
+          toast({
+            title: '❌ Camera setup failed',
+            description: 'Could not initialize camera display. Try closing and reopening.',
+            variant: 'destructive',
+            duration: 4000
+          });
+        }
+      };
+      
+      attachStreamToVideo();
       
     } catch (error: any) {
       console.error('❌ Camera error:', error);
