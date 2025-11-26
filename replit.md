@@ -54,7 +54,7 @@ Deferred Features:
 - **Real-Time Location Sharing**: Zero-cost solution using Browser Geolocation API, WebSockets, and Mapbox APIs for multi-context support, granular permissions, real-time participant tracking, interactive maps, and intelligent GPS-based travel mode detection. Includes features like "Fit All Participants", email invitations, session management, and automated staleness monitoring.
 - **PWA Background Location Auto-Update (Nov 2025)**: Push-driven "wake-and-update" architecture for multiplayer location sharing. Foreground uses watchPosition with adaptive throttling; background uses Web Push LOCATION_PING to wake Service Worker which postMessages active clients or shows notification for fully backgrounded apps. Session reactivation endpoint extends 24h expiry and pings all participants. Peer ping mechanism broadcasts to WebSocket-connected peers and sends Web Push to offline participants with 60s cooldown per context.
 - **Distance Calculations**: Integrated Mapbox Directions API for routes (walk/bike/drive) with caching, and Haversine formula fallback for straight-line distances.
-- **Nearby Places (POI) Discovery**: Cost-optimized cascading search (Mapbox Places API primary, OpenStreetMap Nominatim fallback) with category filters, custom search, and performance optimizations.
+- **Nearby Places (POI) Discovery**: Cost-optimized cascading search using **Mapbox Search Box API `/forward` endpoint** (primary, 100k free/month) + OpenStreetMap Nominatim (fallback, free). **CRITICAL API CHANGE (Nov 2025)**: Mapbox Geocoding v5 API removed ALL POI support in 2024 - restaurants, cafes, gas stations, landmarks are NO LONGER available through `/geocoding/v5/`. Must use Search Box API `/forward` endpoint which returns GeoJSON FeatureCollection with coordinates directly. Max 10 results per request.
 - **Smart Features Panel**: Includes meeting point finder, ETA sharing, "I'm Here" alerts, Location History, and Emergency SOS.
 - **Trusted Contacts System**: For managing recurring location sharing.
 - **Premium Location Sharing**: Features like Share ETA, "I'm Here" Alerts, Emergency SOS, Battery Alert System, Location History, and Geofencing.
@@ -81,7 +81,7 @@ Deferred Features:
 - **Email Service**: Resend
 - **Push Notifications**: Web Push API
 - **Authentication**: Firebase Auth, Google Cloud Console
-- **Maps/Places**: OpenStreetMap Nominatim, Mapbox Directions/Geocoding APIs
+- **Maps/Places**: OpenStreetMap Nominatim, Mapbox Search Box API (POI search), Mapbox Directions API (routing)
 - **Weather**: OpenMeteo API
 - **Currency**: Exchange rate APIs
 - **Booking Partners**: Booking.com, Expedia, Skyscanner, Viator, GetYourGuide, Klook, TripAdvisor, Kiwi.com, Partnerize
