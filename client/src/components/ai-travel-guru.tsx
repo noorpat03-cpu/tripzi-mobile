@@ -1793,6 +1793,18 @@ What can I help you explore today?`,
       
       console.log('✅ Camera permission granted!');
       streamRef.current = stream;
+      
+      // Attach stream immediately if video element exists, or wait for callback
+      setTimeout(() => {
+        const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+        if (videoEl && streamRef.current) {
+          console.log('✅ Attaching stream after permission granted');
+          videoEl.srcObject = streamRef.current;
+          videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+          setCameraActive(true);
+        }
+      }, 100);
+      
       setPermissionGranted(true);
       
     } catch (error: any) {
@@ -1817,17 +1829,21 @@ What can I help you explore today?`,
     }
   }, [showCameraModal]);
 
-  // Callback ref to attach stream the MOMENT the video element is created
+  // Callback ref to attach stream if it's available when video element is created
   const videoCallbackRef = useCallback((videoEl: HTMLVideoElement | null) => {
-    if (videoEl && streamRef.current && permissionGranted) {
-      console.log('✅ Video element created - attaching stream immediately!');
-      videoEl.srcObject = streamRef.current;
-      videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-      setCameraActive(true);
+    if (videoEl) {
+      videoRef.current = videoEl;
+      // If stream is already available, attach it
+      if (streamRef.current) {
+        console.log('✅ Video element mounted with stream available - attaching now');
+        videoEl.srcObject = streamRef.current;
+        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+        setCameraActive(true);
+      }
+    } else {
+      videoRef.current = null;
     }
-    // Also set the ref for other uses
-    videoRef.current = videoEl;
-  }, [permissionGranted]);
+  }, []);
 
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {

@@ -1,0 +1,34 @@
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:227 🔄 Syncing voice preference from database: 
+{personality: 'calm', gender: 'female'}
+ai-travel-guru.tsx:228 🔄 Setting rachelPersonality to: calm
+ai-travel-guru.tsx:232 ✅ rachelPersonality synced: calm
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:394 🖥️ Not mobile, audio unlock not needed
+ai-travel-guru.tsx:401 🎙️ Puter authentication status: false
+ai-travel-guru.tsx:404 🎤 Mobile Audio Detection: 
+{browser: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb…KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', isMobile: false, isIOS: false, isInPWA: false, hasWebkit: true, …}
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+ai-travel-guru.tsx:462 🎤 Speech recognition mode: CONTINUOUS (push-to-talk)
+ai-travel-guru.tsx:471 🌐 Setting speech recognition language to: en-US
+ai-travel-guru.tsx:472    Device language: en-US
+ai-travel-guru.tsx:473    Saved preference: null
+ai-travel-guru.tsx:1760 📱 Opening camera modal...
+ai-travel-guru.tsx:1815 📱 Modal visible - requesting permission...
+ai-travel-guru.tsx:1781 📱 Requesting camera permission from modal...
+ai-travel-guru.tsx:1794 ✅ Camera permission granted!
+ai-travel-guru.tsx:1760 📱 Opening camera modal...
+﻿
+
