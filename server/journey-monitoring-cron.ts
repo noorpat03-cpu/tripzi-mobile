@@ -256,6 +256,13 @@ export async function sendMorningBriefings() {
         log(`[Morning Briefing] ✅ Owner is at destination (phase: ${journeyState.phase}) - proceeding with briefing`);
         log(`[Morning Briefing] 📍 Current city: ${journeyState.currentCity || 'Unknown'}, Trip: ${trip.name}`);
 
+        // Generate base briefing for the owner first
+        const briefing = await RachelProactiveService.generateDailyBriefing(
+          owner.id,
+          journeyState,
+          owner.firstName || undefined  // Start with owner's first name
+        );
+
         // Generate personalized briefing for each recipient
         if (briefing) {
           log(`[Morning Briefing] 📧 Sending personalized briefings to all recipients for trip ${trip.id}...`);
