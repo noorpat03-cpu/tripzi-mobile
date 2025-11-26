@@ -1,0 +1,43 @@
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 74
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 75
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 76
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 77
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 78
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 79
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 80
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 81
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 82
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 83
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 84
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 85
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 86
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 87
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 88
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 89
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 90
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 91
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 92
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 93
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 94
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 95
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 96
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 97
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 98
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 99
+ai-travel-guru.tsx:1811 📱 Waiting for video element... attempt 100
+ai-travel-guru.tsx:1814 ❌ Video element not found after 10 seconds
+toast-provider.tsx:25 [🍞 Toast] Function called with: 
+{title: '❌ Camera setup failed', description: 'Could not initialize camera display. Try closing and reopening.', variant: 'destructive'}
+toast-provider.tsx:28 [🍞 Toast] Created toast: 
+{id: 'bu0zv8k', title: '❌ Camera setup failed', description: 'Could not initialize camera display. Try closing and reopening.', variant: 'destructive'}
+toast-provider.tsx:31 [🍞 Toast] Previous toasts: 
+[]
+toast-provider.tsx:33 [🍞 Toast] Updated toasts array: 
+[{…}]
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 1 
+[{…}]
+toast-provider.tsx:39 [🍞 Toast] Auto-dismissing toast: bu0zv8k
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 
+[]
+﻿
+

@@ -1776,7 +1776,7 @@ What can I help you explore today?`,
     setShowCameraModal(true);
   };
 
-  // Step 2: Request permission when modal opens AND start camera feed
+  // Step 2: Request permission when modal opens
   const requestPermissionInModal = async () => {
     console.log('📱 Requesting camera permission from modal...');
     setRequestingPermission(true);
@@ -1794,34 +1794,6 @@ What can I help you explore today?`,
       console.log('✅ Camera permission granted!');
       streamRef.current = stream;
       setPermissionGranted(true);
-      
-      // Poll for video element to appear in DOM (React rendering can take time)
-      let attempts = 0;
-      const maxAttempts = 100; // 10 seconds with 100ms intervals
-      const attachStreamToVideo = () => {
-        const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
-        
-        if (videoEl && stream) {
-          console.log('✅ Found video element on attempt', attempts, '- attaching stream...');
-          videoEl.srcObject = stream;
-          videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-          setCameraActive(true);
-        } else if (attempts < maxAttempts) {
-          attempts++;
-          console.log('📱 Waiting for video element... attempt', attempts);
-          setTimeout(attachStreamToVideo, 100);
-        } else {
-          console.error('❌ Video element not found after 10 seconds');
-          toast({
-            title: '❌ Camera setup failed',
-            description: 'Could not initialize camera display. Try closing and reopening.',
-            variant: 'destructive',
-            duration: 4000
-          });
-        }
-      };
-      
-      attachStreamToVideo();
       
     } catch (error: any) {
       console.error('❌ Camera error:', error);
@@ -1844,6 +1816,35 @@ What can I help you explore today?`,
       requestPermissionInModal();
     }
   }, [showCameraModal]);
+
+  // Step 3: Attach stream to video element AFTER modal renders (separate effect ensures DOM is ready)
+  useEffect(() => {
+    if (!showCameraModal || !permissionGranted || !streamRef.current) return;
+    
+    console.log('📱 Modal rendered and permission granted - attaching stream...');
+    
+    let attempts = 0;
+    const maxAttempts = 100; // 10 seconds with 100ms intervals
+    const attachStreamToVideo = () => {
+      const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+      
+      if (videoEl && streamRef.current) {
+        console.log('✅ Found video element on attempt', attempts, '- attaching stream...');
+        videoEl.srcObject = streamRef.current;
+        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+        setCameraActive(true);
+      } else if (attempts < maxAttempts) {
+        attempts++;
+        console.log('📱 Waiting for video element... attempt', attempts);
+        setTimeout(attachStreamToVideo, 100);
+      } else {
+        console.error('❌ Video element not found after 10 seconds');
+        // Don't show toast, just log the error
+      }
+    };
+    
+    attachStreamToVideo();
+  }, [showCameraModal, permissionGranted]);
 
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
