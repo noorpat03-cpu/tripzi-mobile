@@ -296,6 +296,13 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const manualStopRequestedRef = useRef<boolean>(false); // True when user releases button
   const transcriptBufferRef = useRef<string>(''); // Accumulate final transcripts across auto-restarts
 
+  // Camera capture state and refs
+  const [showCameraModal, setShowCameraModal] = useState(false);
+  const [cameraActive, setCameraActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
     expandChat: () => {
@@ -1254,6 +1261,57 @@ What can I help you explore today?`,
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+  };
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        setCameraActive(true);
+      }
+    } catch (error: any) {
+      console.error('Camera error:', error);
+      toast({
+        title: '❌ Camera access denied',
+        description: 'Please enable camera permissions in your browser settings',
+        variant: 'destructive',
+        duration: 4000
+      });
+    }
+  };
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      setCameraActive(false);
+    }
+  };
+
+  const captureImage = async () => {
+    if (!videoRef.current || !canvasRef.current) return;
+
+    const context = canvasRef.current.getContext('2d');
+    if (!context) return;
+
+    canvasRef.current.width = videoRef.current.videoWidth;
+    canvasRef.current.height = videoRef.current.videoHeight;
+    context.drawImage(videoRef.current, 0, 0);
+
+    // Convert canvas to blob and upload
+    canvasRef.current.toBlob((blob) => {
+      if (!blob) return;
+
+      const file = new File([blob], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
+      stopCamera();
+      setShowCameraModal(false);
+      fileUploadMutation.mutate(file);
+    }, 'image/jpeg', 0.9);
   };
 
   const sendMessage = (messageText: string) => {
@@ -4384,6 +4442,20 @@ What can I help you explore today?`,
                 <Paperclip className="w-4 h-4" />
               )}
             </Button>
+
+            {/* Camera button */}
+            <Button
+              onClick={() => {
+                setShowCameraModal(true);
+                setTimeout(() => startCamera(), 100);
+              }}
+              disabled={fileUploadMutation.isPending}
+              className="bg-slate-600 hover:bg-slate-500 h-10 w-10 rounded-lg flex-shrink-0"
+              data-testid="button-capture-camera"
+              title="Capture image with camera"
+            >
+              <Camera className="w-4 h-4" />
+            </Button>
             
             <div className="flex-1">
               <Input
@@ -4407,6 +4479,77 @@ What can I help you explore today?`,
           </div>
         </div>
       </div>
+
+      {/* Camera Capture Modal */}
+      {showCameraModal && (
+        <div 
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              stopCamera();
+              setShowCameraModal(false);
+            }
+          }}
+        >
+          <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-md w-full border-2 border-cyan-500/50 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300">
+            <div className="flex flex-col items-center text-center space-y-4">
+              {/* Title */}
+              <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                <Camera className="w-5 h-5 text-cyan-400" />
+                Capture Document
+              </h3>
+
+              {/* Video Feed */}
+              <div className="relative w-full bg-black rounded-lg overflow-hidden aspect-video">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+                <canvas ref={canvasRef} className="hidden" />
+              </div>
+
+              {/* Controls */}
+              <div className="flex gap-3 w-full">
+                <Button
+                  onClick={() => {
+                    stopCamera();
+                    setShowCameraModal(false);
+                  }}
+                  className="flex-1 bg-slate-600 hover:bg-slate-700 text-white"
+                  data-testid="button-camera-cancel"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={captureImage}
+                  disabled={!cameraActive || fileUploadMutation.isPending}
+                  className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold flex items-center justify-center gap-2"
+                  data-testid="button-camera-capture"
+                >
+                  {fileUploadMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Processing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Camera className="w-4 h-4" />
+                      <span>Capture</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {/* Helper Text */}
+              <p className="text-xs text-gray-400">
+                📸 Point camera at document, eVisa, or flight confirmation. Rachel will analyze it for you.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Beautiful Audio Unlock Modal - Mobile/Tablet Only */}
       {showAudioUnlockButton && !audioUnlocked && (
