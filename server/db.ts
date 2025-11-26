@@ -91,14 +91,9 @@ let warmupInterval: NodeJS.Timeout | null = null;
 async function performWarmupPing(): Promise<void> {
   const start = Date.now();
   try {
+    // Use HTTP client for all environments (WebSocket disabled globally)
     await withRetry(async () => {
-      if (isProduction) {
-        // HTTP-only client: use Drizzle query
-        await db.execute(sql`SELECT 1 as warmup_ping`);
-      } else {
-        // WebSocket Pool client: use pool.query
-        await pool!.query('SELECT 1 as warmup_ping');
-      }
+      await db.execute(sql`SELECT 1 as warmup_ping`);
     }, 2, 500); // Quick retry for warmup
     
     const elapsed = Date.now() - start;
@@ -131,19 +126,11 @@ export function stopDatabaseWarmup() {
 
 // Get pool statistics
 export function getPoolStats() {
-  if (isProduction) {
-    return {
-      totalCount: 0,
-      idleCount: 0,
-      waitingCount: 0,
-      maxConnections: 0,
-    };
-  }
-  
+  // HTTP client everywhere - no pool stats available
   return {
-    totalCount: pool!.totalCount,
-    idleCount: pool!.idleCount,
-    waitingCount: pool!.waitingCount,
-    maxConnections: pool!.options.max,
+    totalCount: 0,
+    idleCount: 0,
+    waitingCount: 0,
+    maxConnections: 0,
   };
 }
