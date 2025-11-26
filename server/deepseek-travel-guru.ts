@@ -2078,8 +2078,10 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
     const voiceChangeDetection = this.detectVoiceChangeRequest(request.message);
     
     try {
-      // Use user email or profile ID for personalized conversation tracking
-      const sessionId = request.context?.userProfile?.email || 
+      // CRITICAL FIX: Use userId (Firebase UID) as sessionId to match upload endpoint
+      // This ensures images uploaded via userId are found during chat via the same key
+      const sessionId = (request.context as any)?.userId ||
+                       request.context?.userProfile?.email || 
                        request.context?.userProfile?.id || 
                        'anonymous';
       

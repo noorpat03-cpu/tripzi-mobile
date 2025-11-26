@@ -2493,7 +2493,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const enhancedRequest = {
         ...req.body,
-        context: normalizedContext
+        context: {
+          ...normalizedContext,
+          userId: firebaseUser?.uid  // CRITICAL: Pass userId so chat() uses same sessionId as upload()
+        }
       };
 
       // Feature 1: Detect email intent and handle itinerary emailing
