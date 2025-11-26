@@ -31,71 +31,23 @@ if (isProduction && typeof globalThis.fetch === 'undefined') {
   console.log('[Database] ✅ Added fetch polyfill for production');
 }
 
-if (!isProduction) {
-  // Development: Use WebSockets for better performance
-  neonConfig.webSocketConstructor = ws;
-  neonConfig.useSecureWebSocket = true;
-  neonConfig.pipelineConnect = false;
-  console.log('[Database] 🔧 Development mode: Using WebSocket connection');
-} else {
-  // Production: FORCE HTTP mode - explicitly disable WebSockets
-  neonConfig.webSocketConstructor = undefined;
-  neonConfig.fetchConnectionCache = true;
-  neonConfig.pipelineConnect = 'password';
-  console.log('[Database] 🔒 Production mode: HTTP connection FORCED (WebSocket disabled)');
-  
-  // Runtime verification - ensure WebSocket is truly disabled
-  if (neonConfig.webSocketConstructor !== undefined) {
-    console.error('[Database] ⚠️ CRITICAL: WebSocket still enabled! Force disabling...');
-    neonConfig.webSocketConstructor = undefined;
-  }
-  
-  // Double-check after force-disable
-  console.log(`[Database] ✅ VERIFIED: webSocketConstructor = ${neonConfig.webSocketConstructor === undefined ? 'undefined (HTTP)' : 'ENABLED (ERROR!)'}`);
-}
+// FORCE HTTP mode everywhere - WebSocket has unfixable crash with ErrorEvent mutation
+// This prevents: "TypeError: Cannot set property message of #<ErrorEvent>"
+neonConfig.webSocketConstructor = undefined;
+neonConfig.fetchConnectionCache = true;
+neonConfig.pipelineConnect = 'password';
+console.log('[Database] 🔒 HTTP-only mode enabled (WebSocket disabled globally)');
 
 console.log(`[Database] Environment: REPLIT_CONTEXT=${process.env.REPLIT_CONTEXT || 'undefined'}, NODE_ENV=${process.env.NODE_ENV || 'undefined'}`);
 
 // Create database client based on environment
-// Production uses HTTP-only neon() client (no WebSocket fallback)
-// Development uses WebSocket-based Pool() for better performance
+// FORCE HTTP-only everywhere - WebSocket is broken in Neon serverless
 let pool: Pool | undefined;
-export const db = isProduction 
-  ? (() => {
-      console.log('[Database] 🔒 Using HTTP-only client (neon-http) - no WebSocket dependencies');
-      const sql = neon(process.env.DATABASE_URL!);
-      return drizzleHttp(sql, { schema });
-    })()
-  : (() => {
-      console.log('[Database] 🔧 Using WebSocket Pool client for development');
-      pool = new Pool({ 
-        connectionString: process.env.DATABASE_URL,
-        max: 20,
-        idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 5000,
-        allowExitOnIdle: false,
-        keepAlive: true,
-        keepAliveInitialDelayMillis: 10000,
-      });
-
-      // Production-safe error handler - log but don't crash the entire app
-      pool.on('error', (err) => {
-        console.error('[Database] Pool error:', String(err));
-        console.error('[Database] Connection will be automatically recreated by the pool');
-        // Do NOT exit - let the pool handle reconnection gracefully
-      });
-
-      // Monitor pool health
-      pool.on('connect', () => {
-        console.log('[Database] New connection established');
-      });
-
-      pool.on('remove', () => {
-        console.log('[Database] Connection removed from pool');
-      });
-
-      return drizzle({ client: pool, schema });
-    })();
+export const db = (() => {
+  console.log('[Database] 🔒 Using HTTP-only client (forced everywhere due to WebSocket issues)');
+  const sql = neon(process.env.DATABASE_URL!);
+  return drizzleHttp(sql, { schema });
+})();
 
 export { pool };
 
