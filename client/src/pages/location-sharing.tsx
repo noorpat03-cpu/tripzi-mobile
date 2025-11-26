@@ -2648,12 +2648,16 @@ function NearbyPlacesPanel({
     return index !== -1 ? index : 0;
   };
 
-  // Handle slider change
+  // Handle slider change - auto-refresh if there's an active search
   const handleSliderChange = (values: number[]) => {
     const index = values[0];
     const option = radiusOptions[index];
     if (option) {
       setSearchRadius(option.km);
+      // Auto-refresh results if there's an active search (category or text query)
+      if (selectedCategory || searchQuery.trim()) {
+        setTimeout(() => refetch(), 0);
+      }
     }
   };
 
@@ -2852,12 +2856,12 @@ function NearbyPlacesPanel({
               <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2">How to Find Nearby Places</h3>
               <div className="text-xs sm:text-sm text-muted-foreground space-y-2 text-left max-w-md mx-auto">
                 <p><strong>1. Quick Buttons:</strong> Tap a category (Food, Cafes, Gas, etc.) to find nearby places instantly</p>
-                <p><strong>2. Adjust Radius:</strong> Use the slider above to search from 3-15 miles away</p>
+                <p><strong>2. Adjust Radius:</strong> Slide to expand or shrink search area - results update automatically</p>
                 <p><strong>3. Transport Mode:</strong> Choose Walk, Bike, or Drive to see accurate route distances</p>
                 <p><strong>4. Custom Search:</strong> Type anything in the search box and press Enter</p>
                 <p className="pt-2 text-center text-muted-foreground/80">
                   <RefreshCw className="h-3 w-3 inline mr-1" />
-                  Results won't auto-refresh - tap category/search again or use refresh button
+                  Tap refresh button to update results with your latest location
                 </p>
               </div>
             </div>
