@@ -275,6 +275,7 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -1755,25 +1756,34 @@ What can I help you explore today?`,
 
   const quickActions = getContextualSuggestions();
 
-  // Step 1: Open camera modal (permission requested inside modal)
+  // Step 1: Open device camera for capture (using native file input)
   const requestCameraPermission = async () => {
-    console.log('📱 Opening camera modal...');
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
-                    (window.navigator as any).standalone === true;
-    
-    if (isIOS && isInPWA) {
-      toast({
-        title: '📱 Camera not available',
-        description: 'Camera access requires using Safari browser. Use Safari instead of the home screen app.',
-        variant: 'destructive',
-        duration: 5000
-      });
-      return;
-    }
+    console.log('📱 Opening device camera...');
+    cameraInputRef.current?.click();
+  };
 
-    // Just open the modal - permission will be requested inside it
-    setShowCameraModal(true);
+  // Handle camera capture from native file input
+  const handleCameraCapture = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    console.log('📱 Image captured:', file.name);
+    
+    // Upload the image
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await fileUploadMutation.mutateAsync(formData);
+      console.log('✅ Image uploaded successfully');
+      
+      // Clear the input for next use
+      if (cameraInputRef.current) {
+        cameraInputRef.current.value = '';
+      }
+    } catch (error) {
+      console.error('❌ Upload failed:', error);
+    }
   };
 
   // Step 2: Request permission when modal opens
