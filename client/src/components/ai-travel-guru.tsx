@@ -1793,19 +1793,25 @@ What can I help you explore today?`,
       
       console.log('✅ Camera permission granted!');
       streamRef.current = stream;
+      setPermissionGranted(true);
       
-      // Attach stream immediately if video element exists, or wait for callback
-      setTimeout(() => {
+      // Keep trying to attach stream for up to 5 seconds
+      let attempts = 0;
+      const tryAttach = () => {
         const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
         if (videoEl && streamRef.current) {
-          console.log('✅ Attaching stream after permission granted');
+          console.log('✅ Stream attached successfully');
           videoEl.srcObject = streamRef.current;
           videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
           setCameraActive(true);
+        } else if (attempts < 50) {
+          attempts++;
+          setTimeout(tryAttach, 100);
+        } else {
+          console.error('❌ Could not find video element');
         }
-      }, 100);
-      
-      setPermissionGranted(true);
+      };
+      tryAttach();
       
     } catch (error: any) {
       console.error('❌ Camera error:', error);
