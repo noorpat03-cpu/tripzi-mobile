@@ -1633,8 +1633,8 @@ What can I help you explore today?`,
       contextualActions.push({ icon: Globe, label: "Translate", query: "Help me with local language phrases for what we're discussing" });
     }
     
-    // Always include Scan Document action
-    contextualActions.push({ icon: Camera, label: "Scan Document", action: "camera" });
+    // Always include Live Camera action
+    contextualActions.push({ icon: Camera, label: "Live Camera", action: "camera" });
     
     // Fill remaining slots with general suggestions
     const generalSuggestions = [
