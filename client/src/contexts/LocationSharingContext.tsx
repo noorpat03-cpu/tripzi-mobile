@@ -489,6 +489,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
             break;
 
           case 'location_broadcast':
+            console.log('[LocationSharing] Received location broadcast from', message.data.firstName, '- invalidating members cache');
             setParticipants(prev => {
               const existingIndex = prev.findIndex(p => p.userId === message.data.userId);
               const updatedParticipant: Participant = {
@@ -504,6 +505,15 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
                 return [...prev, updatedParticipant];
               }
             });
+            // Invalidate members query to force immediate refetch with fresh backend data
+            const currentSessionId = sharingContext.sessionId;
+            if (currentSessionId) {
+              import('@/lib/queryClient').then(({ queryClient }) => {
+                queryClient.invalidateQueries({ 
+                  queryKey: ['/api/location/sessions', currentSessionId, 'members']
+                });
+              });
+            }
             break;
 
           case 'location_update_user':

@@ -455,7 +455,7 @@ function MapPanel({
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
     enabled: !!sessionId,
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: 5000, // Refresh every 5 seconds for real-time feel
     select: (data: any) => data.members || []
   });
 
