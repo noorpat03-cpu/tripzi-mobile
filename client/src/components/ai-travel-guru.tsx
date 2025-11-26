@@ -308,12 +308,8 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Auto-start camera when modal opens
+  // Cleanup camera when modal closes (don't auto-start here - we use setTimeout instead)
   useEffect(() => {
-    if (showCameraModal) {
-      console.log('📱 Camera modal opened - requesting camera access...');
-      startCamera();
-    }
     // Cleanup on unmount or when modal closes
     return () => {
       if (!showCameraModal) {
