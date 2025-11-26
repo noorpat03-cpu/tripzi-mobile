@@ -1,0 +1,30 @@
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: 
+{uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: 
+_UserImpl {providerId: 'firebase', proactiveRefresh: ProactiveRefresh, reloadUserInfo: {…}, reloadListener: null, uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', …}
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+ai-travel-guru.tsx:1760 📱 Opening camera modal...
+ai-travel-guru.tsx:1815 📱 Modal visible - requesting permission...
+ai-travel-guru.tsx:1781 📱 Requesting camera permission from modal...
+ai-travel-guru.tsx:1794 ✅ Camera permission granted!
+ai-travel-guru.tsx:1824 📱 Permission granted - watching for video element...
+ai-travel-guru.tsx:1858 ❌ Video element not found - modal may not be rendering
+﻿
+

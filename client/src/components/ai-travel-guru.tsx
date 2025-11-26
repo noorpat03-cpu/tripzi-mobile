@@ -1817,52 +1817,17 @@ What can I help you explore today?`,
     }
   }, [showCameraModal]);
 
-  // Step 3: Attach stream to video element using MutationObserver (watches for DOM changes)
-  useEffect(() => {
-    if (!showCameraModal || !permissionGranted || !streamRef.current) return;
-    
-    console.log('📱 Permission granted - watching for video element...');
-    
-    // Function to attach stream
-    const tryAttachStream = () => {
-      const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
-      if (videoEl && streamRef.current) {
-        console.log('✅ Video element found - attaching stream!');
-        videoEl.srcObject = streamRef.current;
-        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-        setCameraActive(true);
-        return true;
-      }
-      return false;
-    };
-    
-    // Try immediately
-    if (tryAttachStream()) return;
-    
-    // Watch for DOM mutations as fallback
-    const observer = new MutationObserver(() => {
-      if (tryAttachStream()) {
-        observer.disconnect();
-      }
-    });
-    
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: false
-    });
-    
-    // Fallback timeout after 5 seconds
-    const timeoutId = setTimeout(() => {
-      observer.disconnect();
-      console.error('❌ Video element not found - modal may not be rendering');
-    }, 5000);
-    
-    return () => {
-      observer.disconnect();
-      clearTimeout(timeoutId);
-    };
-  }, [showCameraModal, permissionGranted]);
+  // Callback ref to attach stream the MOMENT the video element is created
+  const videoCallbackRef = useCallback((videoEl: HTMLVideoElement | null) => {
+    if (videoEl && streamRef.current && permissionGranted) {
+      console.log('✅ Video element created - attaching stream immediately!');
+      videoEl.srcObject = streamRef.current;
+      videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+      setCameraActive(true);
+    }
+    // Also set the ref for other uses
+    videoRef.current = videoEl;
+  }, [permissionGranted]);
 
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
@@ -4765,7 +4730,7 @@ What can I help you explore today?`,
               {!capturedImagePreview ? (
                 <div className="relative w-full bg-black rounded-lg overflow-hidden border border-cyan-400/50 flex-1 flex items-center justify-center min-h-[300px]">
                   <video
-                    ref={videoRef}
+                    ref={videoCallbackRef}
                     data-camera-preview="true"
                     autoPlay
                     playsInline
