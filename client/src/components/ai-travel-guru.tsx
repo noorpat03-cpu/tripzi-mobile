@@ -312,7 +312,11 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   useEffect(() => {
     if (showCameraModal && !cameraActive) {
       console.log('📱 Modal opened, starting camera...');
-      startCamera(cameraFacingMode);
+      // Small delay to ensure video element is in DOM
+      const timer = setTimeout(() => {
+        startCamera(cameraFacingMode);
+      }, 100);
+      return () => clearTimeout(timer);
     }
     return () => {
       // Cleanup: stop camera if modal closes
@@ -1302,10 +1306,33 @@ What can I help you explore today?`,
       
       streamRef.current = stream;
       if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        // Ensure video plays
-        videoRef.current.play().catch(err => console.error('Video play error:', err));
-        setCameraActive(true);
+        // iOS fix: clear any previous streams first
+        videoRef.current.srcObject = null;
+        
+        // iOS fix: use a small delay before assigning new stream
+        setTimeout(() => {
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+            videoRef.current.volume = 0;
+            
+            // iOS fix: manually trigger play with error handling
+            const playPromise = videoRef.current.play();
+            if (playPromise !== undefined) {
+              playPromise
+                .then(() => {
+                  console.log('✅ Video playing successfully');
+                  setCameraActive(true);
+                })
+                .catch((err) => {
+                  console.error('❌ Video play error:', err);
+                  // Still mark as active even if play fails - stream is there
+                  setCameraActive(true);
+                });
+            } else {
+              setCameraActive(true);
+            }
+          }
+        }, 50);
       }
       setCameraFacingMode(facingMode);
       console.log('📱 Camera started with facing mode:', facingMode);
@@ -4608,11 +4635,16 @@ What can I help you explore today?`,
                 <div className="relative w-full bg-black rounded-lg overflow-hidden border border-cyan-400/50 flex-1 flex items-center justify-center min-h-[300px]">
                   <video
                     ref={videoRef}
-                    autoPlay
                     playsInline
                     muted
+                    controls={false}
+                    width={1920}
+                    height={1080}
                     className="w-full h-full object-cover"
-                    style={{ transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')' }}
+                    style={{ 
+                      transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')',
+                      WebkitPlaysinline: 'true' as any
+                    }}
                   />
                   <canvas ref={canvasRef} className="hidden" />
                   
