@@ -54,6 +54,14 @@ class DeepSeekTravelGuru {
     candidates?: Array<{ id: number, name: string }>,
     lastPrompt?: string
   }> = new Map();
+  // DOCUMENT LEARNINGS: Persistent storage for facts extracted from uploaded documents
+  // These are NOT trimmed when conversation history is pruned - they persist for the session
+  private documentLearnings: Map<string, Array<{
+    fact: string;
+    source: string;  // e.g., "Turkish e-Visa screenshot"
+    timestamp: string;
+    category: 'visa' | 'booking' | 'travel' | 'general';
+  }>> = new Map();
   private usingBackupKey = false;
   private readonly INTENT_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -711,6 +719,28 @@ KEY INSTRUCTIONS:
       passportProfile += `\n3. If passport expires in <6 months, warn them: "Your passport expires soon - some countries require 6+ months validity!"`;
       passportProfile += `\n4. Be their knowledgeable travel companion who remembers their documents`;
       passportProfile += `\n5. ALWAYS reference their nationality naturally in visa/entry discussions`;
+    }
+    
+    // Build DOCUMENT LEARNINGS section - facts extracted from uploaded documents
+    // These persist even when conversation history is trimmed
+    const documentLearnings = context?.documentLearnings || [];
+    let documentLearningsSection = '';
+    
+    if (documentLearnings.length > 0) {
+      documentLearningsSection = '\n\n📚 KNOWN FACTS FROM UPLOADED DOCUMENTS (CRITICAL - USE THIS INFO):';
+      documentLearningsSection += '\n⚠️ These facts were extracted from documents the user uploaded in THIS conversation.';
+      documentLearningsSection += '\n⚠️ ALWAYS reference these facts when relevant - do NOT contradict them!';
+      documentLearningsSection += '\n⚠️ If you analyzed an e-Visa screenshot showing visa-free entry, remember that!';
+      
+      documentLearnings.forEach((learning: any, index: number) => {
+        documentLearningsSection += `\n\n${index + 1}. [${learning.category.toUpperCase()}] ${learning.fact}`;
+        documentLearningsSection += `\n   Source: ${learning.source} (uploaded ${new Date(learning.timestamp).toLocaleTimeString()})`;
+      });
+      
+      documentLearningsSection += '\n\n⚠️ CRITICAL: When answering visa questions, CHECK THIS SECTION FIRST!';
+      documentLearningsSection += '\n   If you already analyzed a document showing visa-free entry, DO NOT say a visa is required!';
+      
+      console.log(`📚 Including ${documentLearnings.length} document learnings in system prompt`);
     }
     
     // Build journey and trip context with FULL DETAILS
@@ -1642,7 +1672,7 @@ USER CONTEXT:
 ${userName && userName !== 'friend' ? `- User name: ${userName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}${documentLearningsSection}
 ${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${context?.learnedPreferences ? `\n${context.learnedPreferences}` : ''}${tripContext}
 
 🧠 ENHANCED INTELLIGENCE & PERSONALIZATION (CRITICAL - USE THIS FOR EVERY RESPONSE!):
@@ -2445,7 +2475,9 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         userLearning: this.generateUserInsights(history, request.context),
         conversationTone: this.detectConversationTone(history),
         proactiveInsights,
-        learnedPreferences: learnedPreferencesContext // Rachel's accumulated knowledge about this user
+        learnedPreferences: learnedPreferencesContext, // Rachel's accumulated knowledge about this user
+        sessionId, // Pass sessionId so getSystemPrompt can access document learnings
+        documentLearnings: this.getDocumentLearnings(sessionId) // Persistent facts from uploaded documents
       };
 
       // Build messages with search results if available
@@ -2579,6 +2611,13 @@ Remember: The user is busy and needs to understand at a glance what this means f
       if (hasImage) {
         // Use Claude for vision analysis - DeepSeek cannot process images
         assistantMessage = await this.makeClaudeVisionRequest(messages);
+        
+        // CRITICAL: Extract and store key facts from document/image analysis
+        // These facts persist even when conversation history is trimmed
+        const imageArtifact = history.find((h: any) => h.imageData && h.imageMimeType);
+        const documentName = imageArtifact?.content?.match(/\[UPLOADED IMAGE: ([^\]]+)\]/)?.[1] || 'uploaded document';
+        this.extractAndStoreFacts(sessionId, assistantMessage, documentName);
+        console.log(`📚 Extracted and stored facts from image analysis: ${documentName}`);
       } else {
         // Use DeepSeek for text-only conversations (faster, cheaper)
         const response = await this.makeApiRequest(messages);
@@ -2798,6 +2837,96 @@ INSTRUCTIONS: The user has uploaded this file for context. Reference this inform
     
     // Update conversation history
     this.conversationHistory.set(sessionId, history);
+  }
+
+  /**
+   * Store a document learning - facts extracted from uploaded documents
+   * These persist even when conversation history is trimmed
+   */
+  storeDocumentLearning(sessionId: string, learning: { fact: string; source: string; category: 'visa' | 'booking' | 'travel' | 'general' }): void {
+    if (!this.documentLearnings.has(sessionId)) {
+      this.documentLearnings.set(sessionId, []);
+    }
+    
+    const learnings = this.documentLearnings.get(sessionId)!;
+    
+    // Avoid duplicates
+    const isDuplicate = learnings.some(l => l.fact.toLowerCase() === learning.fact.toLowerCase());
+    if (!isDuplicate) {
+      learnings.push({
+        ...learning,
+        timestamp: new Date().toISOString()
+      });
+      console.log(`📚 Stored document learning for session ${sessionId}: ${learning.fact.substring(0, 100)}...`);
+    }
+    
+    this.documentLearnings.set(sessionId, learnings);
+  }
+
+  /**
+   * Get all document learnings for a session
+   */
+  getDocumentLearnings(sessionId: string): Array<{ fact: string; source: string; category: string; timestamp: string }> {
+    return this.documentLearnings.get(sessionId) || [];
+  }
+
+  /**
+   * Extract key facts from vision analysis response and store them
+   */
+  private extractAndStoreFacts(sessionId: string, analysisResponse: string, documentName: string): void {
+    // Pattern matching to extract visa-related facts
+    const visaPatterns = [
+      /(?:US|American|United States)\s+(?:passport|citizen)s?\s+(?:are\s+)?(?:exempt|don't need|do not need|not required|visa-free)/i,
+      /no\s+visa\s+(?:required|needed)/i,
+      /visa\s+(?:is\s+)?not\s+required/i,
+      /visa-free\s+(?:entry|access)/i,
+      /exempt\s+from\s+(?:needing\s+)?(?:a\s+)?visa/i,
+    ];
+    
+    for (const pattern of visaPatterns) {
+      if (pattern.test(analysisResponse)) {
+        // Extract the country from the document name or analysis
+        const countryMatch = documentName.match(/(?:turkish|turkey|türkiye|egypt|morocco|spain|germany|france|uk|dubai|uae)/i);
+        const country = countryMatch ? countryMatch[0] : 'this country';
+        
+        this.storeDocumentLearning(sessionId, {
+          fact: `US passport holders are EXEMPT from needing a tourist visa for ${country}. They can enter visa-free.`,
+          source: documentName,
+          category: 'visa'
+        });
+        break;
+      }
+    }
+    
+    // Check for e-Visa requirements
+    const evisaPatterns = [
+      /e-?visa\s+(?:is\s+)?required/i,
+      /need\s+(?:an?\s+)?e-?visa/i,
+      /apply\s+for\s+(?:an?\s+)?e-?visa/i,
+    ];
+    
+    for (const pattern of evisaPatterns) {
+      if (pattern.test(analysisResponse)) {
+        const countryMatch = documentName.match(/(?:turkish|turkey|türkiye|egypt|morocco|spain|germany|france|uk|dubai|uae)/i);
+        const country = countryMatch ? countryMatch[0] : 'this country';
+        
+        this.storeDocumentLearning(sessionId, {
+          fact: `E-visa is required for entry to ${country}. Apply online before travel.`,
+          source: documentName,
+          category: 'visa'
+        });
+        break;
+      }
+    }
+    
+    // Store the full analysis as a general fact for context
+    if (analysisResponse.length > 50) {
+      this.storeDocumentLearning(sessionId, {
+        fact: `Document analysis: ${analysisResponse.substring(0, 500)}...`,
+        source: documentName,
+        category: 'general'
+      });
+    }
   }
 
   // Specialized methods for different travel scenarios
