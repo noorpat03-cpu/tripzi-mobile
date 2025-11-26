@@ -13169,11 +13169,26 @@ The Tripzi Team
           console.log(`[NearbyPlaces] ✅ Route distances calculated for ${places.length} places (${cacheHits} cached, ${apiCalls} API calls)`);
           
           // Now sort by actual route distance and filter by radius
-          places = places
-            .sort((a: any, b: any) => a.distance - b.distance)
-            .filter((place: any) => place.distance <= radius);
+          const sortedByRoute = places.sort((a: any, b: any) => a.distance - b.distance);
+          const filteredByRoute = sortedByRoute.filter((place: any) => place.distance <= radius);
           
-          console.log(`[NearbyPlaces] ✅ After route-based filtering: ${places.length} places within ${(radius/1000).toFixed(1)}km`);
+          // If route filtering removes all results, fall back to showing top results by straight-line distance
+          if (filteredByRoute.length === 0 && sortedByRoute.length > 0) {
+            console.log(`[NearbyPlaces] ⚠️ Route filtering removed all results, falling back to straight-line distances`);
+            // Find places by straight-line distance and show top ones
+            places = sortedByRoute
+              .map((place: any) => ({
+                ...place,
+                distance: place.straightLineDistance || calculateHaversineDistance(latitude, longitude, place.latitude, place.longitude),
+                distanceText: `${Math.round(place.straightLineDistance || calculateHaversineDistance(latitude, longitude, place.latitude, place.longitude))}m (estimated)`
+              }))
+              .sort((a: any, b: any) => a.distance - b.distance)
+              .slice(0, limit);
+            console.log(`[NearbyPlaces] ✅ Showing ${places.length} places by estimated straight-line distance`);
+          } else {
+            places = filteredByRoute;
+            console.log(`[NearbyPlaces] ✅ After route-based filtering: ${places.length} places within ${(radius/1000).toFixed(1)}km`);
+          }
         } catch (routeError: any) {
           console.warn(`[NearbyPlaces] Error calculating routes, using straight-line distances:`, routeError.message);
         }
