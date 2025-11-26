@@ -4407,22 +4407,6 @@ What can I help you explore today?`,
               <MapPin className="w-3 h-3" />
             </Button>
 
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setShowCameraModal(true);
-                setTimeout(() => startCamera(), 100);
-              }}
-              disabled={fileUploadMutation.isPending}
-              className="h-7 px-2 border-cyan-600 text-cyan-300 hover:border-cyan-500 hover:text-cyan-400"
-              data-testid="button-capture-camera"
-              title="Scan travel documents with camera"
-            >
-              <Camera className="w-3 h-3 mr-1" />
-              <span className="text-xs">Scan</span>
-            </Button>
-
             {isSpeaking && lastSpokenText && (
               <Button
                 size="sm"
@@ -4457,6 +4441,20 @@ What can I help you explore today?`,
               ) : (
                 <Paperclip className="w-4 h-4" />
               )}
+            </Button>
+
+            {/* Camera Scan button - right next to attachment for mobile */}
+            <Button
+              onClick={() => {
+                setShowCameraModal(true);
+                setTimeout(() => startCamera(), 100);
+              }}
+              disabled={fileUploadMutation.isPending}
+              className="bg-cyan-600 hover:bg-cyan-700 h-10 w-10 rounded-lg flex-shrink-0 flex items-center justify-center"
+              data-testid="button-capture-camera"
+              title="Scan travel documents with camera"
+            >
+              <Camera className="w-5 h-5" />
             </Button>
             
             <div className="flex-1">
