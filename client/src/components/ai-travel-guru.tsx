@@ -310,29 +310,49 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Auto-start camera when modal opens (now that we have permission) + Cleanup on close
+  // Auto-start camera when modal opens (now that we have permission)
   useEffect(() => {
     if (showCameraModal && permissionGranted) {
-      console.log('📱 Modal opened with permission - starting camera...');
-      // Give React much longer to render the video element on iOS (1 second)
-      const timeoutId = setTimeout(() => {
-        console.log('📱 Timeout fired - attempting to start camera...');
-        if (!videoRef.current) {
-          console.log('📱 Ref null, trying DOM query...');
-          const videoEl = document.querySelector('video') as HTMLVideoElement;
-          if (videoEl && videoRef) {
-            // @ts-ignore - assign to ref manually
-            videoRef.current = videoEl;
-            console.log('✅ Found video element via DOM query');
+      console.log('📱 Modal opened with permission - starting camera in 1.5s...');
+      const timeoutId = setTimeout(async () => {
+        console.log('📱 Attempting to get camera stream...');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { 
+              facingMode: 'environment',
+              width: { ideal: 1280 }, 
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+          
+          console.log('✅ Got camera stream');
+          streamRef.current = stream;
+          
+          // Find video element in DOM
+          const videoEl = document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+          if (videoEl) {
+            console.log('✅ Found video element, attaching stream...');
+            videoEl.srcObject = stream;
+            videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+            setCameraActive(true);
+          } else {
+            console.error('❌ Video element not found in DOM');
           }
+        } catch (error: any) {
+          console.error('❌ Camera error:', error?.message);
+          toast({
+            title: '❌ Camera failed',
+            description: error?.message || 'Could not access camera',
+            variant: 'destructive',
+            duration: 4000
+          });
         }
-        startCamera();
-      }, 1000);
+      }, 1500);
       
-      // Cleanup when modal closes
       return () => {
         clearTimeout(timeoutId);
-        console.log('📱 Camera modal closing - stopping camera...');
+        console.log('📱 Cleaning up camera...');
         stopCamera();
         setCapturedImagePreview(null);
       };
@@ -4731,11 +4751,12 @@ What can I help you explore today?`,
                 <div className="relative w-full bg-black rounded-lg overflow-hidden border border-cyan-400/50 flex-1 flex items-center justify-center min-h-[300px]">
                   <video
                     ref={videoRef}
+                    data-camera-preview="true"
                     autoPlay
                     playsInline
                     muted
                     controls={false}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover bg-black"
                     style={{ 
                       transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')'
                     }}
