@@ -1,6 +1,5 @@
 import { SearchOrchestrator } from './search-orchestrator';
 import { RachelLearningService } from './rachel-learning-service';
-import Anthropic from '@anthropic-ai/sdk';
 
 interface TravelGuruRequest {
   message: string;
@@ -110,19 +109,64 @@ class DeepSeekTravelGuru {
 
   /**
    * Make API request to Claude for vision-capable responses (images/camera)
+   * Route through OpenRouter for cost efficiency and reliability
    * Claude can see and analyze images - DeepSeek cannot
    */
   private async makeClaudeVisionRequest(messages: any[]): Promise<string> {
-    const anthropic = new Anthropic({
-      apiKey: process.env.ANTHROPIC_API_KEY
-    });
+    const openRouterKey = process.env.OPENROUTER_API_KEY;
+    if (!openRouterKey) {
+      throw new Error('OPENROUTER_API_KEY not configured for vision requests');
+    }
 
-    console.log('🔮 Routing to Claude for vision analysis');
+    console.log('🔮 Routing to Claude via OpenRouter for vision analysis');
 
-    const response = await anthropic.messages.create({
-      model: 'claude-3-sonnet-20240229',
-      max_tokens: 1000,
-      system: `You are Rachel, a brilliant AI travel companion. You help users with their travel plans, bookings, and provide real-time assistance.
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openRouterKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://purvice.com',
+        'X-Title': 'Tripzi Travel Platform'
+      },
+      body: JSON.stringify({
+        model: 'anthropic/claude-3.5-sonnet',
+        max_tokens: 1000,
+        messages: messages.map(m => {
+          if (m.role === 'user' && Array.isArray(m.content)) {
+            // Convert vision message format for OpenRouter
+            return {
+              role: 'user',
+              content: m.content.map((item: any) => {
+                if (item.type === 'image') {
+                  return {
+                    type: 'image',
+                    source: {
+                      type: 'base64',
+                      media_type: item.source.media_type,
+                      data: item.source.data
+                    }
+                  };
+                } else if (item.type === 'text') {
+                  return {
+                    type: 'text',
+                    text: item.text
+                  };
+                }
+                return item;
+              })
+            };
+          } else if (m.role === 'system') {
+            return {
+              role: 'user',
+              content: m.content
+            };
+          }
+          return {
+            role: m.role,
+            content: typeof m.content === 'string' ? m.content : m.content
+          };
+        }),
+        system: `You are Rachel, a brilliant AI travel companion. You help users with their travel plans, bookings, and provide real-time assistance.
       
 KEY INSTRUCTIONS:
 - Address the user by their first name when known
@@ -131,46 +175,18 @@ KEY INSTRUCTIONS:
 - For eVisa portals: identify required fields, explain next steps
 - For flight confirmations: extract booking details, dates, confirmation numbers
 - For error messages: suggest solutions
-- Provide actionable insights based on what you observe`,
-      messages: messages.map(m => {
-        if (m.role === 'user' && Array.isArray(m.content)) {
-          // Convert vision message format
-          return {
-            role: 'user',
-            content: m.content.map((item: any) => {
-              if (item.type === 'image') {
-                return {
-                  type: 'image',
-                  source: {
-                    type: 'base64',
-                    media_type: item.source.media_type,
-                    data: item.source.data
-                  }
-                };
-              } else if (item.type === 'text') {
-                return {
-                  type: 'text',
-                  text: item.text
-                };
-              }
-              return item;
-            })
-          };
-        } else if (m.role === 'system') {
-          return {
-            role: 'user',
-            content: m.content
-          };
-        }
-        return {
-          role: m.role,
-          content: typeof m.content === 'string' ? m.content : m.content
-        };
+- Provide actionable insights based on what you observe`
       })
     });
 
-    const textContent = response.content.find((block: any) => block.type === 'text');
-    return textContent?.text || 'I apologize, I was unable to process that image. Could you provide more details?';
+    if (!response.ok) {
+      const error = await response.text();
+      console.error('Claude vision request failed:', error);
+      throw new Error(`Claude vision API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || 'I apologize, I was unable to process that image. Could you provide more details?';
   }
 
   private generateUserInsights(history: any[], context: any): string {
