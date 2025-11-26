@@ -304,13 +304,23 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraFacingMode, setCameraFacingMode] = useState<'user' | 'environment'>('environment');
   const [capturedImagePreview, setCapturedImagePreview] = useState<string | null>(null);
+  const [permissionGranted, setPermissionGranted] = useState(false);
+  const [requestingPermission, setRequestingPermission] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Cleanup camera when modal closes (don't auto-start here - we use setTimeout instead)
+  // Auto-start camera when modal opens (now that we have permission)
   useEffect(() => {
-    // Cleanup on unmount or when modal closes
+    if (showCameraModal && permissionGranted) {
+      console.log('📱 Modal opened with permission - starting camera...');
+      // Give React time to render the video element
+      setTimeout(() => startCamera(), 100);
+    }
+  }, [showCameraModal, permissionGranted]);
+
+  // Cleanup camera when modal closes
+  useEffect(() => {
     return () => {
       if (!showCameraModal) {
         console.log('📱 Camera modal closing - stopping camera...');
@@ -1757,26 +1767,65 @@ What can I help you explore today?`,
 
   const quickActions = getContextualSuggestions();
 
+  // Step 1: Request camera permission (shows system permission prompt)
+  const requestCameraPermission = async () => {
+    console.log('📱 Requesting camera permission...');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
+                    (window.navigator as any).standalone === true;
+    
+    if (isIOS && isInPWA) {
+      toast({
+        title: '📱 Camera not available',
+        description: 'Camera access requires using Safari browser. Use Safari instead of the home screen app.',
+        variant: 'destructive',
+        duration: 5000
+      });
+      return;
+    }
+
+    setRequestingPermission(true);
+    try {
+      // Request camera permission - this shows the system permission prompt
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { 
+          facingMode: 'environment',
+          width: { ideal: 1280 }, 
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+      
+      console.log('✅ Camera permission granted!');
+      
+      // Stop the temporary stream - we'll start fresh in the modal
+      stream.getTracks().forEach(track => track.stop());
+      
+      // Mark permission as granted
+      setPermissionGranted(true);
+      
+      // Now show the modal (camera will auto-start via useEffect)
+      setShowCameraModal(true);
+      
+    } catch (error: any) {
+      console.error('❌ Camera permission denied:', error);
+      toast({
+        title: '❌ Camera access denied',
+        description: 'Please enable camera permissions in your browser settings to use this feature.',
+        variant: 'destructive',
+        duration: 4000
+      });
+      setPermissionGranted(false);
+    } finally {
+      setRequestingPermission(false);
+    }
+  };
+
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
       getUserLocation();
     } else if (action.action === "camera") {
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
-                      (window.navigator as any).standalone === true;
-      
-      if (isIOS && isInPWA) {
-        toast({
-          title: '📱 Camera not available',
-          description: 'Camera access requires using Safari browser. Tap "Share" > "Add to Home Screen" first, or open in Safari directly.',
-          variant: 'destructive',
-          duration: 5000
-        });
-        return;
-      }
-      setShowCameraModal(true);
-      // Wait longer for React to mount the video element (500ms ensures render complete)
-      setTimeout(() => startCamera(), 500);
+      requestCameraPermission();
     } else if (action.query) {
       sendMessage(action.query);
     }
