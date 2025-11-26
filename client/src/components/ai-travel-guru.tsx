@@ -1796,9 +1796,9 @@ What can I help you explore today?`,
 
   const quickActions = getContextualSuggestions();
 
-  // Step 1: Request camera permission (shows system permission prompt)
+  // Step 1: Open camera modal (permission requested inside modal)
   const requestCameraPermission = async () => {
-    console.log('📱 Requesting camera permission...');
+    console.log('📱 Opening camera modal...');
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
                     (window.navigator as any).standalone === true;
@@ -1813,6 +1813,13 @@ What can I help you explore today?`,
       return;
     }
 
+    // Just open the modal - permission will be requested inside it
+    setShowCameraModal(true);
+  };
+
+  // Step 2: Request permission when modal opens (called from useEffect)
+  const requestPermissionInModal = async () => {
+    console.log('📱 Requesting camera permission from modal...');
     setRequestingPermission(true);
     try {
       // Request camera permission - this shows the system permission prompt
@@ -1827,14 +1834,11 @@ What can I help you explore today?`,
       
       console.log('✅ Camera permission granted!');
       
-      // Stop the temporary stream - we'll start fresh in the modal
+      // Stop the temporary stream - we'll start fresh in the effect below
       stream.getTracks().forEach(track => track.stop());
       
       // Mark permission as granted
       setPermissionGranted(true);
-      
-      // Now show the modal (camera will auto-start via useEffect)
-      setShowCameraModal(true);
       
     } catch (error: any) {
       console.error('❌ Camera permission denied:', error);
