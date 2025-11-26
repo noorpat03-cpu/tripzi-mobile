@@ -345,6 +345,11 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
     // Detect mobile device
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    
+    // ⚠️ iOS PWA: Camera not supported - warn user
+    if (isIOS && isInPWA) {
+      console.warn('⚠️ iOS PWA detected - Camera API not available in standalone mode. Use Safari browser instead.');
+    }
 
     // Check speech recognition support with mobile restrictions
     const hasWebkit = 'webkitSpeechRecognition' in window;
@@ -1693,8 +1698,15 @@ What can I help you explore today?`,
       contextualActions.push({ icon: Globe, label: "Translate", query: "Help me with local language phrases for what we're discussing" });
     }
     
-    // Always include Live Camera action
-    contextualActions.push({ icon: Camera, label: "Live Camera", action: "camera" });
+    // Add Live Camera action (only for non-iOS PWA users)
+    // iOS PWA mode doesn't support camera access
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
+                    (window.navigator as any).standalone === true;
+    
+    if (!isIOS || !isInPWA) {
+      contextualActions.push({ icon: Camera, label: "Live Camera", action: "camera" });
+    }
     
     // Fill remaining slots with general suggestions
     const generalSuggestions = [
@@ -1720,8 +1732,20 @@ What can I help you explore today?`,
     if (action.action === "location") {
       getUserLocation();
     } else if (action.action === "camera") {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
+                      (window.navigator as any).standalone === true;
+      
+      if (isIOS && isInPWA) {
+        toast({
+          title: '📱 Camera not available',
+          description: 'Camera access requires using Safari browser. Tap "Share" > "Add to Home Screen" first, or open in Safari directly.',
+          variant: 'destructive',
+          duration: 5000
+        });
+        return;
+      }
       setShowCameraModal(true);
-      setTimeout(() => startCamera(), 100);
     } else if (action.query) {
       sendMessage(action.query);
     }
