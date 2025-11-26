@@ -3,6 +3,7 @@ import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import LocationUpdateManager from '@/services/LocationUpdateManager';
+import { registerPeriodicLocationSync, unregisterPeriodicLocationSync, setupPeriodicSyncListener } from '@/lib/periodic-sync';
 
 // Device ID for multi-session synchronization
 const getDeviceId = (): string => {
@@ -841,6 +842,12 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       );
 
       locationWatchRef.current = watchId;
+
+      // Register periodic background sync for PWA (runs even when app is closed)
+      const periodicSyncRegistered = await registerPeriodicLocationSync();
+      if (periodicSyncRegistered) {
+        console.log('[LocationSharing] ✅ Periodic background sync activated - location will update every 5-10 minutes even when app is backgrounded');
+      }
     } catch (error) {
       console.error('[LocationSharing] Error in startSharing:', error);
       setIsSharing(false);
@@ -877,6 +884,12 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       wsRef.current.close();
     }
     wsRef.current = null;
+
+    // Unregister periodic background sync
+    const periodicSyncUnregistered = await unregisterPeriodicLocationSync();
+    if (periodicSyncUnregistered) {
+      console.log('[LocationSharing] ℹ️ Periodic background sync deactivated');
+    }
 
     // Reset motion detection state
     resetMotionDetection();
@@ -989,9 +1002,29 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           }
         }
       }
+      // Handle periodic background sync requests from service worker
+      else if (event.data?.type === 'PERIODIC_LOCATION_SYNC_REQUEST') {
+        console.log('[LocationSharing] Received PERIODIC_LOCATION_SYNC_REQUEST from service worker background sync');
+        
+        // Force immediate location update (no toast to avoid interrupting user)
+        if (locationManager && locationManager.isRunning()) {
+          // @ts-ignore - accessing private property for emergency location update
+          locationManager['lastUpdateTime'] = 0;
+          console.log('[LocationSharing] ✅ Periodic sync: triggering location update (no notification)');
+        }
+      }
     };
 
     navigator.serviceWorker?.addEventListener('message', handleMessage);
+    
+    // Also setup periodic sync listener to dispatch custom event
+    setupPeriodicSyncListener((detail) => {
+      console.log('[LocationSharing] Periodic sync listener fired:', detail);
+      if (locationManager && locationManager.isRunning()) {
+        // @ts-ignore - accessing private property for emergency location update
+        locationManager['lastUpdateTime'] = 0;
+      }
+    });
     
     return () => {
       navigator.serviceWorker?.removeEventListener('message', handleMessage);
