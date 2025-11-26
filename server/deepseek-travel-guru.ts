@@ -112,15 +112,16 @@ class DeepSeekTravelGuru {
    * Route through OpenRouter for cost efficiency and reliability
    * Claude can see and analyze images - DeepSeek cannot
    * IMPORTANT: Convert Anthropic format to OpenAI format for OpenRouter compatibility
+   * Uses OPENAI_API_KEY_CLAUDE for image-only requests
    */
   private async makeClaudeVisionRequest(messages: any[]): Promise<string> {
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (!openRouterKey) {
-      throw new Error('OPENROUTER_API_KEY not configured for vision requests');
+    const claudeImageKey = process.env.OPENAI_API_KEY_CLAUDE;
+    if (!claudeImageKey) {
+      throw new Error('OPENAI_API_KEY_CLAUDE not configured for vision requests');
     }
 
-    console.log('🔮 Routing to Claude via OpenRouter for vision analysis');
-    console.log(`📨 Converting ${messages.length} messages to OpenAI format for OpenRouter`);
+    console.log('🔮 Routing to Claude via OpenRouter for vision analysis (using OPENAI_API_KEY_CLAUDE)');
+    console.log(`📨 Converting ${messages.length} messages to OpenAI format for Claude image analysis`);
 
     // Extract system message and convert to OpenAI format
     let systemPrompt = '';
@@ -174,7 +175,7 @@ class DeepSeekTravelGuru {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openRouterKey}`,
+        'Authorization': `Bearer ${claudeImageKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': 'https://purvice.com',
         'X-Title': 'Tripzi Travel Platform'
