@@ -34,7 +34,9 @@ import {
   Paperclip,
   FileText,
   Upload,
-  Loader2
+  Loader2,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { puterTTS } from "@/lib/puterTTS";
@@ -298,6 +300,7 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
 
   // Camera capture state and refs
   const [showCameraModal, setShowCameraModal] = useState(false);
+  const [suggestionPageIndex, setSuggestionPageIndex] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -1630,6 +1633,9 @@ What can I help you explore today?`,
       contextualActions.push({ icon: Globe, label: "Translate", query: "Help me with local language phrases for what we're discussing" });
     }
     
+    // Always include Scan Document action
+    contextualActions.push({ icon: Camera, label: "Scan Document", action: "camera" });
+    
     // Fill remaining slots with general suggestions
     const generalSuggestions = [
       { icon: Compass, label: "More Ideas", query: "What else can I explore based on our conversation?" },
@@ -1637,15 +1643,15 @@ What can I help you explore today?`,
       { icon: Clock, label: "Optimize Time", query: "How can I optimize my time for the places we discussed?" }
     ];
     
-    // Combine contextual + general, limit to 6 actions
+    // Combine contextual + general (can have more than 6 now for carousel)
     const allSuggestions = [...contextualActions];
     for (const suggestion of generalSuggestions) {
-      if (allSuggestions.length < 6 && !allSuggestions.some(a => a.label === suggestion.label)) {
+      if (!allSuggestions.some(a => a.label === suggestion.label)) {
         allSuggestions.push(suggestion);
       }
     }
     
-    return allSuggestions.slice(0, 6);
+    return allSuggestions;
   };
 
   const quickActions = getContextualSuggestions();
@@ -1653,6 +1659,9 @@ What can I help you explore today?`,
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
       getUserLocation();
+    } else if (action.action === "camera") {
+      setShowCameraModal(true);
+      setTimeout(() => startCamera(), 100);
     } else if (action.query) {
       sendMessage(action.query);
     }
@@ -3484,24 +3493,53 @@ What can I help you explore today?`,
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Actions - Larger buttons for better visibility */}
+        {/* Quick Actions - Larger buttons for better visibility with carousel */}
         <div className="px-4 py-3 flex-shrink-0 border-t border-slate-600 bg-slate-700">
-          <div className="text-sm text-slate-400 mb-2">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
-          <div className="grid grid-cols-3 gap-2">
-              {quickActions.map((action, index) => (
+          <div className="flex items-center justify-between mb-2">
+            <div className="text-sm text-slate-400">{messages.length === 0 ? 'Quick Actions:' : 'Suggestions:'}</div>
+            {quickActions.length > 6 && (
+              <div className="flex gap-1">
                 <Button
-                  key={index}
                   size="sm"
-                  variant="outline"
-                  className="text-sm p-2 h-auto flex flex-col items-center space-y-1 border border-slate-600 text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-600 bg-slate-700/50 transition-colors"
-                  onClick={() => handleQuickAction(action)}
-                  data-testid={`button-quick-action-${index}`}
+                  variant="ghost"
+                  className="h-5 w-5 p-0 text-slate-400 hover:text-slate-200"
+                  onClick={() => setSuggestionPageIndex(Math.max(0, suggestionPageIndex - 1))}
+                  disabled={suggestionPageIndex === 0}
+                  title="Previous suggestions"
                 >
-                  <action.icon className="w-5 h-5" />
-                  <span className="text-xs text-center leading-tight">{action.label}</span>
+                  <ChevronLeft className="w-4 h-4" />
                 </Button>
-              ))}
-            </div>
+                <span className="text-xs text-slate-500 px-1">
+                  {suggestionPageIndex + 1} / {Math.ceil(quickActions.length / 6)}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-5 w-5 p-0 text-slate-400 hover:text-slate-200"
+                  onClick={() => setSuggestionPageIndex(Math.min(Math.ceil(quickActions.length / 6) - 1, suggestionPageIndex + 1))}
+                  disabled={suggestionPageIndex >= Math.ceil(quickActions.length / 6) - 1}
+                  title="More suggestions"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {quickActions.slice(suggestionPageIndex * 6, (suggestionPageIndex + 1) * 6).map((action, index) => (
+              <Button
+                key={index}
+                size="sm"
+                variant="outline"
+                className="text-sm p-2 h-auto flex flex-col items-center space-y-1 border border-slate-600 text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-600 bg-slate-700/50 transition-colors"
+                onClick={() => handleQuickAction(action)}
+                data-testid={`button-quick-action-${suggestionPageIndex * 6 + index}`}
+              >
+                <action.icon className="w-5 h-5" />
+                <span className="text-xs text-center leading-tight">{action.label}</span>
+              </Button>
+            ))}
+          </div>
         </div>
 
         {/* Voice & Location Controls - Larger for better visibility */}
