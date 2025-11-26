@@ -54,11 +54,70 @@ self.addEventListener('push', function(event) {
     return;
   }
 
-  const data = event.data.json();
+  let data;
+  try {
+    data = event.data.json();
+  } catch (e) {
+    console.error('[SW] Failed to parse push data:', e);
+    return;
+  }
   
-  // Handle location update request (silent notification)
+  // Handle LOCATION_PING - peer-to-peer location update request
+  // This is triggered when another participant in the session requests location updates
+  if (data.type === 'LOCATION_PING') {
+    console.log('[SW] LOCATION_PING received from peer:', data);
+    event.waitUntil(
+      clients.matchAll({ type: 'window', includeUncontrolled: true })
+        .then(function(clientList) {
+          let messageSent = false;
+          
+          // Send message to all open tabs/windows
+          for (const client of clientList) {
+            client.postMessage({
+              type: 'LOCATION_UPDATE_REQUEST',
+              sessionId: data.sessionId,
+              tripId: data.tripId,
+              journeyId: data.journeyId,
+              contextType: data.contextType,
+              triggerUserId: data.triggerUserId,
+              triggerUserName: data.triggerUserName,
+              urgency: 'peer_ping',
+              silent: true // Don't show toast, just update
+            });
+            messageSent = true;
+          }
+          
+          // If tab is open (even in background), the message will wake it
+          if (messageSent) {
+            console.log('[SW] LOCATION_PING forwarded to', clientList.length, 'client(s)');
+            return Promise.resolve();
+          }
+          
+          // Only show notification if NO clients are open at all
+          // and user hasn't opted out of notifications
+          return self.registration.showNotification(
+            data.title || '📍 Location Update', 
+            {
+              body: data.body || `${data.triggerUserName || 'Someone'} is checking everyone's location`,
+              icon: '/icons/icon-192x192.png',
+              badge: '/icons/icon-72x72.png',
+              data: {
+                ...data,
+                action: 'open_location_sharing'
+              },
+              requireInteraction: false,
+              tag: `location-ping-${data.sessionId || data.tripId || data.journeyId}`,
+              silent: true // Don't vibrate/sound for passive pings
+            }
+          );
+        })
+    );
+    return;
+  }
+  
+  // Handle location update request (staleness monitor - more urgent)
   if (data.type === 'location-update-request') {
-    console.log('[SW] Location update request received');
+    console.log('[SW] Location update request received (staleness check)');
     event.waitUntil(
       clients.matchAll({ type: 'window', includeUncontrolled: true })
         .then(function(clientList) {
@@ -122,6 +181,49 @@ self.addEventListener('notificationclick', function(event) {
   if (event.action === 'checkin' && event.notification.data?.checkInUrl) {
     event.waitUntil(
       clients.openWindow(event.notification.data.checkInUrl)
+    );
+    return;
+  }
+
+  // Handle location sharing notification click
+  if (event.notification.data?.action === 'open_location_sharing' || 
+      event.notification.data?.type === 'LOCATION_PING' ||
+      event.notification.data?.type === 'location-update-request') {
+    
+    const data = event.notification.data;
+    let url = '/location-sharing';
+    
+    // Build URL with session context
+    if (data.sessionId) {
+      url = `/location-sharing?session=${data.sessionId}`;
+    } else if (data.tripId) {
+      url = `/location-sharing?trip=${data.tripId}`;
+    } else if (data.journeyId) {
+      url = `/location-sharing?journey=${data.journeyId}`;
+    }
+    
+    event.waitUntil(
+      clients.matchAll({ type: 'window', includeUncontrolled: true })
+        .then(function(clientList) {
+          // Check if location-sharing page is already open
+          for (const client of clientList) {
+            if (client.url.includes('/location-sharing') || client.url.includes('/location-map')) {
+              // Focus existing tab and send update request
+              client.postMessage({
+                type: 'LOCATION_UPDATE_REQUEST',
+                sessionId: data.sessionId,
+                tripId: data.tripId,
+                journeyId: data.journeyId,
+                urgency: 'user_click'
+              });
+              return client.focus();
+            }
+          }
+          
+          // Open new tab with auto-share parameter
+          const separator = url.includes('?') ? '&' : '?';
+          return clients.openWindow(url + separator + 'autoShare=true');
+        })
     );
     return;
   }

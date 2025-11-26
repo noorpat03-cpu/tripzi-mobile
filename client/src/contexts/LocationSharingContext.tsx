@@ -283,6 +283,7 @@ interface LocationSharingContextType {
   ) => Promise<void>;
   stopSharing: () => Promise<void>;
   broadcastLocation: (lat: number, lng: number, accuracy?: number) => void;
+  pingPeers: () => void;
   wsConnected: boolean;
   detectedTransportMode: TransportMode | null;
   isAutoDetectionEnabled: boolean;
@@ -541,6 +542,36 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
             });
             break;
 
+          case 'location_ping':
+            // Another participant is requesting everyone to update their location
+            console.log('[LocationSharing] 📍 Received location ping from peer:', message.data);
+            // Force immediate location update
+            if (locationManager && locationManager.isRunning()) {
+              // @ts-ignore - accessing private property for immediate update
+              locationManager['lastUpdateTime'] = 0;
+              console.log('[LocationSharing] Forcing immediate location update from peer ping');
+            }
+            break;
+
+          case 'ping_peers_success':
+            console.log('[LocationSharing] ✅ Peer ping sent successfully');
+            toast({
+              title: '📍 Location Update Requested',
+              description: 'Asking all participants to update their location',
+              duration: 3000,
+            });
+            break;
+
+          case 'ping_peers_cooldown':
+            console.log('[LocationSharing] ⏳ Ping cooldown active:', message.remainingSeconds);
+            toast({
+              title: 'Please Wait',
+              description: `You can ping again in ${message.remainingSeconds} seconds`,
+              variant: 'default',
+              duration: 3000,
+            });
+            break;
+
           case 'error':
             console.error('[LocationSharing] Error:', message.message);
             toast({
@@ -610,6 +641,16 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           accuracy,
         }));
       });
+    }
+  }, []);
+
+  // Ping all peers to update their location (wake up backgrounded PWAs)
+  const pingPeers = useCallback(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      console.log('[LocationSharing] Sending ping_peers request to wake up all participants');
+      wsRef.current.send(JSON.stringify({ type: 'ping_peers' }));
+    } else {
+      console.warn('[LocationSharing] Cannot ping peers - WebSocket not connected');
     }
   }, []);
 
@@ -916,18 +957,27 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'LOCATION_UPDATE_REQUEST') {
-        console.log('[LocationSharing] Received location update request from service worker');
+        const { silent, urgency, triggerUserName } = event.data;
+        console.log('[LocationSharing] Received location update request from service worker:', { silent, urgency, triggerUserName });
         
         // Force immediate location update
         if (locationManager && locationManager.isRunning()) {
           // @ts-ignore - accessing private property for emergency location update
           locationManager['lastUpdateTime'] = 0;
           
-          toast({
-            title: '📍 Location Update',
-            description: 'Sending your current location...',
-            duration: 2000
-          });
+          // Only show toast for non-silent updates (e.g., staleness alerts, user clicks)
+          // Silent peer pings should update location without interrupting the user
+          if (!silent) {
+            toast({
+              title: '📍 Location Update',
+              description: triggerUserName 
+                ? `${triggerUserName} is checking everyone's location`
+                : 'Sending your current location...',
+              duration: 2000
+            });
+          } else {
+            console.log('[LocationSharing] Silent location update triggered (no toast)');
+          }
         }
       }
     };
@@ -947,6 +997,7 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     startSharing,
     stopSharing,
     broadcastLocation,
+    pingPeers,
     wsConnected,
     detectedTransportMode,
     isAutoDetectionEnabled,

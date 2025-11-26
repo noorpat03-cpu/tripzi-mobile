@@ -10,9 +10,11 @@ import {
   locationSessions,
   locationSessionMembers,
   locationFixes,
-  locationAlerts
+  locationAlerts,
+  pushSubscriptions
 } from '@shared/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, ne } from 'drizzle-orm';
+import { pushNotificationService } from './push-notification-service';
 
 interface LocationUpdate {
   userId: string;
@@ -44,6 +46,10 @@ class LocationWebSocketServer {
   private lastLocationTimestamp: Map<string, Date> = new Map();
   private locationSequence: Map<string, number> = new Map();
   private heartbeatInterval: NodeJS.Timeout | null = null;
+  
+  // Rate limiting for peer pings (prevent spam)
+  private lastPeerPingTime: Map<string, number> = new Map(); // contextKey -> timestamp
+  private static readonly PEER_PING_COOLDOWN_MS = 60000; // 1 minute cooldown between pings
 
   async initialize(httpServer: HTTPServer) {
     console.log('[LocationWS] Initializing location sharing WebSocket server...');
@@ -115,6 +121,9 @@ class LocationWebSocketServer {
             break;
           case 'request_participants':
             await this.sendParticipantLocations(ws);
+            break;
+          case 'ping_peers':
+            await this.handlePingPeers(ws);
             break;
           case 'stop_sharing':
             await this.handleStopSharing(ws);
@@ -688,6 +697,165 @@ class LocationWebSocketServer {
     }, undefined, ws); // Pass excludeWs as 4th parameter
 
     console.log(`[LocationWS] User ${ws.userId} stopped sharing location in ${ws.contextType} ${ws.sessionId || ws.tripId || ws.journeyId}`);
+  }
+
+  /**
+   * Handle ping_peers request - wake up all offline participants to update their location
+   * This enables the "Refresh Everyone" feature for PWA background updates
+   */
+  private async handlePingPeers(ws: WSClient) {
+    if (!ws.userId || !ws.contextKey || !ws.contextType) {
+      this.safeSend(ws, { type: 'error', message: 'Not authenticated' });
+      return;
+    }
+
+    // Rate limit check - prevent spam
+    const lastPing = this.lastPeerPingTime.get(ws.contextKey) || 0;
+    const now = Date.now();
+    if (now - lastPing < LocationWebSocketServer.PEER_PING_COOLDOWN_MS) {
+      const remainingSecs = Math.ceil((LocationWebSocketServer.PEER_PING_COOLDOWN_MS - (now - lastPing)) / 1000);
+      this.safeSend(ws, { 
+        type: 'ping_peers_cooldown', 
+        remainingSeconds: remainingSecs,
+        message: `Please wait ${remainingSecs}s before pinging again`
+      });
+      return;
+    }
+
+    this.lastPeerPingTime.set(ws.contextKey, now);
+
+    // Get triggering user's name
+    const [triggerUser] = await db
+      .select({ firstName: users.firstName, lastName: users.lastName })
+      .from(users)
+      .where(eq(users.id, ws.userId))
+      .limit(1);
+
+    const triggerUserName = triggerUser 
+      ? `${triggerUser.firstName || ''} ${triggerUser.lastName || ''}`.trim() || 'Someone'
+      : 'Someone';
+
+    // Step 1: Broadcast to all connected WebSocket peers first
+    const wsMessage = {
+      type: 'location_ping',
+      data: {
+        triggerUserId: ws.userId,
+        triggerUserName,
+        timestamp: new Date().toISOString()
+      }
+    };
+    
+    const wsBroadcastCount = this.broadcastToContext(ws.contextKey, wsMessage, ws.userId);
+    console.log(`[LocationWS] Sent location_ping to ${wsBroadcastCount} connected peers`);
+
+    // Step 2: Find offline participants and send Web Push
+    await this.pingOfflinePeers(ws, triggerUserName);
+
+    this.safeSend(ws, { 
+      type: 'ping_peers_success',
+      message: 'Location update request sent to all participants'
+    });
+  }
+
+  /**
+   * Send Web Push notifications to participants who are not currently connected via WebSocket
+   */
+  private async pingOfflinePeers(ws: WSClient, triggerUserName: string) {
+    try {
+      // Get all participant user IDs for this context
+      let allParticipantIds: string[] = [];
+
+      if (ws.contextType === 'session' && ws.sessionId) {
+        // For sessions, get members from locationSessionMembers
+        const members = await db
+          .select({ userId: locationSessionMembers.userId })
+          .from(locationSessionMembers)
+          .where(
+            and(
+              eq(locationSessionMembers.sessionId, ws.sessionId),
+              eq(locationSessionMembers.inviteStatus, 'accepted')
+            )
+          );
+        allParticipantIds = members.map(m => m.userId).filter(Boolean) as string[];
+      } else if (ws.contextType === 'trip' && ws.tripId) {
+        // For trips, get users from tripLocationSharing
+        const participants = await db
+          .select({ userId: tripLocationSharing.userId })
+          .from(tripLocationSharing)
+          .where(
+            and(
+              eq(tripLocationSharing.tripId, ws.tripId),
+              eq(tripLocationSharing.isEnabled, true)
+            )
+          );
+        allParticipantIds = participants.map(p => p.userId);
+      } else if (ws.contextType === 'journey' && ws.journeyId) {
+        // For journeys, get users from journeyLocationSharing
+        const participants = await db
+          .select({ userId: journeyLocationSharing.userId })
+          .from(journeyLocationSharing)
+          .where(
+            and(
+              eq(journeyLocationSharing.journeyId, ws.journeyId),
+              eq(journeyLocationSharing.isEnabled, true)
+            )
+          );
+        allParticipantIds = participants.map(p => p.userId);
+      }
+
+      // Find which users are currently connected via WebSocket
+      const connectedUserIds = new Set<string>();
+      const contextClients = this.clients.get(ws.contextKey!);
+      if (contextClients) {
+        contextClients.forEach(client => {
+          if (client.userId) {
+            connectedUserIds.add(client.userId);
+          }
+        });
+      }
+
+      // Filter to get only offline participants (not currently connected)
+      const offlineParticipantIds = allParticipantIds.filter(
+        userId => userId !== ws.userId && !connectedUserIds.has(userId)
+      );
+
+      if (offlineParticipantIds.length === 0) {
+        console.log('[LocationWS] All participants are already connected - no push needed');
+        return;
+      }
+
+      console.log(`[LocationWS] Sending LOCATION_PING push to ${offlineParticipantIds.length} offline participant(s)`);
+
+      // Send Web Push to each offline participant
+      const pushPayload = {
+        type: 'LOCATION_PING',
+        title: '📍 Location Update',
+        body: `${triggerUserName} is checking everyone's location`,
+        sessionId: ws.sessionId?.toString(),
+        tripId: ws.tripId?.toString(),
+        journeyId: ws.journeyId,
+        contextType: ws.contextType,
+        triggerUserId: ws.userId,
+        triggerUserName,
+        timestamp: new Date().toISOString()
+      };
+
+      let successCount = 0;
+      for (const userId of offlineParticipantIds) {
+        try {
+          const sent = await pushNotificationService.sendToUser(userId, pushPayload);
+          if (sent > 0) {
+            successCount++;
+          }
+        } catch (error) {
+          console.error(`[LocationWS] Failed to send push to user ${userId}:`, error);
+        }
+      }
+
+      console.log(`[LocationWS] LOCATION_PING push sent to ${successCount}/${offlineParticipantIds.length} offline participants`);
+    } catch (error) {
+      console.error('[LocationWS] Error pinging offline peers:', error);
+    }
   }
 
   private async handleDisconnect(ws: WSClient) {

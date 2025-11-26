@@ -171,6 +171,7 @@ export class LocationStalenessMonitor {
 
   /**
    * Send push notification to user to update location (tries Web Push first, then email fallback)
+   * Uses LOCATION_PING type for better PWA background handling
    */
   static async sendLocationUpdateRequest(
     userId: string, 
@@ -195,16 +196,18 @@ export class LocationStalenessMonitor {
           ? 'Your location hasn\'t updated in over an hour. Please open Tripzi to update.'
           : 'Your location is getting stale. Open Tripzi to refresh.';
 
-        // Send notification with data payload
+        // Use LOCATION_PING type for better PWA handling (matches SW handler)
         const payload = {
-          type: 'location-update-request',
+          type: 'LOCATION_PING',
           title,
           body,
           sessionId: sessionId.toString(),
+          contextType: 'session',
           urgency,
           timestamp: new Date().toISOString(),
           severity: urgency === 'urgent' ? 'critical' : 'warning',
           tag: `location-update-${sessionId}`,
+          triggerUserName: 'Tripzi',
         };
 
         // Try each subscription with per-subscription error handling

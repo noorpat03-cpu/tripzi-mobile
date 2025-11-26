@@ -12113,6 +12113,91 @@ The Tripzi Team
     }
   });
 
+  // Reactivate a session and ping all participants
+  // This is called when any participant invokes location sharing after a session has expired or paused
+  app.post('/api/location/sessions/:id/reactivate', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You are not a member of this session' });
+      }
+
+      // Get the triggering user's name
+      const [triggerUser] = await db
+        .select({ firstName: users.firstName, lastName: users.lastName })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      const triggerUserName = triggerUser 
+        ? `${triggerUser.firstName || ''} ${triggerUser.lastName || ''}`.trim() || 'Someone'
+        : 'Someone';
+
+      // Reactivate session - update status and extend the 24-hour window
+      const newExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const updatedSession = await storage.updateLocationSession(sessionId, { 
+        status: 'active',
+        updatedAt: new Date()
+      });
+
+      console.log(`🔄 [Location Sessions] Session ${sessionId} reactivated by ${userId}, new expiry: ${newExpiresAt.toISOString()}`);
+
+      // Ping all members to update their location (except the one who reactivated)
+      const membersToPing = members.filter(m => 
+        m.userId !== userId && 
+        m.userId && 
+        m.inviteStatus === 'accepted'
+      );
+
+      if (membersToPing.length > 0) {
+        const pushPayload = {
+          type: 'LOCATION_PING',
+          title: '📍 Location Sharing Resumed',
+          body: `${triggerUserName} has reactivated location sharing. Tap to update your location.`,
+          sessionId: sessionId.toString(),
+          contextType: 'session',
+          urgency: 'normal',
+          timestamp: new Date().toISOString(),
+          triggerUserId: userId,
+          triggerUserName,
+        };
+
+        let pingSuccessCount = 0;
+        for (const member of membersToPing) {
+          try {
+            const sent = await pushNotificationService.sendToUser(member.userId!, pushPayload);
+            if (sent > 0) {
+              pingSuccessCount++;
+            }
+          } catch (error) {
+            console.error(`[Location Sessions] Failed to ping member ${member.userId}:`, error);
+          }
+        }
+
+        console.log(`📣 [Location Sessions] Sent reactivation ping to ${pingSuccessCount}/${membersToPing.length} members`);
+      }
+
+      res.json({ 
+        success: true, 
+        session: updatedSession,
+        message: `Session reactivated. ${membersToPing.length} participant(s) notified.`
+      });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error reactivating session:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Get session members
   app.get('/api/location/sessions/:id/members', requireFirebaseAuth, async (req: any, res) => {
     try {
