@@ -785,9 +785,40 @@ KEY INSTRUCTIONS:
           const cityRoute = journey.trips.map((t: any) => t.cityName).join(' → ');
           tripContext += `\n   Route: ${originDisplay} → ${cityRoute} → ${originDisplay}`;
           
-          // Format journey duration with FULL dates (month names, not abbreviations)
-          const journeyStartDate = new Date(journey.trips[0]?.startDate);
-          const journeyEndDate = new Date(journey.trips[journey.trips.length - 1]?.endDate);
+          // CRITICAL FIX: Journey starts when FIRST FLIGHT DEPARTS (not when first trip starts)
+          // The first trip's startDate is ARRIVAL in destination city
+          // The journey start date should be when user leaves home (flight departure)
+          let journeyStartDate: Date;
+          
+          // Try to get first flight's departure date (the TRUE journey start)
+          if (firstTripBookings.flights?.length > 0) {
+            const firstFlight = firstTripBookings.flights[0];
+            // Use formattedDate if available (already in local departure city timezone)
+            if (firstFlight.departure?.formattedDate) {
+              // Parse date like "Thursday, December 18, 2025" or similar
+              const dateMatch = firstFlight.departure.formattedDate.match(/(\w+)\s+(\d+),?\s*(\d{4})/);
+              if (dateMatch) {
+                journeyStartDate = new Date(`${dateMatch[1]} ${dateMatch[2]}, ${dateMatch[3]}`);
+                console.log(`[Journey Date] Using first flight departure: ${firstFlight.departure.formattedDate} → ${journeyStartDate}`);
+              } else {
+                journeyStartDate = new Date(journey.trips[0]?.startDate + 'T12:00:00');
+              }
+            } else if (firstFlight.departure?.time) {
+              // Fallback to departure time field
+              journeyStartDate = new Date(firstFlight.departure.time);
+              console.log(`[Journey Date] Using departure.time: ${firstFlight.departure.time}`);
+            } else {
+              // Final fallback - use trip startDate with noon time to avoid timezone shift
+              journeyStartDate = new Date(journey.trips[0]?.startDate + 'T12:00:00');
+            }
+          } else {
+            // No flight - use trip startDate with noon time to avoid timezone shift
+            journeyStartDate = new Date(journey.trips[0]?.startDate + 'T12:00:00');
+          }
+          
+          // End date uses last trip's endDate (add T12:00:00 to avoid timezone shift)
+          const journeyEndDate = new Date(journey.trips[journey.trips.length - 1]?.endDate + 'T12:00:00');
+          
           const journeyFormattedStart = journeyStartDate.toLocaleDateString('en-US', { 
             month: 'long', 
             day: 'numeric',
@@ -799,6 +830,7 @@ KEY INSTRUCTIONS:
             year: 'numeric'
           });
           tripContext += `\n   Duration: ${journeyFormattedStart} to ${journeyFormattedEnd}`;
+          console.log(`[Journey Duration] ${journey.name}: ${journeyFormattedStart} to ${journeyFormattedEnd}`);
           
           // CRITICAL FIX: Show detailed leg-by-leg breakdown so Rachel knows about each city segment
           tripContext += '\n\n   📍 Journey Legs (City-by-City Breakdown):';
@@ -806,8 +838,9 @@ KEY INSTRUCTIONS:
             tripContext += `\n      Leg ${legIndex + 1}: ${trip.cityName}`;
             
             // Format dates properly - convert YYYY-MM-DD to FULL month name with year
-            const startDateObj = new Date(trip.startDate);
-            const endDateObj = new Date(trip.endDate);
+            // CRITICAL: Add T12:00:00 to avoid timezone shift (midnight UTC → wrong day in local timezone)
+            const startDateObj = new Date(trip.startDate + 'T12:00:00');
+            const endDateObj = new Date(trip.endDate + 'T12:00:00');
             const formattedStart = startDateObj.toLocaleDateString('en-US', { 
               month: 'long', 
               day: 'numeric',
@@ -900,8 +933,9 @@ KEY INSTRUCTIONS:
         tripContext += `\n\n📌 TRIP ${index + 1}: ${trip.name} - ${trip.cityName} ${isPartOfJourney}`;
         
         // Format dates with full month names
-        const tripStartObj = new Date(trip.startDate);
-        const tripEndObj = new Date(trip.endDate);
+        // CRITICAL: Add T12:00:00 to avoid timezone shift (midnight UTC → wrong day in local timezone)
+        const tripStartObj = new Date(trip.startDate + 'T12:00:00');
+        const tripEndObj = new Date(trip.endDate + 'T12:00:00');
         const tripFormattedStart = tripStartObj.toLocaleDateString('en-US', { 
           month: 'long', 
           day: 'numeric',
@@ -2641,10 +2675,14 @@ Remember: The user is busy and needs to understand at a glance what this means f
         }
       }
 
+      // CRITICAL: Clean response for natural speech (month names, currency pronunciation)
+      // This fixes "Dec" → "December", "$25" → "$25 (twenty-five dollars)", etc.
+      const cleanedMessage = this.cleanResponseForPresentation(assistantMessage);
+
       // Add assistant response to history with metadata
       history.push({ 
         role: 'assistant', 
-        content: assistantMessage,
+        content: cleanedMessage,
         timestamp: new Date().toISOString(),
         location: request.context?.location
       });
@@ -2653,9 +2691,9 @@ Remember: The user is busy and needs to understand at a glance what this means f
       this.conversationHistory.set(sessionId, history);
 
       const result: TravelGuruResponse = {
-        message: assistantMessage,
+        message: cleanedMessage,
         locationRelevant: !!request.context?.location,
-        suggestions: this.generateContextualSuggestions(request.context, assistantMessage),
+        suggestions: this.generateContextualSuggestions(request.context, cleanedMessage),
         searchPerformed
       };
       
