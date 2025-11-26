@@ -12900,66 +12900,86 @@ The Tripzi Team
       if (MAPBOX_ACCESS_TOKEN) {
         try {
           // Use query if provided, otherwise use mapped category
-          const searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'restaurant');
+          let searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'restaurant');
+          
+          // Expand cuisine/food searches to catch more results
+          // If searching for "Pakistani food" or similar, also try just "Pakistani restaurant"
+          const searchVariations = [searchQuery];
+          if (query && query.toLowerCase().includes('food')) {
+            // Remove " food" and add " restaurant" for cuisine searches
+            const baseQuery = query.replace(/\s+food\s*$/i, '').trim();
+            if (baseQuery.length > 2) {
+              searchVariations.push(`${baseQuery} restaurant`);
+              searchVariations.push(baseQuery);
+            }
+          }
           
           // Search Box API /forward allows max 10 results
           const mapboxFetchLimit = 10;
           
-          // Use Search Box API /forward endpoint (supports POI search, returns GeoJSON with coordinates)
-          const mapboxUrl = `https://api.mapbox.com/search/searchbox/v1/forward?` +
-            `q=${encodeURIComponent(searchQuery)}&` +
-            `proximity=${longitude},${latitude}&` +
-            `types=poi&` +
-            `limit=${mapboxFetchLimit}&` +
-            `language=en&` +
-            `access_token=${MAPBOX_ACCESS_TOKEN}`;
+          let foundResults = false;
+          // Try each search variation until we find results
+          for (const currentQuery of searchVariations) {
+            if (foundResults) break;
+            
+            // Use Search Box API /forward endpoint (supports POI search, returns GeoJSON with coordinates)
+            const mapboxUrl = `https://api.mapbox.com/search/searchbox/v1/forward?` +
+              `q=${encodeURIComponent(currentQuery)}&` +
+              `proximity=${longitude},${latitude}&` +
+              `types=poi&` +
+              `limit=${mapboxFetchLimit}&` +
+              `language=en&` +
+              `access_token=${MAPBOX_ACCESS_TOKEN}`;
 
-          console.log(`[NearbyPlaces] 🗺️ Trying Mapbox Search Box /forward: query="${searchQuery}", category="${category}", radius=${(radius/1000).toFixed(1)}km`);
+            console.log(`[NearbyPlaces] 🗺️ Trying Mapbox Search Box /forward: query="${currentQuery}", category="${category}", radius=${(radius/1000).toFixed(1)}km`);
 
-          const mapboxResponse = await fetch(mapboxUrl);
-          
-          if (!mapboxResponse.ok) {
-            const errorText = await mapboxResponse.text();
-            console.warn(`[NearbyPlaces] ⚠️ Mapbox API error ${mapboxResponse.status}: ${errorText}`);
-          } else {
-            const mapboxData = await mapboxResponse.json();
-            console.log(`[NearbyPlaces] 📊 Mapbox response: ${mapboxData.features?.length || 0} features`);
+            const mapboxResponse = await fetch(mapboxUrl);
+            
+            if (!mapboxResponse.ok) {
+              const errorText = await mapboxResponse.text();
+              console.warn(`[NearbyPlaces] ⚠️ Mapbox API error ${mapboxResponse.status}: ${errorText}`);
+              continue;
+            } else {
+              const mapboxData = await mapboxResponse.json();
+              console.log(`[NearbyPlaces] 📊 Mapbox response for "${currentQuery}": ${mapboxData.features?.length || 0} features`);
 
-            if (mapboxData.features && mapboxData.features.length > 0) {
-              // Apply generous radius tolerance for edge cases
-              const effectiveRadius = radius * 1.5 + 500;
-              
-              // Transform and filter Mapbox results (GeoJSON FeatureCollection format)
-              const strictResults = mapboxData.features
-                .filter((feature: any) => feature.geometry?.coordinates)
-                .map((feature: any) => {
-                  const [poiLon, poiLat] = feature.geometry.coordinates;
-                  const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
-                  
-                  // Extract name from properties or feature
-                  const props = feature.properties || {};
-                  const name = props.name || props.full_address?.split(',')[0] || 'Unknown Place';
-                  const address = props.full_address || props.place_formatted || '';
-                  
-                  return {
-                    id: `mapbox-${props.mapbox_id || feature.id || Math.random().toString(36)}`,
-                    name,
-                    address,
-                    category: props.poi_category?.[0] || category || 'poi',
-                    latitude: poiLat,
-                    longitude: poiLon,
-                    distance: distance,
-                    distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
-                    withinStrictRadius: distance <= radius
-                  };
-                })
-                .filter((place: any) => place.distance <= effectiveRadius)
-                .sort((a: any, b: any) => a.distance - b.distance);
+              if (mapboxData.features && mapboxData.features.length > 0) {
+                // Apply generous radius tolerance for edge cases
+                const effectiveRadius = radius * 1.5 + 500;
+                
+                // Transform and filter Mapbox results (GeoJSON FeatureCollection format)
+                const strictResults = mapboxData.features
+                  .filter((feature: any) => feature.geometry?.coordinates)
+                  .map((feature: any) => {
+                    const [poiLon, poiLat] = feature.geometry.coordinates;
+                    const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+                    
+                    // Extract name from properties or feature
+                    const props = feature.properties || {};
+                    const name = props.name || props.full_address?.split(',')[0] || 'Unknown Place';
+                    const address = props.full_address || props.place_formatted || '';
+                    
+                    return {
+                      id: `mapbox-${props.mapbox_id || feature.id || Math.random().toString(36)}`,
+                      name,
+                      address,
+                      category: props.poi_category?.[0] || category || 'poi',
+                      latitude: poiLat,
+                      longitude: poiLon,
+                      distance: distance,
+                      distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
+                      withinStrictRadius: distance <= radius
+                    };
+                  })
+                  .filter((place: any) => place.distance <= effectiveRadius)
+                  .sort((a: any, b: any) => a.distance - b.distance);
 
-              if (strictResults.length > 0) {
-                places = strictResults.slice(0, limit);
-                console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places within ${(effectiveRadius/1000).toFixed(1)}km`);
-                provider = 'mapbox';
+                if (strictResults.length > 0) {
+                  places = strictResults.slice(0, limit);
+                  console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places within ${(effectiveRadius/1000).toFixed(1)}km`);
+                  provider = 'mapbox';
+                  foundResults = true;
+                }
               }
             }
           }
