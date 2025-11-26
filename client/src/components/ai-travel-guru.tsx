@@ -302,6 +302,8 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const [showCameraModal, setShowCameraModal] = useState(false);
   const [suggestionPageIndex, setSuggestionPageIndex] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraFacingMode, setCameraFacingMode] = useState<'user' | 'environment'>('environment');
+  const [capturedImagePreview, setCapturedImagePreview] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -1266,17 +1268,32 @@ What can I help you explore today?`,
     }
   };
 
-  const startCamera = async () => {
+  const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode) => {
     try {
+      // Stop existing stream if any
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { 
+          facingMode: facingMode,
+          width: { ideal: 1920 }, 
+          height: { ideal: 1080 },
+          aspectRatio: { ideal: 16 / 9 }
+        },
         audio: false
       });
+      
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        // Ensure video plays
+        videoRef.current.play().catch(err => console.error('Video play error:', err));
         setCameraActive(true);
       }
+      setCameraFacingMode(facingMode);
+      console.log('📱 Camera started with facing mode:', facingMode);
     } catch (error: any) {
       console.error('Camera error:', error);
       toast({
@@ -1286,6 +1303,11 @@ What can I help you explore today?`,
         duration: 4000
       });
     }
+  };
+
+  const switchCamera = async () => {
+    const newFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+    await startCamera(newFacingMode);
   };
 
   const stopCamera = () => {
@@ -1306,14 +1328,28 @@ What can I help you explore today?`,
     canvasRef.current.height = videoRef.current.videoHeight;
     context.drawImage(videoRef.current, 0, 0);
 
+    // Show preview of what was captured
+    const preview = canvasRef.current.toDataURL('image/jpeg', 0.9);
+    setCapturedImagePreview(preview);
+
     // Convert canvas to blob and upload
     canvasRef.current.toBlob((blob) => {
       if (!blob) return;
 
       const file = new File([blob], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      stopCamera();
-      setShowCameraModal(false);
-      fileUploadMutation.mutate(file);
+      
+      // Small delay to show capture animation
+      setTimeout(() => {
+        stopCamera();
+        setShowCameraModal(false);
+        setCapturedImagePreview(null);
+        fileUploadMutation.mutate(file);
+        
+        toast({
+          title: '✅ Photo captured!',
+          description: 'Rachel is analyzing your document...',
+        });
+      }, 500);
     }, 'image/jpeg', 0.9);
   };
 
@@ -4521,87 +4557,119 @@ What can I help you explore today?`,
       {/* Camera Capture Modal */}
       {showCameraModal && (
         <div 
-          className="fixed inset-0 bg-black/90 z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black z-[9999] flex items-center justify-center p-2"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               stopCamera();
               setShowCameraModal(false);
+              setCapturedImagePreview(null);
             }
           }}
         >
-          <div className="bg-black rounded-2xl w-full max-w-lg border-2 border-cyan-500 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300">
-            <div className="flex flex-col items-center text-center space-y-4 p-6">
-              {/* Title with Status */}
-              <div className="w-full flex items-center justify-between">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                  <Camera className="w-5 h-5 text-cyan-400" />
-                  Live Camera
-                </h3>
-                <div className="flex items-center gap-1.5">
-                  {cameraActive ? (
-                    <>
-                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                      <span className="text-xs text-green-400 font-semibold">LIVE</span>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
-                      <span className="text-xs text-yellow-400 font-semibold">STARTING...</span>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Large Video Feed */}
-              <div className="relative w-full bg-black rounded-lg overflow-hidden aspect-video border border-cyan-400/50">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full h-full object-cover"
-                />
-                <canvas ref={canvasRef} className="hidden" />
-                
-                {/* Overlay guides for document alignment */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="border-4 border-cyan-300/30 rounded-lg w-4/5 h-4/5"></div>
-                </div>
-
-                {/* Status overlay when not ready */}
-                {!cameraActive && (
-                  <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                    <div className="text-center">
-                      <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
-                      <p className="text-cyan-300 text-sm">Requesting camera access...</p>
-                    </div>
+          <div className="bg-black rounded-2xl w-full max-w-2xl border-2 border-cyan-500 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-700 p-4">
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <Camera className="w-5 h-5 text-cyan-400" />
+                Live Camera
+              </h3>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-300">
+                  {cameraFacingMode === 'environment' ? '📷 Back Camera' : '🤳 Front Camera'}
+                </span>
+                {cameraActive && (
+                  <div className="flex items-center gap-1.5 ml-2">
+                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span className="text-xs text-green-400 font-semibold">LIVE</span>
                   </div>
                 )}
               </div>
+            </div>
 
-              {/* Instructions */}
-              <div className="bg-slate-800/50 rounded-lg p-4 w-full border border-slate-700">
-                <p className="text-sm text-gray-300 mb-2">📸 <strong>What to capture:</strong></p>
-                <ul className="text-xs text-gray-400 space-y-1 text-left">
-                  <li>✓ Flight confirmations</li>
-                  <li>✓ eVisas & travel documents</li>
-                  <li>✓ Hotel bookings</li>
-                  <li>✓ Any travel-related info</li>
+            {/* Main Content */}
+            <div className="flex-1 overflow-auto p-4 flex flex-col gap-4">
+              {/* Video Feed or Preview */}
+              {!capturedImagePreview ? (
+                <div className="relative w-full bg-black rounded-lg overflow-hidden border border-cyan-400/50 flex-1 flex items-center justify-center min-h-[300px]">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full h-full object-cover"
+                    style={{ transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')' }}
+                  />
+                  <canvas ref={canvasRef} className="hidden" />
+                  
+                  {/* Alignment Guide */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="border-4 border-cyan-300/30 rounded-2xl w-4/5 h-4/5 flex flex-col items-center justify-center">
+                      <div className="text-center text-cyan-300/60 text-sm font-semibold">
+                        📄 Position document here
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Loading State */}
+                  {!cameraActive && (
+                    <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
+                      <div className="text-center">
+                        <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
+                        <p className="text-cyan-300 text-sm">Starting camera...</p>
+                        <p className="text-gray-500 text-xs mt-1">Allow camera access in your browser</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Captured Image Preview */
+                <div className="w-full rounded-lg overflow-hidden border border-green-400/50 flex-1 flex items-center justify-center min-h-[300px] bg-black">
+                  <img 
+                    src={capturedImagePreview} 
+                    alt="Captured" 
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              )}
+
+              {/* What Rachel Will See */}
+              <div className="bg-slate-800/50 rounded-lg p-3 border border-slate-700">
+                <p className="text-sm text-cyan-300 font-semibold mb-2">✨ What Rachel Will Analyze:</p>
+                <ul className="text-xs text-gray-400 space-y-1 ml-2">
+                  <li>✓ Flight confirmations & receipts</li>
+                  <li>✓ eVisas & passport pages</li>
+                  <li>✓ Hotel & booking confirmations</li>
+                  <li>✓ Travel documents & tickets</li>
                 </ul>
               </div>
+            </div>
 
-              {/* Controls */}
-              <div className="flex gap-3 w-full">
+            {/* Controls Footer */}
+            <div className="border-t border-slate-700 p-4 flex gap-2">
+              {!capturedImagePreview && (
                 <Button
-                  onClick={() => {
-                    stopCamera();
-                    setShowCameraModal(false);
-                  }}
-                  className="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
-                  data-testid="button-camera-cancel"
+                  onClick={switchCamera}
+                  disabled={!cameraActive}
+                  className="flex-shrink-0 bg-slate-600 hover:bg-slate-700 text-white px-3"
+                  title="Switch between front and back camera"
                 >
-                  Close
+                  🔄 Switch
                 </Button>
+              )}
+              
+              <Button
+                onClick={() => {
+                  stopCamera();
+                  setShowCameraModal(false);
+                  setCapturedImagePreview(null);
+                }}
+                className="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
+                data-testid="button-camera-cancel"
+              >
+                {capturedImagePreview ? 'Retake' : 'Close'}
+              </Button>
+
+              {!capturedImagePreview && (
                 <Button
                   onClick={captureImage}
                   disabled={!cameraActive || fileUploadMutation.isPending}
@@ -4611,12 +4679,12 @@ What can I help you explore today?`,
                   {fileUploadMutation.isPending ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Analyzing...</span>
+                      <span>Processing...</span>
                     </>
                   ) : !cameraActive ? (
                     <>
-                      <Camera className="w-4 h-4" />
-                      <span>Waiting for camera...</span>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Loading...</span>
                     </>
                   ) : (
                     <>
@@ -4625,7 +4693,28 @@ What can I help you explore today?`,
                     </>
                   )}
                 </Button>
-              </div>
+              )}
+
+              {capturedImagePreview && (
+                <Button
+                  onClick={captureImage}
+                  disabled={fileUploadMutation.isPending}
+                  className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold flex items-center justify-center gap-2"
+                  data-testid="button-send-to-rachel"
+                >
+                  {fileUploadMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending to Rachel...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Send to Rachel</span>
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
           </div>
         </div>
