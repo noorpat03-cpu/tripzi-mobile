@@ -1,0 +1,234 @@
+v2/:4  GET https://api.puter.com/whoami 401 (Unauthorized)
+whoami @ v2/:4
+(anonymous) @ v2/:4
+await in (anonymous)
+(anonymous) @ v2/:4
+(anonymous) @ v2/:4
+(anonymous) @ v2/:4
+(anonymous) @ v2/:4
+(anonymous) @ v2/:4
+client:536 WebSocket connection to 'wss://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/?token=jGvNByw3_61U' failed: 
+setupWebSocket @ client:536
+(anonymous) @ client:531
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=jGvNByw3_61U' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555
+chunk-RPCDYKBN.js?v=6f38dfc6:21551 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+toast-provider.tsx:48 [🍞 Toast] Rendering provider, toasts count: 0 []
+ai-travel-guru.tsx:214 🎭 Initial rachelPersonality from localStorage: calm
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:129 AITravelGuru props: {forceOpen: true, embedded: true, navigateOnClose: false}
+ai-travel-guru.tsx:130 AITravelGuru state: {isOpen: true}
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:227 🔄 Syncing voice preference from database: {personality: 'calm', gender: 'female'}
+ai-travel-guru.tsx:228 🔄 Setting rachelPersonality to: calm
+ai-travel-guru.tsx:232 ✅ rachelPersonality synced: calm
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:394 🖥️ Not mobile, audio unlock not needed
+ai-travel-guru.tsx:401 🎙️ Puter authentication status: false
+ai-travel-guru.tsx:404 🎤 Mobile Audio Detection: {browser: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb…KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', isMobile: false, isIOS: false, isInPWA: false, hasWebkit: true, …}
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+firebase.ts:145 === CHECKING REDIRECT RESULT ===
+firebase.ts:146 Current URL: https://9baff608-786b-4aad-a94d-9c5c3a0c3406-00-spr1q37zat0q.riker.replit.dev/ai-travel-agent
+firebase.ts:147 Auth state before getRedirectResult: null
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+LocationSharingContext.tsx:108 [Motion Detection] State reset
+useAuth.ts:10 === SETTING UP AUTH LISTENER ===
+ai-travel-guru.tsx:462 🎤 Speech recognition mode: CONTINUOUS (push-to-talk)
+ai-travel-guru.tsx:471 🌐 Setting speech recognition language to: en-US
+ai-travel-guru.tsx:472    Device language: en-US
+ai-travel-guru.tsx:473    Saved preference: null
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+useAuth.ts:13 🔥 Auth state changed: User logged in
+useAuth.ts:15 User details: {uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', email: 'noorpat01@gmail.com', displayName: 'Noor Patel', photoURL: 'https://lh3.googleusercontent.com/a/ACg8ocL-CDnORgARQ3Yi7LOuZlf3xHhYFlUCxQ7TVJGEkPODtC7V5Q=s96-c', emailVerified: true}
+firebase.ts:150 Redirect result: null
+firebase.ts:162 No redirect result found
+firebase.ts:163 Current auth user after check: _UserImpl {providerId: 'firebase', proactiveRefresh: ProactiveRefresh, reloadUserInfo: {…}, reloadListener: null, uid: 'nTmdQdCIK8TfrfGzVG2dg9u3U7C3', …}
+firebase.ts:40 ✅ Firebase auth persistence enabled - login will persist across sessions
+ai-travel-guru.tsx:1760 📱 Opening camera modal...
+ai-travel-guru.tsx:1815 📱 Modal visible - requesting permission...
+ai-travel-guru.tsx:1781 📱 Requesting camera permission from modal...
+ai-travel-guru.tsx:1794 ✅ Camera permission granted!
+ai-travel-guru.tsx:1824 📱 Modal rendered and permission granted - attaching stream...
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 1
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 2
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 3
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 4
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 5
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 6
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 7
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 8
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 9
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 10
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 11
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 12
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 13
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 14
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 15
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 16
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 17
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 18
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 19
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 20
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 21
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 22
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 23
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 24
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 25
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 26
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 27
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 28
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 29
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 30
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 31
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 32
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 33
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 34
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 35
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 36
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 37
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 38
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 39
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 40
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 41
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 42
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 43
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 44
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 45
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 46
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 47
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 48
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 49
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 50
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 51
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 52
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 53
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 54
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 55
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 56
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 57
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 58
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 59
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 60
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 61
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 62
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 63
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 64
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 65
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 66
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 67
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 68
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 69
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 70
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 71
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 72
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 73
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 74
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 75
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 76
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 77
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 78
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 79
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 80
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 81
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 82
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 83
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 84
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 85
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 86
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 87
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 88
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 89
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 90
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 91
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 92
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 93
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 94
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 95
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 96
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 97
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 98
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 99
+ai-travel-guru.tsx:1838 📱 Waiting for video element... attempt 100
+ai-travel-guru.tsx:1841 ❌ Video element not found after 10 seconds
+attachStreamToVideo @ ai-travel-guru.tsx:1841
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839
+setTimeout
+attachStreamToVideo @ ai-travel-guru.tsx:1839

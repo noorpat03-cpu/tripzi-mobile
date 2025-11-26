@@ -1817,33 +1817,40 @@ What can I help you explore today?`,
     }
   }, [showCameraModal]);
 
-  // Step 3: Attach stream to video element AFTER modal renders (separate effect ensures DOM is ready)
+  // Step 3: Attach stream to video element AFTER modal renders (use requestAnimationFrame to ensure DOM is painted)
   useEffect(() => {
     if (!showCameraModal || !permissionGranted || !streamRef.current) return;
     
-    console.log('📱 Modal rendered and permission granted - attaching stream...');
+    console.log('📱 Permission granted - scheduling stream attach after paint...');
     
-    let attempts = 0;
-    const maxAttempts = 100; // 10 seconds with 100ms intervals
-    const attachStreamToVideo = () => {
-      const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+    // Use requestAnimationFrame to wait until the browser has painted the modal to the screen
+    // This ensures the video element exists in the DOM before we try to access it
+    const frameId = requestAnimationFrame(() => {
+      console.log('📱 Paint complete - attaching camera stream to video element...');
       
-      if (videoEl && streamRef.current) {
-        console.log('✅ Found video element on attempt', attempts, '- attaching stream...');
-        videoEl.srcObject = streamRef.current;
-        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-        setCameraActive(true);
-      } else if (attempts < maxAttempts) {
-        attempts++;
-        console.log('📱 Waiting for video element... attempt', attempts);
-        setTimeout(attachStreamToVideo, 100);
-      } else {
-        console.error('❌ Video element not found after 10 seconds');
-        // Don't show toast, just log the error
-      }
-    };
+      let attempts = 0;
+      const maxAttempts = 50; // 5 seconds with 100ms intervals
+      const attachStreamToVideo = () => {
+        const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+        
+        if (videoEl && streamRef.current) {
+          console.log('✅ Found video element - attaching stream!');
+          videoEl.srcObject = streamRef.current;
+          videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+          setCameraActive(true);
+        } else if (attempts < maxAttempts) {
+          attempts++;
+          if (attempts === 1) console.log('📱 Waiting for video element to appear in DOM...');
+          setTimeout(attachStreamToVideo, 100);
+        } else {
+          console.error('❌ Video element not found');
+        }
+      };
+      
+      attachStreamToVideo();
+    });
     
-    attachStreamToVideo();
+    return () => cancelAnimationFrame(frameId);
   }, [showCameraModal, permissionGranted]);
 
   const handleQuickAction = (action: any) => {
