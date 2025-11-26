@@ -275,7 +275,6 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -299,25 +298,8 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const manualStopRequestedRef = useRef<boolean>(false); // True when user releases button
   const transcriptBufferRef = useRef<string>(''); // Accumulate final transcripts across auto-restarts
 
-  // Camera capture state and refs
-  const [showCameraModal, setShowCameraModal] = useState(false);
+  // Suggestion carousel state
   const [suggestionPageIndex, setSuggestionPageIndex] = useState(0);
-  const [cameraActive, setCameraActive] = useState(false);
-  const [cameraFacingMode, setCameraFacingMode] = useState<'user' | 'environment'>('environment');
-  const [capturedImagePreview, setCapturedImagePreview] = useState<string | null>(null);
-  const [permissionGranted, setPermissionGranted] = useState(false);
-  const [requestingPermission, setRequestingPermission] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-
-  // Cleanup when modal closes
-  useEffect(() => {
-    if (!showCameraModal) {
-      stopCamera();
-      setCapturedImagePreview(null);
-    }
-  }, [showCameraModal]);
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
@@ -340,11 +322,6 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
     // Detect mobile device
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    
-    // ⚠️ iOS PWA: Camera not supported - warn user
-    if (isIOS && isInPWA) {
-      console.warn('⚠️ iOS PWA detected - Camera API not available in standalone mode. Use Safari browser instead.');
-    }
 
     // Check speech recognition support with mobile restrictions
     const hasWebkit = 'webkitSpeechRecognition' in window;
@@ -1284,132 +1261,6 @@ What can I help you explore today?`,
     }
   };
 
-  const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode, retries = 0) => {
-    try {
-      console.log('📱 startCamera called with facingMode:', facingMode, 'retries:', retries);
-      
-      // CRITICAL: Ensure video element exists in DOM
-      let videoElement = videoRef.current;
-      if (!videoElement && retries < 10) {
-        console.log('⏳ Video element not found in ref, retrying...');
-        await new Promise(resolve => setTimeout(resolve, 100));
-        return startCamera(facingMode, retries + 1);
-      }
-      
-      if (!videoElement) {
-        console.error('❌ videoRef.current is still null after 10 retries!');
-        return;
-      }
-      
-      // Stop existing stream if any
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-      }
-
-      const constraints = {
-        video: { 
-          facingMode: facingMode,
-          width: { ideal: 1280 }, 
-          height: { ideal: 720 }
-        },
-        audio: false
-      };
-      
-      console.log('📱 Requesting getUserMedia with constraints:', constraints);
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      console.log('📱 Got stream successfully:', stream);
-      
-      streamRef.current = stream;
-      
-      if (videoRef.current) {
-        console.log('📱 Attaching stream to video element...');
-        videoRef.current.srcObject = stream;
-        
-        // CRITICAL for iOS Safari: must call play() explicitly
-        console.log('📱 Calling play() on video element...');
-        const playPromise = videoRef.current.play();
-        
-        if (playPromise !== undefined) {
-          playPromise
-            .then(() => {
-              console.log('✅ Video playing successfully');
-              setCameraActive(true);
-              setCameraFacingMode(facingMode);
-            })
-            .catch((err) => {
-              console.error('⚠️ Play error (expected on some browsers):', err);
-              // Still mark as active - stream is ready even if autoplay failed
-              setCameraActive(true);
-              setCameraFacingMode(facingMode);
-            });
-        } else {
-          console.log('📱 play() returned undefined, setting active directly');
-          setCameraActive(true);
-          setCameraFacingMode(facingMode);
-        }
-      } else {
-        console.error('❌ videoRef.current is null after getting stream!');
-      }
-    } catch (error: any) {
-      console.error('❌ Camera error:', error);
-      toast({
-        title: '❌ Camera access denied',
-        description: 'Please enable camera permissions in your browser settings',
-        variant: 'destructive',
-        duration: 4000
-      });
-      setCameraActive(false);
-    }
-  };
-
-  const switchCamera = async () => {
-    const newFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
-    await startCamera(newFacingMode);
-  };
-
-  const stopCamera = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-      setCameraActive(false);
-    }
-  };
-
-  const captureImage = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
-
-    const context = canvasRef.current.getContext('2d');
-    if (!context) return;
-
-    canvasRef.current.width = videoRef.current.videoWidth;
-    canvasRef.current.height = videoRef.current.videoHeight;
-    context.drawImage(videoRef.current, 0, 0);
-
-    // Show preview of what was captured
-    const preview = canvasRef.current.toDataURL('image/jpeg', 0.9);
-    setCapturedImagePreview(preview);
-
-    // Convert canvas to blob and upload
-    canvasRef.current.toBlob((blob) => {
-      if (!blob) return;
-
-      const file = new File([blob], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      
-      // Small delay to show capture animation
-      setTimeout(() => {
-        stopCamera();
-        setShowCameraModal(false);
-        setCapturedImagePreview(null);
-        fileUploadMutation.mutate(file);
-        
-        toast({
-          title: '✅ Photo captured!',
-          description: 'Rachel is analyzing your document...',
-        });
-      }, 500);
-    }, 'image/jpeg', 0.9);
-  };
-
   const sendMessage = (messageText: string) => {
     console.log('📨 sendMessage called:', { 
       messageText: messageText.substring(0, 50), 
@@ -1726,16 +1577,6 @@ What can I help you explore today?`,
       contextualActions.push({ icon: Globe, label: "Translate", query: "Help me with local language phrases for what we're discussing" });
     }
     
-    // Add Live Camera action (only for non-iOS PWA users)
-    // iOS PWA mode doesn't support camera access
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const isInPWA = window.matchMedia('(display-mode: standalone)').matches || 
-                    (window.navigator as any).standalone === true;
-    
-    if (!isIOS || !isInPWA) {
-      contextualActions.push({ icon: Camera, label: "Live Camera", action: "camera" });
-    }
-    
     // Fill remaining slots with general suggestions
     const generalSuggestions = [
       { icon: Compass, label: "More Ideas", query: "What else can I explore based on our conversation?" },
@@ -1756,116 +1597,9 @@ What can I help you explore today?`,
 
   const quickActions = getContextualSuggestions();
 
-  // Step 1: Open device camera for capture (using native file input)
-  const requestCameraPermission = async () => {
-    console.log('📱 Opening device camera...');
-    cameraInputRef.current?.click();
-  };
-
-  // Handle camera capture from native file input
-  const handleCameraCapture = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    
-    console.log('📱 Image captured:', file.name);
-    
-    // Upload the image
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    try {
-      const response = await fileUploadMutation.mutateAsync(formData);
-      console.log('✅ Image uploaded successfully');
-      
-      // Clear the input for next use
-      if (cameraInputRef.current) {
-        cameraInputRef.current.value = '';
-      }
-    } catch (error) {
-      console.error('❌ Upload failed:', error);
-    }
-  };
-
-  // Step 2: Request permission when modal opens
-  const requestPermissionInModal = async () => {
-    console.log('📱 Requesting camera permission from modal...');
-    setRequestingPermission(true);
-    try {
-      // Request camera permission - this shows the system permission prompt
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { 
-          facingMode: 'environment',
-          width: { ideal: 1280 }, 
-          height: { ideal: 720 }
-        },
-        audio: false
-      });
-      
-      console.log('✅ Camera permission granted!');
-      streamRef.current = stream;
-      setPermissionGranted(true);
-      
-      // Keep trying to attach stream for up to 5 seconds
-      let attempts = 0;
-      const tryAttach = () => {
-        const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
-        if (videoEl && streamRef.current) {
-          console.log('✅ Stream attached successfully');
-          videoEl.srcObject = streamRef.current;
-          videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-          setCameraActive(true);
-        } else if (attempts < 50) {
-          attempts++;
-          setTimeout(tryAttach, 100);
-        } else {
-          console.error('❌ Could not find video element');
-        }
-      };
-      tryAttach();
-      
-    } catch (error: any) {
-      console.error('❌ Camera error:', error);
-      toast({
-        title: '❌ Camera access denied',
-        description: 'Please enable camera permissions in your browser settings.',
-        variant: 'destructive',
-        duration: 4000
-      });
-      setPermissionGranted(false);
-    } finally {
-      setRequestingPermission(false);
-    }
-  };
-
-  // Request permission when modal first opens
-  useEffect(() => {
-    if (showCameraModal && !permissionGranted && !requestingPermission) {
-      console.log('📱 Modal visible - requesting permission...');
-      requestPermissionInModal();
-    }
-  }, [showCameraModal]);
-
-  // Callback ref to attach stream if it's available when video element is created
-  const videoCallbackRef = useCallback((videoEl: HTMLVideoElement | null) => {
-    if (videoEl) {
-      videoRef.current = videoEl;
-      // If stream is already available, attach it
-      if (streamRef.current) {
-        console.log('✅ Video element mounted with stream available - attaching now');
-        videoEl.srcObject = streamRef.current;
-        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-        setCameraActive(true);
-      }
-    } else {
-      videoRef.current = null;
-    }
-  }, []);
-
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
       getUserLocation();
-    } else if (action.action === "camera") {
-      requestCameraPermission();
     } else if (action.query) {
       sendMessage(action.query);
     }
@@ -4049,17 +3783,6 @@ What can I help you explore today?`,
               data-testid="input-file-upload"
             />
             
-            {/* Native camera capture input */}
-            <input
-              ref={cameraInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleCameraCapture}
-              className="hidden"
-              aria-label="Capture photo with camera"
-            />
-            
             {/* File upload button */}
             <Button
               onClick={() => fileInputRef.current?.click()}
@@ -4695,21 +4418,6 @@ What can I help you explore today?`,
                 <Paperclip className="w-4 h-4" />
               )}
             </Button>
-
-            {/* Camera Scan button - right next to attachment for mobile */}
-            <Button
-              onClick={requestCameraPermission}
-              disabled={fileUploadMutation.isPending || requestingPermission}
-              className="bg-cyan-600 hover:bg-cyan-700 h-10 w-10 rounded-lg flex-shrink-0 flex items-center justify-center"
-              data-testid="button-capture-camera"
-              title="Scan travel documents with camera"
-            >
-              {requestingPermission ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Camera className="w-5 h-5" />
-              )}
-            </Button>
             
             <div className="flex-1">
               <Input
@@ -4733,177 +4441,6 @@ What can I help you explore today?`,
           </div>
         </div>
       </div>
-
-      {/* Camera Capture Modal */}
-      {showCameraModal && (
-        <div 
-          data-camera-modal="true"
-          className="fixed inset-0 bg-black z-[9999] flex items-center justify-center p-2"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              stopCamera();
-              setShowCameraModal(false);
-              setCapturedImagePreview(null);
-            }
-          }}
-        >
-          <div className="bg-black rounded-2xl w-full max-w-2xl border-2 border-cyan-500 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-700 p-4">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <Camera className="w-5 h-5 text-cyan-400" />
-                Live Camera
-              </h3>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-300">
-                  {cameraFacingMode === 'environment' ? '📷 Back Camera' : '🤳 Front Camera'}
-                </span>
-                {cameraActive && (
-                  <div className="flex items-center gap-1.5 ml-2">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                    <span className="text-xs text-green-400 font-semibold">LIVE</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="flex-1 overflow-auto p-4 flex flex-col gap-4">
-              {/* Video Feed or Preview */}
-              {!capturedImagePreview ? (
-                <div className="relative w-full bg-black rounded-lg overflow-hidden border border-cyan-400/50 flex-1 flex items-center justify-center min-h-[300px]">
-                  <video
-                    ref={videoCallbackRef}
-                    data-camera-preview="true"
-                    autoPlay
-                    playsInline
-                    muted
-                    controls={false}
-                    className="w-full h-full object-cover bg-black"
-                    style={{ 
-                      transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')'
-                    }}
-                  />
-                  <canvas ref={canvasRef} className="hidden" />
-                  
-                  {/* Alignment Guide */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="border-4 border-cyan-300/30 rounded-2xl w-4/5 h-4/5 flex flex-col items-center justify-center">
-                      <div className="text-center text-cyan-300/60 text-sm font-semibold">
-                        📄 Position document here
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Loading State */}
-                  {!cameraActive && (
-                    <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                      <div className="text-center">
-                        <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
-                        <p className="text-cyan-300 text-sm">Starting camera...</p>
-                        <p className="text-gray-500 text-xs mt-1">Allow camera access in your browser</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                /* Captured Image Preview */
-                <div className="w-full rounded-lg overflow-hidden border border-green-400/50 flex-1 flex items-center justify-center min-h-[300px] bg-black">
-                  <img 
-                    src={capturedImagePreview} 
-                    alt="Captured" 
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              )}
-
-              {/* What Rachel Will See */}
-              <div className="bg-slate-800/50 rounded-lg p-3 border border-slate-700">
-                <p className="text-sm text-cyan-300 font-semibold mb-2">✨ What Rachel Will Analyze:</p>
-                <ul className="text-xs text-gray-400 space-y-1 ml-2">
-                  <li>✓ Flight confirmations & receipts</li>
-                  <li>✓ eVisas & passport pages</li>
-                  <li>✓ Hotel & booking confirmations</li>
-                  <li>✓ Travel documents & tickets</li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Controls Footer */}
-            <div className="border-t border-slate-700 p-4 flex gap-2">
-              {!capturedImagePreview && (
-                <Button
-                  onClick={switchCamera}
-                  disabled={!cameraActive}
-                  className="flex-shrink-0 bg-slate-600 hover:bg-slate-700 text-white px-3"
-                  title="Switch between front and back camera"
-                >
-                  🔄 Switch
-                </Button>
-              )}
-              
-              <Button
-                onClick={() => {
-                  stopCamera();
-                  setShowCameraModal(false);
-                  setCapturedImagePreview(null);
-                }}
-                className="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
-                data-testid="button-camera-cancel"
-              >
-                {capturedImagePreview ? 'Retake' : 'Close'}
-              </Button>
-
-              {!capturedImagePreview && (
-                <Button
-                  onClick={captureImage}
-                  disabled={!cameraActive || fileUploadMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold flex items-center justify-center gap-2"
-                  data-testid="button-camera-capture"
-                >
-                  {fileUploadMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Processing...</span>
-                    </>
-                  ) : !cameraActive ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Loading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Camera className="w-4 h-4" />
-                      <span>📸 Capture</span>
-                    </>
-                  )}
-                </Button>
-              )}
-
-              {capturedImagePreview && (
-                <Button
-                  onClick={captureImage}
-                  disabled={fileUploadMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold flex items-center justify-center gap-2"
-                  data-testid="button-send-to-rachel"
-                >
-                  {fileUploadMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Sending to Rachel...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      <span>Send to Rachel</span>
-                    </>
-                  )}
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Beautiful Audio Unlock Modal - Mobile/Tablet Only */}
       {showAudioUnlockButton && !audioUnlocked && (

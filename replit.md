@@ -18,6 +18,9 @@ Testing Notes:
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.
 - **Manual Testing**: Verify features manually through browser interaction and log inspection until Phase 4.
 
+Deferred Features:
+- **Live Camera Capture (Nov 2025)**: Removed due to browser/OS limitations. File upload for PDFs and images (JPEG, PNG, HEIC) works reliably. Live camera feature deferred to native mobile app development cycle where we'll have proper access to device cameras without browser constraints.
+
 ## System Architecture
 
 ### UI/UX Decisions
