@@ -2522,8 +2522,16 @@ function NearbyPlacesPanel({
     };
   }, []);
 
+  // Stabilize location for query key - use buckets (~110m) to prevent constant key changes
+  // This prevents results from disappearing when GPS updates slightly
+  const stableLatBucket = currentUserLocation ? currentUserLocation.coords.latitude.toFixed(3) : null;
+  const stableLngBucket = currentUserLocation ? currentUserLocation.coords.longitude.toFixed(3) : null;
+  
+  // Track if a search has been triggered (to keep results persistent)
+  const [hasSearched, setHasSearched] = useState(false);
+
   const { data: places, isLoading, refetch } = useQuery({
-    queryKey: ['/api/location/nearby-places', currentUserLocation?.coords.latitude, currentUserLocation?.coords.longitude, selectedCategory, searchQuery, transportMode, searchRadius],
+    queryKey: ['/api/location/nearby-places', stableLatBucket, stableLngBucket, selectedCategory, searchQuery, transportMode, searchRadius],
     queryFn: async () => {
       if (!currentUserLocation) return { places: [] };
       
@@ -2575,9 +2583,10 @@ function NearbyPlacesPanel({
       
       return response as { places: any[] };
     },
-    // Only run when user has selected a category OR entered a search query
-    enabled: false, // Manual refresh only - no automatic polling
-    staleTime: Infinity // Keep results fresh until manual refresh
+    // Enable query when there's an active search (category or query selected)
+    enabled: hasSearched && !!(selectedCategory || searchQuery.trim()),
+    staleTime: 5 * 60 * 1000, // Keep results fresh for 5 minutes
+    gcTime: 10 * 60 * 1000 // Keep in cache for 10 minutes
   });
 
   const navigateToPlace = (place: any) => {
@@ -2648,16 +2657,13 @@ function NearbyPlacesPanel({
     return index !== -1 ? index : 0;
   };
 
-  // Handle slider change - auto-refresh if there's an active search
+  // Handle slider change - React Query auto-refetches when queryKey changes (radius is in key)
   const handleSliderChange = (values: number[]) => {
     const index = values[0];
     const option = radiusOptions[index];
     if (option) {
       setSearchRadius(option.km);
-      // Auto-refresh results if there's an active search (category or text query)
-      if (selectedCategory || searchQuery.trim()) {
-        setTimeout(() => refetch(), 0);
-      }
+      // No manual refetch needed - React Query auto-fetches when enabled and queryKey changes
     }
   };
 
@@ -2760,11 +2766,11 @@ function NearbyPlacesPanel({
                 if (selectedCategory === cat.id) {
                   // Toggle: If clicking selected category, clear results and deselect
                   setSelectedCategory(null);
+                  setHasSearched(false);
                 } else {
                   // Select new category and fetch results
                   setSelectedCategory(cat.id);
-                  // Trigger search after state update
-                  setTimeout(() => refetch(), 0);
+                  setHasSearched(true);
                 }
               }}
               className="min-h-[52px] sm:min-h-[56px] text-xs sm:text-sm touch-none flex flex-col items-center justify-center gap-1 px-2 py-2"
@@ -2796,8 +2802,10 @@ function NearbyPlacesPanel({
               if (newValue.trim().length >= 3) {
                 debounceTimeoutRef.current = setTimeout(() => {
                   setSelectedCategory(null); // Clear category selection
-                  refetch();
+                  setHasSearched(true); // Enable query to auto-fetch
                 }, 500);
+              } else if (!newValue.trim()) {
+                setHasSearched(false); // Disable when cleared
               }
             }}
             onKeyDown={(e) => {
@@ -2807,7 +2815,7 @@ function NearbyPlacesPanel({
                   clearTimeout(debounceTimeoutRef.current);
                 }
                 setSelectedCategory(null); // Clear category selection
-                refetch();
+                setHasSearched(true); // Enable query to auto-fetch
               }
             }}
             className="text-sm sm:text-base min-h-[44px]"
@@ -2819,7 +2827,7 @@ function NearbyPlacesPanel({
             onClick={() => {
               if (searchQuery.trim()) {
                 setSelectedCategory(null); // Clear category selection
-                refetch();
+                setHasSearched(true); // Enable query to auto-fetch
               }
             }}
             className="min-h-[44px] min-w-[44px]"
@@ -2828,7 +2836,7 @@ function NearbyPlacesPanel({
             <Search className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
           {/* Refresh button - only shows when there are results */}
-          {(selectedCategory || searchQuery) && (
+          {hasSearched && (selectedCategory || searchQuery) && (
             <Button 
               size="icon" 
               variant="outline" 
@@ -2850,7 +2858,7 @@ function NearbyPlacesPanel({
               <Skeleton className="h-20 w-full" />
               <Skeleton className="h-20 w-full" />
             </div>
-          ) : !selectedCategory && !searchQuery ? (
+          ) : !hasSearched || (!selectedCategory && !searchQuery) ? (
             <div className="text-center py-6 px-4 bg-muted/30 rounded-lg border-2 border-dashed">
               <MapPinned className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-60" />
               <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2">How to Find Nearby Places</h3>
