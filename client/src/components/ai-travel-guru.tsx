@@ -1285,9 +1285,21 @@ What can I help you explore today?`,
     }
   };
 
-  const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode) => {
+  const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode, retries = 5) => {
     try {
-      console.log('📱 startCamera called with facingMode:', facingMode);
+      console.log('📱 startCamera called with facingMode:', facingMode, 'retries:', retries);
+      
+      // CRITICAL: Wait for video element to be mounted in DOM (iOS Safari requires this)
+      if (!videoRef.current && retries > 0) {
+        console.log('⏳ Video element not ready, retrying in 100ms...');
+        setTimeout(() => startCamera(facingMode, retries - 1), 100);
+        return;
+      }
+      
+      if (!videoRef.current) {
+        console.error('❌ videoRef.current is still null after retries!');
+        return;
+      }
       
       // Stop existing stream if any
       if (streamRef.current) {
@@ -1336,7 +1348,7 @@ What can I help you explore today?`,
           setCameraFacingMode(facingMode);
         }
       } else {
-        console.error('❌ videoRef.current is null!');
+        console.error('❌ videoRef.current is null after getting stream!');
       }
     } catch (error: any) {
       console.error('❌ Camera error:', error);
