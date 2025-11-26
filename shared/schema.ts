@@ -1461,6 +1461,118 @@ export const insertLocationStalenessNotificationSchema = createInsertSchema(loca
 export type LocationStalenessNotification = typeof locationStalenessNotifications.$inferSelect;
 export type InsertLocationStalenessNotification = z.infer<typeof insertLocationStalenessNotificationSchema>;
 
+// ============================================================================
+// RACHEL'S SHARED KNOWLEDGE SYSTEM
+// Verified facts that Rachel learns and shares across all users
+// ============================================================================
+
+// Knowledge Facts - Verified facts with confidence scoring and scope
+export const knowledgeFacts = pgTable("knowledge_facts", {
+  id: serial("id").primaryKey(),
+  
+  // Fact categorization
+  category: text("category").notNull().$type<'visa' | 'entry_requirements' | 'vaccination' | 'currency' | 'customs' | 'safety' | 'transportation' | 'general'>(),
+  subject: text("subject").notNull(), // e.g., "visa_policy", "entry_requirement", "vaccination_required"
+  
+  // Scope determines who can see this fact
+  scope: text("scope").notNull().$type<'user' | 'cohort' | 'global'>().default('user'),
+  
+  // Fact parameters (for querying/matching)
+  params: jsonb("params").$type<{
+    passportCountry?: string;
+    destinationCountry?: string;
+    durationDays?: number;
+    purpose?: string;
+    [key: string]: any;
+  }>().notNull().default({}),
+  
+  // The actual fact content
+  factValue: text("fact_value").notNull(), // e.g., "US passport holders can stay visa-free for 90 days"
+  referenceText: text("reference_text"), // Original text from source document
+  
+  // Confidence and verification
+  confidence: real("confidence").notNull().default(0.5), // 0-1 scale
+  status: text("status").notNull().$type<'verified' | 'weakly_verified' | 'unverified'>().default('unverified'),
+  
+  // Versioning
+  validFrom: timestamp("valid_from").defaultNow(),
+  validTo: timestamp("valid_to"), // null = still valid
+  supersedesId: integer("supersedes_id").references((): any => knowledgeFacts.id), // Previous version this replaces
+  
+  // Provenance
+  createdByUserId: varchar("created_by_user_id").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("knowledge_facts_category_idx").on(table.category),
+  index("knowledge_facts_scope_status_idx").on(table.scope, table.status),
+  index("knowledge_facts_params_idx").on(table.params), // GIN index for JSONB queries
+]);
+
+export const insertKnowledgeFactSchema = createInsertSchema(knowledgeFacts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type KnowledgeFact = typeof knowledgeFacts.$inferSelect;
+export type InsertKnowledgeFact = z.infer<typeof insertKnowledgeFactSchema>;
+
+// Fact Sources - Track where facts came from for verification
+export const factSources = pgTable("fact_sources", {
+  id: serial("id").primaryKey(),
+  factId: integer("fact_id").notNull().references(() => knowledgeFacts.id, { onDelete: 'cascade' }),
+  
+  // Source type and trust level
+  sourceType: text("source_type").notNull().$type<'user_document' | 'official_api' | 'gov_website' | 'agent_research' | 'curated_ruleset'>(),
+  trustScore: real("trust_score").notNull().default(0.5), // 0-1 scale based on source type
+  
+  // Source details
+  sourceUrl: text("source_url"), // URL if from web
+  sourceDomain: text("source_domain"), // e.g., "state.gov", "evisa.gov.tr"
+  documentRef: text("document_ref"), // Reference to uploaded document if applicable
+  extractedText: text("extracted_text"), // The exact text that was extracted
+  
+  // Verification metadata
+  checksum: text("checksum"), // Hash of source content for change detection
+  extractedAt: timestamp("extracted_at").notNull().defaultNow(),
+  lastVerifiedAt: timestamp("last_verified_at"),
+}, (table) => [
+  index("fact_sources_fact_idx").on(table.factId),
+  index("fact_sources_type_idx").on(table.sourceType),
+]);
+
+export const insertFactSourceSchema = createInsertSchema(factSources).omit({
+  id: true,
+  extractedAt: true,
+});
+
+export type FactSource = typeof factSources.$inferSelect;
+export type InsertFactSource = z.infer<typeof insertFactSourceSchema>;
+
+// Fact Feedback - User votes on fact accuracy
+export const factFeedback = pgTable("fact_feedback", {
+  id: serial("id").primaryKey(),
+  factId: integer("fact_id").notNull().references(() => knowledgeFacts.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  
+  vote: text("vote").notNull().$type<'accurate' | 'inaccurate' | 'outdated'>(),
+  reason: text("reason"), // Optional explanation
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("fact_feedback_fact_idx").on(table.factId),
+  unique("fact_feedback_user_fact_unique").on(table.factId, table.userId), // One vote per user per fact
+]);
+
+export const insertFactFeedbackSchema = createInsertSchema(factFeedback).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type FactFeedback = typeof factFeedback.$inferSelect;
+export type InsertFactFeedback = z.infer<typeof insertFactFeedbackSchema>;
+
 export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertRestaurant = z.infer<typeof insertRestaurantSchema>;
