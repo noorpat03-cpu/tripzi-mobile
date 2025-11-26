@@ -2532,15 +2532,20 @@ Last checked: ${flightStatusInfo.lastChecked ? new Date(flightStatusInfo.lastChe
               },
               {
                 type: 'text',
-                text: `You have been provided with an uploaded image. CRITICAL INSTRUCTIONS:
-1. Examine this image CAREFULLY and describe EVERYTHING you see in detail
-2. Read ALL text, forms, buttons, labels, values visible in the image
-3. If it's a portal or form, identify all fields and their values
-4. Identify any errors, warnings, or important information
-5. Provide specific, actionable insights based on what you observe
-6. If it's an eVisa or travel document, extract the key information and explain the next steps
+                text: `Analyze this image and provide an EXECUTIVE SUMMARY - no structural headings or bullet point lists.
 
-Be thorough, specific, and detailed. The user is relying on you to see what they see.`
+INSTRUCTIONS:
+- Write in a conversational, friendly tone (like speaking to a friend)
+- Lead with the MOST IMPORTANT insight or status (what matters most)
+- Cover key facts and actionable next steps naturally in the narrative
+- For forms/portals: explain what it is, what status is shown, and what the user should do
+- For documents: extract only the critical information that affects travel plans
+- Be concise but complete - 2-3 paragraphs max
+- NO "Header:", "Main Content:", "Key Information" headings
+- NO numbered lists unless absolutely necessary
+- Focus on "so what?" - what does this mean for the user?
+
+Remember: The user is busy and needs to understand at a glance what this means for their travel plans.`
               }
             ]
           };
