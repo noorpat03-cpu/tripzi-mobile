@@ -1654,6 +1654,13 @@ export default function ProfilePage() {
             </Card>
           </div>
         )}
+
+        {/* Version Footer */}
+        <div className="mt-8 pt-4 border-t border-gray-200 text-center">
+          <p className="text-xs text-gray-400" data-testid="text-app-version">
+            Tripzi v1.0.0
+          </p>
+        </div>
       </div>
     </div>
   );

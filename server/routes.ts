@@ -5273,6 +5273,28 @@ The Tripzi Team
     }
   });
 
+  // Version endpoint - returns current app version
+  app.get('/api/version', async (req, res) => {
+    try {
+      const versionFile = path.join(process.cwd(), 'VERSION');
+      let version = '1.0.0';
+      try {
+        version = (await fs.readFile(versionFile, 'utf8')).trim();
+      } catch {
+        // Use default if file doesn't exist
+      }
+      
+      res.json({
+        version,
+        name: 'Tripzi',
+        environment: process.env.NODE_ENV || 'development',
+        buildTime: process.env.DEPLOYMENT_BUILD_TIME || new Date().toISOString()
+      });
+    } catch (error: any) {
+      res.json({ version: '1.0.0', name: 'Tripzi' });
+    }
+  });
+
   // Authentication routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {

@@ -4,6 +4,15 @@
 
 Tripzi is an AI-powered, cross-platform travel companion designed for comprehensive trip planning, real-time assistance, and booking across web, iOS, and Android. It operates on a freemium model with premium subscriptions and affiliate partnerships, aiming to enhance the entire travel experience. Key capabilities include AI-powered trip planning, real-time flight lookups, personalized pre-flight briefings, robust booking management, and real-time location sharing. The project's ambition is to become a leading AI travel platform.
 
+## Version
+
+Current: **1.0.0** (See RELEASES.md for full changelog)
+
+Release Process:
+1. Update `VERSION` file with new version number
+2. Add release notes to `RELEASES.md` with executive summary
+3. Version displays in Profile page footer and via `/api/version` endpoint
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
