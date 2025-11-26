@@ -308,6 +308,21 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  // Auto-start camera when modal opens
+  useEffect(() => {
+    if (showCameraModal && !cameraActive) {
+      console.log('📱 Modal opened, starting camera...');
+      startCamera(cameraFacingMode);
+    }
+    return () => {
+      // Cleanup: stop camera if modal closes
+      if (!showCameraModal) {
+        stopCamera();
+        setCapturedImagePreview(null);
+      }
+    };
+  }, [showCameraModal]);
+
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
     expandChat: () => {
