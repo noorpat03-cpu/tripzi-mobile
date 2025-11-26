@@ -1794,11 +1794,12 @@ What can I help you explore today?`,
       console.log('✅ Camera permission granted!');
       streamRef.current = stream;
       
-      // Wait a tick for React to render the video element
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Give React time to render the modal and video element (500ms is usually enough)
+      await new Promise(resolve => setTimeout(resolve, 500));
       
       // Attach stream to video element
       const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+      console.log('📱 Looking for video element...', { hasRef: !!videoRef.current, querySelectorFound: !!document.querySelector('video[data-camera-preview]') });
       if (videoEl) {
         console.log('✅ Found video element, attaching stream...');
         videoEl.srcObject = stream;
