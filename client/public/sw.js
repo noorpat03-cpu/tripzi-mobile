@@ -46,6 +46,52 @@ self.addEventListener('fetch', function(event) {
   );
 });
 
+// ============================================
+// PERIODIC BACKGROUND SYNC FOR LOCATION UPDATES
+// ============================================
+// Runs every 5-10 minutes (browser decides based on battery/connectivity)
+// Automatically sends location without user interaction
+self.addEventListener('sync', function(event) {
+  console.log('[SW] Background sync event:', event.tag);
+  
+  if (event.tag === 'periodic-location-update') {
+    event.waitUntil(performPeriodicLocationUpdate());
+  }
+});
+
+async function performPeriodicLocationUpdate() {
+  try {
+    console.log('[SW-PeriodicSync] Starting periodic location update...');
+    
+    // Get all open clients (foreground or background)
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    
+    if (clients.length === 0) {
+      console.log('[SW-PeriodicSync] No clients found, skipping update');
+      return;
+    }
+    
+    // Request location update from all open clients
+    let messagesSent = 0;
+    for (const client of clients) {
+      try {
+        client.postMessage({
+          type: 'PERIODIC_LOCATION_SYNC_REQUEST',
+          reason: 'background_sync',
+          timestamp: new Date().toISOString()
+        });
+        messagesSent++;
+      } catch (error) {
+        console.error('[SW-PeriodicSync] Failed to message client:', error);
+      }
+    }
+    
+    console.log(`[SW-PeriodicSync] ✅ Periodic sync complete - messaged ${messagesSent} client(s)`);
+  } catch (error) {
+    console.error('[SW-PeriodicSync] ❌ Error during periodic sync:', error);
+  }
+}
+
 // Push notification handler
 self.addEventListener('push', function(event) {
   console.log('[SW] Push notification received:', event);
