@@ -4049,6 +4049,17 @@ What can I help you explore today?`,
               data-testid="input-file-upload"
             />
             
+            {/* Native camera capture input */}
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleCameraCapture}
+              className="hidden"
+              aria-label="Capture photo with camera"
+            />
+            
             {/* File upload button */}
             <Button
               onClick={() => fileInputRef.current?.click()}
