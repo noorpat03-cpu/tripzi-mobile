@@ -1316,9 +1316,29 @@ What can I help you explore today?`,
       if (videoRef.current) {
         console.log('📱 Attaching stream to video element...');
         videoRef.current.srcObject = stream;
-        console.log('📱 Stream attached, setting cameraActive to true');
-        setCameraActive(true);
-        setCameraFacingMode(facingMode);
+        
+        // CRITICAL for iOS Safari: must call play() explicitly
+        console.log('📱 Calling play() on video element...');
+        const playPromise = videoRef.current.play();
+        
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              console.log('✅ Video playing successfully');
+              setCameraActive(true);
+              setCameraFacingMode(facingMode);
+            })
+            .catch((err) => {
+              console.error('⚠️ Play error (expected on some browsers):', err);
+              // Still mark as active - stream is ready even if autoplay failed
+              setCameraActive(true);
+              setCameraFacingMode(facingMode);
+            });
+        } else {
+          console.log('📱 play() returned undefined, setting active directly');
+          setCameraActive(true);
+          setCameraFacingMode(facingMode);
+        }
       } else {
         console.error('❌ videoRef.current is null!');
       }
