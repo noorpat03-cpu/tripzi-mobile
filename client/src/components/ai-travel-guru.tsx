@@ -4521,7 +4521,7 @@ What can I help you explore today?`,
       {/* Camera Capture Modal */}
       {showCameraModal && (
         <div 
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/90 z-[9999] flex items-center justify-center p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               stopCamera();
@@ -4529,23 +4529,65 @@ What can I help you explore today?`,
             }
           }}
         >
-          <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-md w-full border-2 border-cyan-500/50 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300">
-            <div className="flex flex-col items-center text-center space-y-4">
-              {/* Title */}
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <Camera className="w-5 h-5 text-cyan-400" />
-                Capture Document
-              </h3>
+          <div className="bg-black rounded-2xl w-full max-w-lg border-2 border-cyan-500 shadow-2xl transform transition-all animate-in fade-in-0 zoom-in-95 duration-300">
+            <div className="flex flex-col items-center text-center space-y-4 p-6">
+              {/* Title with Status */}
+              <div className="w-full flex items-center justify-between">
+                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Camera className="w-5 h-5 text-cyan-400" />
+                  Live Camera
+                </h3>
+                <div className="flex items-center gap-1.5">
+                  {cameraActive ? (
+                    <>
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-xs text-green-400 font-semibold">LIVE</span>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                      <span className="text-xs text-yellow-400 font-semibold">STARTING...</span>
+                    </>
+                  )}
+                </div>
+              </div>
 
-              {/* Video Feed */}
-              <div className="relative w-full bg-black rounded-lg overflow-hidden aspect-video">
+              {/* Large Video Feed */}
+              <div className="relative w-full bg-black rounded-lg overflow-hidden aspect-video border border-cyan-400/50">
                 <video
                   ref={videoRef}
                   autoPlay
                   playsInline
+                  muted
                   className="w-full h-full object-cover"
                 />
                 <canvas ref={canvasRef} className="hidden" />
+                
+                {/* Overlay guides for document alignment */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="border-4 border-cyan-300/30 rounded-lg w-4/5 h-4/5"></div>
+                </div>
+
+                {/* Status overlay when not ready */}
+                {!cameraActive && (
+                  <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
+                    <div className="text-center">
+                      <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-2" />
+                      <p className="text-cyan-300 text-sm">Requesting camera access...</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Instructions */}
+              <div className="bg-slate-800/50 rounded-lg p-4 w-full border border-slate-700">
+                <p className="text-sm text-gray-300 mb-2">📸 <strong>What to capture:</strong></p>
+                <ul className="text-xs text-gray-400 space-y-1 text-left">
+                  <li>✓ Flight confirmations</li>
+                  <li>✓ eVisas & travel documents</li>
+                  <li>✓ Hotel bookings</li>
+                  <li>✓ Any travel-related info</li>
+                </ul>
               </div>
 
               {/* Controls */}
@@ -4555,10 +4597,10 @@ What can I help you explore today?`,
                     stopCamera();
                     setShowCameraModal(false);
                   }}
-                  className="flex-1 bg-slate-600 hover:bg-slate-700 text-white"
+                  className="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
                   data-testid="button-camera-cancel"
                 >
-                  Cancel
+                  Close
                 </Button>
                 <Button
                   onClick={captureImage}
@@ -4569,21 +4611,21 @@ What can I help you explore today?`,
                   {fileUploadMutation.isPending ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Processing...</span>
+                      <span>Analyzing...</span>
+                    </>
+                  ) : !cameraActive ? (
+                    <>
+                      <Camera className="w-4 h-4" />
+                      <span>Waiting for camera...</span>
                     </>
                   ) : (
                     <>
                       <Camera className="w-4 h-4" />
-                      <span>Capture</span>
+                      <span>📸 Capture</span>
                     </>
                   )}
                 </Button>
               </div>
-
-              {/* Helper Text */}
-              <p className="text-xs text-gray-400">
-                📸 Point camera at document, eVisa, or flight confirmation. Rachel will analyze it for you.
-              </p>
             </div>
           </div>
         </div>
