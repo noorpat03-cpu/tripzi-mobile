@@ -310,54 +310,13 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Auto-start camera when modal opens (now that we have permission)
+  // Cleanup when modal closes
   useEffect(() => {
-    if (showCameraModal && permissionGranted) {
-      console.log('📱 Modal opened with permission - starting camera in 1.5s...');
-      const timeoutId = setTimeout(async () => {
-        console.log('📱 Attempting to get camera stream...');
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { 
-              facingMode: 'environment',
-              width: { ideal: 1280 }, 
-              height: { ideal: 720 }
-            },
-            audio: false
-          });
-          
-          console.log('✅ Got camera stream');
-          streamRef.current = stream;
-          
-          // Find video element in DOM
-          const videoEl = document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
-          if (videoEl) {
-            console.log('✅ Found video element, attaching stream...');
-            videoEl.srcObject = stream;
-            videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-            setCameraActive(true);
-          } else {
-            console.error('❌ Video element not found in DOM');
-          }
-        } catch (error: any) {
-          console.error('❌ Camera error:', error?.message);
-          toast({
-            title: '❌ Camera failed',
-            description: error?.message || 'Could not access camera',
-            variant: 'destructive',
-            duration: 4000
-          });
-        }
-      }, 1500);
-      
-      return () => {
-        clearTimeout(timeoutId);
-        console.log('📱 Cleaning up camera...');
-        stopCamera();
-        setCapturedImagePreview(null);
-      };
+    if (!showCameraModal) {
+      stopCamera();
+      setCapturedImagePreview(null);
     }
-  }, [showCameraModal, permissionGranted]);
+  }, [showCameraModal]);
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
@@ -1817,7 +1776,7 @@ What can I help you explore today?`,
     setShowCameraModal(true);
   };
 
-  // Step 2: Request permission when modal opens (called from useEffect)
+  // Step 2: Request permission when modal opens AND start camera feed
   const requestPermissionInModal = async () => {
     console.log('📱 Requesting camera permission from modal...');
     setRequestingPermission(true);
@@ -1833,18 +1792,29 @@ What can I help you explore today?`,
       });
       
       console.log('✅ Camera permission granted!');
+      streamRef.current = stream;
       
-      // Stop the temporary stream - we'll start fresh in the effect below
-      stream.getTracks().forEach(track => track.stop());
+      // Wait a tick for React to render the video element
+      await new Promise(resolve => setTimeout(resolve, 100));
       
-      // Mark permission as granted
+      // Attach stream to video element
+      const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+      if (videoEl) {
+        console.log('✅ Found video element, attaching stream...');
+        videoEl.srcObject = stream;
+        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+        setCameraActive(true);
+      } else {
+        console.error('❌ Video element not found');
+      }
+      
       setPermissionGranted(true);
       
     } catch (error: any) {
-      console.error('❌ Camera permission denied:', error);
+      console.error('❌ Camera error:', error);
       toast({
         title: '❌ Camera access denied',
-        description: 'Please enable camera permissions in your browser settings to use this feature.',
+        description: 'Please enable camera permissions in your browser settings.',
         variant: 'destructive',
         duration: 4000
       });
