@@ -310,17 +310,14 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
 
   // Auto-start camera when modal opens
   useEffect(() => {
-    if (showCameraModal && !cameraActive) {
-      console.log('📱 Modal opened, starting camera...');
-      // Small delay to ensure video element is in DOM
-      const timer = setTimeout(() => {
-        startCamera(cameraFacingMode);
-      }, 100);
-      return () => clearTimeout(timer);
+    if (showCameraModal) {
+      console.log('📱 Camera modal opened - requesting camera access...');
+      startCamera();
     }
+    // Cleanup on unmount or when modal closes
     return () => {
-      // Cleanup: stop camera if modal closes
       if (!showCameraModal) {
+        console.log('📱 Camera modal closing - stopping camera...');
         stopCamera();
         setCapturedImagePreview(null);
       }
@@ -1289,61 +1286,46 @@ What can I help you explore today?`,
 
   const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode) => {
     try {
+      console.log('📱 startCamera called with facingMode:', facingMode);
+      
       // Stop existing stream if any
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const constraints = {
         video: { 
           facingMode: facingMode,
-          width: { ideal: 1920 }, 
-          height: { ideal: 1080 },
-          aspectRatio: { ideal: 16 / 9 }
+          width: { ideal: 1280 }, 
+          height: { ideal: 720 }
         },
         audio: false
-      });
+      };
+      
+      console.log('📱 Requesting getUserMedia with constraints:', constraints);
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      console.log('📱 Got stream successfully:', stream);
       
       streamRef.current = stream;
+      
       if (videoRef.current) {
-        // iOS fix: clear any previous streams first
-        videoRef.current.srcObject = null;
-        
-        // iOS fix: use a small delay before assigning new stream
-        setTimeout(() => {
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            videoRef.current.volume = 0;
-            
-            // iOS fix: manually trigger play with error handling
-            const playPromise = videoRef.current.play();
-            if (playPromise !== undefined) {
-              playPromise
-                .then(() => {
-                  console.log('✅ Video playing successfully');
-                  setCameraActive(true);
-                })
-                .catch((err) => {
-                  console.error('❌ Video play error:', err);
-                  // Still mark as active even if play fails - stream is there
-                  setCameraActive(true);
-                });
-            } else {
-              setCameraActive(true);
-            }
-          }
-        }, 50);
+        console.log('📱 Attaching stream to video element...');
+        videoRef.current.srcObject = stream;
+        console.log('📱 Stream attached, setting cameraActive to true');
+        setCameraActive(true);
+        setCameraFacingMode(facingMode);
+      } else {
+        console.error('❌ videoRef.current is null!');
       }
-      setCameraFacingMode(facingMode);
-      console.log('📱 Camera started with facing mode:', facingMode);
     } catch (error: any) {
-      console.error('Camera error:', error);
+      console.error('❌ Camera error:', error);
       toast({
         title: '❌ Camera access denied',
         description: 'Please enable camera permissions in your browser settings',
         variant: 'destructive',
         duration: 4000
       });
+      setCameraActive(false);
     }
   };
 
@@ -4635,15 +4617,13 @@ What can I help you explore today?`,
                 <div className="relative w-full bg-black rounded-lg overflow-hidden border border-cyan-400/50 flex-1 flex items-center justify-center min-h-[300px]">
                   <video
                     ref={videoRef}
+                    autoPlay
                     playsInline
                     muted
                     controls={false}
-                    width={1920}
-                    height={1080}
                     className="w-full h-full object-cover"
                     style={{ 
-                      transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')',
-                      WebkitPlaysinline: 'true' as any
+                      transform: 'scaleX(' + (cameraFacingMode === 'user' ? '-1' : '1') + ')'
                     }}
                   />
                   <canvas ref={canvasRef} className="hidden" />
