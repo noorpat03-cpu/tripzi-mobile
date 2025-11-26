@@ -64,7 +64,8 @@ import {
   ChevronRight,
   Loader2,
   RefreshCw,
-  Crown
+  Crown,
+  X
 } from 'lucide-react';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
@@ -2786,41 +2787,59 @@ function NearbyPlacesPanel({
 
         {/* Search Bar - Touch-optimized with debounced auto-search */}
         <div className="flex gap-2">
-          <Input
-            placeholder="Search for places..."
-            value={searchQuery}
-            onChange={(e) => {
-              const newValue = e.target.value;
-              setSearchQuery(newValue);
-              
-              // Clear previous timeout
-              if (debounceTimeoutRef.current) {
-                clearTimeout(debounceTimeoutRef.current);
-              }
-              
-              // Debounced auto-search after 500ms of typing inactivity
-              if (newValue.trim().length >= 3) {
-                debounceTimeoutRef.current = setTimeout(() => {
-                  setSelectedCategory(null); // Clear category selection
-                  setHasSearched(true); // Enable query to auto-fetch
-                }, 500);
-              } else if (!newValue.trim()) {
-                setHasSearched(false); // Disable when cleared
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && searchQuery.trim()) {
-                // Clear debounce and search immediately
+          <div className="relative flex-1">
+            <Input
+              placeholder="Search for places..."
+              value={searchQuery}
+              onChange={(e) => {
+                const newValue = e.target.value;
+                setSearchQuery(newValue);
+                
+                // Clear previous timeout
                 if (debounceTimeoutRef.current) {
                   clearTimeout(debounceTimeoutRef.current);
                 }
-                setSelectedCategory(null); // Clear category selection
-                setHasSearched(true); // Enable query to auto-fetch
-              }
-            }}
-            className="text-sm sm:text-base min-h-[44px]"
-            data-testid="input-place-search"
-          />
+                
+                // Debounced auto-search after 500ms of typing inactivity
+                if (newValue.trim().length >= 3) {
+                  debounceTimeoutRef.current = setTimeout(() => {
+                    setSelectedCategory(null); // Clear category selection
+                    setHasSearched(true); // Enable query to auto-fetch
+                  }, 500);
+                } else if (!newValue.trim()) {
+                  setHasSearched(false); // Disable when cleared
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim()) {
+                  // Clear debounce and search immediately
+                  if (debounceTimeoutRef.current) {
+                    clearTimeout(debounceTimeoutRef.current);
+                  }
+                  setSelectedCategory(null); // Clear category selection
+                  setHasSearched(true); // Enable query to auto-fetch
+                }
+              }}
+              className="text-sm sm:text-base min-h-[44px] pr-10"
+              data-testid="input-place-search"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setHasSearched(false);
+                  if (debounceTimeoutRef.current) {
+                    clearTimeout(debounceTimeoutRef.current);
+                  }
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                data-testid="button-clear-search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
           <Button 
             size="icon" 
             variant="outline" 
