@@ -433,9 +433,8 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     try {
       const token = await getFirebaseToken();
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.hostname;
-      const port = window.location.port ? `:${window.location.port}` : '';
-      const wsUrl = `${protocol}//${host}${port}/ws/location`;
+      const host = window.location.host; // Use host which includes port if present
+      const wsUrl = `${protocol}//${host}/ws/location`;
       
       console.log('[LocationSharing] Connecting to WebSocket:', wsUrl);
       
