@@ -111,6 +111,7 @@ class DeepSeekTravelGuru {
    * Make API request to Claude for vision-capable responses (images/camera)
    * Route through OpenRouter for cost efficiency and reliability
    * Claude can see and analyze images - DeepSeek cannot
+   * IMPORTANT: Convert Anthropic format to OpenAI format for OpenRouter compatibility
    */
   private async makeClaudeVisionRequest(messages: any[]): Promise<string> {
     const openRouterKey = process.env.OPENROUTER_API_KEY;
@@ -119,28 +120,54 @@ class DeepSeekTravelGuru {
     }
 
     console.log('🔮 Routing to Claude via OpenRouter for vision analysis');
-    console.log(`📨 Sending ${messages.length} messages to Claude`);
+    console.log(`📨 Converting ${messages.length} messages to OpenAI format for OpenRouter`);
 
-    // Extract system message and build proper format for OpenRouter
+    // Extract system message and convert to OpenAI format
     let systemPrompt = '';
-    const nonSystemMessages = messages.map((m, idx) => {
+    const convertedMessages = messages.map((m, idx) => {
       if (m.role === 'system') {
         systemPrompt = m.content;
-        console.log(`  [${idx}] System message (used as system parameter)`);
+        console.log(`  [${idx}] System message (will use as system parameter)`);
         return null;
       } else if (m.role === 'user' && Array.isArray(m.content)) {
-        console.log(`  [${idx}] User message with vision content (${m.content.length} items)`);
-        return m;
+        // Convert Anthropic format to OpenAI format
+        console.log(`  [${idx}] Converting user message with ${m.content.length} content items to OpenAI format`);
+        
+        const openaiContent = m.content.map((item: any) => {
+          if (item.type === 'image') {
+            // Anthropic: { type: 'image', source: { type: 'base64', media_type: '...', data: '...' } }
+            // OpenAI: { type: 'image_url', image_url: { url: 'data:mime/type;base64,DATA' } }
+            const mediaType = item.source?.media_type || 'image/jpeg';
+            const base64Data = item.source?.data;
+            return {
+              type: 'image_url',
+              image_url: {
+                url: `data:${mediaType};base64,${base64Data}`
+              }
+            };
+          } else if (item.type === 'text') {
+            // Text format is the same
+            return {
+              type: 'text',
+              text: item.text
+            };
+          }
+          return item;
+        });
+
+        return {
+          role: 'user',
+          content: openaiContent
+        };
       } else {
+        // Regular assistant/user messages
         console.log(`  [${idx}] ${m.role} message`);
         return m;
       }
     }).filter(m => m !== null);
 
-    // If no messages remain, add user message for the vision content
-    if (nonSystemMessages.length === 0 && messages.length > 0) {
-      // This shouldn't happen, but handle gracefully
-      console.log('⚠️ No non-system messages found, using original messages');
+    if (convertedMessages.length === 0) {
+      console.log('⚠️ No messages to send after conversion');
       return 'I was unable to process the image correctly. Please try again.';
     }
 
@@ -165,13 +192,7 @@ KEY INSTRUCTIONS:
 - For flight confirmations: extract booking details, dates, confirmation numbers
 - For error messages: suggest solutions
 - Provide actionable insights based on what you observe`,
-        messages: nonSystemMessages.map(m => {
-          // Pass messages as-is - they're already in correct format
-          return {
-            role: m.role,
-            content: m.content
-          };
-        })
+        messages: convertedMessages
       })
     });
 
