@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { db } from './db';
-import { activeSharingSessions, sessionMembers } from '../shared/schema';
+import { activeSharingSessions, locationSessionMembers } from '../shared/schema';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { locationWebSocketServer } from './location-websocket-server';
 
@@ -64,11 +64,11 @@ class LocationAutoPingCron {
           // Get all active members in this session
           const members = await db
             .select()
-            .from(sessionMembers)
+            .from(locationSessionMembers)
             .where(
               and(
-                eq(sessionMembers.sessionId, session.id),
-                eq(sessionMembers.status, 'active')
+                eq(locationSessionMembers.sessionId, session.id),
+                eq(locationSessionMembers.inviteStatus, 'accepted')
               )
             );
 

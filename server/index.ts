@@ -179,6 +179,11 @@ app.use((req, res, next) => {
     locationCleanupCron.start();
     log('Location history cleanup system activated (30-day retention)');
     
+    // Start location auto-ping cron (automatic 24-hour background updates)
+    const { locationAutoPingCron } = await import("./location-auto-ping-cron");
+    locationAutoPingCron.start();
+    log('📍 Location auto-ping system activated (ensures 24-hour sessions get automatic updates)');
+    
     // Start location staleness monitoring (checks every 2 minutes)
     const { LocationStalenessMonitor } = await import("./location-staleness-monitor");
     setInterval(async () => {

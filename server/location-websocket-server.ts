@@ -944,6 +944,66 @@ class LocationWebSocketServer {
     return this.broadcastToContext(`journey:${journeyId}`, message, excludeUserId, excludeWs);
   }
 
+  /**
+   * Ping all participants in a session to trigger automatic location updates
+   * Used by the auto-ping cron job to ensure 24-hour sessions get background updates
+   * @param sessionId Session ID to ping
+   * @param memberUserIds List of user IDs to ping
+   */
+  async pingSessionParticipants(sessionId: number, memberUserIds: string[]): Promise<void> {
+    try {
+      const contextKey = `session:${sessionId}`;
+      const wsMessage = {
+        type: 'location_ping_request',
+        reason: 'automatic_24hr_update',
+        timestamp: new Date().toISOString()
+      };
+
+      // Broadcast to connected WebSocket clients
+      const wsCount = this.broadcastToContext(contextKey, wsMessage);
+      console.log(`[LocationWS] Broadcasted auto-ping to ${wsCount} connected client(s) in session ${sessionId}`);
+
+      // Get offline participants
+      const contextClients = this.clients.get(contextKey);
+      const connectedUserIds = new Set<string>();
+      if (contextClients) {
+        contextClients.forEach(client => {
+          if (client.userId) {
+            connectedUserIds.add(client.userId);
+          }
+        });
+      }
+
+      const offlineUserIds = memberUserIds.filter(userId => !connectedUserIds.has(userId));
+
+      if (offlineUserIds.length === 0) {
+        console.log(`[LocationWS] All participants already connected - auto-ping complete`);
+        return;
+      }
+
+      // Send Web Push to offline participants
+      const pushPayload = {
+        type: 'LOCATION_PING',
+        title: '📍 Auto Location Update',
+        body: 'Your location is being shared. Updating...',
+        sessionId: sessionId.toString(),
+        contextType: 'session',
+        timestamp: new Date().toISOString()
+      };
+
+      console.log(`[LocationWS] Sending auto-ping Web Push to ${offlineUserIds.length} offline participant(s)`);
+      for (const userId of offlineUserIds) {
+        try {
+          await pushNotificationService.sendToUser(userId, pushPayload);
+        } catch (error) {
+          console.error(`[LocationWS] Failed to send auto-ping to user ${userId}:`, error);
+        }
+      }
+    } catch (error) {
+      console.error('[LocationWS] Error pinging session participants:', error);
+    }
+  }
+
   private startHeartbeat() {
     this.heartbeatInterval = setInterval(() => {
       try {
