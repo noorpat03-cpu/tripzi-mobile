@@ -1854,6 +1854,14 @@ What can I help you explore today?`,
     }
   };
 
+  // Request permission when modal first opens
+  useEffect(() => {
+    if (showCameraModal && !permissionGranted && !requestingPermission) {
+      console.log('📱 Modal visible - requesting permission...');
+      requestPermissionInModal();
+    }
+  }, [showCameraModal]);
+
   const handleQuickAction = (action: any) => {
     if (action.action === "location") {
       getUserLocation();
