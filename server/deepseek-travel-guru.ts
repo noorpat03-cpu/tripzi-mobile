@@ -119,6 +119,30 @@ class DeepSeekTravelGuru {
     }
 
     console.log('🔮 Routing to Claude via OpenRouter for vision analysis');
+    console.log(`📨 Sending ${messages.length} messages to Claude`);
+
+    // Extract system message and build proper format for OpenRouter
+    let systemPrompt = '';
+    const nonSystemMessages = messages.map((m, idx) => {
+      if (m.role === 'system') {
+        systemPrompt = m.content;
+        console.log(`  [${idx}] System message (used as system parameter)`);
+        return null;
+      } else if (m.role === 'user' && Array.isArray(m.content)) {
+        console.log(`  [${idx}] User message with vision content (${m.content.length} items)`);
+        return m;
+      } else {
+        console.log(`  [${idx}] ${m.role} message`);
+        return m;
+      }
+    }).filter(m => m !== null);
+
+    // If no messages remain, add user message for the vision content
+    if (nonSystemMessages.length === 0 && messages.length > 0) {
+      // This shouldn't happen, but handle gracefully
+      console.log('⚠️ No non-system messages found, using original messages');
+      return 'I was unable to process the image correctly. Please try again.';
+    }
 
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
@@ -131,42 +155,7 @@ class DeepSeekTravelGuru {
       body: JSON.stringify({
         model: 'anthropic/claude-3.5-sonnet',
         max_tokens: 1000,
-        messages: messages.map(m => {
-          if (m.role === 'user' && Array.isArray(m.content)) {
-            // Convert vision message format for OpenRouter
-            return {
-              role: 'user',
-              content: m.content.map((item: any) => {
-                if (item.type === 'image') {
-                  return {
-                    type: 'image',
-                    source: {
-                      type: 'base64',
-                      media_type: item.source.media_type,
-                      data: item.source.data
-                    }
-                  };
-                } else if (item.type === 'text') {
-                  return {
-                    type: 'text',
-                    text: item.text
-                  };
-                }
-                return item;
-              })
-            };
-          } else if (m.role === 'system') {
-            return {
-              role: 'user',
-              content: m.content
-            };
-          }
-          return {
-            role: m.role,
-            content: typeof m.content === 'string' ? m.content : m.content
-          };
-        }),
-        system: `You are Rachel, a brilliant AI travel companion. You help users with their travel plans, bookings, and provide real-time assistance.
+        system: systemPrompt || `You are Rachel, a brilliant AI travel companion. You help users with their travel plans, bookings, and provide real-time assistance.
       
 KEY INSTRUCTIONS:
 - Address the user by their first name when known
@@ -175,7 +164,14 @@ KEY INSTRUCTIONS:
 - For eVisa portals: identify required fields, explain next steps
 - For flight confirmations: extract booking details, dates, confirmation numbers
 - For error messages: suggest solutions
-- Provide actionable insights based on what you observe`
+- Provide actionable insights based on what you observe`,
+        messages: nonSystemMessages.map(m => {
+          // Pass messages as-is - they're already in correct format
+          return {
+            role: m.role,
+            content: m.content
+          };
+        })
       })
     });
 
@@ -186,7 +182,9 @@ KEY INSTRUCTIONS:
     }
 
     const data = await response.json();
-    return data.choices[0]?.message?.content || 'I apologize, I was unable to process that image. Could you provide more details?';
+    const result = data.choices[0]?.message?.content || 'I apologize, I was unable to process that image. Could you provide more details?';
+    console.log(`✅ Claude vision response received (${result.length} chars)`);
+    return result;
   }
 
   private generateUserInsights(history: any[], context: any): string {
