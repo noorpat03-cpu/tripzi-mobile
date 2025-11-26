@@ -162,6 +162,14 @@ app.use((req, res, next) => {
     visaRefreshCron.start();
     log('Visa data refresh system activated');
     
+    // Initialize Rachel's shared knowledge store with curated visa rules
+    const { knowledgeStore } = await import("./knowledge-store");
+    knowledgeStore.seedCuratedVisaRules().then(() => {
+      log('📚 Rachel Knowledge Store: Seeded with curated visa rules');
+    }).catch((err) => {
+      console.error('📚 Knowledge Store seeding failed:', err);
+    });
+    
     // Start airport data refresh cron job
     const { airportRefreshCron } = await import("./airport-refresh-cron");
     airportRefreshCron.start();

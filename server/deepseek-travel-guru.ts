@@ -1,5 +1,6 @@
 import { SearchOrchestrator } from './search-orchestrator';
 import { RachelLearningService } from './rachel-learning-service';
+import { knowledgeStore } from './knowledge-store';
 
 interface TravelGuruRequest {
   message: string;
@@ -1706,7 +1707,7 @@ USER CONTEXT:
 ${userName && userName !== 'friend' ? `- User name: ${userName} (use it warmly in conversation!)` : `- Anonymous guest - You MUST ask for their name in your first response!`}
 - Preferred language: ${userLanguage}
 - Preferred currency: ${userCurrency}
-${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}${documentLearningsSection}
+${location ? `- They're currently in ${location.city}, ${location.country}` : '- Location unknown - ask where they are or what they want to explore'}${userProfileSection}${preferenceProfile}${passportProfile}${documentLearningsSection}${context?.verifiedFacts || ''}
 ${userLearning ? `\n\n🧠 LEARNED PREFERENCES (from conversation patterns):\n${userLearning}\n\nUSE THESE INSIGHTS: Tailor your recommendations based on what you've learned about them. For example:\n- If they prefer budget options, suggest affordable choices first\n- If they like authentic experiences, recommend local spots over tourist traps\n- If they're adventure-seekers, prioritize outdoor activities\n- Match your communication style to theirs (detailed vs concise)` : ''}${context?.learnedPreferences ? `\n${context.learnedPreferences}` : ''}${tripContext}
 
 🧠 ENHANCED INTELLIGENCE & PERSONALIZATION (CRITICAL - USE THIS FOR EVERY RESPONSE!):
@@ -2503,6 +2504,94 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         }
       }
 
+      // Fetch verified facts from knowledge store based on user's destinations
+      let verifiedFactsContext = '';
+      try {
+        const userPrefs = request.context?.userProfile?.preferences || {};
+        const passportCountry = userPrefs.passportCountry || 'United States';
+        
+        // Extract destination countries from trip history (robust method)
+        const destinations = new Set<string>();
+        if (request.context?.tripHistory) {
+          for (const trip of request.context.tripHistory) {
+            // First priority: use country field if available on trip
+            if (trip.country) {
+              destinations.add(trip.country);
+            } else if (trip.cityName) {
+              // Extensive city-to-country mapping with 100+ cities
+              const cityToCountry: Record<string, string> = {
+                // Middle East & North Africa
+                'Istanbul': 'Turkey', 'Ankara': 'Turkey', 'Izmir': 'Turkey', 'Antalya': 'Turkey',
+                'Cairo': 'Egypt', 'Luxor': 'Egypt', 'Aswan': 'Egypt', 'Giza': 'Egypt', 'Alexandria': 'Egypt', 'Sharm El Sheikh': 'Egypt', 'Hurghada': 'Egypt',
+                'Dubai': 'United Arab Emirates', 'Abu Dhabi': 'United Arab Emirates', 'Sharjah': 'United Arab Emirates',
+                'Doha': 'Qatar', 'Muscat': 'Oman', 'Manama': 'Bahrain', 'Kuwait City': 'Kuwait',
+                'Riyadh': 'Saudi Arabia', 'Jeddah': 'Saudi Arabia', 'Mecca': 'Saudi Arabia', 'Medina': 'Saudi Arabia',
+                'Casablanca': 'Morocco', 'Tangier': 'Morocco', 'Marrakech': 'Morocco', 'Fez': 'Morocco', 'Rabat': 'Morocco',
+                'Tel Aviv': 'Israel', 'Jerusalem': 'Israel', 'Haifa': 'Israel', 'Amman': 'Jordan', 'Petra': 'Jordan',
+                'Beirut': 'Lebanon', 'Tehran': 'Iran',
+                // Europe
+                'Paris': 'France', 'Lyon': 'France', 'Nice': 'France', 'Marseille': 'France',
+                'London': 'United Kingdom', 'Manchester': 'United Kingdom', 'Edinburgh': 'United Kingdom', 'Glasgow': 'United Kingdom',
+                'Madrid': 'Spain', 'Barcelona': 'Spain', 'Seville': 'Spain', 'Valencia': 'Spain', 'Malaga': 'Spain',
+                'Rome': 'Italy', 'Milan': 'Italy', 'Florence': 'Italy', 'Venice': 'Italy', 'Naples': 'Italy',
+                'Berlin': 'Germany', 'Munich': 'Germany', 'Frankfurt': 'Germany', 'Hamburg': 'Germany',
+                'Amsterdam': 'Netherlands', 'Rotterdam': 'Netherlands', 'Brussels': 'Belgium', 'Vienna': 'Austria',
+                'Zurich': 'Switzerland', 'Geneva': 'Switzerland', 'Prague': 'Czech Republic', 'Budapest': 'Hungary',
+                'Warsaw': 'Poland', 'Krakow': 'Poland', 'Lisbon': 'Portugal', 'Porto': 'Portugal',
+                'Athens': 'Greece', 'Santorini': 'Greece', 'Dublin': 'Ireland', 'Oslo': 'Norway', 'Stockholm': 'Sweden',
+                'Copenhagen': 'Denmark', 'Helsinki': 'Finland', 'Moscow': 'Russia', 'St. Petersburg': 'Russia',
+                // Asia
+                'Tokyo': 'Japan', 'Osaka': 'Japan', 'Kyoto': 'Japan', 'Hiroshima': 'Japan',
+                'Beijing': 'China', 'Shanghai': 'China', 'Hong Kong': 'China', 'Guangzhou': 'China', 'Shenzhen': 'China',
+                'Seoul': 'South Korea', 'Busan': 'South Korea', 'Taipei': 'Taiwan',
+                'Bangkok': 'Thailand', 'Phuket': 'Thailand', 'Chiang Mai': 'Thailand', 'Pattaya': 'Thailand',
+                'Singapore': 'Singapore', 'Kuala Lumpur': 'Malaysia', 'Penang': 'Malaysia', 'Jakarta': 'Indonesia', 'Bali': 'Indonesia',
+                'Manila': 'Philippines', 'Cebu': 'Philippines', 'Ho Chi Minh City': 'Vietnam', 'Hanoi': 'Vietnam',
+                'Delhi': 'India', 'Mumbai': 'India', 'Bangalore': 'India', 'Chennai': 'India', 'Kolkata': 'India', 'Goa': 'India', 'Jaipur': 'India',
+                'Kathmandu': 'Nepal', 'Colombo': 'Sri Lanka', 'Dhaka': 'Bangladesh', 'Karachi': 'Pakistan', 'Lahore': 'Pakistan', 'Islamabad': 'Pakistan',
+                // Americas
+                'New York': 'United States', 'Los Angeles': 'United States', 'San Francisco': 'United States', 'Chicago': 'United States', 'Miami': 'United States',
+                'Boston': 'United States', 'Las Vegas': 'United States', 'Seattle': 'United States', 'Denver': 'United States', 'Phoenix': 'United States',
+                'Toronto': 'Canada', 'Vancouver': 'Canada', 'Montreal': 'Canada', 'Calgary': 'Canada',
+                'Mexico City': 'Mexico', 'Cancun': 'Mexico', 'Guadalajara': 'Mexico', 'Puerto Vallarta': 'Mexico',
+                'Sao Paulo': 'Brazil', 'Rio de Janeiro': 'Brazil', 'Buenos Aires': 'Argentina', 'Lima': 'Peru', 'Bogota': 'Colombia',
+                'Santiago': 'Chile', 'Cartagena': 'Colombia', 'Medellin': 'Colombia', 'Havana': 'Cuba',
+                // Africa & Oceania
+                'Cape Town': 'South Africa', 'Johannesburg': 'South Africa', 'Nairobi': 'Kenya', 'Lagos': 'Nigeria',
+                'Sydney': 'Australia', 'Melbourne': 'Australia', 'Brisbane': 'Australia', 'Perth': 'Australia',
+                'Auckland': 'New Zealand', 'Wellington': 'New Zealand', 'Queenstown': 'New Zealand',
+                'Fiji': 'Fiji', 'Bora Bora': 'French Polynesia', 'Papeete': 'French Polynesia'
+              };
+              const country = cityToCountry[trip.cityName];
+              if (country) destinations.add(country);
+            }
+          }
+        }
+        
+        // Also check current location for additional context
+        if (request.context?.location?.country && request.context.location.country !== 'United States') {
+          destinations.add(request.context.location.country);
+        }
+        
+        if (destinations.size > 0) {
+          const verifiedFacts = await knowledgeStore.getRelevantFactsForTrip(
+            passportCountry,
+            Array.from(destinations),
+            request.context?.userProfile?.id
+          );
+          
+          if (verifiedFacts.length > 0) {
+            // Dedupe facts by ID before formatting
+            const uniqueFacts = Array.from(new Map(verifiedFacts.map(f => [f.id, f])).values());
+            verifiedFactsContext = knowledgeStore.formatFactsForPrompt(uniqueFacts);
+            console.log(`📚 [KnowledgeStore] Injecting ${uniqueFacts.length} verified facts into Rachel's context (deduped from ${verifiedFacts.length})`);
+          }
+        }
+      } catch (factError) {
+        console.error('📚 [KnowledgeStore] Error fetching verified facts:', factError);
+        // Continue without verified facts - non-critical feature
+      }
+
       // Enhanced context with user learning insights
       const enhancedContext = {
         ...request.context,
@@ -2511,7 +2600,8 @@ Remember: You're Rachel, their intelligent travel companion AND helpful support 
         proactiveInsights,
         learnedPreferences: learnedPreferencesContext, // Rachel's accumulated knowledge about this user
         sessionId, // Pass sessionId so getSystemPrompt can access document learnings
-        documentLearnings: this.getDocumentLearnings(sessionId) // Persistent facts from uploaded documents
+        documentLearnings: this.getDocumentLearnings(sessionId), // Persistent facts from uploaded documents
+        verifiedFacts: verifiedFactsContext // Verified facts from shared knowledge store
       };
 
       // Build messages with search results if available
@@ -2647,10 +2737,11 @@ Remember: The user is busy and needs to understand at a glance what this means f
         assistantMessage = await this.makeClaudeVisionRequest(messages);
         
         // CRITICAL: Extract and store key facts from document/image analysis
-        // These facts persist even when conversation history is trimmed
+        // These facts persist even when conversation history is trimmed AND are shared with all users
         const imageArtifact = history.find((h: any) => h.imageData && h.imageMimeType);
         const documentName = imageArtifact?.content?.match(/\[UPLOADED IMAGE: ([^\]]+)\]/)?.[1] || 'uploaded document';
-        this.extractAndStoreFacts(sessionId, assistantMessage, documentName);
+        const userId = request.context?.userProfile?.id;
+        this.extractAndStoreFacts(sessionId, assistantMessage, documentName, userId);
         console.log(`📚 Extracted and stored facts from image analysis: ${documentName}`);
       } else {
         // Use DeepSeek for text-only conversations (faster, cheaper)
@@ -2910,8 +3001,30 @@ INSTRUCTIONS: The user has uploaded this file for context. Reference this inform
 
   /**
    * Extract key facts from vision analysis response and store them
+   * Also stores verified facts in the shared knowledge store for all users
    */
-  private extractAndStoreFacts(sessionId: string, analysisResponse: string, documentName: string): void {
+  private extractAndStoreFacts(sessionId: string, analysisResponse: string, documentName: string, userId?: string): void {
+    // Country name mapping
+    const countryMap: Record<string, string> = {
+      'turkish': 'Turkey', 'turkey': 'Turkey', 'türkiye': 'Turkey',
+      'egypt': 'Egypt', 'egyptian': 'Egypt',
+      'morocco': 'Morocco', 'moroccan': 'Morocco',
+      'spain': 'Spain', 'spanish': 'Spain',
+      'germany': 'Germany', 'german': 'Germany',
+      'france': 'France', 'french': 'France',
+      'uk': 'United Kingdom', 'britain': 'United Kingdom', 'british': 'United Kingdom',
+      'dubai': 'United Arab Emirates', 'uae': 'United Arab Emirates',
+      'india': 'India', 'indian': 'India',
+      'thailand': 'Thailand', 'thai': 'Thailand',
+      'japan': 'Japan', 'japanese': 'Japan',
+    };
+    
+    // Extract destination country from document or response
+    const countryMatch = (documentName + ' ' + analysisResponse).toLowerCase().match(
+      /(?:turkish|turkey|türkiye|egypt|egyptian|morocco|moroccan|spain|spanish|germany|german|france|french|uk|britain|british|dubai|uae|india|indian|thailand|thai|japan|japanese)/i
+    );
+    const destinationCountry = countryMatch ? (countryMap[countryMatch[0].toLowerCase()] || countryMatch[0]) : null;
+    
     // Pattern matching to extract visa-related facts
     const visaPatterns = [
       /(?:US|American|United States)\s+(?:passport|citizen)s?\s+(?:are\s+)?(?:exempt|don't need|do not need|not required|visa-free)/i,
@@ -2922,16 +3035,41 @@ INSTRUCTIONS: The user has uploaded this file for context. Reference this inform
     ];
     
     for (const pattern of visaPatterns) {
-      if (pattern.test(analysisResponse)) {
-        // Extract the country from the document name or analysis
-        const countryMatch = documentName.match(/(?:turkish|turkey|türkiye|egypt|morocco|spain|germany|france|uk|dubai|uae)/i);
-        const country = countryMatch ? countryMatch[0] : 'this country';
+      if (pattern.test(analysisResponse) && destinationCountry) {
+        const factValue = `US passport holders can enter ${destinationCountry} visa-free for tourism.`;
         
+        // Store in session learnings
         this.storeDocumentLearning(sessionId, {
-          fact: `US passport holders are EXEMPT from needing a tourist visa for ${country}. They can enter visa-free.`,
+          fact: factValue,
           source: documentName,
           category: 'visa'
         });
+        
+        // Store in persistent knowledge store for ALL users
+        knowledgeStore.storeFact(
+          {
+            category: 'visa',
+            subject: 'visa_policy',
+            scope: 'global',
+            params: {
+              passportCountry: 'United States',
+              destinationCountry: destinationCountry,
+            },
+            factValue: factValue,
+            referenceText: analysisResponse.substring(0, 500),
+            createdByUserId: userId,
+          },
+          {
+            sourceType: 'user_document',
+            documentRef: documentName,
+            extractedText: analysisResponse.substring(0, 1000),
+          }
+        ).then(fact => {
+          console.log(`📚 [KnowledgeStore] Stored visa fact #${fact.id} from document: ${factValue.substring(0, 50)}...`);
+        }).catch(err => {
+          console.error(`📚 [KnowledgeStore] Failed to store visa fact:`, err);
+        });
+        
         break;
       }
     }
@@ -2941,23 +3079,50 @@ INSTRUCTIONS: The user has uploaded this file for context. Reference this inform
       /e-?visa\s+(?:is\s+)?required/i,
       /need\s+(?:an?\s+)?e-?visa/i,
       /apply\s+for\s+(?:an?\s+)?e-?visa/i,
+      /e-?visa\s+(?:available|can be obtained)/i,
     ];
     
     for (const pattern of evisaPatterns) {
-      if (pattern.test(analysisResponse)) {
-        const countryMatch = documentName.match(/(?:turkish|turkey|türkiye|egypt|morocco|spain|germany|france|uk|dubai|uae)/i);
-        const country = countryMatch ? countryMatch[0] : 'this country';
+      if (pattern.test(analysisResponse) && destinationCountry) {
+        const factValue = `E-visa is required/available for entry to ${destinationCountry}. Apply online before travel.`;
         
+        // Store in session learnings
         this.storeDocumentLearning(sessionId, {
-          fact: `E-visa is required for entry to ${country}. Apply online before travel.`,
+          fact: factValue,
           source: documentName,
           category: 'visa'
         });
+        
+        // Store in persistent knowledge store
+        knowledgeStore.storeFact(
+          {
+            category: 'visa',
+            subject: 'evisa_requirement',
+            scope: 'global',
+            params: {
+              passportCountry: 'United States',
+              destinationCountry: destinationCountry,
+            },
+            factValue: factValue,
+            referenceText: analysisResponse.substring(0, 500),
+            createdByUserId: userId,
+          },
+          {
+            sourceType: 'user_document',
+            documentRef: documentName,
+            extractedText: analysisResponse.substring(0, 1000),
+          }
+        ).then(fact => {
+          console.log(`📚 [KnowledgeStore] Stored e-visa fact #${fact.id} from document`);
+        }).catch(err => {
+          console.error(`📚 [KnowledgeStore] Failed to store e-visa fact:`, err);
+        });
+        
         break;
       }
     }
     
-    // Store the full analysis as a general fact for context
+    // Store the full analysis as a general fact for context (session only, not shared)
     if (analysisResponse.length > 50) {
       this.storeDocumentLearning(sessionId, {
         fact: `Document analysis: ${analysisResponse.substring(0, 500)}...`,
