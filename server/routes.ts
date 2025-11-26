@@ -12902,8 +12902,8 @@ The Tripzi Team
           // Use query if provided, otherwise use mapped category
           const searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'restaurant');
           
-          // Fetch more results to ensure we have enough after filtering by radius
-          const mapboxFetchLimit = Math.min(limit * 3, 25);
+          // Mapbox Search Box API allows max 10 results per request
+          const mapboxFetchLimit = Math.min(limit, 10);
           
           // Generate session token for billing optimization
           const sessionToken = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
