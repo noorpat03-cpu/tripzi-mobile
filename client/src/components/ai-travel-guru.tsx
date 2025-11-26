@@ -1285,19 +1285,20 @@ What can I help you explore today?`,
     }
   };
 
-  const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode, retries = 5) => {
+  const startCamera = async (facingMode: 'user' | 'environment' = cameraFacingMode, retries = 0) => {
     try {
       console.log('📱 startCamera called with facingMode:', facingMode, 'retries:', retries);
       
-      // CRITICAL: Wait for video element to be mounted in DOM (iOS Safari requires this)
-      if (!videoRef.current && retries > 0) {
-        console.log('⏳ Video element not ready, retrying in 100ms...');
-        setTimeout(() => startCamera(facingMode, retries - 1), 100);
-        return;
+      // CRITICAL: Ensure video element exists in DOM
+      let videoElement = videoRef.current;
+      if (!videoElement && retries < 10) {
+        console.log('⏳ Video element not found in ref, retrying...');
+        await new Promise(resolve => setTimeout(resolve, 100));
+        return startCamera(facingMode, retries + 1);
       }
       
-      if (!videoRef.current) {
-        console.error('❌ videoRef.current is still null after retries!');
+      if (!videoElement) {
+        console.error('❌ videoRef.current is still null after 10 retries!');
         return;
       }
       
