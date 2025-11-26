@@ -1817,40 +1817,51 @@ What can I help you explore today?`,
     }
   }, [showCameraModal]);
 
-  // Step 3: Attach stream to video element AFTER modal renders (use requestAnimationFrame to ensure DOM is painted)
+  // Step 3: Attach stream to video element using MutationObserver (watches for DOM changes)
   useEffect(() => {
     if (!showCameraModal || !permissionGranted || !streamRef.current) return;
     
-    console.log('📱 Permission granted - scheduling stream attach after paint...');
+    console.log('📱 Permission granted - watching for video element...');
     
-    // Use requestAnimationFrame to wait until the browser has painted the modal to the screen
-    // This ensures the video element exists in the DOM before we try to access it
-    const frameId = requestAnimationFrame(() => {
-      console.log('📱 Paint complete - attaching camera stream to video element...');
-      
-      let attempts = 0;
-      const maxAttempts = 50; // 5 seconds with 100ms intervals
-      const attachStreamToVideo = () => {
-        const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
-        
-        if (videoEl && streamRef.current) {
-          console.log('✅ Found video element - attaching stream!');
-          videoEl.srcObject = streamRef.current;
-          videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
-          setCameraActive(true);
-        } else if (attempts < maxAttempts) {
-          attempts++;
-          if (attempts === 1) console.log('📱 Waiting for video element to appear in DOM...');
-          setTimeout(attachStreamToVideo, 100);
-        } else {
-          console.error('❌ Video element not found');
-        }
-      };
-      
-      attachStreamToVideo();
+    // Function to attach stream
+    const tryAttachStream = () => {
+      const videoEl = videoRef.current || document.querySelector('video[data-camera-preview]') as HTMLVideoElement;
+      if (videoEl && streamRef.current) {
+        console.log('✅ Video element found - attaching stream!');
+        videoEl.srcObject = streamRef.current;
+        videoEl.play().catch(err => console.warn('⚠️ Play error:', err));
+        setCameraActive(true);
+        return true;
+      }
+      return false;
+    };
+    
+    // Try immediately
+    if (tryAttachStream()) return;
+    
+    // Watch for DOM mutations as fallback
+    const observer = new MutationObserver(() => {
+      if (tryAttachStream()) {
+        observer.disconnect();
+      }
     });
     
-    return () => cancelAnimationFrame(frameId);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: false
+    });
+    
+    // Fallback timeout after 5 seconds
+    const timeoutId = setTimeout(() => {
+      observer.disconnect();
+      console.error('❌ Video element not found - modal may not be rendering');
+    }, 5000);
+    
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeoutId);
+    };
   }, [showCameraModal, permissionGranted]);
 
   const handleQuickAction = (action: any) => {
@@ -4718,6 +4729,7 @@ What can I help you explore today?`,
       {/* Camera Capture Modal */}
       {showCameraModal && (
         <div 
+          data-camera-modal="true"
           className="fixed inset-0 bg-black z-[9999] flex items-center justify-center p-2"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
