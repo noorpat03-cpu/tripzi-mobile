@@ -216,12 +216,6 @@ export async function sendMorningBriefings() {
 
         const owner = tripOwner[0];
 
-        // Check if owner has journey notifications enabled
-        if (!owner.journeyNotificationsEnabled) {
-          log(`[Morning Briefing] Owner ${owner.id} has notifications disabled - skipping trip ${trip.id}`);
-          continue;
-        }
-
         // Check if owner is in stand_down mode
         if (owner.rachelProactivityLevel === 'stand_down') {
           log(`[Morning Briefing] Owner ${owner.id} is in stand_down mode - skipping trip ${trip.id}`);
