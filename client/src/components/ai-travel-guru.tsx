@@ -310,25 +310,21 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Auto-start camera when modal opens (now that we have permission)
+  // Auto-start camera when modal opens (now that we have permission) + Cleanup on close
   useEffect(() => {
     if (showCameraModal && permissionGranted) {
       console.log('📱 Modal opened with permission - starting camera...');
       // Give React time to render the video element
       setTimeout(() => startCamera(), 100);
-    }
-  }, [showCameraModal, permissionGranted]);
-
-  // Cleanup camera when modal closes
-  useEffect(() => {
-    return () => {
-      if (!showCameraModal) {
+      
+      // Cleanup when modal closes
+      return () => {
         console.log('📱 Camera modal closing - stopping camera...');
         stopCamera();
         setCapturedImagePreview(null);
-      }
-    };
-  }, [showCameraModal]);
+      };
+    }
+  }, [showCameraModal, permissionGranted]);
 
   // Expose expandChat method to parent component
   useImperativeHandle(ref, () => ({
