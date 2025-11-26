@@ -989,6 +989,15 @@ KEY INSTRUCTIONS:
       tripContext += '7. 🔒 USER PRIVACY: Each user is completely siloed - NEVER mix data between users\n';
       tripContext += '   - Never reference trips/bookings that aren\'t in THIS user\'s context\n';
       tripContext += '   - All assistance is personalized to THIS specific user only\n';
+      tripContext += '8. 🛂 VISA & TRAVEL DOCUMENT AWARENESS (CRITICAL):\n';
+      tripContext += '   - When user asks about visas/entry requirements for "my trip" or "upcoming trip":\n';
+      tripContext += '   - **AUTOMATICALLY LOOK UP their trip destinations** from the context above\n';
+      tripContext += '   - **USE their passport country** (from 🛂 PASSPORT section) - NEVER ask for it again!\n';
+      tripContext += '   - Provide specific visa info: "[Passport country] passport holders [need/don\'t need] visa for [destination]"\n';
+      tripContext += '   - If multiple destinations, analyze EACH country in their trip route\n';
+      tripContext += '   - Example: "For your Mediterranean journey, as a US passport holder: Turkey requires e-visa, Spain (Schengen) is visa-free..."\n';
+      tripContext += '   - NEVER say "I don\'t have access to your trips" - YOU HAVE THE DATA ABOVE!\n';
+      tripContext += '   - NEVER ask "which countries are you visiting?" - EXTRACT IT FROM THE TRIP CONTEXT!\n';
       tripContext += '\nBe their intelligent, proactive travel companion who knows them well and helps naturally!';
     }
     
