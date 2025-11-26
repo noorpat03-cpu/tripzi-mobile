@@ -12894,98 +12894,137 @@ The Tripzi Team
       let places: any[] = [];
       let provider = 'none';
 
-      // STRATEGY 1: Try Mapbox first (good for major cities, already configured)
-      const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN;
+      // STRATEGY 1: Try Mapbox Search Box API (best for POI discovery like "Costco", "Thai restaurant")
+      // Use server-side token (MAPBOX_ACCESS_TOKEN) with fallback to VITE_ prefix
+      const MAPBOX_ACCESS_TOKEN = process.env.MAPBOX_ACCESS_TOKEN || process.env.VITE_MAPBOX_ACCESS_TOKEN;
       if (MAPBOX_ACCESS_TOKEN) {
         try {
           // Use query if provided, otherwise use mapped category
-          const searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'poi');
+          const searchQuery = query || (category ? mapboxCategoryMapping[category] || category : 'restaurant');
           
-          // Fetch more results (up to 50) to ensure we have enough after filtering by radius
-          const mapboxFetchLimit = 50;
+          // Fetch more results to ensure we have enough after filtering by radius
+          const mapboxFetchLimit = Math.min(limit * 3, 25);
           
-          const mapboxUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?` +
+          // Generate session token for billing optimization
+          const sessionToken = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
+          
+          // Create bounding box based on radius (for POI constraint)
+          const kmRadius = Math.max(radius / 1000, 5); // minimum 5km for search
+          const latDelta = kmRadius / 110.574;
+          const lonDelta = kmRadius / (111.32 * Math.cos(latitude * Math.PI / 180));
+          const bbox = `${(longitude - lonDelta).toFixed(6)},${(latitude - latDelta).toFixed(6)},${(longitude + lonDelta).toFixed(6)},${(latitude + latDelta).toFixed(6)}`;
+          
+          // Use Search Box API suggest endpoint (designed for POI discovery)
+          const mapboxUrl = `https://api.mapbox.com/search/searchbox/v1/suggest?` +
+            `q=${encodeURIComponent(searchQuery)}&` +
             `proximity=${longitude},${latitude}&` +
+            `bbox=${bbox}&` +
             `types=poi&` +
             `limit=${mapboxFetchLimit}&` +
+            `session_token=${sessionToken}&` +
+            `language=en&` +
             `access_token=${MAPBOX_ACCESS_TOKEN}`;
 
-          console.log(`[NearbyPlaces] 🗺️ Trying Mapbox: query="${searchQuery}", category="${category}", radius=${(radius/1000).toFixed(1)}km, fetchLimit=${mapboxFetchLimit}`);
+          console.log(`[NearbyPlaces] 🗺️ Trying Mapbox Search Box: query="${searchQuery}", category="${category}", radius=${(radius/1000).toFixed(1)}km, bbox=${bbox}`);
 
           const mapboxResponse = await fetch(mapboxUrl);
-          const mapboxData = await mapboxResponse.json();
+          
+          if (!mapboxResponse.ok) {
+            const errorText = await mapboxResponse.text();
+            console.warn(`[NearbyPlaces] ⚠️ Mapbox API error ${mapboxResponse.status}: ${errorText}`);
+          } else {
+            const mapboxData = await mapboxResponse.json();
+            console.log(`[NearbyPlaces] 📊 Mapbox response: ${mapboxData.suggestions?.length || 0} suggestions`);
 
-          if (mapboxData.features && mapboxData.features.length > 0) {
-            // Apply 10% tolerance + 250m buffer to catch edge cases (GPS noise, rounding)
-            const effectiveRadius = radius * 1.1 + 250;
-            
-            // Transform and filter Mapbox results with tolerance
-            const strictResults = mapboxData.features
-              .map((feature: any) => {
-                const [poiLon, poiLat] = feature.geometry.coordinates;
-                const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+            if (mapboxData.suggestions && mapboxData.suggestions.length > 0) {
+              // Retrieve full details for each suggestion
+              const mapboxIds = mapboxData.suggestions
+                .filter((s: any) => s.mapbox_id)
+                .slice(0, mapboxFetchLimit)
+                .map((s: any) => s.mapbox_id);
+              
+              if (mapboxIds.length > 0) {
+                // Batch retrieve POI details
+                const retrieveUrl = `https://api.mapbox.com/search/searchbox/v1/retrieve/${mapboxIds[0]}?` +
+                  `session_token=${sessionToken}&` +
+                  `access_token=${MAPBOX_ACCESS_TOKEN}`;
                 
-                return {
-                  id: `mapbox-${feature.id}`,
-                  name: feature.text,
-                  address: feature.place_name,
-                  category: feature.properties?.category || category || 'poi',
-                  latitude: poiLat,
-                  longitude: poiLon,
-                  distance: distance,
-                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
-                  withinStrictRadius: distance <= radius
-                };
-              })
-              .filter((place: any) => place.distance <= effectiveRadius)
-              .sort((a: any, b: any) => a.distance - b.distance);
+                // Apply 10% tolerance + 250m buffer to catch edge cases
+                const effectiveRadius = radius * 1.1 + 250;
+                
+                // Process suggestions directly (they contain enough info)
+                const strictResults = mapboxData.suggestions
+                  .filter((suggestion: any) => suggestion.geometry?.coordinates)
+                  .map((suggestion: any) => {
+                    const [poiLon, poiLat] = suggestion.geometry.coordinates;
+                    const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+                    
+                    return {
+                      id: `mapbox-${suggestion.mapbox_id || suggestion.feature_id || Math.random().toString(36)}`,
+                      name: suggestion.name || suggestion.full_address?.split(',')[0] || 'Unknown Place',
+                      address: suggestion.full_address || suggestion.place_formatted || suggestion.address || '',
+                      category: suggestion.poi_category?.[0] || category || 'poi',
+                      latitude: poiLat,
+                      longitude: poiLon,
+                      distance: distance,
+                      distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
+                      withinStrictRadius: distance <= radius
+                    };
+                  })
+                  .filter((place: any) => place.distance <= effectiveRadius)
+                  .sort((a: any, b: any) => a.distance - b.distance);
 
-            // Backfill strategy: prefer strict results, but relax if needed
-            if (strictResults.length >= limit) {
-              places = strictResults.slice(0, limit);
-              console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places within ${(radius/1000).toFixed(1)}km`);
-              provider = 'mapbox';
-            } else if (strictResults.length > 0) {
-              places = strictResults.slice(0, Math.min(strictResults.length, limit));
-              console.log(`[NearbyPlaces] ⚡ Mapbox returned ${places.length} places (relaxed radius to ${(effectiveRadius/1000).toFixed(1)}km, ${strictResults.filter(p => p.withinStrictRadius).length} strict + ${strictResults.filter(p => !p.withinStrictRadius).length} tolerance)`);
-              provider = 'mapbox';
+                // Backfill strategy: prefer strict results, but relax if needed
+                if (strictResults.length >= limit) {
+                  places = strictResults.slice(0, limit);
+                  console.log(`[NearbyPlaces] ✅ Mapbox returned ${places.length} places within ${(radius/1000).toFixed(1)}km`);
+                  provider = 'mapbox';
+                } else if (strictResults.length > 0) {
+                  places = strictResults.slice(0, Math.min(strictResults.length, limit));
+                  console.log(`[NearbyPlaces] ⚡ Mapbox returned ${places.length} places (relaxed radius to ${(effectiveRadius/1000).toFixed(1)}km)`);
+                  provider = 'mapbox';
+                }
+              }
             }
           }
         } catch (mapboxError: any) {
           console.warn(`[NearbyPlaces] ⚠️ Mapbox error:`, mapboxError.message);
         }
+      } else {
+        console.log(`[NearbyPlaces] ⚠️ No Mapbox token configured (MAPBOX_ACCESS_TOKEN)`);
       }
 
       // STRATEGY 2: Fallback to OpenStreetMap Nominatim (completely free, excellent coverage)
       if (places.length === 0) {
         try {
           // Get amenity terms to try (can be array for fallback searches)
-          const amenityTerms = category ? osmAmenityMapping[category] || [category] : [query || 'poi'];
+          const amenityTerms = category ? osmAmenityMapping[category] || [category] : [query || 'restaurant'];
           
           // Calculate viewbox based on radius (convert meters to degrees, ~111km per degree)
-          // Use 5x radius for viewbox to ensure we don't miss nearby places due to GPS coordinate variations
-          const radiusInDegrees = (radius / 111000) * 5; 
-          const viewboxParam = `${longitude - radiusInDegrees},${latitude - radiusInDegrees},${longitude + radiusInDegrees},${latitude + radiusInDegrees}`;
+          // Use 3x radius for viewbox to ensure we don't miss nearby places
+          const radiusInDegrees = (radius / 111000) * 3; 
+          const viewbox = `${longitude - radiusInDegrees},${latitude + radiusInDegrees},${longitude + radiusInDegrees},${latitude - radiusInDegrees}`;
           
           // Increase limit to get more results before filtering
-          // For large radius (>10km), fetch more results to find distant places
-          const fetchLimit = radius > 10000 ? 200 : Math.min(limit * 5, 100);
+          const fetchLimit = radius > 10000 ? 50 : Math.min(limit * 3, 30);
           
           let allNominatimData: any[] = [];
           
           // Try each amenity term in sequence (for categories like 'restaurant' with fallbacks)
           for (const amenityTerm of amenityTerms) {
-            // Add geographic context to query to get nearby results
-            // Format: "restaurant near lat,lon" forces proximity-based results
             const searchQuery = query || amenityTerm;
-            const geoQuery = `${searchQuery} near ${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+            
+            // Use proper Nominatim parameters: viewbox + bounded for geographic constraint
+            // Don't use "near lat,lon" - Nominatim doesn't understand that format
             const nominatimUrl = `https://nominatim.openstreetmap.org/search?` +
               `format=json&` +
-              `q=${encodeURIComponent(geoQuery)}&` +
+              `q=${encodeURIComponent(searchQuery)}&` +
+              `viewbox=${viewbox}&` +
+              `bounded=1&` +
               `limit=${fetchLimit}&` +
               `addressdetails=1`;
 
-            console.log(`[NearbyPlaces] 🌍 Trying OpenStreetMap Nominatim: q="${geoQuery}", category="${category}"`);
+            console.log(`[NearbyPlaces] 🌍 Trying Nominatim: q="${searchQuery}", viewbox=${viewbox}, bounded=1`);
 
             const nominatimResponse = await fetch(nominatimUrl, {
               headers: {
@@ -13002,7 +13041,7 @@ The Tripzi Team
             
             if (Array.isArray(batchData) && batchData.length > 0) {
               allNominatimData.push(...batchData);
-              console.log(`[NearbyPlaces] ✅ Found ${batchData.length} raw results for "${amenityTerm}"`);
+              console.log(`[NearbyPlaces] ✅ Nominatim found ${batchData.length} results for "${searchQuery}"`);
             }
             
             // If we already have enough results, stop searching additional terms
@@ -13016,30 +13055,38 @@ The Tripzi Team
 
           if (Array.isArray(nominatimData) && nominatimData.length > 0) {
             // Transform to POI objects with Haversine distance (for initial filtering)
-            places = nominatimData.map((place: any) => {
-              const poiLat = parseFloat(place.lat);
-              const poiLon = parseFloat(place.lon);
-              const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
-              
-              // Build readable name
-              const name = place.display_name?.split(',')[0] || place.name || 'Unnamed Place';
-              const address = place.display_name || `${poiLat.toFixed(6)}, ${poiLon.toFixed(6)}`;
-
-              return {
-                id: `osm-${place.osm_type}-${place.osm_id}`,
-                name,
-                address,
-                category: place.type || category || 'poi',
-                latitude: poiLat,
-                longitude: poiLon,
-                distance, // Haversine distance (will be replaced with route distance if transportMode is set)
-                distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
-                withinStrictRadius: distance <= radius
-              };
-            });
+            const effectiveRadius = radius * 1.1 + 250;
             
-            console.log(`[NearbyPlaces] ✅ Found ${places.length} raw places from Nominatim`);
-            provider = 'nominatim';
+            places = nominatimData
+              .map((place: any) => {
+                const poiLat = parseFloat(place.lat);
+                const poiLon = parseFloat(place.lon);
+                const distance = calculateHaversineDistance(latitude, longitude, poiLat, poiLon);
+                
+                // Build readable name
+                const name = place.name || place.display_name?.split(',')[0] || 'Unnamed Place';
+                const address = place.display_name || `${poiLat.toFixed(6)}, ${poiLon.toFixed(6)}`;
+
+                return {
+                  id: `osm-${place.osm_type}-${place.osm_id}`,
+                  name,
+                  address,
+                  category: place.type || place.class || category || 'poi',
+                  latitude: poiLat,
+                  longitude: poiLon,
+                  distance,
+                  distanceText: distance < 1000 ? `${Math.round(distance)}m` : `${(distance/1000).toFixed(1)}km`,
+                  withinStrictRadius: distance <= radius
+                };
+              })
+              .filter((place: any) => place.distance <= effectiveRadius)
+              .sort((a: any, b: any) => a.distance - b.distance)
+              .slice(0, limit);
+            
+            if (places.length > 0) {
+              console.log(`[NearbyPlaces] ✅ Nominatim returned ${places.length} places within ${(radius/1000).toFixed(1)}km`);
+              provider = 'nominatim';
+            }
           }
         } catch (nominatimError: any) {
           console.warn(`[NearbyPlaces] ⚠️ Nominatim error:`, nominatimError.message);
