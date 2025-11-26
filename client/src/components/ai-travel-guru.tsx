@@ -314,11 +314,24 @@ function AITravelGuruComponent(props: AITravelGuruProps, ref: any) {
   useEffect(() => {
     if (showCameraModal && permissionGranted) {
       console.log('📱 Modal opened with permission - starting camera...');
-      // Give React time to render the video element
-      setTimeout(() => startCamera(), 100);
+      // Give React much longer to render the video element on iOS (1 second)
+      const timeoutId = setTimeout(() => {
+        console.log('📱 Timeout fired - attempting to start camera...');
+        if (!videoRef.current) {
+          console.log('📱 Ref null, trying DOM query...');
+          const videoEl = document.querySelector('video') as HTMLVideoElement;
+          if (videoEl && videoRef) {
+            // @ts-ignore - assign to ref manually
+            videoRef.current = videoEl;
+            console.log('✅ Found video element via DOM query');
+          }
+        }
+        startCamera();
+      }, 1000);
       
       // Cleanup when modal closes
       return () => {
+        clearTimeout(timeoutId);
         console.log('📱 Camera modal closing - stopping camera...');
         stopCamera();
         setCapturedImagePreview(null);
@@ -4643,16 +4656,17 @@ What can I help you explore today?`,
 
             {/* Camera Scan button - right next to attachment for mobile */}
             <Button
-              onClick={() => {
-                setShowCameraModal(true);
-                setTimeout(() => startCamera(), 100);
-              }}
-              disabled={fileUploadMutation.isPending}
+              onClick={requestCameraPermission}
+              disabled={fileUploadMutation.isPending || requestingPermission}
               className="bg-cyan-600 hover:bg-cyan-700 h-10 w-10 rounded-lg flex-shrink-0 flex items-center justify-center"
               data-testid="button-capture-camera"
               title="Scan travel documents with camera"
             >
-              <Camera className="w-5 h-5" />
+              {requestingPermission ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Camera className="w-5 h-5" />
+              )}
             </Button>
             
             <div className="flex-1">
