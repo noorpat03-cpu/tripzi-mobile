@@ -3790,112 +3790,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { travelBookings, trips, tripJourneys, users, tripGuests, journeyGuests } = await import("../shared/schema");
       const { eq, and, isNull } = await import("drizzle-orm");
 
-      // Use transaction for atomicity
-      const result = await db.transaction(async (tx) => {
-        // 1. Check for email conflict (same email, different UID)
-        const [existingUser] = await tx
-          .select()
-          .from(users)
-          .where(eq(users.email, userEmail));
+      // Sequential queries (neon-http doesn't support transactions)
+      // 1. Check for email conflict (same email, different UID)
+      const [existingUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, userEmail));
 
-        if (existingUser && existingUser.id !== userId) {
-          console.error(`❌ Email conflict: ${userEmail} already registered to user ${existingUser.id}, attempted by ${userId}`);
-          throw new Error('EMAIL_CONFLICT');
-        }
+      if (existingUser && existingUser.id !== userId) {
+        console.error(`❌ Email conflict: ${userEmail} already registered to user ${existingUser.id}, attempted by ${userId}`);
+        throw new Error('EMAIL_CONFLICT');
+      }
 
-        // 2. Upsert user in PostgreSQL (using tx for transaction consistency)
-        const nameParts = userName?.split(' ') || [];
-        const firstName = nameParts[0] || null;
-        const lastName = nameParts.slice(1).join(' ') || null;
+      // 2. Upsert user in PostgreSQL
+      const nameParts = userName?.split(' ') || [];
+      const firstName = nameParts[0] || null;
+      const lastName = nameParts.slice(1).join(' ') || null;
 
-        await tx
-          .insert(users)
-          .values({
-            id: userId,
+      await db
+        .insert(users)
+        .values({
+          id: userId,
+          email: userEmail,
+          firstName,
+          lastName,
+        })
+        .onConflictDoUpdate({
+          target: users.id,
+          set: {
             email: userEmail,
             firstName,
             lastName,
-          })
-          .onConflictDoUpdate({
-            target: users.id,
-            set: {
-              email: userEmail,
-              firstName,
-              lastName,
-              updatedAt: new Date(),
-            },
-          });
+            updatedAt: new Date(),
+          },
+        });
 
-        console.log(`✅ Upserted user ${userId} (${userEmail}) in PostgreSQL`);
+      console.log(`✅ Upserted user ${userId} (${userEmail}) in PostgreSQL`);
 
-        // 3. Link pending trip invitations (set user_id, keep accepted_at null for explicit acceptance)
-        const linkedTripInvitations = await tx
-          .update(tripGuests)
-          .set({ userId })
-          .where(
-            and(
-              eq(tripGuests.email, userEmail),
-              isNull(tripGuests.userId)
-            )
+      // 3. Link pending trip invitations (set user_id, keep accepted_at null for explicit acceptance)
+      const linkedTripInvitations = await db
+        .update(tripGuests)
+        .set({ userId })
+        .where(
+          and(
+            eq(tripGuests.email, userEmail),
+            isNull(tripGuests.userId)
           )
-          .returning();
+        )
+        .returning();
 
-        console.log(`🔗 Linked ${linkedTripInvitations.length} trip invitation(s) to user ${userId}`);
+      console.log(`🔗 Linked ${linkedTripInvitations.length} trip invitation(s) to user ${userId}`);
 
-        // 4. Link pending journey invitations
-        const linkedJourneyInvitations = await tx
-          .update(journeyGuests)
-          .set({ userId })
-          .where(
-            and(
-              eq(journeyGuests.email, userEmail),
-              isNull(journeyGuests.userId)
-            )
+      // 4. Link pending journey invitations
+      const linkedJourneyInvitations = await db
+        .update(journeyGuests)
+        .set({ userId })
+        .where(
+          and(
+            eq(journeyGuests.email, userEmail),
+            isNull(journeyGuests.userId)
           )
-          .returning();
+        )
+        .returning();
 
-        console.log(`🔗 Linked ${linkedJourneyInvitations.length} journey invitation(s) to user ${userId}`);
+      console.log(`🔗 Linked ${linkedJourneyInvitations.length} journey invitation(s) to user ${userId}`);
 
-        // 5. Migrate anonymous travel bookings
-        const bookingsResult = await tx
-          .update(travelBookings)
-          .set({ userId, updatedAt: new Date() })
-          .where(eq(travelBookings.userId, 'anonymous'))
-          .returning();
+      // 5. Migrate anonymous travel bookings
+      const bookingsResult = await db
+        .update(travelBookings)
+        .set({ userId, updatedAt: new Date() })
+        .where(eq(travelBookings.userId, 'anonymous'))
+        .returning();
 
-        // 6. Migrate anonymous trips
-        const tripsResult = await tx
-          .update(trips)
-          .set({ userId, updatedAt: new Date() })
-          .where(eq(trips.userId, 'anonymous'))
-          .returning();
+      // 6. Migrate anonymous trips
+      const tripsResult = await db
+        .update(trips)
+        .set({ userId, updatedAt: new Date() })
+        .where(eq(trips.userId, 'anonymous'))
+        .returning();
 
-        // 7. Migrate anonymous journeys
-        const journeysResult = await tx
-          .update(tripJourneys)
-          .set({ userId, updatedAt: new Date() })
-          .where(eq(tripJourneys.userId, 'anonymous'))
-          .returning();
+      // 7. Migrate anonymous journeys
+      const journeysResult = await db
+        .update(tripJourneys)
+        .set({ userId, updatedAt: new Date() })
+        .where(eq(tripJourneys.userId, 'anonymous'))
+        .returning();
 
-        console.log(`✅ Migrated ${bookingsResult.length} bookings, ${tripsResult.length} trips, and ${journeysResult.length} journeys to user ${userId}`);
+      console.log(`✅ Migrated ${bookingsResult.length} bookings, ${tripsResult.length} trips, and ${journeysResult.length} journeys to user ${userId}`);
 
-        return {
-          bookingsMigrated: bookingsResult.length,
-          tripsMigrated: tripsResult.length,
-          journeysMigrated: journeysResult.length,
-          tripInvitationsLinked: linkedTripInvitations.length,
-          journeyInvitationsLinked: linkedJourneyInvitations.length,
-          pendingInvitations: linkedTripInvitations.map(inv => ({
-            id: inv.id,
-            tripId: inv.tripId,
-            permission: inv.permission
-          })).concat(linkedJourneyInvitations.map(inv => ({
-            id: inv.id,
-            journeyId: inv.journeyId,
-            permission: inv.permission
-          })))
-        };
-      });
+      const result = {
+        bookingsMigrated: bookingsResult.length,
+        tripsMigrated: tripsResult.length,
+        journeysMigrated: journeysResult.length,
+        tripInvitationsLinked: linkedTripInvitations.length,
+        journeyInvitationsLinked: linkedJourneyInvitations.length,
+        pendingInvitations: linkedTripInvitations.map(inv => ({
+          id: inv.id,
+          tripId: inv.tripId,
+          permission: inv.permission
+        })).concat(linkedJourneyInvitations.map(inv => ({
+          id: inv.id,
+          journeyId: inv.journeyId,
+          permission: inv.permission
+        })))
+      };
 
       res.json({
         success: true,
