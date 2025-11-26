@@ -1,5 +1,6 @@
 import { SearchOrchestrator } from './search-orchestrator';
 import { RachelLearningService } from './rachel-learning-service';
+import Anthropic from '@anthropic-ai/sdk';
 
 interface TravelGuruRequest {
   message: string;
@@ -105,6 +106,71 @@ class DeepSeekTravelGuru {
         presence_penalty: 0.1
       })
     });
+  }
+
+  /**
+   * Make API request to Claude for vision-capable responses (images/camera)
+   * Claude can see and analyze images - DeepSeek cannot
+   */
+  private async makeClaudeVisionRequest(messages: any[]): Promise<string> {
+    const anthropic = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY
+    });
+
+    console.log('🔮 Routing to Claude for vision analysis');
+
+    const response = await anthropic.messages.create({
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 1000,
+      system: `You are Rachel, a brilliant AI travel companion. You help users with their travel plans, bookings, and provide real-time assistance.
+      
+KEY INSTRUCTIONS:
+- Address the user by their first name when known
+- Be warm, conversational, and genuinely helpful
+- When analyzing images: examine every detail carefully, read ALL text, identify forms/documents, extract key information
+- For eVisa portals: identify required fields, explain next steps
+- For flight confirmations: extract booking details, dates, confirmation numbers
+- For error messages: suggest solutions
+- Provide actionable insights based on what you observe`,
+      messages: messages.map(m => {
+        if (m.role === 'user' && Array.isArray(m.content)) {
+          // Convert vision message format
+          return {
+            role: 'user',
+            content: m.content.map((item: any) => {
+              if (item.type === 'image') {
+                return {
+                  type: 'image',
+                  source: {
+                    type: 'base64',
+                    media_type: item.source.media_type,
+                    data: item.source.data
+                  }
+                };
+              } else if (item.type === 'text') {
+                return {
+                  type: 'text',
+                  text: item.text
+                };
+              }
+              return item;
+            })
+          };
+        } else if (m.role === 'system') {
+          return {
+            role: 'user',
+            content: m.content
+          };
+        }
+        return {
+          role: m.role,
+          content: typeof m.content === 'string' ? m.content : m.content
+        };
+      })
+    });
+
+    const textContent = response.content.find((block: any) => block.type === 'text');
+    return textContent?.text || 'I apologize, I was unable to process that image. Could you provide more details?';
   }
 
   private generateUserInsights(history: any[], context: any): string {
@@ -2457,50 +2523,34 @@ Be thorough, specific, and detailed. The user is relying on you to see what they
         console.log('⚠️ No images detected in history - building text-only message array');
       }
 
-      const response = await this.makeApiRequest(messages);
+      // CRITICAL: Route vision requests to Claude (only model with image support)
+      let assistantMessage: string;
       
-      if (!response.ok) {
-        // Try backup key if primary fails
-        if (!this.usingBackupKey && this.backupApiKey) {
-          await this.switchToBackupKey();
-          const backupResponse = await this.makeApiRequest(messages);
-          if (!backupResponse.ok) {
-            throw new Error(`OpenRouter API error: ${backupResponse.status}`);
+      if (hasImage) {
+        // Use Claude for vision analysis - DeepSeek cannot process images
+        assistantMessage = await this.makeClaudeVisionRequest(messages);
+      } else {
+        // Use DeepSeek for text-only conversations (faster, cheaper)
+        const response = await this.makeApiRequest(messages);
+        
+        if (!response.ok) {
+          // Try backup key if primary fails
+          if (!this.usingBackupKey && this.backupApiKey) {
+            await this.switchToBackupKey();
+            const backupResponse = await this.makeApiRequest(messages);
+            if (!backupResponse.ok) {
+              throw new Error(`OpenRouter API error: ${backupResponse.status}`);
+            }
+            const backupData = await backupResponse.json();
+            assistantMessage = backupData.choices[0].message.content;
+          } else {
+            throw new Error(`OpenRouter API error: ${response.status}`);
           }
-          const backupData = await backupResponse.json();
-          const assistantMessage = backupData.choices[0].message.content;
-          
-          // Add assistant response to history with metadata
-          history.push({ 
-            role: 'assistant', 
-            content: assistantMessage,
-            timestamp: new Date().toISOString(),
-            location: request.context?.location
-          });
-          
-          this.conversationHistory.set(sessionId, history);
-          
-          const response: TravelGuruResponse = {
-            message: assistantMessage,
-            locationRelevant: !!request.context?.location,
-            suggestions: this.generateContextualSuggestions(request.context, assistantMessage)
-          };
-          
-          // Include voice change request if detected
-          if (voiceChangeDetection.detected) {
-            response.voiceChangeRequest = {
-              detected: true,
-              requestedGender: voiceChangeDetection.requestedGender!
-            };
-          }
-          
-          return response;
+        } else {
+          const data = await response.json();
+          assistantMessage = data.choices[0].message.content;
         }
-        throw new Error(`OpenRouter API error: ${response.status}`);
       }
-
-      const data = await response.json();
-      const assistantMessage = data.choices[0].message.content;
 
       // Add assistant response to history with metadata
       history.push({ 
