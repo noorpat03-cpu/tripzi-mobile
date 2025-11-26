@@ -941,8 +941,9 @@ export default function TripziHome() {
                 </Link>
               </nav>
 
-              <div className="text-gray-500 text-sm">
-                © 2025 Tripzi
+              <div className="text-gray-500 text-sm text-center md:text-right">
+                <div>© 2025 Tripzi</div>
+                <div className="text-xs text-gray-400" data-testid="text-landing-version">v1.0.0</div>
               </div>
             </div>
           </div>
