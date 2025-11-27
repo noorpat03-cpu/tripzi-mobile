@@ -1,0 +1,128 @@
+Failed to load resource: the server responded with a status of 401 ()Understand this error
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:3002 [DEBUG] Journeys data: Array(0)
+index-WwwsdLh6.js:3002 [DEBUG] Journeys count: 0
+index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:1954 === CHECKING REDIRECT RESULT ===
+index-WwwsdLh6.js:1954 Current URL: https://tripzi.app/itinerary
+index-WwwsdLh6.js:1954 Auth state before getRedirectResult: null
+index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:2712 [Motion Detection] State reset
+index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:1954 Redirect result: null
+index-WwwsdLh6.js:1954 No redirect result found
+index-WwwsdLh6.js:1954 Current auth user after check: hA
+index-WwwsdLh6.js:3002 [DEBUG] Journeys data: Array(0)
+index-WwwsdLh6.js:3002 [DEBUG] Journeys count: 0
+index-WwwsdLh6.js:1952 ✅ Firebase auth persistence enabled - login will persist across sessions
+index-WwwsdLh6.js:3002 [DEBUG] Journeys data: Array(0)
+index-WwwsdLh6.js:3002 [DEBUG] Journeys count: 0
+index-WwwsdLh6.js:3002 [DEBUG] Journeys data: Array(1)
+index-WwwsdLh6.js:3002 [DEBUG] Journeys count: 1
+index-WwwsdLh6.js:3002 [DEBUG] First journey: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2index-WwwsdLh6.js:2712 Cleaning up auth listener
+index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+trips/245:1 Mixed Content: The page at 'https://tripzi.app/trips/245' was loaded over HTTPS, but requested an insecure element 'http://img.wway.io/pics/root/UA@png?exar=1&rs=fit:100:100'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-WwwsdLh6.js:2712 Cleaning up auth listener
+2index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:3002 [DEBUG] Journeys data: Array(1)
+index-WwwsdLh6.js:3002 [DEBUG] Journeys count: 1
+index-WwwsdLh6.js:3002 [DEBUG] First journey: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2index-WwwsdLh6.js:2712 Cleaning up auth listener
+index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+4index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged out
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-WwwsdLh6.js:2712 Cleaning up auth listener
+2index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:3002 [DEBUG] Journeys data: Array(1)
+index-WwwsdLh6.js:3002 [DEBUG] Journeys count: 1
+index-WwwsdLh6.js:3002 [DEBUG] First journey: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+2index-WwwsdLh6.js:2712 Cleaning up auth listener
+2index-WwwsdLh6.js:2712 === SETTING UP AUTH LISTENER ===
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+index-WwwsdLh6.js:2712 🔥 Auth state changed: User logged in
+index-WwwsdLh6.js:2712 User details: Object
+api/expenses/3/parse-receipt:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: m4153zz
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+api/expenses/3/receipt:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(2)
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: hqjbj90
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: 1070pks
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: vp0pnq9
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 1 Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: 2ml1lx0
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
+api/expenses/9/receipt:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(0)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Function called with: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Created toast: Object
+index-WwwsdLh6.js:1954 [🍞 Toast] Previous toasts: Array(1)
+index-WwwsdLh6.js:1954 [🍞 Toast] Updated toasts array: Array(2)
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 2 Array(2)
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: 1hxy50a
+index-WwwsdLh6.js:1954 [🍞 Toast] Auto-dismissing toast: m302s4b
+index-WwwsdLh6.js:1954 [🍞 Toast] Rendering provider, toasts count: 0 Array(0)
