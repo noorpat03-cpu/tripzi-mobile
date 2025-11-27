@@ -510,9 +510,9 @@ KEY INSTRUCTIONS:
   detectEmailIntent(message: string): { detected: boolean; journeyMention?: string } {
     const lowerMessage = message.toLowerCase();
     
-    // Email intent patterns - STRICT patterns requiring explicit trip/itinerary keywords
+    // Email intent patterns - More flexible patterns to catch conversational requests
     const emailPatterns = [
-      // Core patterns (explicit trip/itinerary/plan keywords REQUIRED)
+      // Core patterns (explicit trip/itinerary/plan keywords)
       /email\s+(me\s+)?(this\s+|my\s+|the\s+)?(trip|itinerary|plan|journey)/i,
       /send\s+(me\s+)?(my\s+|this\s+|the\s+)?(itinerary|trip|plan|journey)/i,
       /can\s+you\s+email\s+(me\s+)?(my\s+|the\s+)?(trip|itinerary|journey)/i,
@@ -532,7 +532,19 @@ KEY INSTRUCTIONS:
       /could\s+you\s+(?:send|email)\s+me\s+(?:the\s+|my\s+)?(?:trip|itinerary|journey|plan)/i,
       
       // "send it/that/this" - ONLY if preceded by trip context
-      /(?:trip|itinerary|journey|plan).{0,30}?\s*send\s+(?:it|that|this)\s+to\s+(?:my\s+)?email/i
+      /(?:trip|itinerary|journey|plan).{0,30}?\s*send\s+(?:it|that|this)\s+to\s+(?:my\s+)?email/i,
+      
+      // NEW: More flexible patterns for conversational requests
+      /(?:re)?send\s+(?:me\s+)?(?:the\s+)?(?:itinerary|trip)\s+(?:email|now|please)/i,
+      /(?:re)?send\s+(?:me\s+)?(?:that\s+|the\s+)?email\s+(?:now|please|again)/i,
+      /send\s+(?:it|that|this)\s+(?:to\s+me\s+)?now/i,
+      /email\s+(?:it|that|this)\s+(?:to\s+me\s+)?now/i,
+      /send\s+me\s+(?:the\s+)?(?:email|itinerary)\s+now/i,
+      /(?:can\s+you\s+)?(?:just\s+)?send\s+(?:it|the\s+email)\s+now/i,
+      /send\s+(?:the\s+)?(?:itinerary|trip\s+details?)\s+(?:to\s+)?(?:my\s+)?(?:email)?/i,
+      /email\s+me\s+(?:the\s+)?(?:details|info|information)/i,
+      /(?:please\s+)?(?:re)?send\s+(?:the\s+)?itinerary/i,
+      /send\s+(?:the\s+)?email\s+(?:with\s+)?(?:the\s+)?(?:itinerary|trip)/i
     ];
     
     // Negative patterns - exclude these phrases (they're NOT email send requests)
@@ -728,8 +740,13 @@ KEY INSTRUCTIONS:
         userProfileSection += `\n1. **YOU ALREADY KNOW THEIR EMAIL** - It's ${userProfile.email}`;
         userProfileSection += `\n2. When they ask to email itineraries, USE this email automatically: "I'll send it to ${userProfile.email}"`;
         userProfileSection += `\n3. NEVER ask "What's your email?" - you already have it!`;
-        userProfileSection += `\n4. Be confident: "I'm sending the itinerary to ${userProfile.email} right now!"`;
-        userProfileSection += `\n5. If they ask "Do you have my email?", respond: "Yes! I have ${userProfile.email} on file."`;
+        userProfileSection += `\n4. If they ask "Do you have my email?", respond: "Yes! I have ${userProfile.email} on file."`;
+        userProfileSection += `\n\n🚨 CRITICAL EMAIL HONESTY RULE:`;
+        userProfileSection += `\n• **NEVER claim you sent an email unless the system confirms it**`;
+        userProfileSection += `\n• Only say "I've sent the email" if the message contains [SYSTEM: Email sent successfully]`;
+        userProfileSection += `\n• If no system confirmation, say "Let me send that to you now" (future tense)`;
+        userProfileSection += `\n• If email fails, say "I'm having trouble sending the email - let me try again"`;
+        userProfileSection += `\n• You CANNOT send emails on your own - only the system can send them`;
       } else {
         userProfileSection += `\n• Email: Not provided yet`;
         userProfileSection += `\n\n⚠️ EMAIL GUIDANCE:`;
