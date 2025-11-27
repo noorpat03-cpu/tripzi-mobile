@@ -8883,10 +8883,16 @@ The Tripzi Team
         // Save receipt file to disk
         const filename = `${Date.now()}-${req.file.originalname}`;
         const receiptUrl = `/receipts/${filename}`;
-        const receiptPath = path.join(import.meta.dirname, 'public', 'receipts', filename);
+        const receiptsDir = path.join(import.meta.dirname, 'public', 'receipts');
+        const receiptPath = path.join(receiptsDir, filename);
+        
+        // Ensure receipts directory exists (critical for production deployments)
+        await fs.mkdir(receiptsDir, { recursive: true });
         
         // Write file to disk
         await fs.writeFile(receiptPath, req.file.buffer);
+        
+        console.log(`📎 [Receipt Upload] Saved receipt to ${receiptPath}`);
 
         // Use dedicated updateExpenseReceipt method
         const updatedExpense = await storage.updateExpenseReceipt(expenseId, receiptUrl, req.file.originalname);
