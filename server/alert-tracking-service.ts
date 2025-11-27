@@ -256,4 +256,75 @@ export class AlertTrackingService {
       }
     }
   }
+
+  // ============================================================================
+  // FLIGHT-SCOPED DEDUPLICATION (for 24h check-in reminders)
+  // ============================================================================
+
+  /**
+   * Generate a 24h check-in alert key for a specific flight
+   * @param bookingId Flight booking ID
+   * @returns Unique alert key like "checkin_24h_booking_123"
+   */
+  static generateCheckIn24hKey(bookingId: number): string {
+    return `checkin_24h_booking_${bookingId}`;
+  }
+
+  /**
+   * Check if 24h check-in reminder has been sent for a flight
+   * @param bookingId Flight booking ID
+   * @returns true if reminder already sent, false otherwise
+   */
+  static async hasCheckIn24hBeenSentForFlight(bookingId: number): Promise<boolean> {
+    const alertKey = this.generateCheckIn24hKey(bookingId);
+    
+    try {
+      const existing = await db
+        .select()
+        .from(rachelAlerts)
+        .where(eq(rachelAlerts.alertKey, alertKey))
+        .limit(1);
+
+      return existing.length > 0;
+    } catch (error) {
+      log(`[AlertTracking] Error checking 24h check-in reminder: ${error}`);
+      return false;
+    }
+  }
+
+  /**
+   * Record that 24h check-in reminder was sent for a flight
+   * @param tripId Trip ID
+   * @param bookingId Flight booking ID
+   * @param title Reminder title
+   * @param body Reminder message
+   */
+  static async recordCheckIn24hForFlight(
+    tripId: number,
+    bookingId: number,
+    title: string,
+    body: string
+  ): Promise<void> {
+    const alertKey = this.generateCheckIn24hKey(bookingId);
+    
+    try {
+      await db.insert(rachelAlerts).values({
+        userId: `trip_${tripId}`,
+        alertKey,
+        alertType: 'check_in_reminder',
+        title,
+        message: body,
+        emailSent: true,
+        pushSent: true
+      });
+
+      log(`[AlertTracking] ✅ Recorded 24h check-in reminder (booking ${bookingId})`);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('unique')) {
+        log(`[AlertTracking] 24h check-in reminder already recorded: ${alertKey}`);
+      } else {
+        log(`[AlertTracking] ❌ Error recording 24h check-in reminder: ${error}`);
+      }
+    }
+  }
 }

@@ -9,6 +9,7 @@ import { sendRachelPreFlightBriefing } from './rachel-preflight-briefing';
 import { send48HourExecutiveSummary } from './rachel-48h-executive-summary';
 import { sendRachelNotificationEmail } from './resend-email-service';
 import { notificationFanoutService } from './notification-fanout-service';
+import { AlertTrackingService } from './alert-tracking-service';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
@@ -465,7 +466,11 @@ class FlightMonitoringCron {
           // Earlier start (23.8h = 23h 48m) ensures notification arrives before exact 24h mark
           if (hoursUntilDeparture >= 23.8 && hoursUntilDeparture < 24.2) {
             const briefingKey = 'rachel_briefing_24h';
-            if (!alertsSent.includes(briefingKey)) {
+            
+            // CRITICAL DEDUPLICATION: Check if already sent at trip level (prevents duplicate spam)
+            const alreadySent = await AlertTrackingService.hasCheckIn24hBeenSentForFlight(flight.bookingId);
+            
+            if (!alertsSent.includes(briefingKey) && !alreadySent) {
               console.log(`[NotificationCheck] ⏰ Sending 24h pre-flight briefing for ${flight.airline}${flight.flightNumber} (${hoursUntilDeparture.toFixed(2)}h until departure)`);
               
               // Send to ALL trip recipients (owner + guests) via fanout service
@@ -552,6 +557,16 @@ class FlightMonitoringCron {
               
               notifications24h++;
               console.log(`[NotificationCheck] ✅ 24h pre-flight briefing sent for ${flight.airline}${flight.flightNumber}`);
+              
+              // Record in AlertTrackingService to prevent duplicates across app restarts
+              if (flight.tripId) {
+                await AlertTrackingService.recordCheckIn24hForFlight(
+                  flight.tripId,
+                  flight.bookingId,
+                  `✈️ Check-In Now: ${flight.airline}${flight.flightNumber}`,
+                  `Your flight departs tomorrow from ${flight.departureAirport}. Online check-in is open now!`
+                );
+              }
               
               // CRITICAL: Create check-in reminder (was accidentally removed)
               await flightTrackingService.createCheckInReminder(flight.id);
