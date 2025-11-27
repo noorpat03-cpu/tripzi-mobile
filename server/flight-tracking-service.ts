@@ -1164,10 +1164,22 @@ export class FlightTrackingService {
           validatedEstimatedArrival = null;
         }
       }
+      
+      // Validate flight status - don't update to 'landed' or 'in_air' if flight hasn't departed yet
+      let validatedStatus = finalData.status;
+      const hoursUntilDeparture = (scheduledDepTime - now.getTime()) / (1000 * 60 * 60);
+      
+      if (validatedStatus && (validatedStatus === 'landed' || validatedStatus === 'in_air' || validatedStatus === 'departed')) {
+        // If scheduled departure is more than 6 hours in the future, the status data is from a different flight
+        if (hoursUntilDeparture > 6) {
+          console.warn(`⚠️ [VALIDATION] Rejecting status '${validatedStatus}' - flight not scheduled to depart for ${hoursUntilDeparture.toFixed(1)}h`);
+          validatedStatus = tracking.flightStatus; // Keep existing status
+        }
+      }
 
       await db.update(flightTracking)
         .set({
-          flightStatus: finalData.status || tracking.flightStatus,
+          flightStatus: validatedStatus || tracking.flightStatus,
           estimatedDepartureUtc: finalData.estimatedDeparture,
           actualDepartureUtc: validatedActualDeparture,
           estimatedArrivalUtc: validatedEstimatedArrival,
