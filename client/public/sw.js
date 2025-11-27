@@ -1,4 +1,4 @@
-const CACHE_NAME = 'purvice-v3';
+const CACHE_NAME = 'purvice-v4'; // Bumped to force SW update for silent auto-pings
 
 self.addEventListener('install', function(event) {
   console.log('[SW] Service worker installing...');
