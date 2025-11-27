@@ -1,5 +1,35 @@
 # Tripzi Release History
 
+## Version 1.0.2 (November 27, 2025)
+
+**Deployment Window**: November 27, 2025 02:20:00 UTC
+
+### 🎯 Executive Summary
+Implemented two-tier notification architecture that eliminates push notification spam while maintaining reliable 24-hour automatic location updates. Users now receive just ONE activation push every 24 hours, with all subsequent updates happening silently via WebSocket.
+
+---
+
+### 🔔 **FIXED: Push Notification Spam Prevention**
+- **Critical Fix**: Eliminated push notification flooding that was sending notifications every 5 minutes
+- Implemented two-tier notification system:
+  - **Tier 1 (Every 24 hours)**: One "📍 Location Sharing Active" push notification to wake all participants
+  - **Tier 2 (Every 5 minutes)**: Silent WebSocket pings only - no push notifications
+- Added `lastActivationPing` column to `locationSessions` table to track 24-hour activation windows
+- Chrome's security policy requires visible notifications for push events - this architecture respects that constraint while minimizing user interruption
+
+### 📡 **ENHANCED: Three-Layer Redundancy System**
+- **Layer 1 - Periodic Background Sync**: Chrome/Edge apps get automatic GPS updates every 5-10 minutes when backgrounded
+- **Layer 2 - Web Push (24h only)**: Single activation push wakes users who haven't opened the app in 24 hours
+- **Layer 3 - WebSocket Auto-Ping**: Silent pings every 5 minutes for users with app open
+- System gracefully handles offline users: "they'll update when app opens (no push spam)"
+
+### 🔧 **TECHNICAL: Service Worker v5**
+- Updated to handle `LOCATION_ACTIVATION` push type for 24-hour wake-up notifications
+- Click handler opens location sharing page with correct session context
+- Proper notification display: "📍 Location Sharing Active - Your location is being shared in '[Session Name]'. Tap to update."
+
+---
+
 ## Version 1.0.1 (November 27, 2025)
 
 **Deployment Window**: November 27, 2025 00:15:00 UTC
