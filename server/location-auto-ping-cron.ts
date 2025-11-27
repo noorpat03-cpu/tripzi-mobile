@@ -1,19 +1,19 @@
 import cron from 'node-cron';
 import { db } from './db';
-import { activeSharingSessions, locationSessionMembers } from '../shared/schema';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { locationSessions, locationSessionMembers } from '../shared/schema';
+import { and, eq, gt, or } from 'drizzle-orm';
 import { locationWebSocketServer } from './location-websocket-server';
 
 /**
  * Automatic Location Ping Cron
  * 
- * Ensures all participants in active 24-hour location sharing sessions
+ * Ensures all participants in active location sharing sessions
  * have their locations automatically updated without manual interaction.
  * 
  * - Runs every 5 minutes
- * - Finds sessions active within 24 hours
+ * - Finds sessions that are active (status='active') and updated within 24 hours
  * - Sends location ping to all participants
- * - Triggers automatic GPS location updates
+ * - Triggers automatic GPS location updates via forceImmediateUpdate()
  */
 class LocationAutoPingCron {
   private isActive: boolean = false;
@@ -24,16 +24,27 @@ class LocationAutoPingCron {
       return;
     }
 
-    // Run every 5 minutes
-    cron.schedule('*/5 * * * *', async () => {
+    // Run every 5 minutes with proper scheduling options
+    const task = cron.schedule('*/5 * * * *', async () => {
       await this.pingActiveSessions();
     }, {
-      timezone: "UTC"
+      scheduled: true,  // Ensure task is scheduled to run
+      timezone: "UTC",
+      runOnInit: false  // Don't run immediately on startup (wait for first interval)
     });
+
+    // Explicitly start the task
+    task.start();
 
     this.isActive = true;
     console.log(`📍 Location auto-ping cron scheduled - runs every 5 minutes`);
-    console.log(`⏰ [LocationAutoPing] Ensures 24-hour active sessions get automatic location updates`);
+    console.log(`⏰ [LocationAutoPing] Ensures active sessions get automatic location updates`);
+    
+    // Run an initial ping after a short delay to verify setup
+    setTimeout(async () => {
+      console.log(`[LocationAutoPing] 🔄 Running initial ping to verify setup...`);
+      await this.pingActiveSessions();
+    }, 5000);
   }
 
   private async pingActiveSessions(): Promise<void> {
@@ -41,19 +52,20 @@ class LocationAutoPingCron {
       const now = new Date();
       const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
-      // Find all active sessions created within last 24 hours
+      // Find all active sessions (status='active') updated within last 24 hours
+      // Uses the NEW locationSessions table (integer PK)
       const activeSessions = await db
         .select()
-        .from(activeSharingSessions)
+        .from(locationSessions)
         .where(
           and(
-            eq(activeSharingSessions.isActive, true),
-            gt(activeSharingSessions.startedAt, twentyFourHoursAgo)
+            eq(locationSessions.status, 'active'),
+            gt(locationSessions.updatedAt, twentyFourHoursAgo)
           )
         );
 
       if (activeSessions.length === 0) {
-        console.log('[LocationAutoPing] ℹ️ No active 24-hour sessions found');
+        console.log('[LocationAutoPing] ℹ️ No active sessions found (within 24h activity window)');
         return;
       }
 
@@ -61,27 +73,46 @@ class LocationAutoPingCron {
 
       for (const session of activeSessions) {
         try {
-          // Get all active members in this session
+          // Get all accepted members in this session
+          // Also include the owner (who may have role='owner' and status='accepted')
           const members = await db
             .select()
             .from(locationSessionMembers)
             .where(
               and(
                 eq(locationSessionMembers.sessionId, session.id),
-                eq(locationSessionMembers.inviteStatus, 'accepted')
+                or(
+                  eq(locationSessionMembers.inviteStatus, 'accepted'),
+                  eq(locationSessionMembers.role, 'owner')
+                )
               )
             );
 
-          if (members.length === 0) {
-            console.log(`[LocationAutoPing] Session ${session.id}: No active members`);
+          // Also include the session owner who may not be in locationSessionMembers
+          const allUserIds = new Set<string>();
+          
+          // Add the session owner
+          if (session.ownerId) {
+            allUserIds.add(session.ownerId);
+          }
+          
+          // Add all members with userId
+          for (const member of members) {
+            if (member.userId) {
+              allUserIds.add(member.userId);
+            }
+          }
+
+          if (allUserIds.size === 0) {
+            console.log(`[LocationAutoPing] Session ${session.id} ("${session.label}"): No participants to ping`);
             continue;
           }
 
-          console.log(`[LocationAutoPing] Session "${session.label}" (ID: ${session.id}): Pinging ${members.length} participant(s)`);
+          console.log(`[LocationAutoPing] Session "${session.label}" (ID: ${session.id}): Pinging ${allUserIds.size} participant(s)`);
 
-          // Send location_ping to all members via WebSocket
-          // This triggers their service workers to request location updates
-          locationWebSocketServer.pingSessionParticipants(session.id, members.map(m => m.userId));
+          // Send location_ping_request to all participants via WebSocket
+          // This triggers their forceImmediateUpdate() to get fresh GPS locations
+          locationWebSocketServer.pingSessionParticipants(session.id, Array.from(allUserIds));
 
         } catch (error) {
           console.error(`[LocationAutoPing] Error processing session ${session.id}:`, error);
