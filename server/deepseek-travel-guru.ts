@@ -108,7 +108,7 @@ class DeepSeekTravelGuru {
         model: this.model,
         messages,
         temperature: 0.7,
-        max_tokens: 1000,
+        max_tokens: 4000,
         top_p: 0.9,
         frequency_penalty: 0.1,
         presence_penalty: 0.1
@@ -191,7 +191,7 @@ class DeepSeekTravelGuru {
       },
       body: JSON.stringify({
         model: 'anthropic/claude-3.5-sonnet',
-        max_tokens: 1000,
+        max_tokens: 4000,
         system: systemPrompt || `You are Rachel, a brilliant AI travel companion. You help users with their travel plans, bookings, and provide real-time assistance.
       
 KEY INSTRUCTIONS:
