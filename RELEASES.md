@@ -1,5 +1,30 @@
 # Tripzi Release History
 
+## Version 1.0.1 (November 27, 2025)
+
+**Deployment Window**: November 27, 2025 00:15:00 UTC
+
+### 🎯 Executive Summary
+Fixed critical Periodic Background Sync API implementation and enhanced automatic 24-hour location update system with proper event handling and WebSocket message routing.
+
+---
+
+### 🔄 **FIXED: Periodic Background Sync API**
+- **Critical Fix**: Changed Service Worker event listener from `sync` to `periodicsync` for correct Periodic Background Sync API compliance
+- Added one-off background sync fallback for browsers without periodic sync support
+- Periodic sync now correctly fires at 5-10 minute intervals for backgrounded apps (Chrome/Edge)
+
+### 📡 **ENHANCED: Backend Auto-Ping WebSocket Handler**
+- Added `location_ping_request` message handler in LocationSharingContext
+- Backend auto-ping cron now properly triggers immediate location updates for connected clients
+- Silent updates without toast notifications for seamless background operation
+
+### 📚 **DOCUMENTATION: Updated replit.md**
+- Three-layer redundancy architecture properly documented
+- Clear explanation of platform constraints (SW cannot access Geolocation when app is fully closed)
+
+---
+
 ## Version 1.0.0 (November 26, 2025)
 
 **Deployment Window**: November 25, 2025 02:27:39 UTC to November 26, 2025 (Current)

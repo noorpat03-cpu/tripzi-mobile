@@ -51,10 +51,20 @@ self.addEventListener('fetch', function(event) {
 // ============================================
 // Runs every 5-10 minutes (browser decides based on battery/connectivity)
 // Automatically sends location without user interaction
-self.addEventListener('sync', function(event) {
-  console.log('[SW] Background sync event:', event.tag);
+// NOTE: Uses 'periodicsync' event (NOT 'sync') for Periodic Background Sync API
+self.addEventListener('periodicsync', function(event) {
+  console.log('[SW] Periodic background sync event:', event.tag);
   
   if (event.tag === 'periodic-location-update') {
+    event.waitUntil(performPeriodicLocationUpdate());
+  }
+});
+
+// Also handle one-off Background Sync (fallback for browsers without periodic sync)
+self.addEventListener('sync', function(event) {
+  console.log('[SW] One-off sync event:', event.tag);
+  
+  if (event.tag === 'location-update-oneoff') {
     event.waitUntil(performPeriodicLocationUpdate());
   }
 });

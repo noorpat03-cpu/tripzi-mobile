@@ -563,6 +563,17 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
             }
             break;
 
+          case 'location_ping_request':
+            // Backend auto-ping cron requesting location update for 24-hour sessions
+            console.log('[LocationSharing] 📍 Received auto-ping request from backend:', message);
+            // Force immediate location update silently (no toast)
+            if (locationManager && locationManager.isRunning()) {
+              // @ts-ignore - accessing private property for immediate update
+              locationManager['lastUpdateTime'] = 0;
+              console.log('[LocationSharing] ✅ Auto-ping: forcing immediate location update (24hr session)');
+            }
+            break;
+
           case 'ping_peers_success':
             console.log('[LocationSharing] ✅ Peer ping sent successfully');
             toast({

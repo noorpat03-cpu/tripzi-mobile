@@ -6,7 +6,7 @@ Tripzi is an AI-powered, cross-platform travel companion designed for comprehens
 
 ## Version
 
-Current: **1.0.0** (See RELEASES.md for full changelog)
+Current: **1.0.1** (See RELEASES.md for full changelog)
 
 Release Process:
 1. Update `VERSION` file with new version number
@@ -52,7 +52,13 @@ Deferred Features:
 - **Journey Sharing System**: Supports Collaborative Edit, Fork Copy, and View Only modes with granular permissions.
 - **Multi-Channel Notifications**: Rachel AI-powered pre-travel briefings (48hr/24hr) via email and web push, with a comprehensive journey monitoring and timezone-aware scheduling system.
 - **Real-Time Location Sharing**: Zero-cost solution using Browser Geolocation API, WebSockets, and Mapbox APIs for multi-context support, granular permissions, real-time participant tracking, interactive maps, and intelligent GPS-based travel mode detection. Includes features like "Fit All Participants", email invitations, session management, and automated staleness monitoring.
-- **PWA Background Location Auto-Update (Nov 2025)**: Push-driven "wake-and-update" architecture for multiplayer location sharing. Foreground uses watchPosition with adaptive throttling; background uses Web Push LOCATION_PING to wake Service Worker which postMessages active clients or shows notification for fully backgrounded apps. Session reactivation endpoint extends 24h expiry and pings all participants. Peer ping mechanism broadcasts to WebSocket-connected peers and sends Web Push to offline participants with 60s cooldown per context.
+- **PWA Background Location Auto-Update (Nov 2025)**: Three-layer redundancy architecture for automatic location sharing updates:
+  1. **Periodic Background Sync API** (Chrome/Edge): Uses `periodicsync` event in Service Worker with 5-10 minute intervals for true background updates when app is backgrounded. Note: Cannot work when app is fully closed (SW cannot access Geolocation).
+  2. **Web Push LOCATION_PING**: Service Worker receives push, wakes app via postMessage, or shows actionable notification if fully closed. Enables location updates when user interacts.
+  3. **Backend Auto-Ping Cron**: Runs every 5 minutes (`location-auto-ping-cron.ts`), finds active 24-hour sessions, broadcasts `location_ping_request` via WebSocket to connected clients, sends Web Push to offline participants.
+  - Foreground uses watchPosition with adaptive throttling (30s moving, 90s stationary).
+  - Session reactivation endpoint extends 24h expiry and pings all participants.
+  - Peer ping mechanism broadcasts to WebSocket-connected peers with 60s cooldown per context.
 - **Distance Calculations**: Integrated Mapbox Directions API for routes (walk/bike/drive) with caching, and Haversine formula fallback for straight-line distances.
 - **Nearby Places (POI) Discovery**: Cost-optimized cascading search using **Mapbox Search Box API `/forward` endpoint** (primary, 100k free/month) + OpenStreetMap Nominatim (fallback, free). **CRITICAL API CHANGE (Nov 2025)**: Mapbox Geocoding v5 API removed ALL POI support in 2024 - restaurants, cafes, gas stations, landmarks are NO LONGER available through `/geocoding/v5/`. Must use Search Box API `/forward` endpoint which returns GeoJSON FeatureCollection with coordinates directly. Max 10 results per request.
 - **Smart Features Panel**: Includes meeting point finder, ETA sharing, "I'm Here" alerts, Location History, and Emergency SOS.
