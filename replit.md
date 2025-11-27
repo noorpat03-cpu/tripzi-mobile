@@ -19,10 +19,18 @@ Release Process:
 - **OLD FLIGHT ARRIVAL NOTIFICATIONS BUG**: System was sending arrival notifications for past flights with the same flight number as upcoming flights (e.g., AS356 Nov 25 landed → sending notifications when AS356 Nov 28 is upcoming). **NOW FIXED**: 
   1. Added 12-hour landing check before sending arrival notifications. If a flight landed 12+ hours ago, arrival notification is skipped.
   2. Modified `getFlightsNeedingCheck()` to ONLY monitor flights from ACTIVE trips (trip endDate hasn't passed). This prevents the system from tracking flights from completed trips entirely.
-- **Dual-layer deduplication prevents spam**: 
+- **FLIGHT CARD DATA CORRUPTION BUG**: Flight cards were displaying arrival times from different flights (e.g., Nov 25 arrival on Nov 28 flight). **NOW FIXED**:
+  1. Added frontend validation to detect corrupted arrival data (arrival time before departure time)
+  2. If arrival data is corrupted, automatically uses `booking.endDate` as fallback
+  3. Prevents user confusion from mixed/wrong flight data on display
+- **Triple-layer deduplication prevents spam**: 
   1. Trip-level via AlertTrackingService for 24h check-in reminders (prevents spam across app restarts)
   2. Old flight filtering for arrival notifications (prevents notifications for past flights with same flight number)
   3. Active trip filtering ensures old bookings/trips never get monitored
+- **Future Prevention**: 
+  1. System only tracks flights from active trips (endDate hasn't passed)
+  2. Frontend validates arrival ≥ departure before displaying
+  3. Backend prevents old flight monitoring via trip-centric filtering
 
 ## User Preferences
 

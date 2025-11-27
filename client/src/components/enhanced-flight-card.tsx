@@ -1213,9 +1213,21 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                   Arrive {arrivalAirport} {(() => {
                     // Calculate arrival date from actual/estimated/scheduled time in local timezone
                     const arrivalUtc = actualArrivalUtc || flightTracking?.estimatedArrivalUtc || flightTracking?.scheduledArrivalUtc;
-                    if (arrivalUtc && booking.arrivalTimezone) {
+                    
+                    // VALIDATION: Ensure arrival is not before departure
+                    let validArrivalUtc = arrivalUtc;
+                    if (arrivalUtc && flightTracking?.scheduledDepartureUtc) {
+                      const arrivalTime = new Date(arrivalUtc).getTime();
+                      const departureTime = new Date(flightTracking.scheduledDepartureUtc).getTime();
+                      // If arrival is before departure, arrival data is corrupted - use booking endDate
+                      if (arrivalTime < departureTime) {
+                        validArrivalUtc = null;
+                      }
+                    }
+                    
+                    if (validArrivalUtc && booking.arrivalTimezone) {
                       try {
-                        const localArrival = toZonedTime(parseISO(arrivalUtc), booking.arrivalTimezone);
+                        const localArrival = toZonedTime(parseISO(validArrivalUtc), booking.arrivalTimezone);
                         return format(localArrival, 'MMM d');
                       } catch {
                         // Fallback to booking endDate if conversion fails
