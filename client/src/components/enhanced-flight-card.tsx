@@ -1294,29 +1294,37 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 <div className="text-sm text-gray-600 dark:text-gray-300">
                   Arrive {arrivalAirport} {(() => {
                     // Calculate arrival date from actual/estimated/scheduled time in local timezone
-                    const arrivalUtc = actualArrivalUtc || flightTracking?.estimatedArrivalUtc || flightTracking?.scheduledArrivalUtc;
+                    const arrivalUtcStr = actualArrivalUtc || flightTracking?.estimatedArrivalUtc || flightTracking?.scheduledArrivalUtc;
                     
                     // VALIDATION: Ensure arrival is not before departure
-                    let validArrivalUtc = arrivalUtc;
-                    if (arrivalUtc && flightTracking?.scheduledDepartureUtc) {
-                      const arrivalTime = new Date(arrivalUtc).getTime();
-                      const departureTime = new Date(flightTracking.scheduledDepartureUtc).getTime();
-                      // If arrival is before departure, arrival data is corrupted - use booking endDate
-                      if (arrivalTime < departureTime) {
+                    let validArrivalUtc = arrivalUtcStr;
+                    if (arrivalUtcStr && flightTracking?.scheduledDepartureUtc) {
+                      const arrivalTs = new Date(arrivalUtcStr).getTime();
+                      const departureTs = new Date(flightTracking.scheduledDepartureUtc).getTime();
+                      // If arrival is before departure, arrival data is corrupted
+                      if (arrivalTs < departureTs) {
                         validArrivalUtc = null;
                       }
                     }
                     
-                    if (validArrivalUtc && booking.arrivalTimezone) {
+                    if (validArrivalUtc) {
                       try {
-                        const localArrival = toZonedTime(parseISO(validArrivalUtc), booking.arrivalTimezone);
+                        // Use arrivalTimezone if available, otherwise use UTC
+                        const timezone = booking.arrivalTimezone || 'UTC';
+                        const localArrival = toZonedTime(parseISO(validArrivalUtc), timezone);
                         return format(localArrival, 'MMM d');
                       } catch {
-                        // Fallback to booking endDate if conversion fails
-                        return booking.endDate ? format(parseISO(booking.endDate), 'MMM d') : '';
+                        // Fallback: parse the UTC time directly and format
+                        try {
+                          return format(parseISO(validArrivalUtc), 'MMM d');
+                        } catch {
+                          // Final fallback: derive date from departure + duration
+                          return booking.startDate ? format(parseISO(booking.startDate), 'MMM d') : '';
+                        }
                       }
                     }
-                    return booking.endDate ? format(parseISO(booking.endDate), 'MMM d') : '';
+                    // No valid UTC arrival - derive from departure date (same day for most domestic)
+                    return booking.startDate ? format(parseISO(booking.startDate), 'MMM d') : '';
                   })()}
                 </div>
                 {actualArrivalUtc && formatUtcToLocal(actualArrivalUtc, booking.arrivalTimezone || 'UTC') !== arrivalTime ? (
