@@ -1658,7 +1658,7 @@ export default function ProfilePage() {
         {/* Version Footer */}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center">
           <p className="text-xs text-gray-400" data-testid="text-app-version">
-            Tripzi v1.0.1
+            Tripzi v1.0.2
           </p>
         </div>
       </div>

@@ -943,7 +943,7 @@ export default function TripziHome() {
 
               <div className="text-gray-500 text-sm text-center md:text-right">
                 <div>© 2025 Tripzi</div>
-                <div className="text-xs text-gray-400" data-testid="text-landing-version">v1.0.1</div>
+                <div className="text-xs text-gray-400" data-testid="text-landing-version">v1.0.2</div>
               </div>
             </div>
           </div>
