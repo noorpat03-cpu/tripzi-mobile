@@ -1125,16 +1125,25 @@ export class FlightTrackingService {
       // ============================================================
       // CRITICAL VALIDATION: Prevent data corruption from wrong flight dates
       // APIs sometimes return data from a different day's flight with same flight number
+      // 
+      // VALIDATION RULES:
+      // - Actual/Estimated times must be within [-3h, +12h] of scheduled departure
+      // - This allows for early departures (up to 3h) but rejects previous day data
+      // - Times from 12+ hours ago are definitely from a different flight
       // ============================================================
       const scheduledDepTime = tracking.scheduledDepartureUtc.getTime();
+      const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
       const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
       
-      // Validate actual departure - must be within 12 hours of scheduled departure
+      // Validate actual departure - must be within [-3h, +12h] of scheduled departure
+      // Negative diff = earlier than scheduled, positive diff = later than scheduled
       let validatedActualDeparture = finalData.actualDeparture;
       if (validatedActualDeparture) {
         const depDiff = validatedActualDeparture.getTime() - scheduledDepTime;
-        if (Math.abs(depDiff) > TWELVE_HOURS_MS) {
-          console.warn(`⚠️ [VALIDATION] Rejecting actualDeparture (${validatedActualDeparture.toISOString()}) - more than 12h from scheduled (${tracking.scheduledDepartureUtc.toISOString()})`);
+        // Reject if more than 3h BEFORE scheduled (likely previous day's flight)
+        // Reject if more than 12h AFTER scheduled (too late to be valid)
+        if (depDiff < -THREE_HOURS_MS || depDiff > TWELVE_HOURS_MS) {
+          console.warn(`⚠️ [VALIDATION] Rejecting actualDeparture (${validatedActualDeparture.toISOString()}) - outside valid window [-3h, +12h] from scheduled (${tracking.scheduledDepartureUtc.toISOString()}). Diff: ${(depDiff / (60 * 60 * 1000)).toFixed(1)}h`);
           validatedActualDeparture = null;
         }
       }
@@ -1155,6 +1164,17 @@ export class FlightTrackingService {
         }
       }
       
+      // Validate estimated departure - must be within [-3h, +12h] of scheduled departure
+      let validatedEstimatedDeparture = finalData.estimatedDeparture;
+      if (validatedEstimatedDeparture) {
+        const estDepDiff = validatedEstimatedDeparture.getTime() - scheduledDepTime;
+        // Same rules as actual departure: reject if before -3h or after +12h
+        if (estDepDiff < -THREE_HOURS_MS || estDepDiff > TWELVE_HOURS_MS) {
+          console.warn(`⚠️ [VALIDATION] Rejecting estimatedDeparture (${validatedEstimatedDeparture.toISOString()}) - outside valid window [-3h, +12h] from scheduled. Diff: ${(estDepDiff / (60 * 60 * 1000)).toFixed(1)}h`);
+          validatedEstimatedDeparture = null;
+        }
+      }
+      
       // Validate estimated arrival - same checks
       let validatedEstimatedArrival = finalData.estimatedArrival;
       if (validatedEstimatedArrival) {
@@ -1164,6 +1184,9 @@ export class FlightTrackingService {
           validatedEstimatedArrival = null;
         }
       }
+      
+      // If estimated departure is rejected, also zero out delay minutes
+      const validatedDelayMinutes = validatedEstimatedDeparture ? delayMinutes : 0;
       
       // Validate flight status - don't update to 'landed' or 'in_air' if flight hasn't departed yet
       let validatedStatus = finalData.status;
@@ -1180,11 +1203,11 @@ export class FlightTrackingService {
       await db.update(flightTracking)
         .set({
           flightStatus: validatedStatus || tracking.flightStatus,
-          estimatedDepartureUtc: finalData.estimatedDeparture,
+          estimatedDepartureUtc: validatedEstimatedDeparture,
           actualDepartureUtc: validatedActualDeparture,
           estimatedArrivalUtc: validatedEstimatedArrival,
           actualArrivalUtc: validatedActualArrival,
-          delayMinutes,
+          delayMinutes: validatedDelayMinutes,
           gate: finalData.departureGate || tracking.gate,
           terminal: finalData.departureTerminal || tracking.terminal,
           arrivalGate: finalData.arrivalGate || tracking.arrivalGate,

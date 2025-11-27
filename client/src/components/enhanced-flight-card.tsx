@@ -619,9 +619,72 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   
   // Extract delay information from tracking data
   // Use actual times if available, fall back to estimated (common for delays)
-  const delayMinutes = flightTracking?.delayMinutes || 0;
-  const actualDepartureUtc = flightTracking?.actualDepartureUtc || flightTracking?.estimatedDepartureUtc;
-  const actualArrivalUtc = flightTracking?.actualArrivalUtc || flightTracking?.estimatedArrivalUtc;
+  // CRITICAL: Validate that actual/estimated times are within valid window of scheduled time
+  // to prevent displaying corrupted data from different flight dates (same flight number)
+  const validateTimeAgainstSchedule = (timeStr: string | null | undefined, scheduledStr: string | null | undefined) => {
+    if (!timeStr || !scheduledStr) return null;
+    try {
+      const time = new Date(timeStr).getTime();
+      const scheduled = new Date(scheduledStr).getTime();
+      const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+      const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+      
+      // Calculate difference: negative = before scheduled, positive = after scheduled
+      const diff = time - scheduled;
+      
+      // Valid window: [-3h, +12h] from scheduled departure
+      // Reject if more than 3h BEFORE scheduled (likely previous day's flight)
+      // Reject if more than 12h AFTER scheduled (too late to be valid)
+      if (diff < -THREE_HOURS_MS || diff > TWELVE_HOURS_MS) {
+        console.warn(`[Flight Card] Rejecting corrupted time data: ${timeStr} is ${(diff / (60 * 60 * 1000)).toFixed(1)}h from scheduled ${scheduledStr}`);
+        return null;
+      }
+      return timeStr;
+    } catch {
+      return null;
+    }
+  };
+  
+  const scheduledDepForValidation = flightTracking?.scheduledDepartureUtc;
+  const validatedActualDep = validateTimeAgainstSchedule(
+    flightTracking?.actualDepartureUtc, 
+    scheduledDepForValidation
+  );
+  const validatedEstimatedDep = validateTimeAgainstSchedule(
+    flightTracking?.estimatedDepartureUtc, 
+    scheduledDepForValidation
+  );
+  
+  // Also validate arrival times (arrival should be after departure)
+  const validateArrivalTime = (arrivalStr: string | null | undefined, scheduledDepStr: string | null | undefined) => {
+    if (!arrivalStr || !scheduledDepStr) return null;
+    try {
+      const arrival = new Date(arrivalStr).getTime();
+      const scheduledDep = new Date(scheduledDepStr).getTime();
+      
+      // Arrival must be after departure
+      if (arrival < scheduledDep) {
+        console.warn(`[Flight Card] Rejecting corrupted arrival data: ${arrivalStr} is before departure ${scheduledDepStr}`);
+        return null;
+      }
+      return arrivalStr;
+    } catch {
+      return null;
+    }
+  };
+  
+  const validatedActualArr = validateArrivalTime(
+    flightTracking?.actualArrivalUtc,
+    scheduledDepForValidation
+  );
+  const validatedEstimatedArr = validateArrivalTime(
+    flightTracking?.estimatedArrivalUtc,
+    scheduledDepForValidation
+  );
+  
+  const delayMinutes = (validatedActualDep || validatedEstimatedDep) ? (flightTracking?.delayMinutes || 0) : 0;
+  const actualDepartureUtc = validatedActualDep || validatedEstimatedDep;
+  const actualArrivalUtc = validatedActualArr || validatedEstimatedArr;
   const trackedFlightStatus = flightTracking?.flightStatus;
   
   // Calculate duration if we have both times

@@ -15,22 +15,42 @@ Release Process:
 
 ## Recent Fixes (Nov 27, 2025)
 
-**1.0.3 - Critical Flight Monitoring & Notification Bug Fixes:**
-- **OLD FLIGHT ARRIVAL NOTIFICATIONS BUG**: System was sending arrival notifications for past flights with the same flight number as upcoming flights (e.g., AS356 Nov 25 landed → sending notifications when AS356 Nov 28 is upcoming). **NOW FIXED**: 
-  1. Added 12-hour landing check before sending arrival notifications. If a flight landed 12+ hours ago, arrival notification is skipped.
-  2. Modified `getFlightsNeedingCheck()` to ONLY monitor flights from ACTIVE trips (trip endDate hasn't passed). This prevents the system from tracking flights from completed trips entirely.
-- **FLIGHT CARD DATA CORRUPTION BUG**: Flight cards were displaying arrival times from different flights (e.g., Nov 25 arrival on Nov 28 flight). **NOW FIXED**:
-  1. Added frontend validation to detect corrupted arrival data (arrival time before departure time)
-  2. If arrival data is corrupted, automatically uses `booking.endDate` as fallback
-  3. Prevents user confusion from mixed/wrong flight data on display
-- **Triple-layer deduplication prevents spam**: 
-  1. Trip-level via AlertTrackingService for 24h check-in reminders (prevents spam across app restarts)
-  2. Old flight filtering for arrival notifications (prevents notifications for past flights with same flight number)
-  3. Active trip filtering ensures old bookings/trips never get monitored
-- **Future Prevention**: 
-  1. System only tracks flights from active trips (endDate hasn't passed)
-  2. Frontend validates arrival ≥ departure before displaying
-  3. Backend prevents old flight monitoring via trip-centric filtering
+**1.0.4 - Critical Flight Data Validation & Corruption Prevention:**
+
+**ROOT CAUSE IDENTIFIED**: Flight APIs (Aviationstack, AeroDataBox) return data keyed ONLY by airline + flight number, WITHOUT date scoping. When we query for "AS356 on Nov 28", the API sometimes returns "AS356 from Nov 25" (yesterday's flight) because flight numbers are recycled daily. This caused:
+1. "Actual" departure/arrival times from old flights appearing on upcoming flights
+2. "Landed" status on flights that haven't departed yet
+3. Delay badges showing when there's no real delay
+
+**COMPREHENSIVE FIX - Four-Layer Validation Architecture:**
+
+1. **Backend Data Validation** (server/flight-tracking-service.ts):
+   - `actualDeparture`: Rejected if more than 12 hours from scheduled departure
+   - `actualArrival`: Rejected if before scheduled departure or more than 24h after
+   - `estimatedDeparture`: Rejected if more than 12 hours from scheduled departure  
+   - `estimatedArrival`: Rejected if before scheduled departure
+   - `delayMinutes`: Zeroed if estimated departure is rejected
+   - `flightStatus`: Status like 'landed', 'in_air', 'departed' rejected if flight not scheduled to depart for 6+ hours
+
+2. **Frontend Data Validation** (client/src/components/enhanced-flight-card.tsx):
+   - `validateTimeAgainstSchedule()`: Rejects actual/estimated times if more than 12 hours from scheduled
+   - `validateArrivalTime()`: Rejects arrival times if before scheduled departure
+   - Defense-in-depth ensures corrupted data never displays even if it somehow gets through
+
+3. **React Query Cache Management**:
+   - Added `staleTime: 0` and `refetchOnMount: 'always'` for flight tracking queries
+   - Added `useEffect` to force invalidate queries on component mount
+   - Prevents stale cache from displaying old data after backend fixes
+
+4. **24-Hour Check-In Notification Timing**:
+   - Changed window from 23.8h-24.2h to 24.0h-24.5h
+   - Now notifications arrive BEFORE or AT the 24-hour mark (not 15 minutes late)
+   - Added catch-up logic for flights that enter the window between cron runs
+
+**Previous 1.0.3 Fixes (Still Active):**
+- Active trip filtering: Only monitor flights from trips where endDate >= today
+- Triple-layer deduplication prevents notification spam
+- 12-hour landing check for arrival notifications
 
 ## User Preferences
 
