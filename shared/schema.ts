@@ -1288,6 +1288,9 @@ export const locationSessions = pgTable("location_sessions", {
   visibility: text("visibility").notNull().$type<'private' | 'invite_only'>().default('invite_only'),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  // Track when we last sent a wake-up push notification to all participants
+  // Only send push every 24 hours to avoid spam; WebSocket + Periodic Background Sync handles the rest
+  lastActivationPing: timestamp("last_activation_ping"),
 });
 
 export const insertLocationSessionSchema = createInsertSchema(locationSessions).omit({

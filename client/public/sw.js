@@ -1,4 +1,4 @@
-const CACHE_NAME = 'purvice-v4'; // Bumped to force SW update for silent auto-pings
+const CACHE_NAME = 'purvice-v5'; // Bumped for 24h activation push + silent 5-min pings
 
 self.addEventListener('install', function(event) {
   console.log('[SW] Service worker installing...');
@@ -115,6 +115,30 @@ self.addEventListener('push', function(event) {
     data = event.data.json();
   } catch (e) {
     console.error('[SW] Failed to parse push data:', e);
+    return;
+  }
+  
+  // Handle LOCATION_ACTIVATION - 24-hour activation push to wake everyone up
+  // This ALWAYS shows a notification to remind users to open the app
+  if (data.type === 'LOCATION_ACTIVATION') {
+    console.log('[SW] LOCATION_ACTIVATION received (24h wake-up):', data);
+    event.waitUntil(
+      self.registration.showNotification(
+        data.title || '📍 Location Sharing Active', 
+        {
+          body: data.body || 'Your location is being shared. Tap to open.',
+          icon: '/icons/icon-192x192.png',
+          badge: '/icons/icon-72x72.png',
+          data: {
+            ...data,
+            action: 'open_location_sharing'
+          },
+          requireInteraction: false,
+          tag: `location-activation-${data.sessionId}`,
+          vibrate: [100, 50, 100] // Brief vibration to get attention
+        }
+      )
+    );
     return;
   }
   
@@ -250,6 +274,7 @@ self.addEventListener('notificationclick', function(event) {
 
   // Handle location sharing notification click
   if (event.notification.data?.action === 'open_location_sharing' || 
+      event.notification.data?.type === 'LOCATION_ACTIVATION' ||
       event.notification.data?.type === 'LOCATION_PING' ||
       event.notification.data?.type === 'location-update-request') {
     

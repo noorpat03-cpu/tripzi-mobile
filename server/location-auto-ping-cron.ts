@@ -1,8 +1,9 @@
 import cron from 'node-cron';
 import { db } from './db';
 import { locationSessions, locationSessionMembers } from '../shared/schema';
-import { and, eq, gt, or } from 'drizzle-orm';
+import { and, eq, gt, or, isNull, lt } from 'drizzle-orm';
 import { locationWebSocketServer } from './location-websocket-server';
+import { pushNotificationService } from './push-notification-service';
 
 /**
  * Automatic Location Ping Cron
@@ -10,10 +11,13 @@ import { locationWebSocketServer } from './location-websocket-server';
  * Ensures all participants in active location sharing sessions
  * have their locations automatically updated without manual interaction.
  * 
- * - Runs every 5 minutes
- * - Finds sessions that are active (status='active') and updated within 24 hours
- * - Sends location ping to all participants
- * - Triggers automatic GPS location updates via forceImmediateUpdate()
+ * TWO-TIER APPROACH:
+ * 1. Every 5 minutes: WebSocket ping to users with app open (silent, no notification)
+ * 2. Every 24 hours: ONE push notification to wake up everyone (visible notification)
+ *    - This is the "activation ping" that reminds users to open the app
+ *    - After opening, Periodic Background Sync takes over for background updates
+ * 
+ * This prevents notification spam while still ensuring fresh locations.
  */
 class LocationAutoPingCron {
   private isActive: boolean = false;
@@ -108,11 +112,47 @@ class LocationAutoPingCron {
             continue;
           }
 
-          console.log(`[LocationAutoPing] Session "${session.label}" (ID: ${session.id}): Pinging ${allUserIds.size} participant(s)`);
+          // Check if we need to send an activation push (every 24 hours)
+          const needsActivationPush = !session.lastActivationPing || 
+            session.lastActivationPing < twentyFourHoursAgo;
 
-          // Send location_ping_request to all participants via WebSocket
-          // This triggers their forceImmediateUpdate() to get fresh GPS locations
+          console.log(`[LocationAutoPing] Session "${session.label}" (ID: ${session.id}): Pinging ${allUserIds.size} participant(s)${needsActivationPush ? ' + ACTIVATION PUSH' : ''}`);
+
+          // TIER 1: Always send WebSocket ping (for users with app open - silent)
           locationWebSocketServer.pingSessionParticipants(session.id, Array.from(allUserIds));
+
+          // TIER 2: Send activation push every 24 hours (visible notification to wake everyone up)
+          if (needsActivationPush) {
+            console.log(`[LocationAutoPing] 🔔 Sending 24h activation push for session ${session.id}`);
+            
+            const pushPayload = {
+              type: 'LOCATION_ACTIVATION',
+              title: '📍 Location Sharing Active',
+              body: `Your location is being shared in "${session.label}". Tap to update.`,
+              sessionId: session.id.toString(),
+              contextType: 'session',
+              timestamp: new Date().toISOString()
+            };
+
+            // Send to all offline participants
+            let pushCount = 0;
+            for (const userId of allUserIds) {
+              try {
+                const sent = await pushNotificationService.sendToUser(userId, pushPayload);
+                pushCount += sent;
+              } catch (error) {
+                console.error(`[LocationAutoPing] Failed to send activation push to ${userId}:`, error);
+              }
+            }
+
+            console.log(`[LocationAutoPing] ✅ Sent ${pushCount} activation push(es) for session ${session.id}`);
+
+            // Update lastActivationPing so we don't send again for 24 hours
+            await db
+              .update(locationSessions)
+              .set({ lastActivationPing: now })
+              .where(eq(locationSessions.id, session.id));
+          }
 
         } catch (error) {
           console.error(`[LocationAutoPing] Error processing session ${session.id}:`, error);
