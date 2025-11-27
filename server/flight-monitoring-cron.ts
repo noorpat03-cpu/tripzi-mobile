@@ -480,9 +480,18 @@ class FlightMonitoringCron {
             }
           }
           
-          // Check 24-hour window (23.8-24.2h) - 24-minute precision window for check-in
-          // Earlier start (23.8h = 23h 48m) ensures notification arrives before exact 24h mark
-          if (hoursUntilDeparture >= 23.8 && hoursUntilDeparture < 24.2) {
+          // Check 24-hour window (24.0-24.5h) - Send BEFORE or AT the 24h mark, NEVER after
+          // Airlines open check-in at exactly 24h, so we MUST notify at 24h or earlier
+          // Window: 24.0h to 24.5h ensures notification arrives when check-in first becomes available
+          // If we miss this window, catch-up logic below ensures notification still goes out
+          const is24hWindowActive = hoursUntilDeparture >= 24.0 && hoursUntilDeparture < 24.5;
+          
+          // CATCH-UP LOGIC: If notification wasn't sent and we're past the 24h mark but within 23h,
+          // send it anyway (late is better than never for check-in reminders)
+          const needsCatchUp24h = hoursUntilDeparture >= 23.0 && hoursUntilDeparture < 24.0 
+            && !alertsSent.includes('rachel_briefing_24h');
+          
+          if (is24hWindowActive || needsCatchUp24h) {
             const briefingKey = 'rachel_briefing_24h';
             
             // CRITICAL DEDUPLICATION: Check if already sent at trip level (prevents duplicate spam)
