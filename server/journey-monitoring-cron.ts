@@ -323,103 +323,22 @@ export async function sendMorningBriefings() {
 
 /**
  * Check for flights crossing 24-hour threshold and send check-in reminders
- * Runs every 30 minutes to catch flights entering the 24-hour window
+ * Uses trip-centric fanout system (same as flight monitoring) for consistent delivery
+ * NOTE: Actual 24-hour check-in reminders are now handled by NotificationCheck in flight-monitoring-cron.ts
+ * This function is deprecated but kept for backward compatibility
  */
 async function send24HourCheckInReminders() {
   try {
-    log('[Journey Monitoring] Checking for 24-hour check-in opportunities...');
+    log('[Journey Monitoring] ℹ️  24-hour check-in reminders delegated to NotificationCheck system (flight-monitoring-cron.ts)');
+    log('[Journey Monitoring] Using trip-centric fanout for guaranteed multi-recipient delivery');
     
-    const usersData = await db
-      .select()
-      .from(users)
-      .where(eq(users.journeyNotificationsEnabled, true));
-
-    let remindersSent = 0;
-    const { travelBookings: travelBookingsTable } = await import('@shared/schema');
-
-    for (const user of usersData) {
-      try {
-        if (user.rachelProactivityLevel === 'stand_down') {
-          continue;
-        }
-
-        // Get all user's upcoming flights
-        const upcomingFlights = await db
-          .select()
-          .from(travelBookingsTable)
-          .where(
-            eq(travelBookingsTable.userId, user.id)
-          );
-
-        const flights = upcomingFlights.filter(b => b.type === 'flight');
-
-        for (const flight of flights) {
-          // Check if flight has departure_utc field
-          const departureUtc = flight.departure_utc;
-          if (!departureUtc) continue;
-
-          const now = new Date();
-          const departure = new Date(departureUtc);
-          const hoursUntil = (departure.getTime() - now.getTime()) / (1000 * 60 * 60);
-
-          // Check if flight is in the 23.5-24.5 hour window (catches 24h mark in 30-min intervals)
-          if (hoursUntil >= 23.5 && hoursUntil <= 24.5) {
-            log(`[24h Check-in] Flight ${flight.id} is ${hoursUntil.toFixed(1)}h away - sending check-in reminder`);
-
-            // Generate check-in reminder
-            const reminder = await RachelProactiveService.generate24HourCheckInReminder(
-              user.id,
-              flight
-            );
-
-            if (reminder) {
-              // Send push notification if enabled
-              if (user.pushNotificationsEnabled) {
-                try {
-                  const pushCount = await pushNotificationService.sendToUser(user.id, {
-                    title: reminder.title,
-                    body: reminder.body,
-                    tag: `checkin-${flight.id}`, // Unique tag to prevent duplicates
-                    severity: 'critical'
-                  });
-                  
-                  if (pushCount > 0) {
-                    log(`[24h Check-in] ✅ Sent push notification for flight ${flight.id}`);
-                    remindersSent++;
-                  }
-                } catch (error) {
-                  log(`[24h Check-in] ❌ Push notification failed: ${error}`);
-                }
-              }
-              
-              // Send email notification if enabled
-              if (user.emailNotificationsEnabled && user.email) {
-                try {
-                  await sendRachelNotificationEmail(
-                    user.email,
-                    reminder.title,
-                    reminder.body
-                  );
-                  log(`[24h Check-in] ✅ Sent email for flight ${flight.id}`);
-                } catch (error) {
-                  log(`[24h Check-in] ❌ Email notification failed: ${error}`);
-                }
-              }
-            }
-          }
-        }
-
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-      } catch (error) {
-        log(`[24h Check-in] Error processing user ${user.id}: ${error}`);
-      }
-    }
-
-    log(`[Journey Monitoring] Sent ${remindersSent} 24-hour check-in reminders.`);
+    // This function is now deprecated - all 24h check-in reminders are handled by:
+    // 1. flight-monitoring-cron.ts NotificationCheck system (primary)
+    // 2. notificationFanoutService for trip recipients (all recipients get notification)
+    // 3. Deduplication via AlertTrackingService to prevent duplicates
     
   } catch (error) {
-    log(`[Journey Monitoring] Error sending 24-hour check-in reminders: ${error}`);
+    log(`[Journey Monitoring] Error: ${error}`);
   }
 }
 
