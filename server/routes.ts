@@ -2562,6 +2562,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return possessiveMatch ? possessiveMatch[1].toLowerCase() : null;
       };
       
+      // DEBUG: Log ALL conditions for email handling BEFORE the if check
+      console.log('📧 [Email Debug] PRE-CONDITION CHECK:', {
+        'emailIntent.detected': emailIntent.detected,
+        'pendingIntent': !!pendingIntent,
+        'userId': userId || null,
+        'userProfile': userProfile ? { email: userProfile.email } : null,
+        'WILL_ENTER_EMAIL_BLOCK': (emailIntent.detected || pendingIntent) && userId && userProfile?.email
+      });
+      
       // Process email intent (either new or from pending)
       if ((emailIntent.detected || pendingIntent) && userId && userProfile?.email) {
         console.log('📧 Email intent detected (new or pending), resolving journey...');
