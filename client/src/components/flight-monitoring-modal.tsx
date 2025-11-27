@@ -162,8 +162,8 @@ function NotificationTimeline({ timeline, currentTime }: NotificationTimelinePro
         <p className="font-medium mb-2">System Information:</p>
         <ul className="space-y-1">
           <li>• Monitoring checks run every 5 minutes for 24hr/90min notifications</li>
-          <li>• Live tracking activates 6 hours before departure</li>
-          <li>• FlightWatch polls every 15-20 seconds from 60min before arrival</li>
+          <li>• Live tracking activates 8 hours before departure (domestic) or 12 hours (international)</li>
+          <li>• Real-time status updates with automatic anomaly detection</li>
           <li>• All notifications sent to trip owner + accepted guests</li>
         </ul>
       </div>

@@ -401,9 +401,16 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     (flightTracking.actualDepartureUtc && !flightTracking.actualArrivalUtc)
   );
   
+  // Fetch timeline data including monitoring window info
+  const { data: timelineData } = useQuery<any>({
+    queryKey: [`/api/flights/${flightTracking?.id}/timeline`],
+    enabled: !!flightTracking?.id,
+    refetchInterval: 60000, // Refresh every minute
+  });
+
   // Determine if live monitoring is actively running
   // Show indicator ONLY when:
-  // 1. Within 6 hours of departure (or already departed)
+  // 1. Within smart monitoring window of departure (8h for domestic, 12h for international)
   // 2. Flight has NOT landed yet
   const isActivelyMonitoring = useMemo(() => {
     if (!flightTracking) return false;
@@ -416,12 +423,13 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       const now = new Date();
       const hoursUntilDeparture = differenceInHours(scheduledDeparture, now);
       
-      // Start monitoring 6 hours before departure, continue until landing
-      return hoursUntilDeparture <= 6;
+      // Use smart monitoring window (8h domestic, 12h international)
+      const monitoringWindow = timelineData?.liveMonitoring?.monitoringWindow || 8;
+      return hoursUntilDeparture <= monitoringWindow;
     } catch {
       return false;
     }
-  }, [flightTracking]);
+  }, [flightTracking, timelineData?.liveMonitoring?.monitoringWindow]);
   
   
   useEffect(() => {

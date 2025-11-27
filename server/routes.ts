@@ -6197,8 +6197,15 @@ The Tripzi Team
       const hasDeparted = flight.flightStatus === 'departed' || flight.flightStatus === 'in_air' || flight.flightStatus === 'landed';
       const hasLanded = flight.flightStatus === 'landed';
       
-      // CRITICAL: Use exact isActivelyMonitoring logic from enhanced-flight-card.tsx
-      const isActivelyMonitoring = (hoursUntilDeparture <= 6 || hasDeparted) && !hasLanded;
+      // Determine monitoring window based on domestic/international flight
+      const { flightTrackingService } = await import('./flight-tracking-service');
+      const monitoringWindow = await flightTrackingService.getMonitoringWindowHours(
+        flight.departureAirport,
+        flight.arrivalAirport
+      );
+      
+      // CRITICAL: Use smart monitoring windows - activate at 8h for domestic, 12h for international
+      const isActivelyMonitoring = (hoursUntilDeparture <= monitoringWindow || hasDeparted) && !hasLanded;
       
       // Query flightAlerts table to get individual completion timestamps
       const alerts = await db.select()
@@ -6256,16 +6263,17 @@ The Tripzi Team
           completedAt: findAlertByTypeAndTiming('check_in_reminder', 24, 2)?.createdAt?.toISOString() || null,
         },
         
-        // 6-hour monitoring activation
+        // Live monitoring activation (smart windows: 8h domestic, 12h international)
         liveMonitoring: {
-          type: '6hr_monitoring',
+          type: 'live_monitoring',
           label: 'Live Monitoring Active',
-          description: 'Real-time flight tracking with 30-60 second updates from Aviationstack API',
-          scheduledTime: new Date(scheduledDeparture.getTime() - 6 * 60 * 60 * 1000).toISOString(),
+          description: 'Real-time flight tracking with automatic status updates',
+          scheduledTime: new Date(scheduledDeparture.getTime() - monitoringWindow * 60 * 60 * 1000).toISOString(),
           status: isActivelyMonitoring ? 'active' :
-                  hoursUntilDeparture <= 6.5 ? 'activating' : 'pending',
+                  hoursUntilDeparture <= (monitoringWindow + 0.5) ? 'activating' : 'pending',
           isActive: isActivelyMonitoring,
-          activeFor: isActivelyMonitoring && hoursUntilDeparture <= 6 ? Math.floor((6 - hoursUntilDeparture) * 60) : 0, // minutes
+          activeFor: isActivelyMonitoring && hoursUntilDeparture <= monitoringWindow ? Math.floor((monitoringWindow - hoursUntilDeparture) * 60) : 0, // minutes
+          monitoringWindow // Include for frontend reference
         },
         
         // 90-minute departure reminder
