@@ -1180,26 +1180,25 @@ export class FlightTrackingService {
     // CRITICAL FIX: Only query flights from ACTIVE trips (endDate not yet passed)
     // This prevents monitoring flights from completed/past trips
     const { trips: tripsTable } = await import('../shared/schema');
-    const allFlights = await db.query.flightTracking.findMany({
-      with: {
-        trip: true
-      }
-    });
+    
+    // Get all active trips (endDate >= today)
+    const activeTrips = await db.query.trips.findMany();
+    const activeTripIds = new Set(
+      activeTrips
+        .filter(trip => {
+          if (!trip.endDate) return true; // No end date = assume active
+          return trip.endDate >= today;
+        })
+        .map(trip => trip.id)
+    );
+    
+    // Load all flights
+    const allFlights = await db.query.flightTracking.findMany();
     
     // Filter: Only include flights from active trips or orphaned flights (tripId is null)
     const activeFlights = allFlights.filter(flight => {
-      if (!flight.tripId) {
-        // Orphaned flight - allow if in tracking window
-        return true;
-      }
-      // Trip exists - only monitor if trip's endDate hasn't passed
-      const tripEndDate = flight.trip?.endDate;
-      if (!tripEndDate) {
-        // No end date defined - assume active
-        return true;
-      }
-      // Compare trip end date with today
-      return tripEndDate >= today;
+      if (!flight.tripId) return true; // Orphaned flight - allow if in tracking window
+      return activeTripIds.has(flight.tripId); // Only include if trip is active
     });
     
     console.log(`🔍 [DEBUG] getFlightsNeedingCheck: Found ${allFlights.length} total flights, ${activeFlights.length} from active trips`);
