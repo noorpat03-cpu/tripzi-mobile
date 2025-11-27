@@ -447,12 +447,26 @@ class FlightMonitoringCron {
               const summarySent = await send48HourExecutiveSummary(flight.id);
               
               if (summarySent) {
-                // Send push notification to all trip recipients (only if flight has a trip)
+                // Send both push AND email to all trip recipients (only if flight has a trip)
                 if (flight.tripId) {
                   const title = `✈️ 48-Hour Travel Summary: ${flight.airline}${flight.flightNumber}`;
                   const body = `Your flight departs in 2 days from ${flight.departureAirport} to ${flight.arrivalAirport}. Check your email for Rachel's complete travel briefing.`;
                   
-                  await notificationFanoutService.sendPushToTripRecipients(
+                  // Generate HTML email content
+                  const htmlContent = `
+                    <h2>${title}</h2>
+                    <p>${body}</p>
+                    <p>Rachel has prepared a comprehensive travel briefing with:</p>
+                    <ul>
+                      <li>Weather forecast at destination</li>
+                      <li>Pre-flight preparation checklist</li>
+                      <li>Local travel tips and recommendations</li>
+                      <li>Important travel documents reminder</li>
+                    </ul>
+                    <p>Safe travels! 🌍</p>
+                  `;
+                  
+                  await notificationFanoutService.sendNotificationToTripRecipients(
                     flight.tripId,
                     {
                       title,
@@ -462,6 +476,10 @@ class FlightMonitoringCron {
                         severity: 'info',
                         bookingId: flight.bookingId.toString()
                       }
+                    },
+                    {
+                      subject: title,
+                      htmlContent
                     }
                   );
                 }
