@@ -113,9 +113,18 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     currency: "USD",
   });
 
-  const { data: booking, error } = useQuery<any>({
+  // CRITICAL FIX: Force invalidate and refetch when component mounts to ensure fresh data
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+    queryClient.invalidateQueries({ queryKey: ['/api/flights/tracking/status'] });
+    queryClient.refetchQueries({ queryKey: [`/api/travel-bookings/${bookingId}`] });
+  }, [bookingId]);
+
+  const { data: booking, error, refetch } = useQuery<any>({
     queryKey: [`/api/travel-bookings/${bookingId}`],
     retry: false, // Don't retry on 404
+    refetchOnMount: 'stale',
+    staleTime: 0, // Always treat as stale
   });
 
   // Query flight tracking status
