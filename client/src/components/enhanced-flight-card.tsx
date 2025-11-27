@@ -127,10 +127,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     staleTime: 0, // Always treat as stale
   });
 
-  // Query flight tracking status
+  // Query flight tracking status - always fetch fresh data to avoid stale/corrupted cache
   const { data: trackingData } = useQuery<any>({
     queryKey: ['/api/flights/tracking/status'],
     refetchInterval: 60000, // Refresh every minute
+    refetchOnMount: 'always', // Always refetch when component mounts
+    staleTime: 0, // Treat as immediately stale
   });
 
   // Query available trips for assignment

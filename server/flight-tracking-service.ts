@@ -1122,13 +1122,56 @@ export class FlightTrackingService {
         );
       }
 
+      // ============================================================
+      // CRITICAL VALIDATION: Prevent data corruption from wrong flight dates
+      // APIs sometimes return data from a different day's flight with same flight number
+      // ============================================================
+      const scheduledDepTime = tracking.scheduledDepartureUtc.getTime();
+      const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+      
+      // Validate actual departure - must be within 12 hours of scheduled departure
+      let validatedActualDeparture = finalData.actualDeparture;
+      if (validatedActualDeparture) {
+        const depDiff = validatedActualDeparture.getTime() - scheduledDepTime;
+        if (Math.abs(depDiff) > TWELVE_HOURS_MS) {
+          console.warn(`⚠️ [VALIDATION] Rejecting actualDeparture (${validatedActualDeparture.toISOString()}) - more than 12h from scheduled (${tracking.scheduledDepartureUtc.toISOString()})`);
+          validatedActualDeparture = null;
+        }
+      }
+      
+      // Validate actual arrival - must be after scheduled departure and within reasonable window
+      let validatedActualArrival = finalData.actualArrival;
+      if (validatedActualArrival) {
+        const arrivalTime = validatedActualArrival.getTime();
+        // Arrival must be AFTER departure
+        if (arrivalTime < scheduledDepTime) {
+          console.warn(`⚠️ [VALIDATION] Rejecting actualArrival (${validatedActualArrival.toISOString()}) - before scheduled departure (${tracking.scheduledDepartureUtc.toISOString()})`);
+          validatedActualArrival = null;
+        }
+        // Arrival shouldn't be more than 24h after scheduled departure (abnormal)
+        else if (arrivalTime > scheduledDepTime + (24 * 60 * 60 * 1000)) {
+          console.warn(`⚠️ [VALIDATION] Rejecting actualArrival (${validatedActualArrival.toISOString()}) - more than 24h after scheduled departure`);
+          validatedActualArrival = null;
+        }
+      }
+      
+      // Validate estimated arrival - same checks
+      let validatedEstimatedArrival = finalData.estimatedArrival;
+      if (validatedEstimatedArrival) {
+        const estArrTime = validatedEstimatedArrival.getTime();
+        if (estArrTime < scheduledDepTime) {
+          console.warn(`⚠️ [VALIDATION] Rejecting estimatedArrival - before scheduled departure`);
+          validatedEstimatedArrival = null;
+        }
+      }
+
       await db.update(flightTracking)
         .set({
           flightStatus: finalData.status || tracking.flightStatus,
           estimatedDepartureUtc: finalData.estimatedDeparture,
-          actualDepartureUtc: finalData.actualDeparture,
-          estimatedArrivalUtc: finalData.estimatedArrival,
-          actualArrivalUtc: finalData.actualArrival,
+          actualDepartureUtc: validatedActualDeparture,
+          estimatedArrivalUtc: validatedEstimatedArrival,
+          actualArrivalUtc: validatedActualArrival,
           delayMinutes,
           gate: finalData.departureGate || tracking.gate,
           terminal: finalData.departureTerminal || tracking.terminal,
