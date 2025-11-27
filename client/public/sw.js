@@ -149,8 +149,15 @@ self.addEventListener('push', function(event) {
             return Promise.resolve();
           }
           
-          // Only show notification if NO clients are open at all
-          // and user hasn't opted out of notifications
+          // For silent auto-pings (from 5-min cron), DON'T show any notification
+          // The update will happen when user opens the app next
+          if (data.silent === true) {
+            console.log('[SW] Silent auto-ping - no notification shown (app not open)');
+            return Promise.resolve();
+          }
+          
+          // Only show notification for NON-silent pings (user-initiated peer requests)
+          // when NO clients are open at all
           return self.registration.showNotification(
             data.title || '📍 Location Update', 
             {

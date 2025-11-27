@@ -981,14 +981,15 @@ class LocationWebSocketServer {
         return;
       }
 
-      // Send Web Push to offline participants
+      // Send SILENT Web Push to offline participants
+      // Silent pushes wake the service worker but DON'T show visible notifications
       const pushPayload = {
         type: 'LOCATION_PING',
-        title: '📍 Auto Location Update',
-        body: 'Your location is being shared. Updating...',
+        silent: true, // Indicates this is a silent background update - no visible notification
         sessionId: sessionId.toString(),
         contextType: 'session',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        reason: 'auto_ping_background' // Helps identify this is from the cron, not user action
       };
 
       console.log(`[LocationWS] Sending auto-ping Web Push to ${offlineUserIds.length} offline participant(s)`);
