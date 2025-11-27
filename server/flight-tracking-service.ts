@@ -9,6 +9,12 @@ export class FlightTrackingService {
   private readonly CACHE_TTL = 30 * 60 * 1000; // 30 minutes
   private readonly MAX_API_CALLS_PER_DAY = 4000; // OpenSky free limit
   
+  // SMART MONITORING WINDOWS: Start API polling late enough to avoid stale data
+  // Flight APIs have no date scoping - they return data by flight number only
+  // Starting too early means we might get yesterday's flight data
+  private readonly DOMESTIC_MONITORING_HOURS = 8;    // Domestic: start 8 hours before departure
+  private readonly INTERNATIONAL_MONITORING_HOURS = 12; // International: start 12 hours before departure
+  
   // CRITICAL FIX #3: In-memory cache for AeroDataBox lookups (5-minute TTL)
   private readonly AERODATABOX_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
   private aerodataboxCache: Map<string, { data: any, timestamp: number }> = new Map();
@@ -16,18 +22,109 @@ export class FlightTrackingService {
   // CRITICAL FIX #4: Track last logged interval to reduce verbosity
   private lastLoggedInterval: Map<string, number> = new Map();
   
-  async shouldTrackFlight(scheduledDepartureUtc: Date): Promise<boolean> {
+  // Cache for airport country lookups (to avoid repeated DB calls)
+  private airportCountryCache: Map<string, string> = new Map();
+  
+  /**
+   * Determines if a flight is domestic (same country) or international (different countries)
+   * Returns 'domestic', 'international', or 'unknown' if airports not found
+   */
+  async getFlightType(departureAirport: string, arrivalAirport: string): Promise<'domestic' | 'international' | 'unknown'> {
+    try {
+      const { airportDataService } = await import('./airport-data-service');
+      
+      // Check cache first
+      let depCountry = this.airportCountryCache.get(departureAirport);
+      let arrCountry = this.airportCountryCache.get(arrivalAirport);
+      
+      // Lookup if not cached
+      if (!depCountry) {
+        const depAirport = await airportDataService.getAirportByCode(departureAirport);
+        if (depAirport?.country) {
+          depCountry = depAirport.country;
+          this.airportCountryCache.set(departureAirport, depCountry);
+        }
+      }
+      
+      if (!arrCountry) {
+        const arrAirport = await airportDataService.getAirportByCode(arrivalAirport);
+        if (arrAirport?.country) {
+          arrCountry = arrAirport.country;
+          this.airportCountryCache.set(arrivalAirport, arrCountry);
+        }
+      }
+      
+      if (!depCountry || !arrCountry) {
+        console.log(`[FlightType] Unknown airports: ${departureAirport}→${arrivalAirport}, defaulting to international monitoring`);
+        return 'unknown';
+      }
+      
+      const isDomestic = depCountry === arrCountry;
+      return isDomestic ? 'domestic' : 'international';
+    } catch (error) {
+      console.error(`[FlightType] Error determining flight type:`, error);
+      return 'unknown';
+    }
+  }
+  
+  /**
+   * Get the appropriate monitoring window based on flight type
+   * Domestic: 8 hours, International/Unknown: 12 hours
+   */
+  async getMonitoringWindowHours(departureAirport: string, arrivalAirport: string): Promise<number> {
+    const flightType = await this.getFlightType(departureAirport, arrivalAirport);
+    
+    if (flightType === 'domestic') {
+      return this.DOMESTIC_MONITORING_HOURS;
+    }
+    // Default to international window for safety (prevents stale API data)
+    return this.INTERNATIONAL_MONITORING_HOURS;
+  }
+  
+  /**
+   * Determines if we should actively poll APIs for flight status
+   * CRITICAL: This is different from notification timing!
+   * - API polling: Starts 8-12 hours before departure (to avoid stale data)
+   * - 24h check-in notifications: Use scheduled times only, no API data needed
+   */
+  async shouldTrackFlight(scheduledDepartureUtc: Date, departureAirport?: string, arrivalAirport?: string): Promise<boolean> {
     const now = new Date();
     const hoursUntilDeparture = (scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
     
-    return hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
+    // Get the appropriate monitoring window for this flight
+    let monitoringWindow = this.INTERNATIONAL_MONITORING_HOURS; // Default to safer international window
+    if (departureAirport && arrivalAirport) {
+      monitoringWindow = await this.getMonitoringWindowHours(departureAirport, arrivalAirport);
+    }
+    
+    // Only start API polling within the smart monitoring window
+    // After departure, track for up to 6 hours (to capture landing data)
+    const shouldTrack = hoursUntilDeparture <= monitoringWindow && hoursUntilDeparture >= -6;
+    
+    if (!shouldTrack && hoursUntilDeparture > monitoringWindow) {
+      // Flight is too far out - don't poll APIs yet to avoid stale data
+      return false;
+    }
+    
+    return shouldTrack;
   }
 
-  calculateNextCheckTime(scheduledDepartureUtc: Date, flightKey?: string): Date {
+  calculateNextCheckTime(scheduledDepartureUtc: Date, flightKey?: string, monitoringWindowHours?: number): Date {
     const now = new Date();
     const hoursUntilDeparture = (scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
     
+    // Use provided monitoring window or default to international (12h) for safety
+    const monitoringWindow = monitoringWindowHours || this.INTERNATIONAL_MONITORING_HOURS;
+    
     let intervalMinutes = 30;
+    
+    // If flight is outside the smart monitoring window, don't schedule API checks
+    // Instead, schedule the next check for when the flight enters the monitoring window
+    if (hoursUntilDeparture > monitoringWindow) {
+      // Calculate when the flight enters the monitoring window
+      const enterWindowMs = (hoursUntilDeparture - monitoringWindow) * 60 * 60 * 1000;
+      return new Date(now.getTime() + enterWindowMs + 60000); // +1 min buffer
+    }
     
     if (hoursUntilDeparture < 0 && hoursUntilDeparture > -8) {
       // In-flight or recently landed: AGGRESSIVE 5-min intervals for real-time arrival/gate updates
@@ -43,15 +140,12 @@ export class FlightTrackingService {
     } else if (hoursUntilDeparture < 6) {
       // CRITICAL FIX: 3-6h before departure - 10 min intervals (catch delays early)
       intervalMinutes = 10;
-    } else if (hoursUntilDeparture < 12) {
-      // CRITICAL FIX: 6-12h before departure - 15 min intervals (monitor for delays)
+    } else if (hoursUntilDeparture < monitoringWindow) {
+      // Within monitoring window but > 6h: 15 min intervals
       intervalMinutes = 15;
-    } else if (hoursUntilDeparture < 24) {
-      // Pre-departure (12-24h): 30 min intervals
-      intervalMinutes = 30;
     } else {
-      // Far future: daily check
-      intervalMinutes = 1440;
+      // Should not reach here due to window check above, but fallback
+      intervalMinutes = 30;
     }
     
     // CRITICAL FIX #4: Only log interval changes, not every calculation
@@ -62,19 +156,13 @@ export class FlightTrackingService {
         
         // Log interval tier changes
         if (intervalMinutes === 5 && hoursUntilDeparture < 1.5) {
-          console.log(`⚡ Flight entering 90-min critical window - switching to 5-min polling`);
+          console.log(`⚡ ${flightKey}: Entering 90-min critical window - 5-min polling`);
         } else if (intervalMinutes === 5 && hoursUntilDeparture < 3) {
-          console.log(`⚡ Flight 1.5-3h before departure - 5-min intervals for delay detection`);
+          console.log(`⚡ ${flightKey}: 1.5-3h before departure - 5-min polling`);
         } else if (intervalMinutes === 10) {
-          console.log(`⏰ Flight 3-6h before departure - 10-min intervals for early delay detection`);
+          console.log(`⏰ ${flightKey}: 3-6h before departure - 10-min polling`);
         } else if (intervalMinutes === 15) {
-          console.log(`⏰ Flight 6-12h before departure - 15-min intervals for delay monitoring`);
-        } else if (intervalMinutes === 30) {
-          console.log(`📅 Flight 12-24h before departure - 30-min intervals`);
-        } else if (intervalMinutes === 60) {
-          console.log(`✈️ Flight in-flight - 60-min intervals for position tracking`);
-        } else if (intervalMinutes === 1440) {
-          console.log(`📆 Flight >24h away - daily check intervals`);
+          console.log(`⏰ ${flightKey}: 6-${monitoringWindow}h before departure - 15-min polling`);
         }
       }
     }
@@ -101,9 +189,14 @@ export class FlightTrackingService {
 
       const scheduledDepartureUtc = new Date(details.departure_time);
       const scheduledArrivalUtc = new Date(details.arrival_time);
+      
+      const departureAirport = details.from || '';
+      const arrivalAirport = details.to || '';
 
-      const shouldTrack = await this.shouldTrackFlight(scheduledDepartureUtc);
-      const nextCheckAt = this.calculateNextCheckTime(scheduledDepartureUtc);
+      // Use smart monitoring windows based on domestic/international
+      const monitoringWindow = await this.getMonitoringWindowHours(departureAirport, arrivalAirport);
+      const shouldTrack = await this.shouldTrackFlight(scheduledDepartureUtc, departureAirport, arrivalAirport);
+      const nextCheckAt = this.calculateNextCheckTime(scheduledDepartureUtc, `${details.airline}${details.flight_number}`, monitoringWindow);
 
       const [trackingRecord] = await db.insert(flightTracking).values({
         bookingId,
@@ -111,14 +204,15 @@ export class FlightTrackingService {
         tripId,
         airline: details.airline || 'Unknown',
         flightNumber: details.flight_number || '',
-        departureAirport: details.from || '',
-        arrivalAirport: details.to || '',
+        departureAirport,
+        arrivalAirport,
         scheduledDepartureUtc,
         scheduledArrivalUtc,
         departureTimezone: details.departure_timezone || null,
         arrivalTimezone: details.arrival_timezone || null,
         flightStatus: 'scheduled',
-        trackingEnabled: shouldTrack,
+        // ALWAYS enable tracking - cron will determine if within smart monitoring window for API polling
+        trackingEnabled: true,
         nextCheckAt,
         checkCount: 0,
         dataSourceHistory: [],
@@ -1287,12 +1381,21 @@ export class FlightTrackingService {
     
     for (const flight of activeFlights) {
       const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
-      const inTrackingWindow = hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
       
-      console.log(`🔍 [DEBUG] Flight ${flight.airline}${flight.flightNumber}: hours=${hoursUntilDeparture.toFixed(2)}, inWindow=${inTrackingWindow}, trackingEnabled=${flight.trackingEnabled}`);
+      // SMART MONITORING: Use appropriate window based on domestic/international
+      // This prevents API false positives from yesterday's flight data
+      const monitoringWindow = await this.getMonitoringWindowHours(flight.departureAirport, flight.arrivalAirport);
+      const flightType = await this.getFlightType(flight.departureAirport, flight.arrivalAirport);
+      const inTrackingWindow = hoursUntilDeparture <= monitoringWindow && hoursUntilDeparture >= -6;
+      
+      console.log(`🔍 [SmartMonitor] Flight ${flight.airline}${flight.flightNumber} (${flight.departureAirport}→${flight.arrivalAirport}): ${flightType}, window=${monitoringWindow}h, hours=${hoursUntilDeparture.toFixed(2)}h, inWindow=${inTrackingWindow}`);
       
       if (!inTrackingWindow) {
-        console.log(`  ↳ SKIPPED: Not in tracking window (${hoursUntilDeparture.toFixed(2)}h until departure)`);
+        if (hoursUntilDeparture > monitoringWindow) {
+          console.log(`  ↳ SKIPPED: Too early for API polling (${hoursUntilDeparture.toFixed(2)}h > ${monitoringWindow}h window)`);
+        } else {
+          console.log(`  ↳ SKIPPED: Flight already completed (${hoursUntilDeparture.toFixed(2)}h < -6h)`);
+        }
         continue;
       }
       
@@ -1301,7 +1404,7 @@ export class FlightTrackingService {
           .set({ trackingEnabled: true, updatedAt: now })
           .where(eq(flightTracking.id, flight.id));
         
-        console.log(`✅ Enabled tracking for flight ${flight.airline}${flight.flightNumber} (entered 49h window)`);
+        console.log(`✅ Enabled tracking for flight ${flight.airline}${flight.flightNumber} (entered ${monitoringWindow}h ${flightType} window)`);
       }
       
       const needsCheck = 
