@@ -15,11 +15,14 @@ Release Process:
 
 ## Recent Fixes (Nov 27, 2025)
 
-**1.0.3 - Critical Flight Notification Bug Fix:**
-- **OLD FLIGHT ARRIVAL NOTIFICATIONS BUG**: System was sending arrival notifications for past flights with the same flight number as upcoming flights (e.g., AS356 Nov 25 landed → sending notifications when AS356 Nov 28 is upcoming). **NOW FIXED**: Added 12-hour landing check before sending arrival notifications. If a flight landed 12+ hours ago, arrival notification is skipped. This prevents duplicate/old flight alerts while still notifying for newly landed flights.
-- **Two duplicate notification fixes combined**: 
-  1. Trip-level deduplication via AlertTrackingService for 24h check-in reminders (prevents spam across app restarts)
+**1.0.3 - Critical Flight Monitoring & Notification Bug Fixes:**
+- **OLD FLIGHT ARRIVAL NOTIFICATIONS BUG**: System was sending arrival notifications for past flights with the same flight number as upcoming flights (e.g., AS356 Nov 25 landed → sending notifications when AS356 Nov 28 is upcoming). **NOW FIXED**: 
+  1. Added 12-hour landing check before sending arrival notifications. If a flight landed 12+ hours ago, arrival notification is skipped.
+  2. Modified `getFlightsNeedingCheck()` to ONLY monitor flights from ACTIVE trips (trip endDate hasn't passed). This prevents the system from tracking flights from completed trips entirely.
+- **Dual-layer deduplication prevents spam**: 
+  1. Trip-level via AlertTrackingService for 24h check-in reminders (prevents spam across app restarts)
   2. Old flight filtering for arrival notifications (prevents notifications for past flights with same flight number)
+  3. Active trip filtering ensures old bookings/trips never get monitored
 
 ## User Preferences
 

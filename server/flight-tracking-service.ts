@@ -1175,16 +1175,40 @@ export class FlightTrackingService {
     const now = new Date();
     const nowWithGracePeriod = new Date(now.getTime() + 5000); // Add 5-second grace period for timing variations
     const cacheExpiry = new Date(now.getTime() - this.CACHE_TTL);
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
     
-    const allFlights = await db.query.flightTracking.findMany();
+    // CRITICAL FIX: Only query flights from ACTIVE trips (endDate not yet passed)
+    // This prevents monitoring flights from completed/past trips
+    const { trips: tripsTable } = await import('../shared/schema');
+    const allFlights = await db.query.flightTracking.findMany({
+      with: {
+        trip: true
+      }
+    });
     
-    console.log(`🔍 [DEBUG] getFlightsNeedingCheck: Found ${allFlights.length} total flights in database`);
+    // Filter: Only include flights from active trips or orphaned flights (tripId is null)
+    const activeFlights = allFlights.filter(flight => {
+      if (!flight.tripId) {
+        // Orphaned flight - allow if in tracking window
+        return true;
+      }
+      // Trip exists - only monitor if trip's endDate hasn't passed
+      const tripEndDate = flight.trip?.endDate;
+      if (!tripEndDate) {
+        // No end date defined - assume active
+        return true;
+      }
+      // Compare trip end date with today
+      return tripEndDate >= today;
+    });
+    
+    console.log(`🔍 [DEBUG] getFlightsNeedingCheck: Found ${allFlights.length} total flights, ${activeFlights.length} from active trips`);
     console.log(`🔍 [DEBUG] Current time: ${now.toISOString()}`);
     console.log(`🔍 [DEBUG] Cache expiry: ${cacheExpiry.toISOString()}`);
     
     const eligibleFlights = [];
     
-    for (const flight of allFlights) {
+    for (const flight of activeFlights) {
       const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
       const inTrackingWindow = hoursUntilDeparture <= 49 && hoursUntilDeparture >= -6;
       
