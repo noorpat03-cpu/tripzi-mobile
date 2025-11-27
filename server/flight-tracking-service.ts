@@ -967,7 +967,7 @@ export class FlightTrackingService {
           }
         })(),
         
-        // Aviationstack query
+        // Aviationstack query - CRITICAL: Pass flightDate to prevent stale data from wrong day
         (async () => {
           const avioStart = Date.now();
           try {
@@ -975,9 +975,12 @@ export class FlightTrackingService {
             const airlineIata = airlineIataMatch ? airlineIataMatch[1] : tracking.flightNumber.substring(0, 2);
             const numericFlightNumber = tracking.flightNumber.replace(/^[A-Z]+/, '');
             
+            // CRITICAL FIX: Pass the scheduled flight date to prevent API from returning
+            // data from a different day's flight with the same flight number
             const status = await aviationstackAPI.getFlightStatus(
               airlineIata,
-              numericFlightNumber
+              numericFlightNumber,
+              flightDate // Pass the scheduled date to filter for correct flight segment
             );
             
             return {
@@ -1282,14 +1285,39 @@ export class FlightTrackingService {
       // If estimated departure is rejected, also zero out delay minutes
       const validatedDelayMinutes = validatedEstimatedDeparture ? delayMinutes : 0;
       
-      // Validate flight status - don't update to 'landed' or 'in_air' if flight hasn't departed yet
+      // ============================================================
+      // CRITICAL: Validate flight status with multiple safeguards
+      // ============================================================
       let validatedStatus = finalData.status;
       const hoursUntilDeparture = (scheduledDepTime - now.getTime()) / (1000 * 60 * 60);
       
+      // Track if any timestamps were rejected (indicates stale/wrong-day data)
+      const anyTimestampRejected = (
+        (finalData.actualDeparture && !validatedActualDeparture) ||
+        (finalData.actualArrival && !validatedActualArrival) ||
+        (finalData.estimatedDeparture && !validatedEstimatedDeparture) ||
+        (finalData.estimatedArrival && !validatedEstimatedArrival)
+      );
+      
       if (validatedStatus && (validatedStatus === 'landed' || validatedStatus === 'in_air' || validatedStatus === 'departed')) {
-        // If scheduled departure is more than 6 hours in the future, the status data is from a different flight
+        // SAFEGUARD 1: If scheduled departure is more than 6 hours in the future
         if (hoursUntilDeparture > 6) {
           console.warn(`⚠️ [VALIDATION] Rejecting status '${validatedStatus}' - flight not scheduled to depart for ${hoursUntilDeparture.toFixed(1)}h`);
+          validatedStatus = tracking.flightStatus; // Keep existing status
+        }
+        // SAFEGUARD 2: If we're claiming "landed" but actual times were rejected, data is from wrong flight
+        else if (validatedStatus === 'landed' && !validatedActualArrival) {
+          console.warn(`⚠️ [VALIDATION] Rejecting status 'landed' - actualArrival was rejected as stale data`);
+          validatedStatus = tracking.flightStatus; // Keep existing status
+        }
+        // SAFEGUARD 3: If we're claiming "departed" but actualDeparture was rejected
+        else if (validatedStatus === 'departed' && !validatedActualDeparture) {
+          console.warn(`⚠️ [VALIDATION] Rejecting status 'departed' - actualDeparture was rejected as stale data`);
+          validatedStatus = tracking.flightStatus; // Keep existing status
+        }
+        // SAFEGUARD 4: If ANY timestamps were rejected, don't trust the status either
+        else if (anyTimestampRejected && hoursUntilDeparture > 1) {
+          console.warn(`⚠️ [VALIDATION] Rejecting status '${validatedStatus}' - some timestamps were rejected as stale, status likely from wrong flight`);
           validatedStatus = tracking.flightStatus; // Keep existing status
         }
       }
