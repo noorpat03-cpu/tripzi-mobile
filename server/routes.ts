@@ -2503,6 +2503,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionId = userId || 'anonymous';
       const emailIntent = deepSeekTravelGuru.detectEmailIntent(req.body.message);
       
+      // DEBUG: Log email intent detection result
+      console.log('📧 [Email Debug] Intent detection result:', {
+        message: req.body.message,
+        detected: emailIntent.detected,
+        journeyMention: emailIntent.journeyMention,
+        userId: userId,
+        userEmail: userProfile?.email,
+        journeyHistoryCount: journeyHistory.length,
+        tripHistoryCount: tripHistory.length
+      });
+      
       // Check if there's a pending email intent from previous clarification (doesn't clear on peek)
       const pendingIntent = deepSeekTravelGuru.hasPendingEmailIntent(sessionId) 
         ? deepSeekTravelGuru.getPendingEmailIntent(sessionId, false) // Don't clear yet
@@ -2750,10 +2761,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         if (!targetJourney && journeyHistory.length === 0) {
-          // No journeys - persist intent anyway for context
-          deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention, []);
+          // No journeys - FALL BACK TO TRIPS
+          console.log('📧 [Email Debug] No journeys found, checking tripHistory:', tripHistory.length);
+          
+          // Filter to only current/upcoming trips
+          const currentTrips = tripHistory.filter((t: any) => {
+            const tripEndDate = new Date(t.endDate);
+            tripEndDate.setHours(23, 59, 59, 999);
+            return tripEndDate >= new Date();
+          });
+          
+          if (currentTrips.length === 1) {
+            // Only one trip - use it directly
+            const trip = currentTrips[0];
+            console.log(`📧 [Email Debug] Using single trip: ${trip.name} (ID: ${trip.id})`);
+            
+            try {
+              const { sendItineraryEmailService } = await import('./itinerary-email-service');
+              const recipientEmail = userProfile?.email || firebaseUser?.email;
+              
+              if (!recipientEmail) {
+                console.error('❌ No email address found for user');
+                const response = await deepSeekTravelGuru.chat({
+                  ...enhancedRequest,
+                  message: `[SYSTEM: Cannot send email - user email address not found. Apologize and ask user to update their profile] ${req.body.message}`
+                });
+                return res.json(response);
+              }
+              
+              const emailResult = await sendItineraryEmailService({
+                userId: firebaseUser!.uid,
+                userEmail: recipientEmail,
+                tripId: trip.id
+              });
+              
+              if (emailResult.success) {
+                console.log('✅ Trip email sent successfully!');
+                const response = await deepSeekTravelGuru.chat({
+                  ...enhancedRequest,
+                  message: `[SYSTEM: Email sent successfully for ${trip.name} to ${recipientEmail}] ${req.body.message}`
+                });
+                
+                return res.json({
+                  ...response,
+                  emailSent: true,
+                  tripName: trip.name
+                });
+              } else {
+                console.error('❌ Failed to send trip email:', emailResult.error);
+                const response = await deepSeekTravelGuru.chat({
+                  ...enhancedRequest,
+                  message: `[SYSTEM: Email sending failed - ${emailResult.error}. Apologize to user and suggest they try again or check their email settings] ${req.body.message}`
+                });
+                return res.json(response);
+              }
+            } catch (error: any) {
+              console.error('❌ Error sending trip email:', error);
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Email sending failed with error. Apologize to user and suggest they try again later] ${req.body.message}`
+              });
+              return res.json(response);
+            }
+          } else if (currentTrips.length > 1) {
+            // Multiple trips - ask user to choose
+            const tripCandidates = currentTrips.map((t: any) => ({ id: t.id, name: t.name }));
+            console.log(`📧 [Email Debug] Multiple trips found (${currentTrips.length}), asking user to choose`);
+            
+            // Store as pending intent with trip candidates
+            deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention, tripCandidates);
+            
+            const response = await deepSeekTravelGuru.chat({
+              ...enhancedRequest,
+              message: `[SYSTEM: User wants to email their itinerary but has ${currentTrips.length} trips. Ask which one with numbered choices: ${tripCandidates.map((t, i) => `${i + 1}. ${t.name}`).join(', ')}] ${req.body.message}`
+            });
+            
+            return res.json({
+              ...response,
+              needsTripSelection: true,
+              availableTrips: tripCandidates
+            });
+          } else {
+            // No current trips either - persist intent and let Rachel respond naturally
+            console.log('📧 [Email Debug] No current journeys or trips found');
+            deepSeekTravelGuru.setPendingEmailIntent(sessionId, journeyMention, []);
+          }
         }
-        // If no journeys, continue with normal response
+        // If no journeys or trips, continue with normal response
       }
 
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
