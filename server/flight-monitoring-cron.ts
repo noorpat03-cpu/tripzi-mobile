@@ -75,7 +75,15 @@ class FlightMonitoringCron {
                 const landedKey = 'arrival_notification';
                 
                 if (!alertsSent.includes(landedKey) && flight.tripId) {
-                  console.log(`🛬 FLIGHT LANDED: ${flight.airline}${flight.flightNumber} - sending arrival notification`);
+                  // CRITICAL: Don't send arrival notifications for flights that landed 12+ hours ago
+                  const hoursSinceLanding = updatedTracking.actualArrivalUtc 
+                    ? (Date.now() - updatedTracking.actualArrivalUtc.getTime()) / (1000 * 60 * 60)
+                    : 0;
+                  
+                  if (hoursSinceLanding > 12) {
+                    console.log(`⏭️  SKIPPED arrival notification for ${flight.airline}${flight.flightNumber}: landed ${hoursSinceLanding.toFixed(1)}h ago (old flight)`);
+                  } else {
+                    console.log(`🛬 FLIGHT LANDED: ${flight.airline}${flight.flightNumber} - sending arrival notification`);
                   
                   // Fetch updated flight data with arrival info
                   const { flightTracking } = await import('../shared/schema');
@@ -139,6 +147,7 @@ class FlightMonitoringCron {
                       .where(eq(flightTracking.id, flight.id));
                     
                     console.log(`📢 Arrival notification sent to trip ${flight.tripId} recipients`);
+                  }
                   }
                 }
               }
@@ -213,7 +222,15 @@ class FlightMonitoringCron {
                 const landedKey = 'arrival_notification';
                 
                 if (!alertsSent.includes(landedKey) && flight.tripId) {
-                  console.log(`🛬 FLIGHT LANDED: ${flight.airline}${flight.flightNumber} - sending arrival notification`);
+                  // CRITICAL: Don't send arrival notifications for flights that landed 12+ hours ago
+                  const hoursSinceLanding = updatedTracking.actualArrivalUtc 
+                    ? (Date.now() - updatedTracking.actualArrivalUtc.getTime()) / (1000 * 60 * 60)
+                    : 0;
+                  
+                  if (hoursSinceLanding > 12) {
+                    console.log(`⏭️  SKIPPED arrival notification for ${flight.airline}${flight.flightNumber}: landed ${hoursSinceLanding.toFixed(1)}h ago (old flight)`);
+                  } else {
+                    console.log(`🛬 FLIGHT LANDED: ${flight.airline}${flight.flightNumber} - sending arrival notification`);
                   
                   // Fetch updated flight data with arrival info
                   const { flightTracking } = await import('../shared/schema');
@@ -281,6 +298,7 @@ class FlightMonitoringCron {
                       .where(eq(flightTracking.id, flight.id));
                     
                     console.log(`📢 Arrival notification sent to trip ${flight.tripId} recipients with gate/baggage info`);
+                  }
                   }
                 }
               }

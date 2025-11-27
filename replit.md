@@ -6,12 +6,20 @@ Tripzi is an AI-powered, cross-platform travel companion designed for comprehens
 
 ## Version
 
-Current: **1.0.1** (See RELEASES.md for full changelog)
+Current: **1.0.3** (See RELEASES.md for full changelog)
 
 Release Process:
 1. Update `VERSION` file with new version number
 2. Add release notes to `RELEASES.md` with executive summary
 3. Version displays in Profile page footer and via `/api/version` endpoint
+
+## Recent Fixes (Nov 27, 2025)
+
+**1.0.3 - Critical Flight Notification Bug Fix:**
+- **OLD FLIGHT ARRIVAL NOTIFICATIONS BUG**: System was sending arrival notifications for past flights with the same flight number as upcoming flights (e.g., AS356 Nov 25 landed → sending notifications when AS356 Nov 28 is upcoming). **NOW FIXED**: Added 12-hour landing check before sending arrival notifications. If a flight landed 12+ hours ago, arrival notification is skipped. This prevents duplicate/old flight alerts while still notifying for newly landed flights.
+- **Two duplicate notification fixes combined**: 
+  1. Trip-level deduplication via AlertTrackingService for 24h check-in reminders (prevents spam across app restarts)
+  2. Old flight filtering for arrival notifications (prevents notifications for past flights with same flight number)
 
 ## User Preferences
 
