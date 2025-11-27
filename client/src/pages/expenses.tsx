@@ -159,6 +159,9 @@ export default function ExpensesPage() {
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const [hasNewReceiptFile, setHasNewReceiptFile] = useState(false);
   const [shouldDeleteExistingReceipt, setShouldDeleteExistingReceipt] = useState(false);
+  
+  // Receipt viewer state (mobile-friendly modal)
+  const [viewingReceiptUrl, setViewingReceiptUrl] = useState<string | null>(null);
 
   // Read URL parameters on mount to pre-fill filters
   useEffect(() => {
@@ -1166,7 +1169,7 @@ export default function ExpensesPage() {
                                           variant="outline"
                                           size="sm"
                                           className="h-6 px-2 text-xs"
-                                          onClick={() => window.open(expense.receiptUrl!, '_blank')}
+                                          onClick={() => setViewingReceiptUrl(expense.receiptUrl!)}
                                           data-testid={`button-view-receipt-${expense.id}`}
                                         >
                                           <Receipt className="w-3 h-3 mr-1" />
@@ -1275,7 +1278,7 @@ export default function ExpensesPage() {
                                   variant="outline"
                                   size="sm"
                                   className="h-6 px-2 text-xs"
-                                  onClick={() => window.open(expense.receiptUrl!, '_blank')}
+                                  onClick={() => setViewingReceiptUrl(expense.receiptUrl!)}
                                   data-testid={`button-view-receipt-${expense.id}`}
                                 >
                                   <Receipt className="w-3 h-3 mr-1" />
@@ -1847,6 +1850,67 @@ export default function ExpensesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Receipt Viewer Modal - Mobile-friendly full-screen viewer */}
+      {viewingReceiptUrl && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/90 flex flex-col"
+          data-testid="modal-receipt-viewer"
+        >
+          {/* Header with close button */}
+          <div className="flex items-center justify-between p-4 bg-black/50">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-white hover:bg-white/20"
+              onClick={() => setViewingReceiptUrl(null)}
+              data-testid="button-close-receipt"
+            >
+              <ArrowLeft className="w-5 h-5 mr-2" />
+              Back
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/20"
+              onClick={() => setViewingReceiptUrl(null)}
+              data-testid="button-close-receipt-x"
+            >
+              <X className="w-6 h-6" />
+            </Button>
+          </div>
+          
+          {/* Receipt content */}
+          <div className="flex-1 overflow-auto p-4">
+            {viewingReceiptUrl.toLowerCase().endsWith('.pdf') ? (
+              <iframe
+                src={viewingReceiptUrl}
+                className="w-full h-full min-h-[80vh] bg-white rounded-lg"
+                title="Receipt PDF"
+              />
+            ) : (
+              <img
+                src={viewingReceiptUrl}
+                alt="Receipt"
+                className="max-w-full max-h-full mx-auto object-contain"
+              />
+            )}
+          </div>
+          
+          {/* Footer with download option */}
+          <div className="p-4 bg-black/50 flex justify-center">
+            <Button
+              variant="outline"
+              className="text-white border-white hover:bg-white/20"
+              onClick={() => window.open(viewingReceiptUrl, '_blank')}
+              data-testid="button-download-receipt"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Open in New Tab
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
