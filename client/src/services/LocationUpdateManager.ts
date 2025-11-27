@@ -291,6 +291,51 @@ class LocationUpdateManager {
   isRunning(): boolean {
     return this.isActive && this.watchId !== null;
   }
+
+  /**
+   * Force an immediate location update regardless of throttling.
+   * Used by background sync and push notification handlers to ensure
+   * location updates are sent even when the app is backgrounded.
+   */
+  async forceImmediateUpdate(): Promise<void> {
+    if (!this.isActive) {
+      console.log('[LocationUpdateManager] Cannot force update - manager is not active');
+      return;
+    }
+
+    console.log('[LocationUpdateManager] 🔄 Forcing immediate location update...');
+    
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          console.log('[LocationUpdateManager] ✅ Got fresh GPS fix for forced update');
+          // Bypass throttling by sending directly
+          await this.sendLocationUpdate(position);
+          this.lastPosition = position;
+          this.lastUpdateTime = Date.now();
+          resolve();
+        },
+        (error) => {
+          console.error('[LocationUpdateManager] ❌ Failed to get GPS for forced update:', error.message);
+          // If we have a cached position, send that instead
+          if (this.lastPosition) {
+            console.log('[LocationUpdateManager] Using cached position for forced update');
+            this.sendLocationUpdate(this.lastPosition).then(() => {
+              this.lastUpdateTime = Date.now();
+              resolve();
+            });
+          } else {
+            resolve();
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 30000 // Allow slightly stale position for background updates
+        }
+      );
+    });
+  }
 }
 
 export default LocationUpdateManager;

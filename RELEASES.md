@@ -14,10 +14,14 @@ Fixed critical Periodic Background Sync API implementation and enhanced automati
 - Added one-off background sync fallback for browsers without periodic sync support
 - Periodic sync now correctly fires at 5-10 minute intervals for backgrounded apps (Chrome/Edge)
 
-### 📡 **ENHANCED: Backend Auto-Ping WebSocket Handler**
-- Added `location_ping_request` message handler in LocationSharingContext
-- Backend auto-ping cron now properly triggers immediate location updates for connected clients
-- Silent updates without toast notifications for seamless background operation
+### 📡 **FIXED: 3-Layer Redundancy System Wiring**
+- **Critical Fix**: `registerPeriodicLocationSync()` and `setupPeriodicSyncListener()` were imported but never called - now properly invoked when location sharing starts
+- Added `forceImmediateUpdate()` method to LocationUpdateManager that actively calls `getCurrentPosition` to get a fresh GPS fix
+- All three layers now actually trigger location updates:
+  - **Layer 1**: Periodic Background Sync → `forceImmediateUpdate()`
+  - **Layer 2**: Web Push LOCATION_UPDATE_REQUEST → `forceImmediateUpdate()`
+  - **Layer 3**: Backend auto-ping cron via WebSocket → `forceImmediateUpdate()`
+- Fixed peer ping handler to also use `forceImmediateUpdate()` for consistency
 
 ### 📚 **DOCUMENTATION: Updated replit.md**
 - Three-layer redundancy architecture properly documented

@@ -555,22 +555,24 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
           case 'location_ping':
             // Another participant is requesting everyone to update their location
             console.log('[LocationSharing] 📍 Received location ping from peer:', message.data);
-            // Force immediate location update
+            // Force immediate location update using getCurrentPosition
             if (locationManager && locationManager.isRunning()) {
-              // @ts-ignore - accessing private property for immediate update
-              locationManager['lastUpdateTime'] = 0;
-              console.log('[LocationSharing] Forcing immediate location update from peer ping');
+              console.log('[LocationSharing] ✅ Triggering forced GPS update from peer ping');
+              locationManager.forceImmediateUpdate().catch((err) => {
+                console.error('[LocationSharing] Failed to force update from peer ping:', err);
+              });
             }
             break;
 
           case 'location_ping_request':
-            // Backend auto-ping cron requesting location update for 24-hour sessions
+            // Backend auto-ping cron requesting location update for 24-hour sessions (Layer 3)
             console.log('[LocationSharing] 📍 Received auto-ping request from backend:', message);
-            // Force immediate location update silently (no toast)
+            // Force immediate location update using getCurrentPosition
             if (locationManager && locationManager.isRunning()) {
-              // @ts-ignore - accessing private property for immediate update
-              locationManager['lastUpdateTime'] = 0;
-              console.log('[LocationSharing] ✅ Auto-ping: forcing immediate location update (24hr session)');
+              console.log('[LocationSharing] ✅ Triggering forced GPS update from backend auto-ping (Layer 3)');
+              locationManager.forceImmediateUpdate().catch((err) => {
+                console.error('[LocationSharing] Failed to force update from auto-ping:', err);
+              });
             }
             break;
 
@@ -736,6 +738,42 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       await manager.start();
       setLocationManager(manager);
       console.log('[LocationSharing] LocationUpdateManager started');
+
+      // Step 3.6: Register Periodic Background Sync for automatic updates when app is backgrounded
+      // This is Layer 1 of the 3-layer redundancy system
+      registerPeriodicLocationSync().then((success) => {
+        if (success) {
+          console.log('[LocationSharing] ✅ Periodic Background Sync registered (Layer 1)');
+        } else {
+          console.log('[LocationSharing] ℹ️ Periodic Background Sync not available (using other layers)');
+        }
+      });
+
+      // Step 3.7: Setup listener for Service Worker sync messages (Layer 1 - Periodic Sync)
+      // Handles PERIODIC_LOCATION_SYNC_REQUEST from Service Worker background sync
+      setupPeriodicSyncListener(async (message) => {
+        console.log('[LocationSharing] 📍 Received sync request from Service Worker:', message);
+        // Force immediate location update using getCurrentPosition
+        if (manager && manager.isRunning()) {
+          console.log('[LocationSharing] ✅ Triggering forced GPS update from periodic sync (Layer 1)');
+          await manager.forceImmediateUpdate();
+        }
+      });
+
+      // Also listen for LOCATION_UPDATE_REQUEST from push notifications (Layer 2)
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', async (event) => {
+          if (event.data?.type === 'LOCATION_UPDATE_REQUEST') {
+            console.log('[LocationSharing] 📍 Received LOCATION_UPDATE_REQUEST from push:', event.data);
+            if (manager && manager.isRunning()) {
+              console.log('[LocationSharing] ✅ Triggering forced GPS update from push notification (Layer 2)');
+              await manager.forceImmediateUpdate();
+            }
+          }
+        });
+        console.log('[LocationSharing] ✅ Service Worker message listener registered (Layer 2)');
+      }
+      console.log('[LocationSharing] ✅ 3-layer redundancy system activated');
 
       // Step 4: Start GPS tracking
       const options = {
