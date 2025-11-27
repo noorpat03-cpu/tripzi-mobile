@@ -747,6 +747,14 @@ KEY INSTRUCTIONS:
         userProfileSection += `\n• If no system confirmation, say "Let me send that to you now" (future tense)`;
         userProfileSection += `\n• If email fails, say "I'm having trouble sending the email - let me try again"`;
         userProfileSection += `\n• You CANNOT send emails on your own - only the system can send them`;
+        
+        userProfileSection += `\n\n🚨 CRITICAL GOOGLE DRIVE HONESTY RULE:`;
+        userProfileSection += `\n• **NEVER provide a Google Drive link unless the system gives you one**`;
+        userProfileSection += `\n• Only share Drive links if the message contains [SYSTEM: Successfully uploaded...] with an actual URL`;
+        userProfileSection += `\n• NEVER make up placeholder URLs like "drive.google.com/drive/folders/example"`;
+        userProfileSection += `\n• If no system confirmation, say "Let me upload that to Drive for you now"`;
+        userProfileSection += `\n• You CANNOT create Drive links on your own - only the system can upload files`;
+        userProfileSection += `\n• If Drive fails, suggest email as an alternative`;
       } else {
         userProfileSection += `\n• Email: Not provided yet`;
         userProfileSection += `\n\n⚠️ EMAIL GUIDANCE:`;
