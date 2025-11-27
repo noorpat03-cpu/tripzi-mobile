@@ -981,25 +981,16 @@ class LocationWebSocketServer {
         return;
       }
 
-      // Send SILENT Web Push to offline participants
-      // Silent pushes wake the service worker but DON'T show visible notifications
-      const pushPayload = {
-        type: 'LOCATION_PING',
-        silent: true, // Indicates this is a silent background update - no visible notification
-        sessionId: sessionId.toString(),
-        contextType: 'session',
-        timestamp: new Date().toISOString(),
-        reason: 'auto_ping_background' // Helps identify this is from the cron, not user action
-      };
-
-      console.log(`[LocationWS] Sending auto-ping Web Push to ${offlineUserIds.length} offline participant(s)`);
-      for (const userId of offlineUserIds) {
-        try {
-          await pushNotificationService.sendToUser(userId, pushPayload);
-        } catch (error) {
-          console.error(`[LocationWS] Failed to send auto-ping to user ${userId}:`, error);
-        }
-      }
+      // NOTE: We intentionally do NOT send push notifications for auto-pings
+      // Chrome and other browsers REQUIRE showing a visible notification for every push,
+      // which would spam users every 5 minutes. Instead, we rely on:
+      // 1. WebSocket messages (when app is open/backgrounded)
+      // 2. Periodic Background Sync API (Chrome/Edge, runs every 5-10 min automatically)
+      // 3. Users opening the app naturally
+      // 
+      // Location updates happen automatically when users have the app open.
+      // For truly offline users, their location will update when they next open the app.
+      console.log(`[LocationWS] ${offlineUserIds.length} participant(s) offline - they'll update when app opens (no push spam)`);
     } catch (error) {
       console.error('[LocationWS] Error pinging session participants:', error);
     }
