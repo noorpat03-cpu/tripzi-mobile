@@ -2850,6 +2850,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // If no journeys or trips, continue with normal response
       }
 
+      // Feature: Google Drive sharing intent detection
+      const driveIntent = deepSeekTravelGuru.detectDriveIntent(req.body.message);
+      if (driveIntent.detected && userId) {
+        console.log('📁 [Drive Debug] Drive sharing intent detected');
+        
+        // Filter to only current/upcoming trips
+        const currentTrips = tripHistory.filter((t: any) => {
+          const tripEndDate = new Date(t.endDate);
+          tripEndDate.setHours(23, 59, 59, 999);
+          return tripEndDate >= new Date();
+        });
+        
+        if (currentTrips.length === 1) {
+          // Only one trip - create Drive link directly
+          const trip = currentTrips[0];
+          console.log(`📁 [Drive] Creating shareable link for: ${trip.name}`);
+          
+          try {
+            const { googleDriveService } = await import('./google-drive-service');
+            
+            // First verify Drive scope is available
+            const scopeCheck = await googleDriveService.verifyDriveScope(userId);
+            if (!scopeCheck.hasScope) {
+              console.log(`📁 [Drive] Scope check failed: ${scopeCheck.error}`);
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Google Drive access is not authorized. The user needs to reconnect their Google account in Settings to grant Drive permissions. Currently only Gmail is connected - they'll need to click "Connect Gmail" again to add Drive access.] ${req.body.message}`
+              });
+              return res.json({
+                ...response,
+                needsDriveReconnect: true
+              });
+            }
+            
+            const result = await googleDriveService.createShareableLink(userId, trip.id);
+            
+            if (result.success) {
+              console.log(`✅ [Drive] Created link: ${result.link}`);
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Successfully uploaded ${trip.name} to Google Drive and created a shareable link: ${result.link}. Tell the user their itinerary is now on Drive and share this link with them.] ${req.body.message}`
+              });
+              
+              return res.json({
+                ...response,
+                driveLink: result.link,
+                tripName: trip.name
+              });
+            } else {
+              console.error(`❌ [Drive] Failed: ${result.error}`);
+              
+              // Check if it's an auth issue
+              if (result.error?.includes('not authorized') || result.error?.includes('not connected')) {
+                const response = await deepSeekTravelGuru.chat({
+                  ...enhancedRequest,
+                  message: `[SYSTEM: Google Drive is not connected. Tell the user they need to reconnect their Google account in Settings to grant Drive access. Currently only Gmail is connected.] ${req.body.message}`
+                });
+                return res.json(response);
+              }
+              
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Failed to create Drive link - ${result.error}. Apologize and offer to email the itinerary instead.] ${req.body.message}`
+              });
+              return res.json(response);
+            }
+          } catch (error: any) {
+            console.error('❌ [Drive] Error:', error);
+            const response = await deepSeekTravelGuru.chat({
+              ...enhancedRequest,
+              message: `[SYSTEM: Error creating Drive link. Apologize and offer to email the itinerary instead.] ${req.body.message}`
+            });
+            return res.json(response);
+          }
+        } else if (currentTrips.length > 1) {
+          // Multiple trips - ask which one
+          const tripNames = currentTrips.map((t: any, i: number) => `${i + 1}. ${t.name}`).join(', ');
+          const response = await deepSeekTravelGuru.chat({
+            ...enhancedRequest,
+            message: `[SYSTEM: User wants to share to Google Drive but has ${currentTrips.length} trips. Ask which one: ${tripNames}] ${req.body.message}`
+          });
+          return res.json({
+            ...response,
+            needsTripSelection: true,
+            availableTrips: currentTrips.map((t: any) => ({ id: t.id, name: t.name }))
+          });
+        } else {
+          // No trips found
+          const response = await deepSeekTravelGuru.chat({
+            ...enhancedRequest,
+            message: `[SYSTEM: User wants to share to Drive but has no upcoming trips. Explain this and offer to help them create a trip.] ${req.body.message}`
+          });
+          return res.json(response);
+        }
+      }
+
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
       res.json(response);
     } catch (error) {
@@ -2921,6 +3017,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Rachel AI reset error:', error);
       res.status(500).json({ message: "Failed to reset Rachel conversation" });
+    }
+  });
+
+  // Google Drive itinerary sharing endpoint
+  app.post("/api/travel-guru/share-drive", requireFirebaseAuth, async (req, res) => {
+    try {
+      const { tripId } = req.body;
+      const firebaseUser = (req as any).firebaseUser;
+      const userId = firebaseUser?.uid;
+
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      if (!tripId) {
+        return res.status(400).json({ message: "Trip ID is required" });
+      }
+
+      console.log(`📤 [GoogleDrive] Creating shareable link for trip ${tripId}`);
+
+      const { googleDriveService } = await import('./google-drive-service');
+      const result = await googleDriveService.createShareableLink(userId, tripId);
+
+      if (result.success) {
+        console.log(`✅ [GoogleDrive] Created shareable link: ${result.link}`);
+        res.json({
+          success: true,
+          link: result.link,
+          message: "Your itinerary has been uploaded to Google Drive!"
+        });
+      } else {
+        console.error(`❌ [GoogleDrive] Failed: ${result.error}`);
+        res.status(400).json({
+          success: false,
+          message: result.error || "Failed to create shareable link"
+        });
+      }
+    } catch (error: any) {
+      console.error('Google Drive sharing error:', error);
+      res.status(500).json({ 
+        message: error.message || "Failed to share itinerary via Google Drive" 
+      });
+    }
+  });
+
+  // Check Google Drive access status
+  app.get("/api/user/drive/status", requireFirebaseAuth, async (req, res) => {
+    try {
+      const firebaseUser = (req as any).firebaseUser;
+      const userId = firebaseUser?.uid;
+
+      if (!userId) {
+        return res.status(401).json({ connected: false });
+      }
+
+      const { googleDriveService } = await import('./google-drive-service');
+      const hasAccess = await googleDriveService.checkDriveAccess(userId);
+
+      res.json({ 
+        connected: hasAccess,
+        message: hasAccess 
+          ? "Google Drive is connected" 
+          : "Google Drive access not authorized. Please reconnect your Google account."
+      });
+    } catch (error) {
+      console.error('Drive status check error:', error);
+      res.json({ connected: false });
     }
   });
 

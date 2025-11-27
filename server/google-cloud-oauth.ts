@@ -6,6 +6,7 @@ import crypto from 'crypto';
 const GMAIL_SCOPES = [
   'https://www.googleapis.com/auth/gmail.readonly',
   'https://www.googleapis.com/auth/gmail.modify', // For marking emails as read
+  'https://www.googleapis.com/auth/drive.file', // For Google Drive file uploads (itinerary sharing)
 ];
 
 const ENCRYPTION_ALGORITHM = 'aes-256-gcm';

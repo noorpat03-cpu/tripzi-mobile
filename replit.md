@@ -42,7 +42,8 @@ Testing Notes:
 - **Trusted Contacts System**: For managing recurring location sharing.
 - **Premium Location Sharing**: Features like Share ETA, "I'm Here" Alerts, Emergency SOS, Battery Alert System, Location History, and Geofencing.
 - **Expense Tracking System**: Comprehensive management with auto-extraction from booking emails, manual entry, receipt uploads (PDF/images) with AI-powered parsing, and robust reporting. Supports multi-currency and payment methods.
-- **Rachel Email Itinerary System**: Generates and sends trip summaries with professional templates, trip statistics, detailed booking cards, Rachel's tips, PDF attachments, and RFC 5545-compliant .ics calendar files.
+- **Rachel Email Itinerary System**: Generates and sends trip summaries with professional templates, trip statistics, detailed booking cards, Rachel's tips, PDF attachments, and RFC 5545-compliant .ics calendar files. Includes trip fallback logic for standalone trips not part of journeys.
+- **Google Drive Itinerary Sharing**: Alternative to email - Rachel can upload trip itineraries to Google Drive and provide shareable links. Uses existing Google OAuth with added Drive scope. Requires user to reconnect Google account to grant Drive permissions if only Gmail was previously authorized.
 - **Google TTS Voice Caching**: In-memory LRU cache for sub-second response times, voice profile versioning, and text chunking.
 - **Enhanced Journey Awareness**: Rachel receives leg-by-leg breakdown for multi-city trips to provide detailed context.
 - **Email Intent Detection**: Refined patterns requiring explicit trip keywords and negative exclusions.

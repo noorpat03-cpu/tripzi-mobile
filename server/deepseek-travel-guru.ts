@@ -592,6 +592,52 @@ KEY INSTRUCTIONS:
     return { detected: true };
   }
 
+  /**
+   * Detect if user is requesting to share via Google Drive
+   * Feature: Natural Language Drive Sharing
+   */
+  detectDriveIntent(message: string): { detected: boolean; tripMention?: string } {
+    const lowerMessage = message.toLowerCase();
+    
+    // Drive sharing patterns
+    const drivePatterns = [
+      /(?:share|upload|save|put)\s+(?:my\s+|the\s+|this\s+)?(?:trip|itinerary|plan|journey)\s+(?:to|on|in)\s+(?:google\s+)?drive/i,
+      /(?:google\s+)?drive\s+(?:link|share|sharing)/i,
+      /create\s+(?:a\s+)?(?:google\s+)?drive\s+link/i,
+      /(?:can\s+you\s+)?(?:share|upload)\s+(?:to|on)\s+(?:google\s+)?drive/i,
+      /(?:get|give|send)\s+(?:me\s+)?(?:a\s+)?drive\s+link/i,
+      /share\s+(?:via|through|using)\s+(?:google\s+)?drive/i,
+      /(?:put|save)\s+(?:it|this)\s+(?:on|in|to)\s+(?:google\s+)?drive/i,
+      /upload\s+(?:to|on)\s+(?:my\s+)?(?:google\s+)?drive/i,
+      /(?:share|export)\s+as\s+(?:a\s+)?(?:google\s+)?drive\s+(?:link|file)/i,
+    ];
+    
+    const isDriveRequest = drivePatterns.some(pattern => pattern.test(lowerMessage));
+    
+    if (!isDriveRequest) {
+      return { detected: false };
+    }
+    
+    console.log('📁 Drive sharing intent detected in message:', message);
+    
+    // Try to extract trip name mention
+    const tripMentionPatterns = [
+      /(?:share|upload|save)\s+(?:my\s+|the\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)/i,
+      /([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:trip|itinerary|journey)\s+(?:to|on)\s+drive/i,
+    ];
+    
+    for (const pattern of tripMentionPatterns) {
+      const match = message.match(pattern);
+      if (match && match[1]) {
+        const tripMention = match[1].trim();
+        console.log('📁 Trip mention detected:', tripMention);
+        return { detected: true, tripMention };
+      }
+    }
+    
+    return { detected: true };
+  }
+
   // Airport code to city name mapping
   private airportToCityMap: Record<string, string> = {
     'IST': 'Istanbul', 'SFO': 'San Francisco', 'BOS': 'Boston', 'JFK': 'New York',
