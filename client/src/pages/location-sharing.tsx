@@ -1182,9 +1182,7 @@ function MapPanel({
     if (!sessionId) return;
     
     try {
-      const response = await apiRequest(`/api/location/sessions/${sessionId}/request-location/${targetUserId}`, {
-        method: 'POST'
-      });
+      const response = await apiRequest('POST', `/api/location/sessions/${sessionId}/request-location/${targetUserId}`);
       
       toast({
         title: 'Location Requested',
