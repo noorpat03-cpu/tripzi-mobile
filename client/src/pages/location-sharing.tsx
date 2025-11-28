@@ -440,7 +440,7 @@ function MapPanel({
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const routeSourceIdRef = useRef<string | null>(null);
   const routeLayerIdRef = useRef<string | null>(null);
-  const { currentUserLocation, participants, startSharing, isSharing } = useLocationSharing();
+  const { currentUserLocation, participants, startSharing, isSharing, pingPeers, wsConnected } = useLocationSharing();
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { toast } = useToast();
   const startAttemptedRef = useRef(false);
@@ -450,6 +450,7 @@ function MapPanel({
   const [activeDestination, setActiveDestination] = useState<{ name: string; lat: number; lon: number } | null>(null);
   const [geofenceMode, setGeofenceMode] = useState(false);
   const [manualFocus, setManualFocus] = useState(false); // Track manual map focus to prevent auto-centering
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const geofenceCallbackRef = useRef<((coords: { lat: number; lng: number }) => void) | null>(null);
 
   const { data: members } = useQuery<SessionMember[]>({
@@ -847,6 +848,44 @@ function MapPanel({
     });
   }, [toast]);
 
+  // Refresh all participant locations
+  const refreshLocations = useCallback(async () => {
+    if (isRefreshing) return;
+    
+    setIsRefreshing(true);
+    
+    try {
+      // Ping all peers via WebSocket to request fresh location updates
+      if (wsConnected) {
+        pingPeers();
+      }
+      
+      // Force refetch of members data from the database
+      await queryClient.invalidateQueries({ 
+        queryKey: ['/api/location/sessions', sessionId, 'members'] 
+      });
+      
+      // Also refetch distances
+      await queryClient.invalidateQueries({ 
+        queryKey: ['/api/location/sessions', sessionId, 'distances'] 
+      });
+      
+      // Reset manual focus to allow map to update
+      setManualFocus(false);
+      
+    } catch (error) {
+      console.error('[MapPanel] Error refreshing locations:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Refresh Failed',
+        description: 'Could not refresh location data'
+      });
+    } finally {
+      // Keep the spinner for a moment so user sees the action
+      setTimeout(() => setIsRefreshing(false), 1000);
+    }
+  }, [isRefreshing, wsConnected, pingPeers, sessionId, toast]);
+
   // Route visualization functions
   const clearRoute = useCallback(() => {
     if (!mapRef.current) return;
@@ -1178,6 +1217,17 @@ function MapPanel({
               data-testid="button-distance-unit-toggle"
             >
               {distanceUnit === 'km' ? 'km' : 'mi'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={refreshLocations}
+              disabled={isRefreshing}
+              data-testid="button-refresh-locations"
+              title="Request fresh locations from all participants"
+            >
+              <RefreshCw className={`h-4 w-4 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+              {isRefreshing ? 'Refreshing...' : 'Refresh'}
             </Button>
             {markersRef.current.size > 1 && (
               <Button 
