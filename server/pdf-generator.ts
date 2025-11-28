@@ -84,11 +84,20 @@ export function generateItineraryPDF(params: PDFItineraryParams): string {
   
   yPosition += 10;
   
-  const bookingTypeEmojis: Record<string, string> = {
-    flight: '✈️',
-    hotel: '🏨',
-    activity: '🎯',
-    other: '📍'
+  // Use text labels instead of emojis (jsPDF standard fonts don't support Unicode emojis)
+  const bookingTypeLabels: Record<string, string> = {
+    flight: '[FLIGHT]',
+    hotel: '[HOTEL]',
+    activity: '[ACTIVITY]',
+    other: '[BOOKING]'
+  };
+  
+  // Color-coded badges for booking types
+  const badgeColors: Record<string, [number, number, number]> = {
+    flight: [59, 130, 246],    // Blue
+    hotel: [34, 197, 94],      // Green
+    activity: [249, 115, 22],  // Orange
+    other: [107, 114, 128]     // Gray
   };
   
   bookings.forEach((booking, index) => {
@@ -106,12 +115,23 @@ export function generateItineraryPDF(params: PDFItineraryParams): string {
     doc.setLineWidth(2);
     doc.line(15, yPosition, 15, yPosition + 35);
     
+    // Draw colored type badge
+    const typeLabel = bookingTypeLabels[booking.type] || '[BOOKING]';
+    const badgeColor = badgeColors[booking.type] || badgeColors.other;
+    
+    doc.setFillColor(badgeColor[0], badgeColor[1], badgeColor[2]);
+    doc.roundedRect(20, yPosition + 3, 45, 7, 1, 1, 'F');
+    
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.text(typeLabel, 22, yPosition + 8);
+    
     // Booking title
     doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(0, 0, 0);
-    const emoji = bookingTypeEmojis[booking.type] || '📍';
-    doc.text(`${emoji} ${booking.title}`, 20, yPosition + 8);
+    doc.text(booking.title, 70, yPosition + 8);
     
     // Booking details
     doc.setFontSize(9);
@@ -119,11 +139,11 @@ export function generateItineraryPDF(params: PDFItineraryParams): string {
     doc.setTextColor(60, 60, 60);
     
     let detailY = yPosition + 15;
-    doc.text(`📅 ${booking.date}${booking.time ? ` • ⏰ ${booking.time}` : ''}`, 20, detailY);
+    doc.text(`${booking.date}${booking.time ? ` - ${booking.time}` : ''}`, 20, detailY);
     
     if (booking.location) {
       detailY += 5;
-      doc.text(`📍 ${booking.location}`, 20, detailY);
+      doc.text(booking.location, 20, detailY);
     }
     
     if (booking.confirmationNumber) {

@@ -110,27 +110,47 @@ export async function generateItineraryPdf(
         doc.setLineWidth(2);
         doc.line(15, yPosition, 15, yPosition + 32);
 
-        const typeEmojis: Record<string, string> = {
-          flight: '✈️',
-          hotel: '🏨',
-          activity: '🎯',
-          car: '🚗',
-          train: '🚆',
-          restaurant: '🍽️',
+        // Use text labels instead of emojis (jsPDF standard fonts don't support Unicode emojis)
+        const typeLabels: Record<string, string> = {
+          flight: '[FLIGHT]',
+          hotel: '[HOTEL]',
+          activity: '[ACTIVITY]',
+          car: '[CAR]',
+          train: '[TRAIN]',
+          restaurant: '[DINING]',
         };
-        const emoji = typeEmojis[booking.type || 'other'] || '📍';
+        const typeLabel = typeLabels[booking.type || 'other'] || '[BOOKING]';
+
+        // Draw colored type badge
+        const badgeColors: Record<string, [number, number, number]> = {
+          flight: [59, 130, 246],    // Blue
+          hotel: [34, 197, 94],      // Green
+          activity: [249, 115, 22],  // Orange
+          car: [168, 85, 247],       // Purple
+          train: [236, 72, 153],     // Pink
+          restaurant: [239, 68, 68], // Red
+        };
+        const badgeColor = badgeColors[booking.type || 'other'] || [107, 114, 128];
+        
+        doc.setFillColor(badgeColor[0], badgeColor[1], badgeColor[2]);
+        doc.roundedRect(20, yPosition + 3, 45, 7, 1, 1, 'F');
+        
+        doc.setFontSize(7);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(255, 255, 255);
+        doc.text(typeLabel, 22, yPosition + 8);
 
         doc.setFontSize(11);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(0, 0, 0);
-        doc.text(`${emoji} ${booking.title}`, 20, yPosition + 8);
+        doc.text(booking.title, 70, yPosition + 8);
 
         doc.setFontSize(9);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(60, 60, 60);
 
         const bookingDate = safeFormatDate(booking.startDate);
-        doc.text(`📅 ${bookingDate}`, 20, yPosition + 16);
+        doc.text(bookingDate, 20, yPosition + 16);
 
         if (booking.confirmationNumber) {
           doc.setFont('helvetica', 'bold');
