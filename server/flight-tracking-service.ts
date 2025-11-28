@@ -1115,7 +1115,9 @@ export class FlightTrackingService {
         chosenReason = 'Aviationstack failed, using AeroDataBox';
         finalData = aero;
       } else if (aero && avio) {
-        // Both available - apply trust hierarchy
+        // Both available - INTELLIGENT MERGE
+        // AeroDataBox: Better for gates/terminals, status
+        // Aviationstack: Better for actual times (AeroDataBox doesn't provide them for in-flight)
         
         // Check if they agree (±5 minutes)
         const timesAgree = arrivalTimeDiffMinutes !== null && Math.abs(arrivalTimeDiffMinutes) <= 5;
@@ -1123,12 +1125,9 @@ export class FlightTrackingService {
         
         if (timesAgree && gatesAgree) {
           chosenSource = 'both_agree';
-          chosenReason = 'Both APIs agree (±5min), high confidence';
-          finalData = aero; // Use AeroDataBox when both agree
+          chosenReason = 'Both APIs agree (±5min), merging best of both';
         } else {
-          // Disagreement - prefer AeroDataBox based on verified accuracy
           chosenSource = 'aerodatabox';
-          
           const reasons = [];
           if (arrivalTimeDiffMinutes !== null && Math.abs(arrivalTimeDiffMinutes) > 5) {
             reasons.push(`${Math.abs(arrivalTimeDiffMinutes)}min time discrepancy`);
@@ -1136,10 +1135,40 @@ export class FlightTrackingService {
           if (gateMatch === false) {
             reasons.push(`gate mismatch (Aero: ${aero.arrivalGate}, Avio: ${avio.arrivalGate})`);
           }
-          
-          chosenReason = `Discrepancy detected (${reasons.join(', ')}), preferring AeroDataBox (proven more accurate)`;
-          finalData = aero;
+          chosenReason = `Discrepancy detected (${reasons.join(', ')}), merging with AeroDataBox preference for gates`;
         }
+        
+        // CRITICAL: Merge data from both sources intelligently
+        // AeroDataBox doesn't provide actualTime for in-flight aircraft - use Aviationstack
+        // AeroDataBox is better for gates/terminals
+        finalData = {
+          // Base from AeroDataBox
+          scheduledDeparture: aero.scheduledDeparture,
+          scheduledArrival: aero.scheduledArrival,
+          estimatedDeparture: aero.estimatedDeparture,
+          status: aero.status,
+          confidence: aero.confidence,
+          
+          // Gates/terminals from AeroDataBox (more accurate)
+          departureGate: aero.departureGate || avio.departureGate,
+          arrivalGate: aero.arrivalGate || avio.arrivalGate,
+          departureTerminal: aero.departureTerminal || avio.departureTerminal,
+          arrivalTerminal: aero.arrivalTerminal || avio.arrivalTerminal,
+          
+          // CRITICAL: Actual times from Aviationstack (AeroDataBox doesn't provide these for in-flight)
+          actualDeparture: avio.actualDeparture || aero.actualDeparture,
+          actualArrival: avio.actualArrival || aero.actualArrival,
+          
+          // Estimated arrival: prefer Aviationstack as it calculates from actual departure
+          estimatedArrival: avio.estimatedArrival || aero.estimatedArrival,
+          
+          // Delay from Aviationstack (includes early departures as negative)
+          delayMinutes: avio.delayMinutes
+        };
+        
+        console.log(`🔀 [Merge] ActualDep: ${finalData.actualDeparture ? finalData.actualDeparture.toISOString() : 'null'} (from ${avio.actualDeparture ? 'Aviationstack' : 'AeroDataBox'})`);
+        console.log(`🔀 [Merge] EstArr: ${finalData.estimatedArrival ? finalData.estimatedArrival.toISOString() : 'null'} (from ${avio.estimatedArrival ? 'Aviationstack' : 'AeroDataBox'})`);
+        console.log(`🔀 [Merge] ArrGate: ${finalData.arrivalGate || 'null'} (from ${aero.arrivalGate ? 'AeroDataBox' : 'Aviationstack'})`);
       }
 
       console.log(`✅ [Decision] Chose ${chosenSource}: ${chosenReason}`);
@@ -1210,14 +1239,20 @@ export class FlightTrackingService {
       const nextCheckAt = this.calculateNextCheckTime(tracking.scheduledDepartureUtc, flightKey);
       
       // Calculate delay from chosen source
+      // CRITICAL: Use merged delayMinutes if available (from Aviationstack), otherwise calculate
       let delayMinutes = 0;
-      if (chosenSource === 'aviationstack') {
+      if (finalData.delayMinutes !== undefined && finalData.delayMinutes !== null) {
+        // Use the merged delay (typically from Aviationstack which handles early departures as negative)
+        delayMinutes = finalData.delayMinutes;
+      } else if (chosenSource === 'aviationstack') {
         delayMinutes = avio?.delayMinutes || 0;
       } else if (finalData.estimatedDeparture && finalData.scheduledDeparture) {
         delayMinutes = Math.round(
           (finalData.estimatedDeparture.getTime() - finalData.scheduledDeparture.getTime()) / (1000 * 60)
         );
       }
+      
+      console.log(`📊 [Delay] Calculated delay: ${delayMinutes} minutes (source: ${finalData.delayMinutes !== undefined ? 'merged' : chosenSource})`)
 
       // ============================================================
       // CRITICAL VALIDATION: Prevent data corruption from wrong flight dates

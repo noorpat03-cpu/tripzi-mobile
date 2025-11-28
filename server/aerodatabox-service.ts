@@ -330,6 +330,28 @@ export class AerodataboxService {
           duration = `${hours}h ${minutes}m`;
         }
 
+        // CRITICAL: AeroDataBox doesn't provide "actualTime" field - only "revisedTime"
+        // For departed flights (EnRoute, Landed), revisedTime IS the actual departure time
+        // For in-flight arrivals, revisedTime is the estimated arrival time
+        const flightHasDeparted = ['EnRoute', 'Landing', 'Landed', 'Arrived', 'Diverted'].some(
+          s => flight.status?.toLowerCase()?.includes(s.toLowerCase())
+        );
+        
+        // Use revisedTime as actual time when flight has departed
+        const actualDepartureTime = flightHasDeparted 
+          ? (flight.departure.revisedTime?.local || flight.departure.actualTime?.local)
+          : flight.departure.actualTime?.local;
+          
+        // For arrival, use revisedTime only when landed
+        const flightHasLanded = ['Landed', 'Arrived'].some(
+          s => flight.status?.toLowerCase()?.includes(s.toLowerCase())  
+        );
+        const actualArrivalTime = flightHasLanded
+          ? (flight.arrival.revisedTime?.local || flight.arrival.actualTime?.local)
+          : flight.arrival.actualTime?.local;
+        
+        console.log(`🔍 [Aerodatabox] ${fullFlightNumber} status="${flight.status}" hasDeparted=${flightHasDeparted} - actualDep=${actualDepartureTime || 'null'}`);
+
         return {
           airline: flight.airline?.name || airline,
           flightNumber: flight.number,
@@ -340,7 +362,7 @@ export class AerodataboxService {
             iata: flight.departure.airport.iata,
             scheduledTime: flight.departure.scheduledTime.local,
             estimatedTime: flight.departure.revisedTime?.local,
-            actualTime: flight.departure.actualTime?.local,
+            actualTime: actualDepartureTime,
             terminal: flight.departure.terminal,
             gate: flight.departure.gate
           },
@@ -350,7 +372,7 @@ export class AerodataboxService {
             iata: flight.arrival.airport.iata,
             scheduledTime: flight.arrival.scheduledTime.local,
             estimatedTime: flight.arrival.revisedTime?.local,
-            actualTime: flight.arrival.actualTime?.local,
+            actualTime: actualArrivalTime,
             terminal: flight.arrival.terminal,
             gate: flight.arrival.gate
           },
