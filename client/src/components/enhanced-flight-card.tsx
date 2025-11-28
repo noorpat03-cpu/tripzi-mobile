@@ -1440,7 +1440,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               >
                 Show {departureAirport} map
               </a>
-              {/* Estimated Boarding Time (30 min before departure - typical airline policy) */}
+              {/* Estimated Boarding Time - 35 min domestic, 65 min international */}
               {flightTracking?.scheduledDepartureUtc && !hasDeparted && !hasLanded && (
                 <div className="mt-2 text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/30 px-2 py-1 rounded-md border border-amber-200 dark:border-amber-800 inline-flex" data-testid="text-boarding-time">
                   <Clock className="h-3 w-3" />
@@ -1453,11 +1453,33 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                         const depTime = new Date(normalized);
                         
                         if (isNaN(depTime.getTime())) {
-                          return '~30 min before departure';
+                          return '~35 min before departure';
                         }
                         
-                        // Boarding typically starts 30 min before departure
-                        const boardingTime = new Date(depTime.getTime() - 30 * 60 * 1000);
+                        // Determine if international flight based on airport codes
+                        // US domestic airports typically have codes starting with specific patterns
+                        const depCode = departureAirport?.toUpperCase() || '';
+                        const arrCode = arrivalAirport?.toUpperCase() || '';
+                        
+                        // Common US airport prefixes and known US airports
+                        const usAirports = new Set([
+                          'ATL', 'LAX', 'ORD', 'DFW', 'DEN', 'JFK', 'SFO', 'SEA', 'LAS', 'MCO',
+                          'EWR', 'CLT', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'PHL',
+                          'LGA', 'BWI', 'SLC', 'SAN', 'IAD', 'DCA', 'MDW', 'TPA', 'PDX', 'HNL',
+                          'STL', 'BNA', 'AUS', 'OAK', 'MSY', 'RDU', 'SJC', 'SMF', 'SNA', 'DAL',
+                          'HOU', 'SAT', 'CLE', 'IND', 'CMH', 'PIT', 'CVG', 'MCI', 'OGG', 'ABQ',
+                          'ANC', 'BUF', 'BUR', 'JAX', 'OKC', 'MEM', 'RNO', 'ONT', 'ORF', 'TUS',
+                          'ELP', 'OMA', 'BOI', 'SDF', 'RIC', 'PBI', 'RSW', 'CHS', 'GRR', 'LIT'
+                        ]);
+                        
+                        // Check if both airports are US domestic
+                        const isDepUS = usAirports.has(depCode);
+                        const isArrUS = usAirports.has(arrCode);
+                        const isDomestic = isDepUS && isArrUS;
+                        
+                        // Boarding: 35 min for domestic, 65 min for international
+                        const boardingMinutes = isDomestic ? 35 : 65;
+                        const boardingTime = new Date(depTime.getTime() - boardingMinutes * 60 * 1000);
                         
                         // Format in departure airport timezone
                         const tz = booking.departureTimezone || 'UTC';
@@ -1467,7 +1489,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                           timeZone: tz
                         });
                       } catch {
-                        return '~30 min before departure';
+                        return '~35 min before departure';
                       }
                     })()}
                   </span>
