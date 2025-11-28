@@ -1348,7 +1348,8 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                         <div className="flex items-center gap-2">
                           <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                           <span className="text-gray-700 dark:text-gray-300">
-                            Landed at {format(parseISO(flightTracking.actualArrivalUtc), 'h:mm a')}
+                            Landed at {formatUtcToLocal(flightTracking.actualArrivalUtc, booking.arrivalTimezone || 'UTC')}
+                            {booking.arrivalTimezoneAbbr && ` (${booking.arrivalTimezoneAbbr})`}
                           </span>
                         </div>
                       )}
