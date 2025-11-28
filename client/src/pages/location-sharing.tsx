@@ -860,6 +860,15 @@ function MapPanel({
         pingPeers();
       }
       
+      // Call backend API to request location updates and record activity
+      try {
+        await apiRequest(`/api/location/sessions/${sessionId}/refresh`, {
+          method: 'POST'
+        });
+      } catch (apiError) {
+        console.warn('[MapPanel] Backend refresh API call failed (non-critical):', apiError);
+      }
+      
       // Force refetch of members data from the database
       await queryClient.invalidateQueries({ 
         queryKey: ['/api/location/sessions', sessionId, 'members'] 
@@ -872,6 +881,12 @@ function MapPanel({
       
       // Reset manual focus to allow map to update
       setManualFocus(false);
+      
+      toast({
+        title: 'Locations Refreshed',
+        description: 'Requesting fresh location data from all participants',
+        duration: 2000
+      });
       
     } catch (error) {
       console.error('[MapPanel] Error refreshing locations:', error);

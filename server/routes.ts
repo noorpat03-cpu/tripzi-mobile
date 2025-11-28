@@ -12525,6 +12525,72 @@ The Tripzi Team
     }
   });
 
+  // Request location refresh from all session participants
+  app.post('/api/location/sessions/:id/refresh', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      // Get requester's name for activity log
+      const requester = await storage.getUserByFirebaseId(userId);
+      const requesterName = requester?.displayName || 'A participant';
+
+      // Send push notification to all other members requesting location update
+      const otherMembers = members.filter(m => 
+        m.userId !== userId && 
+        m.inviteStatus === 'accepted' && 
+        m.userId
+      );
+
+      const pushPayload = {
+        title: 'Location Update Requested',
+        body: `${requesterName} is requesting your current location`,
+        data: {
+          type: 'location_refresh_request',
+          sessionId: sessionId.toString(),
+          requestedBy: userId,
+          requestedByName: requesterName
+        }
+      };
+
+      let successCount = 0;
+      for (const member of otherMembers) {
+        try {
+          const sent = await pushNotificationService.sendToUser(member.userId!, pushPayload);
+          if (sent > 0) {
+            successCount++;
+          }
+        } catch (error) {
+          console.error(`[Location Sessions] Failed to send refresh request to ${member.userId}:`, error);
+        }
+      }
+
+      console.log(`📍 [Location Refresh] ${requesterName} requested refresh for session ${sessionId}. Notified ${successCount}/${otherMembers.length} members`);
+
+      res.json({ 
+        success: true, 
+        message: `Location refresh requested from ${successCount} participant(s)`,
+        notifiedCount: successCount,
+        totalMembers: otherMembers.length
+      });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error requesting location refresh:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Delete/remove a member from a session
   app.delete('/api/location/sessions/:id/members/:memberId', requireFirebaseAuth, async (req: any, res) => {
     try {
