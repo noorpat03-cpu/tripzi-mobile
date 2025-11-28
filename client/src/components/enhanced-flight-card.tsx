@@ -22,7 +22,10 @@ import {
   Receipt,
   DollarSign,
   PlusCircle,
-  Bell
+  Bell,
+  CheckCircle,
+  AlertCircle,
+  TrendingUp
 } from "lucide-react";
 import {
   Dialog,
@@ -85,6 +88,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [countdownDisplay, setCountdownDisplay] = useState<string | null>(null);
   const [hasLanded, setHasLanded] = useState(false);
   const [timeSinceArrival, setTimeSinceArrival] = useState<string | null>(null);
+  const [flightStatusTag, setFlightStatusTag] = useState<{ label: string; variant: 'ontime' | 'delayed' | 'early' } | null>(null);
   const [searchForm, setSearchForm] = useState({
     departureCity: "",
     arrivalCity: "",
@@ -448,18 +452,91 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   
   // Countdown timer to arrival - runs every second regardless of in-flight status
   // Also tracks time since arrival for recently landed flights
+  // And calculates flight status (on time / delayed / early)
   useEffect(() => {
     if (!flightTracking) {
       setCountdownDisplay(null);
       setHasLanded(false);
       setTimeSinceArrival(null);
+      setFlightStatusTag(null);
       return;
     }
+    
+    // Helper to normalize Aviationstack timestamps (may have space instead of T)
+    const normalizeTimestamp = (ts: string | null | undefined): Date | null => {
+      if (!ts || typeof ts !== 'string') return null;
+      try {
+        // Aviationstack sometimes returns "2025-12-23 06:15" format, normalize to ISO
+        // Also handle multiple spaces or other edge cases
+        const trimmed = ts.trim();
+        if (!trimmed) return null;
+        
+        // Replace any whitespace between date and time with T
+        const normalized = trimmed.replace(/\s+/g, 'T');
+        const parsed = parseISO(normalized);
+        
+        // Validate the parsed date is valid
+        if (isNaN(parsed.getTime())) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    };
+    
+    // Calculate flight status (on time / delayed / early) based on scheduled vs estimated arrival
+    const calculateFlightStatus = () => {
+      const scheduled = flightTracking.scheduledArrivalUtc;
+      const estimated = flightTracking.estimatedArrivalUtc;
+      const actual = flightTracking.actualArrivalUtc;
+      
+      if (!scheduled) {
+        setFlightStatusTag(null);
+        return;
+      }
+      
+      const scheduledTime = normalizeTimestamp(scheduled);
+      if (!scheduledTime) {
+        setFlightStatusTag(null);
+        return;
+      }
+      
+      // Use actual arrival if landed, otherwise use estimated
+      const compareTime = actual ? normalizeTimestamp(actual) : (estimated ? normalizeTimestamp(estimated) : null);
+      
+      if (!compareTime) {
+        // No estimated time available - assume on time
+        setFlightStatusTag({ label: 'On Time', variant: 'ontime' });
+        return;
+      }
+      
+      const diffMinutes = Math.round((compareTime.getTime() - scheduledTime.getTime()) / (1000 * 60));
+      
+      if (diffMinutes <= 0) {
+        // Early or on time
+        if (diffMinutes < -5) {
+          setFlightStatusTag({ label: `${Math.abs(diffMinutes)} min early`, variant: 'early' });
+        } else {
+          setFlightStatusTag({ label: 'On Time', variant: 'ontime' });
+        }
+      } else {
+        // Delayed
+        if (diffMinutes >= 60) {
+          const hours = Math.floor(diffMinutes / 60);
+          const mins = diffMinutes % 60;
+          setFlightStatusTag({ label: `Delayed ${hours}h ${mins}m`, variant: 'delayed' });
+        } else {
+          setFlightStatusTag({ label: `Delayed ${diffMinutes} min`, variant: 'delayed' });
+        }
+      }
+    };
     
     // Check if flight has already landed
     if (flightTracking.actualArrivalUtc || flightTracking.flightStatus === 'landed') {
       setHasLanded(true);
       setCountdownDisplay(null);
+      
+      // Still calculate final status for landed flights
+      calculateFlightStatus();
       
       // Calculate and update time since arrival
       if (flightTracking.actualArrivalUtc) {
@@ -495,6 +572,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     }
     
     setTimeSinceArrival(null);
+    
+    // Calculate status for in-flight or scheduled flights
+    calculateFlightStatus();
     
     const arrivalUtc = flightTracking.estimatedArrivalUtc || flightTracking.scheduledArrivalUtc;
     if (!arrivalUtc) {
@@ -1022,9 +1102,22 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                 <Badge className={statusColors[displayStatus as keyof typeof statusColors] || statusColors['Scheduled']}>
                   {displayStatus}
                 </Badge>
-                {delayMinutes > 0 && (
-                  <Badge className="bg-orange-500 text-white" data-testid="badge-delay">
-                    Delayed {delayMinutes} min
+                {/* Flight Status Tag - On Time / Delayed / Early - Persists through landing */}
+                {flightStatusTag && (
+                  <Badge 
+                    className={`flex items-center gap-1 font-medium shadow-sm ${
+                      flightStatusTag.variant === 'ontime' 
+                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white' 
+                        : flightStatusTag.variant === 'early'
+                        ? 'bg-green-500 hover:bg-green-600 text-white'
+                        : 'bg-amber-500 hover:bg-amber-600 text-white'
+                    }`}
+                    data-testid="badge-flight-status"
+                  >
+                    {flightStatusTag.variant === 'ontime' && <CheckCircle className="h-3 w-3" />}
+                    {flightStatusTag.variant === 'early' && <TrendingUp className="h-3 w-3" />}
+                    {flightStatusTag.variant === 'delayed' && <AlertCircle className="h-3 w-3" />}
+                    {flightStatusTag.label}
                   </Badge>
                 )}
                 {isActivelyMonitoring && (
