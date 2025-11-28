@@ -517,6 +517,17 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       const estimated = flightTracking.estimatedArrivalUtc;
       const actual = flightTracking.actualArrivalUtc;
       
+      // For landed flights that are more than 60 minutes old, don't show delay status
+      // This prevents stale/incorrect delay badges from showing on historical flights
+      if (actual) {
+        const actualTime = normalizeTimestamp(actual);
+        if (actualTime && (now.getTime() - actualTime.getTime()) > 60 * 60 * 1000) {
+          // Flight landed more than 1 hour ago - clear delay badge
+          setFlightStatusTag(null);
+          return;
+        }
+      }
+      
       if (!scheduled) {
         setFlightStatusTag(null);
         return;
@@ -538,6 +549,13 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
       }
       
       const diffMinutes = Math.round((compareTime.getTime() - scheduledTime.getTime()) / (1000 * 60));
+      
+      // Sanity check: delays > 12 hours are likely data issues, not real delays
+      // Commercial flights don't typically have 12+ hour delays while still operating
+      if (Math.abs(diffMinutes) > 12 * 60) {
+        setFlightStatusTag(null);
+        return;
+      }
       
       if (diffMinutes <= 0) {
         if (diffMinutes < -5) {
