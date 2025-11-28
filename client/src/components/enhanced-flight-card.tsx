@@ -591,12 +591,20 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
             return;
           }
           const totalMinutes = Math.floor(elapsedMs / (1000 * 60));
+          const totalHours = Math.floor(totalMinutes / 60);
+          
           if (totalMinutes < 60) {
+            // Less than 1 hour - show minutes
             setTimeSinceArrival(`${totalMinutes}m ago`);
-          } else {
+          } else if (totalHours < 24) {
+            // Less than 24 hours - show hours and minutes
             const hours = Math.floor(totalMinutes / 60);
             const mins = totalMinutes % 60;
             setTimeSinceArrival(`${hours}h ${mins}m ago`);
+          } else {
+            // More than 24 hours - don't show time elapsed, just indicate flight completed
+            // This prevents confusing displays like "107h 32m ago"
+            setTimeSinceArrival(null);
           }
         };
         
@@ -958,7 +966,27 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
   // Intelligent flight status determination based on current time and flight schedule
   const getIntelligentStatus = () => {
-    // If there's an explicit status from the API (like "Arrived", "Delayed", "Cancelled"), use it
+    // PRIORITY 1: Check real-time flight tracking status (most accurate)
+    if (trackedFlightStatus) {
+      const trackingStatus = trackedFlightStatus.toLowerCase();
+      if (trackingStatus === 'landed' || trackingStatus === 'arrived') return 'Arrived';
+      if (trackingStatus === 'enroute' || trackingStatus === 'en-route' || 
+          trackingStatus === 'in_air' || trackingStatus === 'airborne' ||
+          trackingStatus === 'active' || trackingStatus === 'departed') return 'In Flight';
+      if (trackingStatus === 'cancelled') return 'Cancelled';
+    }
+    
+    // PRIORITY 2: If we have actual arrival time in tracking and it's in the past, flight has arrived
+    if (actualArrivalUtc) {
+      try {
+        const arrTime = new Date(actualArrivalUtc.replace(/\s+/g, 'T'));
+        if (!isNaN(arrTime.getTime()) && new Date() > arrTime) {
+          return 'Arrived';
+        }
+      } catch {}
+    }
+    
+    // PRIORITY 3: Check booking details status
     if (booking?.details?.status) {
       const apiStatus = booking.details.status.toLowerCase();
       // Map API status to display status
