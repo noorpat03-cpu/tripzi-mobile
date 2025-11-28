@@ -634,9 +634,14 @@ class FlightMonitoringCron {
                   const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
                   const airportTz = await getAirportTimezoneOffset(flight.departureAirport);
                   
+                  // CRITICAL: Use local airport timezone for departure time
+                  // Accept any valid timezone (not just from 'database' source)
                   let departureTimezone = 'UTC';
-                  if (airportTz?.timezone && airportTz.source === 'database') {
+                  if (airportTz?.timezone) {
                     departureTimezone = airportTz.timezone;
+                    console.log(`[NotificationCheck] Using timezone ${departureTimezone} for ${flight.departureAirport}`);
+                  } else {
+                    console.warn(`[NotificationCheck] No timezone found for ${flight.departureAirport}, falling back to UTC`);
                   }
                   
                   // Get flight status - could have delay info
@@ -735,9 +740,14 @@ Safe travels! 🌟
                   const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
                   const airportTz = await getAirportTimezoneOffset(flight.departureAirport);
                   
+                  // CRITICAL: Use local airport timezone for departure time
+                  // Accept any valid timezone (not just from 'database' source)
                   let departureTimezone = 'UTC';
-                  if (airportTz?.timezone && airportTz.source === 'database') {
+                  if (airportTz?.timezone) {
                     departureTimezone = airportTz.timezone;
+                    console.log(`[NotificationCheck] Using timezone ${departureTimezone} for ${flight.departureAirport}`);
+                  } else {
+                    console.warn(`[NotificationCheck] No timezone found for ${flight.departureAirport}, falling back to UTC`);
                   }
                   
                   const { TravelTimeService } = await import('./travel-time-service');

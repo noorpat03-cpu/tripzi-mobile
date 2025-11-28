@@ -1426,13 +1426,17 @@ export default function ItineraryPage() {
                 const tripEnd = new Date(trip.endDate + 'T00:00:00');
                 const today = new Date();
                 const daysUntil = Math.ceil((tripStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                const daysAgo = Math.ceil((today.getTime() - tripEnd.getTime()) / (1000 * 60 * 60 * 24));
                 
+                // CRITICAL: If trip is in upcomingTrips, it passed isTripStillCurrent check
+                // This means even if tripEnd < today, the flight is still active (within 60 min post-arrival)
+                // So we should NOT show "Yesterday" - show "In Transit" instead
                 let dateLabel = '';
                 if (tripStart > today) {
                   dateLabel = daysUntil === 1 ? 'Tomorrow' : daysUntil === 0 ? 'Today' : `in ${daysUntil} days`;
                 } else if (tripEnd < today) {
-                  dateLabel = daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`;
+                  // Trip end date passed BUT trip is still in upcomingTrips (isTripStillCurrent=true)
+                  // This means flight is either in-air or landed within 60 minutes
+                  dateLabel = 'In Transit';
                 } else {
                   dateLabel = 'Ongoing';
                 }
@@ -1481,6 +1485,8 @@ export default function ItineraryPage() {
                           <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${
                             tripStart > today 
                               ? 'bg-blue-500/90 text-white' 
+                              : tripEnd < today && dateLabel === 'In Transit'
+                              ? 'bg-amber-500/90 text-white'  // In transit - amber for active flights
                               : tripEnd < today
                               ? 'bg-gray-500/90 text-white'
                               : 'bg-green-500/90 text-white'
