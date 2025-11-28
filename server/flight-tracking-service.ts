@@ -1321,6 +1321,45 @@ export class FlightTrackingService {
       const validatedDelayMinutes = validatedEstimatedDeparture ? delayMinutes : 0;
       
       // ============================================================
+      // CRITICAL FIX: LANDING TIME STABILITY
+      // During landing/landed phase, preserve existing actual times to prevent
+      // API fluctuations from causing arrival time to jump around (e.g., 3:48→4:00→3:51)
+      // ============================================================
+      const isLandingPhase = tracking.flightStatus === 'landed' || 
+                             tracking.flightStatus === 'in_air' ||
+                             finalData.status === 'landed' || 
+                             finalData.status === 'arriving';
+      
+      // RULE 1: Never let null overwrite an existing actual time
+      if (!validatedActualArrival && tracking.actualArrivalUtc) {
+        console.log(`🔒 [STABILITY] Preserving existing actualArrival (${tracking.actualArrivalUtc.toISOString()}) - new data has no actual time`);
+        validatedActualArrival = tracking.actualArrivalUtc;
+      }
+      
+      // RULE 2: During landing phase, if arrival time changes by >5 min, only accept if it's a confirmed actual time
+      if (isLandingPhase && tracking.actualArrivalUtc && validatedActualArrival) {
+        const timeDiff = Math.abs(validatedActualArrival.getTime() - tracking.actualArrivalUtc.getTime()) / (1000 * 60);
+        
+        if (timeDiff > 5) {
+          // Check if this is a real actual time (status is landed and we have actualArrival from the API)
+          const isConfirmedActual = finalData.status === 'landed' && finalData.actualArrival;
+          
+          if (!isConfirmedActual) {
+            console.log(`🔒 [STABILITY] Rejecting ${timeDiff.toFixed(0)}min change during landing phase - keeping existing ${tracking.actualArrivalUtc.toISOString()}`);
+            validatedActualArrival = tracking.actualArrivalUtc;
+          } else {
+            console.log(`✅ [STABILITY] Accepting ${timeDiff.toFixed(0)}min change - confirmed actual arrival from landed flight`);
+          }
+        }
+      }
+      
+      // RULE 3: Don't let estimated arrival overwrite actual arrival
+      if (tracking.actualArrivalUtc && !finalData.actualArrival && finalData.estimatedArrival) {
+        console.log(`🔒 [STABILITY] Preserving existing actualArrival - new data only has estimated time`);
+        validatedActualArrival = tracking.actualArrivalUtc;
+      }
+      
+      // ============================================================
       // CRITICAL: Validate flight status with multiple safeguards
       // ============================================================
       let validatedStatus = finalData.status;
