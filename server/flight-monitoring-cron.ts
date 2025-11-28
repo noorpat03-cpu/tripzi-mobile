@@ -13,6 +13,23 @@ import { AlertTrackingService } from './alert-tracking-service';
 
 class FlightMonitoringCron {
   private isActive: boolean = false;
+  
+  // Common US airports for domestic flight detection
+  private readonly usAirports = new Set([
+    'ATL', 'LAX', 'ORD', 'DFW', 'DEN', 'JFK', 'SFO', 'SEA', 'LAS', 'MCO',
+    'EWR', 'CLT', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'PHL',
+    'LGA', 'BWI', 'SLC', 'SAN', 'IAD', 'DCA', 'MDW', 'TPA', 'PDX', 'HNL',
+    'STL', 'BNA', 'AUS', 'OAK', 'MSY', 'RDU', 'SJC', 'SMF', 'SNA', 'DAL',
+    'HOU', 'SAT', 'CLE', 'IND', 'CMH', 'PIT', 'CVG', 'MCI', 'OGG', 'ABQ',
+    'ANC', 'BUF', 'BUR', 'JAX', 'OKC', 'MEM', 'RNO', 'ONT', 'ORF', 'TUS',
+    'ELP', 'OMA', 'BOI', 'SDF', 'RIC', 'PBI', 'RSW', 'CHS', 'GRR', 'LIT'
+  ]);
+  
+  private isDomesticFlight(departureAirport: string, arrivalAirport: string): boolean {
+    const depCode = departureAirport?.toUpperCase() || '';
+    const arrCode = arrivalAirport?.toUpperCase() || '';
+    return this.usAirports.has(depCode) && this.usAirports.has(arrCode);
+  }
 
   start(): void {
     if (this.isActive) {
@@ -53,9 +70,24 @@ class FlightMonitoringCron {
         try {
           const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - Date.now()) / (1000 * 60 * 60);
           
+          // CRITICAL FIX: Skip landed flights that are more than 60 minutes post-arrival
+          // This prevents monitoring completed flights
+          if (flight.flightStatus === 'landed' && flight.actualArrivalUtc) {
+            const minutesSinceLanding = (Date.now() - flight.actualArrivalUtc.getTime()) / (1000 * 60);
+            if (minutesSinceLanding > 60) {
+              console.log(`🛬 SKIP: ${flight.airline}${flight.flightNumber} landed ${Math.round(minutesSinceLanding)}min ago (>60min post-arrival)`);
+              continue;
+            }
+          }
+          
           // Note: 48h/24h/90min notifications now handled by checkNotificationWindows()
           
-          if (hoursUntilDeparture < 0 && hoursUntilDeparture > -24) {
+          // Use appropriate post-departure window based on flight type
+          // Domestic: up to 8h after departure, International: up to 20h
+          const isInternational = !await this.isDomesticFlight(flight.departureAirport, flight.arrivalAirport);
+          const maxPostDepartureHours = isInternational ? -20 : -8;
+          
+          if (hoursUntilDeparture < 0 && hoursUntilDeparture > maxPostDepartureHours) {
             // Flight in progress or recently landed - DUAL-SOURCE VALIDATION
             // Queries both AeroDataBox and Aviationstack, applies intelligent decision logic
             

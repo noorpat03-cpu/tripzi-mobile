@@ -1410,19 +1410,33 @@ export class FlightTrackingService {
     for (const flight of activeFlights) {
       const hoursUntilDeparture = (flight.scheduledDepartureUtc.getTime() - now.getTime()) / (1000 * 60 * 60);
       
+      // CRITICAL FIX: Stop monitoring 60 minutes after actual landing
+      // This prevents ongoing monitoring of completed flights
+      if (flight.flightStatus === 'landed' && flight.actualArrivalUtc) {
+        const minutesSinceLanding = (now.getTime() - flight.actualArrivalUtc.getTime()) / (1000 * 60);
+        if (minutesSinceLanding > 60) {
+          console.log(`🛬 [StopMonitor] ${flight.airline}${flight.flightNumber}: SKIPPED - landed ${Math.round(minutesSinceLanding)}min ago (>60min post-arrival)`);
+          continue;
+        }
+      }
+      
       // SMART MONITORING: Use appropriate window based on domestic/international
       // This prevents API false positives from yesterday's flight data
       const monitoringWindow = await this.getMonitoringWindowHours(flight.departureAirport, flight.arrivalAirport);
       const flightType = await this.getFlightType(flight.departureAirport, flight.arrivalAirport);
-      const inTrackingWindow = hoursUntilDeparture <= monitoringWindow && hoursUntilDeparture >= -6;
       
-      console.log(`🔍 [SmartMonitor] Flight ${flight.airline}${flight.flightNumber} (${flight.departureAirport}→${flight.arrivalAirport}): ${flightType}, window=${monitoringWindow}h, hours=${hoursUntilDeparture.toFixed(2)}h, inWindow=${inTrackingWindow}`);
+      // Post-departure window: domestic flights max 8h, international max 20h
+      // This accounts for actual flight duration plus 1h buffer after landing
+      const maxFlightDuration = flightType === 'domestic' ? 8 : 20;
+      const inTrackingWindow = hoursUntilDeparture <= monitoringWindow && hoursUntilDeparture >= -maxFlightDuration;
+      
+      console.log(`🔍 [SmartMonitor] Flight ${flight.airline}${flight.flightNumber} (${flight.departureAirport}→${flight.arrivalAirport}): ${flightType}, preWindow=${monitoringWindow}h, postWindow=-${maxFlightDuration}h, hours=${hoursUntilDeparture.toFixed(2)}h, inWindow=${inTrackingWindow}`);
       
       if (!inTrackingWindow) {
         if (hoursUntilDeparture > monitoringWindow) {
           console.log(`  ↳ SKIPPED: Too early for API polling (${hoursUntilDeparture.toFixed(2)}h > ${monitoringWindow}h window)`);
         } else {
-          console.log(`  ↳ SKIPPED: Flight already completed (${hoursUntilDeparture.toFixed(2)}h < -6h)`);
+          console.log(`  ↳ SKIPPED: Flight already completed (${hoursUntilDeparture.toFixed(2)}h < -${maxFlightDuration}h)`);
         }
         continue;
       }
