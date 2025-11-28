@@ -403,9 +403,12 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const flightTracking = trackingData?.flights?.find((t: any) => t.bookingId === bookingId);
   
   // Smart in-flight detection: Check if flight has departed but not landed yet
+  // Support multiple status formats: 'in_air', 'departed' (internal), 'EnRoute' (AeroDataBox)
   const isInFlight = flightTracking && (
     flightTracking.flightStatus === 'in_air' || 
     flightTracking.flightStatus === 'departed' ||
+    flightTracking.flightStatus === 'EnRoute' ||  // AeroDataBox status
+    flightTracking.flightStatus?.toLowerCase() === 'enroute' ||
     // Also check timestamps: departed but not landed
     (flightTracking.actualDepartureUtc && !flightTracking.actualArrivalUtc)
   );
@@ -1549,6 +1552,46 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     {flightProgress.hasLanded ? '✅ Landing' : `⏱️ ${flightProgress.remainingTime} left`}
                   </span>
                 </div>
+                
+                {/* Live Flight Stats - Altitude, Speed, Heading from position data */}
+                {flightTracking?.currentPosition && (
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-sky-200/50 dark:border-sky-700/50 mt-1.5">
+                    {flightTracking.currentPosition.altitude != null && (
+                      <div className="flex flex-col items-center">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">Altitude</span>
+                        <span className="text-xs font-bold text-sky-700 dark:text-sky-300">
+                          {Math.round(flightTracking.currentPosition.altitude * 3.281).toLocaleString()} ft
+                        </span>
+                      </div>
+                    )}
+                    {flightTracking.currentPosition.velocity != null && (
+                      <div className="flex flex-col items-center">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">Speed</span>
+                        <span className="text-xs font-bold text-sky-700 dark:text-sky-300">
+                          {Math.round(flightTracking.currentPosition.velocity * 2.237)} mph
+                        </span>
+                      </div>
+                    )}
+                    {flightTracking.currentPosition.heading != null && (
+                      <div className="flex flex-col items-center">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">Heading</span>
+                        <span className="text-xs font-bold text-sky-700 dark:text-sky-300">
+                          {(() => {
+                            const h = flightTracking.currentPosition.heading;
+                            if (h >= 337.5 || h < 22.5) return 'N';
+                            if (h >= 22.5 && h < 67.5) return 'NE';
+                            if (h >= 67.5 && h < 112.5) return 'E';
+                            if (h >= 112.5 && h < 157.5) return 'SE';
+                            if (h >= 157.5 && h < 202.5) return 'S';
+                            if (h >= 202.5 && h < 247.5) return 'SW';
+                            if (h >= 247.5 && h < 292.5) return 'W';
+                            return 'NW';
+                          })()} ({Math.round(flightTracking.currentPosition.heading)}°)
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
                 
                 {/* Live monitoring status with animation - only show when actively monitoring */}
                 {isActivelyMonitoring && (
