@@ -12613,6 +12613,86 @@ The Tripzi Team
     }
   });
 
+  // Request location from a specific user in a session
+  app.post('/api/location/sessions/:id/request-location/:targetUserId', requireFirebaseAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.uid;
+      const sessionId = parseInt(req.params.id);
+      const targetUserId = req.params.targetUserId;
+
+      const session = await storage.getLocationSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Session not found' });
+      }
+
+      const members = await storage.getLocationSessionMembers(sessionId);
+      const isMember = members.some(m => m.userId === userId && m.inviteStatus === 'accepted');
+      
+      if (!isMember && session.ownerId !== userId) {
+        return res.status(403).json({ success: false, error: 'You do not have access to this session' });
+      }
+
+      // Find the target member
+      const targetMember = members.find(m => m.userId === targetUserId && m.inviteStatus === 'accepted');
+      if (!targetMember) {
+        return res.status(404).json({ success: false, error: 'Target user not found in session' });
+      }
+
+      // Get requester's name
+      const requester = await storage.getUserByFirebaseId(userId);
+      const requesterName = requester?.displayName || 'A participant';
+
+      const pushPayload = {
+        title: 'Location Update Requested',
+        body: `${requesterName} is requesting your current location`,
+        data: {
+          type: 'location_refresh_request',
+          sessionId: sessionId.toString(),
+          requestedBy: userId,
+          requestedByName: requesterName
+        }
+      };
+
+      let pushSent = false;
+      let emailSent = false;
+
+      // Send push notification
+      try {
+        const sent = await pushNotificationService.sendToUser(targetUserId, pushPayload);
+        pushSent = sent > 0;
+      } catch (error) {
+        console.error(`[Location Sessions] Failed to send push to ${targetUserId}:`, error);
+      }
+
+      // Send email notification
+      if (targetMember.inviteEmail) {
+        try {
+          const { sendLocationUpdateEmail } = await import('./resend-email-service');
+          emailSent = await sendLocationUpdateEmail(
+            targetMember.inviteEmail,
+            targetMember.firstName || null,
+            sessionId,
+            'normal'
+          );
+        } catch (emailError) {
+          console.error(`[Location Sessions] Failed to send email to ${targetMember.inviteEmail}:`, emailError);
+        }
+      }
+
+      console.log(`📍 [Location Request] ${requesterName} requested location from ${targetMember.firstName || targetUserId}. Push: ${pushSent}, Email: ${emailSent}`);
+
+      res.json({ 
+        success: true, 
+        message: `Location request sent via ${pushSent ? 'push' : ''}${pushSent && emailSent ? ' and ' : ''}${emailSent ? 'email' : ''}`.trim() || 'notification',
+        pushSent,
+        emailSent
+      });
+    } catch (error: any) {
+      console.error('[Location Sessions] Error requesting individual location:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   // Delete/remove a member from a session
   app.delete('/api/location/sessions/:id/members/:memberId', requireFirebaseAuth, async (req: any, res) => {
     try {

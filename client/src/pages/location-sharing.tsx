@@ -771,10 +771,20 @@ function MapPanel({
         const batteryIcon = participant.isCharging ? '🔌' : '🔋';
         const batteryHTML = participant.batteryLevel ? `<div class="text-sm">${batteryIcon} ${participant.batteryLevel}%</div>` : '';
 
-        // Last update freshness
+        // Last update freshness - show date + time to avoid confusion about stale data
         const lastUpdateHTML = participant.lastUpdate 
-          ? `<div class="text-xs text-gray-500">Updated: ${new Date(participant.lastUpdate).toLocaleTimeString()}</div>` 
-          : '';
+          ? (() => {
+              const updateDate = new Date(participant.lastUpdate);
+              const now = new Date();
+              const isToday = updateDate.toDateString() === now.toDateString();
+              const isYesterday = new Date(now.getTime() - 86400000).toDateString() === updateDate.toDateString();
+              
+              const timeStr = updateDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+              const dateStr = isToday ? 'Today' : isYesterday ? 'Yesterday' : updateDate.toLocaleDateString([], { month: 'short', day: 'numeric' });
+              
+              return `<div class="text-xs text-gray-500">📍 Updated: ${dateStr} at ${timeStr}</div>`;
+            })()
+          : '<div class="text-xs text-orange-500">⚠️ No location data</div>';
 
         const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' })
           .setHTML(`
@@ -785,13 +795,24 @@ function MapPanel({
               <div class="text-sm text-gray-600">🌍 ${timezone}</div>
               ${lastUpdateHTML}
               ${distanceHTML}
-              ${currentUserLocation && participant.userId !== user?.uid ? `
-                <button 
-                  onclick="window.showRoute('${participant.userId}')" 
-                  class="mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white text-sm py-1.5 px-3 rounded transition-colors"
-                >
-                  Show Route
-                </button>
+              ${participant.userId !== user?.uid ? `
+                <div class="flex gap-2 mt-2">
+                  <button 
+                    onclick="window.requestUserLocation('${participant.userId}', '${participant.firstName}')" 
+                    class="flex-1 bg-green-500 hover:bg-green-600 text-white text-sm py-1.5 px-2 rounded transition-colors flex items-center justify-center gap-1"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    Request
+                  </button>
+                  ${currentUserLocation ? `
+                    <button 
+                      onclick="window.showRoute('${participant.userId}')" 
+                      class="flex-1 bg-blue-500 hover:bg-blue-600 text-white text-sm py-1.5 px-2 rounded transition-colors"
+                    >
+                      Route
+                    </button>
+                  ` : ''}
+                </div>
               ` : ''}
             </div>
           `);
@@ -1156,21 +1177,49 @@ function MapPanel({
     }
   }, [currentUserLocation, clearRoute, toast]);
 
-  // Expose showRoute, showRouteToCoordinates, clearRoute, and state to window
+  // Request location update from a specific user
+  const requestUserLocation = useCallback(async (targetUserId: string, targetName: string) => {
+    if (!sessionId) return;
+    
+    try {
+      const response = await apiRequest(`/api/location/sessions/${sessionId}/request-location/${targetUserId}`, {
+        method: 'POST'
+      });
+      
+      toast({
+        title: 'Location Requested',
+        description: `Sent push and email to ${targetName} requesting their updated location`,
+      });
+      
+      // Invalidate members query to refresh data when they respond
+      queryClient.invalidateQueries({ queryKey: ['/api/location/sessions', sessionId, 'members'] });
+    } catch (error: any) {
+      console.error('[requestUserLocation] Error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Request Failed',
+        description: error.message || 'Could not send location request'
+      });
+    }
+  }, [sessionId, toast]);
+
+  // Expose showRoute, showRouteToCoordinates, clearRoute, requestUserLocation and state to window
   useEffect(() => {
     (window as any).showRoute = showRoute;
     (window as any).showRouteToCoordinates = showRouteToCoordinates;
     (window as any).clearRoute = clearRoute;
+    (window as any).requestUserLocation = requestUserLocation;
     (window as any).activeDestination = activeDestination;
     (window as any).activeTransportMode = activeTransportMode;
     return () => {
       delete (window as any).showRoute;
       delete (window as any).showRouteToCoordinates;
       delete (window as any).clearRoute;
+      delete (window as any).requestUserLocation;
       delete (window as any).activeDestination;
       delete (window as any).activeTransportMode;
     };
-  }, [showRoute, showRouteToCoordinates, clearRoute, activeDestination, activeTransportMode]);
+  }, [showRoute, showRouteToCoordinates, clearRoute, requestUserLocation, activeDestination, activeTransportMode]);
 
   // Clear route when participant moves significantly
   useEffect(() => {
