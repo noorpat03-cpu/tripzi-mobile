@@ -32,7 +32,7 @@ class FlightMonitoringCron {
     this.isActive = true;
     console.log('✈️ Flight monitoring cron scheduled - runs every 5 minutes');
     console.log('   - Flight status tracking (24h window)');
-    console.log('   - Notification windows (48h/24h/90min) checked every 5 min');
+    console.log('   - Notification windows (48h/24h/180min/90min) checked every 5 min');
   }
 
   async checkActiveFlights(): Promise<void> {
@@ -427,6 +427,7 @@ class FlightMonitoringCron {
       
       let notifications48h = 0;
       let notifications24h = 0;
+      let notifications180min = 0;
       let notifications90min = 0;
       
       for (const flight of upcomingFlights) {
@@ -618,6 +619,107 @@ class FlightMonitoringCron {
             }
           }
           
+          // Check 180-minute (3h) window (2.9-3.1h) - Status update when users leave for airport
+          if (hoursUntilDeparture >= 2.9 && hoursUntilDeparture < 3.1) {
+            const statusUpdateKey = 'rachel_status_180min';
+            if (!alertsSent.includes(statusUpdateKey)) {
+              console.log(`[NotificationCheck] ⏰ Sending 180min status update for ${flight.airline}${flight.flightNumber} (${hoursUntilDeparture.toFixed(2)}h until departure)`);
+              
+              try {
+                const user = await db.query.users.findFirst({
+                  where: eq(users.id, flight.userId)
+                });
+
+                if (user?.email) {
+                  const { getAirportTimezoneOffset } = await import('./airport-timezone-service');
+                  const airportTz = await getAirportTimezoneOffset(flight.departureAirport);
+                  
+                  let departureTimezone = 'UTC';
+                  if (airportTz?.timezone && airportTz.source === 'database') {
+                    departureTimezone = airportTz.timezone;
+                  }
+                  
+                  // Get flight status - could have delay info
+                  const currentDelay = flight.delayMinutes || 0;
+                  const statusText = currentDelay > 0 
+                    ? `⚠️ Currently delayed by ${currentDelay} minutes`
+                    : '✅ On time';
+                  
+                  const title = `🚗 Time to Leave: ${flight.airline} ${flight.flightNumber} in 3 hours`;
+                  const body = `Hey there! 👋
+
+This is your 3-hour heads up - time to start heading to the airport!
+
+✈️ **Flight Status:** ${statusText}
+
+📋 **Your Flight:**
+• ${flight.airline} ${flight.flightNumber}
+• ${flight.departureAirport} → ${flight.arrivalAirport}
+• Departure: ${flight.scheduledDepartureUtc.toLocaleString('en-US', { 
+  timeZone: departureTimezone,
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZoneName: 'short'
+})}
+
+🎒 **Don't Forget:**
+✓ Passport/ID
+✓ Boarding pass (downloaded or printed)
+✓ Phone charger
+✓ Any medications
+✓ Travel documents
+
+Safe travels! 🌟
+
+— Rachel, your AI travel companion`;
+
+                  if (flight.tripId) {
+                    await notificationFanoutService.sendNotificationToTripRecipients(
+                      flight.tripId,
+                      {
+                        title,
+                        body: `Time to leave for the airport! Flight ${flight.airline}${flight.flightNumber} departs in 3 hours. ${statusText}`,
+                        data: {
+                          tag: 'status-180min',
+                          severity: 'info',
+                          bookingId: flight.bookingId.toString()
+                        }
+                      },
+                      {
+                        subject: title,
+                        htmlContent: body.replace(/\n/g, '<br>')
+                      }
+                    );
+                    console.log(`[NotificationCheck] ✅ 180min status update sent to trip ${flight.tripId} recipients`);
+                  } else {
+                    await sendRachelNotificationEmail(user.email, title, body);
+                    await pushNotificationService.sendToUser(flight.userId, {
+                      title,
+                      body: `Time to leave for the airport! Flight ${flight.airline}${flight.flightNumber} departs in 3 hours. ${statusText}`,
+                      tag: 'status-180min',
+                      severity: 'info'
+                    });
+                    console.log(`[NotificationCheck] ✅ 180min status update sent to ${user.email}`);
+                  }
+
+                  await db.update(flightTrackingTable)
+                    .set({
+                      alertsSent: [...alertsSent, statusUpdateKey],
+                      lastAlertSentAt: new Date()
+                    })
+                    .where(eq(flightTrackingTable.id, flight.id));
+                  
+                  notifications180min++;
+                }
+              } catch (error) {
+                console.error(`[NotificationCheck] ❌ Error sending 180min status update:`, error);
+              }
+            }
+          }
+          
           // Check 90-minute window (1.4-1.6h) - 12-minute precision window centered on 90min
           if (hoursUntilDeparture >= 1.4 && hoursUntilDeparture < 1.6) {
             const departureReminderKey = 'rachel_departure_90min';
@@ -750,7 +852,7 @@ Have a fantastic flight! 🌟
         }
       }
       
-      console.log(`[NotificationCheck] ✅ Complete: ${notifications48h} 48h summaries, ${notifications24h} 24h briefings, ${notifications90min} 90min reminders sent`);
+      console.log(`[NotificationCheck] ✅ Complete: ${notifications48h} 48h summaries, ${notifications24h} 24h briefings, ${notifications180min} 180min updates, ${notifications90min} 90min reminders sent`);
       
     } catch (error) {
       console.error('[NotificationCheck] ❌ Error in notification windows check:', error);
