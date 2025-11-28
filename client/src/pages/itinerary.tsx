@@ -697,6 +697,14 @@ export default function ItineraryPage() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
   
+  // Fetch flight tracking status to determine if flights have arrived (for trip classification)
+  const { data: flightTrackingData } = useQuery<any>({
+    queryKey: ['/api/flights/tracking/status'],
+    enabled: isAuthenticated,
+    refetchInterval: 60000, // Refresh every minute
+    staleTime: 0, // Always fresh
+  });
+  
   // DEBUG: Log journeys data to see what's being returned
   useEffect(() => {
     console.log('[DEBUG] Journeys data:', journeys);
@@ -952,14 +960,117 @@ export default function ItineraryPage() {
   const today = new Date();
   today.setHours(0, 0, 0, 0); // Normalize to start of day for accurate comparison
   
+  // Helper function: Check if a trip/journey is still "current" based on:
+  // 1. Trip endDate hasn't passed, OR
+  // 2. Any flight from the trip arrived within the last 60 minutes
+  const isTripStillCurrent = (tripOrJourney: any, isJourney: boolean = false) => {
+    if (!tripOrJourney || !tripOrJourney.endDate) return false;
+    
+    const now = new Date();
+    const endDate = new Date(tripOrJourney.endDate);
+    endDate.setHours(23, 59, 59, 999); // End of day for trip endDate
+    
+    // If trip endDate hasn't passed, it's definitely current
+    if (endDate >= now) return true;
+    
+    // Check if any flight from this trip/journey arrived within the last 60 minutes
+    const flights = flightTrackingData?.flights || [];
+    
+    // For journeys, we need to check flights from all trips that belong to this journey
+    // For standalone trips, check flights with matching tripId
+    let relevantFlights: any[] = [];
+    
+    if (isJourney && tripOrJourney.trips) {
+      // Journey: collect all tripIds from nested trips
+      const journeyTripIds = tripOrJourney.trips.map((t: any) => t.id);
+      relevantFlights = flights.filter((f: any) => journeyTripIds.includes(f.tripId));
+    } else {
+      // Standalone trip: match by tripId
+      relevantFlights = flights.filter((f: any) => f.tripId === tripOrJourney.id);
+    }
+    
+    // Also validate flight date alignment - only consider flights within trip date range
+    const tripStart = new Date(tripOrJourney.startDate);
+    tripStart.setHours(0, 0, 0, 0);
+    const tripEndBuffer = new Date(endDate);
+    tripEndBuffer.setDate(tripEndBuffer.getDate() + 1); // Allow 1 day buffer for overnight flights
+    
+    for (const flight of relevantFlights) {
+      // Validate flight is within trip date range to avoid stale records
+      const flightDate = flight.scheduledDepartureUtc ? new Date(flight.scheduledDepartureUtc) : null;
+      if (flightDate && (flightDate < tripStart || flightDate > tripEndBuffer)) {
+        continue; // Skip stale flight records outside trip window
+      }
+      
+      // Check if flight has landed and arrival was within 60 minutes
+      if (flight.actualArrivalUtc) {
+        const arrivalTime = new Date(flight.actualArrivalUtc);
+        const minutesSinceArrival = (now.getTime() - arrivalTime.getTime()) / (1000 * 60);
+        
+        // Keep in current section if arrived within 60 minutes
+        if (minutesSinceArrival <= 60 && minutesSinceArrival >= 0) {
+          return true;
+        }
+      } else if (flight.flightStatus === 'in_air' || flight.flightStatus === 'departed') {
+        // Flight is actively in the air - always keep in current section
+        // This handles delayed flights where scheduled arrival has passed
+        return true;
+      } else if (flight.actualDepartureUtc && !flight.actualArrivalUtc) {
+        // Flight has departed (has actual departure) but no arrival yet - still active
+        return true;
+      } else if (flight.flightStatus !== 'landed' && flight.flightStatus !== 'cancelled') {
+        // Flight hasn't landed yet - check arrival times (prefer estimated for delays)
+        const arrivalToCheck = flight.estimatedArrivalUtc || flight.scheduledArrivalUtc;
+        if (arrivalToCheck) {
+          const expectedArrival = new Date(arrivalToCheck);
+          if (expectedArrival >= now) {
+            return true; // Flight still in progress
+          }
+        }
+      }
+    }
+    
+    return false;
+  };
+  
+  // Helper function to get time since last flight arrival (for "just arrived" indicator)
+  const getMinutesSinceLastArrival = (tripOrJourney: any, isJourney: boolean = false) => {
+    const flights = flightTrackingData?.flights || [];
+    
+    let relevantFlights: any[] = [];
+    if (isJourney && tripOrJourney.trips) {
+      const journeyTripIds = tripOrJourney.trips.map((t: any) => t.id);
+      relevantFlights = flights.filter((f: any) => journeyTripIds.includes(f.tripId) && f.actualArrivalUtc);
+    } else {
+      relevantFlights = flights.filter((f: any) => f.tripId === tripOrJourney.id && f.actualArrivalUtc);
+    }
+    
+    if (relevantFlights.length === 0) return null;
+    
+    const now = new Date();
+    let mostRecentArrival: Date | null = null;
+    
+    for (const flight of relevantFlights) {
+      const arrivalTime = new Date(flight.actualArrivalUtc);
+      if (!mostRecentArrival || arrivalTime > mostRecentArrival) {
+        mostRecentArrival = arrivalTime;
+      }
+    }
+    
+    if (mostRecentArrival) {
+      const minutes = (now.getTime() - mostRecentArrival.getTime()) / (1000 * 60);
+      return minutes >= 0 ? minutes : null;
+    }
+    
+    return null;
+  };
+  
   // Filter and sort journeys chronologically by start date
   const upcomingJourneys = journeys
     .filter((journey: any) => {
       // API returns journey fields directly, not nested under "journey" property
       if (!journey || !journey.endDate) return false;
-      const endDate = new Date(journey.endDate);
-      endDate.setHours(0, 0, 0, 0);
-      return endDate >= today;
+      return isTripStillCurrent(journey, true); // Pass isJourney=true for proper flight lookup
     })
     .sort((a: any, b: any) => {
       const dateA = new Date(a.startDate);
@@ -971,9 +1082,7 @@ export default function ItineraryPage() {
     .filter((journey: any) => {
       // API returns journey fields directly, not nested under "journey" property
       if (!journey || !journey.endDate) return false;
-      const endDate = new Date(journey.endDate);
-      endDate.setHours(0, 0, 0, 0);
-      return endDate < today;
+      return !isTripStillCurrent(journey, true); // Pass isJourney=true for proper flight lookup
     })
     .sort((a: any, b: any) => {
       const dateA = new Date(a.startDate);
@@ -985,11 +1094,7 @@ export default function ItineraryPage() {
   const standaloneTrips = trips.filter((trip: any) => !trip.journeyId);
   
   const upcomingTrips = standaloneTrips
-    .filter((trip: any) => {
-      const endDate = new Date(trip.endDate);
-      endDate.setHours(0, 0, 0, 0);
-      return endDate >= today;
-    })
+    .filter((trip: any) => isTripStillCurrent(trip))
     .sort((a: any, b: any) => {
       const dateA = new Date(a.startDate);
       const dateB = new Date(b.startDate);
@@ -997,11 +1102,7 @@ export default function ItineraryPage() {
     });
   
   const pastTrips = standaloneTrips
-    .filter((trip: any) => {
-      const endDate = new Date(trip.endDate);
-      endDate.setHours(0, 0, 0, 0);
-      return endDate < today;
-    })
+    .filter((trip: any) => !isTripStillCurrent(trip))
     .sort((a: any, b: any) => {
       const dateA = new Date(a.startDate);
       const dateB = new Date(b.startDate);

@@ -82,6 +82,9 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
   const [showMonitoringModal, setShowMonitoringModal] = useState(false);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
   const [currentTimeUtc, setCurrentTimeUtc] = useState(() => parseISO(new Date().toISOString()));
+  const [countdownDisplay, setCountdownDisplay] = useState<string | null>(null);
+  const [hasLanded, setHasLanded] = useState(false);
+  const [timeSinceArrival, setTimeSinceArrival] = useState<string | null>(null);
   const [searchForm, setSearchForm] = useState({
     departureCity: "",
     arrivalCity: "",
@@ -442,6 +445,94 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
     
     return () => clearInterval(timer);
   }, [isInFlight]);
+  
+  // Countdown timer to arrival - runs every second regardless of in-flight status
+  // Also tracks time since arrival for recently landed flights
+  useEffect(() => {
+    if (!flightTracking) {
+      setCountdownDisplay(null);
+      setHasLanded(false);
+      setTimeSinceArrival(null);
+      return;
+    }
+    
+    // Check if flight has already landed
+    if (flightTracking.actualArrivalUtc || flightTracking.flightStatus === 'landed') {
+      setHasLanded(true);
+      setCountdownDisplay(null);
+      
+      // Calculate and update time since arrival
+      if (flightTracking.actualArrivalUtc) {
+        const updateTimeSinceArrival = () => {
+          try {
+            const now = new Date();
+            const arrivalTime = parseISO(flightTracking.actualArrivalUtc);
+            const elapsedMs = now.getTime() - arrivalTime.getTime();
+            
+            if (elapsedMs < 0) {
+              setTimeSinceArrival(null);
+              return;
+            }
+            
+            const totalMinutes = Math.floor(elapsedMs / (1000 * 60));
+            if (totalMinutes < 60) {
+              setTimeSinceArrival(`${totalMinutes}m ago`);
+            } else {
+              const hours = Math.floor(totalMinutes / 60);
+              const mins = totalMinutes % 60;
+              setTimeSinceArrival(`${hours}h ${mins}m ago`);
+            }
+          } catch {
+            setTimeSinceArrival(null);
+          }
+        };
+        
+        updateTimeSinceArrival();
+        const timer = setInterval(updateTimeSinceArrival, 60000); // Update every minute
+        return () => clearInterval(timer);
+      }
+      return;
+    }
+    
+    setTimeSinceArrival(null);
+    
+    const arrivalUtc = flightTracking.estimatedArrivalUtc || flightTracking.scheduledArrivalUtc;
+    if (!arrivalUtc) {
+      setCountdownDisplay(null);
+      return;
+    }
+    
+    const updateCountdown = () => {
+      try {
+        const now = new Date();
+        const arrivalTime = parseISO(arrivalUtc);
+        const remainingMs = arrivalTime.getTime() - now.getTime();
+        
+        if (remainingMs <= 0) {
+          // Flight should have arrived but status not updated yet
+          setCountdownDisplay('Arriving...');
+          return;
+        }
+        
+        const totalSeconds = Math.floor(remainingMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        
+        // Format as HH:MM:SS
+        const formatted = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        setCountdownDisplay(formatted);
+      } catch {
+        setCountdownDisplay(null);
+      }
+    };
+    
+    // Update immediately and then every second
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    
+    return () => clearInterval(timer);
+  }, [flightTracking?.estimatedArrivalUtc, flightTracking?.scheduledArrivalUtc, flightTracking?.actualArrivalUtc, flightTracking?.flightStatus]);
 
   // If booking was deleted (404) or doesn't exist, don't render anything
   if (error || !booking) return null;
@@ -941,6 +1032,19 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
                     <div className="h-2 w-2 bg-white rounded-full mr-1" />
                     Live
+                  </Badge>
+                )}
+                {/* Flight Arrived Badge with time since arrival */}
+                {hasLanded && (
+                  <Badge className="bg-blue-600 text-white flex items-center gap-1" data-testid="badge-arrived">
+                    🛬 Arrived {timeSinceArrival && <span className="font-normal opacity-90">({timeSinceArrival})</span>}
+                  </Badge>
+                )}
+                {/* Countdown Timer to Arrival */}
+                {countdownDisplay && !hasLanded && (
+                  <Badge className="bg-indigo-600 text-white font-mono flex items-center gap-1.5" data-testid="badge-countdown">
+                    <Clock className="h-3 w-3" />
+                    <span className="text-xs">Arrives in {countdownDisplay}</span>
                   </Badge>
                 )}
                 <Button
