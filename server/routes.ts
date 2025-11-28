@@ -12565,24 +12565,46 @@ The Tripzi Team
         }
       };
 
-      let successCount = 0;
+      let pushSuccessCount = 0;
+      let emailSuccessCount = 0;
+      
       for (const member of otherMembers) {
         try {
+          // Send push notification
           const sent = await pushNotificationService.sendToUser(member.userId!, pushPayload);
           if (sent > 0) {
-            successCount++;
+            pushSuccessCount++;
+          }
+          
+          // Also send email notification to ensure delivery
+          if (member.inviteEmail) {
+            try {
+              const { sendLocationUpdateEmail } = await import('./resend-email-service');
+              const emailSent = await sendLocationUpdateEmail(
+                member.inviteEmail,
+                member.firstName || null,
+                sessionId,
+                'normal'
+              );
+              if (emailSent) {
+                emailSuccessCount++;
+              }
+            } catch (emailError) {
+              console.error(`[Location Sessions] Failed to send email to ${member.inviteEmail}:`, emailError);
+            }
           }
         } catch (error) {
           console.error(`[Location Sessions] Failed to send refresh request to ${member.userId}:`, error);
         }
       }
 
-      console.log(`📍 [Location Refresh] ${requesterName} requested refresh for session ${sessionId}. Notified ${successCount}/${otherMembers.length} members`);
+      console.log(`📍 [Location Refresh] ${requesterName} requested refresh for session ${sessionId}. Push: ${pushSuccessCount}/${otherMembers.length}, Email: ${emailSuccessCount}/${otherMembers.length}`);
 
       res.json({ 
         success: true, 
-        message: `Location refresh requested from ${successCount} participant(s)`,
-        notifiedCount: successCount,
+        message: `Location refresh requested from ${pushSuccessCount} participant(s) via push, ${emailSuccessCount} via email`,
+        notifiedCount: pushSuccessCount,
+        emailedCount: emailSuccessCount,
         totalMembers: otherMembers.length
       });
     } catch (error: any) {
