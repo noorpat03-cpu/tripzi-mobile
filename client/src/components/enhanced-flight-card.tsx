@@ -1443,61 +1443,70 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
               >
                 Show {departureAirport} map
               </a>
-              {/* Estimated Boarding Time - 35 min domestic, 65 min international */}
-              {flightTracking?.scheduledDepartureUtc && !hasDeparted && !hasLanded && (
-                <div className="mt-2 text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/30 px-2 py-1 rounded-md border border-amber-200 dark:border-amber-800 inline-flex" data-testid="text-boarding-time">
-                  <Clock className="h-3 w-3" />
-                  <span className="font-medium">
-                    Boarding: ~{(() => {
-                      try {
-                        // Use flight tracking scheduled departure UTC (most reliable source)
-                        const depUtc = flightTracking.estimatedDepartureUtc || flightTracking.scheduledDepartureUtc;
-                        const normalized = depUtc.replace(/\s+/g, 'T');
-                        const depTime = new Date(normalized);
-                        
-                        if (isNaN(depTime.getTime())) {
-                          return '~35 min before departure';
-                        }
-                        
-                        // Determine if international flight based on airport codes
-                        // US domestic airports typically have codes starting with specific patterns
-                        const depCode = departureAirport?.toUpperCase() || '';
-                        const arrCode = arrivalAirport?.toUpperCase() || '';
-                        
-                        // Common US airport prefixes and known US airports
-                        const usAirports = new Set([
-                          'ATL', 'LAX', 'ORD', 'DFW', 'DEN', 'JFK', 'SFO', 'SEA', 'LAS', 'MCO',
-                          'EWR', 'CLT', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'PHL',
-                          'LGA', 'BWI', 'SLC', 'SAN', 'IAD', 'DCA', 'MDW', 'TPA', 'PDX', 'HNL',
-                          'STL', 'BNA', 'AUS', 'OAK', 'MSY', 'RDU', 'SJC', 'SMF', 'SNA', 'DAL',
-                          'HOU', 'SAT', 'CLE', 'IND', 'CMH', 'PIT', 'CVG', 'MCI', 'OGG', 'ABQ',
-                          'ANC', 'BUF', 'BUR', 'JAX', 'OKC', 'MEM', 'RNO', 'ONT', 'ORF', 'TUS',
-                          'ELP', 'OMA', 'BOI', 'SDF', 'RIC', 'PBI', 'RSW', 'CHS', 'GRR', 'LIT'
-                        ]);
-                        
-                        // Check if both airports are US domestic
-                        const isDepUS = usAirports.has(depCode);
-                        const isArrUS = usAirports.has(arrCode);
-                        const isDomestic = isDepUS && isArrUS;
-                        
-                        // Boarding: 35 min for domestic, 65 min for international
-                        const boardingMinutes = isDomestic ? 35 : 65;
-                        const boardingTime = new Date(depTime.getTime() - boardingMinutes * 60 * 1000);
-                        
-                        // Format in departure airport timezone
-                        const tz = booking.departureTimezone || 'UTC';
-                        return boardingTime.toLocaleTimeString('en-US', {
-                          hour: 'numeric',
-                          minute: '2-digit',
-                          timeZone: tz
-                        });
-                      } catch {
-                        return '~35 min before departure';
-                      }
-                    })()}
-                  </span>
-                </div>
-              )}
+              {/* Estimated Boarding Time - Only show when within boarding window (35 min domestic, 65 min international) */}
+              {(() => {
+                // Only show boarding info when within the boarding window
+                if (!flightTracking?.scheduledDepartureUtc || hasDeparted || hasLanded) {
+                  return null;
+                }
+                
+                try {
+                  const depUtc = flightTracking.estimatedDepartureUtc || flightTracking.scheduledDepartureUtc;
+                  const normalized = depUtc.replace(/\s+/g, 'T');
+                  const depTime = new Date(normalized);
+                  
+                  if (isNaN(depTime.getTime())) {
+                    return null;
+                  }
+                  
+                  // Determine if international flight
+                  const depCode = departureAirport?.toUpperCase() || '';
+                  const arrCode = arrivalAirport?.toUpperCase() || '';
+                  
+                  const usAirports = new Set([
+                    'ATL', 'LAX', 'ORD', 'DFW', 'DEN', 'JFK', 'SFO', 'SEA', 'LAS', 'MCO',
+                    'EWR', 'CLT', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'PHL',
+                    'LGA', 'BWI', 'SLC', 'SAN', 'IAD', 'DCA', 'MDW', 'TPA', 'PDX', 'HNL',
+                    'STL', 'BNA', 'AUS', 'OAK', 'MSY', 'RDU', 'SJC', 'SMF', 'SNA', 'DAL',
+                    'HOU', 'SAT', 'CLE', 'IND', 'CMH', 'PIT', 'CVG', 'MCI', 'OGG', 'ABQ',
+                    'ANC', 'BUF', 'BUR', 'JAX', 'OKC', 'MEM', 'RNO', 'ONT', 'ORF', 'TUS',
+                    'ELP', 'OMA', 'BOI', 'SDF', 'RIC', 'PBI', 'RSW', 'CHS', 'GRR', 'LIT'
+                  ]);
+                  
+                  const isDepUS = usAirports.has(depCode);
+                  const isArrUS = usAirports.has(arrCode);
+                  const isDomestic = isDepUS && isArrUS;
+                  
+                  // Boarding window: 35 min for domestic, 65 min for international
+                  const boardingMinutes = isDomestic ? 35 : 65;
+                  const boardingStartTime = new Date(depTime.getTime() - boardingMinutes * 60 * 1000);
+                  const now = new Date();
+                  
+                  // Only show if we're within the boarding window (after boarding starts, before departure)
+                  if (now < boardingStartTime || now >= depTime) {
+                    return null;
+                  }
+                  
+                  // Format boarding time in departure airport timezone
+                  const tz = booking.departureTimezone || 'UTC';
+                  const formattedBoardingTime = boardingStartTime.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    timeZone: tz
+                  });
+                  
+                  return (
+                    <div className="mt-2 text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/30 px-2 py-1 rounded-md border border-amber-200 dark:border-amber-800 inline-flex" data-testid="text-boarding-time">
+                      <Clock className="h-3 w-3" />
+                      <span className="font-medium">
+                        Boarding: ~{formattedBoardingTime}
+                      </span>
+                    </div>
+                  );
+                } catch {
+                  return null;
+                }
+              })()}
             </div>
             {duration && !flightProgress && (
               <div className="text-sm text-gray-500 dark:text-gray-400">
