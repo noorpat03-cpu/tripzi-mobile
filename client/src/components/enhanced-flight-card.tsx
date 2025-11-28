@@ -1204,10 +1204,11 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     Live
                   </Badge>
                 )}
-                {/* Flight Arrived Badge with time since arrival */}
-                {hasLanded && (
+                {/* Flight Arrived Badge with time since arrival - only show when there's a time to display */}
+                {/* For flights > 24h old, the main status badge already shows "Arrived" */}
+                {hasLanded && timeSinceArrival && (
                   <Badge className="bg-blue-600 text-white flex items-center gap-1" data-testid="badge-arrived">
-                    🛬 Arrived {timeSinceArrival && <span className="font-normal opacity-90">({timeSinceArrival})</span>}
+                    🛬 Arrived <span className="font-normal opacity-90">({timeSinceArrival})</span>
                   </Badge>
                 )}
                 {/* Countdown Timer - Shows "Departs in" or "Arrives in" based on flight status */}
