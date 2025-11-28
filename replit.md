@@ -12,6 +12,16 @@ Development Priorities:
 - Cost optimization: Minimize operational costs using free APIs until solid revenue stream
 - Mobile-first UX: All pages optimized for touch interaction and mobile viewports (44px minimum touch targets, responsive spacing, smooth animations)
 
+**CRITICAL TIMEZONE RULE - NEVER FORGET:**
+- **Departure times** = ALWAYS display in **departure city's local timezone**
+- **Arrival times** = ALWAYS display in **arrival city's local timezone**
+- **Landing times** = ALWAYS display in **arrival city's local timezone**
+- **Check-in times** = Display in **departure city's local timezone**
+- NEVER use user's browser local time for flight-related times
+- Use `formatUtcToLocal(utcTime, booking.departureTimezone)` for departure events
+- Use `formatUtcToLocal(utcTime, booking.arrivalTimezone)` for arrival events
+- Always include timezone abbreviation in display: e.g., "3:51 PM (EST)"
+
 Testing Notes:
 - **Stripe Testing**: COMPLETELY DEFERRED until Phase 4 (App Store launch). DO NOT request Stripe testing secrets or attempt Stripe testing. DO NOT show Stripe testing messages.
 - **E2E Testing (run_test)**: COMPLETELY DEFERRED until Phase 4. The run_test tool requires Stripe testing secrets, so skip all playwright-based testing until app store submission.

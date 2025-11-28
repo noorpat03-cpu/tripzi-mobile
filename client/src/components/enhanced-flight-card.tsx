@@ -1286,7 +1286,15 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                         </div>
                         <p className="text-xs text-gray-600 dark:text-gray-400">
                           {booking.checkInStatus === 'checked_in'
-                            ? `Checked in on ${booking.checkedInAt ? format(parseISO(booking.checkedInAt), 'MMM d, h:mm a') : 'recently'}`
+                            ? `Checked in on ${booking.checkedInAt ? (() => {
+                                const tz = booking.departureTimezone || 'UTC';
+                                try {
+                                  const zonedDate = toZonedTime(parseISO(booking.checkedInAt), tz);
+                                  return format(zonedDate, 'MMM d, h:mm a');
+                                } catch {
+                                  return format(parseISO(booking.checkedInAt), 'MMM d, h:mm a');
+                                }
+                              })() : 'recently'}`
                             : `Check-in may be available for ${flightNumber}, departing ${departureAirport} ${booking.startDate ? format(parseISO(booking.startDate), 'MMM d, yyyy') : ''} ${booking.startTime || ''}. Conf# ${booking.confirmationNumber}`
                           }
                         </p>
