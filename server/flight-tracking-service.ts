@@ -15,6 +15,83 @@ export class FlightTrackingService {
   private readonly DOMESTIC_MONITORING_HOURS = 8;    // Domestic: start 8 hours before departure
   private readonly INTERNATIONAL_MONITORING_HOURS = 12; // International: start 12 hours before departure
   
+  /**
+   * CRITICAL: Normalize flight status from various API providers to canonical states
+   * APIs return different status strings that must map to our canonical set for notifications to work
+   * 
+   * Canonical states: 'scheduled', 'departed', 'in_air', 'landed', 'cancelled', 'diverted', 'delayed'
+   */
+  normalizeFlightStatus(rawStatus: string | null | undefined): string {
+    if (!rawStatus) return 'scheduled';
+    
+    const status = rawStatus.toLowerCase().trim();
+    
+    // LANDED variants - CRITICAL for arrival notifications
+    if (status === 'landed' || 
+        status === 'arrived' || 
+        status === 'on blocks' ||
+        status === 'at gate' ||
+        status === 'taxiing' ||
+        status.includes('landed') ||
+        status.includes('arrived')) {
+      return 'landed';
+    }
+    
+    // IN AIR variants
+    if (status === 'in_air' || 
+        status === 'in air' ||
+        status === 'in-air' ||
+        status === 'airborne' ||
+        status === 'en route' ||
+        status === 'enroute' ||
+        status === 'active' ||
+        status.includes('in flight') ||
+        status.includes('in_flight')) {
+      return 'in_air';
+    }
+    
+    // DEPARTED variants
+    if (status === 'departed' || 
+        status === 'took off' ||
+        status === 'takeoff' ||
+        status === 'take off' ||
+        status.includes('departed')) {
+      return 'departed';
+    }
+    
+    // CANCELLED variants
+    if (status === 'cancelled' || 
+        status === 'canceled' ||
+        status.includes('cancel')) {
+      return 'cancelled';
+    }
+    
+    // DIVERTED variants
+    if (status === 'diverted' || 
+        status.includes('divert')) {
+      return 'diverted';
+    }
+    
+    // DELAYED variants
+    if (status === 'delayed' || 
+        status.includes('delay')) {
+      return 'delayed';
+    }
+    
+    // SCHEDULED / ON TIME variants
+    if (status === 'scheduled' || 
+        status === 'on time' ||
+        status === 'on_time' ||
+        status === 'confirmed' ||
+        status === 'unknown') {
+      return 'scheduled';
+    }
+    
+    // Log unknown status for future mapping
+    console.log(`⚠️ [StatusNormalize] Unknown status: "${rawStatus}" - defaulting to scheduled`);
+    return 'scheduled';
+  }
+  
   // CRITICAL FIX #3: In-memory cache for AeroDataBox lookups (5-minute TTL)
   private readonly AERODATABOX_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
   private aerodataboxCache: Map<string, { data: any, timestamp: number }> = new Map();
@@ -1325,10 +1402,11 @@ export class FlightTrackingService {
       // During landing/landed phase, preserve existing actual times to prevent
       // API fluctuations from causing arrival time to jump around (e.g., 3:48→4:00→3:51)
       // ============================================================
+      const normalizedApiStatus = this.normalizeFlightStatus(finalData.status);
       const isLandingPhase = tracking.flightStatus === 'landed' || 
                              tracking.flightStatus === 'in_air' ||
-                             finalData.status === 'landed' || 
-                             finalData.status === 'arriving';
+                             normalizedApiStatus === 'landed' || 
+                             normalizedApiStatus === 'in_air';
       
       // RULE 1: Never let null overwrite an existing actual time
       if (!validatedActualArrival && tracking.actualArrivalUtc) {
@@ -1342,7 +1420,7 @@ export class FlightTrackingService {
         
         if (timeDiff > 5) {
           // Check if this is a real actual time (status is landed and we have actualArrival from the API)
-          const isConfirmedActual = finalData.status === 'landed' && finalData.actualArrival;
+          const isConfirmedActual = normalizedApiStatus === 'landed' && finalData.actualArrival;
           
           if (!isConfirmedActual) {
             console.log(`🔒 [STABILITY] Rejecting ${timeDiff.toFixed(0)}min change during landing phase - keeping existing ${tracking.actualArrivalUtc.toISOString()}`);
@@ -1360,10 +1438,17 @@ export class FlightTrackingService {
       }
       
       // ============================================================
-      // CRITICAL: Validate flight status with multiple safeguards
+      // CRITICAL: Normalize and validate flight status
+      // APIs return various status strings - normalize to canonical set for notifications
       // ============================================================
-      let validatedStatus = finalData.status;
+      const rawStatus = finalData.status;
+      let validatedStatus = this.normalizeFlightStatus(rawStatus);
       const hoursUntilDeparture = (scheduledDepTime - now.getTime()) / (1000 * 60 * 60);
+      
+      // Log status normalization if it changed
+      if (rawStatus && rawStatus.toLowerCase() !== validatedStatus) {
+        console.log(`🔄 [StatusNormalize] "${rawStatus}" → "${validatedStatus}"`);
+      }
       
       // Track if any timestamps were rejected (indicates stale/wrong-day data)
       const anyTimestampRejected = (

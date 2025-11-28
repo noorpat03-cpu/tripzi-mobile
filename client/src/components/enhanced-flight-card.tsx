@@ -1197,7 +1197,7 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
                     {flightStatusTag.label}
                   </Badge>
                 )}
-                {isActivelyMonitoring && (
+                {isActivelyMonitoring && !hasLanded && (
                   <Badge className="bg-sky-500 text-white animate-pulse flex items-center gap-1 relative">
                     <div className="h-2 w-2 bg-white rounded-full animate-ping absolute left-1 top-1/2 -translate-y-1/2" />
                     <div className="h-2 w-2 bg-white rounded-full mr-1" />
@@ -1564,14 +1564,26 @@ export function EnhancedFlightCard({ bookingId }: EnhancedFlightCardProps) {
 
           {/* In-Flight Progress Tracker */}
           {flightProgress && (
-            <div className="flex items-start gap-3 py-3 bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/30 -mx-4 px-4 rounded-lg border border-sky-200 dark:border-sky-800">
+            <div className={`flex items-start gap-3 py-3 -mx-4 px-4 rounded-lg border ${
+              flightProgress.hasLanded || hasLanded
+                ? 'bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30 border-green-200 dark:border-green-800'
+                : 'bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/30 border-sky-200 dark:border-sky-800'
+            }`}>
               <div className="flex flex-col items-center pt-1">
-                <Plane className="h-5 w-5 text-sky-600 dark:text-sky-400 animate-pulse rotate-90" />
+                <Plane className={`h-5 w-5 rotate-90 ${
+                  flightProgress.hasLanded || hasLanded 
+                    ? 'text-green-600 dark:text-green-400' 
+                    : 'text-sky-600 dark:text-sky-400 animate-pulse'
+                }`} />
               </div>
               <div className="flex-1 space-y-2.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-2">
-                    ✈️ In Flight
+                  <span className={`font-semibold flex items-center gap-2 ${
+                    flightProgress.hasLanded || hasLanded
+                      ? 'text-green-700 dark:text-green-300'
+                      : 'text-sky-700 dark:text-sky-300'
+                  }`}>
+                    {flightProgress.hasLanded || hasLanded ? '🛬 Landed' : '✈️ In Flight'}
                   </span>
                   <span className="text-xs font-medium text-gray-600 dark:text-gray-400 bg-white/60 dark:bg-gray-800/60 px-2 py-1 rounded">
                     Total: {flightProgress.totalDuration}
