@@ -276,7 +276,8 @@ self.addEventListener('notificationclick', function(event) {
   if (event.notification.data?.action === 'open_location_sharing' || 
       event.notification.data?.type === 'LOCATION_ACTIVATION' ||
       event.notification.data?.type === 'LOCATION_PING' ||
-      event.notification.data?.type === 'location-update-request') {
+      event.notification.data?.type === 'location-update-request' ||
+      event.notification.data?.type === 'location_refresh_request') {
     
     const data = event.notification.data;
     let url = '/location-sharing';

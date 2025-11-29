@@ -3770,9 +3770,10 @@ export default function LocationSharingPage() {
         console.log('[LocationSharing] Auto-selecting session from URL:', sessionId);
         setSelectedSessionId(sessionId);
         
-        // If user came from staleness email, we'll auto-start sharing after session is selected
-        if (sourceParam === 'staleness_email') {
-          console.log('[LocationSharing] User came from staleness email - will auto-start sharing');
+        // If user came from staleness email OR push notification (autoShare), auto-start sharing
+        const autoShareParam = urlParams.get('autoShare');
+        if (sourceParam === 'staleness_email' || autoShareParam === 'true') {
+          console.log('[LocationSharing] User came from notification - will auto-start sharing');
           sessionStorage.setItem('auto_start_session', sessionId.toString());
         }
         
@@ -3780,6 +3781,7 @@ export default function LocationSharingPage() {
         urlParams.delete('session');
         urlParams.delete('source');
         urlParams.delete('urgency');
+        urlParams.delete('autoShare');
         const newUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
         window.history.replaceState({}, '', newUrl);
       }
