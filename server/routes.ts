@@ -1888,7 +1888,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Determine redirect URI based on environment (same logic as getUserAuthUrl)
       let redirectUri: string;
       if (process.env.REPLIT_DOMAINS) {
-        redirectUri = `https://${process.env.REPLIT_DOMAINS}/api/user/gmail/callback`;
+        // REPLIT_DOMAINS may contain comma-separated domains, use the first one
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(',')[0].trim();
+        redirectUri = `https://${primaryDomain}/api/user/gmail/callback`;
       } else if (process.env.REPLIT_DEPLOYMENT_URL) {
         redirectUri = `${process.env.REPLIT_DEPLOYMENT_URL}/api/user/gmail/callback`;
       } else {
