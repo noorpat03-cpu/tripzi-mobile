@@ -149,8 +149,11 @@ class GoogleCloudOAuthService {
     // Determine redirect URI based on environment
     let redirectUri: string;
     if (process.env.REPLIT_DOMAINS) {
-      // Replit deployment - REPLIT_DOMAINS may contain comma-separated domains, use the first one
-      const primaryDomain = process.env.REPLIT_DOMAINS.split(',')[0].trim();
+      // REPLIT_DOMAINS may contain comma-separated domains
+      // Prefer custom domain (non-replit.app) if available for cleaner branding
+      const domains = process.env.REPLIT_DOMAINS.split(',').map(d => d.trim());
+      const customDomain = domains.find(d => !d.includes('.replit.app'));
+      const primaryDomain = customDomain || domains[0];
       redirectUri = `https://${primaryDomain}/api/user/gmail/callback`;
     } else if (process.env.REPLIT_DEPLOYMENT_URL) {
       // Custom deployment URL
