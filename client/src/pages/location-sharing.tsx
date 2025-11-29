@@ -612,75 +612,96 @@ function MapPanel({
     const map = mapRef.current;
     const allParticipants = [...(members || []), ...participants];
     
-    // Note: markersRef.current.size will be updated after markers are added below
-    // We'll check at the end of this effect
-
-    // Clear old markers
-    markersRef.current.forEach(marker => marker.remove());
-    markersRef.current.clear();
-
-    // Add current user marker with profile picture and transport mode overlay
+    // Build set of current participant IDs (including current user)
+    const currentParticipantIds = new Set<string>();
     if (currentUserLocation && user) {
-      const el = document.createElement('div');
-      el.className = 'relative flex flex-col items-center';
-      
-      // Get transport mode icon
-      const getTransportIcon = () => {
-        switch(transportMode) {
-          case 'walking': return '🚶';
-          case 'cycling': return '🚴';
-          case 'driving': return '🚗';
-          default: return '📍';
-        }
-      };
-      
-      // Create avatar container with transport mode badge overlay
-      const avatarDiv = document.createElement('div');
-      avatarDiv.className = 'relative w-12 h-12';
-      
-      // Main avatar circle (profile picture or initials)
-      const avatarInner = document.createElement('div');
-      avatarInner.className = 'w-full h-full rounded-full border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center';
-      
-      if (user.photoURL) {
-        const img = document.createElement('img');
-        img.src = user.photoURL;
-        img.className = 'w-full h-full object-cover';
-        avatarInner.appendChild(img);
-      } else {
-        // Use initials from display name or email
-        const displayName = user.displayName || user.email || 'You';
-        const nameParts = displayName.split(' ');
-        const initials = nameParts.length > 1 
-          ? `${nameParts[0][0]}${nameParts[1][0]}`
-          : displayName.substring(0, 2);
-        const initialsDiv = document.createElement('div');
-        initialsDiv.className = 'w-full h-full flex items-center justify-center text-white font-bold text-sm';
-        initialsDiv.textContent = initials.toUpperCase();
-        avatarInner.appendChild(initialsDiv);
+      currentParticipantIds.add('current-user');
+    }
+    allParticipants.forEach(p => {
+      if (p.latitude != null && p.longitude != null) {
+        currentParticipantIds.add(p.userId);
       }
-      
-      // Transport mode badge (bottom-right corner, slightly outside profile for clarity)
-      const badgeDiv = document.createElement('div');
-      badgeDiv.className = 'absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-lg flex items-center justify-center';
-      badgeDiv.style.zIndex = '10';
-      badgeDiv.style.transform = 'translate(25%, 25%)'; // Position outside profile picture edge
-      badgeDiv.setAttribute('data-testid', 'transport-mode-badge');
-      badgeDiv.innerHTML = `<span class="text-sm leading-none">${getTransportIcon()}</span>`;
-      
-      avatarDiv.appendChild(avatarInner);
-      avatarDiv.appendChild(badgeDiv);
-      el.appendChild(avatarDiv);
+    });
+    
+    // Only remove markers for participants that no longer exist
+    // This prevents flickering when data refetches
+    markersRef.current.forEach((marker, id) => {
+      if (!currentParticipantIds.has(id)) {
+        marker.remove();
+        markersRef.current.delete(id);
+      }
+    });
 
-      const marker = new mapboxgl.Marker({ element: el })
-        .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 })
-            .setHTML(`<div class="font-semibold">You (${transportMode})</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
-        )
-        .addTo(map);
+    // Add or update current user marker with profile picture and transport mode overlay
+    if (currentUserLocation && user) {
+      const existingMarker = markersRef.current.get('current-user');
+      
+      if (existingMarker) {
+        // Just update position of existing marker
+        existingMarker.setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude]);
+      } else {
+        // Create new marker
+        const el = document.createElement('div');
+        el.className = 'relative flex flex-col items-center';
+        
+        // Get transport mode icon
+        const getTransportIcon = () => {
+          switch(transportMode) {
+            case 'walking': return '🚶';
+            case 'cycling': return '🚴';
+            case 'driving': return '🚗';
+            default: return '📍';
+          }
+        };
+        
+        // Create avatar container with transport mode badge overlay
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'relative w-12 h-12';
+        
+        // Main avatar circle (profile picture or initials)
+        const avatarInner = document.createElement('div');
+        avatarInner.className = 'w-full h-full rounded-full border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center';
+        
+        if (user.photoURL) {
+          const img = document.createElement('img');
+          img.src = user.photoURL;
+          img.className = 'w-full h-full object-cover';
+          avatarInner.appendChild(img);
+        } else {
+          // Use initials from display name or email
+          const displayName = user.displayName || user.email || 'You';
+          const nameParts = displayName.split(' ');
+          const initials = nameParts.length > 1 
+            ? `${nameParts[0][0]}${nameParts[1][0]}`
+            : displayName.substring(0, 2);
+          const initialsDiv = document.createElement('div');
+          initialsDiv.className = 'w-full h-full flex items-center justify-center text-white font-bold text-sm';
+          initialsDiv.textContent = initials.toUpperCase();
+          avatarInner.appendChild(initialsDiv);
+        }
+        
+        // Transport mode badge (bottom-right corner, slightly outside profile for clarity)
+        const badgeDiv = document.createElement('div');
+        badgeDiv.className = 'absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white border-2 border-blue-500 shadow-lg flex items-center justify-center';
+        badgeDiv.style.zIndex = '10';
+        badgeDiv.style.transform = 'translate(25%, 25%)'; // Position outside profile picture edge
+        badgeDiv.setAttribute('data-testid', 'transport-mode-badge');
+        badgeDiv.innerHTML = `<span class="text-sm leading-none">${getTransportIcon()}</span>`;
+        
+        avatarDiv.appendChild(avatarInner);
+        avatarDiv.appendChild(badgeDiv);
+        el.appendChild(avatarDiv);
 
-      markersRef.current.set('current-user', marker);
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25, closeOnClick: false }) // Stay open until X clicked
+              .setHTML(`<div class="font-semibold">You (${transportMode})</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
+          )
+          .addTo(map);
+
+        markersRef.current.set('current-user', marker);
+      }
 
       // Only auto-center on current user if not manually focused elsewhere
       if (!manualFocus && markersRef.current.size === 1) {
@@ -693,9 +714,18 @@ function MapPanel({
       }
     }
 
-    // Add markers for all participants with enhanced popups
+    // Add or update markers for all participants with enhanced popups
     allParticipants.forEach((participant) => {
       if (participant.latitude != null && participant.longitude != null) {
+        const existingMarker = markersRef.current.get(participant.userId);
+        
+        if (existingMarker) {
+          // Just update position of existing marker - no flickering
+          existingMarker.setLngLat([participant.longitude, participant.latitude]);
+          return; // Skip recreation
+        }
+        
+        // Create new marker only if it doesn't exist
         const el = document.createElement('div');
         el.className = 'flex flex-col items-center';
         
@@ -831,7 +861,8 @@ function MapPanel({
             })()
           : '<div class="text-xs text-gray-500">❓ Waiting for location data</div>';
 
-        const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' })
+        // Popup stays open until X is clicked (mobile-friendly)
+        const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px', closeOnClick: false })
           .setHTML(`
             <div class="space-y-2">
               <div class="font-semibold text-lg">${participant.firstName} ${participant.lastName}</div>
@@ -1849,7 +1880,7 @@ function CurrentLocationMap() {
     const marker = new mapboxgl.Marker({ element: el })
       .setLngLat([userPosition.coords.longitude, userPosition.coords.latitude])
       .setPopup(
-        new mapboxgl.Popup({ offset: 25 })
+        new mapboxgl.Popup({ offset: 25, closeOnClick: false })
           .setHTML(`<div class="font-semibold">Your Location</div><div class="text-sm">±${Math.round(userPosition.coords.accuracy)}m</div>`)
       )
       .addTo(map);
@@ -2065,7 +2096,7 @@ function ActiveSharingMap() {
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([currentUserLocation.coords.longitude, currentUserLocation.coords.latitude])
         .setPopup(
-          new mapboxgl.Popup({ offset: 25 })
+          new mapboxgl.Popup({ offset: 25, closeOnClick: false })
             .setHTML(`<div class="font-semibold">You</div><div class="text-sm">±${Math.round(currentUserLocation.coords.accuracy)}m</div>`)
         )
         .addTo(map);
@@ -2089,7 +2120,7 @@ function ActiveSharingMap() {
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([participant.longitude, participant.latitude])
         .setPopup(
-          new mapboxgl.Popup({ offset: 25 })
+          new mapboxgl.Popup({ offset: 25, closeOnClick: false })
             .setHTML(`
               <div class="font-semibold">${participant.firstName} ${participant.lastName}</div>
               <div class="text-sm">±${participant.accuracy ? Math.round(participant.accuracy) : '?'}m</div>
