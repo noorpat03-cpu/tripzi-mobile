@@ -12549,8 +12549,8 @@ The Tripzi Team
       }
 
       // Get requester's name for activity log
-      const requester = await storage.getUserByFirebaseId(userId);
-      const requesterName = requester?.displayName || 'A participant';
+      const requester = await storage.getUser(userId);
+      const requesterName = requester?.firstName ? `${requester.firstName} ${requester.lastName || ''}`.trim() : 'A participant';
 
       // Send push notification to all other members requesting location update
       const otherMembers = members.filter(m => 
@@ -12644,8 +12644,8 @@ The Tripzi Team
       }
 
       // Get requester's name
-      const requester = await storage.getUserByFirebaseId(userId);
-      const requesterName = requester?.displayName || 'A participant';
+      const requester = await storage.getUser(userId);
+      const requesterName = requester?.firstName ? `${requester.firstName} ${requester.lastName || ''}`.trim() : 'A participant';
 
       const pushPayload = {
         title: 'Location Update Requested',
