@@ -41,7 +41,15 @@ Testing Notes:
 - **AI Integration**: Leverages Anthropic Claude API and DeepSeek AI via OpenRouter API for an intelligent travel agent ("Rachel") with natural voice, proactive assistance, real-time search, and multilingual support.
 - **Monetization**: Incorporates affiliate programs, dynamic deals, and contextual advertising.
 - **Booking & Flight Data**: AI-powered email parsing for booking extraction, a Unified Flight Search System with multi-source aggregation and caching, and deep-linking to affiliates. Implemented a five-layer architecture for critical flight data validation to prevent data corruption, including smart monitoring windows, backend and frontend data validation, React Query cache management, and precise notification timing.
-- **Mapping & Location**: Utilizes an Airport Database, OSM Nominatim for city autocomplete, Universal Airport Timezone System, and Zero-Cost Global Geo-Context Resolution. Real-Time Location Sharing uses Browser Geolocation API, WebSockets, and Mapbox APIs, supported by a three-layer redundancy architecture for PWA background updates. Distance calculations use Mapbox Directions API and Haversine formula. Nearby POI discovery uses Mapbox Search Box API and OSM Nominatim.
+- **Mapping & Location**: Utilizes an Airport Database, OSM Nominatim for city autocomplete, Universal Airport Timezone System, and Zero-Cost Global Geo-Context Resolution. Real-Time Location Sharing uses Browser Geolocation API, WebSockets, and Mapbox APIs. Distance calculations use Mapbox Directions API and Haversine formula. Nearby POI discovery uses Mapbox Search Box API and OSM Nominatim.
+- **Location Sharing Architecture** (Like Find My Friends):
+  - **Foreground Tracking**: LocationUpdateManager continuously captures GPS via `watchPosition()` and sends to `/api/location/update` endpoint which persists to `location_fixes` table
+  - **Database Persistence**: All location updates saved with timestamp, accuracy, battery, source. Frontend polls `/api/location/sessions/:id/members` every 5 seconds
+  - **WebSocket Real-Time**: Connected clients receive instant broadcasts when any participant updates location
+  - **Push Notification Wake-Up**: When user location becomes stale, system sends push notification with deep link (`?session=X&autoShare=true`) that auto-starts sharing when clicked
+  - **Email Fallback**: For users without push permission, email contains "Update Location" link that works identically
+  - **Staleness Detection**: Backend cron checks for stale locations (>10min) and sends wake-up notifications. UI shows yellow/orange borders and badges for stale markers
+  - **IMPORTANT LIMITATION**: True background location tracking (when app is closed) is NOT possible in PWAs - Geolocation API not available in Service Workers. This is a fundamental web platform limitation. For true 24h tracking like Find My Friends, native iOS/Android apps are required.
 - **Trip Management**: Features auto-detection of flights, trip merging, booking decoupling, smart journey assignment, and intelligent travel flow sorting.
 - **Authentication**: Firebase Auth (Google, Apple/iCloud, email).
 - **Subscription System**: Tiered plans with feature gating.
