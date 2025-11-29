@@ -11565,14 +11565,76 @@ The Tripzi Team
         source
       });
 
-      // Store location update (this will be broadcast via WebSocket to other participants)
-      // The actual broadcasting happens in the WebSocket handler
-      // Here we just log the successful receipt
+      // CRITICAL FIX: Actually persist the location to the database!
+      // This was the bug - we logged receipt but never saved it
+      const locationFix = await storage.createLocationFix({
+        sessionId: contextType === 'session' ? contextId : null as any,
+        userId,
+        journeyId: contextType === 'journey' ? contextId : undefined,
+        tripId: contextType === 'trip' ? contextId : undefined,
+        contextType,
+        latitude,
+        longitude,
+        accuracy: accuracy || 0,
+        speed: speed || null,
+        heading: heading || null,
+        altitude: altitude || null,
+        altitudeAccuracy: null,
+        battery: battery || null,
+        isCharging: isCharging || null,
+        deviceModel: null,
+        osVersion: null,
+        appVersion: null,
+        source: source || 'foreground',
+        timestamp: timestamp ? new Date(timestamp) : new Date()
+      });
+
+      console.log(`[Location Update] Persisted location fix ID ${locationFix.id} for user ${userId}`);
+
+      // Broadcast update via WebSocket to notify other participants in real-time
+      try {
+        const { locationWebSocketServer } = await import('./location-websocket-server');
+        const contextKey = contextType === 'session' ? `session:${contextId}` 
+                         : contextType === 'journey' ? `journey:${contextId}`
+                         : `trip:${contextId}`;
+        
+        // Get user info for broadcast
+        const user = await storage.getUser(userId);
+        
+        const broadcastMessage = {
+          type: 'location_broadcast',
+          data: {
+            userId,
+            firstName: user?.firstName || 'User',
+            lastName: user?.lastName || '',
+            latitude,
+            longitude,
+            accuracy,
+            speed,
+            heading,
+            altitude,
+            battery,
+            isCharging,
+            timestamp: locationFix.timestamp,
+            source: source || 'foreground'
+          }
+        };
+        
+        const wsCount = locationWebSocketServer.broadcastToContext(contextKey, broadcastMessage, userId);
+        console.log(`[Location Update] Broadcasted to ${wsCount} WebSocket client(s) in ${contextKey}`);
+      } catch (wsError) {
+        console.error('[Location Update] WebSocket broadcast error (non-fatal):', wsError);
+        // Non-fatal - location is still saved, just real-time update failed
+      }
+
+      // Activity logging - future enhancement
+      // TODO: Implement activity log table for location sharing audit trail
       
       res.json({
         success: true,
-        message: 'Location update received',
-        timestamp: new Date().toISOString()
+        message: 'Location update saved',
+        fixId: locationFix.id,
+        timestamp: locationFix.timestamp
       });
     } catch (error: any) {
       console.error('[Location Update] Error processing update:', error);
