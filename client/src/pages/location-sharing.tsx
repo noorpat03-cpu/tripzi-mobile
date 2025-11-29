@@ -456,6 +456,7 @@ function MapPanel({
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
     enabled: !!sessionId,
+    staleTime: 0, // CRITICAL: Always treat as stale to enable refetching
     refetchInterval: 5000, // Refresh every 5 seconds for real-time feel
     select: (data: any) => data.members || []
   });
@@ -463,6 +464,7 @@ function MapPanel({
   const { data: locationHistory } = useQuery<LocationFix[]>({
     queryKey: ['/api/location/sessions', sessionId, 'fixes'],
     enabled: !!sessionId,
+    staleTime: 0,
     refetchInterval: 60000 // Refresh every 60 seconds
   });
 
@@ -470,6 +472,7 @@ function MapPanel({
   const { data: distances, isLoading: distancesLoading } = useQuery({
     queryKey: ['/api/location/sessions', sessionId, 'distances'],
     enabled: !!sessionId && (members?.length ?? 0) > 0,
+    staleTime: 0,
     refetchInterval: 120000, // Refresh every 2 minutes
     select: (data: any) => data.distances || {}
   });
@@ -2150,6 +2153,7 @@ function TrustedContactsPanel({ sessionId }: { sessionId: number | null }) {
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
     enabled: !!sessionId,
+    staleTime: 0, // Always treat as stale for fresh data
     refetchInterval: 30000,
     select: (data: any) => data.members || []
   });
@@ -2486,6 +2490,7 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
   const { data: members, isLoading } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
     enabled: !!sessionId,
+    staleTime: 0, // Always treat as stale for fresh data
     refetchInterval: 30000,
     select: (data: any) => data.members || []
   });
@@ -3603,6 +3608,7 @@ function SmartFeaturesPanel({ sessionId }: { sessionId: number | null }) {
   const { data: members } = useQuery<SessionMember[]>({
     queryKey: ['/api/location/sessions', sessionId, 'members'],
     enabled: !!sessionId,
+    staleTime: 0, // Always treat as stale for fresh data
     refetchInterval: 30000,
     select: (data: any) => data.members || []
   });

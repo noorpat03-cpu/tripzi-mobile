@@ -12573,6 +12573,8 @@ The Tripzi Team
       const userId = req.user!.uid;
       const sessionId = parseInt(req.params.id);
 
+      console.log(`[Members API] Fetching members for session ${sessionId}, requested by ${userId}`);
+
       const session = await storage.getLocationSession(sessionId);
       if (!session) {
         return res.status(404).json({ success: false, error: 'Session not found' });
@@ -12585,6 +12587,16 @@ The Tripzi Team
         return res.status(403).json({ success: false, error: 'You do not have access to this session' });
       }
 
+      // Debug: Log member location data
+      console.log(`[Members API] Session ${sessionId} has ${members.length} members:`);
+      members.forEach(m => {
+        console.log(`  - ${m.firstName || m.inviteEmail}: lat=${m.latitude}, lng=${m.longitude}, lastUpdate=${m.lastUpdate}`);
+      });
+
+      // Prevent browser caching - always return fresh data
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.json({ success: true, members });
     } catch (error: any) {
       console.error('[Location Sessions] Error fetching members:', error);
