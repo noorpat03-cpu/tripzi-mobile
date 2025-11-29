@@ -610,7 +610,37 @@ function MapPanel({
     if (!mapRef.current) return;
 
     const map = mapRef.current;
-    const allParticipants = [...(members || []), ...participants];
+    
+    // CRITICAL: Merge members (from DB polling) and participants (from WebSocket)
+    // Prefer the record with the newest lastUpdate timestamp to ensure fresh data wins
+    const participantMap = new Map<string, typeof participants[0]>();
+    
+    // First add WebSocket participants
+    participants.forEach(p => {
+      if (p.latitude != null && p.longitude != null) {
+        participantMap.set(p.userId, p);
+      }
+    });
+    
+    // Then add/override with DB members (fresher data from polling)
+    // Members from DB are more reliable - prefer them when available
+    (members || []).forEach(m => {
+      if (m.latitude != null && m.longitude != null) {
+        const existing = participantMap.get(m.userId);
+        if (!existing) {
+          participantMap.set(m.userId, m);
+        } else {
+          // Compare timestamps - prefer newer data
+          const existingTime = existing.lastUpdate ? new Date(existing.lastUpdate).getTime() : 0;
+          const memberTime = m.lastUpdate ? new Date(m.lastUpdate).getTime() : 0;
+          if (memberTime >= existingTime) {
+            participantMap.set(m.userId, m);
+          }
+        }
+      }
+    });
+    
+    const allParticipants = Array.from(participantMap.values());
     
     // Build set of current participant IDs (including current user)
     const currentParticipantIds = new Set<string>();
@@ -618,9 +648,7 @@ function MapPanel({
       currentParticipantIds.add('current-user');
     }
     allParticipants.forEach(p => {
-      if (p.latitude != null && p.longitude != null) {
-        currentParticipantIds.add(p.userId);
-      }
+      currentParticipantIds.add(p.userId);
     });
     
     // Only remove markers for participants that no longer exist
