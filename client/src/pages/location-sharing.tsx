@@ -696,13 +696,35 @@ function MapPanel({
         const el = document.createElement('div');
         el.className = 'flex flex-col items-center';
         
+        // Calculate staleness - only if we have a valid lastUpdate timestamp
+        // Helper to validate timestamp (checks for both truthy and valid date)
+        const parseTimestamp = (ts: string | null | undefined): number | null => {
+          if (!ts) return null;
+          const time = new Date(ts).getTime();
+          return Number.isNaN(time) ? null : time;
+        };
+        const lastUpdateTime = parseTimestamp(participant.lastUpdate);
+        const hasValidTimestamp = lastUpdateTime !== null;
+        const now = Date.now();
+        const minutesAgo = hasValidTimestamp ? Math.floor((now - lastUpdateTime) / 60000) : -1;
+        const hoursAgo = hasValidTimestamp ? Math.floor(minutesAgo / 60) : -1;
+        const isStale = hasValidTimestamp && minutesAgo > 5; // Consider stale if > 5 minutes old
+        const isVeryStale = hasValidTimestamp && minutesAgo > 60; // Very stale if > 1 hour old
+        const hasNoData = !hasValidTimestamp; // No location data at all
+        
         // Create avatar container with transport mode badge
         const avatarContainer = document.createElement('div');
         avatarContainer.className = 'relative w-10 h-10';
         
-        // Create avatar marker
+        // Create avatar marker with staleness indicator
         const avatarDiv = document.createElement('div');
-        avatarDiv.className = 'w-full h-full rounded-full border-3 border-white shadow-lg overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500';
+        const borderColor = isVeryStale ? 'border-orange-400' : (isStale ? 'border-yellow-400' : 'border-white');
+        avatarDiv.className = `w-full h-full rounded-full border-3 ${borderColor} shadow-lg overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500`;
+        
+        // Add staleness opacity for very stale markers
+        if (isVeryStale) {
+          avatarDiv.style.opacity = '0.7';
+        }
         
         if (participant.profileImageUrl) {
           const img = document.createElement('img');
@@ -734,6 +756,19 @@ function MapPanel({
           badgeDiv.setAttribute('data-testid', `participant-transport-badge-${participant.userId}`);
           badgeDiv.innerHTML = `<span class="text-[10px] leading-none">${getTransportIcon()}</span>`;
           avatarContainer.appendChild(badgeDiv);
+        }
+        
+        // Add staleness badge (top-left for stale/offline users) - only for valid timestamps
+        if (isStale && hasValidTimestamp) {
+          const stalenessBadge = document.createElement('div');
+          const badgeBgColor = isVeryStale ? 'bg-orange-500' : 'bg-yellow-500';
+          const badgeText = isVeryStale 
+            ? (hoursAgo >= 24 ? `${Math.floor(hoursAgo / 24)}d` : `${hoursAgo}h`)
+            : `${minutesAgo}m`;
+          stalenessBadge.className = `absolute -top-1 -left-1 px-1.5 py-0.5 ${badgeBgColor} text-white text-[8px] font-bold rounded-full shadow-lg z-20`;
+          stalenessBadge.setAttribute('title', isVeryStale ? 'Location is outdated' : 'Location may be stale');
+          stalenessBadge.textContent = badgeText;
+          avatarContainer.appendChild(stalenessBadge);
         }
         
         avatarContainer.appendChild(avatarDiv);
@@ -771,10 +806,11 @@ function MapPanel({
         const batteryIcon = participant.isCharging ? '🔌' : '🔋';
         const batteryHTML = participant.batteryLevel ? `<div class="text-sm">${batteryIcon} ${participant.batteryLevel}%</div>` : '';
 
-        // Last update freshness - show date + time to avoid confusion about stale data
-        const lastUpdateHTML = participant.lastUpdate 
+        // Last update freshness - show date + time with staleness warning
+        // Use hasValidTimestamp to safely gate date formatting
+        const lastUpdateHTML = hasValidTimestamp 
           ? (() => {
-              const updateDate = new Date(participant.lastUpdate);
+              const updateDate = new Date(lastUpdateTime);
               const now = new Date();
               const isToday = updateDate.toDateString() === now.toDateString();
               const isYesterday = new Date(now.getTime() - 86400000).toDateString() === updateDate.toDateString();
@@ -782,9 +818,15 @@ function MapPanel({
               const timeStr = updateDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
               const dateStr = isToday ? 'Today' : isYesterday ? 'Yesterday' : updateDate.toLocaleDateString([], { month: 'short', day: 'numeric' });
               
-              return `<div class="text-xs text-gray-500">📍 Updated: ${dateStr} at ${timeStr}</div>`;
+              const stalenessClass = isVeryStale ? 'text-orange-600 font-medium' : (isStale ? 'text-yellow-600' : 'text-gray-500');
+              const stalenessIcon = isVeryStale ? '⚠️' : (isStale ? '🕐' : '📍');
+              const stalenessNote = isVeryStale 
+                ? `<div class="text-xs text-orange-500 mt-1">⚠️ Location outdated - user may be offline</div>` 
+                : (isStale ? `<div class="text-xs text-yellow-500 mt-1">🕐 Location may be stale</div>` : '');
+              
+              return `<div class="text-xs ${stalenessClass}">${stalenessIcon} Last seen: ${dateStr} at ${timeStr}</div>${stalenessNote}`;
             })()
-          : '<div class="text-xs text-orange-500">⚠️ No location data</div>';
+          : '<div class="text-xs text-gray-500">❓ Waiting for location data</div>';
 
         const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' })
           .setHTML(`
@@ -2504,6 +2546,32 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
               const isCurrentUser = member.userId === user?.uid;
               let distanceInfo = null;
 
+              // Calculate staleness for this participant - only if we have a valid lastUpdate timestamp
+              // Helper to validate timestamp (checks for both truthy and valid date)
+              const parseTimestamp = (ts: string | null | undefined): number | null => {
+                if (!ts) return null;
+                const time = new Date(ts).getTime();
+                return Number.isNaN(time) ? null : time;
+              };
+              const lastUpdateTime = parseTimestamp(member.lastUpdate);
+              const hasValidTimestamp = lastUpdateTime !== null;
+              const now = Date.now();
+              const minutesAgo = hasValidTimestamp ? Math.floor((now - lastUpdateTime) / 60000) : -1;
+              const hoursAgo = hasValidTimestamp ? Math.floor(minutesAgo / 60) : -1;
+              const isStale = hasValidTimestamp && minutesAgo > 5;
+              const isVeryStale = hasValidTimestamp && minutesAgo > 60;
+              const hasNoData = !hasValidTimestamp;
+              
+              // Format last seen time - use hasValidTimestamp instead of raw check
+              const getLastSeenText = () => {
+                if (!hasValidTimestamp) return 'No location data';
+                if (minutesAgo < 1) return 'Just now';
+                if (minutesAgo < 60) return `${minutesAgo}m ago`;
+                if (hoursAgo < 24) return `${hoursAgo}h ago`;
+                const days = Math.floor(hoursAgo / 24);
+                return `${days}d ago`;
+              };
+
               if (!isCurrentUser && user?.uid && distances) {
                 const pairKey = [user.uid, member.userId].sort().join('-');
                 const distData = distances[pairKey];
@@ -2520,15 +2588,28 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
               return (
                 <div 
                   key={member.userId}
-                  className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                  className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
+                    isVeryStale 
+                      ? 'border-orange-300 bg-orange-50 dark:bg-orange-950/20' 
+                      : isStale 
+                        ? 'border-yellow-300 bg-yellow-50 dark:bg-yellow-950/20' 
+                        : 'bg-card hover:bg-accent/50'
+                  }`}
                   data-testid={`participant-${member.userId}`}
                 >
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={member.profileImageUrl || undefined} />
-                    <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs">
-                      {member.firstName[0]}{member.lastName[0]}
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="relative">
+                    <Avatar className={`h-10 w-10 ${isVeryStale ? 'opacity-70' : ''}`}>
+                      <AvatarImage src={member.profileImageUrl || undefined} />
+                      <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs">
+                        {member.firstName[0]}{member.lastName[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    {isStale && hasValidTimestamp && (
+                      <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white ${isVeryStale ? 'bg-orange-500' : 'bg-yellow-500'}`}>
+                        {isVeryStale ? (hoursAgo >= 24 ? `${Math.floor(hoursAgo / 24)}d` : `${hoursAgo}h`) : `${minutesAgo}m`}
+                      </div>
+                    )}
+                  </div>
                   
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -2538,6 +2619,18 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
                       {isCurrentUser && (
                         <Badge variant="secondary" className="text-xs">You</Badge>
                       )}
+                      {isVeryStale && hasValidTimestamp && !isCurrentUser && (
+                        <Badge variant="outline" className="text-xs text-orange-600 border-orange-300">Offline</Badge>
+                      )}
+                      {hasNoData && !isCurrentUser && (
+                        <Badge variant="outline" className="text-xs text-gray-500 border-gray-300">No Data</Badge>
+                      )}
+                    </div>
+                    
+                    {/* Last seen indicator */}
+                    <div className={`flex items-center gap-1 text-xs mt-0.5 ${hasNoData ? 'text-gray-500' : isVeryStale ? 'text-orange-600' : isStale ? 'text-yellow-600' : 'text-muted-foreground'}`}>
+                      {hasNoData ? '❓' : isVeryStale ? '⚠️' : isStale ? '🕐' : '📍'} 
+                      <span>{hasNoData ? 'Waiting for location data' : `Last seen ${getLastSeenText()}`}</span>
                     </div>
                     
                     {distanceInfo && (
@@ -2558,17 +2651,35 @@ function ParticipantsPanel({ sessionId }: { sessionId: number | null }) {
                     </div>
                   </div>
 
-                  {!isCurrentUser && currentUserLocation && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => navigateToParticipant(member)}
-                      data-testid={`button-navigate-${member.userId}`}
-                    >
-                      <Navigation2 className="h-4 w-4 mr-1" />
-                      Navigate
-                    </Button>
-                  )}
+                  <div className="flex flex-col gap-1">
+                    {!isCurrentUser && currentUserLocation && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigateToParticipant(member)}
+                        data-testid={`button-navigate-${member.userId}`}
+                      >
+                        <Navigation2 className="h-4 w-4 mr-1" />
+                        Navigate
+                      </Button>
+                    )}
+                    {!isCurrentUser && (isStale || hasNoData) && (
+                      <Button
+                        size="sm"
+                        variant={(isVeryStale || hasNoData) ? "default" : "outline"}
+                        className={(isVeryStale || hasNoData) ? "bg-orange-500 hover:bg-orange-600 text-white" : ""}
+                        onClick={() => {
+                          if ((window as any).requestUserLocation) {
+                            (window as any).requestUserLocation(member.userId, member.firstName);
+                          }
+                        }}
+                        data-testid={`button-request-location-${member.userId}`}
+                      >
+                        <MapPin className="h-4 w-4 mr-1" />
+                        Request
+                      </Button>
+                    )}
+                  </div>
                 </div>
               );
             })}
