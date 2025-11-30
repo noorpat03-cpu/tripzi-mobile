@@ -103,6 +103,8 @@ function determineTravelMode(speed: number | null): 'stationary' | 'walking' | '
 }
 
 export async function getRachelLocationContext(userId: string): Promise<LocationContext> {
+  console.log(`[RachelLocation] Getting location context for user ${userId}`);
+  
   const locationContext: LocationContext = {
     hasActiveSessions: false,
     sessions: [],
@@ -113,6 +115,7 @@ export async function getRachelLocationContext(userId: string): Promise<Location
 
   try {
     const activeSessions = await storage.getLocationSessionsByUser(userId);
+    console.log(`[RachelLocation] Found ${activeSessions.length} active sessions for user ${userId}`);
     
     if (activeSessions.length === 0) {
       return locationContext;
@@ -121,6 +124,11 @@ export async function getRachelLocationContext(userId: string): Promise<Location
     locationContext.hasActiveSessions = true;
 
     const currentUserFix = await storage.getLatestLocationForUser(userId);
+    console.log(`[RachelLocation] Current user fix:`, currentUserFix ? {
+      lat: currentUserFix.latitude.toFixed(6),
+      lng: currentUserFix.longitude.toFixed(6),
+      timestamp: currentUserFix.timestamp
+    } : 'none');
     
     if (currentUserFix) {
       const minutesSinceUpdate = (Date.now() - currentUserFix.timestamp.getTime()) / 1000 / 60;
@@ -133,6 +141,8 @@ export async function getRachelLocationContext(userId: string): Promise<Location
     }
 
     for (const session of activeSessions) {
+      console.log(`[RachelLocation] Processing session ${session.id}: ${session.name}`);
+      
       const members = await db
         .select({
           userId: locationSessionMembers.userId,
@@ -148,6 +158,7 @@ export async function getRachelLocationContext(userId: string): Promise<Location
           )
         );
 
+      console.log(`[RachelLocation] Session ${session.id} has ${members.length} accepted members`);
       const participants = [];
 
       for (const member of members) {
@@ -165,9 +176,13 @@ export async function getRachelLocationContext(userId: string): Promise<Location
           .orderBy(desc(locationFixes.timestamp))
           .limit(1);
 
+        const displayName = `${member.firstName || 'Unknown'} ${member.lastName || ''}`.trim();
+        console.log(`[RachelLocation] Member ${displayName} (${member.userId}): ${latestFix ? 
+          `lat=${latestFix.latitude.toFixed(6)}, lng=${latestFix.longitude.toFixed(6)}, timestamp=${latestFix.timestamp}` : 
+          'no location fix found'}`);
+
         if (!latestFix) continue;
 
-        const displayName = `${member.firstName || 'Unknown'} ${member.lastName || ''}`.trim();
         const travelMode = determineTravelMode(latestFix.speed);
         const freshness = calculateFreshness(latestFix.timestamp);
         const minutesSinceUpdate = Math.round((Date.now() - latestFix.timestamp.getTime()) / 1000 / 60);

@@ -11575,29 +11575,37 @@ The Tripzi Team
 
       // CRITICAL FIX: Actually persist the location to the database!
       // This was the bug - we logged receipt but never saved it
-      const locationFix = await storage.createLocationFix({
-        sessionId: contextType === 'session' ? contextId : null as any,
-        userId,
-        journeyId: contextType === 'journey' ? contextId : undefined,
-        tripId: contextType === 'trip' ? contextId : undefined,
-        contextType,
-        latitude,
-        longitude,
-        accuracy: accuracy || 0,
-        speed: speed || null,
-        heading: heading || null,
-        altitude: altitude || null,
-        altitudeAccuracy: null,
-        battery: battery || null,
-        isCharging: isCharging || null,
-        deviceModel: null,
-        osVersion: null,
-        appVersion: null,
-        source: source || 'foreground',
-        timestamp: timestamp ? new Date(timestamp) : new Date()
-      });
-
-      console.log(`[Location Update] Persisted location fix ID ${locationFix.id} for user ${userId}`);
+      let locationFix;
+      try {
+        locationFix = await storage.createLocationFix({
+          sessionId: contextType === 'session' ? contextId : null as any,
+          userId,
+          journeyId: contextType === 'journey' ? contextId : undefined,
+          tripId: contextType === 'trip' ? contextId : undefined,
+          contextType,
+          latitude,
+          longitude,
+          accuracy: accuracy || 0,
+          speed: speed || null,
+          heading: heading || null,
+          altitude: altitude || null,
+          altitudeAccuracy: null,
+          battery: battery || null,
+          isCharging: isCharging || null,
+          deviceModel: null,
+          osVersion: null,
+          appVersion: null,
+          source: source || 'foreground',
+          timestamp: timestamp ? new Date(timestamp) : new Date()
+        });
+        console.log(`[Location Update] ✅ Persisted location fix ID ${locationFix.id} for user ${userId}, sessionId=${contextType === 'session' ? contextId : 'null'}`);
+      } catch (storageError) {
+        console.error(`[Location Update] ❌ STORAGE FAILURE for user ${userId}:`, storageError);
+        return res.status(500).json({
+          success: false,
+          error: 'Failed to save location to database'
+        });
+      }
 
       // Broadcast update via WebSocket to notify other participants in real-time
       try {
