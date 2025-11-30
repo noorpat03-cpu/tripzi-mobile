@@ -191,6 +191,7 @@ class LocationUpdateManager {
     try {
       const token = await this.getAuthToken();
       
+      console.log('[LocationUpdateManager] Sending POST /api/location/update...');
       const response = await fetch('/api/location/update', {
         method: 'POST',
         headers: { 
@@ -200,13 +201,25 @@ class LocationUpdateManager {
         body: JSON.stringify(fix)
       });
 
+      console.log('[LocationUpdateManager] Response status:', response.status, response.statusText);
+
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        console.error('[LocationUpdateManager] ❌ Server rejected update:', {
+          status: response.status,
+          error: errorData.error,
+          contextType: fix.contextType,
+          contextId: fix.contextId
+        });
         throw new Error(errorData.error || `HTTP ${response.status}`);
       }
 
       const result = await response.json();
-      console.log('[LocationUpdateManager] Update successful:', result);
+      console.log('[LocationUpdateManager] ✅ Server accepted update:', {
+        fixId: result.fixId,
+        timestamp: result.timestamp,
+        message: result.message
+      });
       
       this.onUpdate?.(fix);
     } catch (error) {

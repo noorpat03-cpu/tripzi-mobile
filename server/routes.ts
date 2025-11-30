@@ -11519,12 +11519,15 @@ The Tripzi Team
 
       // Verify access to the context (session/journey/trip)
       let hasAccess = false;
+      console.log(`[Location Update] Checking access for user ${userId} to ${contextType} ${contextId}`);
+      
       if (contextType === 'session') {
         const session = await storage.getLocationSession(contextId);
         if (session) {
           // Check if user is the creator OR an accepted member
           if (session.creatorId === userId) {
             hasAccess = true;
+            console.log(`[Location Update] User ${userId} is session creator`);
           } else {
             // Check if user is an accepted member
             const membership = await db
@@ -11539,7 +11542,10 @@ The Tripzi Team
               )
               .limit(1);
             hasAccess = membership.length > 0;
+            console.log(`[Location Update] User ${userId} membership check: found=${membership.length}, hasAccess=${hasAccess}`);
           }
+        } else {
+          console.log(`[Location Update] Session ${contextId} not found`);
         }
       } else if (contextType === 'journey') {
         hasAccess = await checkJourneyAccess(contextId, userId);
@@ -11548,13 +11554,14 @@ The Tripzi Team
       }
 
       if (!hasAccess) {
+        console.log(`[Location Update] ❌ ACCESS DENIED for user ${userId} to ${contextType} ${contextId}`);
         return res.status(403).json({
           success: false,
           error: 'You do not have access to this context'
         });
       }
 
-      console.log(`[Location Update] Auto-update from ${userId}:`, {
+      console.log(`[Location Update] ✅ Authorized update from ${userId}:`, {
         contextType,
         contextId,
         lat: latitude.toFixed(6),
@@ -11562,7 +11569,8 @@ The Tripzi Team
         accuracy: `${accuracy}m`,
         speed: speed !== null ? `${speed.toFixed(2)} m/s` : 'null',
         battery: battery !== null ? `${battery}%` : 'unknown',
-        source
+        source,
+        hasAccess: true // Confirmed access check passed
       });
 
       // CRITICAL FIX: Actually persist the location to the database!

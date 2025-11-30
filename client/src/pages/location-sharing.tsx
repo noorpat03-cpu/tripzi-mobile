@@ -486,6 +486,17 @@ function MapPanel({
   }, [sessionId]);
 
   useEffect(() => {
+    // DEBUG: Log all conditions for auto-start
+    console.log('[MapPanel] Auto-start check:', {
+      sessionId,
+      isSharing,
+      isAuthenticated,
+      authLoading,
+      startAttempted: startAttemptedRef.current,
+      hasGeolocation: !!navigator.geolocation,
+      userId: user?.uid || 'none'
+    });
+    
     const shouldAutoStart = 
       sessionId && 
       !isSharing && 
@@ -505,7 +516,7 @@ function MapPanel({
         console.log('[MapPanel] Auto-starting location sharing from staleness email:', sessionId);
         sessionStorage.removeItem('auto_start_session'); // Clear flag
       } else {
-        console.log('[MapPanel] Auto-starting location sharing for session:', sessionId);
+        console.log('[MapPanel] Auto-starting location sharing for session:', sessionId, 'by user:', user?.uid);
       }
       
       startSharing('session', sessionId, sessionId)

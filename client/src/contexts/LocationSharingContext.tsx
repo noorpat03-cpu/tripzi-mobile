@@ -685,7 +685,15 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
     tripId?: number,
     journeyId?: string
   ) => {
+    console.log('[LocationSharing] startSharing called:', {
+      contextType,
+      contextId,
+      sessionId,
+      userId: auth.currentUser?.uid || 'not authenticated'
+    });
+    
     if (!navigator.geolocation) {
+      console.error('[LocationSharing] Geolocation not supported');
       toast({
         variant: 'destructive',
         title: 'Not Supported',
@@ -696,7 +704,9 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
 
     try {
       // Step 1: Enable location sharing in database
+      console.log('[LocationSharing] Step 1: Calling enableLocationSharing API...');
       await enableLocationSharing(contextType, contextId);
+      console.log('[LocationSharing] Step 1 SUCCESS: Location sharing enabled in database');
 
       // Step 2: Save sharing context
       setSharingContext({ contextType, contextId, sessionId, tripId, journeyId });
@@ -712,32 +722,40 @@ export function LocationSharingProvider({ children }: LocationSharingProviderPro
       await connectWebSocket(contextType, contextId, sessionId, tripId, journeyId);
 
       // Step 3.5: Start automatic GPS location updates
-      console.log('[LocationSharing] Starting LocationUpdateManager for automatic updates');
+      console.log('[LocationSharing] Step 3.5: Creating LocationUpdateManager for', contextType, contextId);
       const manager = new LocationUpdateManager(
         contextType,
         contextId,
         async () => {
           const user = auth.currentUser;
-          if (!user) throw new Error('User not authenticated');
+          if (!user) {
+            console.error('[LocationUpdateManager] User not authenticated when getting token');
+            throw new Error('User not authenticated');
+          }
+          console.log('[LocationUpdateManager] Getting Firebase token for user:', user.uid);
           return await user.getIdToken();
         },
         (fix) => {
-          console.log('[LocationUpdateManager] Update sent successfully:', {
+          console.log('[LocationUpdateManager] ✅ Update sent successfully:', {
             lat: fix.latitude.toFixed(6),
             lng: fix.longitude.toFixed(6),
-            battery: fix.battery !== null ? `${fix.battery}%` : 'unknown'
+            battery: fix.battery !== null ? `${fix.battery}%` : 'unknown',
+            contextType: fix.contextType,
+            contextId: fix.contextId
           });
         },
         (error) => {
+          console.error('[LocationUpdateManager] ❌ Update FAILED:', error);
           // Silent error handling - no toast notifications for automatic updates
           // This keeps the experience subtle and non-intrusive
           console.warn('[LocationUpdateManager] Error (silent):', error);
         }
       );
       
+      console.log('[LocationSharing] Step 3.5b: Calling manager.start()...');
       await manager.start();
       setLocationManager(manager);
-      console.log('[LocationSharing] LocationUpdateManager started');
+      console.log('[LocationSharing] Step 3.5c: ✅ LocationUpdateManager started and running');
 
       // Step 3.6: Register Periodic Background Sync for automatic updates when app is backgrounded
       // This is Layer 1 of the 3-layer redundancy system
