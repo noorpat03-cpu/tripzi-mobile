@@ -70,80 +70,108 @@ function getAirportLink(iataCode: string): string {
   return `https://www.google.com/search?q=${iataCode}+airport+information`;
 }
 
+// Measure card height before rendering (for accurate page break detection)
+function measureBookingCardHeight(doc: jsPDF, booking: TravelBooking, pageWidth: number): number {
+  const details = booking.details as any;
+  const contentWidth = pageWidth - 45;
+  
+  // Track total pixel height needed
+  let totalHeight = 18; // Base: title bar + padding
+  
+  // Date line (6px)
+  totalHeight += 6;
+  
+  // Confirmation line (6px)
+  if (booking.confirmationNumber) totalHeight += 6;
+  
+  if (booking.type === 'flight') {
+    if (details?.departure?.airport && details?.arrival?.airport) totalHeight += 6; // Route
+    if (details?.departure?.time || details?.arrival?.time) totalHeight += 6; // Times
+    if (details?.airline || details?.flightNumber) totalHeight += 6; // Airline
+    // Airport links: label (4px) + URL (6px) per airport = 10px each
+    if (details?.departure?.airport) totalHeight += 10;
+    if (details?.arrival?.airport) totalHeight += 10;
+  } else if (booking.type === 'hotel') {
+    if (details?.checkIn || details?.checkOut || details?.checkInTime || details?.checkOutTime) totalHeight += 6;
+    // Address with wrapping (5px per line)
+    const hotelAddress = details?.address || details?.hotelAddress;
+    if (hotelAddress) {
+      const addressLines = wrapText(doc, `Address: ${hotelAddress}`, contentWidth);
+      totalHeight += addressLines.length * 5;
+    }
+    if (details?.roomType) totalHeight += 6;
+    if (details?.phone) totalHeight += 6;
+    // Hotel link: label (4px) + 2 URL lines (4px each) = 12px
+    totalHeight += 12;
+  } else if (booking.type === 'activity') {
+    if (details?.location) totalHeight += 6;
+    if (details?.time || booking.startTime) totalHeight += 6;
+    // Description (5px per line, max 4 lines)
+    const description = details?.description || details?.notes || booking.notes;
+    if (description) {
+      const descLines = wrapText(doc, `Details: ${description}`, contentWidth);
+      totalHeight += Math.min(descLines.length, 4) * 5;
+    }
+    // Highlights (5px per line, max 2 lines)
+    if (details?.highlights && Array.isArray(details.highlights)) {
+      const highlightsText = `Highlights: ${details.highlights.join(', ')}`;
+      const highlightLines = wrapText(doc, highlightsText, contentWidth);
+      totalHeight += Math.min(highlightLines.length, 2) * 5;
+    }
+    if (details?.bookingUrl || details?.websiteUrl) totalHeight += 6;
+  } else if (booking.type === 'train') {
+    if (details?.departure?.station && details?.arrival?.station) totalHeight += 6;
+    if (details?.departure?.time || details?.arrival?.time) totalHeight += 6;
+    if (details?.trainNumber || details?.operator) totalHeight += 6;
+  } else if (booking.type === 'car') {
+    if (details?.pickupLocation) totalHeight += 6;
+    if (details?.dropoffLocation && details.dropoffLocation !== details?.pickupLocation) totalHeight += 6;
+    if (details?.carType || details?.company) totalHeight += 6;
+  } else if (booking.type === 'restaurant') {
+    if (details?.address || details?.location) totalHeight += 6;
+    if (details?.time || booking.startTime) totalHeight += 6;
+    if (details?.cuisine) totalHeight += 6;
+  }
+  
+  return Math.max(35, totalHeight + 8); // Add bottom padding
+}
+
 function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number, pageWidth: number): number {
   const details = booking.details as any;
   const contentWidth = pageWidth - 45; // Width for text content
   
-  // Pre-calculate wrapped text to determine card height
-  let contentLines = 0;
+  // Pre-calculate wrapped text for rendering
   let extraContent: { type: string; lines: string[]; url?: string }[] = [];
   
-  // Base content: date, confirmation
-  contentLines += 1; // Date
-  if (booking.confirmationNumber) contentLines += 1;
-  
-  if (booking.type === 'flight') {
-    if (details?.departure?.airport && details?.arrival?.airport) contentLines += 1;
-    if (details?.departure?.time || details?.arrival?.time) contentLines += 1;
-    if (details?.airline || details?.flightNumber) contentLines += 1;
-    // Airport links with URLs (2 lines per airport)
-    if (details?.departure?.airport) contentLines += 2;
-    if (details?.arrival?.airport) contentLines += 2;
-  } else if (booking.type === 'hotel') {
-    if (details?.checkIn || details?.checkOut || details?.checkInTime || details?.checkOutTime) contentLines += 1;
-    // Full address with wrapping - check both address and hotelAddress fields
+  // Pre-calculate hotel address if exists
+  if (booking.type === 'hotel') {
     const hotelAddress = details?.address || details?.hotelAddress;
     if (hotelAddress) {
       const addressLines = wrapText(doc, `Address: ${hotelAddress}`, contentWidth);
       extraContent.push({ type: 'address', lines: addressLines });
-      contentLines += addressLines.length;
     }
-    if (details?.roomType) contentLines += 1;
-    // Hotel website with visible URL (since Google Docs strips PDF links)
-    contentLines += 2; // Two lines for the link
+    // Hotel URL
     const hotelSearchQuery = encodeURIComponent(`${booking.title} hotel`);
     const hotelUrl = details?.websiteUrl || details?.website || `https://www.google.com/search?q=${hotelSearchQuery}`;
     extraContent.push({ type: 'website', lines: [hotelUrl], url: hotelUrl });
-    // Hotel phone
-    if (details?.phone) contentLines += 1;
   } else if (booking.type === 'activity') {
-    if (details?.location) contentLines += 1;
-    if (details?.time || booking.startTime) contentLines += 1;
-    // Activity description with full text wrapping
     const description = details?.description || details?.notes || booking.notes;
     if (description) {
       const descLines = wrapText(doc, `Details: ${description}`, contentWidth);
       extraContent.push({ type: 'description', lines: descLines });
-      contentLines += Math.min(descLines.length, 4); // Max 4 lines for description
     }
-    // Sightseeing highlights
     if (details?.highlights && Array.isArray(details.highlights)) {
       const highlightsText = `Highlights: ${details.highlights.join(', ')}`;
       const highlightLines = wrapText(doc, highlightsText, contentWidth);
       extraContent.push({ type: 'highlights', lines: highlightLines });
-      contentLines += Math.min(highlightLines.length, 2);
     }
-    // Activity website/booking link
     if (details?.bookingUrl || details?.websiteUrl) {
-      contentLines += 1;
       extraContent.push({ type: 'activityLink', lines: ['View Activity Details'], url: details.bookingUrl || details.websiteUrl });
     }
-  } else if (booking.type === 'train') {
-    if (details?.departure?.station && details?.arrival?.station) contentLines += 1;
-    if (details?.departure?.time || details?.arrival?.time) contentLines += 1;
-    if (details?.trainNumber || details?.operator) contentLines += 1;
-  } else if (booking.type === 'car') {
-    if (details?.pickupLocation) contentLines += 1;
-    if (details?.dropoffLocation && details.dropoffLocation !== details?.pickupLocation) contentLines += 1;
-    if (details?.carType || details?.company) contentLines += 1;
-  } else if (booking.type === 'restaurant') {
-    if (details?.address || details?.location) contentLines += 1;
-    if (details?.time || booking.startTime) contentLines += 1;
-    if (details?.cuisine) contentLines += 1;
   }
   
-  // Calculate card height: base 20px + 6px per content line
-  const cardHeight = Math.max(35, 20 + (contentLines * 6));
+  // Use measured height for accurate card sizing
+  const cardHeight = measureBookingCardHeight(doc, booking, pageWidth);
   
   // Draw card background
   doc.setFillColor(250, 251, 252);
@@ -503,7 +531,12 @@ export async function generateCombinedItineraryPdf(options: CombinedPdfOptions):
     for (let tripIndex = 0; tripIndex < tripsWithBookings.length; tripIndex++) {
       const { trip, bookings } = tripsWithBookings[tripIndex];
 
-      if (yPosition > 240) {
+      // Check if trip header and first booking would fit on current page
+      const tripHeaderHeight = 30; // Trip header + date line
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const bottomMargin = 25;
+      
+      if (yPosition + tripHeaderHeight > pageHeight - bottomMargin) {
         doc.addPage();
         yPosition = 20;
       }
@@ -534,7 +567,13 @@ export async function generateCombinedItineraryPdf(options: CombinedPdfOptions):
         });
 
         for (const booking of sortedBookings) {
-          if (yPosition > 245) {
+          // Measure card height BEFORE rendering for accurate page break detection
+          const cardHeight = measureBookingCardHeight(doc, booking, pageWidth);
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const bottomMargin = 25; // Space for footer
+          
+          // Check if card would overflow page
+          if (yPosition + cardHeight > pageHeight - bottomMargin) {
             doc.addPage();
             yPosition = 20;
           }

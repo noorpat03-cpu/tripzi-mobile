@@ -2423,6 +2423,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const dbUser = await storage.getUser(userId);
           if (dbUser && (dbUser.firstName || dbUser.lastName)) {
             userProfile = {
+              firstName: dbUser.firstName || '',
+              lastName: dbUser.lastName || '',
               displayName: [dbUser.firstName, dbUser.lastName].filter(Boolean).join(' '),
               email: dbUser.email
             };
@@ -2435,7 +2437,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Fallback to Firebase if not in database yet
       if (!userProfile && firebaseUser) {
+        const nameParts = (firebaseUser.name || '').split(' ');
         userProfile = {
+          firstName: nameParts[0] || firebaseUser.email?.split('@')[0] || '',
+          lastName: nameParts.slice(1).join(' ') || '',
           displayName: firebaseUser.name || firebaseUser.email?.split('@')[0],
           email: firebaseUser.email
         };
@@ -3115,6 +3120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     <tr><td style="height: 8px;"></td></tr>`
                   ).join('');
                   
+                  const userName = userProfile.firstName || userProfile.displayName?.split(' ')[0] || 'there';
                   const emailHtml = `
                     <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #fff;">
                       <div style="background: linear-gradient(135deg, #2563eb, #06b6d4); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
@@ -3122,18 +3128,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
                         <p style="color: rgba(255,255,255,0.9); margin: 8px 0 0; font-size: 14px;">Your AI Travel Companion</p>
                       </div>
                       <div style="padding: 30px; background: #fff;">
-                        <h2 style="color: #1e293b; margin-top: 0; font-size: 22px;">Hi ${userProfile.firstName || 'Traveler'}! 👋</h2>
-                        <p style="color: #64748b; font-size: 15px; line-height: 1.6;">Great news! Your itineraries are ready and waiting on Google Drive. Click the links below to access them anytime:</p>
+                        <h2 style="color: #1e293b; margin-top: 0; font-size: 22px;">Hey ${userName}! 👋</h2>
+                        <p style="color: #64748b; font-size: 15px; line-height: 1.6;">I've put together your trip itineraries and saved them to Google Drive for easy access. Here are your links:</p>
                         <table style="width: 100%; margin: 24px 0; border-spacing: 0;">
                           ${linksHtml}
                         </table>
-                        <div style="background: #fef3c7; padding: 16px; border-radius: 8px; margin: 20px 0;">
-                          <p style="color: #92400e; margin: 0; font-size: 14px;">💡 <strong>Tip:</strong> Share these links with your travel companions - they're ready to view!</p>
+                        <div style="background: #e0f2fe; padding: 16px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0ea5e9;">
+                          <p style="color: #0369a1; margin: 0; font-size: 14px;">💡 <strong>Quick tip:</strong> These links are shareable! Feel free to send them to your travel companions so everyone stays on the same page.</p>
                         </div>
-                        <p style="color: #64748b; font-size: 15px;">Happy travels!<br/><strong>- Rachel 🌍</strong></p>
+                        <p style="color: #64748b; font-size: 15px; line-height: 1.6;">I'm here if you need anything else - just ask! Whether it's checking on your flights, finding the best restaurants nearby, or organizing your next adventure.</p>
+                        <p style="color: #1e293b; font-size: 15px; margin-top: 20px;">Have an amazing trip! ✨<br/><strong style="color: #2563eb;">- Rachel</strong><br/><span style="color: #94a3b8; font-size: 13px;">Your AI Travel Companion</span></p>
                       </div>
                       <div style="background: #f1f5f9; padding: 20px; text-align: center; border-radius: 0 0 12px 12px;">
-                        <p style="color: #94a3b8; margin: 0; font-size: 12px;">Sent with love from Tripzi • <a href="https://tripzi.app" style="color: #2563eb;">tripzi.app</a></p>
+                        <p style="color: #94a3b8; margin: 0; font-size: 12px;">Sent with ❤️ from Tripzi • <a href="https://tripzi.app" style="color: #2563eb;">tripzi.app</a></p>
                       </div>
                     </div>
                   `;
