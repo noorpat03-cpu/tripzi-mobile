@@ -2866,8 +2866,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Feature: Google Drive sharing intent detection
       const driveIntent = deepSeekTravelGuru.detectDriveIntent(req.body.message);
+      console.log(`📁 [Drive Intent] Message: "${req.body.message?.substring(0, 100)}" | Detected: ${driveIntent.detected} | MultipleTrips: ${driveIntent.multipleTrips || false}`);
+      
       if (driveIntent.detected && userId) {
-        console.log('📁 [Drive Debug] Drive sharing intent detected');
+        console.log('📁 [Drive Debug] Drive sharing intent detected - proceeding with upload');
         
         // Filter to only current/upcoming trips
         const currentTrips = tripHistory.filter((t: any) => {
@@ -3023,6 +3025,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const response = await deepSeekTravelGuru.chat(enhancedRequest);
+      
+      // CRITICAL SAFEGUARD: Prevent hallucinated Google Drive links
+      // If response contains drive.google.com URLs but didn't go through our Drive pipeline,
+      // replace them with a warning message
+      if (response.message && typeof response.message === 'string') {
+        const driveUrlPattern = /https?:\/\/(?:drive\.google\.com|docs\.google\.com)\/[^\s\])"']*/gi;
+        const hasDriveLinks = driveUrlPattern.test(response.message);
+        
+        if (hasDriveLinks && !response.driveLink && !response.driveLinks) {
+          console.warn('⚠️ [Drive Hallucination Guard] Detected hallucinated Drive links in response - replacing with error message');
+          response.message = response.message.replace(driveUrlPattern, '[Link generation failed - please try again with "share my trip to Google Drive"]');
+          response.hallucinationBlocked = true;
+        }
+      }
+      
       res.json(response);
     } catch (error) {
       console.error('Rachel AI chat error:', error);
