@@ -151,7 +151,7 @@ class GoogleDriveService {
         };
       }
 
-      const trip = await storage.getTrip(tripId);
+      const trip = await storage.getTripById(tripId);
       const tripName = trip?.name || `Trip_${tripId}`;
 
       const uploadResult = await this.uploadItineraryPdf(userId, {
