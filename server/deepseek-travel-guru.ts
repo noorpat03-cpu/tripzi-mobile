@@ -644,20 +644,22 @@ KEY INSTRUCTIONS:
    * Detect if user is requesting to share via Google Drive
    * Feature: Natural Language Drive Sharing
    */
-  detectDriveIntent(message: string): { detected: boolean; tripMention?: string } {
+  detectDriveIntent(message: string): { detected: boolean; tripMention?: string; multipleTrips?: boolean } {
     const lowerMessage = message.toLowerCase();
     
-    // Drive sharing patterns
+    // Drive sharing patterns - expanded to cover more natural language variations
     const drivePatterns = [
       /(?:share|upload|save|put)\s+(?:my\s+|the\s+|this\s+)?(?:trip|itinerary|plan|journey)\s+(?:to|on|in)\s+(?:google\s+)?drive/i,
-      /(?:google\s+)?drive\s+(?:link|share|sharing)/i,
-      /create\s+(?:a\s+)?(?:google\s+)?drive\s+link/i,
-      /(?:can\s+you\s+)?(?:share|upload)\s+(?:to|on)\s+(?:google\s+)?drive/i,
+      /(?:google\s+)?drive\s+(?:link|share|sharing|doc|docs|document|documents|file|files)/i,
+      /create\s+(?:a\s+)?(?:google\s+)?drive\s+(?:link|doc|docs|document|file)/i,
+      /(?:can\s+you\s+)?(?:share|upload|make|create|generate)\s+(?:to|on|a|some|two|multiple)?\s*(?:google\s+)?drive/i,
       /(?:get|give|send)\s+(?:me\s+)?(?:a\s+)?drive\s+link/i,
       /share\s+(?:via|through|using)\s+(?:google\s+)?drive/i,
       /(?:put|save)\s+(?:it|this)\s+(?:on|in|to)\s+(?:google\s+)?drive/i,
       /upload\s+(?:to|on)\s+(?:my\s+)?(?:google\s+)?drive/i,
-      /(?:share|export)\s+as\s+(?:a\s+)?(?:google\s+)?drive\s+(?:link|file)/i,
+      /(?:share|export)\s+as\s+(?:a\s+)?(?:google\s+)?drive\s+(?:link|file|doc)/i,
+      /make\s+(?:a\s+|some\s+|two\s+|multiple\s+)?(?:google\s+)?drive\s+(?:doc|docs|document|documents|file|files|link|links)/i,
+      /(?:google\s+)?drive\s+(?:itinerary|itineraries)/i,
     ];
     
     const isDriveRequest = drivePatterns.some(pattern => pattern.test(lowerMessage));
@@ -666,7 +668,17 @@ KEY INSTRUCTIONS:
       return { detected: false };
     }
     
+    // Detect if user wants multiple documents
+    const multiplePatterns = [
+      /two\s+(?:google\s+)?drive/i,
+      /multiple\s+(?:google\s+)?drive/i,
+      /separate\s+(?:google\s+)?drive/i,
+      /(?:both|each)\s+(?:trip|itinerary)/i,
+    ];
+    const multipleTrips = multiplePatterns.some(pattern => pattern.test(lowerMessage));
+    
     console.log('📁 Drive sharing intent detected in message:', message);
+    console.log('📁 Multiple trips requested:', multipleTrips);
     
     // Try to extract trip name mention
     const tripMentionPatterns = [
@@ -679,11 +691,11 @@ KEY INSTRUCTIONS:
       if (match && match[1]) {
         const tripMention = match[1].trim();
         console.log('📁 Trip mention detected:', tripMention);
-        return { detected: true, tripMention };
+        return { detected: true, tripMention, multipleTrips };
       }
     }
     
-    return { detected: true };
+    return { detected: true, multipleTrips };
   }
 
   // Airport code to city name mapping

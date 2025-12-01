@@ -2939,17 +2939,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return res.json(response);
           }
         } else if (currentTrips.length > 1) {
-          // Multiple trips - ask which one
-          const tripNames = currentTrips.map((t: any, i: number) => `${i + 1}. ${t.name}`).join(', ');
-          const response = await deepSeekTravelGuru.chat({
-            ...enhancedRequest,
-            message: `[SYSTEM: User wants to share to Google Drive but has ${currentTrips.length} trips. Ask which one: ${tripNames}] ${req.body.message}`
-          });
-          return res.json({
-            ...response,
-            needsTripSelection: true,
-            availableTrips: currentTrips.map((t: any) => ({ id: t.id, name: t.name }))
-          });
+          // Multiple trips - check if user wants all or should choose
+          if (driveIntent.multipleTrips) {
+            // User wants multiple Drive docs - create links for all trips
+            console.log(`📁 [Drive] Creating multiple Drive links for ${currentTrips.length} trips`);
+            
+            try {
+              const { googleDriveService } = await import('./google-drive-service');
+              
+              // First verify Drive scope is available
+              const scopeCheck = await googleDriveService.verifyDriveScope(userId);
+              if (!scopeCheck.hasScope) {
+                console.log(`📁 [Drive] Scope check failed: ${scopeCheck.error}`);
+                const response = await deepSeekTravelGuru.chat({
+                  ...enhancedRequest,
+                  message: `[SYSTEM: Google Drive access is not authorized. The user needs to reconnect their Google account in Settings to grant Drive permissions.] ${req.body.message}`
+                });
+                return res.json({ ...response, needsDriveReconnect: true });
+              }
+              
+              // Create links for all trips
+              const driveResults: { tripName: string; link?: string; error?: string }[] = [];
+              for (const trip of currentTrips) {
+                console.log(`📁 [Drive] Uploading: ${trip.name}`);
+                const result = await googleDriveService.createShareableLink(userId, trip.id);
+                if (result.success) {
+                  console.log(`✅ [Drive] Created link for ${trip.name}: ${result.link}`);
+                  driveResults.push({ tripName: trip.name, link: result.link });
+                } else {
+                  console.error(`❌ [Drive] Failed for ${trip.name}: ${result.error}`);
+                  driveResults.push({ tripName: trip.name, error: result.error });
+                }
+              }
+              
+              // Build summary for Rachel
+              const successLinks = driveResults.filter(r => r.link).map(r => `- ${r.tripName}: ${r.link}`).join('\n');
+              const failedTrips = driveResults.filter(r => r.error).map(r => r.tripName).join(', ');
+              
+              let systemMessage = `[SYSTEM: Successfully created Google Drive links for ${driveResults.filter(r => r.link).length} trips:\n${successLinks}`;
+              if (failedTrips) {
+                systemMessage += `\nFailed to create links for: ${failedTrips}`;
+              }
+              systemMessage += `\nShare these links with the user.]`;
+              
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `${systemMessage} ${req.body.message}`
+              });
+              
+              return res.json({
+                ...response,
+                driveLinks: driveResults.filter(r => r.link).map(r => ({ tripName: r.tripName, link: r.link }))
+              });
+            } catch (error: any) {
+              console.error('❌ [Drive] Error creating multiple links:', error);
+              const response = await deepSeekTravelGuru.chat({
+                ...enhancedRequest,
+                message: `[SYSTEM: Error creating Drive links. Apologize and offer to email the itineraries instead.] ${req.body.message}`
+              });
+              return res.json(response);
+            }
+          } else {
+            // Ask which one
+            const tripNames = currentTrips.map((t: any, i: number) => `${i + 1}. ${t.name}`).join(', ');
+            const response = await deepSeekTravelGuru.chat({
+              ...enhancedRequest,
+              message: `[SYSTEM: User wants to share to Google Drive but has ${currentTrips.length} trips. Ask which one (or if they want all): ${tripNames}] ${req.body.message}`
+            });
+            return res.json({
+              ...response,
+              needsTripSelection: true,
+              availableTrips: currentTrips.map((t: any) => ({ id: t.id, name: t.name }))
+            });
+          }
         } else {
           // No trips found
           const response = await deepSeekTravelGuru.chat({
