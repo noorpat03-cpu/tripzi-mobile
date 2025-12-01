@@ -643,9 +643,15 @@ KEY INSTRUCTIONS:
   /**
    * Detect if user is requesting to share via Google Drive
    * Feature: Natural Language Drive Sharing
+   * Also detects itinerary document creation requests (implicit Drive)
    */
-  detectDriveIntent(message: string): { detected: boolean; tripMention?: string; multipleTrips?: boolean } {
+  detectDriveIntent(message: string, conversationHistory?: Array<{ role: string; content: string }>): { detected: boolean; tripMention?: string; multipleTrips?: boolean } {
     const lowerMessage = message.toLowerCase();
+    
+    // Check if Drive was mentioned in recent conversation (context awareness)
+    const hasDriveContext = conversationHistory?.slice(-6).some(msg => 
+      /drive|google\s*drive/i.test(msg.content)
+    ) || false;
     
     // Drive sharing patterns - expanded to cover more natural language variations
     const drivePatterns = [
@@ -662,9 +668,42 @@ KEY INSTRUCTIONS:
       /(?:google\s+)?drive\s+(?:itinerary|itineraries)/i,
     ];
     
-    const isDriveRequest = drivePatterns.some(pattern => pattern.test(lowerMessage));
+    // NEW: Patterns for document/itinerary creation that imply Drive sharing
+    // These detect doc creation requests even without explicit "drive" keyword
+    const implicitDrivePatterns = [
+      // "create two docs" / "upload two docs" - document creation for sharing
+      /(?:create|upload|make|generate)\s+(?:two|2|multiple|both|separate)\s+(?:docs|documents|files|itineraries|pdfs)/i,
+      // "create a doc for Egypt" / "make a document for the whole journey"
+      /(?:create|upload|make|generate)\s+(?:a\s+)?(?:doc|document|file|itinerary|pdf)\s+(?:for|about|of)/i,
+      // "one doc for Egypt and another for family"
+      /one\s+(?:doc|document|for).+(?:and\s+)?another\s+(?:doc|document|for)/i,
+      // "create both versions" / "please proceed" (follow-up after Drive discussion)
+      /(?:create|make|upload|generate)\s+both\s+(?:versions|docs|documents|files)/i,
+      // "yes, create them" / "please create both" (confirmation after Drive discussion)
+      /(?:yes|please|go ahead|proceed).{0,20}(?:create|make|upload)\s+(?:them|both|the\s+docs)/i,
+    ];
     
-    if (!isDriveRequest) {
+    // Continuation patterns - when user confirms after Drive was discussed
+    const continuationPatterns = [
+      /^(?:yes|yeah|yep|sure|ok|okay|please|proceed|go ahead|let'?s?\s+(?:do|go)|create\s+(?:them|both|it))/i,
+      /(?:please\s+)?(?:create|make|upload|generate)\s+(?:both|them|the)\s*(?:versions?|docs?|documents?|files?)?/i,
+      /no\s+tweaks?/i,
+      /let'?s?\s+proceed/i,
+    ];
+    
+    const isDriveRequest = drivePatterns.some(pattern => pattern.test(lowerMessage));
+    const isImplicitDriveRequest = implicitDrivePatterns.some(pattern => pattern.test(lowerMessage));
+    const isContinuation = hasDriveContext && continuationPatterns.some(pattern => pattern.test(lowerMessage));
+    
+    console.log('📁 [Drive Debug] Pattern matching:', {
+      message: message.substring(0, 80),
+      isDriveRequest,
+      isImplicitDriveRequest,
+      isContinuation,
+      hasDriveContext
+    });
+    
+    if (!isDriveRequest && !isImplicitDriveRequest && !isContinuation) {
       return { detected: false };
     }
     
@@ -674,6 +713,11 @@ KEY INSTRUCTIONS:
       /multiple\s+(?:google\s+)?drive/i,
       /separate\s+(?:google\s+)?drive/i,
       /(?:both|each)\s+(?:trip|itinerary)/i,
+      // NEW: Match "two docs", "both versions", etc.
+      /(?:two|2|multiple|both|separate)\s+(?:docs|documents|files|itineraries|pdfs)/i,
+      /one\s+(?:doc|document).+another/i,
+      /create\s+both/i,
+      /both\s+versions/i,
     ];
     const multipleTrips = multiplePatterns.some(pattern => pattern.test(lowerMessage));
     

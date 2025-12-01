@@ -2865,7 +2865,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Feature: Google Drive sharing intent detection
-      const driveIntent = deepSeekTravelGuru.detectDriveIntent(req.body.message);
+      // Pass conversation history for context-aware detection
+      const conversationHistory = enhancedRequest.context?.conversationHistory || [];
+      const driveIntent = deepSeekTravelGuru.detectDriveIntent(req.body.message, conversationHistory);
       console.log(`📁 [Drive Intent] Message: "${req.body.message?.substring(0, 100)}" | Detected: ${driveIntent.detected} | MultipleTrips: ${driveIntent.multipleTrips || false}`);
       
       if (driveIntent.detected && userId) {
