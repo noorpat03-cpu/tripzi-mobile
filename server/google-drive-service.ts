@@ -193,6 +193,65 @@ class GoogleDriveService {
     }
   }
 
+  async createCombinedShareableLink(
+    userId: string,
+    options: {
+      title: string;
+      tripIds: number[];
+      subtitle?: string;
+    }
+  ): Promise<{ success: boolean; link?: string; pdfBuffer?: Buffer; error?: string }> {
+    try {
+      const { generateCombinedItineraryPdf } = await import('./itinerary-pdf-generator');
+      
+      console.log(`[GoogleDrive] Creating combined link for ${options.tripIds.length} trips: ${options.tripIds.join(', ')}`);
+      
+      const pdfResult = await generateCombinedItineraryPdf({
+        userId,
+        title: options.title,
+        tripIds: options.tripIds,
+        subtitle: options.subtitle,
+      });
+      
+      if (!pdfResult.success || !pdfResult.pdfBuffer) {
+        return {
+          success: false,
+          error: pdfResult.error || 'Failed to generate combined PDF',
+        };
+      }
+
+      const sanitizedTitle = options.title.replace(/[^a-zA-Z0-9 ]/g, '_').substring(0, 50);
+      const fileName = `${sanitizedTitle}_Itinerary.pdf`;
+
+      const uploadResult = await this.uploadItineraryPdf(userId, {
+        tripName: options.title,
+        pdfBuffer: pdfResult.pdfBuffer,
+        fileName,
+      });
+
+      if (!uploadResult.success) {
+        return {
+          success: false,
+          error: uploadResult.error,
+        };
+      }
+
+      console.log(`[GoogleDrive] ✅ Created combined shareable link for "${options.title}"`);
+
+      return {
+        success: true,
+        link: uploadResult.webViewLink || `https://drive.google.com/file/d/${uploadResult.fileId}/view`,
+        pdfBuffer: pdfResult.pdfBuffer,
+      };
+    } catch (error: any) {
+      console.error('[GoogleDrive] Error creating combined shareable link:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to create combined shareable link',
+      };
+    }
+  }
+
   async verifyDriveScope(userId: string): Promise<{ hasScope: boolean; needsReconnect: boolean; error?: string }> {
     try {
       const user = await storage.getUser(userId);

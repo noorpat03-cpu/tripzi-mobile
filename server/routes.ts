@@ -2943,10 +2943,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return res.json(response);
           }
         } else if (currentTrips.length > 1) {
-          // Multiple trips - check if user wants all or should choose
+          // Multiple trips - check for combined document requests
           if (driveIntent.multipleTrips) {
-            // User wants multiple Drive docs - create links for all trips
-            console.log(`📁 [Drive] Creating multiple Drive links for ${currentTrips.length} trips`);
+            console.log(`📁 [Drive] Processing combined document request for ${currentTrips.length} trips`);
             
             try {
               const { googleDriveService } = await import('./google-drive-service');
@@ -2962,29 +2961,184 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 return res.json({ ...response, needsDriveReconnect: true });
               }
               
-              // Create links for all trips
-              const driveResults: { tripName: string; link?: string; error?: string }[] = [];
-              for (const trip of currentTrips) {
-                console.log(`📁 [Drive] Uploading: ${trip.name}`);
-                const result = await googleDriveService.createShareableLink(userId, trip.id);
-                if (result.success) {
-                  console.log(`✅ [Drive] Created link for ${trip.name}: ${result.link}`);
-                  driveResults.push({ tripName: trip.name, link: result.link });
+              const lowerMessage = req.body.message.toLowerCase();
+              const driveLinks: { title: string; link: string; pdfBuffer?: Buffer }[] = [];
+              
+              // Detect country/region portions (e.g., "Egypt portion", "Turkey portion")
+              const countryPortionMatch = lowerMessage.match(/(egypt|turkey|morocco|spain|italy|france|germany|greece|japan|india|thailand|china|australia|mexico|brazil|peru|argentina|chile|uk|usa|canada)\s*(?:portion|part|section|leg|trips?)/i);
+              const wantsFullJourney = /full\s*(?:journey|itinerary|trip)|complete\s*(?:journey|itinerary|trip)|entire\s*(?:journey|itinerary|trip)|all\s*(?:trips?|journey)/i.test(lowerMessage);
+              const wantsEmail = /email|send.*to.*me|mail/i.test(lowerMessage);
+              
+              // Get journey info if available
+              const journeyHistory = enhancedRequest.context?.journeyHistory || [];
+              const activeJourney = journeyHistory.find((j: any) => {
+                const endDate = new Date(j.endDate);
+                return endDate >= new Date();
+              });
+              
+              // Helper to group trips by country
+              const groupTripsByCountry = (trips: any[]) => {
+                const groups: Record<string, any[]> = {};
+                for (const trip of trips) {
+                  const cityName = trip.cityName?.toLowerCase() || '';
+                  let country = 'other';
+                  
+                  // Map cities to countries
+                  if (['cairo', 'luxor', 'aswan', 'alexandria', 'sharm', 'hurghada'].some(c => cityName.includes(c))) country = 'egypt';
+                  else if (['istanbul', 'ankara', 'izmir', 'antalya', 'cappadocia'].some(c => cityName.includes(c))) country = 'turkey';
+                  else if (['casablanca', 'tangier', 'marrakech', 'fez', 'rabat'].some(c => cityName.includes(c))) country = 'morocco';
+                  else if (['madrid', 'barcelona', 'sevilla', 'seville', 'valencia', 'granada', 'malaga'].some(c => cityName.includes(c))) country = 'spain';
+                  else if (['rome', 'milan', 'florence', 'venice', 'naples'].some(c => cityName.includes(c))) country = 'italy';
+                  else if (['paris', 'lyon', 'marseille', 'nice', 'bordeaux'].some(c => cityName.includes(c))) country = 'france';
+                  
+                  if (!groups[country]) groups[country] = [];
+                  groups[country].push(trip);
+                }
+                return groups;
+              };
+              
+              // If user requested a specific country portion
+              if (countryPortionMatch) {
+                const requestedCountry = countryPortionMatch[1].toLowerCase();
+                const tripsByCountry = groupTripsByCountry(currentTrips);
+                const countryTrips = tripsByCountry[requestedCountry] || [];
+                
+                if (countryTrips.length > 0) {
+                  const countryName = requestedCountry.charAt(0).toUpperCase() + requestedCountry.slice(1);
+                  const tripIds = countryTrips.map((t: any) => t.id);
+                  const destinations = countryTrips.map((t: any) => t.cityName).join(', ');
+                  
+                  console.log(`📁 [Drive] Creating combined ${countryName} portion with ${tripIds.length} trips`);
+                  
+                  const result = await googleDriveService.createCombinedShareableLink(userId, {
+                    title: `${countryName} Portion Itinerary`,
+                    tripIds,
+                    subtitle: `Covering: ${destinations}`
+                  });
+                  
+                  if (result.success && result.link) {
+                    driveLinks.push({ title: `${countryName} Portion Itinerary`, link: result.link, pdfBuffer: result.pdfBuffer });
+                    console.log(`✅ [Drive] Created combined ${countryName} portion: ${result.link}`);
+                  } else {
+                    console.error(`❌ [Drive] Failed to create ${countryName} portion: ${result.error}`);
+                  }
+                }
+              }
+              
+              // If user requested full journey
+              if (wantsFullJourney) {
+                // Get all journey trips in order
+                let journeyTripIds: number[] = [];
+                let journeyName = 'Full Journey';
+                
+                if (activeJourney && activeJourney.legs) {
+                  journeyTripIds = activeJourney.legs.map((leg: any) => leg.tripId).filter((id: number) => id);
+                  journeyName = activeJourney.name || 'Full Journey';
                 } else {
-                  console.error(`❌ [Drive] Failed for ${trip.name}: ${result.error}`);
-                  driveResults.push({ tripName: trip.name, error: result.error });
+                  // Fall back to all current trips
+                  journeyTripIds = currentTrips.map((t: any) => t.id);
+                }
+                
+                if (journeyTripIds.length > 0) {
+                  const destinations = currentTrips
+                    .filter((t: any) => journeyTripIds.includes(t.id))
+                    .map((t: any) => t.cityName)
+                    .filter((c: string, i: number, arr: string[]) => arr.indexOf(c) === i)
+                    .join(' > ');
+                  
+                  console.log(`📁 [Drive] Creating full journey with ${journeyTripIds.length} trips`);
+                  
+                  const result = await googleDriveService.createCombinedShareableLink(userId, {
+                    title: journeyName,
+                    tripIds: journeyTripIds,
+                    subtitle: destinations
+                  });
+                  
+                  if (result.success && result.link) {
+                    driveLinks.push({ title: journeyName, link: result.link, pdfBuffer: result.pdfBuffer });
+                    console.log(`✅ [Drive] Created full journey: ${result.link}`);
+                  } else {
+                    console.error(`❌ [Drive] Failed to create full journey: ${result.error}`);
+                  }
+                }
+              }
+              
+              // If no specific requests matched, create individual links as fallback
+              if (driveLinks.length === 0) {
+                console.log(`📁 [Drive] No combined request matched, creating individual links`);
+                for (const trip of currentTrips) {
+                  const result = await googleDriveService.createShareableLink(userId, trip.id);
+                  if (result.success && result.link) {
+                    driveLinks.push({ title: trip.name, link: result.link });
+                  }
+                }
+              }
+              
+              // Send email if requested
+              let emailSent = false;
+              if (wantsEmail && driveLinks.length > 0 && userProfile?.email) {
+                try {
+                  const { resend } = await import('./resend-email-service');
+                  
+                  const linksHtml = driveLinks.map(d => 
+                    `<tr>
+                      <td style="padding: 12px 0; border-bottom: 1px solid #eee;">
+                        <strong>${d.title}</strong><br/>
+                        <a href="${d.link}" style="color: #2563eb;">${d.link}</a>
+                      </td>
+                    </tr>`
+                  ).join('');
+                  
+                  const emailHtml = `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                      <div style="background: linear-gradient(135deg, #2563eb, #06b6d4); padding: 20px; text-align: center;">
+                        <h1 style="color: white; margin: 0;">Tripzi</h1>
+                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0;">Your AI Travel Companion</p>
+                      </div>
+                      <div style="padding: 30px; background: #fff;">
+                        <h2 style="color: #333; margin-top: 0;">Hi ${userProfile.firstName || 'Traveler'}!</h2>
+                        <p style="color: #666;">Here are your requested itineraries - now available on Google Drive for easy access and sharing!</p>
+                        <table style="width: 100%; margin: 20px 0;">
+                          ${linksHtml}
+                        </table>
+                        <p style="color: #888; font-size: 14px;">These links are shareable - send them to your travel companions!</p>
+                        <p style="color: #666;">Happy travels!<br/>- Rachel 🌍</p>
+                      </div>
+                      <div style="background: #f5f5f5; padding: 15px; text-align: center; font-size: 12px; color: #888;">
+                        Sent with love from Tripzi • <a href="https://tripzi.app" style="color: #2563eb;">tripzi.app</a>
+                      </div>
+                    </div>
+                  `;
+                  
+                  const attachments = driveLinks
+                    .filter(d => d.pdfBuffer)
+                    .map(d => ({
+                      filename: `${d.title.replace(/[^a-zA-Z0-9 ]/g, '_')}.pdf`,
+                      content: d.pdfBuffer!.toString('base64'),
+                    }));
+                  
+                  await resend.emails.send({
+                    from: 'Rachel from Tripzi <rachel@tripzi.app>',
+                    to: userProfile.email,
+                    subject: `Your Tripzi Itineraries Are Ready! 📋`,
+                    html: emailHtml,
+                    attachments: attachments.length > 0 ? attachments : undefined,
+                  });
+                  
+                  emailSent = true;
+                  console.log(`📧 [Drive+Email] Sent itinerary email to ${userProfile.email}`);
+                } catch (emailError: any) {
+                  console.error('📧 [Drive+Email] Failed to send email:', emailError);
                 }
               }
               
               // Build summary for Rachel
-              const successLinks = driveResults.filter(r => r.link).map(r => `- ${r.tripName}: ${r.link}`).join('\n');
-              const failedTrips = driveResults.filter(r => r.error).map(r => r.tripName).join(', ');
-              
-              let systemMessage = `[SYSTEM: Successfully created Google Drive links for ${driveResults.filter(r => r.link).length} trips:\n${successLinks}`;
-              if (failedTrips) {
-                systemMessage += `\nFailed to create links for: ${failedTrips}`;
+              const linksSummary = driveLinks.map(d => `- **${d.title}**: ${d.link}`).join('\n');
+              let systemMessage = `[SYSTEM: Successfully created ${driveLinks.length} Google Drive document(s):\n${linksSummary}`;
+              if (emailSent && userProfile?.email) {
+                systemMessage += `\n\nAlso sent an email with the links${driveLinks.some(d => d.pdfBuffer) ? ' and PDF attachments' : ''} to ${userProfile.email}.`;
               }
-              systemMessage += `\nShare these links with the user.]`;
+              systemMessage += `\n\nShare these beautifully organized links with the user!]`;
               
               const response = await deepSeekTravelGuru.chat({
                 ...enhancedRequest,
@@ -2993,10 +3147,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               return res.json({
                 ...response,
-                driveLinks: driveResults.filter(r => r.link).map(r => ({ tripName: r.tripName, link: r.link }))
+                driveLinks: driveLinks.map(d => ({ tripName: d.title, link: d.link })),
+                emailSent
               });
             } catch (error: any) {
-              console.error('❌ [Drive] Error creating multiple links:', error);
+              console.error('❌ [Drive] Error creating combined links:', error);
               const response = await deepSeekTravelGuru.chat({
                 ...enhancedRequest,
                 message: `[SYSTEM: Error creating Drive links. Apologize and offer to email the itineraries instead.] ${req.body.message}`

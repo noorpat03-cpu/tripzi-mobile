@@ -721,6 +721,15 @@ KEY INSTRUCTIONS:
       // Match "both docs" at start or in context
       /both\s+docs/i,
       /I\s+need\s+both/i,
+      // Country/region portions (e.g., "Egypt portion", "Turkey leg")
+      /(?:egypt|turkey|morocco|spain|italy|france|germany|greece)\s*(?:portion|part|section|leg|trip)/i,
+      // Full journey patterns (e.g., "full journey", "entire itinerary")
+      /full\s*(?:journey|itinerary|trip)/i,
+      /entire\s*(?:journey|itinerary|trip)/i,
+      /complete\s*(?:journey|itinerary|trip)/i,
+      /all\s*(?:my\s+)?(?:trips?|journey)/i,
+      // Combined patterns (e.g., "portion and journey", "Egypt and full journey")
+      /portion\s*(?:and|&)\s*(?:full\s+)?journey/i,
     ];
     let multipleTrips = multiplePatterns.some(pattern => pattern.test(lowerMessage));
     
