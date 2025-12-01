@@ -3027,24 +3027,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               // If user requested full journey
               if (wantsFullJourney) {
-                // Get all journey trips in order
+                // Get the active journey from database (with legs)
                 let journeyTripIds: number[] = [];
                 let journeyName = 'Full Journey';
                 
-                if (activeJourney && activeJourney.legs) {
+                // Fetch actual journeys from database to get proper legs
+                const userJourneys = await storage.getJourneysByUser(userId);
+                const activeDbJourney = userJourneys.find((j: any) => {
+                  const endDate = new Date(j.endDate);
+                  return endDate >= new Date() && j.legs && j.legs.length > 0;
+                });
+                
+                if (activeDbJourney && activeDbJourney.legs) {
+                  // Sort legs by sequence and extract trip IDs
+                  const sortedLegs = [...activeDbJourney.legs].sort((a: any, b: any) => (a.sequence || 0) - (b.sequence || 0));
+                  journeyTripIds = sortedLegs.map((leg: any) => leg.tripId).filter((id: number) => id);
+                  journeyName = activeDbJourney.name || 'Full Journey';
+                  console.log(`📁 [Drive] Found journey "${journeyName}" with ${journeyTripIds.length} legs: ${journeyTripIds.join(', ')}`);
+                } else if (activeJourney && activeJourney.legs) {
+                  // Fallback to context journey
                   journeyTripIds = activeJourney.legs.map((leg: any) => leg.tripId).filter((id: number) => id);
                   journeyName = activeJourney.name || 'Full Journey';
                 } else {
-                  // Fall back to all current trips
-                  journeyTripIds = currentTrips.map((t: any) => t.id);
+                  // If no journey found, don't fall back to all trips - that's not what user wants
+                  console.log(`📁 [Drive] No active journey found, skipping full journey document`);
                 }
                 
                 if (journeyTripIds.length > 0) {
-                  const destinations = currentTrips
-                    .filter((t: any) => journeyTripIds.includes(t.id))
+                  // Get destinations from actual trips
+                  const journeyTrips = currentTrips.filter((t: any) => journeyTripIds.includes(t.id));
+                  const destinations = journeyTrips
                     .map((t: any) => t.cityName)
                     .filter((c: string, i: number, arr: string[]) => arr.indexOf(c) === i)
-                    .join(' > ');
+                    .join(' → ');
                   
                   console.log(`📁 [Drive] Creating full journey with ${journeyTripIds.length} trips`);
                   
@@ -3076,36 +3091,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               // Send email if requested
               let emailSent = false;
+              console.log(`📧 [Drive+Email] Checking email conditions: wantsEmail=${wantsEmail}, driveLinks=${driveLinks.length}, email=${userProfile?.email}`);
+              
               if (wantsEmail && driveLinks.length > 0 && userProfile?.email) {
                 try {
-                  const { resend } = await import('./resend-email-service');
+                  const { sendItineraryEmail } = await import('./resend-email-service');
                   
                   const linksHtml = driveLinks.map(d => 
                     `<tr>
-                      <td style="padding: 12px 0; border-bottom: 1px solid #eee;">
-                        <strong>${d.title}</strong><br/>
-                        <a href="${d.link}" style="color: #2563eb;">${d.link}</a>
+                      <td style="padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px;">
+                        <strong style="color: #1e40af; font-size: 16px;">📄 ${d.title}</strong><br/>
+                        <a href="${d.link}" style="color: #2563eb; text-decoration: none; font-size: 14px;">${d.link}</a>
                       </td>
-                    </tr>`
+                    </tr>
+                    <tr><td style="height: 8px;"></td></tr>`
                   ).join('');
                   
                   const emailHtml = `
-                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                      <div style="background: linear-gradient(135deg, #2563eb, #06b6d4); padding: 20px; text-align: center;">
-                        <h1 style="color: white; margin: 0;">Tripzi</h1>
-                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0;">Your AI Travel Companion</p>
+                    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #fff;">
+                      <div style="background: linear-gradient(135deg, #2563eb, #06b6d4); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+                        <h1 style="color: white; margin: 0; font-size: 28px;">✈️ Tripzi</h1>
+                        <p style="color: rgba(255,255,255,0.9); margin: 8px 0 0; font-size: 14px;">Your AI Travel Companion</p>
                       </div>
                       <div style="padding: 30px; background: #fff;">
-                        <h2 style="color: #333; margin-top: 0;">Hi ${userProfile.firstName || 'Traveler'}!</h2>
-                        <p style="color: #666;">Here are your requested itineraries - now available on Google Drive for easy access and sharing!</p>
-                        <table style="width: 100%; margin: 20px 0;">
+                        <h2 style="color: #1e293b; margin-top: 0; font-size: 22px;">Hi ${userProfile.firstName || 'Traveler'}! 👋</h2>
+                        <p style="color: #64748b; font-size: 15px; line-height: 1.6;">Great news! Your itineraries are ready and waiting on Google Drive. Click the links below to access them anytime:</p>
+                        <table style="width: 100%; margin: 24px 0; border-spacing: 0;">
                           ${linksHtml}
                         </table>
-                        <p style="color: #888; font-size: 14px;">These links are shareable - send them to your travel companions!</p>
-                        <p style="color: #666;">Happy travels!<br/>- Rachel 🌍</p>
+                        <div style="background: #fef3c7; padding: 16px; border-radius: 8px; margin: 20px 0;">
+                          <p style="color: #92400e; margin: 0; font-size: 14px;">💡 <strong>Tip:</strong> Share these links with your travel companions - they're ready to view!</p>
+                        </div>
+                        <p style="color: #64748b; font-size: 15px;">Happy travels!<br/><strong>- Rachel 🌍</strong></p>
                       </div>
-                      <div style="background: #f5f5f5; padding: 15px; text-align: center; font-size: 12px; color: #888;">
-                        Sent with love from Tripzi • <a href="https://tripzi.app" style="color: #2563eb;">tripzi.app</a>
+                      <div style="background: #f1f5f9; padding: 20px; text-align: center; border-radius: 0 0 12px 12px;">
+                        <p style="color: #94a3b8; margin: 0; font-size: 12px;">Sent with love from Tripzi • <a href="https://tripzi.app" style="color: #2563eb;">tripzi.app</a></p>
                       </div>
                     </div>
                   `;
@@ -3117,19 +3137,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
                       content: d.pdfBuffer!.toString('base64'),
                     }));
                   
-                  await resend.emails.send({
-                    from: 'Rachel from Tripzi <rachel@tripzi.app>',
-                    to: userProfile.email,
-                    subject: `Your Tripzi Itineraries Are Ready! 📋`,
-                    html: emailHtml,
-                    attachments: attachments.length > 0 ? attachments : undefined,
-                  });
+                  console.log(`📧 [Drive+Email] Sending email to ${userProfile.email} with ${attachments.length} attachments`);
                   
-                  emailSent = true;
-                  console.log(`📧 [Drive+Email] Sent itinerary email to ${userProfile.email}`);
+                  const emailResult = await sendItineraryEmail(
+                    userProfile.email,
+                    `Your Tripzi Itineraries Are Ready! 📋`,
+                    emailHtml,
+                    attachments.length > 0 ? attachments : undefined
+                  );
+                  
+                  if (emailResult.success) {
+                    emailSent = true;
+                    console.log(`📧 [Drive+Email] ✅ Sent itinerary email to ${userProfile.email}`);
+                  } else {
+                    console.error(`📧 [Drive+Email] ❌ Email failed: ${emailResult.error}`);
+                  }
                 } catch (emailError: any) {
-                  console.error('📧 [Drive+Email] Failed to send email:', emailError);
+                  console.error('📧 [Drive+Email] Failed to send email:', emailError.message || emailError);
                 }
+              } else {
+                console.log(`📧 [Drive+Email] Skipped email - conditions not met`);
               }
               
               // Build summary for Rachel

@@ -54,18 +54,27 @@ const badgeColors: Record<string, [number, number, number]> = {
 };
 
 function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number, pageWidth: number): number {
-  doc.setFillColor(245, 247, 250);
-  doc.rect(15, yPosition, pageWidth - 30, 32, 'F');
+  // Calculate card height based on content
+  let cardHeight = 45; // Base height
+  const details = booking.details as any;
+  
+  // Add extra height for detailed content
+  if (booking.type === 'hotel' && details?.address) cardHeight += 8;
+  if (booking.type === 'activity' && booking.notes) cardHeight += 12;
+  if (booking.type === 'flight' && details?.departure?.time) cardHeight += 8;
+  
+  doc.setFillColor(250, 251, 252);
+  doc.rect(15, yPosition, pageWidth - 30, cardHeight, 'F');
 
   doc.setDrawColor(37, 99, 235);
   doc.setLineWidth(2);
-  doc.line(15, yPosition, 15, yPosition + 32);
+  doc.line(15, yPosition, 15, yPosition + cardHeight);
 
   const typeLabel = typeLabels[booking.type || 'other'] || '[BOOKING]';
   const badgeColor = badgeColors[booking.type || 'other'] || [107, 114, 128];
   
   doc.setFillColor(badgeColor[0], badgeColor[1], badgeColor[2]);
-  doc.roundedRect(20, yPosition + 3, 45, 7, 1, 1, 'F');
+  doc.roundedRect(20, yPosition + 3, 50, 7, 1, 1, 'F');
   
   doc.setFontSize(7);
   doc.setFont('helvetica', 'bold');
@@ -76,50 +85,123 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(0, 0, 0);
   
-  const titleMaxWidth = pageWidth - 90;
-  const title = booking.title.length > 40 ? booking.title.substring(0, 37) + '...' : booking.title;
-  doc.text(title, 70, yPosition + 8);
+  const title = booking.title.length > 45 ? booking.title.substring(0, 42) + '...' : booking.title;
+  doc.text(title, 75, yPosition + 8);
 
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(60, 60, 60);
 
   const bookingDate = safeFormatDate(booking.startDate);
-  doc.text(bookingDate, 20, yPosition + 16);
+  let yOffset = yPosition + 16;
+  
+  // Date and time info
+  doc.text(`📅 ${bookingDate}`, 20, yOffset);
+  yOffset += 6;
 
   if (booking.confirmationNumber) {
     doc.setFont('helvetica', 'bold');
-    doc.text(`Confirmation: ${booking.confirmationNumber}`, 20, yPosition + 22);
+    doc.text(`Confirmation: ${booking.confirmationNumber}`, 20, yOffset);
     doc.setFont('helvetica', 'normal');
+    yOffset += 6;
   }
 
   if (booking.type === 'flight') {
-    const details = booking.details as any;
     if (details?.departure?.airport && details?.arrival?.airport) {
-      doc.text(
-        `${details.departure.airport} → ${details.arrival.airport}`,
-        20,
-        yPosition + 28
-      );
+      const route = `✈️ ${details.departure.airport} → ${details.arrival.airport}`;
+      doc.text(route, 20, yOffset);
+      yOffset += 6;
+    }
+    // Add flight times if available
+    if (details?.departure?.time || details?.arrival?.time) {
+      const depTime = details?.departure?.time || '';
+      const arrTime = details?.arrival?.time || '';
+      if (depTime || arrTime) {
+        doc.text(`🕐 Departs: ${depTime || 'TBD'} | Arrives: ${arrTime || 'TBD'}`, 20, yOffset);
+        yOffset += 6;
+      }
+    }
+    // Add airline and flight number
+    if (details?.airline || details?.flightNumber) {
+      const flightInfo = [details?.airline, details?.flightNumber].filter(Boolean).join(' ');
+      if (flightInfo) {
+        doc.text(`Airline: ${flightInfo}`, 20, yOffset);
+        yOffset += 6;
+      }
     }
   } else if (booking.type === 'hotel') {
-    const details = booking.details as any;
+    // Hotel name and check-in/check-out
+    if (details?.checkIn || details?.checkOut) {
+      const checkIn = details?.checkIn || 'TBD';
+      const checkOut = details?.checkOut || 'TBD';
+      doc.text(`🏨 Check-in: ${checkIn} | Check-out: ${checkOut}`, 20, yOffset);
+      yOffset += 6;
+    }
+    // Hotel address
     if (details?.address) {
-      const addr = details.address.length > 50 ? details.address.substring(0, 47) + '...' : details.address;
-      doc.text(addr, 20, yPosition + 28);
+      doc.setFontSize(8);
+      const addr = details.address.length > 65 ? details.address.substring(0, 62) + '...' : details.address;
+      doc.text(`📍 ${addr}`, 20, yOffset);
+      doc.setFontSize(9);
+      yOffset += 6;
+    }
+    // Room type if available
+    if (details?.roomType) {
+      doc.text(`Room: ${details.roomType}`, 20, yOffset);
+      yOffset += 6;
+    }
+  } else if (booking.type === 'activity') {
+    // Activity location and time
+    if (details?.location) {
+      doc.text(`📍 ${details.location}`, 20, yOffset);
+      yOffset += 6;
+    }
+    if (details?.time || booking.startTime) {
+      doc.text(`🕐 Time: ${details?.time || booking.startTime}`, 20, yOffset);
+      yOffset += 6;
+    }
+    // Activity notes/description (sightseeing details)
+    if (booking.notes) {
+      doc.setFontSize(8);
+      doc.setTextColor(80, 80, 80);
+      const notes = booking.notes.length > 80 ? booking.notes.substring(0, 77) + '...' : booking.notes;
+      doc.text(`💡 ${notes}`, 20, yOffset);
+      doc.setFontSize(9);
+      doc.setTextColor(60, 60, 60);
+      yOffset += 6;
     }
   } else if (booking.type === 'train') {
-    const details = booking.details as any;
     if (details?.departure?.station && details?.arrival?.station) {
-      doc.text(
-        `${details.departure.station} → ${details.arrival.station}`,
-        20,
-        yPosition + 28
-      );
+      doc.text(`🚆 ${details.departure.station} → ${details.arrival.station}`, 20, yOffset);
+      yOffset += 6;
+    }
+    if (details?.departure?.time || details?.arrival?.time) {
+      const depTime = details?.departure?.time || 'TBD';
+      const arrTime = details?.arrival?.time || 'TBD';
+      doc.text(`🕐 Departs: ${depTime} | Arrives: ${arrTime}`, 20, yOffset);
+      yOffset += 6;
+    }
+  } else if (booking.type === 'car') {
+    if (details?.pickupLocation) {
+      doc.text(`🚗 Pickup: ${details.pickupLocation}`, 20, yOffset);
+      yOffset += 6;
+    }
+    if (details?.dropoffLocation && details.dropoffLocation !== details?.pickupLocation) {
+      doc.text(`📍 Dropoff: ${details.dropoffLocation}`, 20, yOffset);
+      yOffset += 6;
+    }
+  } else if (booking.type === 'restaurant') {
+    if (details?.address || details?.location) {
+      doc.text(`📍 ${details?.address || details?.location}`, 20, yOffset);
+      yOffset += 6;
+    }
+    if (details?.time || booking.startTime) {
+      doc.text(`🕐 Reservation: ${details?.time || booking.startTime}`, 20, yOffset);
+      yOffset += 6;
     }
   }
 
-  return yPosition + 38;
+  return yPosition + cardHeight + 5;
 }
 
 export async function generateCombinedItineraryPdf(options: CombinedPdfOptions): Promise<GeneratePdfResult> {
