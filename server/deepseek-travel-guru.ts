@@ -93,27 +93,63 @@ class DeepSeekTravelGuru {
     }
   }
 
-  private async makeApiRequest(messages: any[]): Promise<Response> {
+  private async makeApiRequest(messages: any[], retryCount = 0): Promise<Response> {
     const currentKey = this.getCurrentApiKey();
+    const maxRetries = 2;
+    const timeoutMs = 90000; // 90 seconds - long enough for complex operations
     
-    return await fetch(`${this.baseURL}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${currentKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://purvice.com',
-        'X-Title': 'Tripzi Travel Platform'
-      },
-      body: JSON.stringify({
-        model: this.model,
-        messages,
-        temperature: 0.7,
-        max_tokens: 4000,
-        top_p: 0.9,
-        frequency_penalty: 0.1,
-        presence_penalty: 0.1
-      })
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    
+    try {
+      console.log(`[Rachel AI] Making OpenRouter request (attempt ${retryCount + 1}/${maxRetries + 1})...`);
+      
+      const response = await fetch(`${this.baseURL}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${currentKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://purvice.com',
+          'X-Title': 'Tripzi Travel Platform'
+        },
+        body: JSON.stringify({
+          model: this.model,
+          messages,
+          temperature: 0.7,
+          max_tokens: 4000,
+          top_p: 0.9,
+          frequency_penalty: 0.1,
+          presence_penalty: 0.1
+        }),
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeoutId);
+      console.log(`[Rachel AI] ✅ OpenRouter request completed (status: ${response.status})`);
+      return response;
+    } catch (error: any) {
+      clearTimeout(timeoutId);
+      
+      if (error.name === 'AbortError') {
+        console.error(`[Rachel AI] ⏱️ OpenRouter request timed out after ${timeoutMs / 1000}s`);
+        
+        // Retry with backup key if available
+        if (retryCount < maxRetries) {
+          console.log(`[Rachel AI] 🔄 Retrying... (${retryCount + 1}/${maxRetries})`);
+          
+          // Try switching to backup key on first retry
+          if (retryCount === 0 && !this.usingBackupKey && this.backupApiKey) {
+            await this.switchToBackupKey();
+          }
+          
+          // Wait a bit before retry
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          return this.makeApiRequest(messages, retryCount + 1);
+        }
+      }
+      
+      throw error;
+    }
   }
 
   /**
