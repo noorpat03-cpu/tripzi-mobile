@@ -12,7 +12,7 @@ export async function generateItineraryPdf(
   tripId: number
 ): Promise<GeneratePdfResult> {
   try {
-    const trip = await storage.getTrip(tripId);
+    const trip = await storage.getTripById(tripId);
     if (!trip) {
       return { success: false, error: 'Trip not found' };
     }
