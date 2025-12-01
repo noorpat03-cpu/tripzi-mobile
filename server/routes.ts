@@ -3027,27 +3027,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               // If user requested full journey
               if (wantsFullJourney) {
-                // Get the active journey from database (with legs)
+                // Get the active journey from database WITH its segments (trips)
                 let journeyTripIds: number[] = [];
                 let journeyName = 'Full Journey';
                 
-                // Fetch actual journeys from database to get proper legs
-                const userJourneys = await storage.getJourneysByUser(userId);
-                const activeDbJourney = userJourneys.find((j: any) => {
-                  const endDate = new Date(j.endDate);
-                  return endDate >= new Date() && j.legs && j.legs.length > 0;
+                // Fetch journeys WITH segments to get all trip IDs
+                const userJourneysWithSegments = await storage.getJourneysByUserWithSegments(userId);
+                console.log(`📁 [Drive] Found ${userJourneysWithSegments.length} journeys for user`);
+                
+                // Find the active journey (end date in future, has segments)
+                const activeJourneyData = userJourneysWithSegments.find((jd: any) => {
+                  const endDate = new Date(jd.journey.endDate);
+                  const hasSegments = jd.segments && jd.segments.length > 0;
+                  console.log(`📁 [Drive] Checking journey "${jd.journey.name}": endDate=${endDate.toISOString()}, segments=${jd.segments?.length || 0}, future=${endDate >= new Date()}`);
+                  return endDate >= new Date() && hasSegments;
                 });
                 
-                if (activeDbJourney && activeDbJourney.legs) {
-                  // Sort legs by sequence and extract trip IDs
-                  const sortedLegs = [...activeDbJourney.legs].sort((a: any, b: any) => (a.sequence || 0) - (b.sequence || 0));
-                  journeyTripIds = sortedLegs.map((leg: any) => leg.tripId).filter((id: number) => id);
-                  journeyName = activeDbJourney.name || 'Full Journey';
-                  console.log(`📁 [Drive] Found journey "${journeyName}" with ${journeyTripIds.length} legs: ${journeyTripIds.join(', ')}`);
+                if (activeJourneyData) {
+                  // Sort segments by start date and extract trip IDs
+                  const sortedSegments = [...activeJourneyData.segments].sort((a: any, b: any) => 
+                    new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+                  );
+                  journeyTripIds = sortedSegments.map((seg: any) => seg.id);
+                  journeyName = activeJourneyData.journey.name || 'Full Journey';
+                  console.log(`📁 [Drive] Found journey "${journeyName}" with ${journeyTripIds.length} segments: ${journeyTripIds.join(', ')}`);
                 } else if (activeJourney && activeJourney.legs) {
-                  // Fallback to context journey
+                  // Fallback to context journey (from Rachel's context)
                   journeyTripIds = activeJourney.legs.map((leg: any) => leg.tripId).filter((id: number) => id);
                   journeyName = activeJourney.name || 'Full Journey';
+                  console.log(`📁 [Drive] Using context journey "${journeyName}" with ${journeyTripIds.length} legs`);
                 } else {
                   // If no journey found, don't fall back to all trips - that's not what user wants
                   console.log(`📁 [Drive] No active journey found, skipping full journey document`);

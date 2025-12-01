@@ -95,8 +95,8 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
   const bookingDate = safeFormatDate(booking.startDate);
   let yOffset = yPosition + 16;
   
-  // Date and time info
-  doc.text(`📅 ${bookingDate}`, 20, yOffset);
+  // Date and time info (no emojis for clean PDF)
+  doc.text(`Date: ${bookingDate}`, 20, yOffset);
   yOffset += 6;
 
   if (booking.confirmationNumber) {
@@ -108,7 +108,7 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
 
   if (booking.type === 'flight') {
     if (details?.departure?.airport && details?.arrival?.airport) {
-      const route = `✈️ ${details.departure.airport} → ${details.arrival.airport}`;
+      const route = `Route: ${details.departure.airport} -> ${details.arrival.airport}`;
       doc.text(route, 20, yOffset);
       yOffset += 6;
     }
@@ -117,7 +117,7 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
       const depTime = details?.departure?.time || '';
       const arrTime = details?.arrival?.time || '';
       if (depTime || arrTime) {
-        doc.text(`🕐 Departs: ${depTime || 'TBD'} | Arrives: ${arrTime || 'TBD'}`, 20, yOffset);
+        doc.text(`Departs: ${depTime || 'TBD'} | Arrives: ${arrTime || 'TBD'}`, 20, yOffset);
         yOffset += 6;
       }
     }
@@ -134,14 +134,14 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
     if (details?.checkIn || details?.checkOut) {
       const checkIn = details?.checkIn || 'TBD';
       const checkOut = details?.checkOut || 'TBD';
-      doc.text(`🏨 Check-in: ${checkIn} | Check-out: ${checkOut}`, 20, yOffset);
+      doc.text(`Check-in: ${checkIn} | Check-out: ${checkOut}`, 20, yOffset);
       yOffset += 6;
     }
     // Hotel address
     if (details?.address) {
       doc.setFontSize(8);
       const addr = details.address.length > 65 ? details.address.substring(0, 62) + '...' : details.address;
-      doc.text(`📍 ${addr}`, 20, yOffset);
+      doc.text(`Address: ${addr}`, 20, yOffset);
       doc.setFontSize(9);
       yOffset += 6;
     }
@@ -153,11 +153,11 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
   } else if (booking.type === 'activity') {
     // Activity location and time
     if (details?.location) {
-      doc.text(`📍 ${details.location}`, 20, yOffset);
+      doc.text(`Location: ${details.location}`, 20, yOffset);
       yOffset += 6;
     }
     if (details?.time || booking.startTime) {
-      doc.text(`🕐 Time: ${details?.time || booking.startTime}`, 20, yOffset);
+      doc.text(`Time: ${details?.time || booking.startTime}`, 20, yOffset);
       yOffset += 6;
     }
     // Activity notes/description (sightseeing details)
@@ -165,38 +165,38 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
       doc.setFontSize(8);
       doc.setTextColor(80, 80, 80);
       const notes = booking.notes.length > 80 ? booking.notes.substring(0, 77) + '...' : booking.notes;
-      doc.text(`💡 ${notes}`, 20, yOffset);
+      doc.text(`Notes: ${notes}`, 20, yOffset);
       doc.setFontSize(9);
       doc.setTextColor(60, 60, 60);
       yOffset += 6;
     }
   } else if (booking.type === 'train') {
     if (details?.departure?.station && details?.arrival?.station) {
-      doc.text(`🚆 ${details.departure.station} → ${details.arrival.station}`, 20, yOffset);
+      doc.text(`Route: ${details.departure.station} -> ${details.arrival.station}`, 20, yOffset);
       yOffset += 6;
     }
     if (details?.departure?.time || details?.arrival?.time) {
       const depTime = details?.departure?.time || 'TBD';
       const arrTime = details?.arrival?.time || 'TBD';
-      doc.text(`🕐 Departs: ${depTime} | Arrives: ${arrTime}`, 20, yOffset);
+      doc.text(`Departs: ${depTime} | Arrives: ${arrTime}`, 20, yOffset);
       yOffset += 6;
     }
   } else if (booking.type === 'car') {
     if (details?.pickupLocation) {
-      doc.text(`🚗 Pickup: ${details.pickupLocation}`, 20, yOffset);
+      doc.text(`Pickup: ${details.pickupLocation}`, 20, yOffset);
       yOffset += 6;
     }
     if (details?.dropoffLocation && details.dropoffLocation !== details?.pickupLocation) {
-      doc.text(`📍 Dropoff: ${details.dropoffLocation}`, 20, yOffset);
+      doc.text(`Dropoff: ${details.dropoffLocation}`, 20, yOffset);
       yOffset += 6;
     }
   } else if (booking.type === 'restaurant') {
     if (details?.address || details?.location) {
-      doc.text(`📍 ${details?.address || details?.location}`, 20, yOffset);
+      doc.text(`Location: ${details?.address || details?.location}`, 20, yOffset);
       yOffset += 6;
     }
     if (details?.time || booking.startTime) {
-      doc.text(`🕐 Reservation: ${details?.time || booking.startTime}`, 20, yOffset);
+      doc.text(`Reservation: ${details?.time || booking.startTime}`, 20, yOffset);
       yOffset += 6;
     }
   }
