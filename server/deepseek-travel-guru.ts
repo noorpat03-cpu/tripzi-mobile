@@ -718,8 +718,24 @@ KEY INSTRUCTIONS:
       /one\s+(?:doc|document).+another/i,
       /create\s+both/i,
       /both\s+versions/i,
+      // Match "both docs" at start or in context
+      /both\s+docs/i,
+      /I\s+need\s+both/i,
     ];
-    const multipleTrips = multiplePatterns.some(pattern => pattern.test(lowerMessage));
+    let multipleTrips = multiplePatterns.some(pattern => pattern.test(lowerMessage));
+    
+    // If this is a continuation and multipleTrips is false, check conversation history
+    // The user may have requested multiple docs in a previous message
+    if (isContinuation && !multipleTrips && conversationHistory) {
+      const recentHistory = conversationHistory.slice(-6);
+      const historyHasMultipleRequest = recentHistory.some(msg => 
+        multiplePatterns.some(pattern => pattern.test(msg.content))
+      );
+      if (historyHasMultipleRequest) {
+        console.log('📁 [Drive Debug] Multi-trip request found in conversation history');
+        multipleTrips = true;
+      }
+    }
     
     console.log('📁 Drive sharing intent detected in message:', message);
     console.log('📁 Multiple trips requested:', multipleTrips);
