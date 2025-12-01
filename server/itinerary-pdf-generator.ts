@@ -86,26 +86,24 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
     if (details?.departure?.airport && details?.arrival?.airport) contentLines += 1;
     if (details?.departure?.time || details?.arrival?.time) contentLines += 1;
     if (details?.airline || details?.flightNumber) contentLines += 1;
-    // Airport links
-    contentLines += 1; // For airport links line
+    // Airport links with URLs (2 lines per airport)
+    if (details?.departure?.airport) contentLines += 2;
+    if (details?.arrival?.airport) contentLines += 2;
   } else if (booking.type === 'hotel') {
-    if (details?.checkIn || details?.checkOut) contentLines += 1;
-    // Full address with wrapping
-    if (details?.address) {
-      const addressLines = wrapText(doc, `Address: ${details.address}`, contentWidth);
+    if (details?.checkIn || details?.checkOut || details?.checkInTime || details?.checkOutTime) contentLines += 1;
+    // Full address with wrapping - check both address and hotelAddress fields
+    const hotelAddress = details?.address || details?.hotelAddress;
+    if (hotelAddress) {
+      const addressLines = wrapText(doc, `Address: ${hotelAddress}`, contentWidth);
       extraContent.push({ type: 'address', lines: addressLines });
       contentLines += addressLines.length;
     }
     if (details?.roomType) contentLines += 1;
-    // Hotel website link (use stored URL or Google search as fallback)
-    contentLines += 1; // Always add hotel link line
-    if (details?.websiteUrl || details?.website) {
-      extraContent.push({ type: 'website', lines: ['View Hotel Website'], url: details.websiteUrl || details.website });
-    } else {
-      // Create Google search link for the hotel
-      const hotelSearchQuery = encodeURIComponent(`${booking.title} hotel booking`);
-      extraContent.push({ type: 'website', lines: ['Search Hotel'], url: `https://www.google.com/search?q=${hotelSearchQuery}` });
-    }
+    // Hotel website with visible URL (since Google Docs strips PDF links)
+    contentLines += 2; // Two lines for the link
+    const hotelSearchQuery = encodeURIComponent(`${booking.title} hotel`);
+    const hotelUrl = details?.websiteUrl || details?.website || `https://www.google.com/search?q=${hotelSearchQuery}`;
+    extraContent.push({ type: 'website', lines: [hotelUrl], url: hotelUrl });
     // Hotel phone
     if (details?.phone) contentLines += 1;
   } else if (booking.type === 'activity') {
@@ -217,48 +215,45 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
         yOffset += 6;
       }
     }
-    // Airport info links
+    // Airport info with Google Maps links
     if (details?.departure?.airport || details?.arrival?.airport) {
       doc.setFontSize(8);
-      doc.setTextColor(37, 99, 235);
-      let linkText = 'Airport Info: ';
-      doc.setTextColor(60, 60, 60);
-      doc.text(linkText, 20, yOffset);
-      const linkStartX = 20 + doc.getTextWidth(linkText);
+      const depAirport = details?.departure?.airport;
+      const arrAirport = details?.arrival?.airport;
       
-      if (details?.departure?.airport) {
-        doc.setTextColor(37, 99, 235);
-        doc.textWithLink(details.departure.airport, linkStartX, yOffset, { 
-          url: getAirportLink(details.departure.airport) 
-        });
-      }
-      if (details?.departure?.airport && details?.arrival?.airport) {
-        const midX = linkStartX + doc.getTextWidth(details.departure.airport);
+      if (depAirport) {
         doc.setTextColor(60, 60, 60);
-        doc.text(' | ', midX, yOffset);
-        const arrX = midX + doc.getTextWidth(' | ');
+        doc.text(`Departure (${depAirport}): `, 20, yOffset);
         doc.setTextColor(37, 99, 235);
-        doc.textWithLink(details.arrival.airport, arrX, yOffset, { 
-          url: getAirportLink(details.arrival.airport) 
-        });
+        const depUrl = `https://google.com/maps/search/${depAirport}+airport`;
+        doc.textWithLink(depUrl, 20, yOffset + 4, { url: depUrl });
+        yOffset += 10;
+      }
+      if (arrAirport) {
+        doc.setTextColor(60, 60, 60);
+        doc.text(`Arrival (${arrAirport}): `, 20, yOffset);
+        doc.setTextColor(37, 99, 235);
+        const arrUrl = `https://google.com/maps/search/${arrAirport}+airport`;
+        doc.textWithLink(arrUrl, 20, yOffset + 4, { url: arrUrl });
+        yOffset += 10;
       }
       doc.setTextColor(60, 60, 60);
       doc.setFontSize(9);
-      yOffset += 6;
     }
   } else if (booking.type === 'hotel') {
-    // Check-in/out times
-    if (details?.checkIn || details?.checkOut) {
-      const checkIn = details?.checkIn || 'TBD';
-      const checkOut = details?.checkOut || 'TBD';
-      doc.text(`Check-in: ${checkIn} | Check-out: ${checkOut}`, 20, yOffset);
+    // Check-in/out times - check multiple field variations
+    const checkInTime = details?.checkIn || details?.checkInTime || 'TBD';
+    const checkOutTime = details?.checkOut || details?.checkOutTime || 'TBD';
+    if (checkInTime !== 'TBD' || checkOutTime !== 'TBD') {
+      doc.text(`Check-in: ${checkInTime} | Check-out: ${checkOutTime}`, 20, yOffset);
       yOffset += 6;
     }
-    // Full address (wrapped, not truncated)
-    const addressContent = extraContent.find(c => c.type === 'address');
-    if (addressContent) {
+    // Full address (wrapped, not truncated) - check both address and hotelAddress
+    const hotelAddress = details?.address || details?.hotelAddress;
+    if (hotelAddress) {
       doc.setFontSize(8);
-      for (const line of addressContent.lines) {
+      const addressLines = wrapText(doc, `Address: ${hotelAddress}`, contentWidth);
+      for (const line of addressLines) {
         doc.text(line, 20, yOffset);
         yOffset += 5;
       }
@@ -274,14 +269,21 @@ function renderBookingCard(doc: jsPDF, booking: TravelBooking, yPosition: number
       doc.text(`Phone: ${details.phone}`, 20, yOffset);
       yOffset += 6;
     }
-    // Website/Search link
+    // Website/Search link with visible URL
     const websiteContent = extraContent.find(c => c.type === 'website');
     if (websiteContent && websiteContent.url) {
-      doc.setFontSize(8);
-      const linkLabel = websiteContent.lines[0] || 'View Hotel';
-      addLink(doc, linkLabel, websiteContent.url, 20, yOffset);
+      doc.setFontSize(7);
+      doc.setTextColor(37, 99, 235);
+      doc.text('Book/View:', 20, yOffset);
+      yOffset += 4;
+      // Wrap the URL if needed
+      const urlLines = wrapText(doc, websiteContent.url, contentWidth);
+      for (let i = 0; i < Math.min(urlLines.length, 2); i++) {
+        doc.textWithLink(urlLines[i], 20, yOffset, { url: websiteContent.url });
+        yOffset += 4;
+      }
+      doc.setTextColor(60, 60, 60);
       doc.setFontSize(9);
-      yOffset += 6;
     }
   } else if (booking.type === 'activity') {
     // Location
