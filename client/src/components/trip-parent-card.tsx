@@ -625,6 +625,31 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
     return 0;
   };
 
+  // Helper to extract time from booking (with fallbacks for different field locations)
+  const getBookingTime = (booking: any): string | null => {
+    // Try direct startTime field first
+    if (booking.startTime) return booking.startTime;
+    
+    // For flights, check nested departure time
+    if (booking.type === 'flight') {
+      const depTime = booking.details?.departure?.time || 
+                      booking.departure_time ||
+                      booking.departureTime;
+      if (depTime) return depTime;
+    }
+    
+    // For hotels, check check-in time
+    if (booking.type === 'hotel') {
+      const checkInTime = booking.details?.checkInTime ||
+                          booking.checkInTime ||
+                          booking.check_in_time;
+      if (checkInTime) return checkInTime;
+    }
+    
+    // Generic fallback
+    return booking.start_time || null;
+  };
+
   // Sort and filter bookings chronologically with logical travel order
   const sortedBookings = [...group.bookings]
     .filter(booking => {
@@ -639,8 +664,8 @@ function CityDateCard({ group, filterType = 'all' }: { group: CityGroup; filterT
       if (dateCompare !== 0) return dateCompare;
       
       // Same date - compare by time (for flights especially important for multi-leg)
-      const timeA = parseTimeToMinutes(a.startTime);
-      const timeB = parseTimeToMinutes(b.startTime);
+      const timeA = parseTimeToMinutes(getBookingTime(a));
+      const timeB = parseTimeToMinutes(getBookingTime(b));
       
       if (timeA !== timeB) {
         return timeA - timeB;
