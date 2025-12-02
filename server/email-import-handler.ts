@@ -246,7 +246,18 @@ export async function handleEmailImportFromGmail(
         for (const aiBooking of aiBookings) {
           const dbBookings = AIEmailParser.convertToDBFormat(aiBooking, userId);
           
+          // Log multi-leg flight detection
+          if (aiBooking.type === 'flight' && aiBooking.flights) {
+            console.log(`✈️ [Multi-leg] AI extracted ${aiBooking.flights.length} flight segment(s) for confirmation ${aiBooking.confirmationNumber}:`);
+            aiBooking.flights.forEach((f, i) => {
+              console.log(`   Leg ${i + 1}: ${f.departureAirport} → ${f.arrivalAirport} (${f.flightNumber}) on ${f.departureDate}`);
+            });
+          }
+          console.log(`📋 [DB Format] Converting to ${dbBookings.length} database booking(s)`);
+          
           for (const dbBooking of dbBookings) {
+            console.log(`🔍 [Processing] ${dbBooking.type}: "${dbBooking.title}" (${dbBooking.confirmationNumber}) on ${dbBooking.startDate}`);
+            
             try {
               // Check for duplicates using confirmation number, start date, AND title
               // Title is important for multi-leg flights which share confirmation but have different routes
@@ -266,6 +277,7 @@ export async function handleEmailImportFromGmail(
                 console.log(`⚠️ Duplicate booking skipped: ${dbBooking.confirmationNumber} - ${dbBooking.title} on ${dbBooking.startDate}`);
                 continue;
               }
+              console.log(`✅ [New Booking] Will insert: ${dbBooking.title}`);
               
               // Auto-assign to trip BEFORE inserting (function mutates dbBooking.tripId)
               await autoAssignBookingToTrip(userId, dbBooking, storage);

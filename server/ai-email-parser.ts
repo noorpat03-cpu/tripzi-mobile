@@ -442,7 +442,12 @@ Your task is to analyze booking confirmation emails from ANY source (airlines, h
 
 CRITICAL RULES:
 1. Extract ALL travelers - don't miss any passenger/guest names
-2. For flights, extract EVERY segment (outbound, return, connections)
+2. **MULTI-LEG FLIGHTS ARE CRITICAL**: Extract EVERY SINGLE FLIGHT SEGMENT as a separate entry in the "flights" array:
+   - If there are 2 flights (e.g., Cairo→Casablanca, then Casablanca→Marrakech), include BOTH as separate objects
+   - If there are connections or layovers, each leg is a separate flight entry
+   - Return flights (on a different day) are separate flight entries
+   - NEVER combine or merge multiple flight segments into one
+   - Each flight leg has its own departure/arrival airports, times, and dates
 3. Use ISO date format (YYYY-MM-DD) for all dates
 4. Use 12-hour format with AM/PM for times (e.g., "5:00 AM", "2:30 PM") - NEVER use 24-hour format
 5. Extract ALL confirmation numbers
@@ -452,9 +457,11 @@ CRITICAL RULES:
 9. For hotels, extract city from hotel name or address
 10. YEAR: Default to ${currentYear} or ${nextYear} for travel bookings - never past years
 
+EXAMPLE: A trip with Cairo (CAI) → Casablanca (CMN) → Marrakech (RAK) should have 2 separate flight entries in the "flights" array.
+
 Return ONLY valid JSON array. No explanations, no markdown, just JSON.`;
 
-    const userPrompt = `Extract ALL booking details from this confirmation email.
+    const userPrompt = `Extract ALL booking details from this confirmation email. IMPORTANT: If there are multiple flight legs, include EACH LEG as a separate object in the "flights" array.
 
 Subject: ${subject}
 
@@ -467,20 +474,36 @@ Return a JSON array with this structure:
   "confirmationNumber": "string",
   "source": "airline/hotel/OTA name",
   "travelers": [{"firstName": "string", "lastName": "string", "email": "string or null"}],
-  "flights": [{
-    "airline": "string",
-    "flightNumber": "string (e.g., UA776)",
-    "departureAirport": "IATA code",
-    "arrivalAirport": "IATA code",
-    "departureCity": "city name",
-    "arrivalCity": "city name",
-    "departureDate": "YYYY-MM-DD",
-    "departureTime": "H:MM AM/PM",
-    "arrivalDate": "YYYY-MM-DD",
-    "arrivalTime": "H:MM AM/PM",
-    "class": "string or null",
-    "seatNumber": "string or null"
-  }],
+  "flights": [
+    {
+      "airline": "string",
+      "flightNumber": "string (e.g., MS847)",
+      "departureAirport": "CAI",
+      "arrivalAirport": "CMN",
+      "departureCity": "Cairo",
+      "arrivalCity": "Casablanca",
+      "departureDate": "YYYY-MM-DD",
+      "departureTime": "H:MM AM/PM",
+      "arrivalDate": "YYYY-MM-DD",
+      "arrivalTime": "H:MM AM/PM",
+      "class": "string or null",
+      "seatNumber": "string or null"
+    },
+    {
+      "airline": "string",
+      "flightNumber": "string (e.g., MS848)",
+      "departureAirport": "CMN",
+      "arrivalAirport": "RAK",
+      "departureCity": "Casablanca",
+      "arrivalCity": "Marrakech",
+      "departureDate": "YYYY-MM-DD",
+      "departureTime": "H:MM AM/PM",
+      "arrivalDate": "YYYY-MM-DD",
+      "arrivalTime": "H:MM AM/PM",
+      "class": "string or null",
+      "seatNumber": "string or null"
+    }
+  ],
   "hotel": {
     "name": "string",
     "address": "string",
