@@ -27,6 +27,11 @@ export class GmailImportService {
       
       const gmail = await googleCloudOAuth.getGmailClient();
       
+      // Get the authenticated Gmail user's email address
+      const profile = await gmail.users.getProfile({ userId: 'me' });
+      const connectedGmailEmail = profile.data.emailAddress;
+      console.log(`📧 [Gmail Import] Connected Gmail account: ${connectedGmailEmail}`);
+      
       // Query ALL unread messages (removed after:lastCheckTime filter)
       // This ensures we catch older unread booking emails that might have been missed
       // Deduplication is handled by processedMessageIds set
@@ -60,7 +65,7 @@ export class GmailImportService {
         }
 
         try {
-          await this.processMessage(gmail, message.id);
+          await this.processMessage(gmail, message.id, connectedGmailEmail);
           this.processedMessageIds.add(message.id);
           processed++;
         } catch (error) {
@@ -76,7 +81,7 @@ export class GmailImportService {
     }
   }
 
-  private async processMessage(gmail: any, messageId: string): Promise<void> {
+  private async processMessage(gmail: any, messageId: string, connectedGmailEmail?: string): Promise<void> {
     try {
       // Get full message with attachments
       const messageResponse = await gmail.users.messages.get({
@@ -117,12 +122,14 @@ export class GmailImportService {
         }
       }
       
-      // Call the Gmail-specific import handler (AI will determine if it's a travel booking)
+      // Call the Gmail-specific import handler with the connected Gmail email
+      // This ensures bookings are assigned to the correct user (who connected their Gmail)
       await handleEmailImportFromGmail(
         message,
         fromEmail,
         subject,
-        emailBody
+        emailBody,
+        connectedGmailEmail
       );
 
       // Mark as read after processing

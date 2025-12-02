@@ -135,12 +135,14 @@ function extractEmailAddress(fromField: string): string {
 
 /**
  * Handle email import from Gmail API message format
+ * @param connectedGmailEmail - The authenticated Gmail email (from users.getProfile)
  */
 export async function handleEmailImportFromGmail(
   message: any,
   fromEmail: string,
   subject: string,
-  emailBody: string | null = null
+  emailBody: string | null = null,
+  connectedGmailEmail?: string
 ): Promise<void> {
   try {
     console.log('📧 Processing Gmail API message');
@@ -159,19 +161,29 @@ export async function handleEmailImportFromGmail(
       return; // Don't process as travel booking
     }
 
-    // Get the Gmail account owner (authenticated user)
-    // TODO: For multi-user support, we need to map OAuth tokens to user IDs
-    // For now, using a default user ID for development
-    const allUsers = await db.select().from(users).limit(10);
+    // Find the user who connected their Gmail account
+    let user = null;
     
-    if (allUsers.length === 0) {
-      console.log(`⚠️ No users found in database`);
+    if (connectedGmailEmail) {
+      // Look up user by their connected Gmail email
+      const userResult = await db.select()
+        .from(users)
+        .where(eq(users.connectedGmailEmail, connectedGmailEmail))
+        .limit(1);
+      
+      if (userResult.length > 0) {
+        user = userResult[0];
+        console.log(`✅ Found user by connected Gmail: ${user.id} (${user.email})`);
+      }
+    }
+    
+    if (!user) {
+      console.log(`⚠️ No user found with connected Gmail: ${connectedGmailEmail}`);
       return;
     }
 
-    // Use the first registered user (for single-user development)
-    const userId = allUsers[0].id;
-    const userEmail = allUsers[0].email; // Get user's email for confirmation
+    const userId = user.id;
+    const userEmail = user.email;
     console.log(`✅ Processing email for user: ${userId} (${userEmail})`);
 
     // Extract attachments from Gmail message
